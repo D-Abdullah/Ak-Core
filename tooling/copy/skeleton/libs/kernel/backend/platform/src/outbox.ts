@@ -14,12 +14,14 @@ import { log } from './log.js';
 /** Events published in one pass. */
 const BATCH = 50;
 
+/** One event that waits for the queue or is on it. */
 @Entity('outbox_events')
 export class OutboxEvent {
   /** Also the ID of the job, so that a repeated publish does not add a second job. */
   @PrimaryColumn('uuid')
   id!: string;
 
+  /** Tenant of the change that wrote the event; the job runs for it. */
   @Column('uuid', { name: 'tenant_id' })
   tenantId!: TenantId;
 
@@ -35,6 +37,7 @@ export class OutboxEvent {
   @Column('jsonb')
   payload!: object;
 
+  /** Events are published in this order. */
   @Column('timestamptz', { name: 'created_at', default: () => 'now()' })
   createdAt!: Date;
 
@@ -65,6 +68,7 @@ class CreateOutbox1798156800000 implements MigrationInterface {
   }
 }
 
+/** What the outbox brings to the database. */
 export const outboxDatabase: DatabaseParts = { entities: [OutboxEvent], migrations: [CreateOutbox1798156800000] };
 
 /** Writes an event for the current tenant and trace. Call it with the manager of the running transaction. */

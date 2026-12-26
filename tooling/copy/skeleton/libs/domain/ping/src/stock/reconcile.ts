@@ -3,6 +3,7 @@
  * reads and compares; fetching the lists, running it each day and settling a difference are other work.
  */
 
+/** One payment in either of the two lists. */
 export interface MoneyRecord {
   /** Our payment ID, on both sides. */
   reference: string;
@@ -15,6 +16,7 @@ export interface MoneyRecord {
   currency: string;
 }
 
+/** Something a person has to look at. */
 export interface Difference {
   reference: string;
   kind: 'only_theirs' | 'only_ours' | 'amount' | 'refund_due' | 'listed_twice';
@@ -22,6 +24,7 @@ export interface Difference {
 
 const tookMoney = (record: MoneyRecord | undefined) => record?.state === 'captured' || record?.state === 'refund_due';
 
+/** Compares our payments with those of the provider and returns what differs. It changes nothing. */
 export function reconcile(ours: readonly MoneyRecord[], theirs: readonly MoneyRecord[]): Difference[] {
   const found: Difference[] = [];
   const index = (records: readonly MoneyRecord[]) => {

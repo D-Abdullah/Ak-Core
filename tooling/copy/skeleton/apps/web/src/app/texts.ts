@@ -1,6 +1,7 @@
 /**
  * Every text of the page, in Arabic and English. A text that is missing in one language fails the type check.
  */
+/** The languages of the page. */
 export type Language = 'ar' | 'en';
 
 /** Each language is named in its own words, whichever language the page shows. */
@@ -56,6 +57,7 @@ const ar: typeof en = {
   other: 'حدث خطأ. حاول مرة أخرى.',
 };
 
+/** All texts by language; both have the same keys. */
 export const TEXTS: Record<Language, typeof en> = { ar, en };
 
 /** The message for an error code of the API; an unknown code gets the general one. */

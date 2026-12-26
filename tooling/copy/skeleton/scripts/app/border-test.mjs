@@ -239,4 +239,20 @@ try {
 }
 const guarded = clean.status === 0 && stopped.status === 1 && stopped.stdout.includes('drops a column');
 process.stdout.write(`${guarded ? 'refused' : 'NOT REFUSED'}: a planted migration that drops a column\n`);
-process.exit(failed === 0 && unrefused === 0 && wrong.length === 0 && guarded && inside === 0 && handedOver === 0 && unseen === 0 && placed ? 0 : 1);
+// The code rules: the project passes them as it is, and a planted file that is too long is refused. Named
+// without a fallback as well.
+const rules = () => spawnSync(process.execPath, ['tooling/code-rules/check.mjs'], { encoding: 'utf8' });
+const tidy = rules();
+process.stdout.write(`${tidy.stdout}${tidy.stderr}`);
+const long = 'libs/domain/ping/src/planted-long.ts';
+writeFileSync(long, `// Planted.\n${'let planted = 1;\n'.repeat(400)}`, { flag: 'wx' });
+let tooLong;
+try {
+  tooLong = rules();
+} finally {
+  rmSync(long);
+}
+const ruled = tidy.status === 0 && tooLong.status === 1 && tooLong.stdout.includes('401 lines');
+process.stdout.write(`${ruled ? 'refused' : 'NOT REFUSED'}: a planted file that is too long\n`);
+
+process.exit(ruled && failed === 0 && unrefused === 0 && wrong.length === 0 && guarded && inside === 0 && handedOver === 0 && unseen === 0 && placed ? 0 : 1);

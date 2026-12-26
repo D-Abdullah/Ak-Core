@@ -33,6 +33,7 @@ export function readTraceparent(header: unknown): string | undefined {
 
 /** ID of a tenant. The brand stops it from being passed where another ID is expected. */
 export const tenantIdSchema = z.uuid().brand<'TenantId'>();
+/** A checked tenant ID. */
 export type TenantId = z.infer<typeof tenantIdSchema>;
 
 /** The tenant of a single-tenant install. Every row of such an install carries it. */
@@ -55,6 +56,7 @@ export const ERROR_TITLES = {
   SERVICE_UNAVAILABLE: CATALOGUE.SERVICE_UNAVAILABLE.meaning,
   INTERNAL_ERROR: CATALOGUE.INTERNAL_ERROR.meaning,
 } as const;
+/** A code that an error answer of the API can carry. */
 export type ErrorCode = keyof typeof ERROR_TITLES;
 
 /** Error body of the API (RFC 9457). It never carries internal details. */
@@ -65,6 +67,7 @@ export const problemSchema = z.object({
   code: z.string(),
   traceId: traceIdSchema,
 });
+/** A checked error body. */
 export type Problem = z.infer<typeof problemSchema>;
 
 function randomHex(bytes: number): string {

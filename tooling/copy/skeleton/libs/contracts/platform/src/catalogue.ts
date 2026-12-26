@@ -4,6 +4,7 @@
  * It holds data only and imports nothing, so that the browser, the server, lint and the debug commands read
  * this one file.
  */
+/** What is known about one code. */
 export interface CatalogueEntry {
   meaning: string;
   cause: string;
@@ -12,6 +13,7 @@ export interface CatalogueEntry {
 
 const entry = (meaning: string, cause: string, firstStep: string): CatalogueEntry => ({ meaning, cause, firstStep });
 
+/** Every code that a log line or an error answer may name. */
 export const CATALOGUE = {
   REQUEST_INVALID: entry('The request is not valid', 'A field breaks the contract, or the body is not JSON', 'Read the path and status of the line, then compare the sender with the contract'),
   NOT_FOUND: entry('Not found', 'A wrong address, or a record that is gone', 'Compare the path with the routes that are served'),
@@ -57,4 +59,5 @@ export const CATALOGUE = {
   DEVICE_REJECTED: entry('A message of a device was refused', 'Wrong format or a value out of range', 'Read the detail of the line'),
 } as const satisfies Record<string, CatalogueEntry>;
 
+/** A code of the catalogue. */
 export type LogCode = keyof typeof CATALOGUE;

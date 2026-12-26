@@ -6,6 +6,7 @@ import { DataSource } from 'typeorm';
 import { createDataSource } from './database.js';
 import type { DatabaseParts } from './database.js';
 
+/** Creates the database if needed, removes everything in it and runs the migrations of the modules. */
 export async function emptyTestDatabase(url: string, ...modules: DatabaseParts[]): Promise<DataSource> {
   const name = new URL(url).pathname.slice(1);
   if (!/^[a-z0-9_]+_test$/.test(name)) throw new Error(`Refusing to empty the database ${name}: not a test database`);

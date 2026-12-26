@@ -6,6 +6,8 @@
 
 **Public entry:** `src/index.ts`.
 
+**Events:** none of its own. It carries the events of the modules from the outbox to the queue.
+
 | Need | Use |
 |---|---|
 | Read or write rows of a tenant | `tenantRows(manager, Entity)`, never the repository itself |

@@ -12,6 +12,7 @@
 !libs
 !tooling/eslint
 !tooling/patterns
+!tooling/code-rules
 !scripts/app
 !infra/caddy
 !design/ak-default/exports

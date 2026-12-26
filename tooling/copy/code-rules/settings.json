@@ -1,0 +1,20 @@
+{
+  "roots": {
+    "paths": ["apps", "libs", "scripts", "tooling/eslint"],
+    "reason": "The code that a product writes and changes. The kits under tooling/ come with AK-Core and have their own tests."
+  },
+  "size": {
+    "source": { "warn": 300, "fail": 400, "reason": "About what one person reads in one sitting." },
+    "tests": { "warn": 500, "fail": 700, "reason": "A test file lists many cases of one subject; splitting them hides what is covered." },
+    "exceptions": []
+  },
+  "duplicates": {
+    "lines": 8,
+    "includeTests": false,
+    "reason": "8 lines with a name or a value in them: shorter runs match code that only looks alike. Tests repeat their setup on purpose, so that each one reads on its own."
+  },
+  "generated": {
+    "folders": ["node_modules", "dist", ".angular", "coverage"],
+    "reason": "Written by tools, never by hand. Lockfiles are not source files and are not read."
+  }
+}

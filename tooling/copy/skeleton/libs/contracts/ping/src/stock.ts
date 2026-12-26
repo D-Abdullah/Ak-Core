@@ -7,7 +7,9 @@ import { z } from 'zod';
 /** Largest amount or count that is accepted: far below the largest whole number a browser can hold. */
 const MAX_AMOUNT = 1_000_000_000_000;
 
+/** An amount of money in minor units, at least one. */
 export const amountSchema = z.int().min(1).max(MAX_AMOUNT);
+/** Three capital letters, as in ISO 4217. It does not check that the currency exists. */
 export const currencySchema = z.string().regex(/^[A-Z]{3}$/);
 
 /** Body of POST /api/v1/stock/items. */
@@ -16,6 +18,7 @@ export const createItemSchema = z.strictObject({
   priceMinor: amountSchema,
   currency: currencySchema,
 });
+/** A checked request for a new item. */
 export type CreateItem = z.infer<typeof createItemSchema>;
 
 /** Body of POST /api/v1/stock/holds. */
@@ -24,6 +27,7 @@ export const createHoldSchema = z.strictObject({ itemId: z.uuid() });
 /** The `Idempotency-Key` header: one new key for each new step, the same one for every retry of it. */
 export const idempotencyKeySchema = z.string().regex(/^[A-Za-z0-9_-]{16,100}$/);
 
+/** An item of limited stock as the API returns it. */
 export interface StockItem {
   id: string;
   total: number;
@@ -33,6 +37,7 @@ export interface StockItem {
   currency: string;
 }
 
+/** A claim of a buyer on one item, which ends at `expiresAt` unless it is paid. */
 export interface Hold {
   id: string;
   itemId: string;
@@ -40,6 +45,7 @@ export interface Hold {
   expiresAt: string;
 }
 
+/** One attempt to pay for a hold. */
 export interface Payment {
   id: string;
   holdId: string;
@@ -57,4 +63,5 @@ export const providerMessageSchema = z.strictObject({
   amountMinor: amountSchema,
   currency: currencySchema,
 });
+/** A checked message of the payment provider. */
 export type ProviderMessage = z.infer<typeof providerMessageSchema>;

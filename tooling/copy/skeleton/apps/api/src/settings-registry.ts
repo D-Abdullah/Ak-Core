@@ -5,4 +5,5 @@
 import { stockSettings } from '@app/ping';
 import { buildRegistry } from '@app/platform';
 
+/** Every switch and number that this installation knows. A setting that is not here cannot be read or changed. */
 export const REGISTRY = buildRegistry(stockSettings);

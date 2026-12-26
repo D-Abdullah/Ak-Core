@@ -10,6 +10,7 @@ import { ended, log, Refused, RuntimeSettings, secondsFromNow, tenantRows, viola
 import { HoldRow, StockItemRow } from './stock.entity.js';
 import { holdSeconds, showRemaining } from './stock.settings.js';
 
+/** The rules of items and holds. */
 @Injectable()
 export class StockService {
   constructor(

@@ -6,6 +6,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { newTraceId, SINGLE_TENANT_ID } from '@app/contracts-platform';
 import type { TenantId } from '@app/contracts-platform';
 
+/** The trace and the tenant of one request or job. */
 export interface WorkContext {
   traceId: string;
   tenantId: TenantId;

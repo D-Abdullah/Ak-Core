@@ -3,6 +3,7 @@
  */
 import { integerSetting, switchSetting } from '@app/platform';
 
+/** Whether new payments may be started. */
 export const paymentsOn = switchSetting({
   key: 'stock.payments',
   default: true,
@@ -12,6 +13,7 @@ export const paymentsOn = switchSetting({
   stops: 'starting a payment; holds still work and end on time, and messages about payments already sent are handled',
 });
 
+/** Whether the answer about an item says how many are left. */
 export const showRemaining = switchSetting({
   key: 'stock.show_remaining',
   default: true,
@@ -29,6 +31,7 @@ export const messageSignature = switchSetting({
   stops: 'nothing: a provider message without a valid signature is always refused',
 });
 
+/** How long a hold lasts. */
 export const holdSeconds = integerSetting({
   key: 'stock.hold_seconds',
   default: 600,
@@ -38,6 +41,7 @@ export const holdSeconds = integerSetting({
   what: 'how long a buyer may hold an item before it is free again',
 });
 
+/** How long to wait for the provider before the payment counts as `unknown`. */
 export const paymentTimeoutMs = integerSetting({
   key: 'stock.payment_timeout_ms',
   default: 5000,
@@ -47,4 +51,5 @@ export const paymentTimeoutMs = integerSetting({
   what: 'how long the payment provider may take to answer',
 });
 
+/** The settings of this sample, for the registry of the installation. */
 export const stockSettings = [paymentsOn, showRemaining, messageSignature, holdSeconds, paymentTimeoutMs];

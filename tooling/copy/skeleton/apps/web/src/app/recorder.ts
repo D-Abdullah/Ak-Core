@@ -28,6 +28,7 @@ const POOR = { LCP: 4000, CLS: 0.25, INP: 500 } as const;
 
 type Detail = Partial<Omit<Report, 'code' | 'page' | 'online' | 'steps'>>;
 
+/** The one instance per page that takes errors and slow moments and sends them to our log address. */
 @Injectable({ providedIn: 'root' })
 export class Recorder implements ErrorHandler {
   /** The ID of an error that the user should see, after something broke that no screen state explains. */

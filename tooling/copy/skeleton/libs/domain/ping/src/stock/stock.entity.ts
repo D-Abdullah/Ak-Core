@@ -18,14 +18,18 @@ const minorUnits: ValueTransformer = {
   },
 };
 
+/** An item of limited stock. */
 @Entity('stock_items')
 export class StockItemRow {
+  /** ID of the item. */
   @PrimaryColumn('uuid')
   id!: string;
 
+  /** Owner of the item. */
   @Column('uuid', { name: 'tenant_id' })
   tenantId!: import('@app/contracts-platform').TenantId;
 
+  /** How many exist. The database refuses more holds than this. */
   @Column('int')
   total!: number;
 
@@ -33,54 +37,71 @@ export class StockItemRow {
   @Column({ type: 'int', insert: false, update: false })
   taken!: number;
 
+  /** Price of one, in minor units. */
   @Column('bigint', { name: 'price_minor', transformer: minorUnits })
   priceMinor!: number;
 
+  /** Currency of the price, three capital letters. */
   @Column('char', { length: 3 })
   currency!: string;
 }
 
+/** A claim of a buyer on one item. */
 @Entity('stock_holds')
 export class HoldRow {
+  /** ID of the hold. */
   @PrimaryColumn('uuid')
   id!: string;
 
+  /** Owner of the hold. */
   @Column('uuid', { name: 'tenant_id' })
   tenantId!: import('@app/contracts-platform').TenantId;
 
+  /** The item that is claimed. */
   @Column('uuid', { name: 'item_id' })
   itemId!: string;
 
+  /** `held` and `paid` count against the stock, `expired` does not. */
   @Column('text')
   state!: Hold['state'];
 
+  /** Key of the request, unique per tenant, so that a retry takes no second item. */
   @Column('text', { name: 'idempotency_key' })
   idempotencyKey!: string;
 
+  /** When the claim ends unless it is paid, by the clock of the database. */
   @Column('timestamptz', { name: 'expires_at' })
   expiresAt!: Date;
 }
 
+/** One attempt to pay for a hold. It is saved before the provider is asked. */
 @Entity('stock_payments')
 export class PaymentRow {
+  /** ID of the payment, and the reference by which the provider names it. */
   @PrimaryColumn('uuid')
   id!: string;
 
+  /** Owner of the payment. */
   @Column('uuid', { name: 'tenant_id' })
   tenantId!: import('@app/contracts-platform').TenantId;
 
+  /** The hold that is paid. */
   @Column('uuid', { name: 'hold_id' })
   holdId!: string;
 
+  /** Key of the request, unique per tenant, so that a retry charges nothing twice. */
   @Column('text', { name: 'idempotency_key' })
   idempotencyKey!: string;
 
+  /** Money asked for, in minor units: the price at the time of payment. */
   @Column('bigint', { name: 'amount_minor', transformer: minorUnits })
   amountMinor!: number;
 
+  /** Currency of the amount. */
   @Column('char', { length: 3 })
   currency!: string;
 
+  /** See `Payment` in the contracts. */
   @Column('text')
   state!: Payment['state'];
 }
@@ -88,12 +109,15 @@ export class PaymentRow {
 /** Provider messages that changed something, so that a repeat changes nothing. */
 @Entity('stock_provider_messages')
 export class ProviderMessageRow {
+  /** Owner of the message. */
   @PrimaryColumn('uuid', { name: 'tenant_id' })
   tenantId!: import('@app/contracts-platform').TenantId;
 
+  /** ID that the provider gave the message. */
   @PrimaryColumn('text', { name: 'message_id' })
   messageId!: string;
 
+  /** The payment that the message was about. */
   @Column('uuid', { name: 'payment_id' })
   paymentId!: string;
 }
@@ -194,6 +218,7 @@ class CreateStock1798387200001 implements MigrationInterface {
   }
 }
 
+/** What the stock sample brings to the database. */
 export const stockDatabase: DatabaseParts = {
   entities: [StockItemRow, HoldRow, PaymentRow, ProviderMessageRow],
   migrations: [CreateStock1798387200001],

@@ -8,6 +8,7 @@ import { PingApiModule, StockApiModule } from '@app/ping';
 import { PlatformModule } from '@app/platform';
 import { REGISTRY } from './settings-registry.js';
 
+/** The HTTP side of the installation: the platform and the API of each module in use. */
 @Module({})
 export class ApiModule {
   static forRoot(dataSource: DataSource): DynamicModule {

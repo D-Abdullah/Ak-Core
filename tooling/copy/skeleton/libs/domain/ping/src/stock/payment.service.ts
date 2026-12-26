@@ -33,6 +33,7 @@ const UNSETTLED: Payment['state'][] = ['started', 'unknown'];
 
 class UnknownPayment extends Error {}
 
+/** The rules of paying for a hold. */
 @Injectable()
 export class PaymentService {
   constructor(
