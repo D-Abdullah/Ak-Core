@@ -42,7 +42,7 @@
       - term: المشروع
       - definition: مشروع أطلس
       - term: الوقت المحلي
-      - definition: توقيت غرينتش +3
+      - definition: UTC+02:00
       - term: عضو منذ
       - definition: 14 سبتمبر 2025
     - region "طلباتك المفتوحة":
@@ -52,7 +52,7 @@
           - link "تأكيد مخطط غرفة القراءة الطلب 1042 · الرد قبل 3 مارس ينتظر معلومة":
             - /url: "#"
         - listitem:
-          - link "تحديث سياسة السجلات الطلب 1057 · الرد قبل 4 مارس قيد المراجعة":
+          - link "تحديث سياسة السجلات الطلب 1045 · الرد قبل 5 مارس وصل":
             - /url: "#"
       - link "عرض كل الطلبات":
         - /url: "#"
@@ -105,7 +105,7 @@
       - term: Project
       - definition: Project Atlas
       - term: Time zone
-      - definition: GMT+3
+      - definition: UTC+02:00
       - term: Member since
       - definition: 14 Sept 2025
     - region "Your open requests":
@@ -115,7 +115,7 @@
           - link "Confirm the reading room floor plan Request 1042 · Reply by 3 Mar Waiting for a detail":
             - /url: "#"
         - listitem:
-          - link "Update the records policy Request 1057 · Reply by 4 Mar In review":
+          - link "Update the records policy Request 1045 · Reply by 5 Mar Received":
             - /url: "#"
       - link "See all requests":
         - /url: "#"

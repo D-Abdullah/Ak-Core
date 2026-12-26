@@ -51,9 +51,9 @@
         - option "English"
       - text: المنطقة الزمنية
       - combobox "المنطقة الزمنية":
-        - option "توقيت غرينتش +3" [selected]
-        - option "توقيت غرينتش +0"
-        - option "توقيت غرينتش +4"
+        - option "UTC+02:00" [selected]
+        - option "UTC+00:00"
+        - option "UTC+04:00"
       - button "حفظ التغييرات"
       - status
     - region "الإشعارات":
@@ -129,9 +129,9 @@
         - option "العربية"
       - text: Time zone
       - combobox "Time zone":
-        - option "GMT+3" [selected]
-        - option "GMT+0"
-        - option "GMT+4"
+        - option "UTC+02:00" [selected]
+        - option "UTC+00:00"
+        - option "UTC+04:00"
       - button "Save changes"
       - status
     - region "Notices":

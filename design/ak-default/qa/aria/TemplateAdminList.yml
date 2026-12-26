@@ -40,7 +40,7 @@
       - text: تنتظر
     - checkbox "حدّد كل المعروض"
     - text: حدّد كل المعروض
-    - status: "المعروض: 6 من 6"
+    - status: "المعروض: 6 من 12"
     - status
     - region "جدول الطلبات":
       - table "الطلبات":
@@ -169,7 +169,7 @@
       - text: Waiting
     - checkbox "Select all shown"
     - text: Select all shown
-    - status: Showing 6 of 6
+    - status: Showing 6 of 12
     - status
     - region "Requests table":
       - table "Requests":

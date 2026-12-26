@@ -78,8 +78,8 @@
         - img
         - text: 3 الخميس
       - group: عرض كجدول
-    - region "الطلبات المفتوحة (بيانات للعرض)":
-      - heading "الطلبات المفتوحة (بيانات للعرض)" [level=2]
+    - region "الطلبات (بيانات للعرض)":
+      - heading "الطلبات (بيانات للعرض)" [level=2]
       - term: كلها
       - definition: "12"
       - term: تنتظر صاحب الطلب
@@ -168,9 +168,9 @@
         - img
         - text: 3 Thu
       - group: Show as table
-    - region "Open requests (sample data)":
-      - heading "Open requests (sample data)" [level=2]
-      - term: All open
+    - region "Requests (sample data)":
+      - heading "Requests (sample data)" [level=2]
+      - term: All requests
       - definition: "12"
       - term: Waiting on the sender
       - definition: "4"

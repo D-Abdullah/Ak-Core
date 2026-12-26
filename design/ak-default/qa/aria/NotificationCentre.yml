@@ -26,7 +26,7 @@
         - 'button "تعليم كمقروء: تأكّد المخطط"'
       - listitem:
         - paragraph:
-          - link "موعد الرد على الطلب 1057 غدًا":
+          - link "موعد الرد على الطلب 1045 يوم 5 مارس":
             - /url: "#"
         - time: 8:00 ص
     - status
@@ -68,7 +68,7 @@
         - 'button "Mark as read: the plan is confirmed"'
       - listitem:
         - paragraph:
-          - link "Request 1057 is due for a reply tomorrow":
+          - link "Request 1045 is due for a reply on 5 March":
             - /url: "#"
         - time: 8:00 AM
     - status
