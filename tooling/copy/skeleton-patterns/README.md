@@ -1,6 +1,6 @@
 # Patterns
 
-**Purpose:** the checks of a large and sensitive system that run outside the application. Plain Node, no package to install. The rules are in `docs/standards/12-system-patterns.md`. In a project this folder is `tooling/patterns/`.
+**Purpose:** the checks of a large and sensitive system that run outside the application. Plain Node; the migration guard also needs the installed TypeScript, so it runs in the `tools` image. The rules are in `docs/standards/12-system-patterns.md`. In a project this folder is `tooling/patterns/`.
 
 | File | What it does |
 |---|---|
@@ -13,7 +13,7 @@
 `race` and both load tests add items and holds: run them against a local or test system only.
 
 ```bash
-node tooling/patterns/migration-guard.mjs
+docker compose run --rm --build tools node tooling/patterns/migration-guard.mjs
 node tooling/patterns/race.mjs --url http://127.0.0.1:47810 --buyers 50 --rounds 10
 node tooling/patterns/load.mjs --url http://127.0.0.1:47810
 k6 run --no-usage-report -e BASE_URL=http://127.0.0.1:47810 tooling/patterns/load.k6.js

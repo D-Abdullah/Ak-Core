@@ -29,7 +29,7 @@ You need Docker with Compose v2. Run everything from the root of the project.
 | Follow one request, or the error ID a user saw | `node tooling/debug-kit/trace.mjs <id>` (in the template: `node ../debug-kit/trace.mjs <id>`) |
 | See the new warnings and errors | `node tooling/debug-kit/errors.mjs` |
 | List the switches and settings, or change one | `docker compose run --rm --build api node apps/api/dist/set-setting.js [<key> <value> --who <name> --reason <text>]` |
-| Refuse a migration that loses data | `node tooling/patterns/migration-guard.mjs` |
+| Refuse a migration that loses data | `docker compose run --rm --build tools node tooling/patterns/migration-guard.mjs` |
 | Race and load the running stock | see `tooling/patterns/README.md` |
 | See what is healthy | `docker compose ps` |
 | Stop and keep the data | `docker compose down` |

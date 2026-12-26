@@ -2,7 +2,7 @@
 // Makes the project copy of AK-Core in an empty folder, after manifest.json. It takes only files that Git tracks and
 // that are committed. It does not run git in the new folder, never pushes, adds no remote and installs nothing.
 // Usage: node tooling/copy/make-copy.mjs <new folder> [--source <tree>] [--manifest <file>]
-// Exit codes: 0 = written; 1 = refused, nothing written; 2 = usage error.
+// Exit codes: 0 = written; 1 = refused, or stopped by a write error (the message says if a part was written); 2 = usage error.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -20,6 +20,9 @@ function realTarget(folder) {
   while (!fs.existsSync(dir)) { rest.unshift(path.basename(dir)); dir = path.dirname(dir); }
   return path.join(fs.realpathSync(dir), ...rest);
 }
+
+/** A path as one word of a shell command. */
+const word = (p) => (/^[\w./-]+$/.test(p) ? p : `'${p.replaceAll("'", "'\\''")}'`);
 
 const inside = (child, parent) => child === parent || child.startsWith(`${parent}${path.sep}`);
 
@@ -39,7 +42,6 @@ function refuse(source, target) {
 
 /** Writes the planned files. The folder tree goes in with place-tree.mjs, which never overwrites a file. */
 function write(target, targets) {
-  fs.mkdirSync(target, { recursive: true });
   const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'ak-tree-'));
   const put = (root, rel, file, flag) => {
     const to = path.join(root, rel);
@@ -48,6 +50,7 @@ function write(target, targets) {
     fs.chmodSync(to, file.executable ? 0o755 : 0o644);
   };
   try {
+    fs.mkdirSync(target, { recursive: true });
     const tree = [...targets].filter(([, f]) => f.from === 'tree');
     for (const [rel, file] of tree) put(stage, rel, file, 'wx');
     if (tree.length) {
@@ -55,6 +58,10 @@ function write(target, targets) {
       if (placed.status !== 0) throw new CopyError(`place-tree.mjs failed:\n${placed.stderr}`);
     }
     for (const [rel, file] of targets) if (file.from !== 'tree') put(target, rel, file, 'wx');
+  } catch (e) {
+    if (!(e instanceof CopyError) && !e.code) throw e;
+    const part = fs.existsSync(target) && fs.readdirSync(target).length;
+    throw new CopyError(`${e.message}${part ? `\n${target} holds only a part of the copy: delete it, then start again` : ''}`);
   } finally {
     fs.rmSync(stage, { recursive: true, force: true });
   }
@@ -75,7 +82,7 @@ function main(argv) {
     const { targets } = planCopy(opts.source, opts.manifest ?? path.join(opts.source, 'tooling/copy/manifest.json'));
     write(target, targets);
     console.log(JSON.stringify({ copy: target, files: targets.size }));
-    console.log(`Next: node tooling/copy/check-copy.mjs ${target}`);
+    console.log(`Next: node tooling/copy/check-copy.mjs ${word(target)}`);
     return 0;
   } catch (e) {
     if (!(e instanceof CopyError)) throw e;

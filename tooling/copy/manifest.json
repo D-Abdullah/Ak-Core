@@ -194,6 +194,10 @@
       { "path": "scripts/docs/kinds.json", "reason": "The patterns that find references to the history of the template" },
       { "path": "docs/00-ak-core/adr/**", "reason": "History: the decisions behind the design system, with an origin note" }
     ],
+    "privateTextAllowed": [
+      { "path": ".claude/hooks/tests/test-hooks.sh", "text": "/home/someone", "reason": "An invented folder in a test of the guards" },
+      { "path": "libs/kernel/backend/platform/src/log.test.ts", "text": "x@y.de", "reason": "An invented address in a test of the log" }
+    ],
     "namedPathsExempt": [
       { "path": "scripts/docs/kinds.json", "reason": "Rules that say where a document goes, not links" },
       { "path": "docs/README.md", "reason": "The index names every document before it is written" },

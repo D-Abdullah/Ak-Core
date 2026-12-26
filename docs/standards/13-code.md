@@ -22,7 +22,7 @@ Already ruled, not repeated here: layers and layouts (`docs/spec/core/part-03-re
 
 | Check | Command (project root) |
 |---|---|
-| Size, repeated code, doc comments, forbidden comments, module README | `node tooling/code-rules/check.mjs` |
+| Size, repeated code, doc comments, forbidden comments, module README | `docker compose run --rm --build tools node tooling/code-rules/check.mjs` |
 | Module borders, tenant rows, outside services, console and log codes | `pnpm lint`, `node scripts/app/border-test.mjs` |
 | Unused locals, parameters and imports | `pnpm typecheck`, `pnpm lint` |
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Rehearses the private copy from end to end in a new folder outside AK-Core: make it, commit it, check it, build the
 // design system, run the checks and tests that the copy brings, change the project settings so that words of
-// AK-Core's rules become the project's own, and put one fault in to see that the check fails.
+// AK-Core's rules become the project's own, and put two faults in to see that the check fails.
 // It installs only the packages of the design system (from the npm cache first), never the application skeleton, so
 // the application's type check, its tests, its image and the race test are not run here.
 // Usage: node tooling/copy/rehearse.mjs <new folder>
@@ -54,6 +54,9 @@ function main() {
   if (node('make the copy', [path.join(here, 'make-copy.mjs'), copy], { cwd: source }).status !== 0) return;
   check('check the new copy');
   git('git init', 'init', '-q', '-b', 'main');
+  // Later steps discard changes: they must never reach a repository around the folder.
+  step('the copy is a repository of its own', 'git', ['rev-parse', '--show-toplevel'], { expect: (r) => r.status === 0 && r.stdout.trim() === fs.realpathSync(copy) });
+  if (!results.at(-1).passed) return;
   git('root commit', 'commit', '-q', '--allow-empty', '-m', 'chore: start the repository');
   git('add the copy', 'add', '-A');
   git('first commit', 'commit', '-q', '-m', 'chore: copy the foundation from AK-Core');
@@ -78,6 +81,9 @@ function main() {
   // These two read the TypeScript of the application, which is not installed here: the design system's copy stands in.
   const typescript = { env: { NODE_PATH: path.join(DS, 'qa/node_modules') } };
   node('code rules', ['tooling/code-rules/check.mjs'], typescript);
+  for (const tool of ['tooling/code-rules/check.mjs', 'tooling/patterns/migration-guard.mjs']) {
+    node(`${tool} says what to run when nothing is installed`, [tool], { expect: (r) => r.status === 2 && r.output.includes(`docker compose run --rm --build tools node ${tool}`) && r.output.trim().split('\n').length === 1 });
+  }
   // One case of the code rules runs the linter of the application and waits for its install.
   node('tests of tooling/code-rules, without the case that needs the linter', ['--test', '--test-skip-pattern=refuses a crossed border', 'tooling/code-rules/*.test.mjs'],
     { ...typescript, expect: (r) => r.status === 0 && /^. tests [1-9]/m.test(r.output) });
@@ -113,13 +119,16 @@ function main() {
   addPage(DS, 'A spaceship');
   step('the copy refuses its own domain word', 'npm', ['run', 'build'], { cwd: path.join(DS, 'qa'), expect: (r) => r.status !== 0 && r.output.includes('spaceship') });
 
-  // One fault only, in a clean checkout of the first commit.
+  // One fault at a time, in a clean checkout of the first commit.
   git('discard the settings change', 'checkout', '-q', '--', '.');
   git('discard new files of the change', 'clean', '-q', '-f', '-d');
   check('check the copy before the fault');
   fs.appendFileSync(path.join(copy, 'docs/10-frontend/README.md'), '\nSee PD-012.\n');
-  check('the check refuses the fault', { expect: (r) => r.status === 1 && r.output.includes('process text: docs/10-frontend/README.md') && r.output.includes('"findings":1') });
+  check('the check refuses the fault', { expect: (r) => r.status === 1 && r.output.includes('process text: docs/10-frontend/README.md') && r.output.includes('"findings":2') });
   git('take the fault out', 'checkout', '-q', '--', '.');
+  fs.writeFileSync(path.join(copy, '.claude/hooks/guard-bash.sh'), '#!/usr/bin/env bash\nexit 0\n');
+  check('the check refuses a guard that was switched off', { expect: (r) => r.status === 1 && r.output.includes('files: .claude/hooks/guard-bash.sh') && r.output.includes('"findings":1') });
+  git('put the guard back', 'checkout', '-q', '--', '.');
 }
 
 main();

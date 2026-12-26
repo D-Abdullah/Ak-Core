@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Checks a project copy that make-copy.mjs wrote: links, no text of AK-Core's own process, every named path, no
-// leftover folders, executable scripts, both copies of each skill, the checksum list of the design system and the
+// Checks a fresh project copy that make-copy.mjs wrote. It works the copy out again from AK-Core, at the same commit,
+// and compares every file: none missing, added, changed or with another executable bit. So it fits a copy that nobody
+// has edited yet. Then it checks the content: links, no text of AK-Core's own process, no private path or address,
+// every named path, no leftover folders, executable scripts, both copies of each skill, the checksum list and the
 // origin note. It reads only and runs no file of the copy. It does not build the design system or run tests
 // (rehearse.mjs does). A named path is found by its first folder name, so a path written without one is not seen.
 // Usage: node tooling/copy/check-copy.mjs <folder> [--source <tree>] [--manifest <file>]
@@ -9,8 +11,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PROCESS_TEXT } from './edition/process-text.mjs';
-import { checksumList, git, matcher } from './manifest.mjs';
+import { PRIVATE_TEXT, PROCESS_TEXT } from './edition/process-text.mjs';
+import { checksumList, CopyError, git, matcher, planCopy } from './manifest.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const USAGE = 'node tooling/copy/check-copy.mjs <folder>';
@@ -21,6 +23,17 @@ const NAMED = new RegExp(String.raw`(?<![\w.@~-]|[\w.@~-]\/)(?:\./)?(${TOPS}/[\w
 // Files that are data for tests or made by a machine: a path in them is not a promise.
 const NOT_A_GUIDE = /(\.test\.(mjs|ts)$)|(\.testkit\.ts$)|(^|\/)(tests|testdata)\/|(^|\/)(package-lock\.json|pnpm-lock\.yaml)$/;
 const DESIGN = 'design/ak-default/';
+const ORIGIN = 'ai/CHANGES-FROM-AK-CORE.md';
+
+/** The files that the copy must hold, worked out from the source. Throws a CopyError when the two cannot be compared. */
+function planOf(source, manifest, changes) {
+  const commit = changes?.match(/commit ([0-9a-f]{40})\b/)?.[1];
+  if (!commit) throw new CopyError(`${ORIGIN}: does not name the AK-Core commit`);
+  const head = git(source, 'rev-parse', 'HEAD').trim();
+  if (commit !== head) throw new CopyError(`${ORIGIN}: made from commit ${commit}, but the source is at ${head}: check it from a clean checkout of the first`);
+  if (git(source, 'status', '--porcelain', '--untracked-files=no')) throw new CopyError(`${source}: has changes that are not committed, so the copy cannot be compared with it`);
+  return planCopy(source, manifest, changes.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0]).targets;
+}
 
 /** Every file of the folder. In a Git repository what Git ignores, such as installed packages, is not part of it. */
 function listFiles(root) {
@@ -44,7 +57,8 @@ function main(argv) {
   }
   if (rest.length !== 1 || !fs.existsSync(rest[0]) || !fs.statSync(rest[0]).isDirectory()) { console.error(`Usage: ${USAGE}`); return 2; }
   const root = path.resolve(rest[0]);
-  const rules = JSON.parse(fs.readFileSync(opts.manifest ?? path.join(opts.source, 'tooling/copy/manifest.json'), 'utf8')).check;
+  const manifest = opts.manifest ?? path.join(opts.source, 'tooling/copy/manifest.json');
+  const rules = JSON.parse(fs.readFileSync(manifest, 'utf8')).check;
 
   const files = listFiles(root);
   if (!files.length) { console.error(`check-copy: ${root} holds no file`); return 1; }
@@ -62,6 +76,20 @@ function main(argv) {
     if (!data.includes(0)) texts.set(rel, data.toString('utf8'));
   }
 
+  try {
+    const plan = planOf(opts.source, manifest, texts.get(ORIGIN));
+    for (const [rel, file] of plan) {
+      if (!have.has(rel)) bad('files', rel, 'missing');
+      else if (fs.lstatSync(path.join(root, rel)).isSymbolicLink()) continue;
+      else if (!read(rel).equals(file.data)) bad('files', rel, 'is not as AK-Core has it');
+      else if (Boolean(mode(rel) & 0o111) !== file.executable) bad('files', rel, file.executable ? 'must be executable' : 'must not be executable');
+    }
+    for (const rel of files) if (!plan.has(rel)) bad('files', rel, 'is not part of a copy');
+  } catch (e) {
+    if (!(e instanceof CopyError)) throw e;
+    findings.push(`origin: ${e.message}`);
+  }
+
   // Links, with the checker of AK-Core, so that a changed checker in the copy cannot hide anything.
   const linked = spawnSync(process.execPath, [path.join(here, '../validators/check-references.mjs'), '--root', root], { encoding: 'utf8' });
   if (linked.status !== 0) {
@@ -77,6 +105,16 @@ function main(argv) {
     const skip = new Set(off.flatMap((e) => e.rules));
     text.split('\n').forEach((line, i) => {
       for (const [name, re] of PROCESS_TEXT) if (!skip.has(name) && re.test(line)) bad('process text', `${rel}:${i + 1}`, `${name}: ${line.match(re)[0]}`);
+    });
+  }
+
+  // Private text counts everywhere, the design system included. Only the exact made-up words of the list may stay.
+  for (const [rel, text] of texts) {
+    const fine = new Set((rules.privateTextAllowed ?? []).filter((a) => a.path === rel).map((a) => a.text));
+    text.split('\n').forEach((line, i) => {
+      for (const [name, re] of PRIVATE_TEXT) {
+        for (const [found] of line.matchAll(re)) if (!fine.has(found)) bad('private text', `${rel}:${i + 1}`, `${name}: ${found}`);
+      }
     });
   }
 
@@ -136,9 +174,6 @@ function main(argv) {
     const sums = checksumList(files.filter((f) => f.startsWith(DESIGN) && f !== list).map((f) => [f.slice(DESIGN.length), read(f)]));
     if (sums !== read(list).toString('utf8')) bad('checksums', list, 'does not fit the files of the design system');
   }
-
-  const changes = texts.get('ai/CHANGES-FROM-AK-CORE.md');
-  if (!changes || !/commit [0-9a-f]{40}/.test(changes)) bad('origin', 'ai/CHANGES-FROM-AK-CORE.md', 'does not name the AK-Core commit');
 
   for (const f of findings) console.error(f);
   console.log(JSON.stringify({ check: 'copy', files: files.length, findings: findings.length }));

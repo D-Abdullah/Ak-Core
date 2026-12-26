@@ -207,8 +207,8 @@ function origin(targets, manifest, values) {
   }
 }
 
-/** The whole copy of the source tree at `source`, ready to be written. */
-export function planCopy(source, manifestFile) {
+/** The whole copy of the source tree at `source`, ready to be written. `date` is the day in the origin note. */
+export function planCopy(source, manifestFile, date = new Date().toISOString().slice(0, 10)) {
   const manifest = readJson(manifestFile);
   const targets = place(source, manifest, trackedFiles(source));
   edit(targets, manifest);
@@ -218,7 +218,7 @@ export function planCopy(source, manifestFile) {
   origin(targets, manifest, {
     commit: git(source, 'rev-parse', 'HEAD').trim(),
     version: fs.existsSync(versionFile) ? fs.readFileSync(versionFile, 'utf8').trim() : 'not numbered',
-    date: new Date().toISOString().slice(0, 10),
+    date,
   });
   languageList(source, targets, manifest);
   checksums(targets, manifest);

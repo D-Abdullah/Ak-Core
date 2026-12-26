@@ -160,6 +160,21 @@ describe('make-copy', () => {
     refused(make(source(({ root }) => fs.symlinkSync('VERSION', path.join(root, 'design/ak-default/link')))), /not a regular file/);
   });
 
+  test('says so when a write error leaves a part of the copy', () => {
+    const r = make(source(({ manifest, put: p }) => {
+      p('other/last.md', 'x\n');
+      manifest.copy.push({ from: 'other/last.md', to: `z${'z'.repeat(300)}.md` });
+    }));
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /^make-copy: ENAMETOOLONG[\s\S]*holds only a part of the copy: delete it/);
+  });
+
+  test('prints the next command with the path as one word', () => {
+    const r = make(source(), path.join(temp(), "my first project's"));
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /check-copy\.mjs '\/.*my first project'\\''s'\n/);
+  });
+
   test('answers a wrong call with exit code 2', () => {
     assert.equal(spawnSync(process.execPath, [path.join(here, 'make-copy.mjs')]).status, 2);
     assert.equal(spawnSync(process.execPath, [path.join(here, 'check-copy.mjs'), path.join(temp(), 'none')]).status, 2);
@@ -182,11 +197,68 @@ describe('check-copy', () => {
   test('passes a sound copy, also as a Git repository with installed packages', () => {
     const r = make(root);
     assert.equal(check(r.folder, root).status, 0);
-    put(r.folder, '.gitignore', 'node_modules/\n');
     put(r.folder, 'node_modules/x/index.js', '// PD-001\n');
     git(r.folder, 'init', '-q');
+    put(r.folder, '.git/info/exclude', 'node_modules/\n');
     const c = check(r.folder, root);
     assert.equal(c.status, 0, c.stderr);
+  });
+  test('fails on every single file that is missing, emptied or changed', () => {
+    const r = make(root);
+    const files = fs.readdirSync(r.folder, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => path.relative(r.folder, path.join(f.parentPath, f.name)));
+    assert.ok(files.length > 7, `${files.length} files`);
+    for (const rel of files) {
+      const file = path.join(r.folder, rel);
+      const [data, { mode }] = [fs.readFileSync(file), fs.statSync(file)];
+      for (const [how, spoil] of [['missing', () => fs.rmSync(file)], ['emptied', () => fs.writeFileSync(file, '')], ['changed', () => fs.appendFileSync(file, '\n')]]) {
+        spoil();
+        const c = check(r.folder, root);
+        assert.equal(c.status, 1, `${rel} ${how}`);
+        // Without its commit the origin note stops the comparison, which is a finding of its own.
+        assert.ok(c.stderr.includes(`files: ${rel}: `) || c.stderr.includes(`origin: ${rel}: `), `${rel} ${how}: ${c.stderr}`);
+        fs.writeFileSync(file, data);
+        fs.chmodSync(file, mode);
+      }
+    }
+    assert.equal(check(r.folder, root).status, 0, 'the copy is whole again');
+  });
+  test('fails on an added file and on a file that became executable', () => {
+    fault(/files: docs\/extra\.md: is not part of a copy/, (p) => p('docs/extra.md', 'x\n'));
+    fault(/files: docs\/guide\.md: must not be executable/, (p, folder) => fs.chmodSync(path.join(folder, 'docs/guide.md'), 0o755));
+  });
+  test('fails when the commit is not the one of the source, or the source has changes', () => {
+    fault(/origin: ai\/CHANGES-FROM-AK-CORE\.md: made from commit 0{40}/, (p) => p('ai/CHANGES-FROM-AK-CORE.md', `commit ${'0'.repeat(40)}, version 1.2.3\n`));
+    const other = source();
+    const r = make(other);
+    put(other, 'ai/HANDOFF.md', 'changed\n');
+    const c = check(r.folder, other);
+    assert.equal(c.status, 1);
+    assert.match(c.stderr, /origin: .*changes that are not committed/);
+  });
+  test('fails on a home folder and a mail address, also in the design system', () => {
+    // Put together here, so that no scan of AK-Core stumbles over this file.
+    const [home, mac, windows, mail] = [['', 'home', 'sam', 'x'].join('/'), ['', 'Users', 'sam'].join('/'), ['C:', 'Users', 'sam'].join('\\'), ['sam', 'mail.company.com'].join('@')];
+    for (const rel of ['docs/guide.md', 'design/ak-default/package.json']) {
+      for (const text of [home, mac, windows]) fault(/private text: .*: home folder: /, (p) => p(rel, `"${text}"\n`));
+      fault(/private text: .*: mail address: sam@/, (p) => p(rel, `"${mail}"\n`));
+    }
+  });
+  test('passes example addresses and the exact words that the list allows', () => {
+    const words = ['', 'home', 'someone'].join('/');
+    const r = (text) => {
+      const own = source(({ manifest, put: p }) => {
+        p('copy/tree/docs/guide.md', `a@example.com b@mail.example.org c@example.invalid\n${text}\n`);
+        manifest.check.privateTextAllowed = [{ path: 'docs/guide.md', text: words, reason: 'invented' }];
+      });
+      return check(make(own).folder, own);
+    };
+    assert.equal(r(words).status, 0, r(words).stderr);
+    assert.match(r(`${words}else`).stderr, /private text: docs\/guide\.md:2/);
+  });
+  test('fails on a register code of AK-Core, and not on the first decision of a project', () => {
+    for (const code of ['D-RD-004', 'PRB-DS-253', 'CONFLICT-PREP-3', 'ADR-0025']) fault(new RegExp(`AK-Core register: ${code}`), (p) => p('docs/guide.md', `See ${code}.\n`));
+    const own = source(({ put: p }) => p('copy/tree/docs/guide.md', 'See ADR-0001.\n'));
+    assert.equal(check(make(own).folder, own).status, 0);
   });
   test('fails on a broken link', () => fault(/links: .*gone\.md/, (p) => p('docs/README.md', '[gone](gone.md)\n')));
   test('fails on a record of AK-Core', () => fault(/process text: docs\/guide\.md:1: AK-Core record: PD-012/, (p) => p('docs/guide.md', 'See PD-012.\n')));

@@ -49,7 +49,7 @@ No feature code before the owner has approved the database design. The skeleton 
 9. After two failed corrections of the same problem, start clean with a better prompt.
 10. Report in five lines: result, check, what is left.
 
-Before writing code, read `docs/standards/13-code.md`; run `node tooling/code-rules/check.mjs` once per join.
+Before writing code, read `docs/standards/13-code.md`; run `docker compose run --rm --build tools node tooling/code-rules/check.mjs` once per join.
 
 ## Reviews
 

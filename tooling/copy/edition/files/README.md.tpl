@@ -16,6 +16,8 @@ This repository is private. It started as a copy of AK-Core and is now a project
 
 ## Start
 
+You need Docker with Compose v2 to run it, and Node 24 for the checks and tools.
+
 ```bash
 docker compose up --build --wait
 ```
@@ -30,7 +32,7 @@ Do these once, in this order.
 - [ ] Check that [ai/CHANGES-FROM-AK-CORE.md](ai/CHANGES-FROM-AK-CORE.md) names the AK-Core commit and the date of the copy. The copy tool writes them.
 - [ ] Create the GitHub repository as **private**, with the people who need it and no one else. The default branch is `main`.
 - [ ] Check the GitHub plan: private repositories on the free plan have no protected branches ([GitHub plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), checked 2026-12-25). Nothing here relies on them. A paid plan may add them as an extra layer.
-- [ ] Push the first commit of `main` yourself, before the next step.
+- [ ] Commit all the filled files and push `main` yourself, before the next step.
 - [ ] Turn on the push hook: `git config core.hooksPath .githooks`. Each person does this in each clone. To test it, run `git push --dry-run origin HEAD:master`: the output must hold the words `pre-push: refused`. (With `HEAD:main` there may be nothing to send, and then the hook has nothing to refuse.)
 - [ ] Know what the hook is: it is **no lock**. `git push --no-verify`, another clone and the GitHub web page all get past it. It only stops mistakes. It is also off, without a word, on a branch that has no `.githooks/` folder and when the file is not executable.
 - [ ] Install `jq`: without it the guards block every command.

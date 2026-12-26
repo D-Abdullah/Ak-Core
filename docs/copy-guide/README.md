@@ -17,7 +17,7 @@ node tooling/copy/make-copy.mjs ../first-project
 node tooling/copy/check-copy.mjs ../first-project
 ```
 
-The first command writes the files and records the AK-Core commit in `ai/CHANGES-FROM-AK-CORE.md`. It never pushes, creates no remote and installs nothing. The second must end with `"findings":0`.
+The first command writes the files and records the AK-Core commit in `ai/CHANGES-FROM-AK-CORE.md`. It never pushes, creates no remote and installs nothing. The second compares every file with AK-Core and must end with `"findings":0`. Run it before you change anything in the copy, and with AK-Core still at the same commit.
 
 To try the whole path first, run `node tooling/copy/rehearse.mjs <another empty folder>`. It also builds the design system and runs the checks and tests that need no application packages.
 
