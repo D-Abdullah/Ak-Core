@@ -1,6 +1,7 @@
 ---
 name: codex-review
 description: Get an independent Codex review of a diff, path, document or plan through the project's adapter. Use before merging significant work, before gates and releases, and when a second model's adversarial opinion is needed. Read-only; never edits.
+disable-model-invocation: true
 ---
 # Codex review
 
