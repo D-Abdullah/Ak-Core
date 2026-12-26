@@ -11,6 +11,5 @@
  {"card":"Tabs","check":"keyboard","rule":"focus-low-contrast","finding":"نظرة عامة","places":{"light@default@ltr":[35],"dark@default@ltr":[35],"hc@default@ltr":[35],"hc-dark@default@ltr":[35],"forced-colors@default@ltr":[35],"light@default@rtl":[35]},"task":"T2.2"},
  {"card":"Tabs","check":"keyboard","rule":"focus-low-contrast","finding":"Overview","places":{"light@default@ltr":[33],"dark@default@ltr":[33],"hc@default@ltr":[33],"hc-dark@default@ltr":[33],"forced-colors@default@ltr":[33],"light@default@rtl":[33]},"task":"T2.2"},
  {"card":"TemplateAdminDetail","check":"keyboard","rule":"focus-low-contrast","finding":"نظرة عامة","places":{"light@default@ltr":[32],"dark@default@ltr":[32],"hc@default@ltr":[32],"hc-dark@default@ltr":[32],"forced-colors@default@ltr":[32],"light@default@rtl":[32]},"task":"T3.3"},
- {"card":"TemplateAdminDetail","check":"keyboard","rule":"focus-low-contrast","finding":"Overview","places":{"light@default@ltr":[30],"dark@default@ltr":[30],"hc@default@ltr":[30],"hc-dark@default@ltr":[30],"forced-colors@default@ltr":[30],"light@default@rtl":[30]},"task":"T3.3"},
- {"card":"TemplateWebHome","check":"speed","rule":"page-slow-paint","finding":"the largest paint comes later than 2500 ms on a slow phone","places":{"390px@default@ltr":[96]},"task":"T3.1"}
+ {"card":"TemplateAdminDetail","check":"keyboard","rule":"focus-low-contrast","finding":"Overview","places":{"light@default@ltr":[30],"dark@default@ltr":[30],"hc@default@ltr":[30],"hc-dark@default@ltr":[30],"forced-colors@default@ltr":[30],"light@default@rtl":[30]},"task":"T3.3"}
 ]

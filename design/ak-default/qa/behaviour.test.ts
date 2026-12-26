@@ -471,6 +471,69 @@ for (const [lang, forward] of [['en', 'ArrowRight'], ['ar', 'ArrowLeft']]) {
   check('T2.3', `month calendar ${lang}: every day button has its date as YYYY-MM-DD, and "ak-day" sends it with the label`, !dated.length && sent.length === 1 && sent[0].date === '2027-03-17' && sent[0].label === words, { sent, dated: dated.slice(0, 2) });
   check('T2.3', `month calendar ${lang}: a full day is not chosen; Page Down asks for the next month and Page Up stops at the limit`, after === '17' && asked === '1', { after, asked }); await p.close(); }
 
+// ── T1.8: the bold home page on paper. Every text of the five steps becomes a link: the PDF then tells the page and the place of each line, and no PDF reader is needed.
+// The sheet and the heading of the next section are links too: the text may not lie over or under them. The real fonts are used, because the page breaks depend on them.
+for (const lang of ['en', 'ar']) for (const format of ['A4', 'Letter']) {
+  const p = await browser.newPage({ viewport: { width: 1280, height: 800 } }); await p.goto(`file://${join(DS, 'components', 'TemplateWebHome', 'preview.html')}`);
+  for (const f of ['tokens.css', 'components/bundle.css']) await p.addStyleTag({ url: `file://${join(DS, f)}` });
+  const { names, padding } = await p.evaluate(async (l: string) => {
+    for (const other of document.querySelectorAll<HTMLElement>(`.pv-panel:not([lang="${l}"])`)) other.style.display = 'none';
+    await document.fonts.ready;
+    const panel = document.querySelector(`.pv-panel[lang="${l}"]`)!, names: string[] = [];
+    const link = (name: string) => { const a = document.createElement('a'); a.href = `https://mark.invalid/${name}`; names.push(name); return a; };
+    const wrap = (e: Element, name: string) => { const a = link(name); a.append(...e.childNodes); e.append(a); };
+    panel.querySelectorAll('.ak-follow__steps > li').forEach((li, i) => { for (const e of li.querySelectorAll('time, h3, p')) wrap(e, `step-${i + 1}-${e.localName}`); });
+    const sheet = link('sheet'); sheet.style.cssText = 'position: absolute; inset: 0'; sheet.textContent = '\u00a0'; panel.querySelector('.ak-follow .ak-request')!.append(sheet);
+    wrap(panel.querySelector('.ak-ledger > h2')!, 'next');
+    return { names, padding: parseFloat(getComputedStyle(panel.querySelector('.ak-ledger')!).paddingBlockStart) }; }, lang);
+  const pdf = (await p.pdf({ format, printBackground: true })).toString('latin1'); await p.close();
+  const objects = new Map([...pdf.matchAll(/(\d+) 0 obj\s([^]*?)\sendobj/g)].map((m) => [m[1], m[2]]));
+  type Line = { name: string; page: number; x1: number; y1: number; x2: number; y2: number };
+  const lines: Line[] = [...objects.values()].filter((o) => /\/Type \/Page\b/.test(o)).flatMap((o, page) => [...(/\/Annots \[([^\]]*)\]/.exec(o)?.[1] ?? '').matchAll(/(\d+) 0 R/g)].flatMap((ref) => {
+    const mark = objects.get(ref[1]) ?? '', name = /mark\.invalid\/([\w-]+)/.exec(mark)?.[1], r = /\/Rect\s*\[([^\]]+)\]/.exec(mark)?.[1].trim().split(/\s+/).map(Number);
+    return name && r ? [{ name, page, x1: r[0], y1: r[1], x2: r[2], y2: r[3] }] : []; }));
+  // the lines of one heading stand close together, so only different texts are compared; y grows upwards, and a CSS pixel is 0.75 points
+  const steps = lines.filter((a) => a.name.startsWith('step-')), next = lines.find((a) => a.name === 'next');
+  const over = steps.flatMap((a) => lines.filter((b) => b.name !== 'next' && a.name !== b.name && a.page === b.page && Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1) > 1 && Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1) > 1).map((b) => `page ${a.page + 1}: ${a.name} and ${b.name}`));
+  const under = steps.filter((a) => !next || a.page > next.page || (a.page === next.page && a.y1 < next.y2 + padding * 0.75 - 1)).map((a) => `page ${a.page + 1}: ${a.name} under the next section`);
+  const lost = names.filter((n: string) => !lines.some((a) => a.name === n));
+  check('T1.8', `bold home page on ${format}, ${lang}: all five steps are printed, and nothing lies over them`, names.length === 17 && !lost.length && !over.length && !under.length, { marks: names.length, lost, over, under }); }
+
+// ── T1.8: the floor plan in forced colours. Fill and stroke are not replaced by the browser, so the drawing itself has to take the colours of the palette
+for (const colorScheme of ['light', 'dark'] as const) {
+  const c = await browser.newContext({ forcedColors: 'active', colorScheme, reducedMotion: 'reduce' }), p = await c.newPage(); await p.goto(`file://${join(DS, 'components', 'TemplateWebHome', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const got = await p.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('i')), system = (name: string) => { probe.style.color = name; return getComputedStyle(probe).color; }, ink = system('CanvasText'), paper = system('Canvas');
+    const all = (selector: string) => [...document.querySelectorAll(selector)], wrong = new Set<string>(), parts = ['wall', 'line', 'fill', 'measure'].map((x) => `.ak-floor__${x}`);
+    for (const part of parts) for (const e of all(part)) if (getComputedStyle(e).stroke !== ink) wrong.add(`${part}: stroke ${getComputedStyle(e).stroke}`);
+    for (const e of all('.ak-floor__fill')) if (getComputedStyle(e).fill !== paper) wrong.add(`shelf: fill ${getComputedStyle(e).fill}`);
+    for (const e of all('.ak-floor__pin')) { const s = getComputedStyle(e); if (s.outlineStyle !== 'solid' || s.outlineColor !== ink) wrong.add(`pin: outline ${s.outlineStyle} ${s.outlineColor}`); }
+    return { ink, paper, missing: [...parts, '.ak-floor__pin'].filter((x) => !all(x).length), wrong: [...wrong] }; });
+  // the second plan is a copy of the first one, and the styles of a copy cannot be read. Its picture can: the tokens are warm, the palette is pure black and white, so every pixel has to be a plain grey. The labels are hidden, because the edges of smoothed letters can be coloured
+  await p.addStyleTag({ content: '.ak-floor > :not(svg) { visibility: hidden; }' });
+  const plan = p.locator('.pv-panel[lang="en"] .ak-follow .ak-floor__drawing'), shot = (await plan.screenshot()).toString('base64');
+  const picture = await p.evaluate(async (data: string) => { const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode();
+    const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height; const pen = canvas.getContext('2d')!; pen.drawImage(image, 0, 0); const d = pen.getImageData(0, 0, canvas.width, canvas.height).data;
+    let warm = 0, ink = 0; const paper = d[4 * (canvas.width * 3 + canvas.width - 3)]; for (let i = 0; i < d.length; i += 4) { if (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 3) warm++; if (Math.abs(d[i] - paper) > 250) ink++; } return { warm, ink }; }, shot);
+  check('T1.8', `forced colours, ${colorScheme} palette: walls, lines, shelves, measure and pin of the floor plan have the text colour of the palette`, got.ink !== got.paper && !got.missing.length && !got.wrong.length && picture.warm === 0 && picture.ink > 1000, { ...got, picture }); await c.close(); }
+
+// ── T1.8: 200% text on a narrow phone. The shell cuts what is wider than itself and nobody can scroll there, so the width of the document says nothing: every line of text is measured against the shell
+for (const lang of ['en', 'ar']) for (const width of [360, 320]) {
+  const p = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateWebHome', 'preview.html')}`);
+  for (const f of ['tokens.css', 'components/bundle.css']) await p.addStyleTag({ url: `file://${join(DS, f)}` });
+  await p.addStyleTag({ content: 'html { font-size: 200% !important; } body, .pv-panel { margin: 0 !important; padding: 0 !important; border: 0 !important; }' });
+  const got = await p.evaluate(async (l: string) => {
+    for (const other of document.querySelectorAll<HTMLElement>(`.pv-panel:not([lang="${l}"])`)) other.style.display = 'none';
+    await document.fonts.ready;
+    const shell = document.querySelector(`.pv-panel[lang="${l}"] .ak-shell.ak-home`)!, box = shell.getBoundingClientRect(), cut: string[] = []; let lines = 0;
+    // text for screen readers only is cut on purpose, and a part that scrolls by itself can be read
+    const skip = (e: Element | null): boolean => { for (; e && e !== shell; e = e.parentElement) { const s = getComputedStyle(e); if (e.clientWidth === 1 || s.clipPath !== 'none' || /auto|scroll/.test(s.overflowX) || s.visibility === 'hidden') return true; } return false; };
+    const walk = document.createTreeWalker(shell, NodeFilter.SHOW_TEXT), range = document.createRange();
+    while (walk.nextNode()) { const t = walk.currentNode; if (!t.textContent!.trim() || skip(t.parentElement)) continue;
+      range.selectNodeContents(t); for (const r of range.getClientRects()) { if (!r.width) continue; lines++; if (r.right > box.right + 1 || r.left < box.left - 1) cut.push(`${t.textContent!.trim().slice(0, 30)}: ${Math.round(r.left - box.left)} to ${Math.round(r.right - box.left)} of ${Math.round(box.width)}`); } }
+    return { lines, width: Math.round(box.width), cut: cut.slice(0, 6), count: cut.length }; }, lang);
+  check('T1.8', `bold home page, ${lang}, ${width} px with 200% text: no line of text is cut at the edge`, got.lines > 40 && !got.count, got); await p.close(); }
+
 // ── T2.3: the chart adapter
 await chartCases(browser, check, DS);
 

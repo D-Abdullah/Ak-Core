@@ -1,24 +1,50 @@
 - region "العربية":
   - paragraph: الواجهة الرئيسية
-  - region "أرسل طلبك واعرف أين وصل في كل خطوة":
-    - paragraph: الطلبات والمستندات في مكان واحد
-    - heading "أرسل طلبك واعرف أين وصل في كل خطوة" [level=1]
-    - paragraph: يعرض كل طلب من يعمل عليه، وما الذي ما زال ناقصًا، ومتى تتوقع الرد، وتبقى مستنداته وتعليقاته معه.
+  - region "أرسل طلبك مرة واحدة، وتابعه خطوة بخطوة.":
+    - heading "أرسل طلبك مرة واحدة، وتابعه خطوة بخطوة." [level=1]:
+      - text: أرسل طلبك مرة واحدة،
+      - strong: وتابعه خطوة بخطوة.
+    - paragraph: لكل طلب مسؤول معروف وموعد للرد، ومستنداته وتعليقاته معه في مكان واحد.
     - link "ابدأ طلبًا":
       - /url: "#"
-    - link "تعرّف على طريقة العمل":
+    - link "تابع طلبًا كاملًا":
       - /url: "#"
-    - paragraph: صلاحيات حسب الدور رد خلال يومَي عمل كل خطوة مسجّلة
-    - img "مكان الصورة (يضعها المنتج)"
+    - article "تأكيد مخطط غرفة القراءة":
+      - paragraph: الطلب 1042 · مشروع أطلس
+      - heading "تأكيد مخطط غرفة القراءة" [level=2]
+      - text: ينتظر معلومة
+      - img "مخطط غرفة القراءة، وعلامة على مخرج الطوارئ"
+      - text: الرفوف غرفة القراءة العرض غير مكتوب
+      - paragraph:
+        - strong: عمر نبيل
+      - paragraph: كم عرض مخرج الطوارئ؟ لا أجده في المخطط.
+      - time: 2 مارس، 11:05 ص
+      - term: الطلب من
+      - definition: ليلى حسن
+      - term: الرد قبل
+      - definition: 3 مارس 2027
 - region "English":
   - paragraph: Hero
-  - region "Send a request and see where it stands at every step":
-    - paragraph: Requests and documents in one place
-    - heading "Send a request and see where it stands at every step" [level=1]
-    - paragraph: Each request shows who is working on it, what is still missing and when to expect a reply; its documents and comments stay with it.
+  - region "Send a request once. See every step.":
+    - heading "Send a request once. See every step." [level=1]:
+      - text: Send a request once.
+      - strong: See every step.
+    - paragraph: Each request has a person, a reply date, and its documents and comments in one place.
     - link "Start a request":
       - /url: "#"
-    - link "See how it works":
+    - link "Follow one request":
       - /url: "#"
-    - paragraph: Access by role Reply within 2 working days Every step recorded
-    - img "Image slot (supplied by the product)"
+    - article "Confirm the reading room floor plan":
+      - paragraph: Request 1042 · Project Atlas
+      - heading "Confirm the reading room floor plan" [level=2]
+      - text: Waiting for a detail
+      - img "Floor plan of the reading room with a mark at the emergency exit"
+      - text: Shelves Reading room Width missing
+      - paragraph:
+        - strong: Omar Nabil
+      - paragraph: How wide is the emergency exit? I cannot find it on the plan.
+      - time: 2 Mar, 11:05 AM
+      - term: Sent by
+      - definition: Layla Hassan
+      - term: Reply by
+      - definition: 3 Mar 2027

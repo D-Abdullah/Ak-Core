@@ -65,7 +65,7 @@ export const REDUCED: string[] = ['duration-base', 'duration-slow', 'duration-de
 // built: false = declared, but no card shows it yet. The build compares this list with the cards (check-motion.ts).
 export type SignatureMoment = { id: string; card: string; built: boolean; purpose: string; still: string };
 export const SIGNATURE_MOMENTS: SignatureMoment[] = [
-  { id: 'landing-hero', card: 'TemplateWebHome', built: false, purpose: 'Shows the product at work when the landing page opens for the first time.', still: 'The finished scene is there from the first frame.' },
+  { id: 'landing-hero', card: 'TemplateWebHome', built: true, purpose: 'Shows the product at work when the landing page opens for the first time.', still: 'The finished scene is there from the first frame.' },
   { id: 'onboarding-complete', card: 'TemplateOnboarding', built: false, purpose: 'Confirms that the setup is finished and shows what the person can do now.', still: 'The finished state with its message and its next action, without a change.' },
   { id: 'checkout-success', card: 'TemplateCheckout', built: false, purpose: 'Confirms that the payment worked and that the order exists.', still: 'The confirmation with the order number, without a change.' },
 ];

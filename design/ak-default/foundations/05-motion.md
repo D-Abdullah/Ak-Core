@@ -68,7 +68,7 @@ A product has exactly three signature moments, or none when it uses only the lev
 
 | Moment | Page | Purpose | Still alternative | Status |
 | --- | --- | --- | --- | --- |
-| `landing-hero` | TemplateWebHome | Shows the product at work when the landing page opens for the first time. | The finished scene is there from the first frame. | PLANNED |
+| `landing-hero` | TemplateWebHome | Shows the product at work when the landing page opens for the first time. | The finished scene is there from the first frame. | IMPLEMENTED |
 | `onboarding-complete` | TemplateOnboarding | Confirms that the setup is finished and shows what the person can do now. | The finished state with its message and its next action, without a change. | PLANNED |
 | `checkout-success` | TemplateCheckout | Confirms that the payment worked and that the order exists. | The confirmation with the order number, without a change. | PLANNED |
 

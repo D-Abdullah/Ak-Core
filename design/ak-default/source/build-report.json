@@ -99,7 +99,7 @@
    }
   ]
  },
- "unusedProductScaleTokens": 128,
+ "unusedProductScaleTokens": 126,
  "unusedTokens": [
   {
    "name": "blur-md",
@@ -203,10 +203,6 @@
   },
   {
    "name": "container-prose-ar",
-   "reason": "page grid for product layouts"
-  },
-  {
-   "name": "container-wide",
    "reason": "page grid for product layouts"
   },
   {
@@ -588,10 +584,6 @@
   {
    "name": "size-control-default",
    "reason": "product-facing value (media dimming, control heights per density)"
-  },
-  {
-   "name": "space-section-lg",
-   "reason": "scale step offered to product code"
   },
   {
    "name": "space-stack-2xl",
