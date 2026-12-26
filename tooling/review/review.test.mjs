@@ -89,6 +89,23 @@ test('refuses a deleted environment file, a secret in the request and a secret o
   refused(removed, /would hold a secret/);
   assert.doesNotMatch(removed.stdout + removed.stderr, new RegExp(FAKE_KEY));
 });
+test('a secret file renamed to a harmless name is still refused', () => {
+  const key = ['server', 'pem'].join('.');
+  // Nearly the same content, so that Git would take it for a rename and show only the new name, if it were let.
+  const text = 'line one\nline two\nline three\nline four\n';
+  refused(pack(fixture({ [key]: null, 'notes.txt': `${text}line five\n` }, { base: { [key]: text } })), /may hold a secret/);
+});
+test('raw self-test transcripts stay out of the diff, and the pack names them', () => {
+  const runs = ['ai/prep/evidence/codex-selftest/runs/a.log', 'ai/evidence/codex-selftest/runs/b.json'];
+  const f = fixture({ ...Object.fromEntries(runs.map((r) => [r, 'HOSTILE-TEXT\n'])), 'src/total.js': 'export const total = 2;\n' });
+  const dir = pack(f).stdout.trim();
+  const read = (n) => fs.readFileSync(path.join(dir, n), 'utf8');
+  for (const n of ['diff.patch', 'codex-input.md']) assert.doesNotMatch(read(n), /HOSTILE-TEXT/);
+  assert.match(read('diff.patch'), /total = 2/);
+  assert.match(read('pack.md'), /Left out of the diff/);
+  const left = read('pack.md').split('Left out of the diff')[1].split('\n\n')[0];
+  for (const r of runs) assert.ok(left.includes(`\n- ${r}`), `not named as left out: ${r}`);
+});
 test('a high-risk file cannot be called normal', () => {
   refused(pack(fixture({ 'src/auth/session.js': 'export {};\n' }), '--lane', 'normal'), /cannot be reviewed as normal/);
 });
@@ -514,4 +531,72 @@ test('a stopped line of the request can be shown too', () => {
   const r = pack(f, '--not-secret', 'request, How to run:1=a selector of the form');
   assert.equal(r.status, 0, r.stderr);
   assert.match(fs.readFileSync(path.join(r.stdout.trim(), 'pack.md'), 'utf8'), /id=field1\)x \[shown on purpose, line 1: looks like a key; the reason given: a selector of the form\]/);
+});
+
+const gaps = (...open) => findings('').coverage.map((c) => (open.includes(c.standard) ? { ...c, state: 'not-checked' } : c));
+
+test('verify refuses a pass with a gap in what a reviewer answers for: its own subjects in high-risk work, else 1 to 3', () => {
+  const f = fixture();
+  const judge = (lane, reviewer, coverage, result = 'pass') => {
+    const dir = pack(f, ...(lane ? ['--lane', lane] : [])).stdout.trim();
+    return run(f.dir, 'verify', dir, save(dir, findings(f.head, { reviewer, coverage, result })));
+  };
+  for (const n of [1, 2, 3]) refused(judge(null, 'codex', gaps(n)), new RegExp(`cannot leave standard ${n} not checked`));
+  assert.equal(judge(null, 'codex', gaps(4, 6, 9)).status, 0);
+  assert.equal(judge(null, 'codex', gaps(3), 'could-not-judge').status, 0);
+  // Each of two reviewers is told to mark the subjects of the other one as not checked, and may pass so.
+  assert.equal(judge('high', 'A', gaps(3, 4, 6, 9)).status, 0);
+  assert.equal(judge('high', 'B', gaps(1, 2, 5, 7, 8, 10)).status, 0);
+  refused(judge('high', 'A', gaps(3, 7)), /cannot leave standard 7 not checked/);
+  refused(judge('high', 'B', gaps(1, 9)), /cannot leave standard 9 not checked/);
+  // A reviewer that is neither of the two covers all ten, and in high-risk work a pass of it may leave none open.
+  for (const n of [3, 9]) refused(judge('high', 'codex', gaps(n)), new RegExp(`cannot leave standard ${n} not checked`));
+  // The message says how one of the two is named; any other name is held to all ten.
+  refused(judge('high', 'Reviewer A', gaps(9)), /"reviewer" is exactly A or B/);
+});
+
+test('the names left out of the diff stand in pack.json and on the page, and a diff left out whole is refused', () => {
+  const name = 'ai/evidence/codex-selftest/runs/a.log';
+  const f = fixture({ [name]: 'HOSTILE-TEXT\n', 'src/total.js': 'export const total = 2;\n' });
+  const r = pageOf(f, null, findings(f.head));
+  assert.match(r.stdout, /Left out of the diff, no reviewer saw these:\n- ai\/evidence\/codex-selftest\/runs\/a\.log\n/);
+  const dir = pack(f).stdout.trim();
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'pack.json'), 'utf8')).left, [name]);
+  refused(pack(fixture({ [name]: 'x\n' })), /nothing to review/);
+});
+
+// The pack is scanned in a repository of its own. Nothing that Git is told on this machine may hide a file there.
+const packWith = (f, env) => spawnSync(process.execPath, [TOOL, 'pack', '--base', f.base, '--request', f.file],
+  { cwd: f.dir, encoding: 'utf8', env: { ...process.env, ...env } });
+const keyed = () => fixture(undefined, { request: REQUEST.replace('text for How to run', `run with ${FAKE_KEY}`) });
+const homeWith = (files) => {
+  const home = temp();
+  for (const [name, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(home, name)), { recursive: true });
+    fs.writeFileSync(path.join(home, name), text.replaceAll('HOME', home));
+  }
+  return { HOME: home, XDG_CONFIG_HOME: path.join(home, '.config') };
+};
+const foundInPack = /SECRET pack\.md:\d+ /;
+
+test('the pack scan reads files that the ignore file of the user leaves out', () => {
+  refused(packWith(keyed(), homeWith({ '.config/git/ignore': '*.md\n' })), foundInPack);
+});
+test('the pack scan reads files that a Git template of the user excludes', () => {
+  const env = homeWith({ '.gitconfig': '[init]\n\ttemplateDir = HOME/template\n', 'template/info/exclude': '*.md\n' });
+  refused(packWith(keyed(), env), foundInPack);
+  refused(packWith(keyed(), { ...env, GIT_TEMPLATE_DIR: path.join(env.HOME, 'template') }), foundInPack);
+});
+test('the pack scan does not follow a GIT_DIR of the caller', () => {
+  const clean = fixture();
+  const r = packWith(clean, { GIT_DIR: path.join(clean.dir, '.git') });
+  assert.equal(r.status, 0, r.stderr);
+  const f = keyed();
+  refused(packWith(f, { GIT_DIR: path.join(f.dir, '.git') }), foundInPack);
+});
+
+test('the scanner names the file that holds the list of refused names', () => {
+  const scanner = fs.readFileSync(path.join(HERE, '../validators/scan-secrets.mjs'), 'utf8');
+  const named = scanner.match(/The names that [^\n]*\((tooling\/[\w./-]+)\)/)[1];
+  assert.match(fs.readFileSync(path.join(HERE, '../..', named), 'utf8'), /const SECRET_FILE = /);
 });

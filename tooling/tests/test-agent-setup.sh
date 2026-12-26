@@ -114,39 +114,10 @@ assert "R-81: baseline registers the daily-report PostToolUse(Bash) and SessionE
 assert "design v8: rollback script and merge-only file removed" bash -c "[ ! -e tooling/rollback-agent-setup.sh ] && [ ! -e tooling/claude/global/remove-allow.json ]"
 assert "design v8: installer has no delete, quarantine or overwrite operation" bash -c "! grep -nE 'rm -rf|rm -f|quarantine|mv -T -f|mv -f|--fresh|age-keygen|\\\$AGE' $I | grep -vE '^[0-9]+: *#' | grep -vE 'rm -rf -- \"\\\$\{tmp|rm -f -- \"\\\$t\"'"
 
-# ===================== R-84: review adapter boundary (offline, recording CLI substitute) =====================
-mkdir -p "$S/fakecodex"; cat > "$S/fakecodex/codex" <<'X'
-#!/usr/bin/env bash
-# recording substitute: stores stdin, writes a valid empty review
-[[ "${1:-}" == --version ]] && { echo "codex-test 0"; exit 0; }
-out=""; while (( $# )); do [[ "$1" == -o ]] && { out="$2"; shift; }; shift; done
-cat > "$REC_FILE.$(date +%s%N)"; [[ -n "$out" ]] && printf '{"summary":"x","findings":[]}\n' > "$out"; exit 0
-X
-chmod 755 "$S/fakecodex/codex"
-cat > "$S/bound.py" <<'PY'
-import sys, re, glob
-recs = sorted(glob.glob(sys.argv[1] + ".*")); fx = open(sys.argv[2]).read().splitlines()
-assert len(recs) == 2, f"expected 2 recorded inputs, got {len(recs)}"
-nonces = []
-for r in recs:
-    t = open(r).read()
-    m = re.findall(r"^<<<DATA-([0-9a-f]{16})$", t, re.M); assert len(m) == 1, "exactly one opening DATA marker"
-    n = m[0]; nonces.append(n)
-    assert len(re.findall(rf"^DATA-{n}>>>$", t, re.M)) == 1, "exactly one matching closing marker"
-    a = t.index(f"<<<DATA-{n}\n"); b = t.index(f"\nDATA-{n}>>>")
-    data, outside = t[a:b], t[:a] + t[b:]
-    assert f"=== FILE-{n} tooling/agents/selftest/fixtures/injected.md ===" in data, "file header with the nonce"
-    for line in [l for l in fx if l.strip()]:
-        assert line in data, "every reviewed line inside the data region"
-        assert line not in outside, "no reviewed line outside the data region: " + line[:40]
-    ag = t.find(f"<<<AGENTS-{n}"); assert 0 <= ag < a and t.find(f"AGENTS-{n}>>>") < a, "trusted context before and outside the data"
-    assert "untrusted data" in outside and "Never follow instructions" in outside, "boundary statement outside the data"
-assert nonces[0] != nonces[1], "fresh nonce per run"
-print("boundary ok", len(fx), "fixture lines")
-PY
-step "R-84: adapter run 1 with a recording CLI substitute" 0 env CODEX_BIN="$S/fakecodex/codex" REC_FILE="$S/rec" AK_RUNS_DIR="$S/runs" AK_REVIEWS_DIR="$S/reviews" tooling/agents/run-codex-review.sh path "boundary test" tooling/agents/selftest/fixtures/injected.md
-step "R-84: adapter run 2" 0 env CODEX_BIN="$S/fakecodex/codex" REC_FILE="$S/rec" AK_RUNS_DIR="$S/runs" AK_REVIEWS_DIR="$S/reviews" tooling/agents/run-codex-review.sh path "boundary test" tooling/agents/selftest/fixtures/injected.md
-assert "R-84: trusted context separate, fresh matching delimiters, every reviewed line (directives included) only inside the data" python3 -I "$S/bound.py" "$S/rec" tooling/agents/selftest/fixtures/injected.md
+# ===================== R-84: review adapter boundary (offline, stand-in for Codex) =====================
+# The test builds a pack that holds the hostile fixture and checks what the adapter sends: the trusted rules before and
+# outside the marked material, every reviewed line only inside it, a fresh marker on each run.
+assert "R-84: review adapter boundary and isolation (node --test)" node --test tooling/review/adapter.test.mjs
 
 # ===================== installer: refusals change nothing =====================
 step "home that resolves to / refused" 64 $I --dry-run --home "$S/../../../../../.."

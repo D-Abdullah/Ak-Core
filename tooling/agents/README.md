@@ -5,11 +5,11 @@ was removed in Codex 0.154.0. Grok Build stays disabled until the AK3 ADR (D-12)
 
 | File | Purpose |
 |---|---|
-| `run-codex-review.sh` | Read-only review. `diff <base-ref> <scope>`, `path <scope> <file>...` or `pack <pack-dir>` (a pack of `tooling/review/review.mjs`, with its own findings schema). Output JSON in `ai/runs/`, copy in `ai/reviews/`. |
+| `run-codex-review.sh` | Read-only review, in one form: `pack <pack-dir>`, a pack of `tooling/review/review.mjs` with its own prompt and findings schema (`tooling/review/findings.schema.json`). The former modes `diff` and `path` are refused (CR-047). Output JSON in `ai/runs/`, copy in `ai/reviews/`. |
 | `run-codex-task.sh` | Scoped implementation in a new worktree on `agent/codex/<task-id>`; never commits, merges or pushes. |
 | `build-prompts.sh` | Generates `agent-kit/prompts/<nn>-<NAME>.md` from `AK-Core-Master-Prompt.md` (default P21). Generated files are not edited. |
-| `selftest/run-selftest.sh` | Self-test (a)–(d) with fixtures in `selftest/fixtures/`; evidence in `ai/prep/evidence/codex-selftest/`. |
-| `../../agent-kit/schemas/review-findings.schema.json` | The only findings schema (Appendix A.2). |
+| `selftest/run-selftest.sh` | Self-test (a)–(e) with fixtures in `selftest/fixtures/`; evidence in `ai/prep/evidence/codex-selftest/`. |
+| `../../agent-kit/schemas/review-findings.schema.json` | Findings schema of a review without a pack (Appendix A.2). The adapter does not use it. |
 
 ## Verified environment (2026-12-06/07; version and model rows updated 2026-12-20)
 
@@ -25,18 +25,35 @@ was removed in Codex 0.154.0. Grok Build stays disabled until the AK3 ADR (D-12)
 
 - Reviews run in an empty temporary workspace, ephemeral (no Codex session files), with `--sandbox read-only`,
   `-c approval_policy="never"` and `-c web_search="disabled"` on the command line, so the reviewed tree cannot steer the
-  reviewer through its own AGENTS.md or `.codex/` config. Trusted context: AGENTS.md as committed on the base ref (diff
-  mode) or on `main` (path mode). Code outside the material (callers, contracts) is not visible to the reviewer.
-- The read-only sandbox limits writes, not reads elsewhere on disk (ASSUMPTION), so the adapter itself controls what is
-  sent: path mode accepts only tracked, non-ignored files inside the repository; diff mode is computed with
-  `--no-renames`; secret-bearing paths (dot-env files, key and credential files, key stores) are refused, resolved through
-  symlinks and case-insensitive.
+  reviewer through its own AGENTS.md or `.codex/` config. Trusted context: AGENTS.md as committed on the base of the
+  pack. Codex has no repository access: code outside the pack is not visible to it.
+- The read-only sandbox limits writes, not reads elsewhere on disk (ASSUMPTION), so the adapter sends two files of a
+  pack under `.scratch/` of this repository and no other: `codex-input.md` as the text and `findings.schema.json` as the
+  shape of the answer. It takes a private copy of each and sends it only when `review.mjs outgoing` accepts it: the
+  prompt and the standards of this repository word for word, one pair of the material markers with nothing after it, the
+  schema of this repository byte for byte, and no key.
+- The trusted context in front of the input is AGENTS.md of the base that `pack.json` names. It is scanned with the
+  rest, as one file, and that file is sent. A folder written by hand can name any commit as its base: in a run by hand the
+  person who approves the call relies on that choice. The unattended approver allows a pack only when AGENTS.md at its
+  base is the one of the launch; it cannot stop the run from changing `pack.json` between its answer and the adapter's
+  read of it.
+- Not checked: the material between the markers. A folder written or changed by hand can put any text there, and the
+  text is scanned for keys only. A pack whose base holds another prompt, standards or schema than the working tree is
+  refused, so a change to those files goes to the other reviewer (`independent-reviewer`), not to Codex.
+- What enters a pack is decided by `review.mjs`: the diff of committed changes only, computed with `--no-renames`, from
+  a clean tree; a change that touches a secret-bearing path (dot-env files, key and credential files, key stores) is
+  refused, case-insensitive; raw self-test transcripts are left out, named in `pack.json` and on the result page, and a
+  change that holds nothing else is refused.
+- A document or a plan is reviewed as the change that holds it: there is no review of files as they are.
 - Task runs refuse a base that tracks secret-bearing files and a secret-bearing prompt path; network is off unless
   `AK_CODEX_NETWORK=1`; the adapter never commits, merges, pushes or removes the worktree; Codex cannot write `.git`
   inside workspace-write (PARTIALLY_VERIFIED; self-test (c) asserts the task branch tip still equals the base).
-- Reviewed material is wrapped in nonce-delimited markers (also on every file header) and declared untrusted; findings
-  that report injected instructions are surfaced to the owner.
-- Review output is validated against the schema's structure before it is copied to `ai/reviews/`.
+- The pack wraps the reviewed material in nonce-delimited markers and declares it untrusted; findings that report
+  injected instructions are surfaced to the owner.
+- Review output is checked against the pack (`review.mjs verify`) before it is copied to `ai/reviews/`. A `pass` with
+  standard 1, 2 or 3 not checked is refused. In high-risk work reviewer A or B (exactly that name) answers for its own
+  subjects instead, and any other reviewer may leave none of the ten unchecked. A
+  stored review is no passed review: `review.mjs page` says the result.
 - The review pack (`tooling/review/review.mjs`) hides a value beside a name such as "password" only when it is one plain
   literal. The pack lists every hidden place, and the result page shows the list to the person who merges. A value that
   cannot be hidden safely and looks like a real key stops the pack. An agent passes that stop with `--not-secret` for one
@@ -54,8 +71,8 @@ was removed in Codex 0.154.0. Grok Build stays disabled until the AK3 ADR (D-12)
 
 | Situation | Use |
 |---|---|
-| Before merging significant work, before every gate | `run-codex-review.sh diff origin/main "<scope>"` (+ `independent-reviewer` for auth, money, permissions, migrations, agent configuration) |
-| Documents, plans, change requests | `run-codex-review.sh path "<scope>" <files>` |
+| Before merging significant work, before every gate | `review.mjs pack --base origin/main --request <file>`, then `run-codex-review.sh pack <pack-dir>` (+ `independent-reviewer` for auth, money, permissions, migrations, agent configuration) |
+| Documents, plans, change requests | The same, with a base before the commits that hold them |
 | Second implementer for a task with written acceptance criteria | `run-codex-task.sh <task-id> <prompt-file>` |
 | Interactive back-and-forth with Codex | owner runs `codex` (interactive default config); not review evidence |
 

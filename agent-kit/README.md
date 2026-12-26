@@ -8,7 +8,7 @@
 | Path | Content |
 |---|---|
 | [prompts/](prompts/README.md) | `21-INDEPENDENT-REVIEW.md` (generated, never edited) and `ds-audit-ak-default.md` (written by hand) |
-| [schemas/](schemas/README.md) | `review-findings.schema.json`, the result of an independent review |
+| [schemas/](schemas/README.md) | `review-findings.schema.json`, the result of a review without a review pack |
 
 Skills, catalogs, templates, markets and evals of `AK-CORE.md` 3.1 are `PLANNED` here (stages AK2 to AK8). The evaluation
 set of the way of working already exists in [`tooling/evals/`](../tooling/evals/README.md).

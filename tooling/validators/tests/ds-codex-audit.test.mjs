@@ -34,6 +34,11 @@ test('it starts, and each part is named after the version and the status of the 
     for (const f of files) assert.ok(fs.existsSync(path.join(ROOT, f)), `${f} does not exist`); }
 });
 
+test('a part that the adapter refuses makes the audit fail', (t) => {
+  const r = repo(t); fs.writeFileSync(path.join(r.root, 'tooling', 'agents', 'run-codex-review.sh'), '#!/usr/bin/env bash\necho refused >&2; exit 2\n');
+  const x = r.run(); assert.equal(x.status, 1, x.out); assert.match(x.out, /1-claims-tokens exit=2 refused[\s\S]*3-platforms exit=2 refused/);
+});
+
 test('the files that decide what the gates find are in a part (D5)', (t) => {
   const given = repo(t).run().parts.flat();
   for (const f of ['source/checks.ts', 'source/check-css.ts', 'source/check-exports.ts', 'source/media-grammar.ts', 'source/tokens/release.ts', 'qa/run.ts', 'qa/gate-parts.ts', 'qa/gate-fonts.ts', 'qa/gate-known.ts', 'qa/gate-release.ts', 'qa/known-findings.json', 'qa/accepted.json']) assert.ok(given.includes(`${D}/${f}`), `${f} is not reviewed`);

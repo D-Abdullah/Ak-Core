@@ -7,7 +7,7 @@
 
 | File | Source | Used by |
 |---|---|---|
-| `21-INDEPENDENT-REVIEW.md` | Generated from `AK-Core-Master-Prompt.md` (P21) with `tooling/agents/build-prompts.sh`. Never edited by hand | `tooling/agents/run-codex-review.sh` |
+| `21-INDEPENDENT-REVIEW.md` | Generated from `AK-Core-Master-Prompt.md` (P21) with `tooling/agents/build-prompts.sh`. Never edited by hand | No script: the review adapter sends the prompt of the pack, `tooling/review/p21.md`, which holds the same words |
 | `ds-audit-ak-default.md` | Written by hand | `tooling/validators/ds-codex-audit.sh` |
 
 The other prompts P00 to P44 are generated when a tool needs them.

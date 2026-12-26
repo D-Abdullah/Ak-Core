@@ -21,8 +21,9 @@
 # with a run-scoped --settings overlay holding private, read-only copies (outside the repository) of
 #   - unattended-guard.sh (PreToolUse, every tool call): blocks push, PR, remote and network tools, indirect commands
 #     and every adapter call the approver would not accept (re-review F-02, round 3 F-01/F-04);
-#   - unattended-permission.sh (PermissionRequest): approves only the Codex review adapter while it, its prompt and its
-#     schema are byte-identical to the launch commit and the Codex configuration matches the launch digest;
+#   - unattended-permission.sh (PermissionRequest): approves only the Codex review adapter on a review pack, while the
+#     adapter and the files that it runs are byte-identical to the launch commit and the Codex configuration matches the
+#     launch digest;
 # and the sandbox grants the review adapter needs (Codex state directory, Codex API hosts: ASSUMPTION, verified live
 # by AC-10). No command is excluded from the sandbox. Codex TASK mode is not available to unattended runs.
 # Continuation (Codex F-06, re-review F-09, round 3 F-06/F-07): an invocation succeeds only when claude exits 0, the
@@ -149,7 +150,9 @@ fi
 GUARD="$TMPV/unattended-guard.sh"; HOOK="$TMPV/unattended-permission.sh"; BLOBS="$TMPV/launch"
 git show "$LC:tooling/agents/unattended-guard.sh" > "$GUARD" && git show "$LC:tooling/agents/unattended-permission.sh" > "$HOOK" \
   && chmod 500 "$GUARD" "$HOOK" || refuse "cannot stage the run hooks"
-for p in tooling/agents/run-codex-review.sh agent-kit/prompts/21-INDEPENDENT-REVIEW.md agent-kit/schemas/review-findings.schema.json; do
+for p in tooling/agents/run-codex-review.sh tooling/review/review.mjs tooling/validators/scan-secrets.mjs \
+  tooling/validators/scan-secrets.allow.json tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs \
+  tooling/review/p21.md tooling/review/standards.md tooling/review/findings.schema.json AGENTS.md; do
   mkdir -p "$BLOBS/$(dirname "$p")" && git show "$LC:$p" > "$BLOBS/$p" || refuse "cannot extract $p from the launch commit"
 done
 CX="$TMPV/codex.sha256"
@@ -162,7 +165,7 @@ OVL="$(jq -cn --arg g "${gc% }" --arg c "${hc% }" '{
           PermissionRequest: [{matcher: "Bash", hooks: [{type: "command", command: $c}]}]},
   sandbox: {filesystem: {allowWrite: ["~/.codex"]}, network: {allowedDomains: ["api.openai.com", "chatgpt.com", "auth.openai.com"]}}}')"
 STATUS_RULE="The last line of your final message must be exactly one of: 'AK-RUN-STATUS: GATE' (an owner gate is reached; phase summary and pending gate request written), 'AK-RUN-STATUS: BLOCKER', 'AK-RUN-STATUS: CHECKPOINT' (context checkpoint; handoff written; more work remains) or 'AK-RUN-STATUS: DONE'."
-PROMPT="Unattended AK-Core run on branch $BR. Resume per MP-ORCH (docs/spec/AK-Core-Master-Prompt.md Part B) from ai/PROGRESS.json and ai/HANDOFF.md. Nobody answers questions or permission prompts during this run: record each question in ai/OPEN-QUESTIONS.md with numbered options and a recommended option, and continue with work that does not depend on it. Owner gates stop the run: write the AK-CORE.md 2.4 phase summary and the pending gate request, then stop. Automated gates pass only with green evidence and every required review stored; for Codex reviews use tooling/agents/run-codex-review.sh only. Stop after three consecutive failures of the same check. Always update ai/HANDOFF.md before stopping. This run is local only: commit to $BR, never push, never open pull requests, never use GitHub or network tools. Never approve a gate, merge, release, deploy or delete data. $STATUS_RULE"
+PROMPT="Unattended AK-Core run on branch $BR. Resume per MP-ORCH (docs/spec/AK-Core-Master-Prompt.md Part B) from ai/PROGRESS.json and ai/HANDOFF.md. Nobody answers questions or permission prompts during this run: record each question in ai/OPEN-QUESTIONS.md with numbered options and a recommended option, and continue with work that does not depend on it. Owner gates stop the run: write the AK-CORE.md 2.4 phase summary and the pending gate request, then stop. Automated gates pass only with green evidence and every required review stored; for Codex reviews build a pack with tooling/review/review.mjs and use tooling/agents/run-codex-review.sh pack <pack folder> only. Stop after three consecutive failures of the same check. Always update ai/HANDOFF.md before stopping. This run is local only: commit to $BR, never push, never open pull requests, never use GitHub or network tools. Never approve a gate, merge, release, deploy or delete data. $STATUS_RULE"
 
 mkdir -p ai/runs; TS="$(date -u +%Y%m%dT%H%M%SZ)"
 if (( DRY )); then
