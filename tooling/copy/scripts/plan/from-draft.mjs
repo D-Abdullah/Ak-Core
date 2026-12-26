@@ -26,6 +26,7 @@ const ITEM = /^(#{2,4}) (Round|Phase|Task|Feature) ([A-Z]+[-_.]?\d+) (.+?)\s*$/;
 const NAMES_ITEM = /^\s{0,3}#{1,6}\s*(round|phase|task|feature)(?![a-z])/i;
 const LEVEL = { round: 2, phase: 3, task: 4, feature: 2 };
 const BOLD_ITEM = /^\s*(\*\*|__)\s*(?:\d+[.)]\s+)?(?:round|phase|task|feature)s?\s+[A-Z]+[-_.]?\d+\b.*\1\s*:?\s*$/i;
+const VERSION = /^(?:draft )?version:[ \t]*(\d+(?:\.\d+)*)/i;
 const WORD_AND_ID = /^(?:round|phase|task|feature)s?[*_`\]]*\s*[:#-]?\s*[*_`[]*[A-Z]+[-_.]?\d+/i;
 
 /**
@@ -70,10 +71,17 @@ function parse(draft) {
   return { items, intro, bad };
 }
 
-/** Draft headings inside an item become the `##` headings of its own file. */
+/**
+ * Draft headings inside an item become the `##` headings of its own file, and the headings below them move up with
+ * them. A language of the client text, such as `### ar`, may also stand as the file will hold it. A line in a code
+ * block is no heading and stays as the owner approved it.
+ */
 const own = (item) => {
-  const deeper = `${'#'.repeat(LEVEL[item.kind] + 1)} `;
-  return item.body.map((l) => (l.startsWith(deeper) ? `## ${l.slice(deeper.length)}` : l)).join('\n').trim();
+  const up = LEVEL[item.kind] - 1;
+  const deeper = new RegExp(`^#{${LEVEL[item.kind] + 1},6} `);
+  const language = (l) => item.kind === 'feature' && /^### [a-z]{2}\s*$/.test(l);
+  const plain = withoutFences(item.body);
+  return item.body.map((l, i) => (deeper.test(plain[i]) && !language(l) ? l.slice(up) : l)).join('\n').trim();
 };
 
 /** The file of an item that already exists, relative to the root. */
@@ -113,10 +121,22 @@ function make(work, items, intro, date) {
     const named = intro.some((l) => /^roles:[ \t]*\S/.test(l));
     const rest = intro.filter((l) => l !== heading && !/^roles:[ \t]*$/.test(l)).join('\n').trim();
     const roles = named ? '' : `roles: ${ROLES.join(', ')}\n`;
-    fs.writeFileSync(path.join(work, master), `# Master plan: ${heading.replace(/^# (Plan: )?/, '')}\n\nstatus: draft · version: 0.1 · date: ${date} · owner: project owner\n${roles}\n${rest}\n`);
+    // A changed draft raises its own `Version:` line; the first one needs none.
+    const version = intro.map((l) => l.match(VERSION)?.[1]).find(Boolean) ?? '0.1';
+    fs.writeFileSync(path.join(work, master), `# Master plan: ${heading.replace(/^# (Plan: )?/, '')}\n\nstatus: draft · version: ${version} · date: ${date} · owner: project owner\n${roles}\n${rest}\n`);
   }
   return kept;
 }
+
+/** A line above the first item that names a version in a form that make() does not read, such as "**Version:** 0.2". */
+const unreadVersion = (intro) => (intro.some((l) => VERSION.test(l)) ? undefined
+  : intro.find((l) => /^[\s>*_\-+|#]*(?:draft )?version[\s*_:|]+v?\d/i.test(l)));
+
+/** Whether the client report can read the `languages:` line. It takes two letters for each language and no names. */
+const languagesAreRead = (master) => {
+  const listed = (master.match(/^languages:(.*)$/m)?.[1] ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  return listed.length > 0 && listed.every((s) => /^[a-z]{2}$/i.test(s));
+};
 
 /** The first phase, in the order of the rounds, that still has work; undefined when the plan has none. */
 const nextPhase = (plan) => plan.rounds.toSorted(byId).flatMap((r) => plan.phases.filter((p) => p.round === r.id))
@@ -145,7 +165,7 @@ function startPrompt(shown, name, what, plan, phase) {
     '   Then run: node scripts/plan/build.mjs',
     '   Then run: node scripts/plan/check.mjs --current',
     '   Leave out the comparison with a base: it is for task branches and refuses every new approval.',
-    '4. When the check passes, commit docs/ on that branch. Do not push or merge.',
+    `4. When the check passes, commit docs/ and the draft "${shown}", unchanged, on that branch, so that a reviewer can compare them. Do not push or merge.`,
     phase
       ? `5. Open ${phase.dir}/PROMPT.md. When it says "status: READY", carry on with what it says; else tell me what it lists.`
       : '5. The plan holds no phase with open work. Tell me so, and ask which feature to plan next.',
@@ -205,6 +225,12 @@ run((argv) => {
       const plan = loadPlan(work);
       const phase = nextPhase(plan);
       console.log(startPrompt(path.relative(path.resolve(opts.root), file), name, what, plan, phase));
+      const version = unreadVersion(intro);
+      if (version) console.error(`note: this line of the draft is not read as its version: ${version.trim()}. Write it as "Version: 0.2" at the start of a line of its own, and print the prompt again.`);
+      // The client report refuses to run without this line, and adding it after the approval costs a new one.
+      if (!languagesAreRead(plan.master) && !/^client:[ \t]*none[ \t]*$/im.test(plan.master)) {
+        console.error('note: the plan does not say in two letters each in which languages the client gets reports. Under the title of the draft write "languages: ar, en" with the languages of the client, or "client: none" for a project without one, and print the prompt again.');
+      }
       // The approval comes with the paste, so only what it does not settle is told to the session that plans.
       const gaps = phase ? phaseGaps({ ...plan, approved: true }, phase) : [];
       if (gaps.length) console.error(`note: phase ${phase.id} would still not be READY after this approval:\n- ${gaps.join('\n- ')}`);

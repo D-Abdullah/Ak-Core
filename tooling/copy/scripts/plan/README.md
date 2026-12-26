@@ -23,12 +23,13 @@ A second plan is a file such as `plan.md`, `todo.md` or `tasks.json` in the root
 
 ## First plan
 
-1. Write the draft in your folder under `.scratch/`. It has this shape; the parts under an item become the parts of its file.
+1. Write the draft in `.scratch/<person>/plans/`; only there may it hold Arabic. It has this shape; the parts under an item become the parts of its file.
 
 ````markdown
 # Plan: Tool shelf
 
 roles: backend, web
+languages: ar, en
 
 ## 1. Goal and scope
 
@@ -107,8 +108,14 @@ A member can reserve a tool.
 ````
 
 2. Run `node scripts/plan/from-draft.mjs <draft.md> --prompt`. It refuses a draft with an open question or an undecided word such as "TBD"; ask the owner and write the answer down. Else it prints the start prompt. The owner approves the draft and the `MASTER-PLAN` by pasting it into a new conversation; it approves no gate, release, merge or money. The session that got the prompt from the owner writes both approval lines in `docs/15-plan/DECISIONS.md`. The session that planned, or a subagent, never does. The lines and the new plan go on a branch of their own, checked with `check.mjs` without `--base`: with `--base` the check refuses every new approval, because a task branch never brings one.
-3. The same session follows the steps of the prompt: it makes the tree with `node scripts/plan/from-draft.mjs <draft.md>`, runs `node scripts/plan/build.mjs` and `node scripts/plan/check.mjs --current`, commits `docs/` on that branch and opens the `PROMPT.md` of the first phase.
+3. The same session follows the steps of the prompt: it makes the tree with `node scripts/plan/from-draft.mjs <draft.md>`, runs `node scripts/plan/build.mjs` and `node scripts/plan/check.mjs --current`, commits `docs/` and the unchanged draft on that branch, so that a reviewer can compare the plan with what the owner approved, and opens the `PROMPT.md` of the first phase.
 4. A phase starts when the first lines of its `PROMPT.md` say `READY`. That needs the approval of `MASTER-PLAN` from step 2. Otherwise the page lists what is missing.
+
+A draft that changes before it is approved: raise the line `Version: 0.2` under its title (the first draft is 0.1 without that line; a version written in another way is named and not read) and print the prompt again. The old prompt no longer fits and is refused.
+
+The line `languages:` names the languages of the client report by their two letters, such as `languages: ar, en`. A project without a client writes `client: none` in its place.
+
+For that report a feature of the draft may end with `### For the client` and, below it, one block such as `#### ar` for each language; `scripts/report/README.md` shows the lines.
 
 Later additions: `node scripts/docs/new.mjs feature "<title>"` and `node scripts/docs/new.mjs task "<title>" --phase P01`. A feature lists what it covers on its `requirements:` line, such as `requirements: FR-001, FR-002`.
 

@@ -240,6 +240,28 @@ test('a standard that nobody checked is never a pass', () => {
   assert.ok(!passed(pageOf(f, null, findings(f.head, { coverage: noSecurity }))));
   refused(pageOf(f, null, findings(f.head, { coverage: all('checked').map((c) => ({ ...c, note: 'ok' })) })), /needs a note/);
 });
+test('high risk: "not needed" from the reviewer who owns a standard counts, from anybody else it does not', () => {
+  const f = fixture();
+  const own = { A: [1, 2, 5, 7, 8, 10], B: [3, 4, 6, 9] };
+  // Each checks its own subjects and leaves the others open, as the prompt says; "given" replaces single answers.
+  const by = (name, given = {}) => findings(f.head, { reviewer: name, coverage: findings('').coverage.map((c) => ({ ...c,
+    state: given[c.standard] ?? (own[name[0]].includes(c.standard) ? 'checked' : 'not-checked') })) });
+  const page = (a, b) => pageOf(f, 'high', a, b);
+  assert.ok(passed(page(by('A'), by('B'))));
+  assert.ok(passed(page(by('A', { 8: 'not-needed' }), by('B', { 9: 'not-needed' }))));
+  assert.ok(passed(page(by('B', { 9: 'not-needed' }), by('A', { 8: 'not-needed' }))));
+  for (const [a, b, open] of [
+    [by('A'), by('B', { 9: 'not-checked' }), 9],
+    [by('A', { 8: 'not-checked' }), by('B', { 8: 'not-needed' }), 8],
+    [by('A', { 2: 'not-needed' }), by('B'), 2],
+    // Another name answers for all ten, so what it leaves open stays open.
+    [by('A', { 8: 'not-needed' }), by('B2'), 8],
+  ]) {
+    const r = page(a, b);
+    assert.equal(r.status, 3, r.stdout);
+    assert.match(r.stdout, new RegExp(`could not judge[\\s\\S]*standard ${open}: `));
+  }
+});
 test('a review of a narrower pack does not count for a wider one, and a filled form is kept', () => {
   const f = fixture({ 'src/login.js': 'export {};\n' });
   commit(f.dir, { 'src/total.js': 'export const total = 3;\n' });
@@ -733,4 +755,36 @@ test('a refused path list shows no text of the file, and only a plain file is re
   const folder = pack(f, '--paths', temp());
   refused(folder, /not a regular file/);
   assert.doesNotMatch(folder.stderr, /at .*review\.mjs/);
+});
+
+const waived = (n, note) => findings('').coverage.map((c) => (c.standard === n ? { ...c, state: 'not-needed', note } : c));
+
+test('the owner page names every standard that a reviewer called not needed, with the reviewer and the reason', () => {
+  const f = fixture();
+  const one = pageOf(f, null, findings(f.head, { coverage: waived(7, 'no page changes in this diff') }));
+  assert.ok(passed(one), one.stdout + one.stderr);
+  assert.match(one.stdout, /\n\nCalled not needed:\n- standard 7 \(one\): no page changes in this diff\n\n/);
+  const both = pageOf(f, 'high', findings(f.head, { coverage: waived(7, 'no page changes in this diff') }),
+    findings(f.head, { reviewer: 'two', coverage: waived(7, 'only a sum was changed') }));
+  assert.match(both.stdout, /- standard 7 \(one\): no page changes in this diff\n- standard 7 \(two\): only a sum was changed\n/);
+  assert.match(pageOf(f, null, findings(f.head)).stdout, /Called not needed:\n- none\n/);
+});
+
+test('a note that only repeats "not needed" is refused by verify and by page', () => {
+  const f = fixture();
+  for (const note of ['not needed', 'Not needed here.', 'It is not-needed for this change', 'this standard is not applicable']) {
+    const report = findings(f.head, { coverage: waived(7, note) });
+    refused(pageOf(f, null, report), /standard 7: .*say why/);
+    const dir = pack(f).stdout.trim();
+    refused(run(f.dir, 'verify', dir, save(dir, report)), /standard 7: .*say why/);
+  }
+});
+
+test('a reviewer may have the name of a built-in property', () => {
+  const f = fixture();
+  const report = findings(f.head, { reviewer: 'constructor' });
+  const dir = pack(f, '--lane', 'high').stdout.trim();
+  const r = run(f.dir, 'verify', dir, save(dir, report));
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(passed(pageOf(f, 'high', report, findings(f.head, { reviewer: 'toString' }))));
 });

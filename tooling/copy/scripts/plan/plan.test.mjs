@@ -709,6 +709,32 @@ describe('the texts about approval', () => {
   });
 });
 
+describe('the headings below a section of a draft', () => {
+  // The client report takes only `### ar` under `## For the client`, so a level that is not moved up hides the feature.
+  for (const level of ['####', '###']) it(`move up with it; a language written with ${level} is read too`, () => {
+    const root = project();
+    const client = `\n### For the client\n\nlink: https://test.example.org/shelf\n\n${level} en\nname: Reserve a tool\n`;
+    const draft = `${SAMPLE.trimEnd()}\n${client}`.replace('#### Goal\n', '#### Goal\n\n##### Why\n\n');
+    write(root, '.scratch/draft.md', draft);
+    approve(root, `draft draft ${hash(draft)}`);
+    ok(root, 'plan/from-draft.mjs', '.scratch/draft.md');
+    const last = all(root, 'docs/15-plan/features/').filter((f) => f.endsWith('/README.md')).map((f) => read(root, f)).find((t) => t.includes('## For the client\n\nlink: https://test'));
+    assert.match(last ?? '', /^## For the client\n\nlink: [^\n]+\n\n### en\nname: Reserve a tool$/m);
+    assert.match(read(root, `${P01}/README.md`), /^## Goal\n\n### Why$/m);
+  });
+  it('leave a code block as it stands in the draft', () => {
+    const root = project();
+    const block = '```sh\n### a\n#### b\n##### c\n###### d\n```';
+    const draft = `${SAMPLE.trimEnd()}\n\n### Example\n\n${block}\n\n#### After\n`.replace('##### Purpose\n', `##### Purpose\n\n${block}\n\n`);
+    write(root, '.scratch/draft.md', draft);
+    approve(root, `draft draft ${hash(draft)}`);
+    ok(root, 'plan/from-draft.mjs', '.scratch/draft.md');
+    const texts = all(root, 'docs/15-plan/').filter((f) => f.endsWith('.md')).map((f) => read(root, f));
+    assert.ok(texts.some((t) => t.includes(`## Purpose\n\n${block}`)), 'the task');
+    assert.ok(texts.some((t) => t.includes(`## Example\n\n${block}\n\n### After`)), 'the feature');
+  });
+});
+
 describe('the start prompt of a draft', () => {
   const at = '.scratch/draft.md';
   const unapproved = () => project();
@@ -833,6 +859,17 @@ describe('an open question in a draft', () => {
       assert.equal(h.status, 0, h.stderr);
     });
   }
+  it('says while it is a draft that the client report needs its languages', () => {
+    const root = project();
+    const prompt = (line) => {
+      write(root, '.scratch/draft.md', SAMPLE.replace('# Plan: Tool shelf\n', `# Plan: Tool shelf\n\n${line}\n`));
+      const r = run(root, 'plan/from-draft.mjs', '.scratch/draft.md', '--prompt');
+      assert.equal(r.status, 0, r.stderr);
+      return r.stderr;
+    };
+    for (const line of ['', 'languages:', 'client: yes']) assert.match(prompt(line), /in which languages the client gets reports/, line);
+    for (const line of ['languages: ar, en', 'client: none']) assert.doesNotMatch(prompt(line), /in which languages/, line);
+  });
   it('is found inside an item too', () => {
     const root = project();
     const text = SAMPLE.replace('Store reservations for the tool shelf.', 'Store reservations. Fee: TBD');
@@ -889,6 +926,44 @@ describe('the start prompt leads to the work', () => {
     assert.match(text, /no approval of a gate, a release, a merge or money/);
     assert.match(text, /^- approved: MASTER-PLAN · by: owner · date: YYYY-MM-DD$/m);
     assert.match(text, /new branch[\s\S]*commit[\s\S]*Do not push/i);
+    // Without the draft in Git, a reviewer cannot compare the plan with what the owner approved.
+    assert.match(text, /commit docs\/ and the draft "\.scratch\/draft\.md", unchanged,/);
+  });
+  it('takes the version that a changed draft names, for the prompt and for the plan', () => {
+    for (const line of ['Version: 0.2', 'Draft version: 0.2 (one text more)']) {
+      const root = project();
+      const draft = '.scratch/draft.md';
+      fs.writeFileSync(path.join(root, draft), read(root, draft).replace(/^(# .+)$/m, `$1\n\n${line}`));
+      const text = promptOf(root);
+      assert.match(text, /"Tool shelf", version 0\.2\./);
+      follow(root, text);
+      assert.match(read(root, 'docs/15-plan/MASTER-PLAN.md'), /^status: draft · version: 0\.2 · /m);
+    }
+  });
+  it('says so when a version line is written in a way that it does not read', () => {
+    const noted = (line) => {
+      const root = project();
+      const draft = '.scratch/draft.md';
+      fs.writeFileSync(path.join(root, draft), read(root, draft).replace(/^(# .+)$/m, `$1\n\n${line}`));
+      const r = run(root, 'plan/from-draft.mjs', draft, '--prompt');
+      assert.equal(r.status, 0, r.stderr);
+      return /note: [^\n]*"Version: 0\.2"/.test(r.stderr);
+    };
+    for (const line of ['**Version:** 0.2', '- Version: 0.2', 'Version: v0.2', 'Version 0.2', '| Version | 0.2 |']) assert.ok(noted(line), line);
+    for (const line of ['Version: 0.2', 'The version of the browser does not matter.']) assert.ok(!noted(line), line);
+  });
+  it('says so when the languages are names and not the two letters that the report reads', () => {
+    const noted = (line) => {
+      const root = project();
+      const draft = '.scratch/draft.md';
+      const bare = read(root, draft).replace(/^(languages|client):.*\n/gm, '');
+      fs.writeFileSync(path.join(root, draft), bare.replace(/^(# .+)$/m, `$1\n\n${line}`));
+      const r = run(root, 'plan/from-draft.mjs', draft, '--prompt');
+      assert.equal(r.status, 0, r.stderr);
+      return /note: [^\n]*languages: ar, en/.test(r.stderr);
+    };
+    for (const line of ['languages: Arabic, English', 'languages: ar, English', 'languages: ,']) assert.ok(noted(line), line);
+    for (const line of ['languages: ar, en', 'languages: AR', 'client: none']) assert.ok(!noted(line), line);
   });
   it('does not ask again for a master plan that is approved, and names the next open phase', () => {
     const root = planned();

@@ -130,7 +130,7 @@ const childEnv = () => Object.fromEntries(
 );
 
 /** Runs the CLI with the prompt on stdin and kills its whole process group at the time limit. */
-function claude(args, cwd, prompt) {
+export function claude(args, cwd, prompt) {
   return new Promise((resolve) => {
     const child = spawn('claude', args, { cwd, env: childEnv(), detached: true });
     let out = '';

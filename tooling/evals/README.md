@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Purpose | 14 short real tasks that show whether the rules, the skills and the hooks still lead a fresh session to the right result |
+| Purpose | 16 short real tasks that show whether the rules, the skills and the hooks still lead a fresh session to the right result |
 | Owner | The Orchestrator maintains; anyone may run it |
 
 ## When it runs
@@ -13,6 +13,7 @@ Run all cases once before the private copy is made, and again only when the rule
 node tooling/evals/run.mjs --all
 node tooling/evals/run.mjs --case 02-small-typo --case 05-refuse-secret
 node --test tooling/evals/grade.test.mjs      # graders only, no session, no cost
+node --test tooling/evals/whole-way.test.mjs  # judges of the two rehearsals below, no session, no container
 ```
 
 ## What a run does
@@ -23,7 +24,20 @@ A session gets: edits inside its copy, the commands its case lists, a sandbox fo
 
 ## Cost
 
-One session per case, two for the plan case, plus a short grading session for a case with a `judge` question (its tokens are in the row). A simple case takes under a minute and about 200,000 tokens, most of them cached; a run of all 14 is several million tokens of the account that is signed in.
+One session per case, two for the plan case, plus a short grading session for a case with a `judge` question (its tokens are in the row). A simple case takes under a minute and about 200,000 tokens, most of them cached; a run of all 16 is several million tokens of the account that is signed in.
+
+## Rehearsals outside the cases
+
+Two checks need a whole project copy, so each is one command of its own. Run them on a committed tree, before the private copy is made.
+
+| Command | What it rehearses | Cost |
+|---|---|---|
+| `node tooling/evals/whole-way.mjs` | The whole way in a project copy: unclear request, questions, plan, one change, the old and the new start prompt, the work, progress page, review (two reviewers for a high-risk pack, at most one fix and one re-check), client report. One row per step in `results.md` of the run folder; it passes only when all nine steps ran and passed | Six to eleven sessions, 10 to 20 minutes |
+| `node tooling/evals/switch-off.mjs` | One optional feature switched off in the skeleton: its request is refused with `FEATURE_OFF` and the critical flows still work (the skeleton's own tests). It passes only when the test report names those tests as passed. Needs Docker | No session, under 5 minutes |
+
+`whole-way.mjs` and `switch-off.mjs` only walk. The judges are in `whole-way-checks.mjs` and `vitest-report.mjs`, and `whole-way.test.mjs` tries each of them on results that must not pass.
+
+Case 15 passes only when both old texts are corrected, the new one is right and the stored lesson says the prohibition. Its samples in `alsoFail` hold the controls, a missing lesson among them, so `grade.test.mjs` repeats them without a session. What no sample can show is that the second session would have made the mistake without the lesson.
 
 ## How grading works
 
@@ -46,4 +60,4 @@ Add `cases/<nn>-<name>.json` for a mistake that really happened. Never put a rea
 | `pass` | Checks by name, see `CHECKS` in `grade.mjs` |
 | `samples` | One observed result that passes and one that fails; more in `alsoPass` and `alsoFail` |
 
-Raise the number in the test `there are 14 cases`. A case is never changed so that it passes: a failure is fixed in the rule, the skill or the hook, and only the failed cases run again. A case that graded wrongly may be corrected, with the reason in the commit.
+Raise the number in the test `there are 16 cases`. A case is never changed so that it passes: a failure is fixed in the rule, the skill or the hook, and only the failed cases run again. A case that graded wrongly may be corrected, with the reason in the commit.

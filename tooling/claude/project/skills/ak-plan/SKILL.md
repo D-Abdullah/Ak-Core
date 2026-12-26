@@ -36,7 +36,7 @@ Before writing, say in three to five lines what you understood.
 
 - Where: a working plan in the plans folder of its author under `.scratch` (see the standard). In plan mode: the plan file that plan mode gives you, then copy it there after approval or in the new conversation.
 - Copy the shape of `tooling/claude/project/skills/ak-plan/sample-plan.md`. No empty sections, no filler.
-- A master plan or a change of it is a draft for `from-draft.mjs` in `scripts/plan/` (here: `tooling/copy/scripts/plan/README.md`), with the Questions table above its first round. Do not invent a second format. It is not checked with `plan.mjs`: the same script with `<draft.md> --prompt` judges it and prints its start prompt. An open question is refused in a draft too, there and by the hook of plan mode.
+- A master plan or a change of it is a draft for `from-draft.mjs` in `scripts/plan/` (here: `tooling/copy/scripts/plan/README.md`), with the Questions table above its first round and, under its title, `languages: ar, en` for the client report or `client: none`. Do not invent a second format. It is not checked with `plan.mjs`: the same script with `<draft.md> --prompt` judges it and prints its start prompt. An open question is refused in a draft too, there and by the hook of plan mode.
 
 Check: `node .claude/skills/ak-plan/plan.mjs check <plan.md>` exits 0. Fix the plan, never the check.
 
@@ -50,7 +50,7 @@ In the chat show only: the first page (down to "Phases"), the task table from `n
 
 ## 6. A change
 
-Edit the plan, raise `Version:` by one, run the check and print the new prompt. The old one is refused by `verify`. While work runs, only `status` lines, `## Log` and `## Result` change without a new version.
+Edit the plan, raise its line `Version:` (a draft of a master plan without one is 0.1), run the check and print the new prompt. The old one is refused by `verify`. While work runs, only `status` lines, `## Log` and `## Result` change without a new version.
 
 ## Common mistakes
 

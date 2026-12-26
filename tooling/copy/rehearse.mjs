@@ -5,7 +5,8 @@
 // It installs only the packages of the design system (from the npm cache first), never the application skeleton, so
 // the application's type check, its tests, its image and the race test are not run here.
 // It commits everything in the folder and later discards changes there, so it refuses a folder that holds anything,
-// and it stops when a step fails that the later ones build on.
+// and it stops when a step fails that the later ones build on. After a clean run it also copies into a repository that holds its own
+// docs/ and design/ files, and into one with a clash.
 // Usage: node tooling/copy/rehearse.mjs <new folder>
 // Exit codes: 0 = every step passed; 1 = the folder was refused, or a step failed; 2 = usage error.
 import { spawnSync } from 'node:child_process';
@@ -13,6 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sameEntries, snapshot, unchangedIn } from './snapshot.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const source = path.resolve(here, '../..');
@@ -147,7 +149,40 @@ function main() {
   git('put the guard back', 'checkout', '-q', '--', '.');
 }
 
+/** A step that only looks: it passes when `ok` says so. */
+const holds = (name, ok) => step(name, process.execPath, ['-e', ''], { cwd: source, expect: ok });
+
+/** A project that already has files of its own: the copy goes beside them, and one clash stops all of it. */
+function ownFiles() {
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ak-own-'));
+  const makeCopy = path.join(here, 'make-copy.mjs');
+  const project = (name, files) => {
+    const root = path.join(work, name);
+    for (const [rel, text] of Object.entries(files)) {
+      fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      fs.writeFileSync(path.join(root, rel), text);
+    }
+    spawnSync('git', ['init', '-q', root], { env });
+    return root;
+  };
+  try {
+    const mine = project('mine', { 'docs/our-notes.md': 'our notes\n', 'design/our-sketch.md': 'our sketch\n' });
+    const before = snapshot(mine);
+    node('copy into a repository with its own docs/ and design/', [makeCopy, mine], { cwd: source });
+    holds('the files of the owner are the same byte for byte', () => unchangedIn(before, snapshot(mine)));
+    node('check the copy beside the files of the owner', [path.join(here, 'check-copy.mjs'), mine, '--own-files'], { cwd: source });
+
+    const clash = project('clash', { 'docs/README.md': 'our own start page\n' });
+    const held = snapshot(clash);
+    node('one clash refuses the copy', [makeCopy, clash], { cwd: source, expect: (r) => r.status === 1 && r.output.includes('docs/README.md') });
+    holds('nothing was written beside the clash', () => sameEntries(held, snapshot(clash)));
+  } finally {
+    fs.rmSync(work, { recursive: true, force: true });
+  }
+}
+
 main();
+if (results.every((r) => r.passed)) ownFiles();
 const failed = results.filter((r) => !r.passed);
 console.log(JSON.stringify({ rehearsal: copy, steps: results.length, failed: failed.length }));
 process.exitCode = failed.length ? 1 : 0;

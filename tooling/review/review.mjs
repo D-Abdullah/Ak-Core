@@ -583,6 +583,11 @@ const matchSchema = (value, schema, where) => {
 // One line, whatever a reviewer wrote: text from a findings file must not start lines of its own on the owner page.
 const flat = (text) => text.replace(/[\s\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').trim();
 
+// A note such as "not needed here" says the state once more and no reason. Marks between words do not count.
+const STATE_WORDS = new Set(('a an and applicable applies apply at all be change diff does for here in is it na necessary need needed needs no none not of pack '
+  + 'relevant required review standard subject that the there this to was work').split(' '));
+const onlyState = (note) => !(note.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).some((w) => !STATE_WORDS.has(w) && !/^\d+$/.test(w));
+
 // A finding points at a file and line that exist in the reviewed commit, or at a file that the change removed.
 const checkPlace = (f, info, where) => {
   if (f.file === null) { if (f.line !== null) refuse(`${where}: a line without a file`); return; }
@@ -600,6 +605,8 @@ const readFindings = (dir, file, info) => {
   const covered = data.coverage.map((c) => c.standard).sort((a, b) => a - b);
   if (covered.join() !== '1,2,3,4,5,6,7,8,9,10') refuse(`${file}: the coverage list needs each of the ten standards once`);
   if (data.coverage.some((c) => !/\p{L}{2,}\s+\S/u.test(c.note))) refuse(`${file}: each coverage entry needs a note of a few words (how or why)`);
+  const waived = data.coverage.find((c) => c.state === 'not-needed' && onlyState(c.note));
+  if (waived) refuse(`${file}: standard ${waived.standard}: the note only repeats "not needed"; say why`);
   for (const f of data.findings) {
     for (const key of ['title', 'case', 'evidence', 'recommendation']) if (!/\p{L}/u.test(f[key])) refuse(`${file}: ${flat(f.id)}: "${key}" is empty`);
     checkPlace(f, info, `${file}: ${flat(f.id)}`);
@@ -607,6 +614,10 @@ const readFindings = (dir, file, info) => {
   if (data.result === 'pass' && data.findings.some((f) => f.severity !== 'minor')) refuse(`${file}: a pass cannot hold a blocker or a major`);
   return data;
 };
+
+// The standards that a reviewer of high-risk work answers for. Any other name than A or B answers for all ten.
+const OWN = new Map([['A', SUBJECTS.a], ['B', SUBJECTS.b]].map(([who, list]) => [who, list.split(', ').map(Number)]));
+const ownOf = (reviewer) => OWN.get(reviewer);
 
 const packOf = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'pack.json'), 'utf8'));
 
@@ -618,8 +629,8 @@ const verify = ([dir, file]) => {
   // In high-risk work A and B are told to mark the subjects of the other one as not checked, so each answers for its own
   // subjects, and anybody else for all ten. Elsewhere a pass needs what was asked, correctness and security.
   const high = info.lane === 'high';
-  const own = high ? { A: SUBJECTS.a, B: SUBJECTS.b }[data.reviewer] : undefined;
-  const must = own ? own.split(', ').map(Number) : high ? data.coverage.map((c) => c.standard) : [1, 2, 3];
+  const own = high ? ownOf(data.reviewer) : undefined;
+  const must = own ?? (high ? data.coverage.map((c) => c.standard) : [1, 2, 3]);
   const gaps = data.coverage.filter((c) => must.includes(c.standard) && c.state === 'not-checked').map((c) => c.standard);
   const how = high && !own ? '. Only reviewer A or B may leave the other one\'s subjects open: "reviewer" is exactly A or B' : '';
   if (data.result === 'pass' && gaps.length) refuse(`${file}: a pass cannot leave standard ${gaps.join(', ')} not checked${how}`);
@@ -660,10 +671,13 @@ const page = (args) => {
   if (info.lane === 'high' && (all.length !== 2 || same(who[0]) === same(who[1]))) refuse('high-risk work needs two different reviewers');
   const findings = all.flatMap((r) => r.findings);
   const notes = (n) => all.map((r) => r.coverage.find((c) => c.standard === n));
-  // A standard is covered when somebody checked it, or when all say that it was not needed. What was asked and whether
-  // it is correct are always needed.
+  // Between A and B the owner of a standard decides: the other one was told to mark it as not checked.
+  const split = info.lane === 'high' && all.every((r) => ownOf(r.reviewer));
+  const notNeeded = (n) => all.every((r, i) => notes(n)[i].state === 'not-needed' || (split && !ownOf(r.reviewer).includes(n)));
+  // A standard is covered when somebody checked it, or when all who answer for it say that it was not needed. What was
+  // asked and whether it is correct are always needed.
   const open = Array.from({ length: 10 }, (_, i) => i + 1).filter((n) => !notes(n).some((c) => c.state === 'checked')
-    && (n <= 2 || !notes(n).every((c) => c.state === 'not-needed')));
+    && (n <= 2 || !notNeeded(n)));
   const serious = findings.filter((f) => f.severity !== 'minor').sort((a, b) => a.severity.localeCompare(b.severity));
   // High-risk work passes with nothing open; other work needs at least what was asked, correctness and security.
   const unjudged = info.lane === 'high' ? open.length : open.some((n) => n <= 3);
@@ -689,6 +703,8 @@ const page = (args) => {
     `See it yourself:\n${list(all.find((r) => r.seeIt.length)?.seeIt ?? [])}`,
     `Blockers and majors:\n${list([...places].map(([at, p]) => `${p.severity}: ${[...new Set(p.titles)].join(' / ')} (${at})`))}`,
     `Not checked:\n${list(open.map((n) => `standard ${n}: ${notes(n)[0].note}`))}`,
+    // One reviewer can waive a standard that the other one checked. It counts as covered, and the owner sees the reason.
+    `Called not needed:\n${list(Array.from({ length: 10 }, (_, i) => i + 1).flatMap((n) => notes(n).flatMap((c, i) => (c.state === 'not-needed' ? [`standard ${n} (${who[i]}): ${c.note}`] : []))))}`,
     `Masked, no reviewer saw these:\n${info.masked ? list(placesOf(info.masked)) : '- not recorded: the pack was made by an older version'}`,
     `Looks like a key, shown on purpose:\n${info.shown ? list(shownOf(info.shown)) : '- not recorded: the pack was made by an older version'}`,
     `Left out of the diff, no reviewer saw these:\n${info.left ? list(info.left) : '- not recorded: the pack was made by an older version'}`,
