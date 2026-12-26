@@ -1840,6 +1840,52 @@ dialog.ak-consent:not([open]) { display: none; }
 :root[data-ak-pref-motion="reduce"] :is(.ak-accordion summary > .ak-icon, .ak-topnav__link[aria-expanded] > .ak-icon, .ak-card, .ak-swipe__row) { transition: none; }
 :root[data-ak-pref-motion="reduce"]::view-transition-group(*) { animation: none; }
 :root[data-ak-pref-motion="reduce"]::view-transition-old(*), :root[data-ak-pref-motion="reduce"]::view-transition-new(*) { animation-duration: var(--motion-duration-feedback); }
+/* ── Sticky action bar ── the main action of a page, with its amount or status beside it.
+   In a narrow column it stays at the lower edge while the page scrolls; in a wide column it is a side panel that stays near the top.
+   It is not a toolbar, not a second navigation and nothing that lies over a dialog. It takes its own room in the page, so it never hides the end of the content. */
+.ak-actionlayout { container-type: inline-size; }
+.ak-actionlayout__grid { display: flex; flex-direction: column; gap: var(--space-stack-md); }
+.ak-actionlayout__main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-stack-md); min-inline-size: 0; }
+.ak-actionlayout__main > * { margin: 0; }
+/* a field or link that takes the focus is scrolled clear of the bar, not only into the screen (WCAG 2.4.11) */
+.ak-actionlayout__main :is(a, button, input, select, textarea, summary, [tabindex]) { scroll-margin-block-end: var(--space-128); }
+/* in a phone screen the bar reaches both edges and the bottom, so the screen's own padding moves to the content */
+.ak-scaffold__body:has(> .ak-actionlayout) { display: flex; flex-direction: column; padding: 0; }
+.ak-scaffold__body > .ak-actionlayout { display: grid; flex: 1 0 auto; }
+.ak-scaffold__body .ak-actionlayout__grid > .ak-actionlayout__main { flex: 1 0 auto; }
+.ak-scaffold__body .ak-actionlayout__main { padding: var(--space-inset-md); }
+
+.ak-actionbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-stack-sm) var(--space-inline-md); box-sizing: border-box; margin: 0;
+  padding: var(--space-inset-sm) var(--space-inset-md) calc(var(--space-inset-sm) + env(safe-area-inset-bottom)); background: var(--color-bg-surface); color: var(--color-text-primary);
+  border-block-start: var(--border-width-default) solid var(--color-border-subtle); }
+.ak-actionbar > * { margin: 0; min-inline-size: 0; }
+.ak-actionbar__info { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.ak-actionbar__info > * { margin: 0; overflow-wrap: anywhere; }
+.ak-actionbar__label { color: var(--color-text-secondary); }
+.ak-actionbar__value { font-variant-numeric: tabular-nums; }
+.ak-actionbar__value > .ak-skeleton { display: block; inline-size: var(--space-96); }
+.ak-actionbar__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-inline-sm); flex: 1 1 auto; }
+.ak-actionbar__actions > .ak-btn { flex: 1 1 auto; max-inline-size: min(100%, var(--size-popover)); }
+.ak-actionbar__note { flex-basis: 100%; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+/* only a bar inside its layout sticks; on its own it is a part of the page */
+.ak-actionlayout__grid > .ak-actionbar { position: sticky; inset-block-end: 0; z-index: var(--z-sticky); box-shadow: var(--elevation-overlay); }
+@container (min-width: 768px) {
+  .ak-actionlayout__grid { flex-direction: row; align-items: flex-start; gap: var(--space-inline-lg); }
+  .ak-actionlayout__main { flex: 1 1 0; }
+  .ak-actionlayout__grid > .ak-actionbar { flex: 0 0 var(--size-popover); flex-direction: column; align-items: stretch; inset-block: var(--space-16) auto; padding: var(--space-inset-md);
+    border: var(--border-width-default) solid var(--color-border-subtle); border-radius: var(--radius-card); box-shadow: none; }
+  .ak-actionbar__actions { flex: 0 0 auto; }
+}
+/* on a low screen (also 400% zoom) a pinned bar would leave no room for the page, so it stops sticking */
+@media (max-height: 479px) {
+  .ak-actionlayout__grid > .ak-actionbar { position: static; box-shadow: none; }
+  .ak-actionlayout__main :is(a, button, input, select, textarea, summary, [tabindex]) { scroll-margin-block-end: 0; }
+}
+/* while someone types on a touch screen the on-screen keyboard takes the lower part, so the bar goes back to its place in the page */
+@media (pointer: coarse) {
+  .ak-actionlayout:has(.ak-actionlayout__main :is(textarea, select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"])):focus) .ak-actionlayout__grid > .ak-actionbar { position: static; box-shadow: none; }
+}
+@media print { .ak-actionlayout__grid > .ak-actionbar { position: static; box-shadow: none; break-inside: avoid; } }
 /* ── QA fixes (Batch 8): controls reset with `all: unset` re-state the shared two-tone focus ring ── */
 :is(.ak-table__sort, .ak-presets button, .ak-swipe__action, .ak-grid__group button):focus-visible { outline: var(--border-width-focus) solid transparent; outline-offset: var(--focus-ring-offset); border-radius: var(--radius-xs);
   box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }

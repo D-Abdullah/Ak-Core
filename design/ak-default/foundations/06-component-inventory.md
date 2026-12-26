@@ -117,6 +117,7 @@ Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batc
 | ChoiceCard | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | radiogroup / group of checkboxes | native radios or checkboxes in `<fieldset>` | Pressable role=radio or checkbox |
 | ChoiceChips | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | radiogroup / group of checkboxes | native radios or checkboxes in `<fieldset>` | Pressable role=radio or checkbox |
 | MoneyField | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | textbox + currency | native `<input inputmode=decimal>` | TextInput keyboardType=decimal-pad |
+| StickyActionBar | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web · APP | group (amount + main action) | native; position: sticky | View pinned above the safe area |
 | PriceBreakdown | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | region + list + status (total) | native list and `<details>` | View + Text |
 | MonthCalendar | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | grid (arrow keys) + status (chosen day) | @angular/aria grid | platform calendar list |
 
