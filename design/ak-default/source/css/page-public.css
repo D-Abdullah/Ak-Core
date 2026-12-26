@@ -96,3 +96,18 @@
   .ak-pub-principles li { grid-template-columns: var(--space-32) minmax(0, 1fr); }
   .ak-pub-principles li > p { grid-column: 2; }
 }
+
+/* ── Contact: the ways to reach us beside the form ── */
+.ak-pub-contact { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-64); align-items: start; }
+.ak-pub-contact__head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-md); }
+.ak-pub-ways { grid-area: 2 / 1; display: grid; gap: var(--space-stack-md); }
+.ak-pub-ways > div { grid-template-columns: minmax(0, 1fr); }
+.ak-pub-ways dd { margin-inline: 0; overflow-wrap: anywhere; }
+.ak-pub-ways > div { display: grid; padding-block-start: var(--space-stack-sm); border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-pub-contact__form { grid-area: 1 / 2 / span 2; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; padding: var(--space-inset-lg); background: var(--color-bg-surface-raised); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-card); }
+.ak-pub-contact__form [hidden] { display: none; }
+@media (max-width: {bp-md-down}) {
+  .ak-pub-contact { grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-lg); }
+  .ak-pub-contact__form { grid-area: auto; padding: var(--space-inset-md); }
+  .ak-pub-ways { grid-area: auto; }
+}
