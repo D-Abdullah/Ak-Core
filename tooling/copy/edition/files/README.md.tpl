@@ -14,6 +14,15 @@
 
 This repository is private. It started as a copy of AK-Core and is now a project of its own: the team may edit every file. Changes to copied parts are listed in [ai/CHANGES-FROM-AK-CORE.md](ai/CHANGES-FROM-AK-CORE.md).
 
+## Reading paths
+
+| You are | Read, in this order |
+|---|---|
+| The owner | [STATUS.md](STATUS.md), then "Who does what" below |
+| A junior developer | "Start", then [apps/README.md](apps/README.md), then your task in [the plan](docs/15-plan/README.md) |
+| A senior developer | [docs/README.md](docs/README.md), then the system diagram below and docs/standards/12-system-patterns.md |
+| An agent | [AGENTS.md](AGENTS.md), then [ai/HANDOFF.md](ai/HANDOFF.md) |
+
 ## Start
 
 You need Docker with Compose v2 to run it, and Node 24 for the checks and tools.
@@ -24,18 +33,106 @@ docker compose up --build --wait
 
 This builds and starts the database, the queue, the API, the worker and the web app. Addresses, settings and the other commands: [apps/README.md](apps/README.md).
 
+What works today and what waits: [STATUS.md](STATUS.md). The application is a starting sample; what it does not have yet, such as sign-in and a production setup, is listed in [apps/README.md](apps/README.md), "Not set up yet".
+
 ## Where do I …?
 
 | I want to | Read |
 |---|---|
 | Know the state of the work, and what waits for the owner | [STATUS.md](STATUS.md) |
-| Build a new page | [apps/web/README.md](apps/web/README.md), "A new page" |
-| Write down something new that the client asks for | [docs/01-client/README.md](docs/01-client/README.md), "The client asks for something new" |
-| Add a table or a column to the database | [docs/07-data/README.md](docs/07-data/README.md), "Change the database" |
-| Store or show money, a date or a time | [docs/07-data/README.md](docs/07-data/README.md), "Money and time" |
+| Build a new page | apps/web/README.md, "A new page" |
+| Write down something new that the client asks for | docs/01-client/README.md, "The client asks for something new" |
+| Add a table or a column to the database | docs/07-data/README.md, "Change the database" |
+| Store or show money, a date or a time | docs/07-data/README.md, "Money and time" |
 | Change a text of the interface | `apps/web/src/app/texts.ts`: every text in every language |
 | Find out why something fails | [apps/README.md](apps/README.md), "Common faults" and "A test that fails sometimes" |
+| Write or comment code | docs/standards/13-code.md |
 | Know what an agent may never do | [AGENTS.md](AGENTS.md) |
+
+## The folders
+
+| Folder | Holds |
+|---|---|
+| apps/, libs/ | The programs, and the code that they share |
+| design/ | The design system AK Default; make it your own in one brand layer |
+| docs/ | The project documents, each kind in its numbered folder, and the standards |
+| scripts/ | Commands for documents, the plan, reports and the running stack |
+| tooling/ | Checks, reviews, debug kit, long-session tools |
+| ai/ | The live state of the agents and their records |
+
+## How we work
+
+```mermaid
+flowchart TD
+    A["A request, or /ak"] --> B["Read the code, documents and decisions"]
+    B --> C["Ask the owner what only the owner can answer"]
+    C --> D["Plan, with a check for every task"]
+    D --> E["Start prompt for a new conversation"]
+    E --> F["Thin slices: build, test, harden"]
+    F --> G["One review by someone who did not write it"]
+    G --> H["One fix pass if a serious finding is open"]
+    H --> I["Pull request"]
+    I --> J["The owner merges"]
+    J --> K["Client report, sent by a person"]
+```
+
+1. Type /ak in Claude Code. It says where the work stands and takes a short request.
+2. Pages are first shown with mock data and approved. The database design is approved before any feature code. The order is in [AGENTS.md](AGENTS.md), "Order of work".
+3. Questions come before the plan. The plan ends with a prompt for a new conversation.
+4. One feature at a time goes from the approved page to the tables, the API and the tests.
+5. One review per batch, then the report for the client. Commands: scripts/plan/README.md and scripts/report/README.md.
+
+## Who does what
+
+| The owner | The agents |
+|---|---|
+| Answers questions; approves scope, design, money and releases | Read first, ask once, work until the next stop |
+| Merges, and runs what only a person may run | Work on branches, test, review, open pull requests |
+| Sends the client report | Build the report from reviewed features |
+
+## Skills
+
+A skill loads by itself when the request fits it, or by its name. All are in the folder of skills of Claude Code.
+
+| Skill | Use it for |
+|---|---|
+| **ak** | State, next work, short requests |
+| **ak-plan** | A plan and its start prompt |
+| **ak-run-waves** | A task graph with parallel writers |
+| **ak-page-map** | Which pages the requirements need |
+| **ak-art-direction** | Two looks, the owner picks one |
+| **ak-prototype** | A clickable flow to try on a phone |
+| **ak-slice** | One page to the data and back |
+| **ak-copy-ar-en** | Interface text in Arabic and English |
+| **ak-debug** | A fault with an unknown cause |
+| **ak-review** | The review of a finished batch |
+| **codex-review**, **codex-task** | Codex reviews, or does one task; you start them by name |
+| **independent-ds-qa** | An audit of the design system |
+
+## The system
+
+```mermaid
+flowchart LR
+    U["Browser"] --> W["Web app"]
+    W --> P["API"]
+    P --> DB[("PostgreSQL: rows and outbox")]
+    DB --> K["Worker"]
+    K <--> Q[("Valkey queue")]
+    DS["Design system"] -.-> W
+```
+
+Angular for the web, NestJS for the API and the worker, TypeORM with PostgreSQL, Valkey with BullMQ for jobs, Node 24. A change and its event are written in one transaction, and the worker does the slow part afterwards. Details: [apps/README.md](apps/README.md).
+
+## Quality, faults and safety
+
+- Rules for code and comments: docs/standards/13-code.md. The checks before a pull request: [AGENTS.md](AGENTS.md), "Checks".
+- A fault: read the logs by the ID that the user saw (tooling/debug-kit/README.md), or ask for the skill **ak-debug**.
+- Agents never merge, release, approve or read secrets: [AGENTS.md](AGENTS.md), "Never".
+- A mistake that is serious or comes twice gets a guard: tooling/session/README.md, "From a mistake to a guard". The same page explains the handover of a long session.
+
+## Keep the documents true
+
+One fact has one page. Change that page in the same pull request as the code. `node scripts/docs/check.mjs` finds dead links and documents in the wrong place.
 
 ## First day
 
