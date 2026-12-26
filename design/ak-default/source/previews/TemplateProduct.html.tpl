@@ -23,7 +23,7 @@
     <div class="ak-actionlayout"><div class="ak-actionlayout__grid">
       <div class="ak-actionlayout__main"><div class="ak-com-split">
       <div class="ak-com-column">
-      <form class="ak-com-column" id="{{id:f}}" aria-label="{{t:خيارات الخدمة|Service options}}" data-com-product>
+      <form class="ak-com-column" id="{{id:f}}" aria-label="{{t:خيارات الخدمة|Service options}}" data-com-product data-com-zero="{{money:0}}">
         <fieldset class="ak-fieldset"><legend class="label">{{t:عمق المراجعة|How deep the review goes}}</legend><div class="ak-choices__list ak-com-list">
           <div class="ak-choice"><label class="ak-check ak-choice__card"><input type="radio" name="{{id:level}}" value="single" data-price="450" checked aria-labelledby="{{id:an}} {{id:ap}}" aria-describedby="{{id:ah}}"><span class="ak-choice__body"><span class="ak-choice__title" id="{{id:an}}">{{t:مراجعة واحدة|One review}}</span><span class="ak-check__hint caption" id="{{id:ah}}">{{t:مراجِع واحد وملف بالملاحظات|One reviewer and a file of notes}}</span></span><span class="ak-choice__side"><span class="ak-choice__price body-sm" id="{{id:ap}}">{{money:450}}</span></span></label></div>
           <div class="ak-choice"><label class="ak-check ak-choice__card"><input type="radio" name="{{id:level}}" value="double" data-price="750" aria-labelledby="{{id:bn}} {{id:bp}}" aria-describedby="{{id:bh}}"><span class="ak-choice__body"><span class="ak-choice__title" id="{{id:bn}}">{{t:مراجعتان|Two reviews}}</span><span class="ak-check__hint caption" id="{{id:bh}}">{{t:مراجِع ثانٍ يقرأ النسخة بعد التعديل|A second reviewer reads the corrected version}}</span></span><span class="ak-choice__side"><span class="ak-choice__price body-sm" id="{{id:bp}}">{{money:750}}</span></span></label></div>
@@ -69,10 +69,12 @@
 /* Sample product page: the price follows the chosen options, and adding says where the item went. It sends nothing. */
 document.querySelectorAll('[data-com-product]').forEach(function (form) {
   var root = form.closest('.ak-com-main'), added = form.querySelector('[data-com-added]');
-  // the same sample currency and locales as the build uses for the figures already on the page
+  // The build wrote one amount of zero in the currency of the project. Putting another number where the zero stands keeps its sign,
+  // its place and its spaces; asking the browser for the currency could show another sign than the rest of the page.
   function money(value) {
     var digits = Number.isInteger(value) ? 0 : 2, lang = root.closest('[lang]').lang;
-    return new Intl.NumberFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { style: 'currency', currency: 'XXX', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+    var number = new Intl.NumberFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+    return form.dataset.comZero.replace('0', function () { return number; });
   }
   function show(selector, value) {
     root.querySelectorAll(selector).forEach(function (el) { el.querySelector('bdi').textContent = money(value); });
@@ -84,6 +86,13 @@ document.querySelectorAll('[data-com-product]').forEach(function (form) {
     show('[data-com-base]', level); show('[data-com-tax]', tax); show('[data-com-total]', net + tax);
     added.hidden = true;
   });
-  form.addEventListener('submit', function (e) { e.preventDefault(); added.hidden = false; added.scrollIntoView({ block: 'nearest' }); });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault(); added.hidden = false;
+    // A bar that sticks to the bottom covers what is scrolled just into view, so the message keeps the height of the bar below it.
+    // Beside the content, on a wide screen, the bar covers nothing.
+    var bar = root.querySelector('.ak-actionbar').getBoundingClientRect(), box = added.getBoundingClientRect();
+    added.style.scrollMarginBlockEnd = (bar.left < box.right && box.left < bar.right ? bar.height : 0) + 'px';
+    added.scrollIntoView({ block: 'nearest' });
+  });
 });
 </script>

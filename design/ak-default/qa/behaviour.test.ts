@@ -1223,7 +1223,70 @@ for (const lang of ['en', 'ar']) {
     await lines.nth(0).locator('[data-com-undo]').click();
     check('T3.7', `${lang}: a removed line leaves the total, offers undo where it stood, and comes back`, gone === '276' && undoFocused && said.includes(lang === 'ar' ? 'مراجعة التقرير السنوي' : 'Annual report review') && (await digits(total)) === start, { gone, undoFocused, said });
     for (let i = 0; i < 3; i++) await lines.nth(i).locator('[data-com-remove]').click();
-    check('T3.7', `${lang}: with nothing left to pay the cart says it is empty and offers no checkout`, (await at.locator('[data-com-empty]').isVisible()) && (await at.locator('.ak-actionbar').isHidden()) && (await at.locator('[data-com-summary]').isHidden()) && (await at.locator('[data-com-undone]:visible').count()) === 3); await p.close(); }
+    check('T3.7', `${lang}: with nothing left to pay the cart says so and offers no checkout`, (await at.locator('[data-com-empty]').isVisible()) && (await at.locator('.ak-actionbar').isHidden()) && (await at.locator('[data-com-summary]').isHidden()) && (await at.locator('[data-com-undone]:visible').count()) === 3); 
+    const heading = await at.locator('[data-com-empty] h2').innerText(), listed = await at.locator('[data-com-gone] h2').isVisible();
+    check('T3.7', `${lang}: the empty state speaks of paying, not of an empty cart, while a line is still listed`, listed && heading === (lang === 'ar' ? 'لا يوجد ما تدفعه الآن' : 'Nothing left to pay for'), { listed, heading }); await p.close(); }
+  { // the fee that the checkout lists is named in the cart, with its amount
+    const out = await open('TemplateCheckout'), fee = await out.at.locator('.ak-breakdown__line', { hasText: lang === 'ar' ? 'رسوم المعالجة' : 'Processing fee' }).locator('bdi').textContent(); await out.p.close();
+    const { p, at } = await open('TemplateCart'), note = (await at.locator('[data-com-summary] > .ak-field__hint').textContent())!;
+    check('T3.7', `${lang}: the cart names the fee that the checkout adds, and does not deny it`, !!fee && note.includes(fee) && (lang === 'ar' ? note.includes('رسوم معالجة') && !note.includes('لا رسوم') : note.includes('processing fee') && !note.includes('Nothing else')), { fee, note }); await p.close(); }
+  { // every amount that the script writes reads as the build wrote it, sign and spaces included
+    const { p, at } = await open('TemplateCart'), total = at.locator('.ak-actionbar [data-com-total] bdi'), line = at.locator('[data-com-line]').nth(2);
+    const built = (await total.textContent())!;
+    await line.locator('[data-com-step="1"]').click(); const up = await total.textContent();
+    await line.locator('[data-com-step="-1"]').click(); const down = await total.textContent();
+    check('T3.7', `${lang}: a total of the cart written by the script has the currency sign of the build`, up === built.replace('793.50', '845.25') && down === built && up !== built, { built, up, down }); await p.close(); }
+  { const { p, at } = await open('TemplateProduct'), total = at.locator('.ak-actionbar [data-com-total] bdi'), built = (await total.textContent())!;
+    await at.locator('input[value="double"]').check(); const up = await total.textContent();
+    await at.locator('input[value="single"]').check(); const down = await total.textContent();
+    check('T3.7', `${lang}: a price of the product written by the script has the currency sign of the build`, up === built.replace('517.50', '862.50') && down === built, { built, up, down }); await p.close(); }
+  { // a typed quantity counts at once when it is valid, and is never changed into another one without a word
+    const { p, at } = await open('TemplateCart'), total = at.locator('.ak-actionbar [data-com-total]'), line = at.locator('[data-com-line]').nth(2);
+    const field = line.locator('[role="spinbutton"]'), error = line.locator('.ak-field__error');
+    const state = async () => ({ value: await field.inputValue(), now: await field.getAttribute('aria-valuenow'), bad: (await field.getAttribute('aria-invalid')) === 'true', error: await error.isVisible(), total: await digits(total) });
+    await field.fill('5'); const typing = await state();
+    check('T3.7', `${lang}: a valid quantity changes the total while the field still has the focus`, typing.total === '948.75' && typing.now === '5' && !typing.bad, typing);
+    await field.fill('\u0663'); await field.press('Tab'); const arabic = await state();
+    check('T3.7', `${lang}: an Arabic digit three is three`, arabic.value === '3' && arabic.now === '3' && arabic.total === '845.25' && !arabic.bad && !arabic.error, arabic);
+    const wrong: unknown[] = [], control = line.locator('.ak-numstep'), wide = async () => (await control.boundingBox())!.width, usual = await wide();
+    for (const text of ['25', '', 'abc', '0', '-3', '1e1', '2.5']) {
+      await field.fill('3'); await field.press('Tab'); await field.fill(text); await field.press('Tab');
+      const got = await state(), message = got.error ? await error.innerText() : '', described = ((await field.getAttribute('aria-describedby')) ?? '').split(' ').length;
+      // "25" is typed in one step here, so the last valid number stays 3
+      if (!(got.value === text && got.bad && message.includes('1') && message.includes('10') && described === 2 && got.now === '3' && got.total === '845.25')) wrong.push({ text, ...got, message, described });
+    }
+    check('T3.7', `${lang}: a quantity that is empty, no whole number or outside 1 to 10 stays, is marked with the range and is not counted`, !wrong.length, wrong.slice(0, 3));
+    const marked = await wide();
+    check('T3.7', `${lang}: the message under a quantity does not stretch its control`, Math.abs(marked - usual) <= 1, { usual, marked });
+    await line.locator('[data-com-step="1"]').click(); const after = await state();
+    check('T3.7', `${lang}: a step from a marked field starts at the last valid number and takes the mark away`, after.value === '4' && !after.bad && !after.error, after);
+    const keys: string[] = [];
+    for (const key of ['End', 'Home', 'PageUp', 'PageDown']) { await field.press(key); keys.push(await field.inputValue()); }
+    check('T3.7', `${lang}: End, Home, Page Up and Page Down of the quantity field go to the limits`, keys.join() === '10,1,10,1', keys); await p.close(); }
+  { // what is spoken after removing and after undo
+    const { p, at } = await open('TemplateCart'), line = at.locator('[data-com-line]').nth(0), said = at.locator('[data-com-said]');
+    await line.locator('[data-com-remove]').click(); const removed = await said.textContent();
+    await line.locator('[data-com-undo]').click(); const restored = await said.textContent();
+    check('T3.7', `${lang}: removal and undo are each spoken with the new total`, removed!.includes(lang === 'ar' ? 'حُذف' : 'Removed') && removed!.includes('276') && restored!.includes(lang === 'ar' ? 'عاد إلى السلة' : 'Restored') && restored!.includes('793.50'), { removed, restored }); await p.close(); }
+  { // the confirmation must not end up under the bar that sticks to the bottom of a phone
+    const { p, at } = await open('TemplateProduct', 390, 844);
+    await at.locator('.ak-actionbar button').click();
+    const got = await at.locator('[data-com-added]').evaluate((m: Element) => {
+      const a = m.getBoundingClientRect(), link = m.querySelector('a')!, l = link.getBoundingClientRect(), b = m.closest('.ak-shell')!.querySelector('.ak-actionbar')!.getBoundingClientRect();
+      return { top: a.top, bottom: a.bottom, bar: b.top, view: innerHeight, link: link.contains(document.elementFromPoint(l.left + l.width / 2, l.top + l.height / 2)) };
+    });
+    check('T3.7', `${lang}: on a phone the message of adding stands above the bar, with its link free`, got.top >= 0 && got.bottom <= Math.min(got.bar, got.view) + 1 && got.link, got); await p.close(); }
+  for (const width of [320, 390]) { // at twice the text size the amount goes below the name, so that words stay whole
+    const { p, at } = await open('TemplateCart', width, 844);
+    await p.addStyleTag({ content: 'html { font-size: 200% !important; } body, .pv-panel { margin: 0 !important; padding: 0 !important; border: 0 !important; }' });
+    const thin = await at.locator('.ak-com-line__item').evaluateAll((all: Element[]) => all.map((item) => {
+      const text = item.querySelector('.ak-com-line__text')!.getBoundingClientRect(), sum = item.querySelector('.ak-com-line__sum')!.getBoundingClientRect();
+      return { share: +(text.width / item.getBoundingClientRect().width).toFixed(2), below: sum.top >= text.bottom };
+    }).filter((x) => x.share < 0.95 || !x.below));
+    check('T3.7', `${lang}: at ${width} px with 200% text the name of a cart line has the whole line, with the amount below it`, !thin.length, thin); await p.close(); }
+  { const { p, at } = await open('TemplateCart', 1280, 900);
+    const beside = await at.locator('.ak-com-line__item').evaluateAll((all: Element[]) => all.every((item) => item.querySelector('.ak-com-line__sum')!.getBoundingClientRect().top < item.querySelector('.ak-com-line__text')!.getBoundingClientRect().bottom));
+    check('T3.7', `${lang}: on a wide screen the amount of a cart line stands beside its name`, beside); await p.close(); }
   { const { p, at } = await open('TemplateInvoice');
     const cents = async (l: any) => Math.round(Number(await digits(l)) * 100), sign = async (s: string) => cents(at.locator(s));
     let sum = 0; for (const cell of await at.locator('[data-com-row]').all()) sum += await cents(cell);
@@ -1231,7 +1294,10 @@ for (const lang of ['en', 'ar']) {
     check('T3.7', `${lang}: the invoice lines add up to its totals, and the total is that of request 1051`, rows === 31 && sum === sub && tax === Math.round((sub - off) * 0.15) && all === sub - off + tax + fee && all === 94950 && (await at.locator('h1').innerText()).includes('INV-2027-0042'), { rows, sum, sub, off, tax, fee, all });
     await p.emulateMedia({ media: 'print' }); await p.setViewportSize({ width: 688, height: 1000 });
     const print = await at.locator('.ak-com-table').evaluate((w: Element) => ({ head: getComputedStyle(w.querySelector('thead')!).display, row: getComputedStyle(w.querySelector('tbody tr')!).display, button: w.closest('main')!.querySelector('.ak-com-noprint')!.getBoundingClientRect().height, tall: w.getBoundingClientRect().height }));
-    check('T3.7', `${lang}: in print the invoice keeps a real table with a repeating head, longer than one A4 page, without its button`, print.head === 'table-header-group' && print.row === 'table-row' && print.button === 0 && print.tall > 1017, print); await p.close(); }
+    check('T3.7', `${lang}: in print the invoice keeps a real table with a repeating head, longer than one A4 page, without its button`, print.head === 'table-header-group' && print.row === 'table-row' && print.button === 0 && print.tall > 1017, print);
+    // the width of an A4 page is below the breakpoint of phones, where the parties stand in one column on a screen
+    const columns = await at.locator('.ak-com-parties').evaluate((e: Element) => getComputedStyle(e).gridTemplateColumns.split(' ').length);
+    check('T3.7', `${lang}: in print the three parties of the invoice stand side by side`, columns === 3, columns); await p.close(); }
   { const { p, at } = await open('TemplateEmail', 1280, 900);
     const shape = await at.locator('.ak-com-mail').evaluateAll((all: Element[]) => ({ widths: all.map((m) => Math.round(m.getBoundingClientRect().width)), banned: all.reduce((n, m) => n + m.querySelectorAll('img, svg, script, picture, iframe').length, 0), layout: all.every((m) => m.getAttribute('role') === 'presentation') }));
     const cents = async (l: any) => Math.round(Number((await l.innerText()).replace(/[^0-9.-]/g, '')) * 100); let sum = 0; for (const c of await at.locator('[data-ak-mail="receipt"] [data-com-row]').all()) sum += await cents(c);
@@ -1268,6 +1334,14 @@ for (const lang of ['en', 'ar']) {
         && (scheme === 'light') === (seen.ground === 'rgb(249, 247, 244)');
       if (!ok) bad.push({ scheme, width, ...seen });
     }
+    // a program that drops the padding of links, or the html element, still gets a button of full height and a language
+    const kept = await p.evaluate(() => {
+      const link = document.querySelector('a'); if (link) { link.style.padding = '0'; link.style.minHeight = '0'; }
+      const cell = link?.closest('td'), height = cell ? cell.getBoundingClientRect().height : null;
+      for (const name of ['lang', 'dir']) document.documentElement.removeAttribute(name);
+      return { height, lang: [document.body.getAttribute('lang'), document.querySelector('body > table')!.getAttribute('lang')] };
+    });
+    check('T3.7', `${file}: the button keeps 44 px without the padding of its link, and the language stands on the body and the outer table`, (mail === 'code' ? kept.height === null : kept.height! >= 44) && kept.lang.every((l: string | null) => l === lang), kept);
     const source = read(file), left = source.match(/var\(|calc\(|oklch|\d(rem|em)\b|-inline|-block:|display:\s*(flex|grid)|<script|<img|aria-labelledby| id=/g);
     check('T3.7', `${file}: a whole message without a variable or outside request, readable at 600 and 320 px, light and dark`, !bad.length && !asked.length && !left && source.startsWith('<!doctype html>'), { bad: bad.slice(0, 2), asked, left });
     await p.close();

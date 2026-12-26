@@ -31,7 +31,7 @@
     <div class="ak-actionlayout"><div class="ak-actionlayout__grid">
       <div class="ak-actionlayout__main"><div class="ak-com-split">
       <div class="ak-com-column">
-      <form class="ak-com-column" id="templateproduct-ar-f" aria-label="خيارات الخدمة" data-com-product>
+      <form class="ak-com-column" id="templateproduct-ar-f" aria-label="خيارات الخدمة" data-com-product data-com-zero="‏0 ¤">
         <fieldset class="ak-fieldset"><legend class="label">عمق المراجعة</legend><div class="ak-choices__list ak-com-list">
           <div class="ak-choice"><label class="ak-check ak-choice__card"><input type="radio" name="templateproduct-ar-level" value="single" data-price="450" checked aria-labelledby="templateproduct-ar-an templateproduct-ar-ap" aria-describedby="templateproduct-ar-ah"><span class="ak-choice__body"><span class="ak-choice__title" id="templateproduct-ar-an">مراجعة واحدة</span><span class="ak-check__hint caption" id="templateproduct-ar-ah">مراجِع واحد وملف بالملاحظات</span></span><span class="ak-choice__side"><span class="ak-choice__price body-sm" id="templateproduct-ar-ap">‏450 ¤</span></span></label></div>
           <div class="ak-choice"><label class="ak-check ak-choice__card"><input type="radio" name="templateproduct-ar-level" value="double" data-price="750" aria-labelledby="templateproduct-ar-bn templateproduct-ar-bp" aria-describedby="templateproduct-ar-bh"><span class="ak-choice__body"><span class="ak-choice__title" id="templateproduct-ar-bn">مراجعتان</span><span class="ak-check__hint caption" id="templateproduct-ar-bh">مراجِع ثانٍ يقرأ النسخة بعد التعديل</span></span><span class="ak-choice__side"><span class="ak-choice__price body-sm" id="templateproduct-ar-bp">‏750 ¤</span></span></label></div>
@@ -96,7 +96,7 @@
     <div class="ak-actionlayout"><div class="ak-actionlayout__grid">
       <div class="ak-actionlayout__main"><div class="ak-com-split">
       <div class="ak-com-column">
-      <form class="ak-com-column" id="templateproduct-en-f" aria-label="Service options" data-com-product>
+      <form class="ak-com-column" id="templateproduct-en-f" aria-label="Service options" data-com-product data-com-zero="¤0">
         <fieldset class="ak-fieldset"><legend class="label">How deep the review goes</legend><div class="ak-choices__list ak-com-list">
           <div class="ak-choice"><label class="ak-check ak-choice__card"><input type="radio" name="templateproduct-en-level" value="single" data-price="450" checked aria-labelledby="templateproduct-en-an templateproduct-en-ap" aria-describedby="templateproduct-en-ah"><span class="ak-choice__body"><span class="ak-choice__title" id="templateproduct-en-an">One review</span><span class="ak-check__hint caption" id="templateproduct-en-ah">One reviewer and a file of notes</span></span><span class="ak-choice__side"><span class="ak-choice__price body-sm" id="templateproduct-en-ap">¤450</span></span></label></div>
           <div class="ak-choice"><label class="ak-check ak-choice__card"><input type="radio" name="templateproduct-en-level" value="double" data-price="750" aria-labelledby="templateproduct-en-bn templateproduct-en-bp" aria-describedby="templateproduct-en-bh"><span class="ak-choice__body"><span class="ak-choice__title" id="templateproduct-en-bn">Two reviews</span><span class="ak-check__hint caption" id="templateproduct-en-bh">A second reviewer reads the corrected version</span></span><span class="ak-choice__side"><span class="ak-choice__price body-sm" id="templateproduct-en-bp">¤750</span></span></label></div>
@@ -143,10 +143,12 @@
 /* Sample product page: the price follows the chosen options, and adding says where the item went. It sends nothing. */
 document.querySelectorAll('[data-com-product]').forEach(function (form) {
   var root = form.closest('.ak-com-main'), added = form.querySelector('[data-com-added]');
-  // the same sample currency and locales as the build uses for the figures already on the page
+  // The build wrote one amount of zero in the currency of the project. Putting another number where the zero stands keeps its sign,
+  // its place and its spaces; asking the browser for the currency could show another sign than the rest of the page.
   function money(value) {
     var digits = Number.isInteger(value) ? 0 : 2, lang = root.closest('[lang]').lang;
-    return new Intl.NumberFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { style: 'currency', currency: 'XXX', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+    var number = new Intl.NumberFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+    return form.dataset.comZero.replace('0', function () { return number; });
   }
   function show(selector, value) {
     root.querySelectorAll(selector).forEach(function (el) { el.querySelector('bdi').textContent = money(value); });
@@ -158,7 +160,14 @@ document.querySelectorAll('[data-com-product]').forEach(function (form) {
     show('[data-com-base]', level); show('[data-com-tax]', tax); show('[data-com-total]', net + tax);
     added.hidden = true;
   });
-  form.addEventListener('submit', function (e) { e.preventDefault(); added.hidden = false; added.scrollIntoView({ block: 'nearest' }); });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault(); added.hidden = false;
+    // A bar that sticks to the bottom covers what is scrolled just into view, so the message keeps the height of the bar below it.
+    // Beside the content, on a wide screen, the bar covers nothing.
+    var bar = root.querySelector('.ak-actionbar').getBoundingClientRect(), box = added.getBoundingClientRect();
+    added.style.scrollMarginBlockEnd = (bar.left < box.right && box.left < bar.right ? bar.height : 0) + 'px';
+    added.scrollIntoView({ block: 'nearest' });
+  });
 });
 </script>
 </body>
