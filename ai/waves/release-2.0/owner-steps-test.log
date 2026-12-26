@@ -1,0 +1,97 @@
+PASS all: block 1 is found, ends with its own line, holds no comment and no placeholder
+PASS all: block 2 is found, ends with its own line, holds no comment and no placeholder
+PASS all: block 3 is found, ends with its own line, holds no comment and no placeholder
+PASS all: block 4 is found, ends with its own line, holds no comment and no placeholder
+PASS all: fill.sh fills the release commit
+PASS all: fill.sh refuses a commit without the approval (no-constant)
+PASS all: fill.sh refuses a commit without the approval (no-row)
+PASS all: fill.sh refuses a text that says the version waits
+PASS bash: good: block 1 signs and pushes the tag
+PASS bash: good: block 2 publishes the two files of the tag
+PASS bash: block 1 a second time
+PASS bash: placeholder left in block 1
+PASS bash: one placeholder left in block 1
+PASS bash: placeholder left in block 2
+PASS bash: tag exists here
+PASS bash: tag exists on GitHub
+PASS bash: main moved while the block ran
+PASS bash: main moved after the gate (code outside ai/)
+PASS bash: main moved in the records only: allowed
+PASS bash: design tree differs from the tested one
+PASS bash: release notes changed
+PASS bash: approval row gone from main
+PASS bash: signing key not registered on GitHub
+PASS bash: wrong signature (signed with another key): no push
+PASS bash: private key does not fit the public key
+PASS bash: origin is a fork: the tag goes to the named repository only
+PASS bash: push of the tag refused
+PASS bash: GitHub does not verify the signature
+PASS bash: the same at publishing: nothing is published
+PASS bash: release creation fails
+PASS bash: published file differs from the tag
+PASS bash: release stays a draft
+PASS bash: another tag object on GitHub: nothing is published
+PASS bash: block 2 without a tag
+PASS bash: good: block 3 makes the copy with its own history
+PASS bash: good: block 4 creates a private repository and pushes
+PASS bash: GitHub repository exists and is public
+PASS bash: GitHub repository exists already (private)
+PASS bash: new repository turns out public: nothing is pushed
+PASS bash: new repository turns out internal: nothing is pushed
+PASS bash: push of the copy refused
+PASS bash: repository name is AK-Core
+PASS bash: name placeholder left
+PASS bash: copy holds an uncommitted file
+PASS bash: folder placeholder left
+PASS bash: the two values were never typed
+PASS bash: copy folder not empty
+PASS bash: copy folder inside AK-Core
+PASS bash: copy check fails
+PASS bash: release not published: no copy
+PASS bash: tag not verified: no copy
+PASS bash: tag signed with another key: no copy
+PASS zsh: good: block 1 signs and pushes the tag
+PASS zsh: good: block 2 publishes the two files of the tag
+PASS zsh: block 1 a second time
+PASS zsh: placeholder left in block 1
+PASS zsh: one placeholder left in block 1
+PASS zsh: placeholder left in block 2
+PASS zsh: tag exists here
+PASS zsh: tag exists on GitHub
+PASS zsh: main moved while the block ran
+PASS zsh: main moved after the gate (code outside ai/)
+PASS zsh: main moved in the records only: allowed
+PASS zsh: design tree differs from the tested one
+PASS zsh: release notes changed
+PASS zsh: approval row gone from main
+PASS zsh: signing key not registered on GitHub
+PASS zsh: wrong signature (signed with another key): no push
+PASS zsh: private key does not fit the public key
+PASS zsh: origin is a fork: the tag goes to the named repository only
+PASS zsh: push of the tag refused
+PASS zsh: GitHub does not verify the signature
+PASS zsh: the same at publishing: nothing is published
+PASS zsh: release creation fails
+PASS zsh: published file differs from the tag
+PASS zsh: release stays a draft
+PASS zsh: another tag object on GitHub: nothing is published
+PASS zsh: block 2 without a tag
+PASS zsh: good: block 3 makes the copy with its own history
+PASS zsh: good: block 4 creates a private repository and pushes
+PASS zsh: GitHub repository exists and is public
+PASS zsh: GitHub repository exists already (private)
+PASS zsh: new repository turns out public: nothing is pushed
+PASS zsh: new repository turns out internal: nothing is pushed
+PASS zsh: push of the copy refused
+PASS zsh: repository name is AK-Core
+PASS zsh: name placeholder left
+PASS zsh: copy holds an uncommitted file
+PASS zsh: folder placeholder left
+PASS zsh: the two values were never typed
+PASS zsh: copy folder not empty
+PASS zsh: copy folder inside AK-Core
+PASS zsh: copy check fails
+PASS zsh: release not published: no copy
+PASS zsh: tag not verified: no copy
+PASS zsh: tag signed with another key: no copy
+SUMMARY pass=96 fail=0 (HEAD 3ba86b04, simulated release commit on top of it)

@@ -1,0 +1,48 @@
+# AK Default 2.0.0
+
+A major version of the AK Default design system. It is for teams that use 1.0.1.
+
+Read the migration guide before you update:
+[`governance/migration.md`, section "1.0.1 → 2.0.0"](https://github.com/D-Abdullah/Ak-Core/blob/ak-default-v2.0.0/design/ak-default/governance/migration.md).
+Start with its rows marked **Action**.
+
+## What breaks
+
+- **Three classes of the old Hero are removed** without an alias: `.ak-hero__lead`, `.ak-hero__proof` and `.ak-hero__media`. Write the
+  markup of the Hero card again.
+- **Many sizes and layouts change.** Display and heading type has new sizes, and Arabic headlines use IBM Plex Sans Arabic instead of Amiri.
+  Tests of your own may need new assertions.
+- No token is removed or renamed.
+
+## What is new
+
+- Font files ship in `exports/fonts/`, with their licences.
+- Three motion levels, with reveals and signature moments.
+- Client themes with their own spacing, motion level and motif, and visitor preferences for text size, motion and contrast.
+- A chart adapter, illustrations, email files, new components, many more page templates and four product recipes.
+- One settings file for the facts of a project.
+- Stricter checks in the build and in the browser.
+- The overlay limit of 1.0.1 on a very low screen is closed: at 320 × 256 px, at 100% and 200% text size, overlays fit or scroll (checked
+  in Chromium only).
+- Three texts below the minimum contrast are repaired, one of them (the Arabic line of the Cover card) also in 1.0.1.
+
+## Known limits
+
+- **The contrast check of text has blind spots.** It does not judge text inside SVG or text made by `::before` or `::after`. It does not see
+  a last line under a pinned bar, or the ground that a pinned text meets further down. A result within about 2.5% of the minimum can go
+  either way. All limits are in `governance/qa-report.md`, section 21.
+- One minor point of that check stays open: it can report a readable text that has its own opacity under a veil (planned for 2.0.1).
+- An Angular link with a click handler that is clicked before the page has hydrated does not open until the page is loaded again
+  (`platforms/README.md`, rule 3).
+
+## What was not tried
+
+- The automated gate runs in Chromium. Firefox and Safari were not checked.
+- A real phone was not part of the gate, and no screen reader was used.
+- The Angular and Expo kits were checked by their own tests, not on a device.
+- No single reader read the whole release candidate. Who read what is recorded in the repository.
+
+## Files
+
+`ak-default-2.0.0.tar.gz` holds the folder of the design system; `SHA256SUMS` is the checksum list of its files, the same file as inside the
+archive. Check an unpacked copy inside its folder with `sha256sum --check --quiet SHA256SUMS`.
