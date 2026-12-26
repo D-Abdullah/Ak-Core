@@ -73,7 +73,7 @@ Project example:
 
 ## A.2 `agent-kit/schemas/review-findings.schema.json`
 
-The only findings schema for every reviewer (Codex adapter, Claude reviewer subagents, P21, P29 and every other prompt that returns findings). Every property is listed in `required`; `file`, `line` and `testToProve` are `null` when they do not apply, so the schema also works with structured-output modes that require every property. Review findings use four severities; the shared severity `question` is not a finding: a reviewer puts open questions into `summary`, and the Orchestrator records them in `ai/OPEN-QUESTIONS.md`.
+The findings schema for every reviewer without a review pack (a pack brings `tooling/review/findings.schema.json`, which adds coverage), namely (Codex adapter, Claude reviewer subagents, P21, P29 and every other prompt that returns findings). Every property is listed in `required`; `file`, `line` and `testToProve` are `null` when they do not apply, so the schema also works with structured-output modes that require every property. Review findings use four severities; the shared severity `question` is not a finding: a reviewer puts open questions into `summary`, and the Orchestrator records them in `ai/OPEN-QUESTIONS.md`.
 
 ```json
 {
