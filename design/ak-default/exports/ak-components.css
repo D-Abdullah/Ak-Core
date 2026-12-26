@@ -2406,7 +2406,8 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
   .ak-com-totals { break-inside: avoid; }
 }
 
-/* ── Email: one column of tables. Email programs know no grid and no variables, so this is table layout; the values still come from tokens here ── */
+/* ── Email: one column of tables. Email programs know no grid and no variables, so this is table layout; the values still come from tokens here.
+   source/email.ts writes these rules inline into exports/email/; the build refuses a rule or value that it cannot write. ── */
 .ak-com-mails { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-section-sm); padding: var(--space-inset-md); }
 .ak-com-mailbox { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-stack-sm); min-inline-size: 0; }
 .ak-com-mailbox > h2 { margin: 0; color: var(--color-text-secondary); }
@@ -2420,7 +2421,7 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 .ak-com-mail__foot { border-block-start: var(--border-width-hairline) solid var(--color-border-default); color: var(--color-text-secondary); padding-block: var(--space-inset-md); }
 .ak-com-mail__lines { inline-size: 100%; border-collapse: collapse; }
 .ak-com-mail__lines th, .ak-com-mail__lines td { padding-block: var(--space-4); text-align: start; font-weight: var(--font-weight-regular); vertical-align: top; }
-.ak-com-mail__lines td { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ak-com-mail__lines td { padding-inline-start: var(--space-inline-md); text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ak-com-mail__sum > * { border-block-start: var(--border-width-strong) solid var(--color-border-default); }
 .ak-com-mail__lines .ak-com-mail__sum > * { font-weight: var(--font-weight-semibold); }
 .ak-com-mail__action { border-collapse: separate; }

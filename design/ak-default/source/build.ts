@@ -19,6 +19,7 @@ import { levelVars, reducedVars, motionProblems, signatureProblems } from './che
 import { reviewNoteProblems, devWordingProblems } from './check-shipped.ts';
 import { renamedTokenProblems } from './check-aliases.ts';
 import { approvalRecordProblems, approvedListProblems } from './check-approval.ts';
+import { emailFiles } from './email.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = dirname(HERE);
@@ -471,6 +472,11 @@ ${fill(panel, comp, 'en', 'en').trim()}
   w(`components/${comp}/preview.html`, `${marker}\n<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${comp} — AK Default ${M.VERSION}</title>\n</head>\n<body class="pv">\n${body}\n${tail}\n</body>\n</html>\n`);
 }
 lintFails.push(...ICON_FAILS, ...LEFT);
+// the messages of TemplateEmail as files that can be sent (source/email.ts)
+{ const mail = emailFiles({ template: readFileSync(join(HERE, 'previews', 'TemplateEmail.html.tpl'), 'utf8'), fill: (src, lang) => fill(src, 'TemplateEmail', lang, lang), css: readFileSync(join(HERE, 'css', 'page-commerce.css'), 'utf8'),
+    light: `${themeBlock('light', true)}\n${rootOther.join('\n')}`, dark: themeBlock('dark', false), type: M.TYPE, families: M.FAMILIES_CSS, version: M.VERSION });
+  lintFails.push(...mail.problems);
+  for (const [path, html] of mail.files) w(path, html); }
 // every class used in a preview must be defined somewhere (component, preview or type CSS)
 { const css = `${COMP_CSS}\n${PV_CSS}\n${BASE}\n${typeClasses.join('\n')}`;
   const defined = new Set([...css.matchAll(/\.([a-z][a-z0-9_-]*)/g)].map((m) => m[1]));
