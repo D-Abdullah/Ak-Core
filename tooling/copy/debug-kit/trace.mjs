@@ -49,7 +49,13 @@ function linesOf(text, id, catalogue, more, maps) {
 function sourceLines(found, maps) {
   const stacks = new Set(found.filter((line) => line.service === 'web').map((line) => frames(line)[0]).filter(Boolean));
   return [...stacks].flatMap((frame) => {
-    const source = sourceOf(frame, maps);
+    let source;
+    try {
+      source = sourceOf(frame, maps);
+    } catch (error) {
+      // One damaged map costs its own frame only, never the story.
+      return [error.message];
+    }
     return source ? [`Source of ${frame}`, `    ${source}`] : [`No source map for ${frame}: copy the maps of this build (README of the kit).`];
   });
 }
