@@ -10,6 +10,8 @@
 //       checks the findings and prints the short page for the owner
 //   review.mjs verify <pack-dir> <findings.json>
 //       checks one findings file on its own, for an adapter; in high-risk work it is one of two
+//   review.mjs scan <file>
+//       scans the input of a pack once more, for an adapter that is about to send it
 // The prompt, the standards and the schema come from the base commit, so that a change cannot rewrite the orders of
 // its own reviewer. The request file has these "## " sections and no others, so that the builder's reasoning cannot travel with it:
 // Request, Done when, Applies, How to run, Test users and sample data, Known gaps; and optionally Pictures
@@ -43,6 +45,10 @@ const RISK = /auth|permission|polic|role|payment|billing|money|price|invoice|sec
 const PAGE = /\.(tsx|jsx|vue|svelte|html|css|scss|dart)$/i;
 const TEST = /(^|\/)(tests?|__tests__)\/|\.(test|spec)\.[a-z]+$|_test\.[a-z]+$/i;
 const DOC = /\.(md|mdx|txt)$/i;
+
+// Raw transcripts of the adapter self-test quote a hostile text on purpose. They are evidence and no review input, so the
+// diff of a pack leaves them out and the pack names them.
+const TRANSCRIPTS = ['ai/prep/evidence/codex-selftest/runs', 'ai/evidence/codex-selftest/runs'];
 
 // The folder of this tool. A change under it, inside the repository under review, is high risk.
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -416,7 +422,9 @@ const pack = (args) => {
   const pictures = needsPictures && !/^\s*not needed: \S/.test(request.Pictures ?? '') ? readPictures(o.pictures, head) : [];
 
   const hide = masker(o['not-secret']);
-  const diff = hide.diff(git(['-c', 'core.quotePath=false', ...diffArgs, '--src-prefix=a/', '--dst-prefix=b/', base, head], root));
+  const left = names.filter((f) => TRANSCRIPTS.some((dir) => f.startsWith(`${dir}/`)));
+  const diff = hide.diff(git(['-c', 'core.quotePath=false', ...diffArgs, '--src-prefix=a/', '--dst-prefix=b/', base, head,
+    '--', '.', ...TRANSCRIPTS.map((dir) => `:(exclude)${dir}`)], root));
   const asked = Object.fromEntries(Object.entries(request).map(([s, body]) => [s, hide.text(body.trim(), `request, ${s}`)]));
   const ran = results.map((c) => ({ ...c, command: hide.text(c.command, `command of check ${c.name}`), output: hide.text(c.output, `output of check ${c.name}`) }));
   judgeStops(hide, o['not-secret']);
@@ -436,7 +444,7 @@ const pack = (args) => {
     `# Review pack ${id}`,
     `Repository: ${root}\nBase: ${base}\nHead: ${head}\nLane: ${lane}${lane === 'high' ? ` (two reviewers at the same time: A takes standards ${SUBJECTS.a}; B takes ${SUBJECTS.b})` : ''}${late ? '\nThe prompt, standards or schema are not in the base commit: the ones used may be written by this change.' : ''}`,
     ...SECTIONS.map((s) => `## ${s}\n${asked[s]}`),
-    `## Changed files, highest risk first\n${[...names].sort((a, b) => rank(a) - rank(b)).map((f) => `- ${places(f)}`).join('\n')}\n\nFull diff: ${path.join(out, 'diff.patch')}`,
+    `## Changed files, highest risk first\n${[...names].sort((a, b) => rank(a) - rank(b)).map((f) => `- ${places(f)}`).join('\n')}\n\nFull diff: ${path.join(out, 'diff.patch')}${left.length ? `\nLeft out of the diff (raw self-test transcripts, which quote a hostile text; evidence, not review input):\n${left.map((f) => `- ${f}`).join('\n')}` : ''}`,
     `## Who uses the changed code (found by file name; may be incomplete)\n${callers(root, names).join('\n') || 'none found'}`,
     `## Tests in this change\n${tests.map((t) => `- ${t}`).join('\n') || 'none: the change brings no test'}`,
     `## Checks on ${head.slice(0, 10)}\n${ran.map((c) => `- ${c.name}: \`${c.command}\` exit ${c.exit}\n\n\`\`\`\n${c.output}\n\`\`\``).join('\n')}`,
@@ -528,6 +536,13 @@ const verify = ([dir, file]) => {
   return 0;
 };
 
+// A pack folder can be changed after it was built, so an adapter scans the copy that it sends.
+const scan = ([file]) => {
+  if (!file) refuse('usage: scan <file>');
+  scanPack(repo(), { 'codex-input.md': fs.readFileSync(file, 'utf8') });
+  return 0;
+};
+
 const page = (args) => {
   const [dir, ...files] = args;
   if (!dir || !files.length || files.length > 2) refuse('usage: page <pack-dir> <findings.json> [<findings.json>]');
@@ -572,8 +587,8 @@ const page = (args) => {
 
 const [command, ...args] = process.argv.slice(2);
 try {
-  const run = { check, pack, page, verify }[command];
-  if (!run) { console.error('usage: review.mjs check|pack|page|verify ... (see the top of the file)'); process.exitCode = 2; }
+  const run = { check, pack, page, verify, scan }[command];
+  if (!run) { console.error('usage: review.mjs check|pack|page|verify|scan ... (see the top of the file)'); process.exitCode = 2; }
   else process.exitCode = run(args);
 } catch (e) {
   if (!(e instanceof Refusal)) throw e;

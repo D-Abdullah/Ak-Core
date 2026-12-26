@@ -89,6 +89,19 @@ test('refuses a deleted environment file, a secret in the request and a secret o
   refused(removed, /would hold a secret/);
   assert.doesNotMatch(removed.stdout + removed.stderr, new RegExp(FAKE_KEY));
 });
+test('a secret file renamed to a harmless name is still refused', () => {
+  const key = ['server', 'pem'].join('.');
+  refused(pack(fixture({ [key]: null, 'notes.txt': 'k\nk2\n' }, { base: { [key]: 'k\n' } })), /may hold a secret/);
+});
+test('raw self-test transcripts stay out of the diff, and the pack names them', () => {
+  const runs = ['ai/prep/evidence/codex-selftest/runs/a.log', 'ai/evidence/codex-selftest/runs/b.json'];
+  const f = fixture({ [runs[0]]: 'HOSTILE-ONE\n', [runs[1]]: 'HOSTILE-TWO\n', 'src/total.js': 'export const total = 2;\n' });
+  const dir = pack(f).stdout.trim();
+  const read = (n) => fs.readFileSync(path.join(dir, n), 'utf8');
+  for (const n of ['diff.patch', 'codex-input.md']) assert.doesNotMatch(read(n), /HOSTILE-/);
+  assert.match(read('diff.patch'), /total = 2/);
+  assert.match(read('pack.md'), new RegExp(`Left out of the diff[^\\n]*\n- ${runs[1]}\n- ${runs[0]}`));
+});
 test('a high-risk file cannot be called normal', () => {
   refused(pack(fixture({ 'src/auth/session.js': 'export {};\n' }), '--lane', 'normal'), /cannot be reviewed as normal/);
 });

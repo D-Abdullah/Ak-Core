@@ -63,6 +63,6 @@ if [[ "$n" == *run-codex-review* ]]; then
   # Only the exact call the approver accepts may run, whatever auto mode or allow rules would do (round 3 F-04).
   out="$(printf '%s' "$in" | HOME="$HOME" "$APPROVER" "$ROOT" "$CX" "$BLOBS" 2>/dev/null)"
   [[ "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.decision.behavior // empty' 2>/dev/null)" == allow ]] \
-    || block "review adapter: not the exact form, or the adapter, its prompt, schema or the Codex configuration changed since launch"
+    || block "review adapter: not the exact form (pack <pack folder>), or a file that it runs or the Codex configuration changed since launch"
 fi
 exit 0

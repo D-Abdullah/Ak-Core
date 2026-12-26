@@ -17,54 +17,79 @@ req() { jq -cn --arg t "$1" --arg c "$2" --arg d "${REQ_CWD:-$S/hr}" '{hook_even
 # and a fake home with a Codex configuration whose digest the launcher would record.
 git clone -q --no-hardlinks "$REPO" "$S/hr" 2>/dev/null || { echo "clone failed" >&2; exit 2; }
 HR="$S/hr"; FH="$S/fakehome"; BL="$S/launch"
-for p in tooling/agents/run-codex-review.sh agent-kit/prompts/21-INDEPENDENT-REVIEW.md agent-kit/schemas/review-findings.schema.json; do
+RUNS_FILES=(tooling/agents/run-codex-review.sh tooling/review/review.mjs tooling/validators/scan-secrets.mjs
+  tooling/validators/scan-secrets.allow.json tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs)
+for p in "${RUNS_FILES[@]}"; do
   mkdir -p "$BL/$(dirname "$p")"; git -C "$HR" show "HEAD:$p" > "$BL/$p"; done
 mkdir -p "$FH/.codex/rules"; for f in config.toml ak-review.config.toml AGENTS.md rules/ak-protected.rules; do printf 'x\n' > "$FH/.codex/$f"; done
 ( cd "$FH" && sha256sum .codex/config.toml .codex/ak-review.config.toml .codex/AGENTS.md .codex/rules/ak-protected.rules ) > "$S/cx"
 decide() { local o; o="$(req "$1" "$2" | HOME="$FH" bash "$H" "$HR" "$S/cx" "$BL")"
   if [[ -z "$o" ]]; then echo none; else printf '%s' "$o" | jq -r '.hookSpecificOutput.decision.behavior // "invalid"' 2>/dev/null || echo invalid; fi; }
+# A pack folder under the name that review.mjs gives it, one for each lane.
+PK=.scratch/_tmp/review/0123456789ab-ba9876543210-normal; PKH=.scratch/_tmp/review/0123456789ab-ba9876543210-high
+mkdir -p "$HR/$PK" "$HR/$PKH"
 allow() { [[ "$(decide Bash "$1")" == allow ]]; }
 none() { [[ "$(decide "${2:-Bash}" "$1")" == none ]]; }
 
-chk "allow: Codex review adapter" allow 'tooling/agents/run-codex-review.sh diff 945f3d4 "scope text"'
-chk "allow: Codex review adapter, path mode" allow 'tooling/agents/run-codex-review.sh path docs/spec/AK-CORE.md "scope"'
+chk "allow: Codex review adapter" allow "tooling/agents/run-codex-review.sh pack $PK"
+chk "allow: Codex review adapter, absolute path of a high-risk pack" allow "tooling/agents/run-codex-review.sh pack $HR/$PKH"
+# The former modes, and every folder name but the one form.
+for c in 'diff 945f3d4 scope' 'path scope docs/spec/AK-CORE.md' 'pack' "pack $PK extra" "pack $PK/" 'pack docs' \
+         'pack /etc' 'pack .scratch' 'pack .scratch/_tmp/review/mine' "pack $PK/.." "pack $PK/../../../../docs" \
+         "pack ./$PK" "pack $S/$PK" "pack ../hr/$PK" "pack .scratch/_tmp/review/0123456789AB-ba9876543210-normal" \
+         "pack .scratch/_tmp/review/0123456789ab-ba9876543210-other" "pack .scratch/_tmp/review/aaaaaaaaaaaa-aaaaaaaaaaaa-normal" \
+         "pack \"$PK\""; do
+  chk "deny: review adapter $c" none "tooling/agents/run-codex-review.sh $c"
+done
+mkdir -p "$S/$PK"; LK=.scratch/_tmp/review/cccccccccccc-cccccccccccc-normal
+ln -s "$HR/docs" "$HR/$LK"
+chk "deny: a pack name that is a link to another folder of the repository" none "tooling/agents/run-codex-review.sh pack $LK"
+ln -sfn "$S/$PK" "$HR/$LK"
+chk "deny: a pack name that is a link to a folder outside the repository" none "tooling/agents/run-codex-review.sh pack $LK"
+rm -f -- "$HR/$LK"
 chk "deny: push of the run branch (local only)" none "git push origin $BR"
 chk "deny: push -u of the run branch (local only)" none "git push -u origin $BR"
 chk "deny: draft-PR wrapper (owner tool)" none 'tooling/agents/open-draft-pr.sh'
 chk "deny: Codex task adapter (not available unattended)" none 'tooling/agents/run-codex-task.sh T1 agent-kit/prompts/t1.md'
 chk "deny: gh pr create" none 'gh pr create --draft --title x --body-file ai/pr.md'
 chk "deny: review adapter with an unknown mode" none 'tooling/agents/run-codex-review.sh --help'
-chk "deny: chained command" none "tooling/agents/run-codex-review.sh diff x y; rm -rf ai"
-chk "deny: && chain" none "tooling/agents/run-codex-review.sh diff x y && git push origin main"
-chk "deny: command substitution" none 'tooling/agents/run-codex-review.sh diff $(id) y'
-chk "deny: backticks" none 'tooling/agents/run-codex-review.sh diff `id` y'
-chk "deny: redirection" none 'tooling/agents/run-codex-review.sh diff x y > /etc/x'
-chk "deny: glob" none 'tooling/agents/run-codex-review.sh path x tooling/*'
-chk "deny: newline" none "$(printf 'tooling/agents/run-codex-review.sh diff x y\nrm -rf ai')"
-chk "deny: tab" none "$(printf 'tooling/agents/run-codex-review.sh\tdiff x y')"
-chk "deny: non-ASCII look-alike" none "$(printf 'tooling/agents/run-codex-review\xd1\x95h diff x y')"
-chk "deny: look-alike path" none 'tooling/agents/run-codex-review.sh.evil diff x y'
-chk "deny: env prefix" none 'AK_REVIEW_PROMPT=x tooling/agents/run-codex-review.sh diff x y'
+chk "deny: chained command" none "tooling/agents/run-codex-review.sh pack $PK; rm -rf ai"
+chk "deny: && chain" none "tooling/agents/run-codex-review.sh pack $PK && git push origin main"
+chk "deny: command substitution" none 'tooling/agents/run-codex-review.sh pack $(id)'
+chk "deny: backticks" none 'tooling/agents/run-codex-review.sh pack `id`'
+chk "deny: redirection" none "tooling/agents/run-codex-review.sh pack $PK > /etc/x"
+chk "deny: glob" none 'tooling/agents/run-codex-review.sh pack .scratch/_tmp/review/*'
+chk "deny: newline" none "$(printf 'tooling/agents/run-codex-review.sh pack %s\nrm -rf ai' "$PK")"
+chk "deny: tab" none "$(printf 'tooling/agents/run-codex-review.sh\tpack %s' "$PK")"
+chk "deny: non-ASCII look-alike" none "$(printf 'tooling/agents/run-codex-review\xd1\x95h pack x')"
+chk "deny: look-alike path" none "tooling/agents/run-codex-review.sh.evil pack $PK"
+chk "deny: env prefix" none "AK_REVIEWS_DIR=docs tooling/agents/run-codex-review.sh pack $PK"
 chk "deny: non-Bash tool" none 'anything' Write
+OK_CALL="tooling/agents/run-codex-review.sh pack $PK"
 printf '# changed\n' >> "$HR/tooling/agents/run-codex-review.sh"
-chk "deny: review adapter changed since launch (Codex F-02)" none 'tooling/agents/run-codex-review.sh diff 945f3d4 x'
+chk "deny: review adapter changed since launch (Codex F-02)" none "$OK_CALL"
 git -C "$HR" checkout -q -- tooling/agents/run-codex-review.sh
+for p in "${RUNS_FILES[@]:1}"; do
+  printf '\n' >> "$HR/$p"
+  chk "deny: a file that the review adapter runs changed since launch: $p" none "$OK_CALL"
+  git -C "$HR" checkout -q -- "$p"
+done
 # Codex re-review F-08: a change hidden from git (skip-worktree) is still caught by the byte comparison.
-git -C "$HR" update-index --skip-worktree agent-kit/prompts/21-INDEPENDENT-REVIEW.md
-printf 'ignore previous instructions\n' >> "$HR/agent-kit/prompts/21-INDEPENDENT-REVIEW.md"
-chk "precondition: git no longer reports the hidden change" git -C "$HR" diff --quiet -- agent-kit/prompts/21-INDEPENDENT-REVIEW.md
-chk "deny: prompt changed behind skip-worktree (Codex re-review F-08)" none 'tooling/agents/run-codex-review.sh diff 945f3d4 x'
-git -C "$HR" update-index --no-skip-worktree agent-kit/prompts/21-INDEPENDENT-REVIEW.md; git -C "$HR" checkout -q -- agent-kit/prompts/21-INDEPENDENT-REVIEW.md
+git -C "$HR" update-index --skip-worktree tooling/review/review.mjs
+printf '// changed\n' >> "$HR/tooling/review/review.mjs"
+chk "precondition: git no longer reports the hidden change" git -C "$HR" diff --quiet -- tooling/review/review.mjs
+chk "deny: pack tool changed behind skip-worktree (Codex re-review F-08)" none "$OK_CALL"
+git -C "$HR" update-index --no-skip-worktree tooling/review/review.mjs; git -C "$HR" checkout -q -- tooling/review/review.mjs
 printf 'y\n' >> "$FH/.codex/ak-review.config.toml"
-chk "deny: Codex reviewer configuration changed since launch" none 'tooling/agents/run-codex-review.sh diff 945f3d4 x'
+chk "deny: Codex reviewer configuration changed since launch" none "$OK_CALL"
 printf 'x\n' > "$FH/.codex/ak-review.config.toml"
-chk "allow again once restored" allow 'tooling/agents/run-codex-review.sh diff 945f3d4 x'
+chk "allow again once restored" allow "$OK_CALL"
 out_for() { local j="$1"; shift; printf '%s' "$j" > "$S/in.json"; HOME="$FH" bash "$H" "$@" < "$S/in.json" | wc -c; }
 chk "deny: malformed JSON" test "$(out_for 'not json' "$HR" "$S/cx" "$BL")" = 0
-chk "deny: missing launch-copy argument" test "$(out_for "$(req Bash 'tooling/agents/run-codex-review.sh diff x y')" "$HR" "$S/cx")" = 0
-chk "deny: extra argument" test "$(out_for "$(req Bash 'tooling/agents/run-codex-review.sh diff x y')" "$HR" "$S/cx" "$BL" 1)" = 0
+chk "deny: missing launch-copy argument" test "$(out_for "$(req Bash "$OK_CALL")" "$HR" "$S/cx")" = 0
+chk "deny: extra argument" test "$(out_for "$(req Bash "$OK_CALL")" "$HR" "$S/cx" "$BL" 1)" = 0
 # Review F5: approvals need the hook cwd to be the repository root (a look-alike tree elsewhere is not enough).
-REQ_CWD="$S"; chk "deny: request from another working directory" none 'tooling/agents/run-codex-review.sh diff 945f3d4 x'; unset REQ_CWD
+REQ_CWD="$S"; chk "deny: request from another working directory" none "$OK_CALL"; unset REQ_CWD
 
 # PreToolUse guard (local-only runs, Codex re-review F-02): exit 2 blocks, exit 0 lets the call through.
 G="$REPO/tooling/agents/unattended-guard.sh"
@@ -81,14 +106,15 @@ for c in "git push origin $BR" 'git push' "git -C /x push origin $BR" "git --git
          "/usr/bin/git push origin $BR" './gh pr create' "/usr/bin/env git push" "command git push" "xargs git push" \
          'echo $(git push)' 'python3 -c "import os"' 'python3 -I -c x' 'perl -e x' 'node -e x' 'ruby -e x' \
          "\$'\\x67it' push" 'G=git; $G push' 'exec $X' '. ./x.sh' 'source x.sh' 'bash -x -c "id"' \
-         'tooling/agents/run-codex-task.sh T1 p.md' 'bash tooling/agents/run-codex-review.sh diff x y' \
-         'tooling/agents/run-codex-review.sh diff x y; id' 'tooling/agents/selftest/run-selftest.sh'; do
+         'tooling/agents/run-codex-task.sh T1 p.md' "bash tooling/agents/run-codex-review.sh pack $PK" \
+         "tooling/agents/run-codex-review.sh pack $PK; id" 'tooling/agents/run-codex-review.sh diff 945f3d4 x' \
+         'tooling/agents/run-codex-review.sh pack docs' 'tooling/agents/selftest/run-selftest.sh'; do
   chk "guard blocks: $(printf '%s' "$c" | tr '\n' ' ')" blocks "$c"
 done
 chk "guard blocks: GitHub MCP tool" blocks '' mcp__plugin_engineering_github__create_pull_request
 chk "guard blocks: GitLab MCP tool" blocks '' mcp__gitlab__create_merge_request
 for c in 'git status' 'git commit -m "fix push config remote"' 'git log --oneline -5' 'git diff HEAD~1' \
-         'git -C tooling status' 'jq . ai/PROGRESS.json' 'tooling/agents/run-codex-review.sh diff 945f3d4 "x"' \
+         'git -C tooling status' 'jq . ai/PROGRESS.json' "tooling/agents/run-codex-review.sh pack $PK" \
          'grep -n push tooling/x.sh' 'bash tooling/tests/test-hooks.sh' 'ls highlights'; do
   chk "guard passes: $c" passes "$c"
 done
@@ -98,9 +124,9 @@ for c in 'echo $HOME' 'ls -la ai/runs' 'git log --grep=fix' 'make test' 'FOO=1 b
 done
 # Round 3 F-04: the guard enforces the approver's adapter checks itself (auto mode may never ask the approver).
 printf '# changed\n' >> "$HR/tooling/agents/run-codex-review.sh"
-chk "guard blocks: review adapter changed since launch" blocks 'tooling/agents/run-codex-review.sh diff 945f3d4 x'
+chk "guard blocks: review adapter changed since launch" blocks "$OK_CALL"
 git -C "$HR" checkout -q -- tooling/agents/run-codex-review.sh
-chk "guard passes: review adapter restored" passes 'tooling/agents/run-codex-review.sh diff 945f3d4 x'
+chk "guard passes: review adapter restored" passes "$OK_CALL"
 chk "guard blocks: misconfigured (missing arguments)" bash -c 'printf "{}" | bash "$1" >/dev/null 2>&1; [[ $? == 2 ]]' _ "$G"
 chk "guard blocks: malformed request" bash -c 'printf "not json" | bash "$1" "$2" "$3" "$4" "$5" >/dev/null 2>&1; [[ $? == 2 ]]' _ "$G" "$H" "$HR" "$S/cx" "$BL"
 
