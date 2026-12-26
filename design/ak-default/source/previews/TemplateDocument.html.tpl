@@ -112,7 +112,7 @@
     <section class="ak-summary" aria-labelledby="{{id:h8}}">
       <h2 class="heading-md" id="{{id:h8}}">{{t:8. الاعتماد|8. Sign-off}}</h2>
       <div class="ak-summary__row body-sm"><span>{{t:يعتمده|Signed off by}}</span><span>{{t:مالك المنتج فقط|Product owner only}}</span></div>
-      <div class="ak-summary__row body-sm"><span>{{t:الحالة|Status}}</span><span class="ak-status caption" data-tone="warning">{{t:بانتظار موافقة المالك|Awaiting owner approval}}</span></div>
+      <div class="ak-summary__row body-sm"><span>{{t:الحالة|Status}}</span><span class="ak-status caption" data-tone="warning" data-wrap>{{t:بانتظار موافقة المالك|Awaiting owner approval}}</span></div>
       <p class="caption">{{t:لا يعتمد الكاتب مستنده. يسجل المالك الموافقة مع التاريخ والنطاق.|The author never approves their own document. The owner records the approval with its date and scope.}}</p>
     </section>
   </main>

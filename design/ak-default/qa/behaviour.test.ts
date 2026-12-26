@@ -1127,6 +1127,15 @@ for (const lang of ['en', 'ar']) {
     const second = await error.innerText().catch(() => ''), onDay = await tiedTo('[data-txn-days]');
     check('W3', `${lang}, call time: a day without times has its own error, tied to the days`, onDay && second !== first && second.length > 5, { onDay, first, second });
     await p.close(); }
+  { const { p, at } = await open('TemplateDocument', 320, 700);
+    await p.addStyleTag({ content: `html { font-size: 200%; } .pv-dirs { grid-template-columns: minmax(0, 1fr); } .pv-panel:not([lang="${lang}"]) { display: none; }` });
+    const sign = await at.locator('[data-ak-variant="srs"] section.ak-summary').evaluate((card: HTMLElement) => {
+      const box = card.getBoundingClientRect(), out: string[] = [], walk = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) { const t = walk.currentNode as Text; if (!t.textContent!.trim()) continue; const r = document.createRange(); r.selectNodeContents(t);
+        if ([...r.getClientRects()].some((c) => c.left < box.left - 1 || c.right > box.right + 1)) out.push(t.textContent!.trim().slice(0, 40)); }
+      return { out, past: Math.round(Math.max(box.right - innerWidth, -box.left)) };
+    });
+    check('W3', `${lang}, document: at 320px and 200% text the sign-off card keeps its words inside the screen`, sign.out.length === 0 && sign.past <= 0, sign); await p.close(); }
   for (const card of ['TemplateDocument', 'TemplateConfirmation']) {
     // 680px is the width that A4 leaves between margins of 15mm
     const { p, at } = await open(card, 680, 900);
