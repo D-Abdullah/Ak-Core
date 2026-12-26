@@ -286,6 +286,11 @@ describe('check-copy', () => {
   test('fails when the origin note has no commit', () => fault(/does not name the AK-Core commit/, (p) => p('ai/CHANGES-FROM-AK-CORE.md', 'commit [[FILL: commit hash]]\n')));
 });
 
+test('a project does not get the prompt and schema of a review without a pack, which nothing uses there', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(here, 'manifest.json'), 'utf8'));
+  assert.deepEqual(manifest.copy.map((c) => c.from).filter((from) => from.startsWith('agent-kit/')), []);
+});
+
 test('the checksum list is in the byte order of the paths, as ds-checksums.sh writes it', () => {
   const list = checksumList([['b', Buffer.from('2')], ['B', Buffer.from('1')], ['a/c', Buffer.from('3')]]);
   assert.deepEqual(list.trim().split('\n').map((l) => l.split('  ')[1]), ['B', 'a/c', 'b']);

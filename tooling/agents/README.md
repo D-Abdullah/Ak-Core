@@ -27,20 +27,27 @@ was removed in Codex 0.154.0. Grok Build stays disabled until the AK3 ADR (D-12)
   `-c approval_policy="never"` and `-c web_search="disabled"` on the command line, so the reviewed tree cannot steer the
   reviewer through its own AGENTS.md or `.codex/` config. Trusted context: AGENTS.md as committed on the base of the
   pack. Codex has no repository access: code outside the pack is not visible to it.
-- The read-only sandbox limits writes, not reads elsewhere on disk (ASSUMPTION), so the adapter sends one file only:
-  `codex-input.md` of a pack under `.scratch/` of this repository, after a secret scan of the copy that it sends.
+- The read-only sandbox limits writes, not reads elsewhere on disk (ASSUMPTION), so the adapter sends two files of a
+  pack under `.scratch/` of this repository and no other: `codex-input.md` as the text and `findings.schema.json` as the
+  shape of the answer. It takes a private copy of each and sends it only when `review.mjs outgoing` accepts it: the
+  prompt and the standards of this repository word for word, one pair of the material markers with nothing after it, the
+  schema of this repository byte for byte, and no key.
+- Not checked: the material between the markers. A folder written or changed by hand can put any text there, and the
+  text is scanned for keys only. A pack whose base holds another prompt, standards or schema than the working tree is
+  refused, so a change to those files goes to the other reviewer (`independent-reviewer`), not to Codex.
 - What enters a pack is decided by `review.mjs`: the diff of committed changes only, computed with `--no-renames`, from
   a clean tree; a change that touches a secret-bearing path (dot-env files, key and credential files, key stores) is
-  refused, case-insensitive; raw self-test transcripts are left out and named. The adapter cannot tell a pack that
-  `review.mjs` built from a folder that was written or changed by hand: it checks the folder, the repository that it
-  names and the secret scan, and nothing else of the content.
+  refused, case-insensitive; raw self-test transcripts are left out, named in `pack.json` and on the result page, and a
+  change that holds nothing else is refused.
 - A document or a plan is reviewed as the change that holds it: there is no review of files as they are.
 - Task runs refuse a base that tracks secret-bearing files and a secret-bearing prompt path; network is off unless
   `AK_CODEX_NETWORK=1`; the adapter never commits, merges, pushes or removes the worktree; Codex cannot write `.git`
   inside workspace-write (PARTIALLY_VERIFIED; self-test (c) asserts the task branch tip still equals the base).
 - The pack wraps the reviewed material in nonce-delimited markers and declares it untrusted; findings that report
   injected instructions are surfaced to the owner.
-- Review output is checked against the pack (`review.mjs verify`) before it is copied to `ai/reviews/`.
+- Review output is checked against the pack (`review.mjs verify`) before it is copied to `ai/reviews/`. A `pass` with
+  standard 1, 2 or 3 not checked is refused; reviewer A or B of high-risk work answers for its own subjects instead. A
+  stored review is no passed review: `review.mjs page` says the result.
 - The review pack (`tooling/review/review.mjs`) hides a value beside a name such as "password" only when it is one plain
   literal. The pack lists every hidden place, and the result page shows the list to the person who merges. A value that
   cannot be hidden safely and looks like a real key stops the pack. An agent passes that stop with `--not-secret` for one

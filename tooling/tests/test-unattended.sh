@@ -18,7 +18,8 @@ req() { jq -cn --arg t "$1" --arg c "$2" --arg d "${REQ_CWD:-$S/hr}" '{hook_even
 git clone -q --no-hardlinks "$REPO" "$S/hr" 2>/dev/null || { echo "clone failed" >&2; exit 2; }
 HR="$S/hr"; FH="$S/fakehome"; BL="$S/launch"
 RUNS_FILES=(tooling/agents/run-codex-review.sh tooling/review/review.mjs tooling/validators/scan-secrets.mjs
-  tooling/validators/scan-secrets.allow.json tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs)
+  tooling/validators/scan-secrets.allow.json tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs
+  tooling/review/p21.md tooling/review/standards.md tooling/review/findings.schema.json)
 for p in "${RUNS_FILES[@]}"; do
   mkdir -p "$BL/$(dirname "$p")"; git -C "$HR" show "HEAD:$p" > "$BL/$p"; done
 mkdir -p "$FH/.codex/rules"; for f in config.toml ak-review.config.toml AGENTS.md rules/ak-protected.rules; do printf 'x\n' > "$FH/.codex/$f"; done
@@ -75,6 +76,12 @@ for p in "${RUNS_FILES[@]:1}"; do
   chk "deny: a file that the review adapter runs changed since launch: $p" none "$OK_CALL"
   git -C "$HR" checkout -q -- "$p"
 done
+# A folder on the way that is a link: every compared file reads the same, and the pack tool would start the scanner
+# that lies beside the real folder.
+mkdir -p "$S/other/validators"; mv -- "$HR/tooling/review" "$S/other/review"
+printf '// another scanner\n' > "$S/other/validators/scan-secrets.mjs"; ln -s "$S/other/review" "$HR/tooling/review"
+chk "deny: linked parent folder" none "$OK_CALL"
+rm -f -- "$HR/tooling/review"; mv -- "$S/other/review" "$HR/tooling/review"
 # Codex re-review F-08: a change hidden from git (skip-worktree) is still caught by the byte comparison.
 git -C "$HR" update-index --skip-worktree tooling/review/review.mjs
 printf '// changed\n' >> "$HR/tooling/review/review.mjs"

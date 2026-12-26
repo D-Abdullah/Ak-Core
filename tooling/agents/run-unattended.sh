@@ -151,7 +151,8 @@ GUARD="$TMPV/unattended-guard.sh"; HOOK="$TMPV/unattended-permission.sh"; BLOBS=
 git show "$LC:tooling/agents/unattended-guard.sh" > "$GUARD" && git show "$LC:tooling/agents/unattended-permission.sh" > "$HOOK" \
   && chmod 500 "$GUARD" "$HOOK" || refuse "cannot stage the run hooks"
 for p in tooling/agents/run-codex-review.sh tooling/review/review.mjs tooling/validators/scan-secrets.mjs \
-  tooling/validators/scan-secrets.allow.json tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs; do
+  tooling/validators/scan-secrets.allow.json tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs \
+  tooling/review/p21.md tooling/review/standards.md tooling/review/findings.schema.json; do
   mkdir -p "$BLOBS/$(dirname "$p")" && git show "$LC:$p" > "$BLOBS/$p" || refuse "cannot extract $p from the launch commit"
 done
 CX="$TMPV/codex.sha256"

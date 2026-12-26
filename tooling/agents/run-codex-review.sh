@@ -9,15 +9,17 @@
 # Isolation: Codex runs in an EMPTY temporary workspace (not the repository), ephemeral (no session files), with sandbox
 # read-only, approval "never" and web search disabled on the command line, so the reviewed tree cannot steer the
 # reviewer through its own AGENTS.md or .codex/ configuration (reviews of 2026-12-08: INJ-1, R-08). The read-only
-# sandbox limits writes, not reads elsewhere on disk (ASSUMPTION: not verified in the docs), so the adapter sends one
-# file only: codex-input.md of a pack under .scratch/ of this repository, after a secret scan of the very copy that it
-# sends. What goes into a pack (committed changes only, no secret-bearing paths, masked values, marked untrusted
-# material) is decided by review.mjs; the adapter cannot tell a pack that review.mjs built from a folder written by
-# hand. Trusted context: AGENTS.md as committed on the base of the pack, labelled as trusted. The adapter never edits,
-# commits or pushes. Logs are written under AK_RUNS_DIR (git-ignored) with the home directory shown as "~".
+# sandbox limits writes, not reads elsewhere on disk (ASSUMPTION: not verified in the docs), so the adapter sends two
+# files of a pack under .scratch/ of this repository and no other: codex-input.md as the text and findings.schema.json
+# as the shape of the answer. It takes a private copy of each and sends only what "review.mjs outgoing" accepts: the
+# prompt and standards of this repository word for word, its schema byte for byte, and no key. The material between the
+# markers of the input is not checked beyond that: a folder written by hand can hold any material. What review.mjs puts
+# there is its own rule (committed changes only, no secret-bearing paths, masked values). Trusted context: AGENTS.md as
+# committed on the base of the pack, labelled as trusted. The adapter never edits, commits or pushes. Logs are written
+# under AK_RUNS_DIR (git-ignored) with the home directory shown as "~".
 set -euo pipefail
 
-usage() { sed -n '2,18p' "$0" >&2; exit 2; }
+usage() { sed -n '2,19p' "$0" >&2; exit 2; }
 MODE="${1:-}"; [[ -z "$MODE" ]] && usage; shift
 case "$MODE" in
   pack) [[ $# -eq 1 ]] || usage;;
@@ -37,22 +39,24 @@ RUNS="$(realpath -m -- "${AK_RUNS_DIR:-ai/runs}")"; REVIEWS="$(realpath -m -- "$
 TIMEOUT="${AK_CODEX_TIMEOUT:-1800}"
 
 PACK="$(cd "$CALLER_DIR" && realpath -e -- "$1")" || { echo "not a review pack: $1" >&2; exit 2; }
-# Only a pack that review.mjs built here: any other folder could hand Codex any file of the machine.
+# Only a folder under .scratch/ of this repository: any other one could hand Codex any file of the machine.
 case "$PACK/" in "$ROOT"/.scratch/*) ;; *) echo "refusing a pack outside .scratch/ of this repository: $PACK" >&2; exit 2;; esac
 for f in codex-input.md pack.json findings.schema.json; do
   [[ -f "$PACK/$f" && ! -L "$PACK/$f" ]] || { echo "not a review pack: $PACK has no plain file $f" >&2; exit 2; }
 done
-SCHEMA="$PACK/findings.schema.json"
 # The check of the answer reads the repository that pack.json names, so it must be this one.
 CTX_REF="$(node -e 'const [file, root] = process.argv.slice(1); const p = JSON.parse(require("fs").readFileSync(file, "utf8")); const id = (s) => /^[0-9a-f]{40,64}$/.test(s); if (!id(p.base) || !id(p.head) || p.root !== root) process.exit(1); console.log(p.base)' "$PACK/pack.json" "$ROOT")" \
   || { echo "not a review pack: pack.json does not name a base commit, a head commit and this repository" >&2; exit 2; }
 git rev-parse --verify --quiet "$CTX_REF^{commit}" >/dev/null || { echo "the base of the pack is not in this repository" >&2; exit 2; }
 
 WS="$(mktemp -d -t ak-review-ws.XXXXXX)"; DATA="$(mktemp -t ak-review.XXXXXX)"; INPUT="$(mktemp -t ak-review-in.XXXXXX)"
-trap 'rm -rf "$WS" "$DATA" "$INPUT"' EXIT
+SCHEMA="$(mktemp -t ak-review-schema.XXXXXX)"
+trap 'rm -rf "$WS" "$DATA" "$INPUT" "$SCHEMA"' EXIT
+# What is checked is what is sent: the pack folder is not read a second time.
 cp -- "$PACK/codex-input.md" "$DATA"
+cp -- "$PACK/findings.schema.json" "$SCHEMA"
 [[ -s "$DATA" ]] || { echo "nothing to review (empty pack input)" >&2; exit 2; }
-node "$ROOT/tooling/review/review.mjs" scan "$DATA" >&2 || { echo "refusing to send this pack: the secret scan did not pass" >&2; exit 2; }
+node "$ROOT/tooling/review/review.mjs" outgoing "$PACK" "$DATA" "$SCHEMA" >&2 || { echo "refusing to send this pack; the reason is above" >&2; exit 2; }
 NONCE="$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
 
 # The AGENTS.md of the base, which the change under review cannot have rewritten.
@@ -63,7 +67,7 @@ context() {
     echo "<<<AGENTS-$NONCE"; printf '%s\n' "$ctx"; echo "AGENTS-$NONCE>>>"
   fi
 }
-# A pack brings its own prompt and already marks its untrusted part.
+# The input holds the prompt and already marks its untrusted part.
 { context; cat "$DATA"; } > "$INPUT"
 
 mkdir -p "$RUNS" "$REVIEWS"
@@ -85,6 +89,6 @@ if [[ $rc -eq 124 || $rc -eq 137 ]]; then echo "codex review timed out after ${T
 if [[ $rc -ne 0 ]]; then echo "codex exec failed with exit $rc (log: $LOG)" >&2; exit 3; fi
 [[ -s "$OUT" ]] || { echo "no review output (log: $LOG)" >&2; exit 4; }
 
-node "$ROOT/tooling/review/review.mjs" verify "$PACK" "$OUT" >&2 || { echo "review output does not fit the pack (file: $OUT)" >&2; exit 4; }
+node "$ROOT/tooling/review/review.mjs" verify "$PACK" "$OUT" "$SCHEMA" >&2 || { echo "review output does not fit the pack (file: $OUT)" >&2; exit 4; }
 cp -- "$OUT" "$REVIEWS/"
 echo "$OUT"

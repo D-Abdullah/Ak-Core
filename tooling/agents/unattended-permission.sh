@@ -12,9 +12,10 @@
 #   - tooling/agents/run-codex-review.sh pack <pack-dir>
 #     where <pack-dir> is a folder under the name that review.mjs gives it,
 #     .scratch/_tmp/review/<12 hex>-<12 hex>-<normal|high> (relative, or below <repo-root>), with no link on its way,
-#     while the adapter and every file that it runs are byte-identical to the copies the launcher extracted from the
-#     launch commit into <launch-blob-dir> (compared with cmp, independent of the git index; Codex re-review F-08) and
-#     the Codex reviewer configuration still matches the launch digest. The content of the pack is not checked here.
+#     while the adapter and every file that it runs or compares the pack with are byte-identical to the copies the
+#     launcher extracted from the launch commit into <launch-blob-dir> (compared with cmp, independent of the git index;
+#     Codex re-review F-08), with no link on their way, and the Codex reviewer configuration still matches the launch
+#     digest. The content of the pack is not checked here; the adapter checks its orders and schema.
 # Anything else, any shell operator, substitution, redirection, newline or non-ASCII character: no output (the request
 # stays denied).
 set -uo pipefail
@@ -29,9 +30,11 @@ cmd="$(printf '%s' "$in" | jq -r '.tool_input.command // empty' 2>/dev/null)" ||
 [[ -n "$cmd" && "$cmd" != *$'\n'* && "$cmd" != *$'\r'* && "$cmd" != *$'\t'* ]] || exit 0
 LC_ALL=C; [[ "$cmd" =~ ^[\ -~]+$ ]] || exit 0
 case "$cmd" in *';'*|*'&'*|*'|'*|*'`'*|*'$'*|*'>'*|*'<'*|*'('*|*')'*|*'\'*|*'*'*|*'?'*|*'['*|*'{'*|*'~'*) exit 0;; esac
-same() { # same <path>... : the working-tree file is a regular file with the launch-commit bytes
-  local p; for p in "$@"; do
-    [[ -f "$ROOT/$p" && ! -L "$ROOT/$p" && -f "$BLOBS/$p" ]] || return 1
+# A link anywhere on the way counts, not only at the file: the adapter would start what lies beside the real folder.
+same() { # same <path>... : a regular file at its own real path below the root, with the launch-commit bytes
+  local p real; real="$(realpath -e -- "$ROOT")" || return 1
+  for p in "$@"; do
+    [[ "$(realpath -e -- "$ROOT/$p" 2>/dev/null)" == "$real/$p" && -f "$ROOT/$p" && -f "$BLOBS/$p" ]] || return 1
     cmp -s -- "$ROOT/$p" "$BLOBS/$p" || return 1
   done
 }
@@ -42,6 +45,7 @@ dir="${w[2]#"$ROOT"/}"
 [[ "$dir" =~ ^\.scratch/_tmp/review/[0-9a-f]{12}-[0-9a-f]{12}-(normal|high)$ ]] || exit 0
 [[ "$(realpath -e -- "$ROOT/$dir" 2>/dev/null)" == "$(realpath -e -- "$ROOT")/$dir" ]] || exit 0
 same tooling/agents/run-codex-review.sh tooling/review/review.mjs tooling/validators/scan-secrets.mjs \
-  tooling/validators/scan-secrets.allow.json tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs || exit 0
+  tooling/validators/scan-secrets.allow.json tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs \
+  tooling/review/p21.md tooling/review/standards.md tooling/review/findings.schema.json || exit 0
 ( cd "$HOME" && sha256sum -c --quiet --strict "$CX" >/dev/null 2>&1 ) || exit 0
 printf '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow"}}}\n'
