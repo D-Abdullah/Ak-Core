@@ -1,0 +1,74 @@
+- region "العربية":
+  - paragraph: قالب أعمال الصيانة
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatemaintenance-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - paragraph: أعمال صيانة مخطط لها
+    - heading "نعود الساعة 6:00 صباحًا" [level=1]
+    - paragraph: الجمعة 5 مارس 2027 · UTC+02:00. نحدّث الخادم، وتتوقف الطلبات ساعتين.
+    - heading "ما يبقى كما هو" [level=2]
+    - paragraph: كل الطلبات والمستندات والتعليقات محفوظة. مواعيد الرد التي تقع أثناء الصيانة تتأجل يوم عمل.
+    - heading "إذا كان الأمر عاجلًا" [level=2]
+    - paragraph: المراسلة على البريد تصل إلى المناوب.
+    - paragraph:
+      - link "مراسلة المناوب":
+        - /url: mailto:help@example.com
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Maintenance template
+  - link "Skip to content":
+    - /url: "#templatemaintenance-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - paragraph: Planned maintenance
+    - heading "We are back at 6:00 AM" [level=1]
+    - paragraph: Friday 5 Mar 2027 · UTC+02:00. We are updating our server, so requests pause for two hours.
+    - heading "What is safe" [level=2]
+    - paragraph: Every request, document and comment is kept. A reply date that falls inside the work moves by one working day.
+    - heading "If it cannot wait" [level=2]
+    - paragraph: Email reaches the person on duty.
+    - paragraph:
+      - link "Email the duty desk":
+        - /url: mailto:help@example.com
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

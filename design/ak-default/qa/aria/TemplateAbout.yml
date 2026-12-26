@@ -1,0 +1,132 @@
+- region "العربية":
+  - paragraph: قالب صفحة من نحن
+  - link "انتقل إلى المحتوى":
+    - /url: "#templateabout-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - region "نعمل كي لا يضيع سؤال في البريد.":
+      - heading "نعمل كي لا يضيع سؤال في البريد." [level=1]
+      - paragraph: اسم العلامة مكان واحد للطلبات ومستنداتها وردودها. بدأ لأن فرقًا صغيرة كانت تسأل السؤال نفسه ثلاث مرات.
+      - link "تواصل معنا":
+        - /url: "#"
+    - region "أربعة أمور نلتزم بها":
+      - heading "أربعة أمور نلتزم بها" [level=2]
+      - list:
+        - listitem:
+          - heading "لكل طلب اسم" [level=3]
+          - paragraph: لا يبقى طلب لدى «الفريق». يستلمه شخص واحد، ويرى صاحب الطلب اسمه.
+        - listitem:
+          - heading "الموعد يُقال من البداية" [level=3]
+          - paragraph: يظهر موعد الرد مع الطلب. وإذا تغيّر، يظهر الموعد الجديد وسببه.
+        - listitem:
+          - heading "السجل لا يُعاد كتابته" [level=3]
+          - paragraph: كل تعديل يُضاف إلى ما قبله، فيبقى واضحًا من قال ماذا ومتى.
+        - listitem:
+          - heading "بياناتك تخرج معك" [level=3]
+          - paragraph: يمكنك تصدير الطلبات والمستندات متى شئت.
+    - region "من يرد عليك":
+      - heading "من يرد عليك" [level=2]
+      - paragraph: أسماء للعرض.
+      - list:
+        - listitem:
+          - heading "ليلى حسن" [level=3]
+          - paragraph: "المنتج: ما الذي نبنيه، ولماذا"
+        - listitem:
+          - heading "عمر نبيل" [level=3]
+          - paragraph: "المراجعة: من يستلم طلبك ويجيب عنه"
+        - listitem:
+          - heading "سارة محمود" [level=3]
+          - paragraph: "المساعدة: من يرد على رسائلك"
+  - text: © 2027 اسم العلامة
+  - link "الأسعار":
+    - /url: "#"
+  - link "من نحن":
+    - /url: "#"
+  - link "المدونة":
+    - /url: "#"
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: About page template
+  - link "Skip to content":
+    - /url: "#templateabout-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - region "So that no question gets lost in email.":
+      - heading "So that no question gets lost in email." [level=1]
+      - paragraph: Brand name is one place for requests, their documents and their answers. It began with small teams asking the same question three times.
+      - link "Contact us":
+        - /url: "#"
+    - region "Four things we hold to":
+      - heading "Four things we hold to" [level=2]
+      - list:
+        - listitem:
+          - heading "Every request has a name on it" [level=3]
+          - paragraph: No request sits with “the team”. One person takes it, and the sender sees who.
+        - listitem:
+          - heading "The date is said up front" [level=3]
+          - paragraph: The reply date shows with the request. If it moves, the new date and the reason show too.
+        - listitem:
+          - heading "The record is not rewritten" [level=3]
+          - paragraph: Each change is added to what came before, so who said what, and when, stays clear.
+        - listitem:
+          - heading "Your data leaves with you" [level=3]
+          - paragraph: You can export your requests and documents whenever you like.
+    - region "Who answers you":
+      - heading "Who answers you" [level=2]
+      - paragraph: Sample names.
+      - list:
+        - listitem:
+          - heading "Layla Hassan" [level=3]
+          - paragraph: "Product: what we build, and why"
+        - listitem:
+          - heading "Omar Nabil" [level=3]
+          - paragraph: "Review: who takes your request and answers it"
+        - listitem:
+          - heading "Sara Mahmoud" [level=3]
+          - paragraph: "Support: who replies to your messages"
+  - text: © 2027 Brand name
+  - link "Pricing":
+    - /url: "#"
+  - link "About":
+    - /url: "#"
+  - link "Blog":
+    - /url: "#"
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

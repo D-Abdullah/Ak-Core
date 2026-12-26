@@ -1,9 +1,9 @@
 /* ── Forced colours: focus and current/selected cues that do not rely on box-shadow, background or weight ── */
 @media (forced-colors: active) {
   .ak-menuitem:is(:focus-visible, [data-ak-state="focus"]) { outline: var(--border-width-focus) solid Highlight; outline-offset: calc(var(--border-width-focus) * -1); } /* the inset box-shadow ring is dropped in forced colours */
-  .ak-page[aria-current="page"], .ak-cal [aria-selected="true"] > .ak-cal__day, .ak-navitem[aria-current="page"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
-  .ak-navitem[aria-current="page"] > .ak-icon { color: SelectedItemText; }
-  .ak-navitem[aria-current="page"]::before { background: SelectedItemText; }
+  .ak-page[aria-current="page"], .ak-cal [aria-selected="true"] > .ak-cal__day, .ak-navitem:is([aria-current="page"], [aria-current="true"]) { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+  .ak-navitem:is([aria-current="page"], [aria-current="true"]) > .ak-icon { color: SelectedItemText; }
+  .ak-navitem:is([aria-current="page"], [aria-current="true"])::before { background: SelectedItemText; }
   .ak-cal__day[data-in-range] { outline: var(--border-width-hairline) dashed CanvasText; outline-offset: calc(var(--border-width-hairline) * -2); }
   .ak-cal__day[data-today]::after { background: CanvasText; }
 }
@@ -27,6 +27,6 @@
   /* The active grid cell's outline is drawn inside the cell, like its ring in the other modes, so a frozen column never covers it */
   .ak-grid [role="gridcell"]:is(:focus-visible, [data-ak-state="focus"]) { outline-offset: calc(var(--border-width-focus) * -1); }
   /* A count inside the current nav item is drawn in the inverse system pair, not in author colours */
-  .ak-navitem[aria-current="page"] > .ak-badge { background: SelectedItemText; color: SelectedItem; }
+  .ak-navitem:is([aria-current="page"], [aria-current="true"]) > .ak-badge { background: SelectedItemText; color: SelectedItem; }
 }
 

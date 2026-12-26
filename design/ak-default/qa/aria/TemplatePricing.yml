@@ -1,0 +1,270 @@
+- region "العربية":
+  - paragraph: قالب صفحة الأسعار
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatepricing-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - region "السعر على قدر طلباتك":
+      - heading "السعر على قدر طلباتك" [level=1]
+      - paragraph: سؤالان، ثم ترى خطتك وما ستدفعه.
+      - group "كم طلبًا يصلك في الشهر؟":
+        - text: كم طلبًا يصلك في الشهر؟
+        - radio "حتى 20"
+        - text: حتى 20
+        - radio "حتى 150" [checked]
+        - text: حتى 150
+        - radio "أكثر"
+        - text: أكثر
+      - group "طريقة الدفع":
+        - text: طريقة الدفع
+        - radio "شهريًا" [checked]
+        - text: شهريًا
+        - radio "سنويًا"
+        - text: سنويًا
+      - paragraph: تكفيك الخطة
+      - heading "القياسية" [level=2]
+      - paragraph: حتى 150 طلبًا في الشهر
+      - term: تدفع اليوم
+      - definition: ‏0 ¤
+      - term: بعد التجربة، يوم 15 أبريل 2027
+      - definition: ‏450 ¤ في الشهر
+      - link "ابدأ تجربة 14 يومًا":
+        - /url: "#"
+      - paragraph: أسعار للعرض بعملة غير محددة، شاملة الضريبة.
+    - region "ما بعد التجربة":
+      - heading "ما بعد التجربة" [level=2]
+      - list "مراحل التجربة":
+        - listitem:
+          - paragraph:
+            - strong: تبدأ التجربة بلا دفع
+          - paragraph: اليوم الأول · كل مزايا خطتك مفتوحة
+        - listitem:
+          - paragraph:
+            - strong: نذكّرك بالبريد
+          - paragraph: اليوم 11 · قبل الدفع بأربعة أيام
+        - listitem:
+          - paragraph:
+            - strong: أول دفعة
+          - paragraph: 15 أبريل 2027 · بالمبلغ الظاهر أعلاه
+      - paragraph: تريد التوقف؟ يمكنك إنهاء التجربة من إعدادات الحساب في أي يوم قبل أول دفعة، ولن يُخصم منك شيء.
+    - region "الخطط جنبًا إلى جنب":
+      - heading "الخطط جنبًا إلى جنب" [level=2]
+      - region "مقارنة الخطط":
+        - table "مقارنة الخطط بالسعر الشهري":
+          - caption: مقارنة الخطط بالسعر الشهري
+          - rowgroup:
+            - row "الأساسية ‏120 ¤ في الشهر القياسية ‏450 ¤ في الشهر المتقدمة ‏900 ¤ في الشهر":
+              - cell
+              - columnheader "الأساسية ‏120 ¤ في الشهر"
+              - columnheader "القياسية ‏450 ¤ في الشهر"
+              - columnheader "المتقدمة ‏900 ¤ في الشهر"
+          - rowgroup:
+            - row "الطلبات في الشهر حتى 20 حتى 150 حتى 500":
+              - rowheader "الطلبات في الشهر"
+              - cell "حتى 20"
+              - cell "حتى 150"
+              - cell "حتى 500"
+            - row "أعضاء الفريق 3 أعضاء 15 عضوًا 50 عضوًا":
+              - rowheader "أعضاء الفريق"
+              - cell "3 أعضاء"
+              - cell "15 عضوًا"
+              - cell "50 عضوًا"
+            - row "مساحة المستندات 5 جيجابايت 50 جيجابايت 200 جيجابايت":
+              - rowheader "مساحة المستندات"
+              - cell "5 جيجابايت"
+              - cell "50 جيجابايت"
+              - cell "200 جيجابايت"
+            - row "مواعيد الرد والتذكير مشمولة مشمولة مشمولة":
+              - rowheader "مواعيد الرد والتذكير"
+              - cell "مشمولة"
+              - cell "مشمولة"
+              - cell "مشمولة"
+            - row "تصدير السجل غير مشمول ملف CSV CSV وPDF":
+              - rowheader "تصدير السجل"
+              - cell "غير مشمول"
+              - cell "ملف CSV"
+              - cell "CSV وPDF"
+          - rowgroup:
+            - row "جرّب الأساسية جرّب القياسية جرّب المتقدمة":
+              - cell
+              - cell "جرّب الأساسية":
+                - link "جرّب الأساسية":
+                  - /url: "#"
+              - cell "جرّب القياسية":
+                - link "جرّب القياسية":
+                  - /url: "#"
+              - cell "جرّب المتقدمة":
+                - link "جرّب المتقدمة":
+                  - /url: "#"
+    - region "قبل أن تبدأ":
+      - heading "قبل أن تبدأ" [level=2]
+      - paragraph: لديك سؤال آخر؟ نرد خلال يومَي عمل.
+      - link "اسألنا":
+        - /url: "#"
+      - group:
+        - text: ماذا يحدث إن لم أدفع بعد التجربة؟
+        - paragraph: يتوقف استقبال الطلبات الجديدة. تظل طلباتك ومستنداتك مقروءة 60 يومًا، ويمكنك تصديرها.
+      - group: هل يمكنني تغيير الخطة لاحقًا؟
+      - group: ماذا لو تجاوزت عدد الطلبات؟
+  - text: © 2027 اسم العلامة
+  - link "الأسعار":
+    - /url: "#"
+  - link "من نحن":
+    - /url: "#"
+  - link "المدونة":
+    - /url: "#"
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Pricing page template
+  - link "Skip to content":
+    - /url: "#templatepricing-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - region "Pay for the requests you get":
+      - heading "Pay for the requests you get" [level=1]
+      - paragraph: Two questions, then your plan and its cost.
+      - group "How many requests do you get a month?":
+        - text: How many requests do you get a month?
+        - radio "Up to 20"
+        - text: Up to 20
+        - radio "Up to 150" [checked]
+        - text: Up to 150
+        - radio "More"
+        - text: More
+      - group "How you pay":
+        - text: How you pay
+        - radio "Monthly" [checked]
+        - text: Monthly
+        - radio "Yearly"
+        - text: Yearly
+      - paragraph: Your plan
+      - heading "Standard" [level=2]
+      - paragraph: Up to 150 requests a month
+      - term: You pay today
+      - definition: ¤0
+      - term: After the trial, on 15 Apr 2027
+      - definition: ¤450 a month
+      - link "Start the 14-day trial":
+        - /url: "#"
+      - paragraph: Sample prices in no real currency, tax included.
+    - region "What happens after the trial":
+      - heading "What happens after the trial" [level=2]
+      - list "Trial steps":
+        - listitem:
+          - paragraph:
+            - strong: The trial starts and you pay nothing
+          - paragraph: Day 1 · everything in your plan is on
+        - listitem:
+          - paragraph:
+            - strong: We email you a reminder
+          - paragraph: Day 11 · four days before any payment
+        - listitem:
+          - paragraph:
+            - strong: First payment
+          - paragraph: 15 Apr 2027 · the amount shown above
+      - paragraph: Want to stop? End the trial in your account settings on any day before the first payment, and you are not charged.
+    - region "The plans side by side":
+      - heading "The plans side by side" [level=2]
+      - region "Plan comparison":
+        - table "Plans compared at monthly prices":
+          - caption: Plans compared at monthly prices
+          - rowgroup:
+            - row "Basic ¤120 a month Standard ¤450 a month Advanced ¤900 a month":
+              - cell
+              - columnheader "Basic ¤120 a month"
+              - columnheader "Standard ¤450 a month"
+              - columnheader "Advanced ¤900 a month"
+          - rowgroup:
+            - row "Requests a month Up to 20 Up to 150 Up to 500":
+              - rowheader "Requests a month"
+              - cell "Up to 20"
+              - cell "Up to 150"
+              - cell "Up to 500"
+            - row "Team members 3 people 15 people 50 people":
+              - rowheader "Team members"
+              - cell "3 people"
+              - cell "15 people"
+              - cell "50 people"
+            - row "Document storage 5 GB 50 GB 200 GB":
+              - rowheader "Document storage"
+              - cell "5 GB"
+              - cell "50 GB"
+              - cell "200 GB"
+            - row "Reply dates and reminders Included Included Included":
+              - rowheader "Reply dates and reminders"
+              - cell "Included"
+              - cell "Included"
+              - cell "Included"
+            - row "Export the record Not included CSV file CSV and PDF":
+              - rowheader "Export the record"
+              - cell "Not included"
+              - cell "CSV file"
+              - cell "CSV and PDF"
+          - rowgroup:
+            - row "Try Basic Try Standard Try Advanced":
+              - cell
+              - cell "Try Basic":
+                - link "Try Basic":
+                  - /url: "#"
+              - cell "Try Standard":
+                - link "Try Standard":
+                  - /url: "#"
+              - cell "Try Advanced":
+                - link "Try Advanced":
+                  - /url: "#"
+    - region "Before you start":
+      - heading "Before you start" [level=2]
+      - paragraph: Another question? We reply within two working days.
+      - link "Ask us":
+        - /url: "#"
+      - group:
+        - text: What if I do not pay after the trial?
+        - paragraph: New requests stop. You can still read and export your requests and documents for 60 days.
+      - group: Can I change plans later?
+      - group: What if I go over the number of requests?
+  - text: © 2027 Brand name
+  - link "Pricing":
+    - /url: "#"
+  - link "About":
+    - /url: "#"
+  - link "Blog":
+    - /url: "#"
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

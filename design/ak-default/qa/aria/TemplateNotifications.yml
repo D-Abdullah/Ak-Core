@@ -1,0 +1,178 @@
+- region "العربية":
+  - paragraph: قالب الإشعارات
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatenotifications-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - 'link "حسابي: ليلى حسن"':
+    - /url: "#"
+  - main:
+    - navigation "حسابي":
+      - list:
+        - listitem:
+          - link "الملف الشخصي":
+            - /url: "#"
+        - listitem:
+          - link "الإعدادات":
+            - /url: "#"
+        - listitem:
+          - link "الإشعارات":
+            - /url: "#"
+    - heading "الإشعارات" [level=1]
+    - region "أسئلة وردود على طلباتك":
+      - heading "أسئلة وردود على طلباتك" [level=2]
+      - link "إعدادات الإشعارات":
+        - /url: "#"
+      - group "عرض الإشعارات":
+        - text: عرض الإشعارات
+        - radio "الكل" [checked]
+        - text: الكل
+        - radio "غير المقروءة"
+        - text: غير المقروءة
+      - button "تعليم الكل كمقروء"
+      - heading "اليوم" [level=3]
+      - list "اليوم":
+        - listitem:
+          - paragraph:
+            - text: "غير مقروء:"
+            - link "تأكّد مخطط غرفة القراءة":
+              - /url: "#"
+          - paragraph: أكّده عمر نبيل بعد إضافة عرض المخرج.
+          - time: 10:30 ص
+          - 'button "تعليم كمقروء: تأكّد المخطط"'
+        - listitem:
+          - paragraph:
+            - text: "غير مقروء:"
+            - link "موعد الرد على الطلب 1057 غدًا":
+              - /url: "#"
+          - paragraph: تحديث سياسة السجلات · مشروع الأرز
+          - time: 8:00 ص
+          - 'button "تعليم كمقروء: موعد الرد على الطلب 1057"'
+      - heading "أمس" [level=3]
+      - list "أمس":
+        - listitem:
+          - paragraph:
+            - link "سأل عمر عن عرض المخرج":
+              - /url: "#"
+          - paragraph: الطلب 1042 · مشروع أطلس
+          - time: 11:05 ص
+        - listitem:
+          - paragraph:
+            - link "حُدّثت قائمة فحص الجودة":
+              - /url: "#"
+          - time: 9:30 ص
+      - heading "1 مارس 2027" [level=3]
+      - list "1 مارس 2027":
+        - listitem:
+          - paragraph:
+            - link "صار الطلب 1042 لدى عمر نبيل":
+              - /url: "#"
+          - time: 9:40 ص
+      - status
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Notifications template
+  - link "Skip to content":
+    - /url: "#templatenotifications-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - 'link "My account: Layla Hassan"':
+    - /url: "#"
+  - main:
+    - navigation "My account":
+      - list:
+        - listitem:
+          - link "Profile":
+            - /url: "#"
+        - listitem:
+          - link "Settings":
+            - /url: "#"
+        - listitem:
+          - link "Notifications":
+            - /url: "#"
+    - heading "Notifications" [level=1]
+    - region "Questions and replies on your requests":
+      - heading "Questions and replies on your requests" [level=2]
+      - link "Notification settings":
+        - /url: "#"
+      - group "Show notifications":
+        - text: Show notifications
+        - radio "All" [checked]
+        - text: All
+        - radio "Unread"
+        - text: Unread
+      - button "Mark all as read"
+      - heading "Today" [level=3]
+      - list "Today":
+        - listitem:
+          - paragraph:
+            - text: "Unread:"
+            - link "The reading room plan is confirmed":
+              - /url: "#"
+          - paragraph: Omar Nabil confirmed it after the exit width was added.
+          - time: 10:30 AM
+          - 'button "Mark as read: the plan is confirmed"'
+        - listitem:
+          - paragraph:
+            - text: "Unread:"
+            - link "Request 1057 is due for a reply tomorrow":
+              - /url: "#"
+          - paragraph: Update the records policy · Project Cedar
+          - time: 8:00 AM
+          - 'button "Mark as read: request 1057 is due"'
+      - heading "Yesterday" [level=3]
+      - list "Yesterday":
+        - listitem:
+          - paragraph:
+            - link "Omar asked how wide the exit is":
+              - /url: "#"
+          - paragraph: Request 1042 · Project Atlas
+          - time: 11:05 AM
+        - listitem:
+          - paragraph:
+            - link "The quality checklist was updated":
+              - /url: "#"
+          - time: 9:30 AM
+      - heading "1 Mar 2027" [level=3]
+      - list "1 Mar 2027":
+        - listitem:
+          - paragraph:
+            - link "Omar Nabil took request 1042":
+              - /url: "#"
+          - time: 9:40 AM
+      - status
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

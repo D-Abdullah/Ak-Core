@@ -1,0 +1,78 @@
+- region "العربية":
+  - paragraph: قالب انتهاء الجلسة
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatesessionexpired-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - paragraph: انتهت الجلسة
+    - heading "انتهت جلستك، ومسودتك محفوظة" [level=1]
+    - paragraph: مرّت 30 دقيقة دون نشاط فأغلقنا الجلسة لحماية حسابك. بعد الدخول تعود إلى المكان نفسه.
+    - paragraph: «مراجعة التقرير السنوي»، حُفظت 10:42 ص
+    - form "الدخول من جديد":
+      - text: البريد الإلكتروني
+      - textbox "البريد الإلكتروني": layla@example.com
+      - text: كلمة المرور
+      - textbox "كلمة المرور"
+      - button "الدخول والعودة إلى المسودة"
+      - link "نسيت كلمة المرور؟":
+        - /url: "#"
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Session expired template
+  - link "Skip to content":
+    - /url: "#templatesessionexpired-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - paragraph: Signed out
+    - heading "You were signed out. Your draft is here." [level=1]
+    - paragraph: After 30 quiet minutes we close the session to protect your account. Sign in and you are back where you were.
+    - paragraph: “Annual report review”, saved 10:42 AM
+    - form "Sign in again":
+      - text: Email
+      - textbox "Email": layla@example.com
+      - text: Password
+      - textbox "Password"
+      - button "Sign in and go back to the draft"
+      - link "Forgot your password?":
+        - /url: "#"
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

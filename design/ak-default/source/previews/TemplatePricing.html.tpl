@@ -1,0 +1,93 @@
+<!-- @dsCard group="Templates" height=4200 subtitle="Pricing that answers which plan fits: two questions, the total today and after the trial, the trial steps, the comparison and questions" -->
+<!--STACK-->
+<!--PANEL-->
+<p class="pv-title overline">{{t:قالب صفحة الأسعار|Pricing page template}}</p>
+<div class="ak-shell ak-pub" data-ak-platform="web" data-ak-component="TemplatePricing" data-ak-variant="default">
+  <a class="ak-skip-link ak-sr-only label" href="#{{id:main}}">{{t:انتقل إلى المحتوى|Skip to content}}</a>
+  <header class="ak-topnav ak-night body-md" data-theme="dark"><a class="ak-topnav__brand" href="#" title="{{t:اسم العلامة|Brand name}}">{{t:اسم العلامة|Brand name}}</a><nav aria-label="{{t:التنقل الرئيسي|Main}}"><ul class="ak-topnav__list"><li><a class="ak-topnav__link" href="#">{{t:الرئيسية|Home}}</a></li><li><a class="ak-topnav__link" href="#">{{t:المشاريع|Projects}}</a></li><li><a class="ak-topnav__link" href="#">{{t:المساعدة|Help}}</a></li></ul></nav><div class="ak-topnav__actions"><a class="ak-btn" data-variant="ghost" href="#" lang="{{t:en|ar}}" hreflang="{{t:en|ar}}">{{icon:globe}}<span>{{t:English|العربية}}</span></a><a class="ak-btn ak-topnav__keep" data-variant="secondary" href="#">{{t:تواصل معنا|Contact us}}</a><button type="button" class="ak-iconbtn ak-topnav__menu ak-topnav__keep" data-variant="ghost" aria-label="{{t:القائمة|Menu}}" popovertarget="{{id:m}}" commandfor="{{id:m}}" command="show-modal">{{icon:menu}}</button></div></header>
+  <dialog class="ak-drawer body-md" popover id="{{id:m}}" closedby="any" aria-label="{{t:القائمة|Menu}}">
+    <div class="ak-drawer__header"><span class="ak-topnav__brand" title="{{t:اسم العلامة|Brand name}}">{{t:اسم العلامة|Brand name}}</span><button type="button" class="ak-iconbtn" data-variant="ghost" aria-label="{{t:إغلاق القائمة|Close menu}}" popovertarget="{{id:m}}" popovertargetaction="hide" commandfor="{{id:m}}" command="close" autofocus>{{icon:close}}</button></div>
+    <nav class="ak-drawer__body" aria-label="{{t:قائمة الموقع|Site menu}}"><ul class="ak-navlist">
+      <li><a class="ak-navitem" href="#">{{icon:home}}<span>{{t:الرئيسية|Home}}</span></a></li>
+      <li><a class="ak-navitem" href="#">{{icon:list}}<span>{{t:المشاريع|Projects}}</span></a></li>
+      <li><a class="ak-navitem" href="#">{{icon:help}}<span>{{t:المساعدة|Help}}</span></a></li>
+    </ul></nav>
+    <div class="ak-drawer__footer"><a class="ak-btn" data-variant="primary" data-full href="#">{{t:تواصل معنا|Contact us}}</a><a class="ak-btn" data-variant="ghost" data-full href="#" lang="{{t:en|ar}}" hreflang="{{t:en|ar}}">{{icon:globe}}<span>{{t:English|العربية}}</span></a></div>
+  </dialog>
+  <main class="ak-shell__main" id="{{id:main}}" tabindex="-1">
+    <section class="ak-pub-band ak-pub-finder" aria-labelledby="{{id:h}}">
+      <div class="ak-pub-finder__ask">
+        <h1 class="ak-pub-title display-lg" id="{{id:h}}">{{t:السعر على قدر طلباتك|Pay for the requests you get}}</h1>
+        <p class="ak-pub-lead body-lg">{{t:سؤالان، ثم ترى خطتك وما ستدفعه.|Two questions, then your plan and its cost.}}</p>
+        <fieldset class="ak-fieldset"><legend class="label">{{t:كم طلبًا يصلك في الشهر؟|How many requests do you get a month?}}</legend><div class="ak-chips"><label class="ak-chip ak-choicechip body-sm"><input type="radio" name="{{id:size}}" value="s">{{icon:check}}<span>{{t:حتى 20|Up to 20}}</span></label><label class="ak-chip ak-choicechip body-sm"><input type="radio" name="{{id:size}}" value="m" checked>{{icon:check}}<span>{{t:حتى 150|Up to 150}}</span></label><label class="ak-chip ak-choicechip body-sm"><input type="radio" name="{{id:size}}" value="l">{{icon:check}}<span>{{t:أكثر|More}}</span></label></div></fieldset>
+        <fieldset class="ak-segmented body-sm"><legend class="ak-sr-only">{{t:طريقة الدفع|How you pay}}</legend><label><input type="radio" name="{{id:per}}" value="month" checked>{{t:شهريًا|Monthly}}</label><label><input type="radio" name="{{id:per}}" value="year">{{t:سنويًا|Yearly}}</label></fieldset>
+      </div>
+      <div class="ak-pub-finder__answer" aria-live="polite">
+        <div class="ak-pub-answer" data-answer="s-month">
+          <p class="caption ak-field__hint">{{t:تكفيك الخطة|Your plan}}</p>
+          <h2 class="heading-xl">{{t:الأساسية|Basic}}</h2>
+          <p class="body-sm">{{t:حتى 20 طلبًا في الشهر|Up to 20 requests a month}}</p>
+          <dl class="ak-pub-totals body-md"><div><dt>{{t:تدفع اليوم|You pay today}}</dt><dd><span class="ak-price"><span class="ak-price__amount">{{money:0}}</span></span></dd></div><div><dt>{{t:بعد التجربة، يوم {{date:2027-04-15}}|After the trial, on {{date:2027-04-15}}}}</dt><dd><span class="ak-price"><span class="ak-price__amount heading-md">{{money:120}}</span><span class="ak-price__unit body-sm">{{t:في الشهر|a month}}</span></span></dd></div></dl>
+          <a class="ak-btn" data-size="lg" data-variant="primary" data-full href="#">{{t:ابدأ تجربة 14 يومًا|Start the 14-day trial}}</a>
+        </div><div class="ak-pub-answer" data-answer="s-year">
+          <p class="caption ak-field__hint">{{t:تكفيك الخطة|Your plan}}</p>
+          <h2 class="heading-xl">{{t:الأساسية|Basic}}</h2>
+          <p class="body-sm">{{t:حتى 20 طلبًا في الشهر|Up to 20 requests a month}}</p>
+          <dl class="ak-pub-totals body-md"><div><dt>{{t:تدفع اليوم|You pay today}}</dt><dd><span class="ak-price"><span class="ak-price__amount">{{money:0}}</span></span></dd></div><div><dt>{{t:بعد التجربة، يوم {{date:2027-04-15}}|After the trial, on {{date:2027-04-15}}}}</dt><dd><span class="ak-price"><span class="ak-price__amount heading-md">{{money:1200}}</span><span class="ak-price__unit body-sm">{{t:في السنة|a year}}</span></span></dd></div></dl><p class="ak-price__save caption">{{t:شهران بلا مقابل: توفّر {{money:240}}|Two months free: you save {{money:240}}}}</p>
+          <a class="ak-btn" data-size="lg" data-variant="primary" data-full href="#">{{t:ابدأ تجربة 14 يومًا|Start the 14-day trial}}</a>
+        </div><div class="ak-pub-answer" data-answer="m-month">
+          <p class="caption ak-field__hint">{{t:تكفيك الخطة|Your plan}}</p>
+          <h2 class="heading-xl">{{t:القياسية|Standard}}</h2>
+          <p class="body-sm">{{t:حتى 150 طلبًا في الشهر|Up to 150 requests a month}}</p>
+          <dl class="ak-pub-totals body-md"><div><dt>{{t:تدفع اليوم|You pay today}}</dt><dd><span class="ak-price"><span class="ak-price__amount">{{money:0}}</span></span></dd></div><div><dt>{{t:بعد التجربة، يوم {{date:2027-04-15}}|After the trial, on {{date:2027-04-15}}}}</dt><dd><span class="ak-price"><span class="ak-price__amount heading-md">{{money:450}}</span><span class="ak-price__unit body-sm">{{t:في الشهر|a month}}</span></span></dd></div></dl>
+          <a class="ak-btn" data-size="lg" data-variant="primary" data-full href="#">{{t:ابدأ تجربة 14 يومًا|Start the 14-day trial}}</a>
+        </div><div class="ak-pub-answer" data-answer="m-year">
+          <p class="caption ak-field__hint">{{t:تكفيك الخطة|Your plan}}</p>
+          <h2 class="heading-xl">{{t:القياسية|Standard}}</h2>
+          <p class="body-sm">{{t:حتى 150 طلبًا في الشهر|Up to 150 requests a month}}</p>
+          <dl class="ak-pub-totals body-md"><div><dt>{{t:تدفع اليوم|You pay today}}</dt><dd><span class="ak-price"><span class="ak-price__amount">{{money:0}}</span></span></dd></div><div><dt>{{t:بعد التجربة، يوم {{date:2027-04-15}}|After the trial, on {{date:2027-04-15}}}}</dt><dd><span class="ak-price"><span class="ak-price__amount heading-md">{{money:4500}}</span><span class="ak-price__unit body-sm">{{t:في السنة|a year}}</span></span></dd></div></dl><p class="ak-price__save caption">{{t:شهران بلا مقابل: توفّر {{money:900}}|Two months free: you save {{money:900}}}}</p>
+          <a class="ak-btn" data-size="lg" data-variant="primary" data-full href="#">{{t:ابدأ تجربة 14 يومًا|Start the 14-day trial}}</a>
+        </div><div class="ak-pub-answer" data-answer="l-month">
+          <p class="caption ak-field__hint">{{t:تكفيك الخطة|Your plan}}</p>
+          <h2 class="heading-xl">{{t:المتقدمة|Advanced}}</h2>
+          <p class="body-sm">{{t:حتى 500 طلب في الشهر|Up to 500 requests a month}}</p>
+          <dl class="ak-pub-totals body-md"><div><dt>{{t:تدفع اليوم|You pay today}}</dt><dd><span class="ak-price"><span class="ak-price__amount">{{money:0}}</span></span></dd></div><div><dt>{{t:بعد التجربة، يوم {{date:2027-04-15}}|After the trial, on {{date:2027-04-15}}}}</dt><dd><span class="ak-price"><span class="ak-price__amount heading-md">{{money:900}}</span><span class="ak-price__unit body-sm">{{t:في الشهر|a month}}</span></span></dd></div></dl>
+          <a class="ak-btn" data-size="lg" data-variant="primary" data-full href="#">{{t:ابدأ تجربة 14 يومًا|Start the 14-day trial}}</a>
+        </div><div class="ak-pub-answer" data-answer="l-year">
+          <p class="caption ak-field__hint">{{t:تكفيك الخطة|Your plan}}</p>
+          <h2 class="heading-xl">{{t:المتقدمة|Advanced}}</h2>
+          <p class="body-sm">{{t:حتى 500 طلب في الشهر|Up to 500 requests a month}}</p>
+          <dl class="ak-pub-totals body-md"><div><dt>{{t:تدفع اليوم|You pay today}}</dt><dd><span class="ak-price"><span class="ak-price__amount">{{money:0}}</span></span></dd></div><div><dt>{{t:بعد التجربة، يوم {{date:2027-04-15}}|After the trial, on {{date:2027-04-15}}}}</dt><dd><span class="ak-price"><span class="ak-price__amount heading-md">{{money:9000}}</span><span class="ak-price__unit body-sm">{{t:في السنة|a year}}</span></span></dd></div></dl><p class="ak-price__save caption">{{t:شهران بلا مقابل: توفّر {{money:1800}}|Two months free: you save {{money:1800}}}}</p>
+          <a class="ak-btn" data-size="lg" data-variant="primary" data-full href="#">{{t:ابدأ تجربة 14 يومًا|Start the 14-day trial}}</a>
+        </div>
+        <p class="caption ak-field__hint">{{t:أسعار للعرض بعملة غير محددة، شاملة الضريبة.|Sample prices in no real currency, tax included.}}</p>
+      </div>
+    </section>
+    <section class="ak-pub-band ak-pub-band--raised" aria-labelledby="{{id:t}}">
+      <h2 class="heading-xl ak-pub-h2" id="{{id:t}}">{{t:ما بعد التجربة|What happens after the trial}}</h2>
+      <div class="ak-pub-after">
+        <ol class="ak-timeline body-md" aria-label="{{t:مراحل التجربة|Trial steps}}">
+          <li><span class="ak-timeline__dot" data-tone="success" aria-hidden="true">{{icon:check}}</span><div class="ak-timeline__body"><p><strong>{{t:تبدأ التجربة بلا دفع|The trial starts and you pay nothing}}</strong></p><p class="caption">{{t:اليوم الأول · كل مزايا خطتك مفتوحة|Day 1 · everything in your plan is on}}</p></div></li>
+          <li><span class="ak-timeline__dot" aria-hidden="true">{{icon:mail}}</span><div class="ak-timeline__body"><p><strong>{{t:نذكّرك بالبريد|We email you a reminder}}</strong></p><p class="caption">{{t:اليوم 11 · قبل الدفع بأربعة أيام|Day 11 · four days before any payment}}</p></div></li>
+          <li><span class="ak-timeline__dot" aria-hidden="true">{{icon:calendar}}</span><div class="ak-timeline__body"><p><strong>{{t:أول دفعة|First payment}}</strong></p><p class="caption">{{t:{{date:2027-04-15}} · بالمبلغ الظاهر أعلاه|{{date:2027-04-15}} · the amount shown above}}</p></div></li>
+        </ol>
+        <p class="body-lg ak-pub-note">{{t:تريد التوقف؟ يمكنك إنهاء التجربة من إعدادات الحساب في أي يوم قبل أول دفعة، ولن يُخصم منك شيء.|Want to stop? End the trial in your account settings on any day before the first payment, and you are not charged.}}</p>
+      </div>
+    </section>
+    <section class="ak-pub-band" aria-labelledby="{{id:c}}">
+      <h2 class="heading-xl ak-pub-h2" id="{{id:c}}">{{t:الخطط جنبًا إلى جنب|The plans side by side}}</h2>
+      <div class="ak-pricing body-sm">
+        <div class="ak-pricing__wrap" tabindex="0" role="region" aria-label="{{t:مقارنة الخطط|Plan comparison}}"><table><caption class="ak-sr-only">{{t:مقارنة الخطط بالسعر الشهري|Plans compared at monthly prices}}</caption><thead><tr><td></td><th scope="col"><div><span class="label">{{t:الأساسية|Basic}}</span><span class="ak-price"><span class="ak-price__amount heading-sm">{{money:120}}</span><span class="ak-price__unit caption">{{t:في الشهر|a month}}</span></span></div></th><th scope="col" data-recommended><div><span class="label">{{t:القياسية|Standard}}</span><span class="ak-price"><span class="ak-price__amount heading-sm">{{money:450}}</span><span class="ak-price__unit caption">{{t:في الشهر|a month}}</span></span></div></th><th scope="col"><div><span class="label">{{t:المتقدمة|Advanced}}</span><span class="ak-price"><span class="ak-price__amount heading-sm">{{money:900}}</span><span class="ak-price__unit caption">{{t:في الشهر|a month}}</span></span></div></th></tr></thead><tbody><tr><th scope="row">{{t:الطلبات في الشهر|Requests a month}}</th><td>{{t:حتى 20|Up to 20}}</td><td data-recommended>{{t:حتى 150|Up to 150}}</td><td>{{t:حتى 500|Up to 500}}</td></tr><tr><th scope="row">{{t:أعضاء الفريق|Team members}}</th><td>{{t:3 أعضاء|3 people}}</td><td data-recommended>{{t:15 عضوًا|15 people}}</td><td>{{t:50 عضوًا|50 people}}</td></tr><tr><th scope="row">{{t:مساحة المستندات|Document storage}}</th><td>{{t:5 جيجابايت|5 GB}}</td><td data-recommended>{{t:50 جيجابايت|50 GB}}</td><td>{{t:200 جيجابايت|200 GB}}</td></tr><tr><th scope="row">{{t:مواعيد الرد والتذكير|Reply dates and reminders}}</th><td>{{t:مشمولة|Included}}</td><td data-recommended>{{t:مشمولة|Included}}</td><td>{{t:مشمولة|Included}}</td></tr><tr><th scope="row">{{t:تصدير السجل|Export the record}}</th><td data-no>{{t:غير مشمول|Not included}}</td><td data-recommended>{{t:ملف <bdi>CSV</bdi>|CSV file}}</td><td>{{t:<bdi>CSV</bdi> و<bdi>PDF</bdi>|CSV and PDF}}</td></tr></tbody><tfoot><tr><td></td><td><a class="ak-btn" data-variant="secondary" href="#">{{t:جرّب الأساسية|Try Basic}}</a></td><td data-recommended><a class="ak-btn" data-variant="secondary" href="#">{{t:جرّب القياسية|Try Standard}}</a></td><td><a class="ak-btn" data-variant="secondary" href="#">{{t:جرّب المتقدمة|Try Advanced}}</a></td></tr></tfoot></table></div>
+        <ul class="ak-plans" aria-label="{{t:الخطط|Plans}}"><li class="ak-plan"><div class="ak-plan__head"><h3 class="label">{{t:الأساسية|Basic}}</h3><span class="ak-price"><span class="ak-price__amount heading-sm">{{money:120}}</span><span class="ak-price__unit caption">{{t:في الشهر|a month}}</span></span></div><dl class="ak-plan__rows caption"><dt>{{t:الطلبات في الشهر|Requests a month}}</dt><dd>{{t:حتى 20|Up to 20}}</dd><dt>{{t:أعضاء الفريق|Team members}}</dt><dd>{{t:3 أعضاء|3 people}}</dd><dt>{{t:مساحة المستندات|Document storage}}</dt><dd>{{t:5 جيجابايت|5 GB}}</dd><dt>{{t:مواعيد الرد والتذكير|Reply dates and reminders}}</dt><dd>{{t:مشمولة|Included}}</dd><dt>{{t:تصدير السجل|Export the record}}</dt><dd>{{t:غير مشمول|Not included}}</dd></dl><a class="ak-btn" data-variant="secondary" href="#">{{t:جرّب الأساسية|Try Basic}}</a></li><li class="ak-plan" data-recommended><div class="ak-plan__head"><h3 class="label">{{t:القياسية|Standard}}</h3><span class="ak-price"><span class="ak-price__amount heading-sm">{{money:450}}</span><span class="ak-price__unit caption">{{t:في الشهر|a month}}</span></span></div><dl class="ak-plan__rows caption"><dt>{{t:الطلبات في الشهر|Requests a month}}</dt><dd>{{t:حتى 150|Up to 150}}</dd><dt>{{t:أعضاء الفريق|Team members}}</dt><dd>{{t:15 عضوًا|15 people}}</dd><dt>{{t:مساحة المستندات|Document storage}}</dt><dd>{{t:50 جيجابايت|50 GB}}</dd><dt>{{t:مواعيد الرد والتذكير|Reply dates and reminders}}</dt><dd>{{t:مشمولة|Included}}</dd><dt>{{t:تصدير السجل|Export the record}}</dt><dd>{{t:ملف <bdi>CSV</bdi>|CSV file}}</dd></dl><a class="ak-btn" data-variant="secondary" href="#">{{t:جرّب القياسية|Try Standard}}</a></li><li class="ak-plan"><div class="ak-plan__head"><h3 class="label">{{t:المتقدمة|Advanced}}</h3><span class="ak-price"><span class="ak-price__amount heading-sm">{{money:900}}</span><span class="ak-price__unit caption">{{t:في الشهر|a month}}</span></span></div><dl class="ak-plan__rows caption"><dt>{{t:الطلبات في الشهر|Requests a month}}</dt><dd>{{t:حتى 500|Up to 500}}</dd><dt>{{t:أعضاء الفريق|Team members}}</dt><dd>{{t:50 عضوًا|50 people}}</dd><dt>{{t:مساحة المستندات|Document storage}}</dt><dd>{{t:200 جيجابايت|200 GB}}</dd><dt>{{t:مواعيد الرد والتذكير|Reply dates and reminders}}</dt><dd>{{t:مشمولة|Included}}</dd><dt>{{t:تصدير السجل|Export the record}}</dt><dd>{{t:<bdi>CSV</bdi> و<bdi>PDF</bdi>|CSV and PDF}}</dd></dl><a class="ak-btn" data-variant="secondary" href="#">{{t:جرّب المتقدمة|Try Advanced}}</a></li></ul>
+      </div>
+    </section>
+    <section class="ak-pub-band ak-pub-band--raised" aria-labelledby="{{id:q}}">
+      <div class="ak-faq">
+        <div class="ak-faq__aside"><h2 class="heading-xl" id="{{id:q}}">{{t:قبل أن تبدأ|Before you start}}</h2><p class="body-sm ak-field__hint">{{t:لديك سؤال آخر؟ نرد خلال يومَي عمل.|Another question? We reply within two working days.}}</p><a class="ak-btn" data-variant="secondary" href="#">{{t:اسألنا|Ask us}}</a></div>
+        <div class="ak-accordion body-md"><details open><summary><span>{{t:ماذا يحدث إن لم أدفع بعد التجربة؟|What if I do not pay after the trial?}}</span>{{icon:chevron-down}}</summary><div class="ak-accordion__body body-sm"><p>{{t:يتوقف استقبال الطلبات الجديدة. تظل طلباتك ومستنداتك مقروءة 60 يومًا، ويمكنك تصديرها.|New requests stop. You can still read and export your requests and documents for 60 days.}}</p></div></details><details><summary><span>{{t:هل يمكنني تغيير الخطة لاحقًا؟|Can I change plans later?}}</span>{{icon:chevron-down}}</summary><div class="ak-accordion__body body-sm"><p>{{t:نعم، في أي وقت. الترقية تبدأ فورًا، والانتقال إلى خطة أصغر يبدأ مع الدورة التالية.|Yes, at any time. A larger plan starts at once; a smaller one starts with the next billing period.}}</p></div></details><details><summary><span>{{t:ماذا لو تجاوزت عدد الطلبات؟|What if I go over the number of requests?}}</span>{{icon:chevron-down}}</summary><div class="ak-accordion__body body-sm"><p>{{t:لا يتوقف شيء. نخبرك عند 80% من العدد ونقترح الخطة التالية، ولا نضيف رسومًا من دون موافقتك.|Nothing stops. We tell you at 80% and suggest the next plan. We never add a charge you did not agree to.}}</p></div></details></div>
+      </div>
+    </section>
+  </main>
+  <footer class="ak-footer ak-night body-sm" data-theme="dark"><div class="ak-footer__legal caption"><span>{{t:© 2027 اسم العلامة|© 2027 Brand name}}</span><span class="ak-cluster"><a href="#" aria-current="page">{{t:الأسعار|Pricing}}</a><a href="#">{{t:من نحن|About}}</a><a href="#">{{t:المدونة|Blog}}</a><a href="#">{{t:الخصوصية|Privacy}}</a><a href="#">{{t:إعدادات الخصوصية|Privacy settings}}</a></span></div></footer>
+</div>
+<!--/PANEL-->

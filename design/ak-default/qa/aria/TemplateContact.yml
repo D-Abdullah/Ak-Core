@@ -1,0 +1,134 @@
+- region "العربية":
+  - paragraph: قالب صفحة التواصل
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatecontact-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - heading "اكتب لنا، ويرد عليك شخص" [level=1]
+    - paragraph: خلال يومَي عمل، على بريدك.
+    - form "رسالتك إلينا":
+      - heading "رسالتك إلينا" [level=2]
+      - text: الاسم
+      - textbox "الاسم"
+      - text: البريد الإلكتروني
+      - textbox "البريد الإلكتروني"
+      - text: الموضوع
+      - combobox "الموضوع":
+        - option "سؤال قبل البدء" [selected]
+        - option "مشكلة في الحساب"
+        - option "الدفع والفواتير"
+      - text: رسالتك
+      - textbox "رسالتك"
+      - button "إرسال الرسالة"
+      - paragraph:
+        - text: نستخدم بياناتك للرد عليك فقط.
+        - link "الخصوصية":
+          - /url: "#"
+    - term: البريد
+    - definition:
+      - link "hello@example.com":
+        - /url: "#"
+    - definition: للأسئلة العامة
+    - term: الهاتف
+    - definition:
+      - link "+00 000 000 0000":
+        - /url: "#"
+    - definition: الأحد–الخميس، 9 ص – 5 م
+    - term: طلب قائم
+    - definition:
+      - link "الرد من صفحة الطلب أسرع":
+        - /url: "#"
+  - text: © 2027 اسم العلامة
+  - link "الأسعار":
+    - /url: "#"
+  - link "من نحن":
+    - /url: "#"
+  - link "المدونة":
+    - /url: "#"
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Contact page template
+  - link "Skip to content":
+    - /url: "#templatecontact-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - heading "Write to us. A person replies." [level=1]
+    - paragraph: Within two working days, by email.
+    - form "Send us a message":
+      - heading "Send us a message" [level=2]
+      - text: Name
+      - textbox "Name"
+      - text: Email
+      - textbox "Email"
+      - text: Topic
+      - combobox "Topic":
+        - option "A question before starting" [selected]
+        - option "A problem with my account"
+        - option "Payments and invoices"
+      - text: Your message
+      - textbox "Your message"
+      - button "Send message"
+      - paragraph:
+        - text: We use your details only to reply to you.
+        - link "Privacy":
+          - /url: "#"
+    - term: Email
+    - definition:
+      - link "hello@example.com":
+        - /url: "#"
+    - definition: For general questions
+    - term: Phone
+    - definition:
+      - link "+00 000 000 0000":
+        - /url: "#"
+    - definition: Sun–Thu, 9 AM – 5 PM
+    - term: An open request
+    - definition:
+      - link "Replying on the request is faster":
+        - /url: "#"
+  - text: © 2027 Brand name
+  - link "Pricing":
+    - /url: "#"
+  - link "About":
+    - /url: "#"
+  - link "Blog":
+    - /url: "#"
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

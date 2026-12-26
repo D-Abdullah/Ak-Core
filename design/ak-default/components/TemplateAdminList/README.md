@@ -29,4 +29,4 @@ Admin list page: sidebar, page head with one primary action, KPIs, filters, grid
 **Do:** One primary action in the head.  
 **Don't:** Toolbar full of toggles.
 
-**Tokens used** (from `exports/ak-components.css`): `--font-size-body-lg`, `--font-size-caption`, `--space-160`, `--space-24`, `--space-4`, `--space-8`, `--space-80`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-sm`, `--space-stack-sm`
+**Tokens used** (from `exports/ak-components.css`): `--density-control-height`, `--font-size-body-lg`, `--font-size-caption`, `--space-160`, `--space-24`, `--space-4`, `--space-8`, `--space-80`, `--space-inline-md`, `--space-inline-sm`, `--space-inset-sm`, `--space-stack-sm`
