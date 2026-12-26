@@ -15,6 +15,8 @@ import { merge, split, type Part } from './gate-parts.ts';
 import { entriesOf } from './gate-known.ts';
 import { releaseProblem } from './gate-release.ts';
 import { approvalRecordProblems } from '../source/check-approval.ts';
+import { emailFiles } from '../source/email.ts';
+import { expoBrandProblems } from '../source/check-exports.ts';
 import { readSettings } from '../source/checks.ts';
 import { contrastReport, contrastRows, lcOf } from './gate-contrast.ts';
 import { loadSteady, NETWORK_CHANGED } from './gate-load.ts';
@@ -533,7 +535,81 @@ const CUT: Check = { id: 'T37-cut', what: 'theme pages: a part that is wider tha
     return r.status === 1 && /TemplateCart: cut at the edge of the page shell, ul\.ak-com-lines/.test(r.stdout) ? '' : `exit ${r.status}, ${r.stdout.trim().split('\n').slice(0, 3).join(' ')}`;
   } finally { rmSync(d, { recursive: true, force: true }); }
 } };
-const LIST: (Case | Check | Build)[] = [...CASES, ...PARTS, ...CHECKS, ...BUILDS, OWN, CUT];
+// ── The generators and the checks of the build: what they let through, what they write and what the generated texts say
+// builds a changed copy and lets `look` read what was written there; it returns what is wrong, or nothing
+const built = async (change: Setup, look: (d: string, r: { status: number | null; said: string }) => string): Promise<string> => {
+  const d = mkdtempSync(join(tmpdir(), 'ak-ds-neg-'));
+  try {
+    for (const f of BUILD_FILES) { mkdirSync(dirname(join(d, f)), { recursive: true }); copyFileSync(join(ROOT, f), join(d, f)); }
+    await change(d);
+    const r = await node(['source/build.ts'], d);
+    return look(d, { status: r.status, said: r.stdout + r.stderr });
+  } finally { rmSync(d, { recursive: true, force: true }); }
+};
+const mailDir = (d: string) => join(d, 'exports', 'email');
+const noMail: Setup = (d) => rmSync(mailDir(d), { recursive: true, force: true });
+const mailsWritten = (d: string) => (existsSync(mailDir(d)) ? readdirSync(mailDir(d)).sort() : []);
+const mailName = (from: string, to: string): Setup => (d) => edit(join(d, 'source', 'previews', 'TemplateEmail.html.tpl'), `data-ak-mail="${from}"`, to);
+// a set of messages that is wrong is refused and nothing of it is written
+const refusedMail = (change: Setup) => () => built(all(noMail, change), (d, r) => (r.status === 1 && /the messages must be receipt, code, reminder/.test(r.said) && !mailsWritten(d).length ? '' : `exit ${r.status}, written: ${mailsWritten(d).join(' ') || 'nothing'}`));
+// a week strip keeps one tab stop among the days it shows, in both languages
+const STRIPS: [string, string][] = [['free', 'info=free|week=14'], ['selected-elsewhere', 'sel=2|info=free|week=14'], ['focus-elsewhere', 'focus=2|today=1|week=14'], ['closed', 'info=closed|week=14']];
+const strips: Setup = (d) => edit(join(d, 'source', 'previews', 'MonthCalendar.html.tpl'), '<!--/PANEL-->', `${STRIPS.map(([n, o]) => `<div data-fx="${n}">{{cal:2027-03|${o}@fx${n.replaceAll('-', '')}}}</div>`).join('\n')}\n<!--/PANEL-->`);
+const stopsOf = (d: string) => {
+  const html = readFileSync(join(d, 'components', 'MonthCalendar', 'preview.html'), 'utf8');
+  return STRIPS.flatMap(([name]) => { const tables = [...html.matchAll(new RegExp(`<div data-fx="${name}">(<table[\\s\\S]*?</table>)`, 'g'))].map((m) => m[1]);
+    const stops = tables.map((t) => (t.match(/tabindex="0"/g) ?? []).length);
+    return stops.join() === '1,1' ? [] : [`${name}: ${stops.join() || 'no table'} tab stops (ar, en)`]; }).join('; ');
+};
+// the padding that a mail program ends with: the declarations in their order, a later shorthand resets every side
+const paddingOf = (style: string) => { const p: Record<string, string> = {};
+  for (const [name, value] of style.split(';').map((x) => x.split(':'))) if (name === 'padding') for (const s of ['top', 'right', 'bottom', 'left']) p[s] = value; else if (name.startsWith('padding-')) p[name.slice(8)] = value;
+  return ['top', 'right', 'bottom', 'left'].map((s) => p[s] ?? '0').join(' '); };
+const REVIEW: (Case | Check | Build)[] = [
+  { id: 'AKD-01', what: 'only a row that approves exactly this version counts as the approval of a release', check: () => {
+    const last = { version: '1.0.1', date: '2026-12-22', decision: 'PD-131' }, row = (text: string) => `| PD-131 | 2026-12-22 | ${text} | owner message |`;
+    const wanted: [string, number][] = [['**The release of AK Default 1.0.1 is approved (A3.8).** The agent prepares the release commit.', 0], ['The release of AK Default 1.0.1 is approved.', 0],
+      ['Approval of 1.0.1 is pending.', 1], ['**The release of AK Default 1.0.1 is not approved.**', 1], ['The owner did not approve 1.0.1.', 1], ['**The release of AK Default 1.0.1 is refused.** It was not approved.', 1],
+      ['**The release of AK Default 1.0.10 is approved.**', 1], ['**The release of AK Default 1.0.1 is approved only after the gate.**', 1], ['**Choice of the agent.** The release of AK Default 1.0.1 is approved.', 1]];
+    const wrong = wanted.filter(([text, n]) => approvalRecordProblems(last, row(text)).length !== n).map(([text]) => text);
+    if (!approvalRecordProblems(last, '').length) wrong.push('no row at all');
+    return wrong.join(' | '); } },
+  { id: 'AKD-02', what: 'a week strip has exactly one tab stop, also when the month chose a day outside the week', check: () => built(strips, (d, r) => (r.status !== 0 ? `exit ${r.status} ${r.said.slice(0, 300)}` : stopsOf(d))) },
+  { id: 'AKD-02b', what: 'a week strip for a day that the month does not have', change: src('previews/MonthCalendar.html.tpl', '|week=17|', '|week=40|'), expect: [/week=40 is not a day of 2027-03/] },
+  { id: 'AKD-03', what: 'Expo: a brand file with an empty or incomplete font or type group', check: () => {
+    const theme = { fontFamilies: { text: 'A', mono: 'M' }, fontFamiliesAr: { text: 'B', mono: 'M' }, type: { bodyMd: { fontWeight: '400' }, bodyMdAr: { fontWeight: '400' } } };
+    const sheet = ':root { --font-text: "A", "B"; --font-mono: "M"; }';
+    const said = (change: Record<string, unknown>) => expoBrandProblems([], sheet, theme, { x: '' }, { x: { motionLevel: 'standard', ...theme, ...change } }, ['light']);
+    const wanted: [string, Record<string, unknown>, RegExp][] = [['no Arabic families', { fontFamiliesAr: {} }, /fontFamiliesAr\.text is missing/], ['no families', { fontFamilies: {} }, /fontFamilies\.text is missing/], ['no type', { type: {} }, /type\.bodyMd is missing/],
+      ['one Arabic family', { fontFamiliesAr: { mono: 'M' } }, /fontFamiliesAr\.text is missing/], ['one style', { type: { bodyMd: { fontWeight: '400' } } }, /type\.bodyMdAr is missing/]];
+    const wrong = wanted.filter(([, change, find]) => !said(change).some((x) => find.test(x))).map(([name]) => name);
+    if (said({}).length) wrong.push(`a whole brand: ${said({}).join(' ')}`);
+    return wrong.join(' | '); } },
+  { id: 'AKD-05a', what: 'two names in one message and no code message', check: refusedMail(all(mailName('receipt', 'data-ak-mail="receipt,code"'), mailName('code', 'data-fx="code"'))) },
+  { id: 'AKD-05b', what: 'a message is missing', check: refusedMail(mailName('code', 'data-fx="code"')) },
+  { id: 'AKD-05c', what: 'a message name twice', check: refusedMail(mailName('code', 'data-ak-mail="receipt"')) },
+  { id: 'AKD-05d', what: 'a message with an unknown name', check: refusedMail(mailName('code', 'data-ak-mail="invoice"')) },
+  { id: 'AKD-05e', what: 'the right set gives the six files', check: () => built(noMail, (d, r) => (r.status === 0 && mailsWritten(d).join(' ') === 'code.ar.html code.en.html receipt.ar.html receipt.en.html reminder.ar.html reminder.en.html' ? '' : `exit ${r.status}, ${mailsWritten(d).join(' ')}`)) },
+  { id: 'AKD-06', what: 'email: a cell with padding on the inline sides only keeps it', check: () => {
+    const table = (name: string) => `<table data-ak-mail="${name}"><tbody><tr><td class="a"><h3>T</h3></td><td class="b">x</td><td class="c">y</td></tr></tbody></table>`;
+    const { files, problems } = emailFiles({ template: `<!--PANEL-->${table('receipt')}${table('code')}${table('reminder')}<!--/PANEL-->`, fill: (s) => s, light: '--color-bg-canvas: #fff; --space-inset-md: 16px;', dark: '', type: [], families: {}, version: 'x',
+      css: '/* ── Email: fixture */\n.a { padding-inline: 8px 12px; }\n.b { padding-inline-start: 6px; }\n.c { color: #000; }\n@media print {}' });
+    const got = ['receipt.en', 'receipt.ar'].map((f) => [...(files.get(`exports/email/${f}.html`) ?? '').matchAll(/<td (?:class="[^"]*" )?align="[^"]*"[^>]*style="([^"]*)"/g)].slice(1).map((m) => paddingOf(m[1])).join(' / '));
+    return !problems.length && got[0] === '0 12px 0 8px / 0 0 0 6px / 0 0 0 0' && got[1] === '0 8px 0 12px / 0 6px 0 0 / 0 0 0 0' ? '' : `${problems.join(' ')} en: ${got[0]}; ar: ${got[1]}`; } },
+  { id: 'AKD-07', what: 'the rules of the locale reference say what Intl does for the English locale of the project', check: async () => {
+    const rules = async (english: string) => { let line = ''; await built(settings((s) => { s.locales.english = english; }), (d) => { line = readFileSync(join(d, 'foundations', '08-locale.md'), 'utf8').split('\n').find((l) => l.startsWith('- Default tags')) ?? ''; return ''; }); return line; };
+    const gb = await rules('en-GB'), us = await rules('en-US');
+    const ok = /day-first dates, Monday-first weeks/.test(gb) && /its en-GB time is 24-hour/.test(gb) && /month-first dates, Sunday-first weeks/.test(us) && /its en-US time is 12-hour/.test(us);
+    return ok ? '' : `en-GB: ${gb} | en-US: ${us}`; } },
+  { id: 'AKD-08', what: 'the start of the README names the light default of Web and the exceptions of the target minimums', check: () => {
+    const text = readFileSync(join(ROOT, 'README.md'), 'utf8'), wrong = [/data-ak-platform="web"` is light[^.]*even when the system is dark/, /calendar day on a narrow phone/, /links inside running text/].filter((re) => !re.test(text));
+    return wrong.map((re) => `not said: ${re.source}`).join('; '); } },
+  { id: 'AKD-09', what: 'the prompt digest names a README section that exists and says how to include it', check: () => built(() => {}, (d) => {
+    const name = /README, section "([^"]+)"/.exec(readFileSync(join(d, 'exports', 'prompt-digest.txt'), 'utf8'))?.[1];
+    const section = readFileSync(join(d, 'README.md'), 'utf8').split(/^## /m).find((s) => s.startsWith(`${name}\n`)) ?? '';
+    return /prompt-digest\.txt/.test(section) && /delimited data/.test(section) ? '' : `section "${name}" ${section ? 'does not say it' : 'does not exist'}`; }) },
+];
+const LIST: (Case | Check | Build)[] = [...CASES, ...PARTS, ...CHECKS, ...BUILDS, ...REVIEW, OWN, CUT];
 const unknown = (WANTED ?? []).filter((w) => !LIST.some((c) => c.id.startsWith(w))); if (unknown.length) { console.error(`unknown --case: ${unknown.join(', ')}`); process.exit(2); }
 const run = async (c: Case): Promise<{ ok: boolean; got: string }> => {
   const d = mkdtempSync(join(tmpdir(), 'ak-qa-neg-'));

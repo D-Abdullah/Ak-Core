@@ -4,7 +4,7 @@ Release: `1.0.1` is the last released version. This folder holds 2.0.0, which is
 
 ## Start: use it in a project
 1. Copy `exports/` and serve the fonts as `exports/fonts/README.md` says. In this order, load `exports/fonts/font-face.css`, `exports/ak-default.css` (tokens and base) and `exports/ak-components.css`.
-2. Set the switches on `<html>`: `dir="rtl|ltr"`, `lang="ar|en"`, `data-theme="light|dark|hc|hc-dark"` (leave it out to follow the system) and `data-ak-platform="web|app|admin"`.
+2. Set the switches on `<html>`: `dir="rtl|ltr"`, `lang="ar|en"`, `data-theme="light|dark|hc|hc-dark"` (leave it out to follow the system; a page with `data-ak-platform="web"` is light without it, even when the system is dark) and `data-ak-platform="web|app|admin"`.
 3. Copy the markup of a component from `components/<Name>/preview.html`; its `README.md` beside it has the classes, attributes, states and keyboard path. `foundations/06-component-inventory.md` lists every component, and `foundations/12-recipes.md` says which ones make up a product.
 4. Angular and Expo code to build on: `platforms/`. Browsers: Chrome and Edge 123, Safari 17.5, Firefox 125 (older Chrome, Edge and Safari: `governance/migration.md`, row "Browsers").
 
@@ -59,7 +59,7 @@ node run.ts --only Button,Dialog         # browser checks of the named cards
 
 **Reject and redesign:** a recoloured SaaS template, a gradient hero with a floating screenshot, glassmorphism, bento grids or glow without purpose, purple-blue "AI" gradients, unrelated stock pictures, emoji as icons, everything centred, two accents, shadows everywhere, tiny grey text, desktop-only thinking, forgotten right-to-left, inconsistent radii or spacing, decorative loops.
 
-**Accessibility:** targets are at least 48px in APP, 44px on touch screens and narrow Web, 24px with a fine pointer; text survives 200% zoom and 320px width; modal layers trap focus and give it back; no meaning by colour alone.
+**Accessibility:** targets are at least 48px in APP, 44px on touch screens and narrow Web, 24px with a fine pointer (the two exceptions: links inside running text, and a calendar day on a narrow phone, which is as wide as its column, about 41px at 320px, at full height); text survives 200% zoom and 320px width; modal layers trap focus and give it back; no meaning by colour alone.
 
 ## Brand layer
 
@@ -75,6 +75,8 @@ A product replaces the brand layer only: accent, signature, neutral temperature,
 | `exports/` | CSS, DTCG tokens (the only input for code generation), Expo theme, icons, illustrations, fonts, email, token map, prompt digest |
 | `platforms/`, `qa/` | Reference code for Angular and Expo; the checks |
 | `governance/` | [governance.md](governance/governance.md) (status, how AK-Core uses the system), [finding-codes.md](governance/finding-codes.md) (what a `DS-nn` code means) |
+
+`exports/prompt-digest.txt` is reference data for a design prompt: the prompt includes it as clearly delimited data (for example inside a fenced block, or a tag that marks it as reference data), never as part of the model's own instructions.
 
 ## History
 Versions, approvals and changes: [governance.md](governance/governance.md). Upgrading: [migration.md](governance/migration.md). Test reports: [qa-report.md](governance/qa-report.md).

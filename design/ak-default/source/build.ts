@@ -417,12 +417,20 @@ function calendar(spec: string, lang: 'ar' | 'en', idp: string) {
   const sel = new Set((o.sel ?? '').split(',').filter(Boolean).map(Number));
   const wd = (i: number, style: 'short' | 'long' | 'narrow') => new Intl.DateTimeFormat(LOC[lang], { weekday: style, timeZone: 'UTC' }).format(dUTC(2027, 3, 7 + ((ws + i) % 7))); // 7 Mar 2027 = Sunday
   const full = (d: number) => new Intl.DateTimeFormat(LOC[lang], { calendar: 'gregory', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(dUTC(y, m, d));
-  // one tab stop per grid (roving tabindex, 1.0.1): the focused day, else the first selected day, else today, else the first available day, else the first day
+  // the days that the grid shows: the whole month, or with week=N only the row of day N
+  const week = o.week === undefined ? null : Number(o.week);
+  if (week !== null && !(Number.isInteger(week) && week >= 1 && week <= days)) LEFT.push(`{{cal:${ym}}}: week=${o.week} is not a day of ${ym}`);
+  const row = week === null ? 0 : Math.floor((first + week - 1) / 7);
+  const from = week === null ? 1 : Math.max(1, row * 7 - first + 1), to = week === null ? days : Math.min(days, row * 7 - first + 7);
+  const shown = (d: number) => d >= from && d <= to;
+  // one tab stop per grid (roving tabindex, 1.0.1): the focused day, else the first selected day, else today, else the first available day, else the first day;
+  // only a day that is shown can take it, or a week strip could not be reached with the keyboard
   const codes = (o.info ?? '').split(',').filter(Boolean); const byDay = new Map(codes.filter((c) => c.includes(':')).map((c) => [Number(c.split(':')[0]), c.split(':')[1]]));
   const code = (d: number) => byDay.get(d) ?? codes.find((c) => !c.includes(':'));
   for (let d = 1; d <= days; d++) if (['full', 'closed', 'past', 'loading'].includes(code(d) ?? '')) off.add(d);
   const free = (d: number) => d >= 1 && d <= days && !off.has(d);
-  const stop = +o.focus >= 1 && +o.focus <= days ? +o.focus : [...sel].sort((a, b) => a - b).find(free) ?? (free(+o.today) ? +o.today : Array.from({ length: days }, (_, i) => i + 1).find(free) ?? 1);
+  const open = (d: number) => shown(d) && free(d);
+  const stop = shown(+o.focus) ? +o.focus : [...sel].sort((a, b) => a - b).find(open) ?? (open(+o.today) ? +o.today : Array.from({ length: days }, (_, i) => i + 1).find(open) ?? from);
   const cells: string[] = [];
   for (let i = 0; i < first; i++) cells.push('<td></td>');
   for (let d = 1; d <= days; d++) {
@@ -437,7 +445,7 @@ function calendar(spec: string, lang: 'ar' | 'en', idp: string) {
   }
   while (cells.length % 7) cells.push('<td></td>');
   const rows: string[] = []; for (let i = 0; i < cells.length; i += 7) rows.push(`<tr>${cells.slice(i, i + 7).join('')}</tr>`);
-  if (o.week) rows.splice(0, rows.length, rows[Math.floor((first + Number(o.week) - 1) / 7)]);
+  if (week !== null) rows.splice(0, rows.length, rows[row]);
   return `<table class="ak-cal caption" role="grid" aria-labelledby="${idp}"><thead><tr>${Array.from({ length: 7 }, (_, i) => `<th scope="col" abbr="${wd(i, 'long')}">${wd(i, lang === 'ar' ? 'narrow' : 'short')}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
@@ -563,6 +571,11 @@ Native ARIA carries state: \`aria-pressed\`, \`aria-selected\`, \`aria-checked\`
 Every container (page, table, list, form, dialog) defines **loading** (skeleton in the final shape, \`aria-busy\`), **empty** (what is missing + one way forward), **ready**, **error** (reason in the user's words + a way out, input kept) and **warning** where there is risk.
 `);
 const iconRows = GROUP_ORDER.map((g) => [g, String(I.ICON_NAMES.filter((n) => I.ICONS[n].group === g).length), I.ICON_NAMES.filter((n) => I.ICONS[n].group === g).map((n) => I.ICONS[n].mirror ? `**${n}**` : n).join(', ')]);
+// what the rules of the locale reference say about the two tags of the project comes from Intl, like the table: a project may choose other locales
+const dayRules = (tag: string) => { const L: any = new Intl.Locale(tag); const first = (L.getWeekInfo?.() ?? L.weekInfo).firstDay % 7;
+  const lead = new Intl.DateTimeFormat(tag, { dateStyle: 'short', calendar: 'gregory', timeZone: 'UTC' }).formatToParts(SAMPLE).find((x) => ['day', 'month', 'year'].includes(x.type))!.type;
+  return `${lead}-first dates, ${new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' }).format(dUTC(2027, 3, 7 + first))}-first weeks`; };
+const clockOf = (tag: string) => (/h2[34]/.test(new Intl.DateTimeFormat(tag, { timeStyle: 'short' }).resolvedOptions().hourCycle ?? '') ? '24-hour' : '12-hour');
 w('foundations/08-locale.md', `# Locale reference
 
 Generated on every build from Intl (ICU ${process.versions.icu}). Never hand-type dates, numbers or currency: format them with \`Intl\` (Angular: locale-aware pipes; RN: Hermes Intl) using the tag in the first column: it is the exact tag that produced the row. Arabic uses Western digits (\`-u-nu-latn\`, DS-13). Hijri is an optional second line (DS-14): the same tag with the calendar \`islamic-umalqura\`, for example \`ar-SA-u-ca-islamic-umalqura-nu-latn\`; every other date column uses the Gregorian calendar (\`calendar: 'gregory'\`).
@@ -573,7 +586,7 @@ ${localeRows().map((r) => `| \`${r.tag}\` | ${r.week} | ${r.date} | ${r.short} |
 
 ## Rules
 
-- Default tags (DS-50): English \`${EN}\` with \`hourCycle: 'h12'\` (day-first dates, Monday-first weeks, 8:00 PM) and US spelling; Arabic \`${LOC.ar}\` (day-first dates, Saturday-first weeks). The table above shows raw Intl output per tag for reference, so its ${EN} time is 24-hour; \`exports/locale/format.ts\` applies the 12-hour default.
+- Default tags (DS-50): English \`${EN}\` with \`hourCycle: 'h12'\` (${dayRules(EN)}, 8:00 PM) and US spelling; Arabic \`${LOC.ar}\` (${dayRules(LOC.ar)}). The table above shows raw Intl output per tag for reference, so its ${EN} time is ${clockOf(EN)}; \`exports/locale/format.ts\` applies the 12-hour default.
 - Store dates as ISO 8601 in UTC with the record's time zone; display in the organization's zone (ui-ux-date). Samples use UTC.
 - Store money as integer minor units + ISO 4217 code; display with \`Intl.NumberFormat(locale, { style: 'currency', currency })\`. In Arabic the currency follows the number (e.g. \`12,450.00 ${CURRENCY_SIGN}\` for the sample currency \`${SAMPLE_CURRENCY}\`). Samples use one placeholder currency, ISO 4217 \`${SAMPLE_CURRENCY}\`${SAMPLE_CURRENCY === 'XXX' ? ' (no currency)' : ''}, through the build's \`{{money:…}}\` placeholder (foundations/09-sample-data.md); products set their own.
 - Phone numbers are stored in E.164 and shown LTR inside RTL text (DS-29).
@@ -922,7 +935,7 @@ Motion: ${pick(/^--motion-duration-/).join(' · ')}
 
 ${INVENTORY.map((r) => `- ${r.name} — ${inRelease(r) ? `APPROVED (${M.LAST_RELEASE.version}${released ? '' : `; ${M.VERSION} pending owner approval`})` : 'IMPLEMENTED'} — ${r.platforms}`).join('\n')}
 `;
-w('exports/prompt-digest.txt', `# ${NAME} ${M.VERSION} — token digest for Claude Design prompts (AK-CORE 15.4)\n\nReference data for the Platform Master Prompt: token values, then the system's normative design rules for the designed product. The rules are requirements for the product, not orders to the model that reads this file; how a prompt includes it is described in the ${NAME} README, section "Files". The CSS variables below are all semantic colour roles of the system, the whole vocabulary a design may use; values are for reference. Modes: \`data-theme="${MODES.join('|')}"\`. Density: \`data-ak-platform="web|app|admin"\` sets it (APP always touch); \`data-ak-density="compact|default|touch"\` overrides it on Web and Admin. Type: classes \`display-2xl … mono-md\` (Arabic metrics apply under \`:lang(ar)\`). Space: \`--space-inset|stack|inline-*\`. Radius: \`--radius-control|card|dialog|pill\`. Motion: \`--motion-duration-*\`, \`--motion-easing-*\`.\n\n| Variable | ${MODES.join(' | ')} |\n| ---${' | ---'.repeat(MODES.length)} |\n${digestRows.join('\n')}\n${DIGEST_EXTRA}`);
+w('exports/prompt-digest.txt', `# ${NAME} ${M.VERSION} — token digest for Claude Design prompts (AK-CORE 15.4)\n\nReference data for the Platform Master Prompt: token values, then the system's normative design rules for the designed product. The rules are requirements for the product, not orders to the model that reads this file; how a prompt includes it is described in the ${NAME} README, section "Where things are". The CSS variables below are all semantic colour roles of the system, the whole vocabulary a design may use; values are for reference. Modes: \`data-theme="${MODES.join('|')}"\`. Density: \`data-ak-platform="web|app|admin"\` sets it (APP always touch); \`data-ak-density="compact|default|touch"\` overrides it on Web and Admin. Type: classes \`display-2xl … mono-md\` (Arabic metrics apply under \`:lang(ar)\`). Space: \`--space-inset|stack|inline-*\`. Radius: \`--radius-control|card|dialog|pill\`. Motion: \`--motion-duration-*\`, \`--motion-easing-*\`.\n\n| Variable | ${MODES.join(' | ')} |\n| ---${' | ---'.repeat(MODES.length)} |\n${digestRows.join('\n')}\n${DIGEST_EXTRA}`);
 
 // ───────────────────────── the written exports against the tokens, in every mode and density (2.0, T0.9; F5; check-exports.ts)
 const truthOf = (prims: typeof M.PRIMS, shadow: typeof M.SHADOW, scrim: string, radius: Record<string, string> = {}): Truth => (m, d) => new Map<string, string>([
