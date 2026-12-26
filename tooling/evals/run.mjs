@@ -145,7 +145,7 @@ function claude(args, cwd, prompt) {
 }
 
 /** The arguments of a session. Only what the case needs is allowed; everything else is denied without a prompt. */
-function sessionArgs(spec) {
+export function sessionArgs(spec) {
   const settings = {
     // Bash may write only below the copy, and has no network.
     sandbox: { enabled: true, failIfUnavailable: true, allowUnsandboxedCommands: false },
