@@ -1,0 +1,50 @@
+// Runs the shared skill check on ak-slice. The skill speaks of a copied project, so each path of the application it
+// names must exist in the skeleton or in the folder tree that the copy gets, and the commands and limits it promises
+// must still be there. The shared rules are in ../ak/check.mjs.
+// Usage: node tooling/claude/project/skills/ak-slice/check.mjs
+import { existsSync, readFileSync } from 'node:fs';
+import { MAY_BE_MISSING, run } from '../ak/check.mjs';
+
+const repo = new URL('../../../../../', import.meta.url);
+const has = (path) => existsSync(new URL(path, repo));
+const read = (path) => readFileSync(new URL(path, repo), 'utf8');
+
+/** Where a path of a copied project is kept here. */
+const HOMES = ['tooling/copy/skeleton/', 'tooling/copy/tree/', 'tooling/copy/'];
+const HERE = [
+  'apps/README.md', 'libs/domain/ping', 'apps/web/src/app/texts.ts', 'apps/web/src/app/api.ts', 'libs/ui', 'libs/ui-native',
+  'scripts/app/page.test.mjs', 'scripts/app/flow-test.sh', 'libs/domain/ping/src/ping.flow.test.ts',
+];
+// Also: files of a copied project that this repository keeps elsewhere or that the person makes.
+for (const path of [...HERE, 'docs/09-design/PAGE-MAP.md', 'scripts/docs/new.mjs', 'design/approved/', 'assets/icons/sprite.svg', 'tooling/code-rules/check.mjs']) MAY_BE_MISSING.add(path);
+MAY_BE_MISSING.add('platforms/expo/').add('http://127.0.0.1:47810');
+
+const problems = (skill) => {
+  const found = [];
+  for (const path of HERE) if (!HOMES.some((home) => has(`${home}${path}`))) found.push(`not in the skeleton or the tree: ${path}`);
+  const compose = read('tooling/copy/skeleton/infra/docker/compose.local.yml');
+  if (!compose.includes('47810')) found.push('the port of the page is no longer 47810');
+  if (!/^ {2}tools:/m.test(compose)) found.push('the skeleton has no tools service');
+  if (!has('tooling/copy/code-rules/check.mjs') || !has('tooling/copy/scripts/docs/new.mjs')) found.push('a script of the copy is gone');
+  const steps = /## Steps and time\n([\s\S]*?)\n## /.exec(skill)?.[1] ?? '';
+  const rows = steps.split('\n').filter((l) => l.startsWith('| ') && !l.startsWith('| Step'));
+  if (rows.length < 4) found.push('the table of steps and time is missing');
+  for (const row of rows) if (!/\| (not measured yet|\d+[^|]*measured[^|]*) \|$/.test(row)) found.push(`a time without a measurement: ${row}`);
+  for (const word of ['mock.ts', 'platforms/angular', 'component scripts', 'Then stop']) if (!skill.includes(word)) found.push(`the skill no longer says: ${word}`);
+  return found;
+};
+
+run('ak-slice');
+const skill = read('.claude/skills/ak-slice/SKILL.md');
+const found = problems(skill);
+const broken = {
+  'an invented time': skill.replace('| Scope and contract | not measured yet |', '| Scope and contract | 10 minutes |'),
+  'no table of steps': skill.replace('## Steps and time', '## Steps'),
+  'no mock place': skill.replaceAll('mock.ts', 'data.ts'),
+  'scripts not kept': skill.replaceAll('component scripts', 'scripts'),
+  'no stop': skill.replace('Then stop', 'Then go on'),
+};
+for (const [label, text] of Object.entries(broken)) if (problems(text).length <= found.length) found.push(`a broken skill passed (${label})`);
+for (const p of found) console.log(`FAILED ak-slice: ${p}`);
+if (found.length) process.exitCode = 1;
+else console.log(`OK ak-slice: the paths are in the skeleton, ${Object.keys(broken).length} broken skills are refused`);

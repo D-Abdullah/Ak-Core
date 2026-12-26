@@ -1,0 +1,89 @@
+---
+name: ak-slice
+description: Builds one thin working slice from the page to the data and back in the project's own application, with its happy path test, shows it to the owner, does one hardening pass and stops. Use for "build this page", "make it work end to end", "implement the first slice", "connect the page to the API", "wire up this screen", or "/ak slice". The same requests in Arabic count. Not for a throwaway click-through (ak-prototype), not for the list of pages (ak-page-map), not for planning (ak-plan), and not for a fault (ak-debug).
+---
+# ak-slice: one path that really works
+
+One page, one path, real from the screen to the database and back. Then one pass to harden it. Then stop.
+
+## 1. Check the scope, then name the slice
+
+The page is a row of `docs/09-design/PAGE-MAP.md`, or an approved requirement says it. Neither: say so and stop (`ak-page-map` or the owner). The order of design and backend work is that of `AGENTS.md`.
+
+Write four lines: who, the one thing they get done, the path (page, call, stored data, what comes back), and the acceptance as Given, When, Then with the requirement IDs. Read `apps/README.md`, the code standard `docs/standards/13-code.md` and the good example `libs/domain/ping` before writing. Leave out: every other role, path and setting.
+
+## 2. Contract first
+
+The shape of the request and the answer goes into `libs/contracts/<name>` (schema and type), checked by both sides. A new module: `node scripts/docs/new.mjs module "<title>"`. A page record: `node scripts/docs/new.mjs page "<title>" --app web --req <ID>`.
+
+## 3. The page, moved and not redrawn
+
+Take the finished page of AK Default: the approved one in `design/approved/`, else `design/ak-default/components/<Template>/preview.html` of the template named in the page map.
+
+1. Move its markup with every `ak-` class and `data-ak-component` into the page. Keep one language of the preview; every text goes into the text file of the page in Arabic and English (as `apps/web/src/app/texts.ts`).
+2. Icons come from the sprite (`assets/icons/sprite.svg`), styles from the exports. Your own CSS is layout only.
+3. Keep the component scripts: a script of the design page stays a file of its own, its logic unchanged, run after the page is rendered. Never write its behaviour again from memory.
+4. A component with an Angular version in `design/ak-default/platforms/angular/` (for mobile `platforms/expo/`) is used. One without is built now, in `libs/ui` (mobile `libs/ui-native`), from the `README.md` of its card: only the one this page needs.
+
+## 4. Mock data in one place
+
+While the API does not exist, the data of the page is one typed value in `apps/web/src/app/<page>/mock.ts`, of the type of the contract, returned by the one function that will call the API. No sample value anywhere else. The backend step changes that function and deletes `mock.ts`; the page does not change. The plan check names a page that still imports a mock.
+
+Then the backend: the module with its rule, endpoint and table (`tenant_id` on every table), and the call in one API file as in `apps/web/src/app/api.ts`. Not part of this slice: say "on mock data".
+
+## 5. The happy path test
+
+One test that does what the owner will do, page to stored data and back: a case beside `scripts/app/page.test.mjs`, or the flow test of the module (`libs/domain/ping/src/ping.flow.test.ts` shows one). The stub that `new.mjs page` wrote holds only a `todo`, which counts as no test. From the project root, after the last edit:
+
+```bash
+docker compose up --build --wait
+bash scripts/app/flow-test.sh
+docker compose run --rm --build tools
+node tooling/code-rules/check.mjs
+```
+
+`tools` runs lint, types and every test; while you work, run one file with `docker compose run --rm --build tools pnpm exec vitest run <name>`. Read the count: zero tests is a failure, "could not run" is a failure.
+
+## 6. Show it
+
+Send the owner the address (`http://127.0.0.1:47810`, or `WEB_PORT`), what to do, what comes back, and what is not real yet. Look at it yourself first, in both languages, wide and at 390 px. Go on without waiting; a change from the owner comes first.
+
+## 7. One hardening pass, then stop
+
+| Area | Done when |
+|---|---|
+| Errors | A failed call says what happened and what was kept; typed text stays |
+| Empty, loading | Each has its own look, with one way on; no jump when data arrives |
+| Permissions | The server refuses the wrong role and the other tenant, proven by a test. No sign-in yet: write "not checked: no sign-in" |
+| Right-to-left | Both languages, direction marks and icons that turn, numbers and codes inside Arabic read correctly |
+| Accessibility | The path by keyboard alone, focus visible, names on every control, errors announced |
+| Edge cases | Double press sends once, a very long name, the most rows the page gets, offline |
+
+Each row gets a check or a written reason. What does not fit goes to the backlog, listed. One pass: no second round of polishing. Review comes once per batch (`ak-review`).
+
+## Steps and time
+
+| Step | Time |
+|---|---|
+| Scope and contract | not measured yet |
+| Page from the design page | not measured yet |
+| Data and backend | not measured yet |
+| Happy path test and showing | not measured yet |
+| Hardening pass | not measured yet |
+
+## Hand over
+
+```
+Works: <path>, try it at <address>
+Test: <command>, <passed>/<run>
+On mock data: <none, or which file>
+Hardening: <rows done>; not checked: <what and why>
+Backlog: <list or none>
+```
+
+## Common mistakes
+
+- All layers for all pages before one path works.
+- Drawing the page again instead of moving the finished one.
+- Sample values spread through the template.
+- A permission hidden in the page only, or a second hardening round.
