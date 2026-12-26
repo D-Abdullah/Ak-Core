@@ -20,7 +20,7 @@
   - link "تواصل معنا":
     - /url: "#"
   - main:
-    - paragraph: الخطوة 3 من 4 · الطلب 1042
+    - paragraph: الخطوة 3 من 4 · الطلب 1051
     - heading "دفع رسوم المراجعة" [level=1]
     - list "خطوات الطلب":
       - listitem: البيانات
@@ -85,7 +85,7 @@
   - link "Contact us":
     - /url: "#"
   - main:
-    - paragraph: Step 3 of 4 · Request 1042
+    - paragraph: Step 3 of 4 · Request 1051
     - heading "Pay for the review" [level=1]
     - list "Request steps":
       - listitem: Details

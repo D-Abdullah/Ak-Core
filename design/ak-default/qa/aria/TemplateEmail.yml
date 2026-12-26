@@ -6,7 +6,7 @@
       - heading "إيصال دفع" [level=2]
       - strong: اسم العلامة
       - heading "وصلتنا دفعتك للطلب 1051" [level=3]
-      - paragraph: مرحبًا ليلى، هذا إيصال «مراجعة التقرير السنوي»، بتاريخ 15 أبريل 2027.
+      - paragraph: مرحبًا ليلى، هذا إيصال «مراجعة التقرير السنوي»، بتاريخ 4 أبريل 2027.
       - table:
         - rowgroup:
           - row "مراجعة التقرير السنوي ‏450 ¤":
@@ -62,7 +62,7 @@
       - heading "Payment receipt" [level=2]
       - strong: Brand name
       - heading "We received your payment for request 1051" [level=3]
-      - paragraph: Hello Layla, this is your receipt for “Annual report review”, dated 15 Apr 2027.
+      - paragraph: Hello Layla, this is your receipt for “Annual report review”, dated 4 Apr 2027.
       - table:
         - rowgroup:
           - row "Annual report review ¤450":

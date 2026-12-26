@@ -23,7 +23,7 @@
     - paragraph: الطلب 1042 · مكالمة من 20 دقيقة
     - heading "متى نتصل بك؟" [level=1]
     - paragraph: عمر نبيل يشرح ملاحظاته على المخطط في مكالمة قصيرة.
-    - group "يوم الاتصال":
+    - radiogroup "يوم الاتصال":
       - text: يوم الاتصال
       - radio "2 مارس 2027" [checked]
       - text: 2 مارس 2027
@@ -31,7 +31,7 @@
       - text: 3 مارس 2027
       - radio "4 مارس 2027"
       - text: 4 مارس 2027
-    - group "ساعة الاتصال":
+    - radiogroup "ساعة الاتصال":
       - text: ساعة الاتصال
       - radio "10:00 ص"
       - text: 10:00 ص
@@ -44,6 +44,7 @@
       - option "UTC+02:00" [selected]
       - option "UTC+00:00"
       - option "UTC+04:00"
+      - option "UTC+12:00"
     - paragraph: الساعات أعلاه بهذا التوقيت. أوقات للعرض.
     - region "المكالمة":
       - heading "المكالمة" [level=2]
@@ -80,7 +81,7 @@
     - paragraph: Request 1042 · A 20 minute call
     - heading "When should we call you?" [level=1]
     - paragraph: Omar Nabil walks you through his notes on the plan.
-    - group "Day of the call":
+    - radiogroup "Day of the call":
       - text: Day of the call
       - radio "2 Mar 2027" [checked]
       - text: 2 Mar 2027
@@ -88,7 +89,7 @@
       - text: 3 Mar 2027
       - radio "4 Mar 2027"
       - text: 4 Mar 2027
-    - group "Time of the call":
+    - radiogroup "Time of the call":
       - text: Time of the call
       - radio "10:00 AM"
       - text: 10:00 AM
@@ -101,6 +102,7 @@
       - option "UTC+02:00" [selected]
       - option "UTC+00:00"
       - option "UTC+04:00"
+      - option "UTC+12:00"
     - paragraph: The times above are in this zone. Sample times.
     - region "Your call":
       - heading "Your call" [level=2]

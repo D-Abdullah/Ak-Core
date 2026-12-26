@@ -41,6 +41,10 @@
     - definition:
       - text: إضافة مقبسَي كهرباء قرب طاولات القراءة
       - button "عدّل الطلب": عدّل
+    - term: تفاصيل أخرى
+    - definition:
+      - text: الطلاب يعملون على الحواسيب عند النافذة.
+      - button "عدّل التفاصيل": عدّل
     - term: الملفات
     - definition:
       - text: رسم-طاولات-القراءة.jpg، مواضع-المقابس.pdf
@@ -107,6 +111,10 @@
     - definition:
       - text: Add two power sockets by the reading tables
       - button "Change the request": Change
+    - term: Details
+    - definition:
+      - text: Students work on laptops by the window.
+      - button "Change the details": Change
     - term: Files
     - definition:
       - text: reading-tables-sketch.jpg, socket-positions.pdf

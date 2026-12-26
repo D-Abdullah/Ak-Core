@@ -26,9 +26,9 @@
         <h2 class="caption" id="{{id:s}}">{{t:رقم الطلب|Order number}}</h2>
         <p class="ak-txn-number display-xl"><bdi>REQ-1051</bdi></p>
         <div class="ak-summary__row"><span>{{t:المبلغ المدفوع|Amount paid}}</span><span><bdi>{{money:949.50}}</bdi></span></div>
-        <div class="ak-summary__row"><span>{{t:تاريخ الدفع|Paid on}}</span><span>{{date:2027-03-01}}</span></div>
+        <div class="ak-summary__row"><span>{{t:تاريخ الدفع|Paid on}}</span><span>{{date:2027-04-04}}</span></div>
         <div class="ak-summary__row"><span>{{t:المشروع|Project}}</span><span>{{t:مشروع أطلس|Project Atlas}}</span></div>
-        <div class="ak-summary__total"><span>{{t:الرد قبل|Reply by}}</span><span>{{date:2027-03-03}}</span></div>
+        <div class="ak-summary__total"><span>{{t:الرد قبل|Reply by}}</span><span>{{date:2027-04-14}}</span></div>
         <p class="caption ak-field__hint">{{t:بيانات للعرض.|Sample data.}}</p>
       </section>
     </div>
@@ -37,7 +37,7 @@
       <ol class="ak-timeline body-md">
         <li><span class="ak-timeline__dot" data-tone="success" aria-hidden="true">{{icon:check}}</span><div class="ak-timeline__body"><p><strong>{{t:وصل الطلب والدفعة|Request and payment received}}</strong></p><p class="caption">{{t:اليوم|Today}}</p></div></li>
         <li><span class="ak-timeline__dot" aria-hidden="true">{{icon:user}}</span><div class="ak-timeline__body"><p><strong>{{t:عمر نبيل يستلم المراجعة|Omar Nabil takes the review}}</strong></p><p class="caption">{{t:خلال يوم عمل، ويصلك إشعار باسم المسؤول|Within one working day; you get a notice with the name}}</p></div></li>
-        <li><span class="ak-timeline__dot" aria-hidden="true">{{icon:send}}</span><div class="ak-timeline__body"><p><strong>{{t:الرد على الطلب|You get the reply}}</strong></p><p class="caption">{{t:قبل|By}} {{date:2027-03-03}}</p></div></li>
+        <li><span class="ak-timeline__dot" aria-hidden="true">{{icon:send}}</span><div class="ak-timeline__body"><p><strong>{{t:الرد على الطلب|You get the reply}}</strong></p><p class="caption">{{t:قبل|By}} {{date:2027-04-14}}</p></div></li>
       </ol>
       <p class="body-sm ak-field__hint">{{t:هل تغيّر شيء؟|Something changed?}} <a class="ak-link" href="#">{{t:مراسلة المسؤول|Message the reviewer}}</a></p>
     </section>

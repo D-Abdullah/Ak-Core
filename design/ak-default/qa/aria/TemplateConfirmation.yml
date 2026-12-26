@@ -28,8 +28,8 @@
     - button "طباعة الإيصال"
     - region "رقم الطلب":
       - heading "رقم الطلب" [level=2]
-      - paragraph: REQ-1042
-      - text: المبلغ المدفوع ‏949.50 ¤ تاريخ الدفع 1 مارس 2027 المشروع مشروع أطلس الرد قبل 3 مارس 2027
+      - paragraph: REQ-1051
+      - text: المبلغ المدفوع ‏949.50 ¤ تاريخ الدفع 4 أبريل 2027 المشروع مشروع أطلس الرد قبل 14 أبريل 2027
       - paragraph: بيانات للعرض.
     - region "ما يحدث بعد ذلك":
       - heading "ما يحدث بعد ذلك" [level=2]
@@ -45,7 +45,7 @@
         - listitem:
           - paragraph:
             - strong: الرد على الطلب
-          - paragraph: قبل 3 مارس 2027
+          - paragraph: قبل 14 أبريل 2027
       - paragraph:
         - text: هل تغيّر شيء؟
         - link "مراسلة المسؤول":
@@ -85,8 +85,8 @@
     - button "Print the receipt"
     - region "Order number":
       - heading "Order number" [level=2]
-      - paragraph: REQ-1042
-      - text: Amount paid ¤949.50 Paid on 1 Mar 2027 Project Project Atlas Reply by 3 Mar 2027
+      - paragraph: REQ-1051
+      - text: Amount paid ¤949.50 Paid on 4 Apr 2027 Project Project Atlas Reply by 14 Apr 2027
       - paragraph: Sample data.
     - region "What happens next":
       - heading "What happens next" [level=2]
@@ -102,7 +102,7 @@
         - listitem:
           - paragraph:
             - strong: You get the reply
-          - paragraph: By 3 Mar 2027
+          - paragraph: By 14 Apr 2027
       - paragraph:
         - text: Something changed?
         - link "Message the reviewer":
