@@ -859,12 +859,13 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 @container ak-table (max-width: 479px) {
   .ak-table-wrap[data-stack] .ak-table, .ak-table-wrap[data-stack] :is(tbody, tr, td, caption) { display: block; }
   .ak-table-wrap[data-stack] thead { position: absolute; inline-size: var(--size-visually-hidden); block-size: var(--size-visually-hidden); overflow: hidden; clip-path: inset(50%); }
-  .ak-table-wrap[data-stack] thead :is(a, button, input) { visibility: hidden; } /* no focus on a control that cannot be seen: sorting moves to the toolbar on a phone */
+  .ak-table-wrap[data-stack] thead :is(a, button, input, .ak-check) { visibility: hidden; } /* no focus on a control that cannot be seen: sorting moves to the toolbar on a phone */
   .ak-table-wrap[data-stack] tbody tr { padding-block: var(--space-inset-sm); border-block-end: var(--border-width-hairline) solid var(--color-border-default); }
   .ak-table-wrap[data-stack] tbody tr:last-child { border-block-end: 0; }
   .ak-table-wrap[data-stack] td { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4) var(--space-inline-md); block-size: auto; inline-size: auto; min-block-size: var(--space-32); border: 0; text-align: end; }
   .ak-table-wrap[data-stack] td[data-label]::before { content: attr(data-label); color: var(--color-text-secondary); text-align: start; }
   .ak-table-wrap[data-stack] td:not([data-label]) { justify-content: flex-start; }
+  .ak-table-wrap[data-stack] td > .ak-skeleton { flex: 1 1 var(--space-64); } /* a placeholder bar has no text of its own, so it takes the room beside the column name */
   .ak-table-wrap[data-stack] tbody tr > :first-child { box-shadow: none; }
   .ak-table-wrap[data-stack] tbody tr[data-selected] { background: var(--color-bg-selected); box-shadow: inset 0 0 0 var(--border-width-strong) var(--color-border-selected); }
 }
@@ -1447,7 +1448,7 @@ dialog.ak-consent:not([open]) { display: none; }
 .ak-home > :is(.ak-topnav, .ak-footer), .ak-answer, .ak-follow, .ak-ledger, .ak-close { padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
 
 /* Arabic headlines are set in the sans from end to end. The Latin display face would only draw their digits, full stops and spaces, and a phone would load it for that */
-:is(.ak-home, .ak-hero):lang(ar) { --font-display: var(--font-text); }
+:is(.ak-home, .ak-hero):lang(ar) { --font-display: var(--font-display-ar, var(--font-text)); }
 
 /* Answer times: a large claim and the chart that proves it */
 .ak-answer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-section-sm) var(--space-64); align-items: end; padding-block: var(--space-section-md); background: var(--color-bg-surface-raised); }
@@ -1700,6 +1701,7 @@ dialog.ak-consent:not([open]) { display: none; }
 .ak-gallery[data-ak-variant="openers"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ak-gallery[data-ak-variant="openers"] > li:first-child { grid-column: auto; }
 .ak-gallery[data-ak-variant="openers"] > li button > .ak-media { aspect-ratio: 4 / 3; }
+.ak-gallery[data-ak-variant="openers"] > li button > .ak-media:has(> .ak-scene) { aspect-ratio: auto; } /* a drawn scene has its own height; a fixed ratio would cut its text */
 @media (max-width: 767px) { .ak-gallery[data-ak-variant="openers"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ── Video shell ── */
@@ -1760,6 +1762,7 @@ dialog.ak-consent:not([open]) { display: none; }
   background: var(--color-bg-surface); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
 .ak-tabbar__item { all: unset; position: relative; display: grid; justify-items: center; align-content: center; gap: var(--space-2); min-block-size: max(var(--size-target-touch), var(--ak-hit, 0px)); color: var(--color-text-secondary); font-family: var(--font-text); font-size: var(--font-size-caption); cursor: pointer; }
 .ak-tabbar__item > .ak-icon { --density-icon-size: var(--size-icon-lg); }
+.ak-tabbar__item > span:not(.ak-badge) { max-inline-size: 100%; text-align: center; overflow-wrap: anywhere; } /* at twice the text size a long label breaks instead of leaving the screen */
 .ak-tabbar__item[aria-current="page"] { color: var(--color-action-primary-bg); font-weight: var(--font-weight-semibold); }
 .ak-tabbar__item[aria-current="page"] > .ak-icon { stroke-width: var(--border-width-control); }
 .ak-tabbar__item:focus-visible { box-shadow: inset 0 0 0 var(--border-width-focus) var(--color-focus-ring); border-radius: var(--radius-control); }
@@ -1857,7 +1860,7 @@ dialog.ak-consent:not([open]) { display: none; }
 
 /* ── Page shells ── */
 .ak-shell { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--color-bg-canvas); color: var(--color-text-primary); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); overflow: clip; } /* clip, not hidden: hidden would make a scroll container, and nothing inside could stay in view while the page scrolls */
-.ak-shell__main { display: grid; gap: var(--space-stack-lg); padding: var(--space-inset-lg); align-content: start; min-inline-size: 0; }
+.ak-shell__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-lg); padding: var(--space-inset-lg); align-content: start; min-inline-size: 0; }
 .ak-shell--admin { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 .ak-shell--admin > .ak-sidebar { min-block-size: 100%; }
 .ak-pagehead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-stack-sm) var(--space-inline-md); }
@@ -1870,7 +1873,7 @@ dialog.ak-consent:not([open]) { display: none; }
 .ak-summary { display: grid; gap: var(--space-stack-sm); padding: var(--space-inset-md); border-radius: var(--radius-card); background: var(--color-bg-surface-raised); border: var(--border-width-default) solid var(--color-border-default); }
 .ak-summary > * { margin: 0; }
 .ak-summary__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-inline-md); color: var(--color-text-secondary); } /* a long value wraps under its label at 320 px instead of escaping */
-.ak-summary__row > :last-child { color: var(--color-text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ak-summary__row > :last-child { color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
 .ak-summary__total { display: flex; justify-content: space-between; gap: var(--space-inline-md); padding-block-start: var(--space-stack-sm); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); font-weight: var(--font-weight-semibold); }
 @media (max-width: 1023px) { .ak-split { grid-template-columns: minmax(0, 1fr); } .ak-split > aside { position: static; } .ak-shell--admin { grid-template-columns: minmax(0, 1fr); } .ak-shell--admin > .ak-sidebar { display: none; } }
 @media (max-width: 767px) { .ak-shell__main { padding: var(--space-inset-md); } }
@@ -2148,7 +2151,7 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 .ak-pub-band--raised { background: var(--color-bg-surface-raised); }
 .ak-pub :is(h1, h2, h3) { overflow-wrap: break-word; }
 .ak-pub-band :is(h1, h2, h3, p, ol, dl, dd, figure) { margin-block: 0; }
-.ak-pub:lang(ar) { --font-display: var(--font-text); } /* Arabic headlines in the sans from end to end, as on the home page */
+.ak-pub:lang(ar) { --font-display: var(--font-display-ar, var(--font-text)); } /* Arabic headlines in the sans from end to end, as on the home page */
 .ak-pub-title { font-weight: var(--font-weight-bold); }
 .ak-pub-h2 { font-weight: var(--font-weight-semibold); }
 .ak-pub-lead { color: var(--color-text-secondary); max-inline-size: var(--container-prose); }
@@ -2285,7 +2288,7 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 /* ── Account pages ── sign-in, onboarding, profile, settings, notifications: order and space only; every control is a component. */
 .ak-acc > .ak-shell__main { gap: 0; padding: 0; grid-template-columns: minmax(0, 1fr); }
 .ak-acc > :is(.ak-topnav, .ak-footer) { padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
-.ak-acc:lang(ar) { --font-display: var(--font-text); }
+.ak-acc:lang(ar) { --font-display: var(--font-display-ar, var(--font-text)); }
 .ak-acc :is(h1, h2, h3) { margin: 0; overflow-wrap: break-word; }
 .ak-acc__lead { margin: 0; color: var(--color-text-secondary); }
 .ak-acc__sample { margin: 0; color: var(--color-text-muted); }
@@ -2349,6 +2352,52 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
   .ak-acc__signside { padding: var(--space-32) var(--space-inset-md); }
 }
 /* Composition of the work pages: dashboard, lists, detail, form flow, assistant, document, app home. */
+/* Order, grid and space only: how a part looks belongs to its component. */
+
+/* Large text on a narrow phone: a long word breaks and a wide control scrolls, so the page never moves sideways. */
+.ak-wrk-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-inline-size: 0; overflow-wrap: anywhere; }
+.ak-wrk-tools > fieldset { min-inline-size: 0; max-inline-size: 100%; overflow-x: auto; }
+.ak-wrk-col > .ak-tabs__list { min-inline-size: 0; overflow-x: auto; }
+.ak-wrk-head > * { margin: 0; }
+.ak-wrk > .ak-shell__main :is(h1, h2, p) { overflow-wrap: anywhere; }
+.ak-wrk-head__sub { color: var(--color-text-secondary); }
+
+/* Dashboard: what needs the reader is wide and first, the dates stand beside it, the figures come after. */
+.ak-wrk-today { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-inline-xl); align-items: start; }
+.ak-wrk-today > section, .ak-wrk-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-sm); align-content: start; }
+.ak-wrk-today > section > *, .ak-wrk-facts > * { margin: 0; }
+.ak-wrk-queue { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-wrk-todo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-stack-sm) var(--space-inline-md); padding-block: var(--space-stack-md); border-block-end: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-wrk-todo__text { display: grid; gap: var(--space-4); flex: 1 1 var(--size-field); min-inline-size: 0; overflow-wrap: anywhere; }
+.ak-wrk-todo__text > * { margin: 0; }
+.ak-wrk-todo__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); color: var(--color-text-secondary); }
+.ak-wrk-band { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-inline-xl); align-items: start; padding-block-start: var(--space-stack-lg); border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-wrk-facts > a { justify-self: start; }
+
+/* List: search and filters share a line where there is room. An empty status line takes no room. */
+.ak-wrk-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-inline-md); }
+.ak-wrk-tools > .ak-search { flex: 1 1 var(--size-field); max-inline-size: var(--size-field); }
+.ak-wrk-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-inline-md); }
+.ak-wrk-count, .ak-wrk-done { margin: 0; color: var(--color-text-secondary); }
+.ak-wrk-done:empty { position: absolute; }
+/* Record: tabs with the conversation and the question box under it. */
+.ak-wrk-col, .ak-wrk-ask-one { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-md); align-content: start; min-inline-size: 0; }
+.ak-wrk-ask-one { margin-block-start: var(--space-stack-md); }
+.ak-wrk-col > :is(h2, ul, dl) { margin-block: 0; }
+.ak-wrk-send { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-md); }
+.ak-wrk-send > p { margin: 0; }
+
+/* Step flow: one step shows at a time, and an answer in the review wraps before its Change button. */
+.ak-wrk-step { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-md); }
+.ak-wrk-step > * { margin: 0; min-inline-size: 0; }
+.ak-wrk-answer { flex-wrap: wrap; justify-content: space-between; }
+.ak-wrk-answer > span { flex: 1 1 var(--space-96); min-inline-size: 0; }
+.ak-wrk :is(.ak-wrk-step, .ak-split, .ak-state)[hidden] { display: none; }
+
+/* Assistant: the conversation takes the wide column and its own width. */
+.ak-wrk-chat { max-inline-size: none; min-inline-size: 0; }
+
+@media (max-width: 1023px) { .ak-wrk-today, .ak-wrk-band { grid-template-columns: minmax(0, 1fr); } }
 /* Composition of the checkout, call time, check-your-request, confirmation, system pages and the states page. Only grid, order, space and bands; the parts come from the components. */
 .ak-txn-main { grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-xl); padding-block: var(--space-section-sm); padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
 .ak-txn-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-sm); }
@@ -2954,6 +3003,7 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
   --radius-card: 12px;
   --radius-dialog: 20px;
   --font-display: "Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif;
+  --font-display-ar: "Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif;
   --space-stack-xs: 8px;
   --space-stack-sm: 12px;
   --space-stack-md: 20px;
@@ -3175,6 +3225,7 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
   --radius-card: 12px;
   --radius-dialog: 20px;
   --font-display: "Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif;
+  --font-display-ar: "Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif;
   --space-stack-xs: 8px;
   --space-stack-sm: 12px;
   --space-stack-md: 20px;
@@ -3522,6 +3573,7 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
   --radius-dialog: 4px;
   --font-display: "IBM Plex Sans", "IBM Plex Sans Arabic", "AK Text Fallback", "Segoe UI", "Geeza Pro", "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
   --font-weight-display: 600;
+  --font-display-ar: "IBM Plex Sans", "IBM Plex Sans Arabic", "AK Text Fallback", "Segoe UI", "Geeza Pro", "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
   --space-stack-xs: 2px;
   --space-stack-sm: 4px;
   --space-stack-md: 12px;
@@ -3744,6 +3796,7 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
   --radius-dialog: 4px;
   --font-display: "IBM Plex Sans", "IBM Plex Sans Arabic", "AK Text Fallback", "Segoe UI", "Geeza Pro", "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
   --font-weight-display: 600;
+  --font-display-ar: "IBM Plex Sans", "IBM Plex Sans Arabic", "AK Text Fallback", "Segoe UI", "Geeza Pro", "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
   --space-stack-xs: 2px;
   --space-stack-sm: 4px;
   --space-stack-md: 12px;

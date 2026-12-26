@@ -41,30 +41,6 @@
    "in": "ak-state__actions",
    "count": 1,
    "reason": "Glossary row \"Reload data that failed to load\": this is the way out of a failed load, so Reload is the right word (Refresh would be wrong here)."
-  },
-  {
-   "file": "components/TemplateAdminList/preview.html",
-   "term": "New request",
-   "text": "New request",
-   "in": "ak-pagehead__actions",
-   "count": 1,
-   "reason": "Glossary row \"Start a new request (Admin)\": the primary action of the Admin request list, not the first-use action of an empty list."
-  },
-  {
-   "file": "components/TemplateAdminStates/preview.html",
-   "term": "New request",
-   "text": "New request",
-   "in": "ak-pagehead__actions",
-   "count": 3,
-   "reason": "Glossary row \"Start a new request (Admin)\": the primary action of the Admin request list, not the first-use action of an empty list. It stays in the page head of three states; the first-use state has one action, \"Add a request\"."
-  },
-  {
-   "file": "components/TemplateAppHome/preview.html",
-   "term": "New request",
-   "text": "New request",
-   "in": "ak-btngroup",
-   "count": 1,
-   "reason": "Quick action on a home screen that already shows a request, so this is not the first-use action of an empty list; same label as Admin for one concept."
   }
  ]
 }

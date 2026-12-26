@@ -12,9 +12,11 @@ Typography is the identity of AK Default. Hierarchy is built from the scale, wei
 
 Each stack lists the Latin face first and the Arabic face second, so in a mixed sentence each script renders in its own face. The fonts of the system follow, so the first paint is readable before the files arrive.
 
-**The Arabic headline is a brand choice** (`brand.typeface.display`). The default, IBM Plex Sans Arabic, is a clear sans for product pages. Amiri is a Naskh that reads like a printed page; it suits a brand that publishes long reads. A product switches with one value and changes nothing else:
+**The Arabic headline is a brand choice** (`brand.typeface.display`). The default, IBM Plex Sans Arabic, is a clear sans for product pages. Amiri is a Naskh that reads like a printed page; it suits a brand that publishes long reads. A product switches with one value, `font-display` in its theme, and changes nothing else:
 
-`--font-display: "Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif;`
+`"Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif`
+
+The build writes it as `--font-display` and as `--font-display-ar`. The home, public and account pages set Arabic headlines in the text face from end to end, and ask for `--font-display-ar` first; a style sheet written by hand states both.
 
 Sizes, weights and line heights stay the same: `font-face.css` draws Amiri at 112 %, because its letters are smaller. The TypeSpecimen card shows both.
 

@@ -118,6 +118,10 @@ Normative design rules of the system: they describe what an AK Default page is, 
 8. The component list below is complete: a component that is not listed is not part of the system; anything built from tokens outside it is marked unreviewed.
 9. Sample data is fictional and domain-free (example.com, +00 000 000 0000, REQ-2026-xxxxxx, the placeholder currency XXX shown as ¤); real brands, people and markets do not appear (foundations/09-sample-data.md).
 
+## Recipes
+
+For a new product, foundations/12-recipes.md gives the page cards and their order, density, motion level and theme starting point for a public site, a self-service portal, an admin back office and a mobile app.
+
 ## Documents
 
 Requirements and project documents (BRS, PRD, SRS, TRD; a BRD is a BRS) use the TemplateDocument layout and foundations/11-document-standards.md:
@@ -257,6 +261,8 @@ Motion: `--motion-duration-exit` var(--duration-fast) · `--motion-duration-feed
 - CardRail — IMPLEMENTED — all
 - MediaViewer — IMPLEMENTED — all
 - ChatThread — IMPLEMENTED — all
+- TemplateDashboard — IMPLEMENTED — Admin
+- TemplateAssistant — IMPLEMENTED — Web · Admin
 - TemplateLegal — IMPLEMENTED — Web
 - TemplateBlog — IMPLEMENTED — Web
 - TemplateContact — IMPLEMENTED — Web

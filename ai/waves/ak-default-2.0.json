@@ -661,7 +661,7 @@
       "effort": "H",
       "check": "Related checks, look sheet, usable at 390 px",
       "done": "All on the wave page",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T3.4",
@@ -692,7 +692,7 @@
       "effort": "M",
       "check": "Contrast, both themes, four modes",
       "done": "No component CSS inside a theme",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T3.6",
@@ -726,7 +726,7 @@
       "effort": "M",
       "check": "Related checks",
       "done": "Shipped, or on your list",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "S1",
@@ -805,7 +805,7 @@
       "effort": "M",
       "check": "Six runs per skill",
       "done": "Better with than without, or rewritten once; at most 12 project skills visible",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T4.1",

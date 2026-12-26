@@ -56,8 +56,8 @@ export const THEMES: Record<string, Theme> = {
   },
 };
 
-/** Every token value of a theme apart from its colours. */
-export const themeTokens = (t: Theme): Record<string, string> => ({ ...t.radius, ...t.type, ...spacingTokens(t.spacing) });
+/** Every token value of a theme apart from its colours. font-display-ar is written with the headline face: a page that sets Arabic headlines in the text face asks for it first, so the face of a theme wins. */
+export const themeTokens = (t: Theme): Record<string, string> => ({ ...t.radius, ...t.type, ...(t.type['font-display'] ? { 'font-display-ar': t.type['font-display'] } : {}), ...spacingTokens(t.spacing) });
 
 export const DEMO_BRAND: Brand = THEMES['demo-aubergine'].colors;
 export const DEMO_RADIUS = THEMES['demo-aubergine'].radius as Record<string, string>;

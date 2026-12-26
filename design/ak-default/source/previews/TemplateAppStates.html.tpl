@@ -20,7 +20,7 @@
     <p class="pv-title overline" id="{{id:h3}}">{{t:بدون اتصال|Offline}}</p>
     <div class="pv-phone"><div class="ak-scaffold"><div><header class="ak-apphead"><div class="ak-apphead__bar"><span></span></div><p class="ak-apphead__title heading-lg">{{t:الرئيسية|Home}}</p></header></div><main class="ak-scaffold__body body-sm">
     <div class="ak-banner body-sm" data-tone="warning" role="status">{{icon:offline}}<p>{{t:أنت غير متصل. تعرض الشاشة آخر نسخة محفوظة من 10:42 ص، وسيُرسَل تعديل واحد معلّق عند عودة الاتصال.|You're offline. This screen shows the copy saved at 10:42 AM; 1 change will be sent when you're back online.}}</p></div>
-    <article class="ak-card"><h3 class="heading-sm">{{t:مراجعة التقرير السنوي|Annual report review}}</h3><p class="body-sm">{{t:الأحد 14 مارس 2027، 8:00 م · 3 عناصر|Sun 14 Mar 2027, 8:00 PM · 3 items}}</p></article>
+    <article class="ak-card"><h3 class="heading-sm">{{t:تأكيد مخطط غرفة القراءة|Confirm the reading room floor plan}}</h3><p class="body-sm">{{t:الطلب 1042 · الرد قبل 3 مارس 2027|Request 1042 · Reply by 3 Mar 2027}}</p></article>
     </main><nav class="ak-tabbar" aria-label="{{t:الأقسام|Sections}}"><button class="ak-tabbar__item" aria-current="page">{{icon:home}}<span>{{t:الرئيسية|Home}}</span></button><button class="ak-tabbar__item">{{icon:search}}<span>{{t:بحث|Search}}</span></button><button class="ak-tabbar__item">{{icon:ticket}}<span>{{t:طلباتي|Requests}}</span></button><button class="ak-tabbar__item">{{icon:user}}<span>{{t:حسابي|Account}}</span></button></nav></div></div>
   </section>
   <section class="pv-stack" aria-labelledby="{{id:h4}}">

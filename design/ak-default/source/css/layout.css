@@ -2,7 +2,7 @@
 
 /* ── Page shells ── */
 .ak-shell { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--color-bg-canvas); color: var(--color-text-primary); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); overflow: clip; } /* clip, not hidden: hidden would make a scroll container, and nothing inside could stay in view while the page scrolls */
-.ak-shell__main { display: grid; gap: var(--space-stack-lg); padding: var(--space-inset-lg); align-content: start; min-inline-size: 0; }
+.ak-shell__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-lg); padding: var(--space-inset-lg); align-content: start; min-inline-size: 0; }
 .ak-shell--admin { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 .ak-shell--admin > .ak-sidebar { min-block-size: 100%; }
 .ak-pagehead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-stack-sm) var(--space-inline-md); }
@@ -15,7 +15,7 @@
 .ak-summary { display: grid; gap: var(--space-stack-sm); padding: var(--space-inset-md); border-radius: var(--radius-card); background: var(--color-bg-surface-raised); border: var(--border-width-default) solid var(--color-border-default); }
 .ak-summary > * { margin: 0; }
 .ak-summary__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-inline-md); color: var(--color-text-secondary); } /* a long value wraps under its label at 320 px instead of escaping */
-.ak-summary__row > :last-child { color: var(--color-text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ak-summary__row > :last-child { color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
 .ak-summary__total { display: flex; justify-content: space-between; gap: var(--space-inline-md); padding-block-start: var(--space-stack-sm); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); font-weight: var(--font-weight-semibold); }
 @media (max-width: {bp-lg-down}) { .ak-split { grid-template-columns: minmax(0, 1fr); } .ak-split > aside { position: static; } .ak-shell--admin { grid-template-columns: minmax(0, 1fr); } .ak-shell--admin > .ak-sidebar { display: none; } }
 @media (max-width: {bp-md-down}) { .ak-shell__main { padding: var(--space-inset-md); } }

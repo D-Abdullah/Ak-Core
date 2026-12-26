@@ -8,7 +8,7 @@
 .ak-pub-band--raised { background: var(--color-bg-surface-raised); }
 .ak-pub :is(h1, h2, h3) { overflow-wrap: break-word; }
 .ak-pub-band :is(h1, h2, h3, p, ol, dl, dd, figure) { margin-block: 0; }
-.ak-pub:lang(ar) { --font-display: var(--font-text); } /* Arabic headlines in the sans from end to end, as on the home page */
+.ak-pub:lang(ar) { --font-display: var(--font-display-ar, var(--font-text)); } /* Arabic headlines in the sans from end to end, as on the home page */
 .ak-pub-title { font-weight: var(--font-weight-bold); }
 .ak-pub-h2 { font-weight: var(--font-weight-semibold); }
 .ak-pub-lead { color: var(--color-text-secondary); max-inline-size: var(--container-prose); }

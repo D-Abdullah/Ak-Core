@@ -823,6 +823,92 @@ for (const lang of ['en', 'ar']) {
     const shown = await p.locator('.ak-step__label > span, .ak-step__meta').evaluateAll(seen);
     check('T2.2', 'on paper every step is named', shown.length === 6 && shown.every(Boolean), shown); await p.close(); } }
 
+// ── T3.3: the work pages. The request list filters, searches, says when nothing matches, and acts on a selection
+for (const [lang, width] of [['en', 1280], ['ar', 390]] as const) {
+  const p = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateAdminList', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const card = p.locator(`.pv-panel[lang="${lang}"]`), rows = card.locator('tbody tr:visible'), search = card.locator('[data-search]'), bulk = card.locator('.ak-bulkbar'), none = card.locator('.ak-empty');
+  await search.fill('zzz'); const empty = { rows: await rows.count(), none: await none.isVisible() };
+  check('T3.3', `${lang}: a search without a match shows the empty result and no table`, empty.rows === 0 && empty.none && !(await card.locator('table').isVisible()), empty);
+  await card.locator('[data-reset]').click();
+  check('T3.3', `${lang}: Show all requests clears the search and brings the six rows back`, (await rows.count()) === 6 && (await search.inputValue()) === '' && !(await none.isVisible()), await rows.count());
+  await card.locator('.ak-segmented label').nth(2).click();
+  check('T3.3', `${lang}: the unassigned filter shows the two requests that nobody holds`, (await rows.count()) === 2, await rows.count());
+  for (const box of await rows.locator('input').all()) await box.check();
+  const selected = { bar: await bulk.isVisible(), text: await card.locator('[data-selected-count]').textContent() };
+  check('T3.3', `${lang}: a selection opens the bulk bar with its count`, selected.bar && !!selected.text?.includes('2'), selected);
+  await card.locator('[data-take]').click();
+  const after = { bar: await bulk.isVisible(), owners: await card.locator('tr[data-owner="none"]').count(), done: await card.locator('[data-done]').textContent() };
+  check('T3.3', `${lang}: Take selected gives the rows a person, closes the bar and says so`, !after.bar && after.owners === 0 && !!after.done?.includes('2'), after);
+  await p.close(); }
+
+// The record page: the tabs follow the arrow keys of the writing direction, and an empty question is refused at its field
+for (const [lang, next] of [['en', 'ArrowRight'], ['ar', 'ArrowLeft']] as const) {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateAdminDetail', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const card = p.locator(`.pv-panel[lang="${lang}"]`), tabs = card.locator('[role="tab"]'), field = card.locator('textarea'), error = card.locator('.ak-field__error');
+  await tabs.first().focus(); await p.keyboard.press(next);
+  const moved = { selected: await tabs.nth(1).getAttribute('aria-selected'), panels: await card.locator('[role="tabpanel"]:visible').count(), list: await card.locator('[role="tabpanel"]:visible .ak-list').count() };
+  check('T3.3', `${lang}: ${next} opens the next tab and only its panel`, moved.selected === 'true' && moved.panels === 1 && moved.list === 1, moved);
+  await card.locator('.ak-pagehead a').click();
+  check('T3.3', `${lang}: the action in the page head opens the conversation and puts the cursor in the question box`, await field.evaluate((e: HTMLElement) => e === document.activeElement), await tabs.first().getAttribute('aria-selected'));
+  await card.locator('[type="submit"]').click();
+  const bad = { shown: await error.isVisible(), invalid: await field.getAttribute('aria-invalid'), tied: (await field.getAttribute('aria-describedby')) === (await error.getAttribute('id')) };
+  check('T3.3', `${lang}: an empty question shows an error tied to its field`, bad.shown && bad.invalid === 'true' && bad.tied, bad);
+  await field.fill('How wide is the exit?'); await card.locator('[type="submit"]').click();
+  const sent = { last: await card.locator('[data-log] .ak-msg').last().innerText(), error: await error.isVisible(), value: await field.inputValue() };
+  check('T3.3', `${lang}: a question joins the conversation and clears the box`, sent.last.includes('How wide is the exit?') && !sent.error && sent.value === '', sent);
+  await p.close(); }
+
+// The assistant page: a running answer can be stopped, a failed one tried again, and an empty question is not sent
+for (const lang of ['en', 'ar'] as const) {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateAssistant', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const card = p.locator(`.pv-panel[lang="${lang}"]`), busy = card.locator('[aria-busy="true"]'), stop = card.locator('[data-stop]'), send = card.locator('[data-send]');
+  const start = { busy: await busy.count(), stop: await stop.isVisible(), send: await send.isVisible() };
+  check('T3.3', `${lang}: while an answer is written there is a stop button and no send button`, start.busy === 1 && start.stop && !start.send, start);
+  await stop.click();
+  const stopped = { busy: await busy.count(), stop: await stop.isVisible(), send: await send.isVisible(), said: await card.locator('[data-said]').textContent() };
+  check('T3.3', `${lang}: Stop ends the answer, says so and brings the send button back`, stopped.busy === 0 && !stopped.stop && stopped.send && !!stopped.said, stopped);
+  await card.locator('[data-retry]').click();
+  check('T3.3', `${lang}: Try again replaces the failed answer`, (await card.locator('[data-state="failed"]').count()) === 0 && (await card.locator('[data-failed] .ak-msg__sources').count()) === 1);
+  const before = await card.locator('[data-log] .ak-msg').count(); await send.click();
+  check('T3.3', `${lang}: an empty question is not sent`, (await card.locator('[data-log] .ak-msg').count()) === before && !!(await card.locator('[data-said]').textContent()), before);
+  await card.locator('textarea').fill('Which requests are mine?'); await card.locator('textarea').press('Enter');
+  const asked = { count: await card.locator('[data-log] .ak-msg').count(), busy: await busy.count() };
+  check('T3.3', `${lang}: Enter sends the question and an answer starts`, asked.count === before + 2 && asked.busy === 1, asked);
+  await card.locator('textarea').press('Escape');
+  check('T3.3', `${lang}: Escape stops the answer`, (await busy.count()) === 0, await busy.count());
+  await p.close(); }
+
+// The step flow: Back keeps what was typed, an empty field and an unticked box are refused at their place, and a sent request shows its number
+for (const lang of ['en', 'ar'] as const) {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateFlow', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const card = p.locator(`.pv-panel[lang="${lang}"]`), send = card.locator('[data-step="3"] [type="submit"]'), summary = card.locator('.ak-errsum'), box = card.locator('input[type="checkbox"]');
+  await send.click();
+  const refused = { summary: await summary.isVisible(), invalid: await box.getAttribute('aria-invalid'), focus: await summary.evaluate((e: HTMLElement) => e === document.activeElement) };
+  check('T3.3', `${lang}: sending without the tick is refused, and the summary takes the focus`, refused.summary && refused.invalid === 'true' && refused.focus, refused);
+  await card.locator('[data-step="3"] [data-go="1"]').first().click();
+  await card.locator('input[name="what"]').fill(''); await card.locator('[data-step="1"] [type="submit"]').click();
+  const empty = { step: await card.locator('[data-step="1"]').isVisible(), error: await card.locator('[data-step="1"] .ak-field__error').isVisible() };
+  check('T3.3', `${lang}: an empty request line keeps the first step and shows its error`, empty.step && empty.error, empty);
+  await card.locator('input[name="what"]').fill('A second lamp'); await card.locator('[data-step="1"] [type="submit"]').click();
+  await card.locator('[data-remove]').first().click();
+  await card.locator('[data-step="2"] [type="submit"]').click();
+  const review = { what: await card.locator('[data-out="what"]').textContent(), files: (await card.locator('[data-out="files"]').textContent()) ?? '', current: await card.locator('.ak-step[aria-current="step"]').count() };
+  check('T3.3', `${lang}: the review shows the changed line and the one file that is left`, review.what === 'A second lamp' && review.files.includes('.pdf') && !review.files.includes('.jpg') && review.current === 1, review);
+  await card.locator('[data-step="3"] [data-go="2"]').last().click(); await card.locator('[data-step="2"] [data-go="1"]').click();
+  check('T3.3', `${lang}: Back keeps what was typed`, (await card.locator('input[name="what"]').inputValue()) === 'A second lamp', await card.locator('input[name="what"]').inputValue());
+  await card.locator('[data-step="1"] [type="submit"]').click(); await card.locator('[data-step="2"] [type="submit"]').click(); await box.check(); await send.click();
+  const sent = { done: await card.locator('[data-sent]').isVisible(), form: await card.locator('form').isVisible(), number: await card.locator('[data-sent]').innerText() };
+  check('T3.3', `${lang}: a ticked request is sent and shows its number in place of the form`, sent.done && !sent.form && sent.number.includes('1046'), sent);
+  await p.close(); }
+
+// The detail page: a small page of the plan opens larger and Escape closes it
+for (const lang of ['en', 'ar'] as const) {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateDetail', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const card = p.locator(`.pv-panel[lang="${lang}"]`), open = card.locator('.ak-gallery button').first(), large = card.locator('dialog.ak-dialog').first();
+  await open.click(); const shown = await large.isVisible(); await p.keyboard.press('Escape');
+  check('T3.3', `${lang}: a page of the plan opens larger and Escape closes it`, shown && !(await large.isVisible()), shown);
+  await p.close(); }
+
 // ── T3.2: the account pages. Each card page is used as a person would use it, in both languages
 for (const lang of ['en', 'ar']) {
   const open = async (card: string) => {

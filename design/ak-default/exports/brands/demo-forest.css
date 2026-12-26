@@ -80,6 +80,7 @@
   --radius-dialog: 4px;
   --font-display: "IBM Plex Sans", "IBM Plex Sans Arabic", "AK Text Fallback", "Segoe UI", "Geeza Pro", "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
   --font-weight-display: 600;
+  --font-display-ar: "IBM Plex Sans", "IBM Plex Sans Arabic", "AK Text Fallback", "Segoe UI", "Geeza Pro", "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
   --space-stack-xs: 2px;
   --space-stack-sm: 4px;
   --space-stack-md: 12px;
@@ -302,6 +303,7 @@
   --radius-dialog: 4px;
   --font-display: "IBM Plex Sans", "IBM Plex Sans Arabic", "AK Text Fallback", "Segoe UI", "Geeza Pro", "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
   --font-weight-display: 600;
+  --font-display-ar: "IBM Plex Sans", "IBM Plex Sans Arabic", "AK Text Fallback", "Segoe UI", "Geeza Pro", "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
   --space-stack-xs: 2px;
   --space-stack-sm: 4px;
   --space-stack-md: 12px;

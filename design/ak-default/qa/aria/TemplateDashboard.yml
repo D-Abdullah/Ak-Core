@@ -1,0 +1,180 @@
+- region "العربية":
+  - paragraph: قالب لوحة اليوم
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatedashboard-ar-main"
+  - complementary:
+    - text: اسم العلامة
+    - navigation "التنقل الرئيسي":
+      - list:
+        - listitem:
+          - link "اليوم":
+            - /url: "#"
+        - listitem:
+          - link "الطلبات":
+            - /url: "#"
+        - listitem:
+          - link "المشاريع":
+            - /url: "#"
+        - listitem:
+          - link "المساعد":
+            - /url: "#"
+        - listitem:
+          - link "المساعدة":
+            - /url: "#"
+    - link "English":
+      - /url: "#"
+  - main:
+    - heading "اليوم" [level=1]
+    - paragraph: الثلاثاء 2 مارس 2027 · أهلًا عمر
+    - button "ابدأ طلبًا"
+    - region "3 أمور تنتظرك":
+      - heading "3 أمور تنتظرك" [level=2]
+      - list:
+        - listitem:
+          - paragraph: الرد غدًا الطلب 1042
+          - heading "تأكيد مخطط غرفة القراءة" [level=3]:
+            - link "تأكيد مخطط غرفة القراءة":
+              - /url: "#"
+          - paragraph: تنتظر ليلى حسن الرد غدًا، وعرض مخرج الطوارئ غير مكتوب.
+          - button "اسأل ليلى عن العرض"
+        - listitem:
+          - paragraph: بلا مسؤول الطلب 1045
+          - heading "تحديث سياسة السجلات" [level=3]:
+            - link "تحديث سياسة السجلات":
+              - /url: "#"
+          - paragraph: وصل أمس ولم يتولَّه أحد بعد.
+          - button "تولَّ الطلب"
+        - listitem:
+          - paragraph: ينتظر مراجعتك الطلب 1039
+          - heading "قائمة فحص الجودة" [level=3]:
+            - link "قائمة فحص الجودة":
+              - /url: "#"
+          - paragraph: كتب فريقك الجواب، وينتظر موافقتك قبل الإرسال.
+          - button "راجع الجواب"
+    - region "مواعيد قريبة":
+      - heading "مواعيد قريبة" [level=2]
+      - list:
+        - listitem:
+          - paragraph: الرد على الطلب 1042
+          - time: 3 مارس 2027
+        - listitem:
+          - paragraph: تحديث التقرير السنوي 2026
+          - time: 4 مارس 2027
+        - listitem:
+          - paragraph: إرسال قائمة فحص الجودة
+          - time: 7 مارس 2027
+    - figure "الردود المرسلة الأسبوع الماضي":
+      - text: الردود المرسلة الأسبوع الماضي
+      - paragraph: أُرسل 27 ردًّا، وأكثرها يوم الأربعاء (8). بيانات للعرض.
+      - img "الردود المرسلة الأسبوع الماضي":
+        - img
+        - text: 5 الأحد
+        - img
+        - text: 7 الاثنين
+        - img
+        - text: 4 الثلاثاء
+        - img
+        - text: 8 الأربعاء
+        - img
+        - text: 3 الخميس
+      - group: عرض كجدول
+    - region "الطلبات المفتوحة (بيانات للعرض)":
+      - heading "الطلبات المفتوحة (بيانات للعرض)" [level=2]
+      - term: كلها
+      - definition: "12"
+      - term: تنتظر صاحب الطلب
+      - definition: "4"
+      - term: الوقت المعتاد لأول رد
+      - definition: 3 ساعات
+      - link "اعرض كل الطلبات":
+        - /url: "#"
+- region "English":
+  - paragraph: Dashboard template
+  - link "Skip to content":
+    - /url: "#templatedashboard-en-main"
+  - complementary:
+    - text: Brand name
+    - navigation "Main":
+      - list:
+        - listitem:
+          - link "Today":
+            - /url: "#"
+        - listitem:
+          - link "Requests":
+            - /url: "#"
+        - listitem:
+          - link "Projects":
+            - /url: "#"
+        - listitem:
+          - link "Assistant":
+            - /url: "#"
+        - listitem:
+          - link "Help":
+            - /url: "#"
+    - link "العربية":
+      - /url: "#"
+  - main:
+    - heading "Today" [level=1]
+    - paragraph: Tuesday 2 March 2027 · Hello, Omar
+    - button "Start a request"
+    - region "3 things need you":
+      - heading "3 things need you" [level=2]
+      - list:
+        - listitem:
+          - paragraph: Due tomorrow Request 1042
+          - heading "Confirm the reading room floor plan" [level=3]:
+            - link "Confirm the reading room floor plan":
+              - /url: "#"
+          - paragraph: Layla Hassan expects an answer tomorrow. The exit width is missing.
+          - button "Ask Layla for the width"
+        - listitem:
+          - paragraph: Unassigned Request 1045
+          - heading "Update the records policy" [level=3]:
+            - link "Update the records policy":
+              - /url: "#"
+          - paragraph: It arrived yesterday and nobody has taken it yet.
+          - button "Take this request"
+        - listitem:
+          - paragraph: Needs your review Request 1039
+          - heading "Quality checklist" [level=3]:
+            - link "Quality checklist":
+              - /url: "#"
+          - paragraph: Your team wrote the answer. It waits for your review before it is sent.
+          - button "Review the answer"
+    - region "Due soon":
+      - heading "Due soon" [level=2]
+      - list:
+        - listitem:
+          - paragraph: Answer request 1042
+          - time: 3 Mar 2027
+        - listitem:
+          - paragraph: Update the annual report 2026
+          - time: 4 Mar 2027
+        - listitem:
+          - paragraph: Send the quality checklist
+          - time: 7 Mar 2027
+    - figure "Answers sent last week":
+      - text: Answers sent last week
+      - paragraph: 27 answers sent, most on Wednesday (8). Sample data.
+      - img "Answers sent last week":
+        - img
+        - text: 5 Sun
+        - img
+        - text: 7 Mon
+        - img
+        - text: 4 Tue
+        - img
+        - text: 8 Wed
+        - img
+        - text: 3 Thu
+      - group: Show as table
+    - region "Open requests (sample data)":
+      - heading "Open requests (sample data)" [level=2]
+      - term: All open
+      - definition: "12"
+      - term: Waiting on the sender
+      - definition: "4"
+      - term: Typical first answer
+      - definition: 3 hours
+      - link "See all requests":
+        - /url: "#"

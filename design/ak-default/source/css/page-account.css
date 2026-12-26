@@ -1,7 +1,7 @@
 /* ── Account pages ── sign-in, onboarding, profile, settings, notifications: order and space only; every control is a component. */
 .ak-acc > .ak-shell__main { gap: 0; padding: 0; grid-template-columns: minmax(0, 1fr); }
 .ak-acc > :is(.ak-topnav, .ak-footer) { padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
-.ak-acc:lang(ar) { --font-display: var(--font-text); }
+.ak-acc:lang(ar) { --font-display: var(--font-display-ar, var(--font-text)); }
 .ak-acc :is(h1, h2, h3) { margin: 0; overflow-wrap: break-word; }
 .ak-acc__lead { margin: 0; color: var(--color-text-secondary); }
 .ak-acc__sample { margin: 0; color: var(--color-text-muted); }

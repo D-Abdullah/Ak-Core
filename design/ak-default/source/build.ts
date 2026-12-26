@@ -279,8 +279,8 @@ for (const [f, out] of [['exports/ak-components.css', COMP_CSS.replace(/\/\*[\s\
     if (!has(plainRules, one, draws)) lintFails.push(`source/css: ${one} is reset with all: unset but has no :focus-visible rule of its own (exactly "${one}:focus-visible", drawing an outline or box-shadow)`);
     if (!has(forcedRules, one, outlines, inForced)) lintFails.push(`source/css: ${one} is reset with all: unset but has no forced-colours :focus-visible outline (exactly "${one}:focus-visible" with an outline)`); } }
 lintFails.push(...lintCss('source/css', COMP_CSS_SRC).map(cssPlace), ...lintCss('source/preview.css', PV_CSS_SRC));
-// every var(--x) used by component/preview CSS must exist (tokens, base, or a local custom property)
-{ const defined = new Set([...`${readFileSync(join(OUT, 'tokens.css'), 'utf8')}\n${BASE}\n${COMP_CSS}\n${PV_CSS}`.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
+// every var(--x) used by component/preview CSS must exist (tokens, base, a local custom property, or a value that a theme states)
+{ const defined = new Set([...Object.values(THEME_FILE.THEMES).flatMap((t) => Object.keys(THEME_FILE.themeTokens(t)).map((k) => `--${k}`)), ...[...`${readFileSync(join(OUT, 'tokens.css'), 'utf8')}\n${BASE}\n${COMP_CSS}\n${PV_CSS}`.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1])]);
   for (const [f, css] of [['source/css', COMP_CSS], ['source/preview.css', PV_CSS]] as const)
     for (const m of new Set([...css.matchAll(/var\((--[a-z0-9-]+)/g)].map((x) => x[1]))) if (!defined.has(m)) lintFails.push(`${f}: undefined token ${m}`); }
 // demo brand: same semantic map, swapped primitives (+ radius). Proves brand neutrality; gated by contrast.
@@ -880,6 +880,10 @@ Normative design rules of the system: they describe what an AK Default page is, 
 8. The component list below is complete: a component that is not listed is not part of the system; anything built from tokens outside it is marked unreviewed.
 9. Sample data is fictional and domain-free (example.com, +00 000 000 0000, REQ-2026-xxxxxx, the placeholder currency XXX shown as ¤); real brands, people and markets do not appear (foundations/09-sample-data.md).
 
+## Recipes
+
+For a new product, foundations/12-recipes.md gives the page cards and their order, density, motion level and theme starting point for a public site, a self-service portal, an admin back office and a mobile app.
+
 ## Documents
 
 Requirements and project documents (BRS, PRD, SRS, TRD; a BRD is a BRS) use the TemplateDocument layout and foundations/11-document-standards.md:
@@ -942,11 +946,18 @@ const FR: Record<string, string> = {
   SIGNATURES: ['| Moment | Page | Purpose | Still alternative | Status |', '| --- | --- | --- | --- | --- |', ...M.SIGNATURE_MOMENTS.map((s) => `| \`${s.id}\` | ${s.card} | ${s.purpose} | ${s.still} | ${s.built ? 'IMPLEMENTED' : 'PLANNED'} |`)].join('\n'),
   VERSION: M.VERSION, RELEASE_STATUS: STATUS,
 };
-for (const [tpl, dest] of [['brand', 'foundations/01-brand-layer.md'], ['color', 'foundations/02-color.md'], ['type', 'foundations/03-typography.md'], ['layout', 'foundations/04-space-layout.md'], ['motion', 'foundations/05-motion.md'], ['gov', 'governance/governance.md'], ['data', 'foundations/09-sample-data.md'], ['content', 'foundations/10-content-glossary.md'], ['docs', 'foundations/11-document-standards.md']]) {
+for (const [tpl, dest] of [['brand', 'foundations/01-brand-layer.md'], ['color', 'foundations/02-color.md'], ['type', 'foundations/03-typography.md'], ['layout', 'foundations/04-space-layout.md'], ['motion', 'foundations/05-motion.md'], ['gov', 'governance/governance.md'], ['data', 'foundations/09-sample-data.md'], ['content', 'foundations/10-content-glossary.md'], ['docs', 'foundations/11-document-standards.md'], ['recipes', 'foundations/12-recipes.md']]) {
   let t = readFileSync(join(HERE, 'templates', `${tpl}.md.tpl`), 'utf8');
   for (const [k, v] of Object.entries(FR)) t = t.replaceAll(`{{${k}}}`, v);
   for (const m of t.matchAll(/\{\{[A-Z_]+\}\}/g)) lintFails.push(`source/templates/${tpl}.md.tpl: ${m[0]} has no value`);
   w(dest, t);
+}
+
+// a recipe sends the reader to cards by name, so a name that no card has is a build error, not a dead end
+{ const text = readFileSync(join(HERE, 'templates', 'recipes.md.tpl'), 'utf8'), cards = new Set(INVENTORY.map((r) => r.name));
+  const named = [...new Set([...text.matchAll(/`([A-Z][A-Za-z0-9]*)`|\b(Template[A-Z][A-Za-z]*)/g)].map((m) => m[1] ?? m[2]))];
+  if (!named.length) lintFails.push('source/templates/recipes.md.tpl: names no card');
+  lintFails.push(...named.filter((n) => !cards.has(n)).map((n) => `source/templates/recipes.md.tpl: ${n} is no card`));
 }
 
 // ───────────────────────── unused-token gate (audit 2, T-06)
