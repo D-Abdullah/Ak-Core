@@ -46,7 +46,6 @@ const UNFINISHED = Symbol('the check did not run');
 const UNREADABLE = Symbol('Node cannot read this JSX');
 const brief = (text) => text.trim().split('\n').slice(0, 12).join('\n');
 
-const parses = (text) => { try { JSON.parse(text); return true; } catch { return false; } };
 // Both leave strings as they are.
 // A text that never ends is kept as it is, so that nothing inside it is taken for a comment.
 const withoutComments = (text) => text
@@ -128,6 +127,7 @@ const main = () => {
       console.log(JSON.stringify({ systemMessage: `Quick check skipped: ${pending.length} files changed, it reads ${MAX_FILES} at most.` }));
       return 0;
     }
+    if (files.every(tried)) return 0; // beside the skipped batch nothing is new
   }
   files.sort((a, b) => tried(a) - tried(b)); // a check that never finishes must not use up the time of the others
 

@@ -390,6 +390,24 @@ test('the stop check checks a skipped batch when it gets small enough, and meanw
   assert.equal(r.check().status, 0);
 });
 
+test('the stop check does not repeat an unfinished check at every turn beside a skipped batch', (t) => {
+  const r = repo(t);
+  const tools = temp(t);
+  const script = path.join(tools, 'quick-check.mjs');
+  fs.copyFileSync(path.join(here, 'quick-check.mjs'), script);
+  const checker = path.join(tools, 'checker');
+  const log = path.join(tools, 'log');
+  fs.writeFileSync(checker, `#!/bin/sh\necho run >> '${log}'\nkill -9 $$\n`, { mode: 0o755 });
+  fs.writeFileSync(path.join(tools, 'quick-check.json'), JSON.stringify({ checks: [{ match: '\\.ts$', command: [checker] }] }));
+  for (let i = 0; i < 101; i++) r.write(`f${i}.json`, '{}');
+  assert.match(JSON.parse(r.check({}, script).stdout).systemMessage, /101 files/);
+  r.write('late.ts', 'x\n');
+  for (let i = 0; i < 3; i++) assert.equal(r.check({}, script).status, 0);
+  assert.equal(fs.readFileSync(log, 'utf8'), 'run\n', 'one try for one change');
+  r.write('new.json', '{');
+  assert.match(r.check({}, script).stderr, /new\.json/, 'the next change is still checked');
+});
+
 test('the run log keeps one line per slice and shows the failed and repeated ones', (t) => {
   const dir = temp(t);
   const run = (...args) => spawnSync(process.execPath, [path.join(here, 'run-log.mjs'), ...args], { cwd: dir, encoding: 'utf8' });
