@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- Starter of a clickable prototype: two screens, two languages, AK Default styles, no backend. It sends and stores nothing.
+     Every text stands twice, in data-ar and data-en (replace each "[ar] ..." with real Arabic); each screen is a section, and the address after # picks it. Throw it away after the decision. -->
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/exports/fonts/font-face.css">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/components/bundle.css">
+</head>
+<body>
+<main class="ak-shell__main" data-ak-platform="web">
+    <div class="ak-form__actions"><span class="ak-status caption" data-tone="warning" data-ar="[ar] Prototype: sample data, nothing is sent" data-en="Prototype: sample data, nothing is sent"></span><button class="ak-btn" data-variant="ghost" type="button" id="lang" data-ar="English" data-en="[ar] Arabic"></button></div>
+    <section id="start">
+      <h1 class="heading-lg" data-ar="[ar] First step" data-en="First step"></h1>
+      <form class="ak-form" data-next="done">
+        <div class="ak-field"><label class="ak-field__label label" for="name" data-ar="[ar] Name" data-en="Name"></label><div class="ak-control"><input id="name" autocomplete="off" required></div></div>
+        <div class="ak-form__actions"><button class="ak-btn" data-variant="primary" data-ar="[ar] Continue" data-en="Continue"></button></div>
+      </form>
+    </section>
+    <section id="done" hidden>
+      <h1 class="heading-lg" data-ar="[ar] Recorded" data-en="Recorded"></h1>
+      <p><a class="ak-link body-md" href="#start" data-ar="[ar] Start again" data-en="Start again"></a></p>
+    </section>
+</main>
+<script>
+const root = document.documentElement, screens = [...document.querySelectorAll('main > section')];
+const words = () => { for (const el of document.querySelectorAll('[data-ar]')) el.textContent = el.dataset[root.lang]; };
+const show = () => {
+  const id = location.hash.slice(1), found = screens.find((s) => s.id === id) ?? screens[0];
+  for (const s of screens) s.hidden = s !== found;
+  scrollTo(0, 0);
+};
+document.getElementById('lang').addEventListener('click', () => {
+  root.lang = root.lang === 'ar' ? 'en' : 'ar';
+  root.dir = root.lang === 'ar' ? 'rtl' : 'ltr';
+  words();
+});
+for (const form of document.querySelectorAll('form[data-next]')) form.addEventListener('submit', (e) => { e.preventDefault(); location.hash = form.dataset.next; });
+addEventListener('hashchange', show);
+words();
+show();
+</script>
+</body>
+</html>
