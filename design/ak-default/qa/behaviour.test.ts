@@ -863,7 +863,11 @@ for (const [dir, name, value] of [['rtl', 'right', 'left'], ['ltr', 'left', 'rig
   check('T4.7', `${dir}: in a table of cards the empty state and a button keep their centred text`, aligned.join() === 'center,center', aligned); await c.close();
   const h = await page('ak-default.css', `<div dir="${dir}" class="ak-table-wrap" data-stack><table class="ak-table"><tbody>${'<tr><th scope="row">Name</th><td data-label="A">1</td></tr>'.repeat(2)}</tbody></table></div>`, 'data-theme="light"', {}, 240);
   const head = await h.evaluate(() => { const th = document.querySelector('th')!; return { row: th.parentElement!.clientWidth, width: th.offsetWidth, line: getComputedStyle(th).borderBlockEndWidth }; });
-  check('T4.7', `${dir}: in a table of cards the row header is as wide as its card and has no line below it`, head.width === head.row && head.line === '0px', head); await h.close(); }
+  check('T4.7', `${dir}: in a table of cards the row header is as wide as its card and has no line below it`, head.width === head.row && head.line === '0px', head); await h.close();
+  // A value that cannot wrap and is wider than its card: its start stays in sight, the rest can be scrolled to
+  const u = await page('ak-default.css', `<div dir="${dir}" class="ak-table-wrap" data-stack><table class="ak-table"><tbody><tr><td data-label="A"><span class="ak-id">550e8400-e29b-41d4-a716-446655440000</span></td></tr></tbody></table></div>`, 'data-theme="light"', {}, 240);
+  const cut = await u.evaluate((d: string) => { const cell = document.querySelector('td')!.getBoundingClientRect(), id = document.querySelector('.ak-id')!.getBoundingClientRect(); return { wider: id.width > cell.width, before: Math.round(d === 'rtl' ? id.right - cell.right : cell.left - id.left) }; }, dir);
+  check('T4.7', `${dir}: in a table of cards a value wider than its card keeps its start in sight`, cut.wider && cut.before <= 0, cut); await u.close(); }
 
 // The record page: the tabs follow the arrow keys of the writing direction, and an empty question is refused at its field
 for (const [lang, next] of [['en', 'ArrowRight'], ['ar', 'ArrowLeft']] as const) {
