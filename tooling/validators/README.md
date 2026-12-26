@@ -14,7 +14,7 @@
 | `check-agent-setup.sh` | The installed agent setup, AC-01 to AC-10 | On the owner's machine after a setup change |
 | `ds-qa-round.sh` | Build and QA of AK Default from a clean copy | Before a design-system release |
 | `ds-checksums.sh` | Writes `design/ak-default/SHA256SUMS` from the staged content; with `--check` it only compares, with the list in the folder and with the staged list. Refuses a folder with other bytes than git has staged | After every change under `design/ak-default/` |
-| `ds-codex-audit.sh` | Codex audit of AK Default in three parts. It cannot run since the review adapter takes review packs only (CR-047), and exits 1 | Before a design-system release, after it builds packs |
+| `ds-codex-audit.sh` | Codex audit of the files of AK Default that changed since a reviewed commit, in three limited review packs: `<round-dir> --base <commit>`. Record the checks with `review.mjs check` first. Its summary counts the changed files that no part holds | Before a design-system release |
 | `apply-crs.sh` | Applies the diffs of the CP-2 change requests in order | With such a change request |
 | `inventory.mjs` | Lists every file with its size and hash | When an inventory is needed |
 | `restructure-prep04.sh` | Historical record: the restructure of 7 December 2026. Never run it again | Never |

@@ -600,3 +600,106 @@ test('the scanner names the file that holds the list of refused names', () => {
   const named = scanner.match(/The names that [^\n]*\((tooling\/[\w./-]+)\)/)[1];
   assert.match(fs.readFileSync(path.join(HERE, '../..', named), 'utf8'), /const SECRET_FILE = /);
 });
+
+// A limited pack: --paths narrows what the reviewer sees, and never what the safety checks see.
+const list = (...lines) => { const p = path.join(temp(), 'paths.txt'); fs.writeFileSync(p, lines.join('\n')); return p; };
+const TWO = { 'src/total.js': 'export const total = 2;\n', 'lib/other.js': 'export const UNLISTED_MARK = 1;\n', 'lib/more.js': '2\n' };
+const limited = (f, ...lines) => {
+  const r = pack(f, '--paths', list(...lines));
+  assert.equal(r.status, 0, r.stderr);
+  const dir = r.stdout.trim();
+  const read = (n) => fs.readFileSync(path.join(dir, n), 'utf8');
+  return { dir, read, info: JSON.parse(read('pack.json')) };
+};
+
+test('a limited pack holds only the listed files and folders, and says so near its top', () => {
+  const f = fixture(TWO);
+  for (const lines of [['src/total.js'], ['src'], ['src/', '']]) {
+    const { read, info } = limited(f, ...lines);
+    assert.deepEqual(info.changed, ['src/total.js']);
+    assert.deepEqual(info.outside, ['lib/more.js', 'lib/other.js']);
+    for (const n of ['diff.patch', 'codex-input.md', 'pack.md']) assert.doesNotMatch(read(n), /UNLISTED_MARK|lib\/other\.js/, n);
+    assert.match(read('diff.patch'), /total = 2/);
+    for (const n of ['pack.md', 'codex-input.md']) {
+      const text = read(n);
+      assert.match(text, /## Limited pack\nThis pack is limited[^\n]*1 of the 3 changed files\. Changed files outside it: 2;[^\n]*not a review of the whole change/);
+      assert.ok(text.indexOf('## Limited pack') < text.indexOf('## Request'), n);
+    }
+    for (const n of ['claude-brief.md', 'person.md']) assert.match(read(n), /Limited pack: 2 changed file\(s\) are outside it/);
+  }
+});
+
+test('a listed path is read as written: no glob and no pathspec magic', () => {
+  const f = fixture(TWO);
+  for (const line of ['src/*', 'src/tot?l.js', ':(exclude)lib', ':!lib', ':/', '.', 'sr', 'src/total', 'src/total.js/', ' src']) {
+    refused(pack(f, '--paths', list('src/total.js', line)), /no changed file is under this path/);
+  }
+  // A file whose own name looks like a pattern is that file only.
+  const g = fixture({ 'a/[x].js': '1\n', 'a/x.js': 'const OTHER_MARK = 1;\n' });
+  assert.doesNotMatch(limited(g, 'a/[x].js').read('diff.patch'), /OTHER_MARK/);
+});
+
+test('refuses a bad path list', () => {
+  const f = fixture(TWO);
+  refused(pack(f, '--paths', list()), /path list is empty/);
+  refused(pack(f, '--paths', list('', '  ')), /path list is empty/);
+  refused(pack(f, '--paths', path.join(temp(), 'no-such-list')), /path list is missing/);
+  refused(pack(f, '--paths', list('/etc/hostname')), /without "\.\."/);
+  refused(pack(f, '--paths', list(path.join(f.dir, 'src/total.js'))), /without "\.\."/);
+  refused(pack(f, '--paths', list('src/../lib/more.js')), /without "\.\."/);
+  refused(pack(f, '--paths', list('src/cart.js')), /no changed file is under this path: src\/cart\.js/);
+  const transcript = 'ai/evidence/codex-selftest/runs/a.log';
+  refused(pack(fixture({ [transcript]: 'x\n', 'src/total.js': '2\n' }), '--paths', list(transcript)), /nothing to review/);
+});
+
+test('a secret file or a key in an unlisted path still stops a limited pack', () => {
+  const only = () => ['--paths', list('src/total.js')];
+  const changed = { 'src/total.js': 'export const total = 2;\n' };
+  refused(pack(fixture({ ...changed, [`lib/${ENV_FILE}`]: 'A=1\n' }), ...only()), /may hold a secret/);
+  refused(pack(fixture({ ...changed, 'lib/key.js': `const k = '${FAKE_KEY}';\n` }), ...only()), /secret scan did not pass/);
+  // A key that a commit added and a later one removed is in no file any more: only the scan of the commits sees it.
+  const gone = fixture(changed);
+  commit(gone.dir, { 'lib/added.js': `const k = '${FAKE_KEY}';\n` });
+  commit(gone.dir, { 'lib/added.js': null, 'lib/kept.js': '1\n' });
+  assert.equal(run(gone.dir, 'check', '--name', 'unit', '--', 'true').status, 0);
+  refused(pack(gone, ...only()), /secret scan did not pass/);
+});
+
+test('a high-risk file in an unlisted path still gives the high lane', () => {
+  const f = fixture({ 'src/total.js': 'export const total = 2;\n', 'src/auth/session.js': 'export {};\n' });
+  assert.equal(limited(f, 'src/total.js').info.lane, 'high');
+  refused(pack(f, '--paths', list('src/total.js'), '--lane', 'normal'), /cannot be reviewed as normal: src\/auth\/session\.js/);
+});
+
+test('a limited pack has its own id, so findings of one part are no findings of another or of the whole', () => {
+  const f = fixture(TWO);
+  const whole = pack(f).stdout.trim();
+  const a = limited(f, 'src/total.js'); const b = limited(f, 'lib');
+  const ab = limited(f, 'src/total.js', 'lib');
+  assert.equal(limited(f, 'lib', 'src/total.js', 'lib').info.id, ab.info.id);
+  assert.equal(new Set([idOf(whole), a.info.id, b.info.id, ab.info.id]).size, 4);
+  assert.equal(new Set([whole, a.dir, b.dir, ab.dir]).size, 4);
+  const report = save(a.dir, findings(f.head));
+  for (const other of [whole, b.dir, ab.dir]) {
+    for (const command of ['page', 'verify']) refused(run(f.dir, command, other, report), /another pack/);
+  }
+  assert.equal(run(f.dir, 'verify', a.dir, report).status, 0);
+});
+
+test('the page of a limited pack is never a pass of the whole change', () => {
+  const f = fixture(TWO);
+  const { dir } = limited(f, 'src/total.js');
+  const ok = run(f.dir, 'page', dir, save(dir, findings(f.head)));
+  assert.equal(ok.status, 3, ok.stderr);
+  assert.match(ok.stdout, /^Result: limited review, not a pass of the whole change; the listed paths passed/);
+  assert.doesNotMatch(ok.stdout, /Result: passed/);
+  assert.match(ok.stdout, /Limited review:\n- changed files outside the listed paths: 2; no reviewer saw them/);
+  const bad = run(f.dir, 'page', dir, save(dir, findings(f.head, { result: 'fix-first', findings: [finding] })));
+  assert.match(bad.stdout, /^Result: fix first[\s\S]*Limited review:\n- changed files outside the listed paths: 2;/);
+  // A list that covers the whole change leaves nothing unseen, and still says that it was a list.
+  const full = limited(f, 'src', 'lib');
+  const all2 = run(f.dir, 'page', full.dir, save(full.dir, findings(f.head)));
+  assert.equal(all2.status, 0, all2.stderr);
+  assert.match(all2.stdout, /limited to listed paths, and every changed file is under them/);
+  assert.doesNotMatch(pageOf(f, null, findings(f.head)).stdout, /Limited/);
+});

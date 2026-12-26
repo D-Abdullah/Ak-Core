@@ -3,8 +3,12 @@
 //   review.mjs check --name <name> -- <command> [args...]
 //       runs a check on a clean tree and records its result for the current commit
 //   review.mjs pack --base <ref> --request <file> [--lane normal|high] [--kind a,b] [--pictures <dir>] [--out <dir>]
-//                   [--not-secret "<file>:<line>=<reason>"]...
+//                   [--paths <file>] [--not-secret "<file>:<line>=<reason>"]...
 //       builds the review pack in .scratch/_tmp/review/<head>-<base>-<lane>/
+//       --paths limits the diff and the list of changed files to the paths in the file: one repository path per line, a
+//       file or a folder, read as written. The secret checks, the clean tree and the lane still cover the whole change.
+//       The pack says that it is limited, its folder and id end in "-part-<hash of the list>", and "page" never gives it
+//       a pass of the whole change while a changed file is outside.
 //       --not-secret shows one line that stopped the pack as a possible key; the refusal prints the exact option
 //   review.mjs page <pack-dir> <findings.json> [<findings.json>]
 //       checks the findings and prints the short page for the owner
@@ -19,7 +23,7 @@
 // ("not needed: <why>"). Exit codes: 0 = done (page: passed); 1 = refused or a check failed; 2 = unknown command;
 // 3 = page: the findings are valid and the result is not a pass.
 import { spawnSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -327,6 +331,21 @@ const readPictures = (dir, head) => {
   return names.filter((n) => n.endsWith('.png')).sort().map((n) => path.resolve(dir, n));
 };
 
+// The paths that limit a pack, and the changed files under them. Each line is compared as text, so no glob and no
+// pathspec magic of Git can widen or narrow the list. A path that covers nothing is refused: it is mostly a typing
+// error, and the pack would silently lack what was meant.
+const readPaths = (file, names) => {
+  if (!fs.existsSync(file)) refuse(`the path list is missing: ${flat(file)} (--paths)`);
+  const paths = [...new Set(fs.readFileSync(file, 'utf8').split('\n').map((l) => l.replace(/\r$/, '')).filter((l) => l.trim()))].sort();
+  if (!paths.length) refuse('the path list is empty (--paths)');
+  const under = (f, p) => f === p || f.startsWith(p.endsWith('/') ? p : `${p}/`);
+  for (const p of paths) {
+    if (path.isAbsolute(p) || p.split('/').includes('..')) refuse(`a path list takes paths inside the repository, without "..": ${flat(p)}`);
+    if (!names.some((f) => under(f, p))) refuse(`no changed file is under this path: ${flat(p)}`);
+  }
+  return { paths, inside: names.filter((f) => paths.some((p) => under(f, p))) };
+};
+
 // Lines that use a changed file by its name. A lead for the reviewer, not a complete call graph.
 const callers = (root, files) => files.filter((f) => !DOC.test(f) && !TEST.test(f)).flatMap((file) => {
   const parsed = path.parse(file);
@@ -412,7 +431,7 @@ const judgeStops = ({ unsafe, shown }, exceptions) => {
 const shownOf = (list) => list.map((p) => `${p.file}: line ${p.where}: ${p.reason}`);
 
 const pack = (args) => {
-  const o = options(args, ['base', 'request', 'lane', 'kind', 'pictures', 'out'], ['not-secret']);
+  const o = options(args, ['base', 'request', 'lane', 'kind', 'pictures', 'out', 'paths'], ['not-secret']);
   const root = repo(); mustBeClean(root);
   const head = headOf(root);
   if (!o.base) refuse('the base is missing (--base)');
@@ -422,6 +441,10 @@ const pack = (args) => {
   if (!names.length) refuse('the change is empty');
   const secret = names.find((f) => SECRET_FILE.test(f));
   if (secret) refuse(`the change touches a file that may hold a secret: ${secret}`);
+  // "names" stays the whole change, for the checks of safety. "covered" is what the reviewer gets to see.
+  const part = o.paths === undefined ? null : readPaths(o.paths, names);
+  const covered = part ? part.inside : names;
+  const outside = part ? names.filter((f) => !covered.includes(f)) : [];
   const request = readRequest(o.request);
   const results = readChecks(root, head);
   const scan = spawnSync(process.execPath, [SCANNER, '--root', root, '--commits', base], { encoding: 'utf8' });
@@ -438,36 +461,42 @@ const pack = (args) => {
   // --kind adds lists; it cannot drop one that the changed files call for.
   const extra = o.kind ? o.kind.split(',') : [];
   for (const k of extra) if (!KINDS.includes(k)) refuse(`unknown kind: ${k}`);
-  const kinds = [...new Set([...extra, ...kindsOf(names)])];
-  const needsPictures = names.some((f) => PAGE.test(f) && !TEST.test(f));
+  const kinds = [...new Set([...extra, ...kindsOf(covered)])];
+  const needsPictures = covered.some((f) => PAGE.test(f) && !TEST.test(f));
   const pictures = needsPictures && !/^\s*not needed: \S/.test(request.Pictures ?? '') ? readPictures(o.pictures, head) : [];
 
   const hide = masker(o['not-secret']);
-  const left = names.filter((f) => TRANSCRIPTS.some((dir) => f.startsWith(`${dir}/`)));
-  if (left.length === names.length) refuse('every changed file is a raw self-test transcript, which the diff leaves out: there is nothing to review');
+  const left = covered.filter((f) => TRANSCRIPTS.some((dir) => f.startsWith(`${dir}/`)));
+  // This also keeps the list of pathspecs below from being empty, which would give the diff of the whole change.
+  if (left.length === covered.length) refuse('every changed file is a raw self-test transcript, which the diff leaves out: there is nothing to review');
   const diff = hide.diff(git(['-c', 'core.quotePath=false', ...diffArgs, '--src-prefix=a/', '--dst-prefix=b/', base, head,
-    '--', '.', ...TRANSCRIPTS.map((dir) => `:(exclude)${dir}`)], root));
+    '--', ...(part ? covered.filter((f) => !left.includes(f)).map((f) => `:(literal)${f}`)
+      : ['.', ...TRANSCRIPTS.map((dir) => `:(exclude)${dir}`)])], root));
   const asked = Object.fromEntries(Object.entries(request).map(([s, body]) => [s, hide.text(body.trim(), `request, ${s}`)]));
   const ran = results.map((c) => ({ ...c, command: hide.text(c.command, `command of check ${c.name}`), output: hide.text(c.output, `output of check ${c.name}`) }));
   judgeStops(hide, o['not-secret']);
   const hidden = hide.masked;
   const shown = hide.shown.map(({ file, where, reason }) => ({ file, where, reason }));
   const pointer = (hidden.length ? `${hidden.length} masked place(s): you do not see these values; "## Masked values" in pack.md lists them.\n` : '')
-    + (shown.length ? `${shown.length} place(s) that look like a key are shown on purpose; "## Shown on purpose" in pack.md lists them with the reasons. Judge each reason.\n` : '');
+    + (shown.length ? `${shown.length} place(s) that look like a key are shown on purpose; "## Shown on purpose" in pack.md lists them with the reasons. Judge each reason.\n` : '')
+    + (part ? `Limited pack: ${outside.length} changed file(s) are outside it; "## Limited pack" in pack.md says what that means.\n` : '');
   const rank = (f) => (RISK.test(f) ? 0 : DOC.test(f) ? 3 : TEST.test(f) ? 2 : 1);
   // First changed line of each hunk, so that the reviewer can open the exact place.
   const places = (f) => [...git([...diffArgs, '-U0', base, head, '--', `:(literal)${f}`], root)
     .matchAll(/^@@ -\d+(?:,\d+)? \+(\d+)/gm)].map((m) => `${f}:${m[1]}`).slice(0, 6).join(', ') || `${f} (binary or empty)`;
-  const tests = names.filter((f) => TEST.test(f));
+  const tests = covered.filter((f) => TEST.test(f));
   // One name for one change in one lane, so that findings cannot be carried to another.
-  const id = `${head.slice(0, 12)}-${base.slice(0, 12)}-${lane}`;
+  // A limited pack takes its list into the name, so that findings of one part cannot be used for another or for the whole.
+  const id = `${head.slice(0, 12)}-${base.slice(0, 12)}-${lane}`
+    + (part ? `-part-${createHash('sha256').update(part.paths.join('\0')).digest('hex').slice(0, 12)}` : '');
   const out = path.resolve(o.out ?? path.join(scratch(root), id));
   const text = [
     `# Review pack ${id}`,
     `Repository: ${root}\nBase: ${base}\nHead: ${head}\nLane: ${lane}${lane === 'high' ? ` (two reviewers at the same time: A takes standards ${SUBJECTS.a}; B takes ${SUBJECTS.b})` : ''}${late ? '\nThe prompt, standards or schema are not in the base commit: the ones used may be written by this change.' : ''}`,
+    ...(part ? [`## Limited pack\nThis pack is limited to a list of paths. It holds ${covered.length} of the ${names.length} changed files. Changed files outside it: ${outside.length}; no reviewer of this pack sees them, and pack.json names them. Judge what is here. This is not a review of the whole change.`] : []),
     ...SECTIONS.map((s) => `## ${s}\n${asked[s]}`),
-    `## Changed files, highest risk first\n${[...names].sort((a, b) => rank(a) - rank(b)).map((f) => `- ${places(f)}`).join('\n')}\n\nFull diff: ${path.join(out, 'diff.patch')}${left.length ? `\nLeft out of the diff (raw self-test transcripts, which quote a hostile text; evidence, not review input):\n${left.map((f) => `- ${f}`).join('\n')}` : ''}`,
-    `## Who uses the changed code (found by file name; may be incomplete)\n${callers(root, names).join('\n') || 'none found'}`,
+    `## Changed files, highest risk first\n${[...covered].sort((a, b) => rank(a) - rank(b)).map((f) => `- ${places(f)}`).join('\n')}\n\nFull diff: ${path.join(out, 'diff.patch')}${left.length ? `\nLeft out of the diff (raw self-test transcripts, which quote a hostile text; evidence, not review input):\n${left.map((f) => `- ${f}`).join('\n')}` : ''}`,
+    `## Who uses the changed code (found by file name; may be incomplete)\n${callers(root, covered).join('\n') || 'none found'}`,
     `## Tests in this change\n${tests.map((t) => `- ${t}`).join('\n') || 'none: the change brings no test'}`,
     `## Checks on ${head.slice(0, 10)}\n${ran.map((c) => `- ${c.name}: \`${c.command}\` exit ${c.exit}\n\n\`\`\`\n${c.output}\n\`\`\``).join('\n')}`,
     pictures.length ? `## Pictures\n${pictures.map((p) => `- ${p}`).join('\n')}` : `## Pictures\n${asked.Pictures ?? 'none: the change touches no page'}`,
@@ -493,7 +522,8 @@ const pack = (args) => {
     'person.md': `${prompt}\nRead the pack (pack.md, diff.patch), then fill findings.json in this folder. Each standard needs a state and a note.\n${pointer}`,
     'findings.schema.json': schema,
     'findings.json': `${template}\n`,
-    'pack.json': `${JSON.stringify({ id, head, base, lane, kinds, root, changed: names, left, masked: hidden, shown })}\n`,
+    'pack.json': `${JSON.stringify({ id, head, base, lane, kinds, root, changed: covered, left, masked: hidden, shown,
+      ...(part ? { paths: part.paths, outside } : {}) })}\n`,
   };
   scanPack(root, files);
   fs.mkdirSync(out, { recursive: true });
@@ -613,6 +643,9 @@ const page = (args) => {
   let result = 'pass';
   if (unjudged || all.some((r) => r.result === 'could-not-judge')) result = 'could-not-judge';
   if (serious.length || all.some((r) => r.result === 'fix-first')) result = 'fix-first';
+  // A pass of a part says nothing about the files outside it, so it is no pass for a person or for an exit code.
+  const unseen = info.outside?.length ?? 0;
+  const partly = result === 'pass' && unseen > 0;
   const list = (items) => items.map((x) => `- ${flat(x)}`).join('\n') || '- none';
   // One line for each place, so that two reviewers of one fault do not fill the page. Every title stays.
   const places = new Map();
@@ -623,7 +656,9 @@ const page = (args) => {
     entry.titles.push(flat(f.title));
   }
   console.log([
-    `Result: ${{ pass: 'passed', 'fix-first': 'fix first', 'could-not-judge': 'could not judge' }[result]} (${info.head.slice(0, 10)}, reviewed by ${who.join(' and ')})`,
+    `Result: ${partly ? 'limited review, not a pass of the whole change; the listed paths passed'
+      : { pass: 'passed', 'fix-first': 'fix first', 'could-not-judge': 'could not judge' }[result]} (${info.head.slice(0, 10)}, reviewed by ${who.join(' and ')})`,
+    ...(info.paths ? [`Limited review:\n- ${unseen ? `changed files outside the listed paths: ${unseen}; no reviewer saw them (named in pack.json)` : 'limited to listed paths, and every changed file is under them'}`] : []),
     `See it yourself:\n${list(all.find((r) => r.seeIt.length)?.seeIt ?? [])}`,
     `Blockers and majors:\n${list([...places].map(([at, p]) => `${p.severity}: ${[...new Set(p.titles)].join(' / ')} (${at})`))}`,
     `Not checked:\n${list(open.map((n) => `standard ${n}: ${notes(n)[0].note}`))}`,
@@ -633,7 +668,7 @@ const page = (args) => {
     `Only you can decide:\n${list([...new Set(all.flatMap((r) => r.ownerDecisions))])}`,
     `Backlog: ${findings.length - serious.length} minor`,
   ].join('\n\n'));
-  return result === 'pass' ? 0 : 3;
+  return result === 'pass' && !partly ? 0 : 3;
 };
 
 const [command, ...args] = process.argv.slice(2);
