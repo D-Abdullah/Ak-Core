@@ -12,12 +12,12 @@ const read = (path) => readFileSync(new URL(path, repo), 'utf8');
 /** Where a path of a copied project is kept here. */
 const HOMES = ['tooling/copy/skeleton/', 'tooling/copy/tree/', 'tooling/copy/'];
 const HERE = [
-  'apps/README.md', 'libs/domain/ping', 'apps/web/src/app/texts.ts', 'apps/web/src/app/api.ts', 'libs/ui', 'libs/ui-native',
+  'apps/README.md', 'apps/web', 'libs/domain/ping', 'apps/web/src/app/texts.ts', 'apps/web/src/app/api.ts', 'libs/ui', 'libs/ui-native',
   'scripts/app/page.test.mjs', 'scripts/app/flow-test.sh', 'libs/domain/ping/src/ping.flow.test.ts',
 ];
 // Also: files of a copied project that this repository keeps elsewhere or that the person makes.
 for (const path of [...HERE, 'docs/09-design/PAGE-MAP.md', 'scripts/docs/new.mjs', 'design/approved/', 'assets/icons/sprite.svg', 'tooling/code-rules/check.mjs']) MAY_BE_MISSING.add(path);
-MAY_BE_MISSING.add('platforms/expo/').add('http://127.0.0.1:47810');
+MAY_BE_MISSING.add('platforms/expo/').add('http://127.0.0.1:47810').add('apps/admin'); // apps/admin comes when it is needed
 
 const problems = (skill) => {
   const found = [];

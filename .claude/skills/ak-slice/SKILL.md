@@ -8,9 +8,17 @@ One page, one path, real from the screen to the database and back. Then one pass
 
 ## 1. Check the scope, then name the slice
 
-The page is a row of `docs/09-design/PAGE-MAP.md`, or an approved requirement says it. Neither: say so and stop (`ak-page-map` or the owner). The order of design and backend work is that of `AGENTS.md`.
+The page is a row of `docs/09-design/PAGE-MAP.md`, or an approved requirement says it. Neither, but the owner asked for exactly this page: add its row to the page map first, with "asked for by the owner, no requirement yet", and build it on mock data only; the backend waits for the requirement. Neither, and nobody asked: say so and stop (`ak-page-map` or the owner). The order of design and backend work is that of `AGENTS.md`.
 
 Write four lines: who, the one thing they get done, the path (page, call, stored data, what comes back), and the acceptance as Given, When, Then with the requirement IDs. Read `apps/README.md`, the code standard `docs/standards/13-code.md` and the good example `libs/domain/ping` before writing. Leave out: every other role, path and setting.
+
+Where the request is silent, do not guess in secret. Take the smallest answer and list it under "Chosen" in the hand over:
+
+- **Application:** customers and visitors: `apps/web`. Staff: `apps/admin`; while it does not exist, `apps/web`, and the hand over says so. Making `apps/admin` is a task of its own.
+- **Fields and roles:** only those that the one path needs. A role that nobody named is "not decided", never invented.
+- **Way in:** the page gets its entry in the navigation, and a link from the page before it on the path.
+- **Words:** a new word of the business goes into the glossary of the project in both languages before it is used in a text.
+- **Name of the product:** from the project; a placeholder such as "Starter app" that is still there goes into the hand over.
 
 ## 2. Contract first
 
@@ -78,6 +86,7 @@ Each row gets a check or a written reason. A minor finding that does not fit goe
 Works: <path>, try it at <address>
 Test: <command>, <passed>/<run>
 On mock data: <none, or which file>
+Chosen: <application, fields, roles, words that the request left open, or none>
 Hardening: <rows done>; not checked: <what and why>
 Backlog: <list or none>
 ```

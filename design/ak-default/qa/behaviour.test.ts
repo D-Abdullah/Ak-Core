@@ -841,6 +841,15 @@ for (const [lang, width] of [['en', 1280], ['ar', 390]] as const) {
   check('T3.3', `${lang}: Take selected gives the rows a person, closes the bar and says so`, !after.bar && after.owners === 0 && !!after.done?.includes('2'), after);
   await p.close(); }
 
+// A table that became cards: a wrapped name or address in the other script stays on the side of the table, not on that of its own script
+for (const [dir, name, value] of [['rtl', 'right', 'left'], ['ltr', 'left', 'right']] as const) {
+  const texts = ['Example Organization for Office Supplies and Maintenance Ltd.', '\u0645\u062b\u0627\u0644 '.repeat(14).trim()];
+  const p = await page('ak-default.css', `<div dir="${dir}" class="ak-table-wrap" data-stack><table class="ak-table"><tbody>${texts.map((t) => `<tr><td><bdi>${t}</bdi></td><td data-label="A"><bdi>${t}</bdi></td></tr>`).join('')}</tbody></table></div>`, 'data-theme="light"', {}, 240);
+  const sides = await p.locator('td').evaluateAll((cells: Element[]) => cells.map((td: Element) => { const text = td.firstElementChild!, range = document.createRange(); range.selectNodeContents(text);
+    const box = text.getBoundingClientRect(), lines = [...range.getClientRects()], last = lines[lines.length - 1]!;
+    return lines.length < 2 ? 'one line' : Math.abs(last.left - box.left) < 2 ? 'left' : Math.abs(last.right - box.right) < 2 ? 'right' : 'neither'; }));
+  check('T4.7', `${dir}: in a table of cards a wrapped text in either script keeps the side of the table`, sides.join() === [name, value, name, value].join(), sides); await p.close(); }
+
 // The record page: the tabs follow the arrow keys of the writing direction, and an empty question is refused at its field
 for (const [lang, next] of [['en', 'ArrowRight'], ['ar', 'ArrowLeft']] as const) {
   const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateAdminDetail', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
