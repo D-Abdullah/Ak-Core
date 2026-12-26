@@ -16,6 +16,16 @@
 | Need | Use |
 |---|---|
 | Facts from spec, plan, prompts, design-system docs | `spec-reader` subagent (brief with `file:line`) |
+| Where the work stands, what waits for the owner, "continue", or a short request | `ak` skill |
+| A plan, a change of a plan, the start prompt | `ak-plan` skill |
+| Run a task graph with parallel writers, join tasks, handle a failed task | `ak-run-waves` skill |
+| Which pages the requirements need, what each needs, in which order | `ak-page-map` skill |
+| A clickable first slice to try on a phone the same day | `ak-prototype` skill |
+| A look before pages are built: two compositions, the owner picks | `ak-art-direction` skill |
+| One page built to the data and back, then one hardening pass | `ak-slice` skill |
+| Interface text in Arabic and English | `ak-copy-ar-en` skill |
+| Something is broken and the cause is unknown | `ak-debug` skill |
+| Review of a finished batch, or what to do with findings | `ak-review` skill |
 | Independent review of a diff, document or plan | Claude wrote it: `codex-dispatcher` → `tooling/agents/run-codex-review.sh`. Codex wrote it: `independent-reviewer`. High risk (working rule 2): both, or two separate `independent-reviewer` agents when Codex is not available |
 | Isolated implementation by a second model | `codex-task` skill → `tooling/agents/run-codex-task.sh` (worktree, never merges) |
 | UI, design tokens, components, Claude Design prompts | `ak-default-design-system` skill; QA with `ds-tech-auditor` + `ds-design-auditor` (`independent-ds-qa` method) |
@@ -27,7 +37,7 @@
 
 ## Guardrails (hooks in `.claude/hooks/`, tests: `.claude/hooks/tests/test-hooks.sh`)
 
-`guard-bash` and `guard-paths` block secret reads, destructive commands, force/main pushes, `@latest`, unversioned `npm -g` installs, gate approvals and direct `codex exec` (pattern checks are defense in depth, not a sandbox); `format-and-check` validates JSON/shell/YAML after edits; `session-start`, `stop-progress` (asks once per batch) and `checkpoint` keep state current. Never weaken a guard to get work done; propose a change request instead.
+`guard-bash` and `guard-paths` block secret reads, destructive commands, force/main pushes, merging a pull request, a changed `core.hooksPath`, `@latest`, unversioned `npm -g` installs, gate approvals and direct `codex exec` (pattern checks are defense in depth, not a sandbox); `format-and-check` validates JSON/shell/YAML after edits; `session-start`, `stop-progress` (asks once per batch) and `checkpoint` keep state current; `context-hook.mjs` says when to hand over, `quick-check.mjs` checks the changed files once before the session stops (both in `tooling/session/`), and `plan.mjs hook` refuses a plan with open questions. Never weaken a guard to get work done; propose a change request instead.
 
 ## Red lines
 

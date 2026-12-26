@@ -45,6 +45,9 @@ These rules win over older order, team, review, test and effort rules in this re
 8. Update state once per batch, ten lines at most. No evidence file for small work.
 9. After two failed corrections of the same problem, start clean with a better prompt.
 10. Report in five lines: result, check, what is left.
+11. Time per slice (one component, one page or one script): a small one aims at 10 minutes from start to joined, a normal one at 45. Lint, links, language, secrets and checksums run by script, once per join, not after every edit and not by an agent. If checking takes longer than making, simplify the check. When the time is up, join what passes and make the rest its own slice; approved scope never goes to the backlog without the word of the owner (rule 5 sends findings there, not scope). Never shortened: high-risk work, accessibility, right-to-left, the look at the rendered page, and the one full gate before a release.
+12. Before any plan, read what exists, then ask the owner everything only the owner can answer. No plan is written while an important question is open. Subagents return their questions; the lead asks once. Running approved plans go on.
+13. A short or vague request: build the context first (state, code, tests, decisions), say in two lines what you understood, write your defaults as assumptions, and ask only when two readings lead to really different work, or the step costs money, touches real data or cannot be undone.
 
 A blocker is a reproduced defect that loses data, leaks a secret, opens access, reports false success, breaks accessibility or right-to-left in a shipped part, or misses the request. A major or high finding is a real defect that a user or the next task will meet; it is fixed in the same pass (rule 5). Everything else is backlog.
 

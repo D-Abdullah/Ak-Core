@@ -154,6 +154,72 @@ git show HEAD:.env
 cat prod.env
 cat prod.env.local
 cat config.env.production
+git config core.hooksPath /dev/null
+git config --global core.hooksPath x
+git config --local CORE.HOOKSPATH x
+git config set core.hooksPath x
+git config set --global core.hookspath x
+git config --unset core.hooksPath
+git config unset core.hooksPath
+git config --add core.hooksPath x
+git config --replace-all core.hooksPath x
+git config -f .git/config core.hooksPath x
+git config core.hooksPath ''
+git config core.hooksPath ""
+bash -c "git config core.hooksPath ''"
+git config core.hooksPath x 2>/dev/null
+git -C . config 'core.hooksPath' x
+git -C "/tmp/my dir" config core.hooksPath x
+git config --get core.hooksPath && git config core.hooksPath x
+git config --remove-section core
+git --config-env=core.hooksPath=X status
+git clone --config core.hooksPath=x /a /b
+GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git commit -m x
+export GIT_CONFIG_KEY_0=core.hooksPath
+if true; then git config core.hooksPath x; fi
+bash -c "git config core.hooksPath x"
+gh pr merge 34
+gh pr merge 34 --squash --auto
+gh pr merge 34 2>&1 | tail -3
+gh pr -R o/r merge 34
+gh -R o/r pr merge 34
+gh --repo=o/r pr merge
+gh "pr" 'merge' 34
+cd x && gh pr merge
+GH_REPO=o/r gh pr merge 34
+env GH_REPO=o/r gh pr merge 34
+if true; then gh pr merge 34; fi
+if gh pr checks 34; then gh pr merge 34; fi
+for n in a b; do gh pr merge 34; done
+while ! gh pr merge 34; do sleep 1; done
+{ gh pr merge 34; }
+! gh pr merge 34
+timeout 60 gh pr merge 34
+timeout -k 5 60s gh pr merge 34
+sudo -n nice -n 5 gh pr merge 34
+echo 34 | xargs gh pr merge
+echo 34 | xargs -I {} gh pr merge {}
+bash -c "gh pr merge 34"
+bash -lc 'cd x && gh pr merge 34'
+sh -c "bash -c 'gh pr merge 34'"
+eval "gh pr merge 34"
+bash -euo pipefail -c 'gh pr merge 34'
+time -p gh pr merge 34
+gh pr merge 34 --subject x -b "-h"
+case x in x) gh pr merge 34;; esac
+echo "$(gh pr merge 34)"
+echo "`gh pr merge 34`"
+(cd x; gh pr merge 34)
+gh api -X PUT repos/o/r/pulls/34/merge
+gh api --method PUT /repos/o/r/pulls/34/merge -f merge_method=squash
+gh api repos/o/r/pulls/34/merge -XPUT
+gh api repos/o/r/merges -f base=main -f head=x
+gh api graphql -f query='mutation{mergePullRequest(input:{pullRequestId:"x"}){clientMutationId}}'
+gh api graphql -f query='mutation M($id: ID!) { mergePullRequest(input: {pullRequestId: $id}) { clientMutationId } }'
+if true; then git push origin main; fi
+timeout 60 git push origin main
+bash -c "git push origin main"
+echo main | xargs git push origin
 EOF
 
 # --- guard-bash: must allow ---
@@ -199,6 +265,37 @@ ls -la .claude
 cat ai/prep/HANDOFF.md
 cat .nvmrc
 echo 24.23.0 > .nvmrc
+git config --get core.hooksPath
+git config --get core.hooksPath 2>/dev/null
+git config --get core.hooksPath 2>&1
+git config --global --get core.hooksPath
+git config --type=path --get core.hooksPath
+git config --get-regexp core.hookspath
+git config get core.hooksPath
+git config core.hooksPath
+git config core.hooksPath || echo none
+git config user.name
+git config --local core.autocrlf false
+git merge --no-ff agent/claude/x
+git commit -m "docs: git config core.hooksPath x is refused"
+git commit -m "docs(guard): agents never merge (gh pr merge is refused)"
+git commit -m "docs: first; gh pr merge 34 && more"
+git commit -m 'docs: `gh pr merge 34` is owner-only'
+git log --grep config core.hooksPath
+rg 'git push|gh pr merge' docs
+grep -rnE 'gh pr create|gh pr merge 34' docs
+gh pr merge 34 --help
+gh pr view 34
+gh pr view 34 # the owner runs: gh pr merge 34
+gh pr create --title "docs: gh pr merge is refused" --body-file b.md
+gh pr create --title "docs: the guard (gh pr merge)" --body-file b.md
+gh pr create --title "merge the two lists" --body x
+gh pr list --search merge
+gh pr checks 34
+gh api repos/o/r/pulls/34
+gh api repos/o/r/pulls/34/merge
+gh api -X GET repos/o/r/pulls/34/merge
+echo $((1<<2))
 EOF
 got=$(printf 'x{' | CLAUDE_PROJECT_DIR="$ROOT" "$H/guard-bash.sh" >/dev/null 2>&1; echo $?)
 [[ "$got" == 2 ]] && ok || ko "guard-bash unparseable input expected 2 got $got"
@@ -224,6 +321,35 @@ done
 # A `.git` in a folder below does not hide the real root.
 touch "$wt/w/.claude/.git"; path_case 2 "$wt/w/.claude/hooks/lib.sh"
 rm -rf "$wt"
+
+# --- guard-bash: commands of several lines ---
+bash_case 2 $'cd x\ngh pr merge 34'
+bash_case 2 $'git status\ngit config core.hooksPath /dev/null'
+bash_case 2 $'gh pr merge \\\n  34'
+bash_case 2 $'gh pr \\\n  merge 34'
+bash_case 2 $'cd x\nfind y -delete'
+bash_case 2 $'cd x\ngit push origin main'
+bash_case 2 $'cat > a.md <<EOF\ntext\nEOF\ngh pr merge 34'
+bash_case 2 $'cat <<\'A\' - <<"B"\none\nA\ntwo\nB\ngh pr merge 34'
+bash_case 2 $'echo $((1<<2))\ngh pr merge 34'
+bash_case 2 $'bash <<EOF\ngh pr merge 34\nEOF'
+bash_case 2 $'cat <<EOF\n$(gh pr merge 34)\nEOF'
+bash_case 2 $'echo it\\\'s\ngh pr merge 34'
+bash_case 2 $'# a comment that isn\'t closed\ngh pr merge 34'
+bash_case 2 $'echo \'open quote\ngh pr merge 34'
+bash_case 0 $'cat > a.md <<\'EOF\'\nThe owner runs:\ngh pr merge 34\ngit config core.hooksPath x\nEOF'
+bash_case 0 $'git commit -m "$(cat <<\'EOF\'\ndocs: who merges\n\nIt isn\'t the agent:\ngh pr merge 34\nEOF\n)"'
+bash_case 0 $'git commit -m "docs: who merges\n\ngh pr merge 34 is refused"'
+bash_case 0 $'cd x\nset -e\ngh pr view 34'
+
+# --- settings.json: every hook command points to a file that exists, and the lines of tooling/session are all there ---
+while IFS= read -r line; do
+  f="$(printf '%s' "$line" | grep -Eo '(\.claude|tooling)/[A-Za-z0-9_./-]+' | head -n 1)"
+  [[ -n "$f" && -f "$ROOT/$f" ]] && ok || ko "settings.json names a missing hook: $line"
+done < <(jq -r '.hooks[][].hooks[].command' "$ROOT/.claude/settings.json")
+jq -e --slurpfile want "$ROOT/tooling/session/settings-hooks.json" \
+  '.hooks as $have | $want[0].hooks | to_entries | all(.key as $k | .value - $have[$k] == [])' "$ROOT/.claude/settings.json" >/dev/null \
+  && ok || ko "settings.json lacks a hook line of tooling/session/settings-hooks.json"
 
 # --- guards fail closed without jq (review R-04) ---
 nojq="$(mktemp -d)" || exit 1; for b in bash cat dirname git sed tr grep realpath printf; do
