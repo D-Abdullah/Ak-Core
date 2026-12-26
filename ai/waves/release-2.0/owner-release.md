@@ -20,21 +20,48 @@ puts the release commit into a small second pull request, you merge that one, an
 
 ### What the release commit holds (step 3, for the agent)
 
-- The approval row in `ai/DECISIONS.md`. Its decision text starts with `The release of AK Default 2.0.0 is approved.` No other line of the
-  file holds that sentence.
-- `design/ak-default/source/tokens/release.ts`: `LAST_RELEASE` (version `2.0.0`, the date and number of that row) and
-  `RELEASE_STATUS` = `APPROVED by the owner <date> (<number>)`.
-- `design/ak-default/source/check-released.json`: the version and the token and component names of 2.0.0. Without it the build fails.
-- `design/ak-default/source/inventory.ts`: the new components in `APPROVED_COMPONENTS`.
-- No text that still says 2.0.0 waits. `fill.sh` reads these and refuses the commit:
-  `README.md`, `STATUS.md`, `CHANGELOG.md` (its first section), `design/README.md`, and below `design/ak-default/`: `README.md`,
-  `governance/governance.md` (lines about 2.0), `governance/migration.md` (the section 1.0.1 → 2.0.0), `governance/phone-test.md`,
-  `governance/qa-report.md` (section 21), `source/templates/gov.md.tpl` (lines about 2.0), `foundations/06-component-inventory.md`,
-  `exports/prompt-digest.txt` and `tokens.json`.
-- Five cases of `design/ak-default/qa/negative.test.ts` take 1.0.1 as the last release: REL-1, AL-4, DEV-1, AL-1 and AL-3. Let them read
-  the last version from `source/tokens/release.ts`, so that the next release does not change them again.
-- The result of your phone test, also in [release-notes.md](release-notes.md), "What was not tried".
-- The rebuilt files and the checksum list, then build, type check, negative and behaviour tests, and the full gate on this commit.
+A simulation on 2026-12-27, with an invented approval in a throwaway clone, built with these edits and `fill.sh` accepted the commit. Do them in
+this order. `<date>` and `<PD>` are the date and number of the approval row. Below, `DS/` is `design/ak-default/` and `SRC/` is `DS/source/`.
+
+**1. The record and the constants.** The build fails until all four fit each other.
+
+- `ai/DECISIONS.md`: the approval row. Its decision text starts with `The release of AK Default 2.0.0 is approved.` No other line of the file
+  holds that sentence.
+- `SRC/tokens/release.ts`: `LAST_RELEASE` (version `2.0.0`, `<date>`, `<PD>`) and `RELEASE_STATUS` = `APPROVED by the owner <date> (<PD>)`.
+- `SRC/inventory.ts`: add every component of `INVENTORY` that is not in `APPROVED_COMPONENTS` (39 names) at its end, in the order of
+  `INVENTORY`, so that the order of the output stays. The comment above the list names 2.0.0 and `<PD>`.
+- `SRC/check-released.json`: `version` `2.0.0`, `from` the tag `ak-default-v2.0.0`, `components` the whole new `APPROVED_COMPONENTS` (147),
+  `tokens` every custom property name of `DS/tokens.css`, each once (673).
+
+**2. The texts that say 2.0.0 waits, and the result of the phone test.** `fill.sh` refuses the commit while one of them still says so.
+
+| File | What changes |
+|---|---|
+| `SRC/templates/gov.md.tpl` | Three places: the row "Release {{VERSION}}" ("Not released yet"), the row of the three Hero classes ("(not released yet)") and the 2.0.0 entry of the changelog ("Not released yet: 1.0.1 is the last release."). `governance.md` is built from it |
+| `DS/governance/migration.md` | First paragraph of "1.0.1 → 2.0.0" |
+| `DS/governance/phone-test.md` | First paragraph |
+| `DS/governance/qa-report.md` | Section 21: the `Status:` line, and the result of the phone test before "Not checked", which then no longer names a real phone |
+| `ai/waves/release-2.0/release-notes.md` | "What was not tried": the line about a real phone states the result |
+| `DS/README.md` | The `Release:` line |
+| `design/README.md` | "The last release of AK Default is ..." and its tag |
+| `README.md` | The table row of the design system, the sentence "Version 2.0.0 is not released yet", and the temporary `git switch` line with the sentence about it (`main` holds 2.0 after the merge) |
+| `STATUS.md` | The rows "Released" and "Where the work is" |
+| `CHANGELOG.md` | The heading "[Unreleased] ... AK Default 2.0" becomes "[2.0.0] — `<date>` ...", and the first entry below "Added" says approved |
+
+`foundations/06-component-inventory.md`, `exports/prompt-digest.txt`, `governance/governance.md` and `tokens.json` are built: never edit them.
+
+**3. Build and checks, on the finished files.**
+
+1. In `DS/qa`: `npm run build`. It rewrites the four built files.
+2. `git add` the changes, then `tooling/validators/ds-checksums.sh`, then add `DS/SHA256SUMS`.
+3. In `DS/qa`: `npm run typecheck`, `npm run negative`, `npm run behaviour`; then the full gate, `tooling/validators/ds-qa-round.sh <folder>`.
+   The cases REL-1, AL-4, DEV-1, AL-1 and AL-3 read the last release from `release.ts` and need no edit.
+4. Keep the gate result outside `DS/` (in `ai/evidence-staging/`): a later change below `DS/` gives another design tree than the gate tested.
+
+**4. Commit, check, review, push.**
+
+- Commit. Then run `bash ai/waves/release-2.0/fill.sh <release commit>` before the review: a refusal is fixed before a reviewer reads.
+- Independent review, then push to the branch of pull request B, and tell the owner the commit id and where the gate result is.
 
 `AGENTS.md` still says that AK Default 2.0 is being built. It is a protected file: its change is an owner patch, after the release.
 
@@ -45,8 +72,9 @@ first one that fails, so the last command that you see is the one that failed. *
 Do not run the block again and do not run the next one. Tell the agent the number of the block and the last command that it printed. Never
 copy a sign-in code.
 
-Every block refuses to run while a Git setting rewrites addresses (`url.<base>.insteadOf` or `pushInsteadOf`): such a rule can send a push to
-another place. It prints the rule. A `pre-push` hook of your own still runs; if it refuses, nothing is sent.
+Every block refuses to run while a Git setting rewrites addresses (`url.<base>.insteadOf` or `pushInsteadOf`), or while a Git remote is named
+like the address of the repository (`remote.<address>.*`): either can send a push to another place. It prints the setting. A `pre-push` hook of
+your own still runs; if it refuses, nothing is sent.
 
 ## 0. Get `main` and fill the values
 
@@ -64,8 +92,9 @@ writes a copy of this page with the values filled in to `.scratch/release-2.0/ow
   set -euxo pipefail
   REL="${AK_REL}"
   test "${#REL}" = 40
-  CFG="$(git config --list --show-origin --show-scope)"
+  CFG="$(env -u GIT_CONFIG git config --list --show-origin --show-scope)"
   case "$CFG" in *insteadof=*) grep insteadof= <<< "$CFG"; echo 'refused: a Git rule that rewrites addresses is set, remove it first'; false ;; esac
+  case "$CFG" in *"remote.git@github.com:D-Abdullah/Ak-Core.git."*) grep -F "remote.git@github.com:D-Abdullah/Ak-Core.git." <<< "$CFG"; echo 'refused: a Git remote is named like the address, remove it first'; false ;; esac
   git switch main
   git pull --ff-only --no-tags git@github.com:D-Abdullah/Ak-Core.git main
   H="$(git rev-parse HEAD)"
@@ -88,8 +117,7 @@ commit. Before it signs, it checks that:
 
 - the design system on `main` is the one that the gate tested, and the release notes are the reviewed ones;
 - outside `ai/`, `main` does not differ from the release commit;
-- the lines of `ai/DECISIONS.md` that hold the approval sentence are those of the release commit (later decisions may be added), and the tag
-  does not exist yet, here or on GitHub.
+- `ai/DECISIONS.md` on `main` is the identical file of the release commit, and the tag does not exist yet, here or on GitHub.
 
 It signs with your key and checks the signature on this computer before the push. It pushes exactly this tag object, and no other tag, to the
 named repository, whatever `origin` is, and then checks it on GitHub.
@@ -106,9 +134,9 @@ named repository, whatever `origin` is, and then checks it on GitHub.
   T=ak-default-v2.0.0
   P=repos/D-Abdullah/Ak-Core
   U=git@github.com:D-Abdullah/Ak-Core.git
-  S='The release of AK Default 2.0.0 is approved'
-  CFG="$(git config --list --show-origin --show-scope)"
+  CFG="$(env -u GIT_CONFIG git config --list --show-origin --show-scope)"
   case "$CFG" in *insteadof=*) grep insteadof= <<< "$CFG"; echo 'refused: a Git rule that rewrites addresses is set, remove it first'; false ;; esac
+  case "$CFG" in *"remote.$U."*) grep -F "remote.$U." <<< "$CFG"; echo 'refused: a Git remote is named like the address, remove it first'; false ;; esac
   KEY="$(cut -d ' ' -f 1,2 ~/.ssh/id_rsa.pub)"
   test -n "$KEY"
   LIST="$(gh api --hostname github.com users/D-Abdullah/ssh_signing_keys --paginate --jq '.[].key')"
@@ -123,9 +151,9 @@ named repository, whatever `origin` is, and then checks it on GitHub.
   NOTES_MAIN="$(git rev-parse "${C}:ai/waves/release-2.0/release-notes.md")"
   test "$NOTES_MAIN" = "$NOTES"
   git diff --quiet "$REL" "$C" -- ':(top)' ':(top,exclude)ai'
-  ROW_REL="$(git grep -h -F "$S" "$REL" -- ':(top)ai/DECISIONS.md')"
-  ROW_MAIN="$(git grep -h -F "$S" "$C" -- ':(top)ai/DECISIONS.md')"
-  test "$ROW_MAIN" = "$ROW_REL"
+  LOG_REL="$(git rev-parse "${REL}:ai/DECISIONS.md")"
+  LOG_MAIN="$(git rev-parse "${C}:ai/DECISIONS.md")"
+  test "$LOG_MAIN" = "$LOG_REL"
   HERE="$(git tag -l "$T")"
   test -z "$HERE"
   THERE="$(git ls-remote "$U" "refs/tags/$T")"
@@ -147,6 +175,17 @@ named repository, whatever `origin` is, and then checks it on GitHub.
 )
 ```
 
+**If a later decision was added** to `ai/DECISIONS.md` on `main`, the block stops at `test` after `LOG_MAIN=`, with nothing signed. Read what
+was added, with the id of the release commit in place of `<release commit>`:
+
+```text
+git diff <release commit> main -- ai/DECISIONS.md
+```
+
+If a line takes back, limits or questions the approval, stop: nothing is released. If none does, tell the agent. It confirms that `main` differs
+from the release commit only below `ai/` and gives you the id of the commit of `main`. Run step 0 again with that id, then copy the blocks from
+the new filled page.
+
 Expected last line: `step 1 complete`. If the block stops after `git push`, the tag is already on GitHub: do not delete or move it, tell the
 agent. If it stops between the signature and the push, the tag is only on this computer: tell the agent.
 
@@ -165,8 +204,9 @@ with the checksum list. Only then it publishes. At the end it downloads what was
   T=ak-default-v2.0.0
   P=repos/D-Abdullah/Ak-Core
   G=github.com/D-Abdullah/Ak-Core
-  CFG="$(git config --list --show-origin --show-scope)"
+  CFG="$(env -u GIT_CONFIG git config --list --show-origin --show-scope)"
   case "$CFG" in *insteadof=*) grep insteadof= <<< "$CFG"; echo 'refused: a Git rule that rewrites addresses is set, remove it first'; false ;; esac
+  case "$CFG" in *"remote.git@github.com:D-Abdullah/Ak-Core.git."*) grep -F "remote.git@github.com:D-Abdullah/Ak-Core.git." <<< "$CFG"; echo 'refused: a Git remote is named like the address, remove it first'; false ;; esac
   O="$(git rev-parse "refs/tags/$T")"
   TYPE="$(git cat-file -t "$O")"
   test "$TYPE" = tag

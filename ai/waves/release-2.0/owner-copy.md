@@ -18,13 +18,15 @@ Copy each block as a whole. It prints every command and stops at the first one t
 one, stop** and do not run the next one. The printed commands hold your two values: replace them before you paste anything into a session of
 AK-Core. Never copy a sign-in code.
 
-Both blocks refuse to run while a Git setting rewrites addresses (`url.<base>.insteadOf` or `pushInsteadOf`), and print the rule.
+Both blocks refuse to run while a Git setting rewrites addresses (`url.<base>.insteadOf` or `pushInsteadOf`) or while a Git remote is named like
+the address (`remote.<address>.*`), and print the setting.
 
 ## 3. Make the copy, check it, give it its own history
 
 The block clones the published tag into a new temporary folder, checks that your key signed it, runs the copy tool and its check from there, and
 makes the first two commits of the new project. Nothing of the history of AK-Core goes with it. It prints the id of the checked commit and keeps
-it in the copy (`refs/ak-copy/checked`, never pushed): block 4 pushes exactly that commit.
+it in the copy (`refs/ak-copy/checked`, never pushed): block 4 pushes exactly that commit. The first commits run without your Git hooks and
+without your hook template; the copy gets no setting for that.
 
 ```bash
 (
@@ -35,8 +37,9 @@ it in the copy (`refs/ak-copy/checked`, never pushed): block 4 pushes exactly th
   U=git@github.com:D-Abdullah/Ak-Core.git
   DIR="$(realpath -m -- "${AK_COPY_DIR}")"
   case "$DIR" in *FILL-*) false ;; esac
-  CFG="$(git config --list --show-origin --show-scope)"
+  CFG="$(env -u GIT_CONFIG git config --list --show-origin --show-scope)"
   case "$CFG" in *insteadof=*) grep insteadof= <<< "$CFG"; echo 'refused: a Git rule that rewrites addresses is set, remove it first'; false ;; esac
+  case "$CFG" in *"remote.git@github.com:D-Abdullah/Ak-Core.git."*) grep -F "remote.git@github.com:D-Abdullah/Ak-Core.git." <<< "$CFG"; echo 'refused: a Git remote is named like the address, remove it first'; false ;; esac
   GITDIR="$(git rev-parse --path-format=absolute --git-common-dir)"
   AK="$(dirname "$GITDIR")"
   case "$DIR/" in "$AK/"*) false ;; esac
@@ -60,16 +63,16 @@ it in the copy (`refs/ak-copy/checked`, never pushed): block 4 pushes exactly th
   test "$AT" = "$TAGGED"
   node "$S/ak-core/tooling/copy/make-copy.mjs" "$DIR"
   node "$S/ak-core/tooling/copy/check-copy.mjs" "$DIR"
-  git -C "$DIR" init -q -b main
-  git -C "$DIR" commit -q --allow-empty -m "chore: start the repository"
-  git -C "$DIR" add -A
-  git -C "$DIR" commit -q -m "chore: copy the foundation from AK-Core"
+  git -C "$DIR" -c core.hooksPath=/dev/null init -q -b main --template=
+  git -C "$DIR" -c core.hooksPath=/dev/null commit -q --allow-empty -m "chore: start the repository"
+  git -C "$DIR" -c core.hooksPath=/dev/null add -A
+  git -C "$DIR" -c core.hooksPath=/dev/null commit -q -m "chore: copy the foundation from AK-Core"
   HIDDEN="$(git -C "$DIR" ls-files --others --ignored --exclude-standard)"
   test -z "$HIDDEN"
-  LEFT="$(git -C "$DIR" status --porcelain)"
+  LEFT="$(git -C "$DIR" -c core.hooksPath=/dev/null status --porcelain)"
   test -z "$LEFT"
   MADE="$(git -C "$DIR" rev-parse HEAD)"
-  git -C "$DIR" update-ref refs/ak-copy/checked "$MADE"
+  git -C "$DIR" -c core.hooksPath=/dev/null update-ref refs/ak-copy/checked "$MADE"
   echo "checked copy: $MADE"
   echo "step 3 complete"
 )
@@ -93,8 +96,9 @@ visibility back before the first push**.
   case "$R" in */*/*) false ;; ?*/?*) ;; *) false ;; esac
   LOWER="$(tr '[:upper:]' '[:lower:]' <<< "$R")"
   test "$LOWER" != d-abdullah/ak-core
-  CFG="$(git -C "$DIR" config --list --show-origin --show-scope)"
+  CFG="$(env -u GIT_CONFIG git -C "$DIR" config --list --show-origin --show-scope)"
   case "$CFG" in *insteadof=*) grep insteadof= <<< "$CFG"; echo 'refused: a Git rule that rewrites addresses is set, remove it first'; false ;; esac
+  case "$CFG" in *"remote.git@github.com:${R}.git."*) grep -F "remote.git@github.com:${R}.git." <<< "$CFG"; echo 'refused: a Git remote is named like the address, remove it first'; false ;; esac
   TOP="$(git -C "$DIR" rev-parse --show-toplevel)"
   test "$TOP" = "$DIR"
   BRANCH="$(git -C "$DIR" symbolic-ref --short HEAD)"

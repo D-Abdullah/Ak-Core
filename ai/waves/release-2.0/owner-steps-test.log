@@ -8,6 +8,7 @@ PASS all: block 3: one subshell, pipefail, its own last line, no comment, no pla
 PASS all: block 3: no command substitution where its failure would be lost
 PASS all: block 4: one subshell, pipefail, its own last line, no comment, no placeholder
 PASS all: block 4: no command substitution where its failure would be lost
+PASS all: the list for the agent runs fill.sh before the review
 PASS all: fill.sh fills the release commit
 PASS all: fill.sh refuses a commit without the approval (no-constant)
 PASS all: fill.sh refuses a commit without the approval (no-row)
@@ -25,23 +26,33 @@ PASS all: fill.sh refuses a waiting text in design/ak-default/foundations/06-com
 PASS all: fill.sh refuses a waiting text in design/ak-default/exports/prompt-digest.txt
 PASS all: fill.sh refuses a waiting text in design/ak-default/tokens.json
 PASS all: fill.sh accepts history lines that say what waited then
+PASS all: fill.sh refuses when awk fails (++n == 2)
+PASS all: fill.sh refuses when awk fails (index($0, start))
+PASS all: fill.sh refuses when awk fails (VERSION)
+PASS all: fill.sh refuses when cp fails (/part)
+PASS all: fill.sh refuses when sed fails (@RELEASE_COMMIT@)
+PASS all: fill.sh refuses when cp fails (/owner-release.md)
 PASS bash: 0: good: pulls main and fills the blocks
 PASS bash: 0: the release commit was never typed
 PASS bash: 0: a shortened commit id
 PASS bash: 0: a rule that rewrites addresses
+PASS bash: 0: the rule is seen although GIT_CONFIG names another file
+PASS bash: 0: a remote named like the address
 PASS bash: 0: main here is ahead of GitHub
 PASS bash: 0: the release folder is changed here
 PASS bash: 0: a commit without the approval
 PASS bash: 1: good: signs and pushes the tag
 PASS bash: 1: a second run
 PASS bash: 1: main moved in the records only: allowed
-PASS bash: 1: a later decision on main: allowed
+PASS bash: 1: the commit of main, which holds the later decision, as release commit: allowed
 PASS bash: 1: origin is a fork: the tag goes to the named repository
 PASS bash: 1: placeholder REL left: stops before it asks anything
 PASS bash: 1: placeholder TREE left: stops before it asks anything
 PASS bash: 1: placeholder NOTES left: stops before it asks anything
 PASS bash: 1: a rule that rewrites addresses
 PASS bash: 1: a rule that rewrites push addresses
+PASS bash: 1: the rule is seen although GIT_CONFIG names another file
+PASS bash: 1: a remote named like the address
 PASS bash: 1: push.followTags: only the one tag goes out
 PASS bash: 1: tag exists here
 PASS bash: 1: tag exists on GitHub
@@ -56,6 +67,10 @@ PASS bash: 1: release notes changed
 PASS bash: 1: approval row gone from main
 PASS bash: 1: approval row replaced on main
 PASS bash: 1: a later line that takes the approval back
+PASS bash: 1: a withdrawal that does not repeat the sentence
+PASS bash: 1: a comment around the approval row
+PASS bash: 1: a second row with the number of the approval
+PASS bash: 1: a later decision on main
 PASS bash: 1: signed with another key: no push
 PASS bash: 1: private key does not fit the public key
 PASS bash: 1: the local tag is swapped right after the signature
@@ -66,6 +81,8 @@ PASS bash: 2: good: publishes the two files of the tag
 PASS bash: 2: placeholder TREE left: stops at its length check
 PASS bash: 2: placeholder NOTES left: stops at its length check
 PASS bash: 2: a rule that rewrites addresses
+PASS bash: 2: the rule is seen although GIT_CONFIG names another file
+PASS bash: 2: a remote named like the address
 PASS bash: 2: no tag
 PASS bash: 2: the local tag is not a tag object
 PASS bash: 2: the tag is signed with another key
@@ -86,6 +103,8 @@ PASS bash: 3: good: makes the copy with its own history and keeps its id
 PASS bash: 3: folder placeholder left
 PASS bash: 3: the two values were never typed
 PASS bash: 3: a rule that rewrites addresses
+PASS bash: 3: the rule is seen although GIT_CONFIG names another file
+PASS bash: 3: a remote named like the address
 PASS bash: 3: copy folder inside AK-Core
 PASS bash: 3: copy folder not empty
 PASS bash: 3: another major version of Node
@@ -97,12 +116,15 @@ PASS bash: 3: GitHub names another tag object
 PASS bash: 3: a branch with the name of the tag
 PASS bash: 3: copy check fails
 PASS bash: 3: an ignore rule of the owner hides files of the copy
-PASS bash: 3: a hook leaves a file behind
+PASS bash: 3: no hook of the owner runs on the copy, none is put into it, and no setting is written there
+PASS bash: 3: a signing program of the owner leaves a file behind
 PASS bash: 4: good: creates a private repository and pushes the checked commit, no other tag
 PASS bash: 4: name placeholder left
 PASS bash: 4: a name without its account
 PASS bash: 4: the name is AK-Core
 PASS bash: 4: a rule that rewrites addresses
+PASS bash: 4: the rule is seen although GIT_CONFIG names another file
+PASS bash: 4: a remote named like the address
 PASS bash: 4: the folder is a subfolder of a repository
 PASS bash: 4: the copy is on another branch
 PASS bash: 4: another history
@@ -124,19 +146,23 @@ PASS zsh: 0: good: pulls main and fills the blocks
 PASS zsh: 0: the release commit was never typed
 PASS zsh: 0: a shortened commit id
 PASS zsh: 0: a rule that rewrites addresses
+PASS zsh: 0: the rule is seen although GIT_CONFIG names another file
+PASS zsh: 0: a remote named like the address
 PASS zsh: 0: main here is ahead of GitHub
 PASS zsh: 0: the release folder is changed here
 PASS zsh: 0: a commit without the approval
 PASS zsh: 1: good: signs and pushes the tag
 PASS zsh: 1: a second run
 PASS zsh: 1: main moved in the records only: allowed
-PASS zsh: 1: a later decision on main: allowed
+PASS zsh: 1: the commit of main, which holds the later decision, as release commit: allowed
 PASS zsh: 1: origin is a fork: the tag goes to the named repository
 PASS zsh: 1: placeholder REL left: stops before it asks anything
 PASS zsh: 1: placeholder TREE left: stops before it asks anything
 PASS zsh: 1: placeholder NOTES left: stops before it asks anything
 PASS zsh: 1: a rule that rewrites addresses
 PASS zsh: 1: a rule that rewrites push addresses
+PASS zsh: 1: the rule is seen although GIT_CONFIG names another file
+PASS zsh: 1: a remote named like the address
 PASS zsh: 1: push.followTags: only the one tag goes out
 PASS zsh: 1: tag exists here
 PASS zsh: 1: tag exists on GitHub
@@ -151,6 +177,10 @@ PASS zsh: 1: release notes changed
 PASS zsh: 1: approval row gone from main
 PASS zsh: 1: approval row replaced on main
 PASS zsh: 1: a later line that takes the approval back
+PASS zsh: 1: a withdrawal that does not repeat the sentence
+PASS zsh: 1: a comment around the approval row
+PASS zsh: 1: a second row with the number of the approval
+PASS zsh: 1: a later decision on main
 PASS zsh: 1: signed with another key: no push
 PASS zsh: 1: private key does not fit the public key
 PASS zsh: 1: the local tag is swapped right after the signature
@@ -161,6 +191,8 @@ PASS zsh: 2: good: publishes the two files of the tag
 PASS zsh: 2: placeholder TREE left: stops at its length check
 PASS zsh: 2: placeholder NOTES left: stops at its length check
 PASS zsh: 2: a rule that rewrites addresses
+PASS zsh: 2: the rule is seen although GIT_CONFIG names another file
+PASS zsh: 2: a remote named like the address
 PASS zsh: 2: no tag
 PASS zsh: 2: the local tag is not a tag object
 PASS zsh: 2: the tag is signed with another key
@@ -181,6 +213,8 @@ PASS zsh: 3: good: makes the copy with its own history and keeps its id
 PASS zsh: 3: folder placeholder left
 PASS zsh: 3: the two values were never typed
 PASS zsh: 3: a rule that rewrites addresses
+PASS zsh: 3: the rule is seen although GIT_CONFIG names another file
+PASS zsh: 3: a remote named like the address
 PASS zsh: 3: copy folder inside AK-Core
 PASS zsh: 3: copy folder not empty
 PASS zsh: 3: another major version of Node
@@ -192,12 +226,15 @@ PASS zsh: 3: GitHub names another tag object
 PASS zsh: 3: a branch with the name of the tag
 PASS zsh: 3: copy check fails
 PASS zsh: 3: an ignore rule of the owner hides files of the copy
-PASS zsh: 3: a hook leaves a file behind
+PASS zsh: 3: no hook of the owner runs on the copy, none is put into it, and no setting is written there
+PASS zsh: 3: a signing program of the owner leaves a file behind
 PASS zsh: 4: good: creates a private repository and pushes the checked commit, no other tag
 PASS zsh: 4: name placeholder left
 PASS zsh: 4: a name without its account
 PASS zsh: 4: the name is AK-Core
 PASS zsh: 4: a rule that rewrites addresses
+PASS zsh: 4: the rule is seen although GIT_CONFIG names another file
+PASS zsh: 4: a remote named like the address
 PASS zsh: 4: the folder is a subfolder of a repository
 PASS zsh: 4: the copy is on another branch
 PASS zsh: 4: another history
@@ -217,4 +254,4 @@ PASS zsh: 4: GitHub shows another commit after the push
 PASS zsh: 4: the repository turns public after the push
 PASS all: every group of cases ran to its end
 PASS all: the outer settings, which sign every commit, were never used
-SUMMARY pass=219 fail=0 (HEAD 5f759e12, simulated release commit on top of it)
+SUMMARY pass=256 fail=0 (HEAD 00b3f1a2, simulated release commit on top of it)

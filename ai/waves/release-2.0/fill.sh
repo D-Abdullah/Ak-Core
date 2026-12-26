@@ -54,11 +54,11 @@ for entry in "${texts[@]}"; do
   read -r how file start <<< "$entry"
   git -C "$ROOT" show "${C}:$file" > "$T/text"
   case "$how" in
-    all) cp "$T/text" "$T/part" ;;
-    first) awk '/^## \[/ && ++n == 2 { exit } { print }' "$T/text" > "$T/part" ;;
-    section) awk -v start="$start" 'index($0, start) == 1 { on = 1; print; next } on && /^## / { exit } on' "$T/text" > "$T/part"
+    all) cp "$T/text" "$T/part" || refuse "cp failed on $file" ;;
+    first) awk '/^## \[/ && ++n == 2 { exit } { print }' "$T/text" > "$T/part" || refuse "awk failed on $file" ;;
+    section) awk -v start="$start" 'index($0, start) == 1 { on = 1; print; next } on && /^## / { exit } on' "$T/text" > "$T/part" || refuse "awk failed on $file"
       [[ -s "$T/part" ]] || refuse "$file has no section that starts \"$start\"" ;;
-    lines) awk '/2\.0|\{\{VERSION\}\}/' "$T/text" > "$T/part" ;;
+    lines) awk '/2\.0|\{\{VERSION\}\}/' "$T/text" > "$T/part" || refuse "awk failed on $file" ;;
   esac
   status=0
   hits="$(grep -n -i -E -- "$WAITS" "$T/part")" || status=$?
@@ -73,10 +73,11 @@ done
 OUT="$ROOT/.scratch/release-2.0"
 mkdir -p "$OUT"
 sed -e "s/^  REL=@RELEASE_COMMIT@\$/  REL=$C/" -e "s/^  TREE=@DESIGN_TREE@\$/  TREE=$TREE/" -e "s/^  NOTES=@NOTES_BLOB@\$/  NOTES=$NOTES/" \
-  "$HERE/owner-release.md" > "$OUT/owner-release.md"
+  "$HERE/owner-release.md" > "$T/page" || refuse "sed failed on owner-release.md"
 status=0
-left="$(grep -n -E '^  [A-Z]+=@' "$OUT/owner-release.md")" || status=$?
+left="$(grep -n -E '^  [A-Z]+=@' "$T/page")" || status=$?
 (( status == 1 )) || refuse "a placeholder is left: $left"
+cp "$T/page" "$OUT/owner-release.md" || refuse "cp failed on the filled page"
 echo "release commit  $C"
 echo "design tree     $TREE"
 echo "release notes   $NOTES"
