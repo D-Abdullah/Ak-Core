@@ -60,6 +60,8 @@ export function expoBrandProblems(rows: { name: string; path: string; field: str
       const value = rootValues(read, { attrs: { 'data-theme': mode, 'data-ak-brand': name } });
       const own = new Map(shared.flatMap((r) => { const v = value(`--${r.name}`); return v === undefined ? [] : [[`--${r.name}`, v]] as [string, string][]; }));
       const bad = tsDifferences(shared.filter((r) => !r.key.startsWith('fontFamilies')), all, own, mode, 'default');
+      // a brand file replaces a whole group, so what it leaves out of one is gone; the loops below only see what is there
+      for (const k of ['fontFamilies', 'fontFamiliesAr', 'type']) bad.push(...Object.keys(theme[k]).filter((f) => !(f in all[k])).map((f) => `${k}.${f} is missing`));
       for (const [k, i] of [['fontFamilies', 0], ['fontFamiliesAr', 1]] as const) for (const [f, got] of Object.entries(all[k] as Tree)) {
         const want = familiesOf(value(`--font-${f}`) ?? '')[f === 'mono' ? 0 : i];
         if (got !== want) bad.push(`${k}.${f} is ${got}, but --font-${f} gives ${want}`);

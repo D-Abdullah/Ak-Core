@@ -225,7 +225,8 @@ function markup(node: Node, styles: Map<Node, Style>, dark: Map<string, string>,
     if (style.has('vertical-align')) attrs.valign = style.get('vertical-align')!.light;
     // some programs read the attribute only
     if (style.has('height')) attrs.height = String(parseFloat(style.get('height')!.light));
-    if (!style.has('padding-top')) css.push('padding:0');
+    // before the sides that are stated: after them the shorthand would reset the ones at the start and end of the line
+    if (!style.has('padding-top')) { const at = css.findIndex((c) => c.startsWith('padding-')); css.splice(at < 0 ? css.length : at, 0, 'padding:0'); }
   }
   if (bg && (tag === 'table' || tag === 'td')) attrs.bgcolor = bg;
   if (classes.length) attrs.class = classes.join(' ');
@@ -236,7 +237,7 @@ function markup(node: Node, styles: Map<Node, Style>, dark: Map<string, string>,
   return `${open}${inner}</${tag}>${tag === 'tr' || tag === 'table' ? '\n' : ''}`;
 }
 
-/** the six files by their path under design/ak-default, and what could not be written */
+/** the six files by their path under design/ak-default, and what could not be written; with any problem no file, so that a part of the set is never published */
 export function emailFiles(input: EmailInput): { files: Map<string, string>; problems: string[] } {
   const problems = new Set<string>(), files = new Map<string, string>();
   const listed: string[] = [];
@@ -250,7 +251,9 @@ export function emailFiles(input: EmailInput): { files: Map<string, string>; pro
   for (const lang of ['ar', 'en'] as const) {
     const dir = lang === 'ar' ? 'rtl' : 'ltr';
     const found = all(parse(input.fill(panel, lang))).filter((n) => n.tag === 'table' && n.attrs['data-ak-mail'] !== undefined);
-    if (found.map((t) => t.attrs['data-ak-mail']).join() !== MAILS.join()) problems.add(`previews/TemplateEmail.html.tpl: the messages must be ${MAILS.join(', ')}, in this order`);
+    // compared one by one: joined into one text, "receipt,code" and "reminder" would read like the three names
+    const names = found.map((t) => t.attrs['data-ak-mail']);
+    if (names.length !== MAILS.length || MAILS.some((m, i) => names[i] !== m)) problems.add(`previews/TemplateEmail.html.tpl: the messages must be ${MAILS.join(', ')}, in this order`);
     for (const table of found) {
       const name = table.attrs['data-ak-mail'];
       table.up = undefined; // the message is matched on its own, without the preview page around it
@@ -288,5 +291,5 @@ ${body}<!--[if mso]></td></tr></table><![endif]-->
 `);
     }
   }
-  return { files, problems: [...problems] };
+  return { files: problems.size ? new Map() : files, problems: [...problems] };
 }
