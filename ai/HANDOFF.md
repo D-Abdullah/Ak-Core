@@ -8,11 +8,11 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 
 - **Joined today:** the repairs of wave 3 (`5ca2cb3`; whole tree: build, typecheck, 1039 behaviour checks, 286 negative tests, 0 failed), the repairs of T4.20 and T4.22 (same reviewer: all four findings closed), T4.4 (guides, decision index, finding codes), T4.6 (one settings file for the facts of a project), the stop check that reads the worktree of the session (`17e7112`).
 - **Reviews:** the reviewer of wave 3 closed R1 to R9 (PASS, `756f99e`). The review of the shop pages, emails, recipes and demo themes (T3.5, T3.7) found no blocker, 6 major and 8 minor findings, W3C-1 to W3C-14 in `.scratch/notes/review-wave3c.md`.
-- **Joined and pushed:** the repairs of the shop pages and emails (`78f6f6aa`; build, typecheck, 315 negative tests, 1077 behaviour checks, card gate of the five pages: 0 failed). The same reviewer re-checks only W3C-1 to W3C-6.
-- **Running:** two reviewers read T4.7a on `agent/claude/ds2-t4.7a` (copy tool, manifest, check, guide; PD-172; rehearsal 39 of 39 steps, 1331 files, 0 findings) together with T4.4 and T4.6, brief `review-copy-brief.md`; not joined. `semver` 7.8.6 runs in a test copy (`.scratch/notes/t416-semver.sh`).
+- **Joined and pushed:** the repairs of the shop pages and emails (`78f6f6aa`; build, typecheck, 315 negative tests, 1077 behaviour checks, card gate of the five pages: 0 failed). W3C-1 to W3C-6 are closed. The re-check found one new major, W3C-15: only the text of the email button could be clicked. Its repair is on `agent/claude/ds2-t3.7-fix2`, not joined; no third review, but the new test must fail on the old pages and pass on the new ones.
+- **Merged:** T4.7a (copy tool, manifest, check, guide; PD-172). Both reviewers pass it after one fix pass (`2595a97d`); rehearsal 44 of 44 steps, 0 findings; `semver` is 7.8.6 in the skeleton (start, flow, outage and tool steps passed). **Open before its status is `joined`:** the Docker form of `check.mjs` and `migration-guard.mjs`, and the border test, in an installed copy. No Docker while a browser suite runs.
 - **Sample application, run on the joined tree (2026-12-26):** page in a real browser 17 of 17, trace through API, queue and worker, outage test (database killed, worker killed twice), lint, types, 123 tests and the border check: all pass. The first run failed: Chromium 161 turns `http://web` into `https://web`; the service now also answers to `web.test`. The copy needs `tooling/patterns/` and `tooling/code-rules/`, or its own check fails. Not run: the browser test of `page-example/`.
 - **T4.24, second owner patch:** `docs/change-requests/CR-046-owner-2.patch`, sha256 `cf032944584ada627fbd64d335e8583bd52c9dbba265baf12f77ef19c08ee038`. Two reviewers pass it: 389 hook tests, all their findings closed. **The owner applies it**; then T4.24 is `joined`.
-- **Next:** repairs from that review, join T4.7a, `semver` (`.scratch/notes/t416-semver.sh`); then T4.7 (last rehearsal with fresh agents, needs T4.7a and T4.24); T4.8; T4.5; T5.1 to T5.6.
+- **Next:** join the button repair with the whole suites; the Docker check of T4.7a; T4.7 with two fresh agents (`.scratch/notes/t47-prepare.sh`, `t47-agents.md`; it uses a clone with the owner patch, so it can start before the owner applied it); T4.8; T4.5; T5.1 to T5.6.
 
 ## Waits for the owner
 
@@ -25,7 +25,7 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 
 ## Must pass before the project copy
 
-- Raise `semver` 7.8.5 to 7.8.6 for `bullmq` after a passing run (GHSA-rfgr-cjwv-66j6).
+- The Docker form of the two check commands and the border test (see T4.7a above).
 
 ## For T4.7 (collected from the finished tasks; details in the log)
 
@@ -43,4 +43,5 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 - Decided for all sample pages: request 1042 is "Confirm the reading room floor plan", 1045 "Update the records policy" (due 5 March), the paid request 1051 "Annual report review" (949.50); times are in UTC+02:00.
 - Reviews: Codex when it answers, otherwise a fresh `independent-reviewer` at once (PD-159); Codex has no usage until 2026-12-27 00:16. Agents are Sonnet (PD-165). Release bar: no blocker, major or high finding open (PD-156).
 - Briefs `.scratch/notes/brief-*.md`, points of the owner `.scratch/notes/points/<nn>.md` (never in Git), run log `.scratch/notes/run-log.md`. Backups of all local branches: `~/ak-core-backups/`.
-- New backlog, minor: the Bash guard needs about 20 ms per command line, so a command of 450 lines or more can pass its limit of 10 seconds; `gh api graphql -F query=@file` and a direct `PATCH` of `git/refs/heads/main` pass it.
+- New backlog, minor: the Bash guard needs about 20 ms per command line, so a command of 450 lines or more can pass its limit of 10 seconds; `gh api graphql -F query=@file` and a direct `PATCH` of `git/refs/heads/main` pass it. A changed date in `ai/CHANGES-FROM-AK-CORE.md` of a copy is not noticed. Shop pages: typing `25` key by key leaves the total at the price for 2; the range error of the quantity field has no live region.
+- `/tmp` can run out of file entries (`df -i /tmp`) while it has free space; Chromium then crashes in the middle of a suite. Read why a test failed before you count it as "fails on the old code".
