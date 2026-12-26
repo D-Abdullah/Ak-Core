@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "description": "Reference React Native (Expo SDK 58) components for AK Default, built on exports/expo/theme.ts. Native semantics via accessibilityRole/State; RTL via I18nManager and logical styles.",
-  "scripts": { "typecheck": "tsc -p tsconfig.json" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json && node check/accessibility.test.mjs" },
   "peerDependencies": { "expo": "58.1.1", "react": "19.3.0", "react-native": "0.88.1" },
   "devDependencies": { "@types/react": "19.3.3", "react": "19.3.0", "react-native": "0.88.1", "typescript": "6.0.3" }
 }
