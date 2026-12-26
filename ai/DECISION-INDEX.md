@@ -1,0 +1,80 @@
+# Decisions that still bind
+
+One line for each decision that somebody still has to follow. A replaced decision is not here, only the one that replaced
+it. The full words are in [DECISIONS.md](DECISIONS.md) (`D-`, `PD-`), [change requests](../docs/change-requests/) (`CR-`)
+and `docs/adr/`. Who decided is written there: some rows are an agent's choice. If a line and its source differ, the source wins.
+
+## Owner's authority and safety
+
+- Agents never merge, push to `main`, tag, release, publish, delete or approve; the owner does ([PD-114](DECISIONS.md), [AGENTS.md](../AGENTS.md)).
+- Publishing is a branch and a pull request; the owner merges and signs the tag ([D-07](DECISIONS.md), [PD-010](DECISIONS.md), [PD-064](DECISIONS.md)).
+- `main` is protected: pull request required, no force push, no deletion ([PD-011](DECISIONS.md)).
+- Nothing paid beyond the subscriptions the owner already has; a paid tool needs a new decision ([PD-043](DECISIONS.md), [PD-102](DECISIONS.md)).
+- No program may read the keyring; the first approval gets a decision entry first ([PD-062](DECISIONS.md)).
+- The Bash sandbox is off; deny rules, guard hooks, secret scan and review protect instead ([PD-027](DECISIONS.md), [CR-034](../docs/change-requests/CR-034-sandbox-off-accepted-risk.md)).
+- The secret scan runs before every pull request ([PD-026](DECISIONS.md)).
+- The owner applies patches of protected files and changes of the home folder, once and with a backup ([PD-075](DECISIONS.md), [PD-112](DECISIONS.md)).
+- Unattended runs stay locked until ADR-0025 is decided ([PD-076](DECISIONS.md), [ADR-0025](../docs/adr/ADR-0025-isolated-environment-for-unattended-runs.md)).
+- The old unencrypted backup stays; its check waits for the end of phase A and no agent deletes it ([PD-050](DECISIONS.md), [PD-135](DECISIONS.md)).
+
+## The repository
+
+- Public, all rights reserved ([PD-147](DECISIONS.md), [PD-067](DECISIONS.md)).
+- No client name, data, rule or hint in it ([PD-127](DECISIONS.md), [PD-150](DECISIONS.md)).
+- English everywhere; Arabic only as product content, samples and test data, never removed or translated ([PD-160](DECISIONS.md)).
+- The user name stays in 26 old evidence files until those folders are copied into a client project ([PD-063](DECISIONS.md)).
+
+## How the work is done
+
+- Ten light working rules: lanes, thin slice first, checks, review, effort, parallel work, reports ([PD-152](DECISIONS.md), [CR-046](../docs/change-requests/CR-046-ak-default-2-and-light-rules.md), [AGENTS.md](../AGENTS.md)).
+- One review per batch by a reviewer that did not write it, without waiting for Codex; high risk gets two ([PD-159](DECISIONS.md)).
+- Agents are Sonnet (medium, high if hard); Opus orchestrates, takes high-risk and final reviews and a task that failed once ([PD-165](DECISIONS.md)).
+- Codex works at medium effort for tasks and high for reviews; fast mode, dynamic workflows and agent teams stay off ([PD-155](DECISIONS.md)).
+- Codex is reached only through `tooling/agents/`, there is no Codex MCP server ([PD-005](DECISIONS.md), [CR-010](../docs/change-requests/CR-010-codex-adapters-no-mcp.md)).
+- One worktree for each writer, under `.claude/worktrees` ([PD-085](DECISIONS.md)).
+- One heavy job at a time; no credits are bought at a usage limit ([PD-086](DECISIONS.md)).
+- Work goes on up to the release of 2.0 and the private copy; a task that fails twice is held ([PD-158](DECISIONS.md)).
+- Grok Build stays disabled until stage AK3 and an ADR ([D-12](DECISIONS.md)).
+
+## Agent setup
+
+- All Claude Code plugins stay off, and claude.ai plugins are not synced ([PD-060](DECISIONS.md), [PD-028](DECISIONS.md)).
+- claude.ai connectors are off for this project ([PD-051](DECISIONS.md)); Context7 is used without a key ([PD-061](DECISIONS.md)).
+- No `.codex/config.toml` in the project ([PD-088](DECISIONS.md)).
+- "One AI setup" is built and tested inside AK-Core only; the global install needs a separate approval ([PD-110](DECISIONS.md), [CR-036](../docs/change-requests/CR-036-one-ai-setup.md)).
+
+## Order and scope
+
+- AK Default 2.0 is built now on its own branch ([PD-148](DECISIONS.md)); its scope is CR-031 plus the plan's additions ([PD-149](DECISIONS.md), [CR-031](../docs/change-requests/CR-031-ak-default-2.0-scope.md)).
+- Before the private copy: only 2.0, nine skills, the rules, the file order and the copy guide; phase B waits ([PD-151](DECISIONS.md)).
+- One private copy, no upstream sync, AK-Core files may be edited there; AK-Core is parked after it ([PD-150](DECISIONS.md)).
+- All 28 improvements of the owner are finished before the copy is made ([PD-164](DECISIONS.md)).
+- The catalog only grows by `PROPOSED` entries; at most 12 skills are visible ([PD-153](DECISIONS.md)).
+
+## The first client project
+
+- Design comes before the backend: page map, three home page styles, full mock UI, then backend; other projects keep the usual order ([PD-123](DECISIONS.md), [PD-127](DECISIONS.md), [CR-038](../docs/change-requests/CR-038-first-project-design-first.md)).
+- Its gates are set in its copy ([PD-154](DECISIONS.md)).
+- The owner approves a plan version by pasting its start prompt; the new session writes the approval line ([PD-166](DECISIONS.md)).
+
+## AK Default (design system)
+
+- The repository folder is the single source of truth; the Claude artifact is a copy of it ([D-02](DECISIONS.md), [PD-015](DECISIONS.md)).
+- It is the default design system everywhere ([D-11](DECISIONS.md)).
+- Release bar of 2.0: no blocker, major or high open; accessibility and right-to-left count as major; each minor has a task and release ([PD-156](DECISIONS.md), [PD-080](DECISIONS.md)).
+- VoiceOver on an iPhone and TalkBack on Android, done by the owner, are a release condition of 2.0 ([PD-081](DECISIONS.md)).
+- The finish of 2.0 includes a tested owner block that signs and publishes, and steps for the private copy ([PD-162](DECISIONS.md)).
+- 2.0 removes no token; old names stay as deprecated aliases until 3.0.0 ([PD-077](DECISIONS.md), [ADR-0023](../docs/adr/ADR-0023-ak-default-motion-and-chart-tokens.md)).
+- Typefaces are the IBM Plex pair; charts are Apache ECharts 6.1.0 ([PD-078](DECISIONS.md), [PD-079](DECISIONS.md), [ADR-0022](../docs/adr/ADR-0022-ak-default-typefaces.md), [ADR-0024](../docs/adr/ADR-0024-ak-default-chart-library.md)).
+- Charts run right to left in Arabic, plot included ([PD-170](DECISIONS.md)).
+- English is formatted as `en-GB`, Arabic as `ar-EG` with Western digits ([DS-50](../design/ak-default/governance/finding-codes.md)).
+- Minimum browsers: Chrome and Edge 123, Safari 17.5, Firefox 125; a calendar day may be under 48px on a narrow phone ([PD-039](DECISIONS.md)).
+- A product changes a brand layer, not a hand-made token file ([PD-067](DECISIONS.md)).
+- Page speed is measured compressed; the APCA package is test-only, never fails a build and stays out of the copy ([PD-167](DECISIONS.md)).
+- The bold home page is in; the owner can still pick the calm one, kept on its own branch ([PD-168](DECISIONS.md)).
+
+## Documents and specification
+
+- Document standards and the Page Map standard live in `docs/standards/` as `PROPOSED` ([PD-126](DECISIONS.md), [CR-037](../docs/change-requests/CR-037-standards-first.md)).
+- The sample application: a payment start can be switched off, ending or settling a hold never; five gaps to the specification wait for a change request ([PD-169](DECISIONS.md)).
+- Decided for later: the R&D change-request clusters are approved before the build starts ([PD-020](DECISIONS.md)); CR-033 is decided in phase B ([PD-052](DECISIONS.md)).
