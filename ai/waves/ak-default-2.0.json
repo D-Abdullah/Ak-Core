@@ -925,7 +925,7 @@
       "effort": "M",
       "check": "`copy.test.mjs` with a target that has its own history, documents and ignore file; two reviewers",
       "done": "Every clash is listed first and nothing is written; without a clash the copy is made and no file of the target changes",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.28",
