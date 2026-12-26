@@ -239,6 +239,29 @@ export const parts = { entities: [Row], migrations: [M1800000000001] };`;
   assert.deepEqual(check(file), []);
 });
 
+const HARMLESS = {
+  'a computed key in a query, in a file that names DataSource':
+    "import { DataSource } from 'typeorm';\nexport const find = (db: DataSource, field: string) => db.getRepository('a').find({ where: { [field]: 1 } });",
+  'an ordinary class with up and down': 'export class Counter { n = 0; up() { this.n += 1; } down(by: number) { this.n -= by; } }',
+  'a method synchronize': 'export class Calendar { synchronize() { return 1; } run() { return this.synchronize(); } }',
+  'Object.prototype.hasOwnProperty': 'export const has = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);',
+};
+for (const [what, source] of Object.entries(HARMLESS)) {
+  test(`lets ${what} pass`, () => {
+    assert.deepEqual(check(source, migration(query('CREATE TABLE a (id int)'))), []);
+  });
+}
+
+test('still refuses a worked-out key that reaches a connection through a name', () => {
+  for (const source of [
+    "import { KEY } from './key.js';\nconst options = { [KEY]: true };\nexport const db = new DataSource(options);",
+    "import { KEY } from './key.js';\nconst more = { [KEY]: true };\nexport const db = new DataSource({ type: 'postgres', ...more });",
+    "import { KEY } from './key.js';\nexport const parts: DatabaseParts = { entities: [], [KEY]: [] };",
+  ]) {
+    assert.notDeepEqual(check(source, migration(query('CREATE TABLE a (id int)'))), [], source);
+  }
+});
+
 test('lets the title of a test be the name of a setting', () => {
   assert.deepEqual(check("describe('migrations', () => { it('synchronize', () => {}); });", migration(query('CREATE TABLE a (id int)'))), []);
 });
