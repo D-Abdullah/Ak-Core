@@ -77,7 +77,7 @@ Never weaken the check, and never a third try in the same way. A held task retur
 
 ## 6. End of a batch
 1. One clean-up pass and one review of the batch (skill `ak-review`); high risk gets two reviewers.
-2. Update the state file once, at most ten lines. What waits for the owner also goes into "Waiting for the owner" in `STATUS.md`; a done item leaves it.
+2. Update the state file once, at most ten lines: joined, running, held with reason, next, what waits for the owner. What waits for the owner also goes into "Waiting for the owner" in `STATUS.md`; a done item leaves it.
 3. Clean up: `git worktree remove <path>`, without force, for each worktree whose work is pushed and joined. It deletes ignored files without a word, so look at `git status --short --ignored` there first. Remove your own test copies too. Keep and name everything that is not committed, not pushed, not joined or not yours.
 4. Pick again (section 2).
 
