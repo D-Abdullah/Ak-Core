@@ -9,7 +9,7 @@
 | Where things stand, what comes next | [ai/HANDOFF.md](ai/HANDOFF.md), then [STATUS.md](STATUS.md). In Claude Code, type /ak |
 | Any project document | [docs/README.md](docs/README.md) |
 | The one plan we all work from, and the decision log (`DECISIONS.md` beside it) | [docs/15-plan/README.md](docs/15-plan/README.md) |
-| Mistakes already made and how to avoid them, before you write | `docs/13-operations/LESSONS.md`, as soon as it exists |
+| Mistakes already made and how to avoid them, before you write | The row "Lessons" in [docs/README.md](docs/README.md) |
 | First day of the repository | [README.md](README.md#first-day) |
 | Backend, worker, shared libraries | [apps/api/AGENTS.md](apps/api/AGENTS.md) |
 | Web pages | [apps/web/AGENTS.md](apps/web/AGENTS.md) |

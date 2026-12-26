@@ -5,7 +5,7 @@
 // It installs only the packages of the design system (from the npm cache first), never the application skeleton, so
 // the application's type check, its tests, its image and the race test are not run here.
 // It commits everything in the folder and later discards changes there, so it refuses a folder that holds anything,
-// and it stops when a step fails that the later ones build on. Last, it copies into a repository that holds its own
+// and it stops when a step fails that the later ones build on. After a clean run it also copies into a repository that holds its own
 // docs/ and design/ files, and into one with a clash.
 // Usage: node tooling/copy/rehearse.mjs <new folder>
 // Exit codes: 0 = every step passed; 1 = the folder was refused, or a step failed; 2 = usage error.
@@ -186,7 +186,7 @@ function ownFiles() {
 }
 
 main();
-ownFiles();
+if (results.every((r) => r.passed)) ownFiles();
 const failed = results.filter((r) => !r.passed);
 console.log(JSON.stringify({ rehearsal: copy, steps: results.length, failed: failed.length }));
 process.exitCode = failed.length ? 1 : 0;
