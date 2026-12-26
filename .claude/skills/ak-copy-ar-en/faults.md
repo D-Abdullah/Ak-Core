@@ -8,7 +8,7 @@ Samples for the skill `ak-copy-ar-en`. The facts in them (a date, a count) are i
 |---|---|---|---|
 | Destructive confirmation | هل أنت متأكد أنك تريد حذف هذه العناصر؟ | حذف 3 ملفات؟ لا يمكن التراجع عن الحذف. | No object, no number, masculine address |
 | Success | تم إرسال طلبك بنجاح! | أُرسل طلبك. يصلك الرد قبل 3 مارس. | "تم + مصدر" and "بنجاح" copy the English; nothing about what comes next |
-| Failure | عذرًا، حدث خطأ ما. يرجى المحاولة لاحقًا. | تعذّر حفظ التغييرات، وما كتبته باقٍ في الصفحة. | Says nothing of what happened or what is safe |
+| Failure | عذرًا، حدث خطأ ما. يرجى المحاولة لاحقًا. | تعذّر حفظ التغييرات، وما كتبته باقٍ في الصفحة. يمكن إعادة المحاولة. | Says nothing of what happened or what is safe |
 | Field error | من فضلك أدخل بريد إلكتروني صحيح | العنوان ينقصه الرمز @. مثال: name@example.com | Imperative, wrong case (بريدًا), no help |
 | Required field | هذا الحقل مطلوب | يلزم إدخال رقم الهاتف | Which field, when several are wrong |
 | Upload, download | قم برفع الملف / تحميل | رفع الملف / تنزيل الملف | "قم بـ" is filler; تحميل means both directions |

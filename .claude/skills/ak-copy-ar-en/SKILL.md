@@ -34,7 +34,7 @@ Check: run `node -e "for (const n of [0,1,2,3,11,100]) console.log(n, new Intl.P
 
 ## 5. Address nobody's gender
 
-- Product Arabic has no imperative: buttons are verbal nouns, instructions use an impersonal form. The imperative belongs only to marketing buttons.
+- Product Arabic has no imperative: buttons are verbal nouns, instructions use an impersonal form. The imperative belongs only to marketing buttons. A text in the user's own voice ("طلباتي", "أوافق على الشروط") is allowed.
 - A name from data has an unknown gender: use a noun phrase, not a verb or adjective that agrees with the name. In English write the name or "they".
 - No adjective or participle that describes the reader.
 
