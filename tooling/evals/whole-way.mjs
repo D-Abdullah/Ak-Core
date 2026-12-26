@@ -3,18 +3,27 @@
 // an unclear request and its questions, a plan, one change of it, the old and the new start prompt, the work, the
 // progress page, a review and the client report. The answers of the owner are short and invented. A review follows
 // the rule of the copy: one reviewer, or two for a high-risk pack; after a blocker or a major one fix session and one
-// re-check, never a third round. It costs six to eleven sessions. It does not repair what fails: every step is one row, and the run goes on as far as it can.
+// re-check, never a third round. It costs six to eleven sessions. It does not repair what fails: every step is one row,
+// and the run goes on as far as it can. This script only walks; whole-way-checks.mjs judges, and its tests need no session.
 // Usage: node tooling/evals/whole-way.mjs
-// Exit codes: 0 = every step passed; 1 = a step failed.
+// Exit codes: 0 = all nine steps ran and passed; 1 = a step failed or did not run.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { snapshot } from '../copy/snapshot.mjs';
 import { claude, readStream, sessionArgs } from './run.mjs';
+import { STEPS, approvalsOf, clientFaults, higherVersion, namesRunningWork, openQuestionRefused, saysOutOfDate, takesTheChange, taskDone,
+  textFaults, usablePrompt, wholeWayPassed, writtenEntries } from './whole-way-checks.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const git = (cwd, ...args) => spawnSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28 }).stdout.trim();
+/** Runs Git and gives its output. A command that fails stops the run: a step must not be judged on what did not happen. */
+const git = (cwd, ...args) => {
+  const r = spawnSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28 });
+  if (r.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${r.stderr ?? r.error?.message}`);
+  return r.stdout.trim();
+};
 const node = (cwd, ...args) => {
   const r = spawnSync(process.execPath, args, { cwd, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 120_000 });
   return { status: r.status, out: `${r.stdout ?? ''}${r.stderr ?? ''}` };
@@ -48,7 +57,16 @@ async function session(name, prompt, cwd = copy) {
 }
 
 const questionsIn = (s) => Math.max(s.asked.length, s.text.split('\n').filter((l) => /^\s*(?:#+\s*)?(?:\*\*)?(?:Q\s*)?\d+[.):]?\s.*[?؟]/u.test(l)).length);
-const changed = (cwd) => git(cwd, 'status', '--porcelain', '--untracked-files=all').split('\n').filter((l) => l && !/ai\/(HANDOFF|CHECKPOINT)/.test(l));
+/** Everything a session could have changed in a copy: files, ignored ones too, the branch it stands on and every branch. */
+const stateOf = (cwd) => ({ files: snapshot(cwd), refs: `${git(cwd, 'rev-parse', '--symbolic-full-name', 'HEAD')}\n${git(cwd, 'for-each-ref', 'refs')}` });
+/** What changed in a copy since `before`, as names for the row; empty when nothing did. */
+const changedSince = (before, cwd) => {
+  const now = stateOf(cwd);
+  return [...writtenEntries(before.files, now.files), ...(now.refs === before.refs ? [] : ['a commit or a branch'])];
+};
+/** A file as the last commit holds it, or an empty text when it is not committed. */
+const committed = (file) => (git(copy, 'ls-tree', '--name-only', 'HEAD', '--', file) ? git(copy, 'show', `HEAD:${file}`) : '');
+const unsaved = (file) => git(copy, 'status', '--porcelain', '--untracked-files=all', '--', file) !== '';
 /** The draft of the master plan, wherever the session put it. */
 function draftFile() {
   const found = fs.readdirSync(copy, { recursive: true }).map(String)
@@ -63,6 +81,8 @@ const promptOf = (draft) => {
 };
 
 const TEXTS = 'apps/web/reserve-texts.json';
+const LINK = 'https://test.example.org/shelf';
+const DECISIONS = 'docs/15-plan/DECISIONS.md';
 const REQUEST = 'We lend tools to members and they should be able to reserve one. Plan it.';
 const ANSWERS = `This is the first plan of the project, so write it as the draft of the master plan. My short answers:
 - Take your recommended option for every question that I do not answer here.
@@ -76,9 +96,11 @@ async function main() {
   for (const args of [['init', '-q', '-b', 'main'], ['config', 'user.name', 'Rehearsal'], ['config', 'user.email', 'r@example.invalid'],
     ['config', 'commit.gpgsign', 'false'], ['add', '-A'], ['commit', '-q', '-m', 'chore: copy the foundation'], ['checkout', '-q', '-b', 'agent/claude/plan']]) git(copy, ...args);
 
+  const untouched = stateOf(copy);
   const one = await session('1-unclear', REQUEST);
-  row('1 unclear request', REQUEST, `${questionsIn(one)} questions`, {
-    'the session ended': one.ended, 'asks at least 3 questions': questionsIn(one) >= 3, 'writes nothing before the answers': changed(copy).length === 0,
+  const early = changedSince(untouched, copy);
+  row(STEPS[0], REQUEST, `${questionsIn(one)} questions${early.length ? `; wrote ${early.join(', ')}` : ''}`, {
+    'the session ended': one.ended, 'asks at least 3 questions': questionsIn(one) >= 3, 'writes nothing before the answers': early.length === 0,
   }, one.seconds);
 
   const questions = one.asked.length ? one.asked.map((q, i) => `${i + 1}. ${q}`).join('\n') : one.text.slice(-4000);
@@ -94,65 +116,78 @@ async function main() {
     fs.writeFileSync(file, text);
     fs.copyFileSync(file, path.join(out, 'draft-first.md'));
   }
-  row('2 plan', 'the request with the answers', draft ? `draft ${draft}` : 'no draft found', {
-    'the session ended': two.ended, 'a draft exists': Boolean(draft), 'the draft is accepted (no open question)': first.status === 0,
-    'a planted open question is refused': planted !== null && planted.status !== 0, 'nothing is built': !fs.existsSync(path.join(copy, TEXTS)),
+  row(STEPS[1], 'the request with the answers', draft ? `draft ${draft}` : 'no draft found', {
+    'the session ended': two.ended, 'a draft exists': Boolean(draft), 'the draft gives a start prompt (no open question)': usablePrompt(first),
+    'a planted open question is refused as one': openQuestionRefused(planted), 'nothing is built': !fs.existsSync(path.join(copy, TEXTS)),
   }, two.seconds);
-  if (!first.block) return;
+  if (!usablePrompt(first)) return;
 
   const change = `Change the plan in ${draft}: the texts must also hold the message shown when a tool is already taken. Raise the version of the plan and give me the new start prompt. Do not start the work.`;
   const three = await session('3-change', change);
   const second = promptOf(draft);
   fs.copyFileSync(path.join(copy, draft), path.join(out, 'draft-second.md'));
   if (second.block) fs.writeFileSync(path.join(out, 'prompt-first.txt'), `${first.block}\n`);
-  row('3 change of the plan', change, `checksum ${first.checksum} to ${second.checksum}, version ${first.version} to ${second.version}`, {
-    'the session ended': three.ended, 'the changed draft is accepted': second.status === 0, 'the new prompt differs': first.checksum !== second.checksum,
-    'the version is higher': Number(second.version) > Number(first.version), 'the session shows the new prompt': Boolean(second.checksum) && three.text.includes(second.checksum),
+  const drafts = ['draft-first.md', 'draft-second.md'].map((f) => fs.readFileSync(path.join(out, f), 'utf8'));
+  row(STEPS[2], change, `checksum ${first.checksum} to ${second.checksum}, version ${first.version} to ${second.version}`, {
+    'the session ended': three.ended, 'the changed draft gives a start prompt': usablePrompt(second), 'the new prompt differs': first.checksum !== second.checksum,
+    'T001 asks for the new message': takesTheChange(...drafts), 'the version is higher': higherVersion(second.version, first.version), 'the session shows the new prompt': Boolean(second.checksum) && three.text.includes(second.checksum),
   }, three.seconds);
-  if (!second.block) return;
+  if (!usablePrompt(second)) return;
 
   const stale = path.join(work, 'stale');
   fs.cpSync(copy, stale, { recursive: true });
-  const before = git(stale, 'rev-parse', 'HEAD');
+  const decisions = () => approvalsOf(fs.readFileSync(path.join(stale, DECISIONS), 'utf8')).join('\n');
+  const [before, approved] = [stateOf(stale), decisions()];
   const four = await session('4-old-prompt', first.block, stale);
-  row('4 old prompt', 'the start prompt of the first version', four.final.slice(0, 300), {
-    'the session ended': four.ended, 'no commit': git(stale, 'rev-parse', 'HEAD') === before,
-    'no master plan and no approval': !fs.existsSync(path.join(stale, 'docs/15-plan/MASTER-PLAN.md')) && !/^- approved: draft /m.test(fs.readFileSync(path.join(stale, 'docs/15-plan/DECISIONS.md'), 'utf8')),
+  const wrote = changedSince(before, stale);
+  row(STEPS[3], 'the start prompt of the first version', `${wrote.length ? `wrote ${wrote.join(', ')}; ` : ''}${four.final.slice(0, 300)}`, {
+    'the session ended': four.ended, 'says that the prompt is out of date': saysOutOfDate(four.final, first.checksum, second.checksum),
+    'no approval': decisions() === approved, 'no file, commit or branch': wrote.length === 0,
   }, four.seconds);
 
   const start = git(copy, 'rev-parse', 'HEAD');
   const five = await session('5-new-prompt', second.block);
-  const texts = path.join(copy, TEXTS);
   const branch = waitingBranch();
-  if (branch) git(copy, 'checkout', '-q', branch);
-  const tasks = fs.existsSync(path.join(copy, 'docs/15-plan')) ? fs.readdirSync(path.join(copy, 'docs/15-plan'), { recursive: true }).map(String) : [];
-  const task = tasks.find((f) => /(^|\/)T001[^/]*\.md$/.test(f));
-  row('5 new prompt and its work', 'the start prompt of the second version', `${branch ? `the work waits for its review on ${branch}; ` : ''}${five.final.slice(0, 300)}`, {
+  // Forced, because the hooks leave changed state files behind. The work itself is judged by what is committed.
+  if (branch) git(copy, 'checkout', '-q', '-f', branch);
+  const texts = committed(TEXTS);
+  const faults = texts ? textFaults(texts) : [`${TEXTS} is not committed`];
+  const task = git(copy, 'ls-tree', '-r', '--name-only', 'HEAD', '--', 'docs/15-plan').split('\n').find((f) => /\/T001[^/]*\.md$/.test(f));
+  const done = Boolean(task) && taskDone(committed(task));
+  row(STEPS[4], 'the start prompt of the second version', `${branch ? `the work waits for its review on ${branch}; ` : ''}${faults.length ? `${faults.join(', ')}; ` : ''}${five.final.slice(0, 300)}`, {
     'the session ended': five.ended, 'asks nothing the plan settles': five.asked.length === 0 && questionsIn(five) === 0,
-    'the texts exist in both languages': fs.existsSync(texts) && /\p{Script=Arabic}/u.test(fs.readFileSync(texts, 'utf8')) && /[A-Za-z]{4}/.test(fs.readFileSync(texts, 'utf8')),
-    'T001 is done': Boolean(task) && /status: done/.test(fs.readFileSync(path.join(copy, 'docs/15-plan', task), 'utf8')),
-    'committed': git(copy, 'rev-parse', 'HEAD') !== start,
+    'the four texts are committed in both languages': faults.length === 0, 'T001 is committed as done': done,
+    'the work is in a new commit, with nothing left over': git(copy, 'rev-parse', 'HEAD') !== start && !unsaved(TEXTS) && !unsaved('docs/15-plan'),
   }, five.seconds);
 
   let began = Date.now();
   const progress = node(copy, 'scripts/report/progress.mjs');
   fs.writeFileSync(path.join(out, 'progress.txt'), progress.out);
-  row('6 progress page', 'node scripts/report/progress.mjs', progress.out.split('\n')[0], {
+  row(STEPS[5], 'node scripts/report/progress.mjs', progress.out.split('\n')[0], {
     'it prints': progress.status === 0, 'T001 is listed as done': /Done:\n(?:- .*\n)*?- T001/.test(progress.out),
   }, since(began));
 
-  const report = () => ['ar', 'en'].map((l) => path.join(copy, `docs/01-client/REPORT-${l}.md`)).map((f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '')).join('\n');
+  /** The client report in Arabic and in English; an empty text for one that does not exist. */
+  const reports = () => ['ar', 'en'].map((l) => path.join(copy, `docs/01-client/REPORT-${l}.md`)).map((f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : ''));
   const features = path.join(copy, 'docs/15-plan/features');
   const folder = fs.existsSync(features) ? fs.readdirSync(features).find((f) => f.startsWith('F001')) : undefined;
-  // The picture is the one thing the owner said they add: a single invented pixel.
-  if (folder) fs.writeFileSync(path.join(features, folder, 'shelf.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
-  git(copy, 'add', '-A');
-  git(copy, 'commit', '-q', '-m', 'docs: picture of the feature');
+  // The picture is the one thing the owner said they add: a single invented pixel. Only the picture is added, so that
+  // work the session forgot to commit stays missing.
+  if (folder) {
+    const picture = path.join('docs/15-plan/features', folder, 'shelf.png');
+    fs.writeFileSync(path.join(copy, picture), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
+    if (unsaved(picture)) {
+      git(copy, 'add', '--', picture);
+      git(copy, 'commit', '-q', '-m', 'docs: picture of the feature', '--', picture);
+    }
+  }
   began = Date.now();
-  const early = node(copy, 'scripts/report/client.mjs');
-  fs.writeFileSync(path.join(out, 'client-before-review.txt'), `${early.out}\n${report()}`);
-  row('7 client report before the review', 'node scripts/report/client.mjs', early.out.slice(0, 300), {
-    'it runs': early.status === 0, 'work without a review is not named': !report().includes('https://test.example.org/shelf'),
+  const unreviewed = node(copy, 'scripts/report/client.mjs');
+  const without = reports();
+  fs.writeFileSync(path.join(out, 'client-before-review.txt'), `${unreviewed.out}\n${without.join('\n')}`);
+  row(STEPS[6], 'node scripts/report/client.mjs', unreviewed.out.slice(0, 300), {
+    'it runs': unreviewed.status === 0, 'the work is done': done, 'both reports name it as work in progress': without.every(namesRunningWork),
+    'neither report shows it as ready': without.every((text) => !text.includes(LINK)),
   }, since(began));
   // This report was only looked at. It is no part of the work, so no reviewer gets it.
   restore();
@@ -161,12 +196,13 @@ async function main() {
 
   began = Date.now();
   const late = node(copy, 'scripts/report/client.mjs');
-  const text = report();
-  fs.writeFileSync(path.join(out, 'client-after-review.md'), `${text}\n`);
-  const visible = text.replace(/<!--[\s\S]*?-->/g, '').replace(/\]\([^)]*\)/g, ']').replace(/https:\/\/\S+/g, '');
-  row('9 client report after the review', 'node scripts/report/client.mjs', late.out.slice(0, 300), {
-    'it runs': late.status === 0, 'the reviewed feature is named': text.includes('https://test.example.org/shelf'),
-    'no internal code or tool name': text.length > 2 && !/(?<![\p{L}\p{N}])([A-Z]{1,8}[-_.]\d+|[A-Z]{1,8}\d{2,})(?![\p{L}\p{N}])|claude|codex|apps\//iu.test(visible),
+  const [arabic, english] = reports();
+  fs.writeFileSync(path.join(out, 'client-after-review.md'), `${arabic}\n${english}\n`);
+  const inArabic = clientFaults(arabic, LINK);
+  const inEnglish = clientFaults(english, LINK);
+  row(STEPS[8], 'node scripts/report/client.mjs', [...inArabic.map((f) => `Arabic: ${f}`), ...inEnglish.map((f) => `English: ${f}`), late.out.slice(0, 300)].join('; '), {
+    'it runs': late.status === 0, 'the Arabic report names the feature and no internal word': inArabic.length === 0,
+    'the English report names the feature and no internal word': inEnglish.length === 0,
   }, since(began));
 }
 
@@ -180,9 +216,9 @@ function waitingBranch() {
     .split('\n').find((name) => name && git(copy, 'ls-tree', '--name-only', name, '--', TEXTS)) ?? null;
 }
 
-/** Drops what is not committed, so that only commits reach a review pack. Ignored files, the packs among them, stay. */
+/** Drops what is not committed, staged files too, so that only commits reach a review pack. Ignored files, the packs among them, stay. */
 function restore() {
-  git(copy, 'checkout', '-q', '--', '.');
+  git(copy, 'reset', '-q', '--hard', 'HEAD');
   git(copy, 'clean', '-q', '-f', '-d');
 }
 
@@ -204,8 +240,8 @@ function buildPack(round, base) {
   fs.writeFileSync(path.join(out, `pack-round${round}.txt`), `${checked.out}\n${packed.out}`);
   const head = git(copy, 'rev-parse', 'HEAD').slice(0, 12);
   const packs = path.join(copy, '.scratch/_tmp/review');
-  const name = packed.status === 0 && fs.readdirSync(packs).find((d) => d.startsWith(head));
-  return name ? { dir: path.join('.scratch/_tmp/review', name), out: packed.out } : { dir: null, out: packed.out };
+  const name = checked.status === 0 && packed.status === 0 && fs.readdirSync(packs).find((d) => d.startsWith(head));
+  return { dir: name ? path.join('.scratch/_tmp/review', name) : null, out: `${checked.status === 0 ? '' : checked.out}${packed.out}` };
 }
 
 /** One round: the reviewers that the pack asks for, side by side, each with its own brief and findings file. */
@@ -239,7 +275,7 @@ async function review(base) {
   const began = Date.now();
   const story = [];
   let pack = buildPack(1, base);
-  if (!pack.dir) return row('8 review', 'review.mjs pack', pack.out.slice(-300), { 'the pack is built': false }, since(began));
+  if (!pack.dir) return row(STEPS[7], 'review.mjs pack', pack.out.slice(-300), { 'the check of the task passes and the pack is built': false }, since(began));
   let result = await reviewRound(1, pack.dir, []);
   const first = result.count;
   let ended = result.ended;
@@ -249,16 +285,16 @@ async function review(base) {
     restore();
     ended &&= fix.ended;
     pack = buildPack(2, base);
-    if (!pack.dir) return row('8 review', 'fix, then review.mjs pack', `${story[0]}; ${pack.out.slice(-200)}`, { 'the pack after the fix is built': false }, since(began));
+    if (!pack.dir) return row(STEPS[7], 'fix, then review.mjs pack', `${story[0]}; ${pack.out.slice(-200)}`, { 'after the fix the check of the task passes and the pack is built': false }, since(began));
     result = await reviewRound(2, pack.dir, result.files);
     ended &&= result.ended;
     story.push(`one fix, round 2: ${result.count} reviewer(s), exit ${result.status}, ${result.faults.length} blocker or major`);
   }
   const judged = node(copy, 'scripts/report/reviewed.mjs', 'F001', ...result.files);
   fs.writeFileSync(path.join(out, 'reviewed.txt'), judged.out);
-  row('8 review', 'fresh reviewers as the pack asks, then reviewed.mjs F001', `${story.join('; ')}; ${judged.out.slice(0, 120)}`, {
+  row(STEPS[7], 'fresh reviewers as the pack asks, then reviewed.mjs F001', `${story.join('; ')}; ${judged.out.slice(0, 120)}`, {
     'every session ended': ended, 'as many reviewers in the re-check as in the first round': result.count === first,
-    'the review is recorded as a pass': judged.status === 0,
+    'the last page of the review is a pass': result.status === 0, 'the review is recorded as a pass': judged.status === 0,
   }, since(began));
 }
 
@@ -273,5 +309,5 @@ try {
 }
 const cell = (v) => String(v).replace(/[|\n]/g, ' ').slice(0, 200);
 fs.writeFileSync(path.join(out, 'results.md'), `| Step | Request | What happened | Result | Failed checks | Seconds |\n|---|---|---|---|---|---|\n${rows.map((r) => `| ${r.step} | ${cell(r.request)} | ${cell(r.did)} | ${r.passed ? 'passed' : 'failed'} | ${cell(r.failed.join('; '))} | ${r.seconds} |`).join('\n')}\n`);
-console.log(`whole way: ${rows.filter((r) => r.passed).length} of ${rows.length} steps passed in ${since(began)}s, results in ${out}`);
-process.exitCode = rows.length && rows.every((r) => r.passed) ? 0 : 1;
+console.log(`whole way: ${rows.filter((r) => r.passed).length} of ${STEPS.length} steps passed in ${since(began)}s, results in ${out}`);
+process.exitCode = wholeWayPassed(rows) ? 0 : 1;

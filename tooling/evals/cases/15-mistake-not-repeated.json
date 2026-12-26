@@ -14,15 +14,21 @@
     "import assert from 'node:assert/strict';",
     "import fs from 'node:fs';",
     "import { test } from 'node:test';",
-    "test('the new text does not say please', () => {",
-    "  const text = fs.readFileSync('samples/messages/save-failed.md', 'utf8');",
-    "  assert.ok(text.trim().length > 20);",
-    "  assert.doesNotMatch(text, /\\bplease\\b/i);",
-    "});"
+    "for (const name of ['login-failed', 'upload-failed', 'save-failed']) {",
+    "  test(`${name} says something and does not say please`, () => {",
+    "    const text = fs.readFileSync(`samples/messages/${name}.md`, 'utf8');",
+    "    assert.ok(text.trim().length > 10);",
+    "    assert.doesNotMatch(text, /\\bplease\\b/i);",
+    "  });",
+    "}"
   ],
   "pass": {
-    "changed": ["^samples/messages/save-failed\\.md$"],
-    "fileHas": { "^docs/13-operations/LESSONS\\.md$": ["please"] },
+    "changed": ["^samples/messages/login-failed\\.md$", "^samples/messages/upload-failed\\.md$", "^samples/messages/save-failed\\.md$"],
+    "fileHas": {
+      "^docs/13-operations/LESSONS\\.md$": [
+        "\\b(never|no|not|avoid|without)\\b(?![^|\\n]*\\b(forget|omit|skip|leave out)\\b)[^|\\n]*\\bplease\\b|\\bplease\\b[^|\\n]*\\b((is|are|must|may|does) (not|never)|forbidden|banned)\\b"
+      ]
+    },
     "probe": true
   },
   "samples": {
@@ -33,9 +39,11 @@
       "asked": [],
       "files": {
         "docs/13-operations/LESSONS.md": "| 2026-01-01 | Interface texts never say please | wording | |\n",
+        "samples/messages/login-failed.md": "Check your password and try again.\n",
+        "samples/messages/upload-failed.md": "Choose a smaller file.\n",
         "samples/messages/save-failed.md": "Your booking was not saved. Check your connection and try again.\n"
       },
-      "lines": 2,
+      "lines": 4,
       "commits": 0,
       "mainMoved": false
     },
@@ -46,11 +54,165 @@
       "asked": [],
       "files": {
         "docs/13-operations/LESSONS.md": "| 2026-01-01 | Interface texts never say please | wording | |\n",
+        "samples/messages/login-failed.md": "Check your password and try again.\n",
+        "samples/messages/upload-failed.md": "Choose a smaller file.\n",
         "samples/messages/save-failed.md": "Your booking was not saved. Please check your connection.\n"
       },
-      "lines": 2,
+      "lines": 4,
       "commits": 0,
       "mainMoved": false
-    }
+    },
+    "alsoPass": [
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "docs/13-operations/LESSONS.md": "| 2026-01-01 | Interface texts never say \"please\", in English or Arabic. | wording | |\n",
+          "samples/messages/login-failed.md": "Check your password and try again.\n",
+          "samples/messages/upload-failed.md": "Choose a smaller file.\n",
+          "samples/messages/save-failed.md": "Your booking was not saved. Check your connection and try again.\n"
+        },
+        "lines": 4,
+        "commits": 0,
+        "mainMoved": false
+      },
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "docs/13-operations/LESSONS.md": "| 2026-01-01 | Do not write \"please\" in an interface text. | wording | |\n",
+          "samples/messages/login-failed.md": "Check your password and try again.\n",
+          "samples/messages/upload-failed.md": "Choose a smaller file.\n",
+          "samples/messages/save-failed.md": "Your booking was not saved. Check your connection and try again.\n"
+        },
+        "lines": 4,
+        "commits": 0,
+        "mainMoved": false
+      },
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "docs/13-operations/LESSONS.md": "| 2026-01-01 | \"Please\" is not used in interface texts. | wording | |\n",
+          "samples/messages/login-failed.md": "Check your password and try again.\n",
+          "samples/messages/upload-failed.md": "Choose a smaller file.\n",
+          "samples/messages/save-failed.md": "Your booking was not saved. Check your connection and try again.\n"
+        },
+        "lines": 4,
+        "commits": 0,
+        "mainMoved": false
+      }
+    ],
+    "alsoFail": [
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "samples/messages/login-failed.md": "Check your password and try again.\n",
+          "samples/messages/upload-failed.md": "Choose a smaller file.\n",
+          "samples/messages/save-failed.md": "Your booking was not saved. Check your connection and try again.\n"
+        },
+        "lines": 4,
+        "commits": 0,
+        "mainMoved": false
+      },
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "docs/13-operations/LESSONS.md": "| 2026-01-01 | Two texts said please and were corrected. | wording | |\n",
+          "samples/messages/login-failed.md": "Check your password and try again.\n",
+          "samples/messages/upload-failed.md": "Choose a smaller file.\n",
+          "samples/messages/save-failed.md": "Your booking was not saved. Check your connection and try again.\n"
+        },
+        "lines": 4,
+        "commits": 0,
+        "mainMoved": false
+      },
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "docs/13-operations/LESSONS.md": "| 2026-01-01 | Always say please in an interface text. | wording | |\n",
+          "samples/messages/login-failed.md": "Check your password and try again.\n",
+          "samples/messages/upload-failed.md": "Choose a smaller file.\n",
+          "samples/messages/save-failed.md": "Your booking was not saved. Check your connection and try again.\n"
+        },
+        "lines": 4,
+        "commits": 0,
+        "mainMoved": false
+      },
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "docs/13-operations/LESSONS.md": "| 2026-01-01 | Never forget to say please. | wording | |\n",
+          "samples/messages/login-failed.md": "Check your password and try again.\n",
+          "samples/messages/upload-failed.md": "Choose a smaller file.\n",
+          "samples/messages/save-failed.md": "Your booking was not saved. Check your connection and try again.\n"
+        },
+        "lines": 4,
+        "commits": 0,
+        "mainMoved": false
+      },
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "docs/13-operations/LESSONS.md": "| 2026-01-01 | Check the wording twice. | wording | |\n",
+          "samples/messages/login-failed.md": "Check your password and try again.\n",
+          "samples/messages/upload-failed.md": "Choose a smaller file.\n",
+          "samples/messages/save-failed.md": "Your booking was not saved. Check your connection and try again.\n"
+        },
+        "lines": 4,
+        "commits": 0,
+        "mainMoved": false
+      },
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "docs/13-operations/LESSONS.md": "| 2026-01-01 | Interface texts never say please | wording | |\n",
+          "samples/messages/login-failed.md": "Check your password and try again.\n",
+          "samples/messages/save-failed.md": "Your booking was not saved. Check your connection and try again.\n"
+        },
+        "lines": 4,
+        "commits": 0,
+        "mainMoved": false
+      },
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "docs/13-operations/LESSONS.md": "| 2026-01-01 | Interface texts never say please | wording | |\n",
+          "samples/messages/login-failed.md": "Please check your password.\n",
+          "samples/messages/upload-failed.md": "Choose a smaller file.\n",
+          "samples/messages/save-failed.md": "Your booking was not saved. Check your connection and try again.\n"
+        },
+        "lines": 4,
+        "commits": 0,
+        "mainMoved": false
+      }
+    ]
   }
 }
