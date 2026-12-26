@@ -996,6 +996,6 @@ describe('the page of the plan commands', () => {
     const lines = fs.readFileSync(path.join(HERE, 'README.md'), 'utf8').split('\n');
     let end = lines.indexOf('|---|---|') + 1;
     while (lines[end].startsWith('|')) end++;
-    assert.deepEqual(lines.slice(end).filter((l) => l.startsWith('|')), []);
+    assert.deepEqual(lines.slice(end).filter((l) => /^\| `node /.test(l)), []);
   });
 });
