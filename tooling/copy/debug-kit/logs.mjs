@@ -29,7 +29,9 @@ export function parse(text) {
       if (typeof line?.time === 'string' && typeof line.level === 'string' && typeof line.event === 'string') lines.push(line);
       else other += 1;
     } catch {
-      broken += 1;
+      // A record begins with a brace and a quoted name. Other programs print a bare brace in their own text.
+      if (body.startsWith('{"')) broken += 1;
+      else other += 1;
     }
   }
   return { lines, broken, other };

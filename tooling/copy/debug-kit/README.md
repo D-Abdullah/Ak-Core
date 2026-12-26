@@ -6,7 +6,7 @@
 |---|---|
 | `trace.mjs <id> [logs]` | The story of one trace, record, job, message or device, first failure marked, gaps named |
 | `errors.mjs [--all] [logs]` | New warnings and errors since the last run, remembered for each log file (`.scratch/debug-kit/errors.state`). Says how many lines it read; ends with 1 when it could read none |
-| `alerts.mjs [--now <time>] [logs]` | The four alerts, each with its page in `runbooks/`; ends with 1 when one fires, 2 when it read nothing |
+| `alerts.mjs [--now <time>] [logs]` | The four alerts, each with its page in `runbooks/`; ends with 1 when one fires, 2 when the logs could not be read, or not whole, and none fires |
 | `source.mjs` | Used by `trace`: the source line of a browser error, from the source maps |
 | `device-sim.mjs` | A device without hardware, and the checks of its receiver |
 | `stuck-work.sql` | Stuck or repeated work in the database, read only |

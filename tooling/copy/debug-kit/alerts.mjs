@@ -1,6 +1,7 @@
 // Four alerts, all for symptoms a user or the business feels, checked against the logs. Each that fires names
 // its runbook and one trace to start with. It sends nothing and runs only when somebody, or a scheduler of the
-// project, runs it. Ends with 0 when all is quiet, 1 when an alert fires, 2 when no line could be read.
+// project, runs it. Ends with 0 when all is quiet, 1 when an alert fires, 2 when the logs could not be read, or
+// not whole, and nothing fires. It judges one moment: lines later than that are not looked at.
 //   node alerts.mjs [--now <ISO time>] [file or folder of logs ...]     for saved logs, give the time to judge
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -23,19 +24,26 @@ const BROKEN_PAGES_MIN = 5;
 const RULES = {
   'payment-failed': (lines, now) => lines.filter((l) => CRITICAL.has(l.code) && now - when(l) <= CRITICAL_MS),
   backlog: (lines, now) => {
-    const has = (event, name, id) => lines.some((l) => l.event === event && l[name] === id);
-    // The line of a new event is written before the commit: after a failed request it may never have existed.
-    const rolledBack = new Set(lines.filter((l) => l.event === 'request.failed').map((l) => l.traceId));
-    return lines.filter(
-      (l) =>
-        l.event === 'outbox.added' &&
-        now - when(l) > WAITING_MS &&
-        !rolledBack.has(l.traceId) &&
-        !(has('outbox.published', 'eventId', l.eventId) && has('job.started', 'jobId', l.eventId)),
-    );
+    const ids = (event, name) => new Set(lines.filter((l) => l.event === event).map((l) => l[name]));
+    const published = ids('outbox.published', 'eventId');
+    const started = ids('job.started', 'jobId');
+    // The line of a new event is written before the commit: after a failure it may never have existed.
+    const lastFailure = new Map();
+    for (const l of lines.filter((l) => l.event === 'request.failed' || l.event === 'job.failed')) {
+      lastFailure.set(l.traceId, Math.max(when(l), lastFailure.get(l.traceId) ?? 0));
+    }
+    return lines.filter((l) => {
+      if (l.event !== 'outbox.added' || now - when(l) <= WAITING_MS) return false;
+      // A published event was committed, whatever else failed on its trace.
+      if (published.has(l.eventId)) return !started.has(l.eventId);
+      return !(lastFailure.get(l.traceId) >= when(l));
+    });
   },
-  'silent-device': (lines) =>
-    lines.filter((l) => l.code === 'DEVICE_SILENT' && !lines.some((m) => m.event === 'device.message' && m.deviceId === l.deviceId && when(m) > when(l))),
+  'silent-device': (lines) => {
+    const heard = new Map();
+    for (const l of lines.filter((l) => l.event === 'device.message')) heard.set(l.deviceId, Math.max(when(l), heard.get(l.deviceId) ?? 0));
+    return lines.filter((l) => l.code === 'DEVICE_SILENT' && !(heard.get(l.deviceId) > when(l)));
+  },
   'error-rate': (lines, now) => {
     const recent = lines.filter((l) => now - when(l) <= RATE_MS);
     const requests = recent.filter((l) => l.event === 'request.done');
@@ -46,30 +54,52 @@ const RULES = {
   },
 };
 
-/** The alerts that fire for these lines at `now`, each with the lines that made it fire. */
+/** What had happened at `now`. A line without a readable time cannot be placed, so it is not judged. */
+const upTo = (lines, now) => lines.filter((l) => when(l) && when(l) <= now);
+
+/** The alerts that fire for these lines at `now`, each with the lines that made it fire. All judge the same lines. */
 export function firing(lines, now) {
+  const seen = upTo(lines, now);
   return Object.entries(RULES).flatMap(([name, rule]) => {
-    const found = rule(lines, now);
+    const found = rule(seen, now);
     return found.length ? [{ name, found, runbook: fileURLToPath(new URL(`runbooks/${name}.md`, import.meta.url)) }] : [];
   });
+}
+
+/** Prints what fires, and says when the logs could not be read whole: then silence is no good news. */
+function report(paths, now) {
+  let text;
+  try {
+    text = read(paths);
+  } catch (error) {
+    process.stdout.write(`${clean(`The logs could not be read: ${error.message}`)}\nThis does not mean that all is well.\n`);
+    return 2;
+  }
+  const { lines, broken } = parse(text);
+  const unread = broken + lines.filter((l) => !when(l)).length;
+  if (unread) process.stdout.write(`${unread} line(s) could not be read: the result is incomplete.\n`);
+  const judged = upTo(lines, now).length;
+  if (!judged) {
+    process.stdout.write('No line up to that time could be read. This does not mean that all is well.\n');
+    return 2;
+  }
+  const alerts = firing(lines, now);
+  for (const { name, found, runbook } of alerts) {
+    const last = found.at(-1);
+    process.stdout.write(`${clean(`ALERT ${name}: ${found.length} line(s), newest ${last.time}, trace ${last.traceId}`)}\n  Runbook: ${runbook}\n`);
+  }
+  if (alerts.length) return 1;
+  if (unread) {
+    process.stdout.write(`No alert in the ${judged} line(s) that were read.\n`);
+    return 2;
+  }
+  process.stdout.write(`No alert. Read ${judged} line(s).\n`);
+  return 0;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { now: { type: 'string' } } });
   const now = values.now ? Date.parse(values.now) : Date.now();
   if (Number.isNaN(now)) throw new Error('--now is not a time.');
-  const { lines } = parse(read(positionals));
-  const alerts = firing(lines, now);
-  if (!lines.length) {
-    process.stdout.write('No line could be read. This does not mean that all is well.\n');
-    process.exitCode = 2;
-  } else if (!alerts.length) {
-    process.stdout.write(`No alert. Read ${lines.length} line(s).\n`);
-  } else {
-    for (const { name, found, runbook } of alerts) {
-      const last = found.at(-1);
-      process.stdout.write(`${clean(`ALERT ${name}: ${found.length} line(s), newest ${last.time}, trace ${last.traceId}`)}\n  Runbook: ${runbook}\n`);
-    }
-    process.exitCode = 1;
-  }
+  process.exitCode = report(positionals, now);
 }

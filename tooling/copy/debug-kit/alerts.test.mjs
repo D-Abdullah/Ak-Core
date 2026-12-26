@@ -70,3 +70,77 @@ test('the command ends with 1 and names the runbook, with 0 when quiet, with 2 w
   assert.equal(run(healthy).status, 0);
   assert.equal(run([]).status, 2);
 });
+
+test('a failed request does not hide an event that was published and never taken', () => {
+  const published = [at(120, 'outbox.added', { eventId: 'e5' }), at(119, 'outbox.published', { eventId: 'e5' })];
+  assert.deepEqual(names([...published, at(118, 'request.failed', { status: 500 })]), ['backlog']);
+  // A failure that came before the event cannot have rolled it back.
+  assert.deepEqual(names([at(121, 'request.failed', { status: 400 }), at(120, 'outbox.added', { eventId: 'e6' })]), ['backlog']);
+  // A job that failed rolls back its own event too.
+  assert.deepEqual(names([at(120, 'outbox.added', { eventId: 'e7' }), at(119, 'job.failed', { jobId: 'e0', code: 'JOB_FAILED' })]), []);
+});
+
+test('lines after the time asked about change nothing, for any of the four alerts', () => {
+  const cases = {
+    'payment-failed': [[], [at(-30, 'payment.no_answer', { code: 'PAYMENT_UNKNOWN' })]],
+    backlog: [[at(120, 'outbox.added', { eventId: 'e8' })], [at(-30, 'outbox.published', { eventId: 'e8' }), at(-31, 'job.started', { jobId: 'e8' })]],
+    'silent-device': [[at(10, 'device.silent', { code: 'DEVICE_SILENT', deviceId: 'd1' })], [at(-30, 'device.message', { deviceId: 'd1' })]],
+    'error-rate': [[1, 2, 3].map((s) => at(s, 'request.done', { status: 503 })), Array.from({ length: 200 }, () => at(-30, 'request.done', { status: 200 }))],
+  };
+  for (const [name, [then, later]] of Object.entries(cases)) {
+    assert.deepEqual(firing([...then, ...later], NOW), firing(then, NOW), name);
+    if (then.length) assert.deepEqual(names(then), [name]);
+  }
+});
+
+test('lines that cannot be read make the result incomplete, and the text of other programs does not', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'alerts-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const run = (text, file = 'a.log') => {
+    writeFileSync(join(cwd, 'a.log'), text);
+    const script = fileURLToPath(new URL('alerts.mjs', import.meta.url));
+    return spawnSync(process.execPath, [script, '--now', new Date(NOW).toISOString(), file], { cwd, encoding: 'utf8' });
+  };
+  const good = healthy.map((l) => JSON.stringify(l)).join('\n');
+  const cut = run(`${good}\n{"time":"2026-12-25T11:59:59.000Z","level":"warn","event":"payment.no_ans`);
+  assert.equal(cut.status, 2);
+  assert.match(cut.stdout, /1 line\(s\) could not be read: the result is incomplete/);
+  assert.doesNotMatch(cut.stdout, /No alert\. Read/);
+  // A record whose time cannot be read cannot be judged either.
+  const untimed = run(`${good}\n${JSON.stringify({ ...at(1, 'a.b'), time: 'soon' })}`);
+  assert.equal(untimed.status, 2);
+  assert.match(untimed.stdout, /1 line\(s\) could not be read/);
+  // What fires is still shown.
+  const fired = run(`${JSON.stringify(at(10, 'payment.no_answer', { code: 'PAYMENT_UNKNOWN' }))}\n{"time":"2026`);
+  assert.equal(fired.status, 1);
+  assert.match(fired.stdout, /ALERT payment-failed/);
+  assert.match(fired.stdout, /1 line\(s\) could not be read/);
+  const others = [
+    'postgres-1  | 2026-12-25 11:59:00.000 UTC [1] LOG:  database system is ready',
+    'valkey-1    | 1:M 25 Dec 2026 11:59:00.000 * Ready to accept connections',
+    'web-1       | {"level":"info","ts":1798200000,"msg":"serving"}',
+    'api-1       | { code: 1 }',
+    'api-1       | {',
+  ];
+  const mixed = run(`${others.join('\n')}\n${good}`);
+  assert.equal(mixed.status, 0, mixed.stdout);
+  const missing = run(good, 'no-such.log');
+  assert.equal(missing.status, 2);
+  assert.match(missing.stdout, /could not be read/);
+});
+
+test('twice the records cost about twice the reads, not four times', () => {
+  const reads = (count) => {
+    let total = 0;
+    const counted = (line) =>
+      Object.defineProperties({ ...line }, Object.fromEntries(['event', 'traceId'].map((name) => [name, { enumerable: true, get: () => ((total += 1), line[name]) }])));
+    const lines = Array.from({ length: count }, (_, i) => [
+      at(120, 'outbox.added', { eventId: `e${i}`, traceId: String(i) }),
+      at(120, 'device.silent', { code: 'DEVICE_SILENT', deviceId: `d${i}`, traceId: String(i) }),
+    ]).flat();
+    firing(lines.map(counted), NOW);
+    return total;
+  };
+  const [once, twice] = [reads(200), reads(400)];
+  assert.ok(twice < 3 * once, `${once} reads, then ${twice}`);
+});
