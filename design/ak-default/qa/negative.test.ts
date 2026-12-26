@@ -15,6 +15,7 @@ import { merge, split, type Part } from './gate-parts.ts';
 import { entriesOf } from './gate-known.ts';
 import { releaseProblem } from './gate-release.ts';
 import { approvalRecordProblems } from '../source/check-approval.ts';
+import { readSettings } from '../source/checks.ts';
 import { contrastReport, contrastRows, lcOf } from './gate-contrast.ts';
 import { loadSteady, NETWORK_CHANGED } from './gate-load.ts';
 
@@ -342,6 +343,18 @@ const forestGone: Setup = (d) => rmSync(join(d, 'exports', 'expo', 'brands', 'de
 const forestSkipped = src('build.ts', 'of EXPO_BRANDS) w(', "of EXPO_BRANDS) if (name !== 'demo-forest') w(");
 const theme = (rules: string): Setup => (d) => writeFileSync(join(d, 'exports', 'brands', 'second.css'), `${rules}\n`);
 const shippedScript = (text: string): Setup => (d) => { const f = join(d, 'exports', 'web', 'ak-preferences.js'); writeFileSync(f, `${readFileSync(f, 'utf8')}${text}\n`); };
+// ── The settings of one project (source/project-settings.json). Every fault of the file stops the build with the key that is wrong, AK-Core cannot shorten
+// its own words, and a copy with other words and its own glossary builds. The copy exists only in the folder of the case.
+const SETTINGS = join('source', 'project-settings.json');
+const settingsText = (text: string): Setup => (d) => writeFileSync(join(d, SETTINGS), text);
+const settings = (change: (s: any) => void): Setup => (d) => { const f = join(d, SETTINGS), s = JSON.parse(readFileSync(f, 'utf8')); change(s); writeFileSync(f, JSON.stringify(s)); };
+const says = (rest: string) => [new RegExp(`source/project-settings\\.json: ${rest}`)];
+const COPY_WORDS = { english: ['casino'], arabicNouns: ['كازينو'], arabicNounsWithArticle: [], arabicVerbs: [], patterns: [], reason: 'A sample copy that books halls for weddings' };
+const asCopy = (words: object): Setup => settings((s) => { s.project = 'Sample Copy'; s.productName = 'Sample Design'; s.currency = 'USD'; s.domainWords = words; s.bannedWords = [{ term: 'Casino', pattern: 'Casino' }]; });
+// the glossary of the copy allows the two words that the statuses of its trade need
+const copyGlossary: Setup = all(src('templates/content.md.tpl', '| مؤكَّد | Approved |', '| مؤكَّد | - |'), src('templates/content.md.tpl', '| قيد المراجعة | Pending |', '| قيد المراجعة | - |'));
+const copyPage = copy('<p>Pending</p><p>Approved</p><p>A wedding next week</p>');
+
 const BUILDS: Build[] = [
   { id: 'F5-0', what: 'the source as it is builds', change: () => {}, expect: 'clean' },
   { id: 'F5-1', what: 'DTCG: a wrong blur in a dark shadow', change: inSets("modeSets.dark.elevation['1'].$value[1].blur.value = 99;"), expect: [/exports\/dtcg \(dark, default\): elevation\.1 is not the shadow of --elevation-1/] },
@@ -467,8 +480,39 @@ const BUILDS: Build[] = [
   { id: 'RC-1', what: 'a recipe that names a card which does not exist', change: src('templates/recipes.md.tpl', '`TemplateAppStates`', '`TemplateNoSuchPage`'), expect: [/templates\/recipes\.md\.tpl: TemplateNoSuchPage is no card/] },
   { id: 'T37-mail1', what: 'a rule of the messages that no email program could get inline', change: src('css/page-commerce.css', '.ak-com-mail__brand { font-weight', '.ak-com-mail__brand { box-shadow: var(--elevation-1); font-weight'), expect: [/\.ak-com-mail__brand \{ box-shadow: var\(--elevation-1\) \} cannot be written inline/] },
   { id: 'T37-mail2', what: 'a token of the messages with no plain value', change: src('css/page-commerce.css', '.ak-com-mail__brand { font-weight', '.ak-com-mail__brand { padding: var(--font-size-display-lg); font-weight'), expect: [/\.ak-com-mail__brand \{ padding: var\(--font-size-display-lg\) \} cannot be written inline/] },
+  { id: 'SET-1', what: 'the settings file is gone', change: (d) => rmSync(join(d, SETTINGS)), expect: says('expected the file to be there') },
+  { id: 'SET-2', what: 'the settings file is not JSON', change: settingsText('{ "project": "AK-Core", '), expect: says('expected valid JSON') },
+  { id: 'SET-3', what: 'the settings file is emptied', change: settingsText(''), expect: says('expected valid JSON') },
+  { id: 'SET-4', what: 'the settings file is an empty object', change: settingsText('{}'), expect: says('project: expected this key; it is missing') },
+  { id: 'SET-5', what: 'a key is missing', change: settings((s) => { delete s.currency; }), expect: says('currency: expected this key') },
+  { id: 'SET-6', what: 'a misspelled key beside the right ones', change: settings((s) => { s.domainWord = {}; }), expect: says('domainWord: expected no such key') },
+  { id: 'SET-7', what: 'a list where a text belongs', change: settings((s) => { s.currency = ['XXX']; }), expect: says('currency: expected an ISO 4217 code') },
+  { id: 'SET-8', what: 'the banned words are an empty list', change: settings((s) => { s.bannedWords = []; }), expect: says('bannedWords: expected a list that is not empty') },
+  { id: 'SET-9', what: 'a second key of the same name further down replaces the first', change: (d) => edit(join(d, SETTINGS), /\n\}\n$/, ',\n  "bannedWords": [{ "term": "x", "pattern": "x" }]\n}\n'), expect: says('bannedWords: expected the key only once') },
+  { id: 'SET-10', what: 'a flag that makes a pattern skip hits', change: settings((s) => { s.bannedWords[0].flags = 'g'; }), expect: says('bannedWords\\[0\\]\\.flags: expected') },
+  { id: 'SET-11', what: 'a pattern name that does not exist', change: settings((s) => { s.domainWords.patterns[0] = 'choose'; }), expect: says('domainWords\\.patterns\\[0\\]: expected one of') },
+  { id: 'SET-12', what: 'a waiting version that calls itself approved', change: settings((s) => { s.pendingReleaseStatus = 'APPROVED, nothing is pending'; }), expect: says('pendingReleaseStatus: expected') },
+  // AK-Core cannot make its own checks smaller, not by the lists, not by switching off and not by another name
+  { id: 'SET-A1', what: 'AK-Core drops one domain word', change: settings((s) => { s.domainWords.english = s.domainWords.english.filter((x: string) => x !== 'wedding'); }), expect: says('domainWords\\.english: expected the full list of AK-Core; missing: wedding') },
+  { id: 'SET-A2', what: 'AK-Core drops one Arabic word', change: settings((s) => { s.domainWords.arabicNouns.pop(); }), expect: says('domainWords\\.arabicNouns: expected the full list of AK-Core') },
+  { id: 'SET-A3', what: 'AK-Core drops a pattern', change: settings((s) => { s.domainWords.patterns.pop(); }), expect: says('domainWords\\.patterns: expected the full list of AK-Core') },
+  { id: 'SET-A4', what: 'AK-Core keeps a banned word with a pattern that matches nothing', change: settings((s) => { s.bannedWords[0].pattern = '(?!x)x'; }), expect: says('bannedWords: expected the full list of AK-Core; missing or changed: Deposit') },
+  { id: 'SET-A5', what: 'AK-Core switches the domain words off', change: settings((s) => { s.domainWords = { off: 'Not wanted in this project any more' }; }), expect: says('domainWords\\.off: expected the word lists') },
+  { id: 'SET-A6', what: 'AK-Core takes another name to get out of its lists', change: settings((s) => { s.project = 'AK Core'; s.domainWords.english = ['casino']; }), expect: says('domainWords\\.reason: expected this key') },
+  { id: 'SET-A7', what: 'AK-Core drops a term of its glossary', change: src('templates/content.md.tpl', '| قيد المراجعة | Pending |', '| قيد المراجعة | - |'), expect: [/content\.md\.tpl: AK-Core keeps its glossary; "Pending" is no longer refused/] },
+  { id: 'SET-A8', what: 'a term that was refused everywhere is now refused only alone', change: src('templates/content.md.tpl', '| Approved |', '| Approved (alone) |'), expect: [/content\.md\.tpl: AK-Core keeps its glossary; "Approved" is no longer refused/] },
+  { id: 'SET-A9', what: 'the glossary table is gone', change: (d) => writeFileSync(join(d, 'source', 'templates', 'content.md.tpl'), '# Content and glossary\n'), old: 'reports', expect: [/content\.md\.tpl: expected at least one term/] },
+  // the same page here and in a copy
+  { id: 'SET-C1', what: 'here a page with "Pending", "Approved" and a word of another trade is refused', change: copyPage, old: 'reports', expect: [banned('Pending'), banned('Approved'), /Divider\/preview\.html:\d+: domain term "wedding"/] },
+  { id: 'SET-C2', what: 'the same page builds in a copy with its own words, names, currency and glossary', change: all(asCopy(COPY_WORDS), copyGlossary, copyPage), old: 'reports', expect: 'clean' },
+  { id: 'SET-C3', what: 'the same page builds in a copy that switches the domain words off with a reason', change: all(asCopy({ off: 'This copy sells weddings, so no word of it is out of place' }), copyGlossary, copyPage), old: 'reports', expect: 'clean' },
+  { id: 'SET-C4', what: 'a copy is held to its own words', change: all(asCopy(COPY_WORDS), copy('<p>casino</p><p>الكازينو</p>')), expect: [/domain term "casino"/, /domain term "الكازينو"/] },
+  { id: 'SET-C5', what: 'a copy switches the check off without a reason', change: all(asCopy({ off: '' })), expect: says('domainWords\\.off: expected a written reason') },
+  { id: 'SET-C6', what: 'a copy empties its English words', change: asCopy({ ...COPY_WORDS, english: [] }), expect: says('domainWords\\.english: expected a list that is not empty') },
 ];
-const LIST: (Case | Check | Build)[] = [...CASES, ...PARTS, ...CHECKS, ...BUILDS];
+// the tracked file of this repository itself: without the name "AK-Core" in it, the build no longer holds the lists to AK-Core's own
+const OWN: Check = { id: 'SET-OWN', what: 'the settings of this repository are those of AK-Core', check: () => { const s = readSettings(join(ROOT, SETTINGS)); return s.project === 'AK-Core' ? '' : `the project is "${s.project}"`; } };
+const LIST: (Case | Check | Build)[] = [...CASES, ...PARTS, ...CHECKS, ...BUILDS, OWN];
 const unknown = (WANTED ?? []).filter((w) => !LIST.some((c) => c.id.startsWith(w))); if (unknown.length) { console.error(`unknown --case: ${unknown.join(', ')}`); process.exit(2); }
 const run = async (c: Case): Promise<{ ok: boolean; got: string }> => {
   const d = mkdtempSync(join(tmpdir(), 'ak-qa-neg-'));
