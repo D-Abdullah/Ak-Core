@@ -1,0 +1,181 @@
+<div class="ak-shell ak-shell--admin ak-wrk body-sm" data-ak-platform="admin" data-ak-component="TemplateAdminList" data-ak-variant="requests">
+  <a class="ak-skip-link ak-sr-only label" href="requests#requests-main">{{ texts().skip }}</a>
+  <aside class="ak-sidebar">
+    <div class="ak-sidebar__head"><span class="ak-topnav__brand ak-sidebar__brand" [title]="texts().brand">{{ texts().brand }}</span></div>
+    <nav class="ak-sidebar__body" [attr.aria-label]="texts().mainNav">
+      <ng-container [ngTemplateOutlet]="links" />
+    </nav>
+    <div class="ak-sidebar__foot"><ng-container [ngTemplateOutlet]="otherLanguage" /></div>
+  </aside>
+  <dialog class="ak-drawer body-md" popover id="requests-menu" closedby="any" [attr.aria-label]="texts().menu">
+    <div class="ak-drawer__header">
+      <span class="ak-topnav__brand" [title]="texts().brand">{{ texts().brand }}</span>
+      <button type="button" class="ak-iconbtn" data-variant="ghost" [attr.aria-label]="texts().closeMenu" popovertarget="requests-menu" popovertargetaction="hide" commandfor="requests-menu" command="close" autofocus><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-close" /></svg></button>
+    </div>
+    <nav class="ak-drawer__body" [attr.aria-label]="texts().siteMenu">
+      <ng-container [ngTemplateOutlet]="links" />
+    </nav>
+    <div class="ak-drawer__footer"><ng-container [ngTemplateOutlet]="otherLanguage" /></div>
+  </dialog>
+  <main class="ak-shell__main" id="requests-main" tabindex="-1">
+    <div class="ak-pagehead">
+      <div>
+        <button type="button" class="ak-iconbtn ak-shell__menu" data-variant="ghost" [attr.aria-label]="texts().menu" popovertarget="requests-menu" commandfor="requests-menu" command="show-modal"><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-menu" /></svg></button>
+        <div class="ak-wrk-head">
+          <h1 class="heading-lg">{{ texts().requests }}</h1>
+          @if (list(); as data) {
+            <p class="ak-wrk-head__sub">{{ data.scope }}</p>
+          }
+        </div>
+      </div>
+      @if (!list() || total()) {
+        <div class="ak-pagehead__actions">
+          <button type="button" class="ak-btn" [attr.data-variant]="readError() && !list() ? 'secondary' : 'primary'"><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-plus" /></svg><span>{{ texts().start }}</span></button>
+        </div>
+      }
+    </div>
+    @if (!list() || total()) {
+      <div class="ak-wrk-tools">
+        <div class="ak-control ak-search">
+          <svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-search" /></svg>
+          <input #searchField type="search" data-search [attr.aria-label]="texts().search" [placeholder]="texts().searchHint" [value]="query()" (input)="search($any($event.target).value)" />
+        </div>
+        <fieldset class="ak-segmented">
+          <legend class="ak-sr-only">{{ texts().show }}</legend>
+          @for (kind of filters; track kind) {
+            <label><input type="radio" name="requests-filter" [value]="kind" [checked]="filter() === kind" (change)="show(kind)" />{{ texts()[kind] }}</label>
+          }
+        </fieldset>
+      </div>
+    }
+
+    @if (list(); as data) {
+      @if (data.items.length) {
+        <div class="ak-wrk-line">
+          <label class="ak-check" data-all-label [hidden]="!shownCount()">
+            <input type="checkbox" data-all [checked]="allSelected()" [indeterminate]="someSelected()" (change)="pickAll($any($event.target).checked)" />
+            <span>{{ texts().selectAll }}</span>
+          </label>
+          <p class="ak-wrk-count caption" role="status" data-count>{{ countText() }}</p>
+        </div>
+        <div data-bulk [hidden]="!selectedCount()">
+          <div class="ak-bulkbar body-sm" role="region" [attr.aria-label]="texts().bulk">
+            <span class="ak-bulkbar__count" data-selected-count>{{ selectedText() }}</span>
+            <!-- Busy rather than disabled: a disabled button would drop the keyboard focus. -->
+            <button type="button" class="ak-btn" data-variant="ghost" data-size="sm" data-take [attr.aria-busy]="taking() ? 'true' : null" (click)="take()"><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-user" /></svg><span>{{ texts().take }}</span></button>
+            <button type="button" class="ak-btn" data-variant="ghost" data-size="sm"><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-download" /></svg><span>{{ texts().export }}</span></button>
+            <button type="button" class="ak-iconbtn" data-variant="ghost" data-size="sm" data-clear-selection [attr.aria-label]="texts().clear" (click)="clearSelection()"><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-close" /></svg></button>
+          </div>
+        </div>
+        @if (takeError(); as failed) {
+          <div class="ak-alert body-sm" data-tone="danger" role="alert" data-ak-component="Alert">
+            <svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-alert-octagon" /></svg>
+            <div class="ak-alert__body">
+              <strong>{{ texts().takeFailedTitle }}</strong>
+              <p>{{ texts().takeFailedText }}</p>
+              <p class="caption">{{ texts().reference }} <bdi class="ak-id">{{ failed.traceId }}</bdi></p>
+            </div>
+          </div>
+        }
+        <p class="ak-wrk-done body-sm" role="status" data-done>{{ doneText() }}</p>
+        <div class="ak-table-wrap" tabindex="0" role="region" [attr.aria-label]="texts().tableRegion" data-stack data-table [hidden]="!shownCount()">
+          <table class="ak-table" role="table">
+            <caption class="ak-sr-only">{{ texts().requests }}</caption>
+            <ng-container [ngTemplateOutlet]="head" />
+            <tbody role="rowgroup">
+              @for (item of data.items; track item.id) {
+                <tr role="row" [hidden]="!isShown(item.id)" [attr.data-selected]="isPicked(item.id) ? '' : null">
+                  <td role="cell" data-select>
+                    <label class="ak-check"><input type="checkbox" [attr.aria-label]="texts().select.replace('#n', '' + item.number)" [checked]="isPicked(item.id)" (change)="pick(item.id, $any($event.target).checked)" /></label>
+                  </td>
+                  <td role="cell"><a class="ak-link" data-standalone href="requests"><bdi>{{ item.title }}</bdi></a></td>
+                  <td role="cell" [attr.data-label]="texts().number"><span class="ak-id">{{ item.number }}</span></td>
+                  <td role="cell" [attr.data-label]="texts().from"><bdi>{{ item.from }}</bdi></td>
+                  <td role="cell" [attr.data-label]="texts().with" data-owner-cell>
+                    <bdi>{{ item.assignee?.name ?? texts().nobody }}</bdi>
+                  </td>
+                  <td role="cell" [attr.data-label]="texts().status"><span class="ak-status caption" [attr.data-tone]="statuses[item.status].tone">{{ statuses[item.status].name[language()] }}</span></td>
+                  <td role="cell" [attr.data-label]="texts().replyBy"><time [attr.datetime]="item.replyBy">{{ date(item.replyBy) }}</time></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div data-none [hidden]="!!shownCount()">
+          <div class="ak-empty">
+            <svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-search" /></svg>
+            <h2 class="heading-sm">{{ texts().noneTitle }}</h2>
+            <p>{{ texts().noneText }}</p>
+            <button type="button" class="ak-btn" data-variant="secondary" data-reset (click)="reset()">{{ texts().showAll }}</button>
+          </div>
+        </div>
+      } @else {
+        <div class="ak-state" data-ak-component="EmptyState" data-ak-variant="first-use">
+          <span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-ticket" /></svg></span>
+          <h2 class="heading-md">{{ texts().emptyTitle }}</h2>
+          <p class="body-sm">{{ texts().emptyText }}</p>
+          <div class="ak-state__actions">
+            <button type="button" class="ak-btn" data-variant="primary"><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-plus" /></svg><span>{{ texts().add }}</span></button>
+          </div>
+        </div>
+      }
+    } @else if (readError(); as failed) {
+      <div class="ak-state" data-tone="danger" role="alert">
+        <span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-alert-octagon" /></svg></span>
+        <h2 class="heading-md">{{ texts().failedTitle }}</h2>
+        <p class="body-sm">{{ texts().failedText }}</p>
+        <div class="ak-state__actions">
+          <button type="button" class="ak-btn" data-variant="primary" data-reload (click)="load()"><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-refresh" /></svg><span>{{ texts().reload }}</span></button>
+        </div>
+        <p class="ak-state__ref caption">{{ texts().reference }} <bdi class="ak-id">{{ failed.traceId }}</bdi></p>
+      </div>
+    } @else {
+      <p class="ak-sr-only" role="status">{{ texts().loading }}</p>
+      <div class="ak-table-wrap" tabindex="0" role="region" [attr.aria-label]="texts().loading" aria-busy="true" data-stack>
+        <table class="ak-table" role="table">
+          <caption class="ak-sr-only">{{ texts().requests }}</caption>
+          <ng-container [ngTemplateOutlet]="head" />
+          <tbody role="rowgroup">
+            @for (row of [1, 2, 3, 4]; track row) {
+              <tr role="row">
+                <td role="cell" data-select></td>
+                <td role="cell"><span class="ak-skeleton" data-shape="line"></span></td>
+                @for (label of [texts().number, texts().from, texts().with, texts().status, texts().replyBy]; track $index) {
+                  <td role="cell" [attr.data-label]="label"><span class="ak-skeleton" data-shape="short"></span></td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </main>
+</div>
+
+<!-- The sidebar and the drawer of small screens show the same links. -->
+<ng-template #links>
+  <ul class="ak-navlist">
+    <li><a class="ak-navitem" href="requests"><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-home" /></svg><span>{{ texts().today }}</span></a></li>
+    <li><a class="ak-navitem" href="requests" aria-current="page"><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-ticket" /></svg><span>{{ texts().requests }}</span></a></li>
+    <li><a class="ak-navitem" href="requests"><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-list" /></svg><span>{{ texts().projects }}</span></a></li>
+    <li><a class="ak-navitem" href="requests"><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-sparkle" /></svg><span>{{ texts().assistant }}</span></a></li>
+    <li><a class="ak-navitem" href="requests"><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-help" /></svg><span>{{ texts().help }}</span></a></li>
+  </ul>
+</ng-template>
+<ng-template #otherLanguage>
+  <a class="ak-navitem" href="requests" [attr.lang]="language() === 'ar' ? 'en' : 'ar'" [attr.hreflang]="language() === 'ar' ? 'en' : 'ar'" (click)="useOtherLanguage($event)"><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-globe" /></svg><span>{{ texts().otherLanguage }}</span></a>
+</ng-template>
+
+<ng-template #head>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th role="columnheader" scope="col" data-select><span class="ak-sr-only">{{ texts().selection }}</span></th>
+      <th role="columnheader" scope="col">{{ texts().request }}</th>
+      <th role="columnheader" scope="col">{{ texts().number }}</th>
+      <th role="columnheader" scope="col">{{ texts().from }}</th>
+      <th role="columnheader" scope="col">{{ texts().with }}</th>
+      <th role="columnheader" scope="col">{{ texts().status }}</th>
+      <th role="columnheader" scope="col">{{ texts().replyBy }}</th>
+    </tr>
+  </thead>
+</ng-template>
