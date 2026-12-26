@@ -971,4 +971,41 @@ for (const lang of ['en', 'ar']) {
     check('W3', `${lang}, review: the menu marks the section that the page belongs to`, mark.length === 1 && mark[0] !== 'none', mark); await p.close(); }
 }
 
+// ── T3.7: product and cart. The price follows the options, a removed line can come back, the empty cart says so, the full amount stands before the checkout
+for (const lang of ['en', 'ar']) {
+  const open = async (card: string, width = 1280, height = 900) => { const p = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`);
+    await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') }); return { p, at: p.locator(`.pv-panel[lang="${lang}"]`) }; };
+  const digits = async (l: any) => (await l.innerText()).replace(/[^0-9.]/g, '');
+  for (const card of ['TemplateProduct', 'TemplateCart']) { const { p, at } = await open(card, 390, 844);
+    await at.locator('.ak-shell').evaluate((e: Element) => e.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    const first = await at.locator('.ak-actionbar .ak-btn').evaluate((e: Element) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); });
+    check('T3.7', `${lang}, ${card}: the main action is on the first phone screen`, first); await p.close(); }
+  { const { p, at } = await open('TemplateProduct');
+    const total = at.locator('.ak-actionbar [data-com-total]'), before = await digits(total);
+    await at.locator('input[value="double"]').check(); await at.locator('input[name="export"]').check();
+    const after = await digits(total), line = await at.locator('[data-com-export]').isVisible(), parts = [await digits(at.locator('[data-com-base]')), await digits(at.locator('[data-com-tax]'))].join();
+    await at.locator('.ak-actionbar button').click();
+    check('T3.7', `${lang}: the product total follows the options with tax, and adding is confirmed`, before === '517.50' && after === '1035' && parts === '750,135' && line && (await at.locator('[data-com-added]').isVisible()), { before, after, line, parts }); await p.close(); }
+  { const { p, at } = await open('TemplateCart');
+    const total = at.locator('.ak-actionbar [data-com-total]'), lines = at.locator('[data-com-line]');
+    const start = await digits(total);
+    await lines.nth(2).locator('[data-com-step="1"]').click(); const more = await digits(total), amount = await digits(lines.nth(2).locator('[data-com-amount]'));
+    await lines.nth(2).locator('[role="spinbutton"]').press('ArrowDown'); const back = await digits(total);
+    check('T3.7', `${lang}: the number of a line changes its amount and the total`, start === '793.50' && amount === '135' && more === '845.25' && back === start, { start, amount, more, back });
+    await lines.nth(0).locator('[data-com-remove]').click();
+    const gone = await digits(total), undoFocused = await lines.nth(0).locator('[data-com-undo]').evaluate((e: Element) => e === document.activeElement), said = await at.locator('[data-com-said]').innerText();
+    await lines.nth(0).locator('[data-com-undo]').click();
+    check('T3.7', `${lang}: a removed line leaves the total, offers undo where it stood, and comes back`, gone === '276' && undoFocused && said.includes(lang === 'ar' ? 'مراجعة التقرير السنوي' : 'Annual report review') && (await digits(total)) === start, { gone, undoFocused, said });
+    for (let i = 0; i < 3; i++) await lines.nth(i).locator('[data-com-remove]').click();
+    check('T3.7', `${lang}: with nothing left to pay the cart says it is empty and offers no checkout`, (await at.locator('[data-com-empty]').isVisible()) && (await at.locator('.ak-actionbar').isHidden()) && (await at.locator('[data-com-summary]').isHidden()) && (await at.locator('[data-com-undone]:visible').count()) === 3); await p.close(); }
+  { const { p, at } = await open('TemplateInvoice');
+    const cents = async (l: any) => Math.round(Number(await digits(l)) * 100), sign = async (s: string) => cents(at.locator(s));
+    let sum = 0; for (const cell of await at.locator('[data-com-row]').all()) sum += await cents(cell);
+    const rows = await at.locator('[data-com-row]').count(), sub = await sign('[data-com-sub]'), off = await sign('[data-com-discount]'), tax = await sign('[data-com-tax]'), fee = await sign('[data-com-fee]'), all = await sign('[data-com-total]');
+    check('T3.7', `${lang}: the invoice lines add up to its totals, and the total is that of request 1051`, rows === 31 && sum === sub && tax === Math.round((sub - off) * 0.15) && all === sub - off + tax + fee && all === 94950 && (await at.locator('h1').innerText()).includes('INV-2027-0042'), { rows, sum, sub, off, tax, fee, all });
+    await p.emulateMedia({ media: 'print' }); await p.setViewportSize({ width: 688, height: 1000 });
+    const print = await at.locator('.ak-com-table').evaluate((w: Element) => ({ head: getComputedStyle(w.querySelector('thead')!).display, row: getComputedStyle(w.querySelector('tbody tr')!).display, button: w.closest('main')!.querySelector('.ak-com-noprint')!.getBoundingClientRect().height, tall: w.getBoundingClientRect().height }));
+    check('T3.7', `${lang}: in print the invoice keeps a real table with a repeating head, longer than one A4 page, without its button`, print.head === 'table-header-group' && print.row === 'table-row' && print.button === 0 && print.tall > 1017, print); await p.close(); }
+}
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

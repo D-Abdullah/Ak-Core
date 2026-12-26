@@ -61,6 +61,7 @@ export const CSS_ORDER: readonly (readonly [file: string, family: Family])[] = [
   ['page-account.css', 'account'],
   ['page-work.css', 'work'],
   ['page-transaction.css', 'system'],
+  ['page-commerce.css', 'public'],
   ['base-fixes.css', 'base'],
   ['overlays-stacking.css', 'overlays'],
   ['motion.css', 'motion'],
