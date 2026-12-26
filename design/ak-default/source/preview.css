@@ -21,6 +21,7 @@ p.pv-label:lang(ar) { font-size: var(--type-caption-size-ar); }
 .pv-panel > p, .pv-mode > p { margin: 0; }
 .pv-panel > *, .pv-mode > * { min-inline-size: 0; }
 .pv-panel .ak-combobox > .ak-listbox { position: relative; inset: auto; margin-block-start: var(--space-4); }
+.pv-panel .ak-combobox > .ak-listbox ~ .ak-field__hint { position: relative; } /* above the shadow of the list */
 .pv-stage > .ak-dialog { max-block-size: none; }
 .pv-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--space-96), 1fr)); gap: var(--space-stack-sm); }
 .pv-icon { display: grid; justify-items: center; gap: var(--space-stack-xs); padding: var(--space-inset-sm); border-radius: var(--radius-control); color: var(--color-text-primary); text-align: center; }
