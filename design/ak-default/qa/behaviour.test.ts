@@ -1248,7 +1248,7 @@ for (const lang of ['en', 'ar']) {
     check('T3.7', `${lang}: a valid quantity changes the total while the field still has the focus`, typing.total === '948.75' && typing.now === '5' && !typing.bad, typing);
     await field.fill('\u0663'); await field.press('Tab'); const arabic = await state();
     check('T3.7', `${lang}: an Arabic digit three is three`, arabic.value === '3' && arabic.now === '3' && arabic.total === '845.25' && !arabic.bad && !arabic.error, arabic);
-    const wrong: unknown[] = [];
+    const wrong: unknown[] = [], control = line.locator('.ak-numstep'), wide = async () => (await control.boundingBox())!.width, usual = await wide();
     for (const text of ['25', '', 'abc', '0', '-3', '1e1', '2.5']) {
       await field.fill('3'); await field.press('Tab'); await field.fill(text); await field.press('Tab');
       const got = await state(), message = got.error ? await error.innerText() : '', described = ((await field.getAttribute('aria-describedby')) ?? '').split(' ').length;
@@ -1256,6 +1256,8 @@ for (const lang of ['en', 'ar']) {
       if (!(got.value === text && got.bad && message.includes('1') && message.includes('10') && described === 2 && got.now === '3' && got.total === '845.25')) wrong.push({ text, ...got, message, described });
     }
     check('T3.7', `${lang}: a quantity that is empty, no whole number or outside 1 to 10 stays, is marked with the range and is not counted`, !wrong.length, wrong.slice(0, 3));
+    const marked = await wide();
+    check('T3.7', `${lang}: the message under a quantity does not stretch its control`, Math.abs(marked - usual) <= 1, { usual, marked });
     await line.locator('[data-com-step="1"]').click(); const after = await state();
     check('T3.7', `${lang}: a step from a marked field starts at the last valid number and takes the mark away`, after.value === '4' && !after.bad && !after.error, after);
     const keys: string[] = [];

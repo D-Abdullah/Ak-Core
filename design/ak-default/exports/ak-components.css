@@ -2412,6 +2412,8 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 .ak-com-line__text > *, .ak-com-line__sum > * { margin: 0; }
 .ak-com-line__price { font-variant-numeric: tabular-nums; }
 .ak-com-line__tools { flex: 0 0 100%; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-inline-md); }
+/* a message longer than the control must not stretch the control with it */
+.ak-com-line__tools .ak-numstep { justify-self: start; }
 .ak-com-line__undo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-inline-md); margin: 0; color: var(--color-text-secondary); }
 
 /* ── Invoice: who and what, the lines, then the totals at the end of the reading direction ── */
