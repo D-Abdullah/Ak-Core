@@ -1300,7 +1300,7 @@
       "effort": "H",
       "check": "Reproduced findings",
       "done": "What T1.9 reviewed and nobody changed is not reviewed again",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T5.4",

@@ -1,0 +1,39 @@
+AK Default audit of the files changed since 84e189051542e44b1a38b807318a1788c1964074, at 37dcd9896662360d10681dd58724044256d4abb3
+The change rewrites its own audit: agent-kit/prompts/ds-audit-ak-default.md changed since the base. Read that change yourself.
+The change rewrites its own audit: tooling/validators/ds-codex-audit.sh changed since the base. Read that change yourself.
+1-claims-tokens exit=0 396175 characters, result of the reviewer: fix-first; findings: 1 blocker, 4 major, 4 minor; open standards: 1, 3, 4, 5, 6, 7; NOT read in full, static text can judge 1, 3, 4, 5, 6
+2-css-qa-locale exit=0 273093 characters, result of the reviewer: fix-first; findings: 1 blocker, 5 major, 2 minor; open standards: 3, 5, 6, 7, 10; NOT read in full, static text can judge 3, 5, 6, 10
+3-platforms exit=0 74003 characters, result of the reviewer: fix-first; findings: 0 blocker, 1 major, 3 minor; open standards: 3, 5, 6, 7, 10; NOT read in full, static text can judge 3, 5, 6, 10
+Areas of the scope that no part read in this run covers:
+  Claims vs reality
+  Token pipeline
+  Components CSS
+  QA runner
+  Angular kit platforms/angular/src/lib/*.ts
+  Expo kit platforms/expo/src/*.tsx
+  Locale
+  Supply chain
+  Docs consistency
+  Fitness for AK-Core
+Changed files of design/ak-default that no part holds, so nobody reviewed them here:
+  .: 3
+  components: 242
+  exports/brands: 2
+  exports/charts: 4
+  exports/dtcg: 11
+  exports/email: 6
+  exports/expo: 2
+  exports/fonts: 1
+  exports/icons: 1
+  exports/illustrations: 8
+  exports: 4
+  foundations: 7
+  platforms/angular: 1
+  platforms/expo: 1
+  qa/aria: 73
+  qa/results: 1
+  qa: 7
+  source/previews: 77
+  source/templates: 4
+  source: 4
+This summary says what one reviewer read and found. It is no pass of the release.
