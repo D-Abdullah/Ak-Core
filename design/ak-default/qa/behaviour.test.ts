@@ -1334,6 +1334,13 @@ for (const lang of ['en', 'ar']) {
         && (scheme === 'light') === (seen.ground === 'rgb(249, 247, 244)');
       if (!ok) bad.push({ scheme, width, ...seen });
     }
+    // the whole visible button is the link: a click 6 px inside either side edge reaches it
+    const edges = await p.evaluate(() => {
+      const link = document.querySelector('a'), cell = link?.closest('td'); if (!link || !cell) return null;
+      cell.scrollIntoView({ block: 'center' }); const box = cell.getBoundingClientRect(), y = box.top + box.height / 2;
+      return [box.left + 6, box.right - 6].map((x) => link.contains(document.elementFromPoint(x, y)));
+    });
+    check('T3.7', `${file}: a click near either side of the button reaches its link`, mail === 'code' ? edges === null : edges !== null && edges.every(Boolean), edges);
     // a program that drops the padding of links, or the html element, still gets a button of full height and a language
     const kept = await p.evaluate(() => {
       const link = document.querySelector('a'); if (link) { link.style.padding = '0'; link.style.minHeight = '0'; }
