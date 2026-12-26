@@ -20,7 +20,7 @@ Today's state, and what waits for the owner: [STATUS.md](STATUS.md).
 | Works | Where |
 |---|---|
 | The specification, as documents | [docs/spec/](docs/spec/README.md) |
-| The design system AK Default 1.0.1; version 2.0 is being made and is not released | [design/ak-default/](design/ak-default/README.md) |
+| The design system AK Default: 2.0.0, not released yet; the last released version is 1.0.1 | [design/ak-default/](design/ak-default/README.md) |
 | Agent setup: skills, hooks, guards (scripts that block risky commands), review, long-session tools | `.claude/`, [tooling/](tooling/README.md) |
 | A tool that makes a private project copy, with a check of the result | [copy guide](docs/copy-guide/README.md) |
 | A small sample application in that copy: web page, API, worker, database, queue | [starting application](tooling/copy/skeleton/apps/README.md) |
@@ -130,7 +130,7 @@ The scripts behind the skills are listed in [tooling/](tooling/README.md); the c
 
 ## The design system
 
-AK Default is brand-neutral. A product replaces one brand layer and leaves the components alone. It is Arabic (right to left) and English, in four modes: light, dark and two high-contrast ones. Values come from tokens only. Version 1.0.1 is the last release. Start at [design/ak-default/README.md](design/ak-default/README.md).
+AK Default is brand-neutral. A product replaces one brand layer and leaves the components alone. It is Arabic (right to left) and English, in four modes: light, dark and two high-contrast ones. Values come from tokens only. Version 2.0.0 is not released yet; 1.0.1 is the last release. Start at [design/ak-default/README.md](design/ak-default/README.md).
 
 ## Architecture and stack
 

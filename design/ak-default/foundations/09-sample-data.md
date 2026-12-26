@@ -1,6 +1,6 @@
 # Sample data (fixture sheet)
 
-Version 2.0.0-dev. Every card, template and AI prompt uses these fictional records, so the sample story never contradicts itself (audit-1 finding A1-D10; `governance/qa-report.md` §7 lists it as D-10, which is not the AK-PREP decision D-10). All names, numbers and addresses are invented.
+Version 2.0.0. Every card, template and AI prompt uses these fictional records, so the sample story never contradicts itself (audit-1 finding A1-D10; `governance/qa-report.md` §7 lists it as D-10, which is not the AK-PREP decision D-10). All names, numbers and addresses are invented.
 
 The fixtures are **domain-free** (1.0.0 content pass, CONFLICT-PREP-023): they describe a neutral workspace of records, requests, projects, documents, members and tasks, never a market or a product type. Products replace them with their own sample data. `source/build.ts` fails the build when a denylisted domain term appears in a card, a component README, a foundation or an export (lint `domain-terms`).
 

@@ -253,9 +253,62 @@ A patch release, approved by the owner on 2026-12-22 (PD-131). No token, class o
 
 ## 1.0.1 → 2.0.0
 
-In development. Each task of 2.0 adds its rows here.
+2.0.0 is not released yet: the owner has not approved it, and 1.0.1 is the last release. It is a major version. No token is removed or renamed. Three classes of the old Hero are removed (first row of *Components*), tests of your own may need new assertions, and many sizes and layouts change. Start with the rows marked **Action**, then look at your screens for the rows marked "check". A row that only adds something needs nothing from you until you use it.
+
+### Files, fonts and themes
 
 | What | 1.0.1 | 2.0.0 | Action |
 | --- | --- | --- | --- |
-| `.ak-menu`, `.ak-popover` with the `popover` attribute, without room beside their control | The start or the end can be out of reach on a low screen (part of PRB-DS-266) | The surface flips to the other side; with no room there either it takes the middle of the screen and scrolls inside. It is never higher than the screen less 16 px | Remove your own height limit on these surfaces, if you set one. The other surfaces of PRB-DS-266 are not changed by this |
+| Version strings (`tokens.json` `meta.semver`, headers in `exports/`, DTCG `$description`, `platforms/*/package.json`) | `1.0.1` | `2.0.0` | None, unless your tooling compares the version string |
+| Font files | A `font-face.css` template; the product fetched and subset the files itself, under names such as `ibm-plex-sans-arabic-arabic-400.woff2` | The files ship in `exports/fonts/` under the names of their publishers, with licences, and `font-face.css` names them. A fallback face "AK Text Fallback" stands in while they load | **Action:** copy `exports/fonts/` to your product, take the new `font-face.css`, change your preload links, remove the font packages from your product and do not subset or rename the files (`exports/fonts/README.md`) |
+| Arabic headlines (`--font-display`, Expo `fontFamiliesAr.display`) | Amiri, weight 400 | IBM Plex Sans Arabic, weight 600 | Check headlines. **Action** to keep Amiri: set `font-display` in your theme (`foundations/03-typography.md`) |
+| Missing weights and italics | The browser could fake them | `font-synthesis: none`; `em`, `i`, `cite` and `dfn` in Arabic use weight 600, not a slant | Check text that relied on a faked bold or italic |
+| Type sizes: `display-*` and `heading-*` | For example `heading-xl` 28 to 40 px, `display-2xl` 44 to 88 px (Arabic 46 to 92 px) | Headings start larger (`heading-xl` 32 to 40 px); Latin display sizes are larger (44 to 96 px), Arabic ones smaller (40 to 80 px); `heading-sm` is a fixed 18 px (Arabic 19 px). Full table: `foundations/03-typography.md` | Check headings that have to stay on one line |
+| Themes and brand layers (`exports/brands/`, `exports/expo/brands/`) | Colour, type and radius | A theme also has a spacing, a highest motion level and a motif switch, and every brand file has new rules for the visitor's contrast preference. A second demo theme, `demo-forest` | **Action** if you copied a brand file: build yours again. A theme never holds component CSS (`foundations/01-brand-layer.md`) |
+| Source of the build | `source/model.ts`, `source/components.css` | Tokens in `source/tokens/`, styles in `source/css/`, inventory and guidelines split by family | **Action** only if you build from this source: move your own values and styles to the new files |
+| Build gates and QA runner | As in 1.0.1 | Stricter: for example contrast in every mode and density, focus indicators, copy, review notes in shipped files, hit areas and clipped text | If you build or check your own cards with these tools, run them and fix what they report |
+
+### Motion, preferences and base styles
+
+| What | 1.0.1 | 2.0.0 | Action |
+| --- | --- | --- | --- |
+| Motion levels (`data-ak-motion="quiet\|standard\|expressive"`), new tokens `--motion-distance-*`, `--motion-duration-route`, `-reveal`, `-signature`, `--motion-easing-signature` | One level | Without the attribute the level is `standard`, where enter and overlay keep their durations. `data-ak-platform="admin"` is always `quiet`: shorter motion, and small enters do not move | Check Admin screens. Use `motion-duration-route` and `-reveal` where you used `duration-page` and `duration-deliberate` |
+| Reduced motion | Durations became 0 | Distances become 0 too, and the setting now wins over values of a brand, a platform or a level (`!important`) | Remove a product override that was meant to keep motion under this setting |
+| Visitor preferences | None | `exports/web/ak-preferences.js` and `data-ak-pref-text`, `-motion`, `-contrast` on `<html>`; `--text-scale` (1, 1.125, 1.25) | None until you load it. With it, check your screens at the larger text sizes |
+| New classes `.ak-reveal`, `.ak-stagger`, `.ak-skip-link`, `.ak-container` | None | Additive | None. A skip link in front of your header is recommended (TopNav card) |
+| Print | A short generic block | Tables, badges, steps, footer and other parts have print rules; `data-print="rows"` prints a wide table as one block per row | Check the pages that your users print |
+
+### Components
+
+| What | 1.0.1 | 2.0.0 | Action |
+| --- | --- | --- | --- |
+| Hero | `.ak-hero__copy` with `.ak-hero__lead`, `.ak-hero__proof`, and a picture in `.ak-hero__media` | A dark band with a headline in two weights, and a working piece of the product (`.ak-hero__scene`) across its edge. `.ak-hero__lead`, `__proof` and `__media` are removed | **Action:** write the markup of the Hero card again; the old markup is not styled |
+| TopNav below 1024 px | The menu button was hidden by the same rule that hid the links | The button `.ak-topnav__menu` shows and opens the MobileDrawer without a script; panels use `popover`; `aria-current="true"` marks a section like `"page"` | **Action:** connect your menu button to the drawer (TopNav card), or remove it if you placed a second button beside it |
+| MobileDrawer | A nested section was a button with your script | `<details>` with `<summary class="ak-navitem">`; a `popover` drawer is supported | None; port the markup to drop your script |
+| Footer | Link groups and legal line | Optional brand block `.ak-footer__brand` and a `<nav>` around the groups; groups no longer overflow a narrow screen | None |
+| Steps below 768 px | Labels of the other steps were `display: none` | Hidden visually only, so a screen reader reads every step | Update tests that expect them to be hidden |
+| ChartKit and `.ak-chart` | A still SVG | Title, sentence, plot and table; an adapter for ECharts in `exports/charts/`. In Arabic the plot runs from right to left. Line widths, height and grid come from `--chart-*` tokens, and SVG text has an outline in the surface colour | **Action:** take the markup of the card. To use the adapter, install `echarts` 6.1.0 (`exports/charts/README.md`). Mirror hand-drawn charts for Arabic yourself |
+| `.ak-legend i` | A 12 × 4 px bar | A 16 px line | **Action:** add `data-kind="fill"` on a legend of areas or bars |
+| MapCard | A grid pattern as the background | A flat surface for a map that you draw (`.ak-map`), with a note that says it is a sample | Check: put your own picture or drawing in `.ak-mapcard__map` |
+| `.ak-menu`, `.ak-popover` with the `popover` attribute, without room beside their control | The start or the end can be out of reach on a low screen (part of PRB-DS-266) | The surface flips to the other side; with no room there either it takes the middle of the screen and scrolls inside. It is never higher than the screen less 16 px | Remove your own height limit on these surfaces, if you set one |
+| `.ak-listbox` and `.ak-calpop` with `popover`; `.ak-sheet`, `.ak-actionsheet`, `.ak-dialog`, `.ak-sidepanel`, `.ak-drawer`, `.ak-consent`, `.ak-toast-region` on a low screen (under 480 px high) | Parts could be out of reach | They keep inside the screen and scroll; a dialog, side panel or drawer scrolls as one; a sheet keeps its title row in view where the screen is high enough. PRB-DS-266 stays open in the problem register: not every case of it is shown to be closed (command palette results at 200% text size on a very low screen) | Check your overlays at 320 × 256 px |
 | Token `--size-screen` | Not there | `100dvh`. In Expo it stands in `sizeRelative.screen` as `{ value: 100, unit: 'dvh' }` | None. If your code reads every entry of `sizeRelative`, handle the unit `dvh` |
+| Small changes of look and size: `.ak-tab` (more inline padding), `.ak-badge` (does not shrink), the value of a `.ak-summary__row` (wraps now), links in a list (minimum height), video play button (minimum size), gallery captions (wrap), `.ak-shell` (`overflow: clip`, not `hidden`), `.ak-fabdock` (adds the safe area), focus of tabs, button groups and code blocks (drawn inside) | As listed | As listed | Check tight rows and your own scripts that scrolled `.ak-shell` |
+| New components and pages: ChoiceCard, ChoiceChips, MoneyField, MonthCalendar, PriceBreakdown, CardRail, MediaViewer, ChatThread, NotificationCentre, StickyActionBar, Preferences, long text parts, illustrations, email files (`exports/email/`) and many page templates | Not there | Additive; `foundations/06-component-inventory.md` lists them | None |
+| Sample texts and sample records in the cards | Those of 1.0.1 | Changed in many cards | Change the text if you copied it; never ship a sample |
+| Prompt digest (`exports/prompt-digest.txt`) | 1.0.1 | New tokens, components and rules | Paste the new file into your prompts |
+
+### Angular and Expo kits
+
+| What | 1.0.1 | 2.0.0 | Action |
+| --- | --- | --- | --- |
+| Angular, busy `akButton` | Label only | A `.ak-spinner` is added before the label, in the browser only | Remove your own spinner; check tests that read the content of the button |
+| Angular, `ak-toast-region` and `ak-text-field` errors | No icon | An icon from the sprite | **Action** if you have not yet inlined `exports/icons/sprite.svg` in the host page |
+| Angular, `AkDialogs.confirm()` | No entrance motion | The entrance motion of `.ak-dialog` | None |
+| Expo, system settings | Light and dark only; high contrast by your prop | `AkThemeProvider` also follows iOS Increase Contrast, Android high contrast text and reduced motion; `highContrast` can only ask for more | Check: the mode can now be `hc` or `hc-dark` without your prop. A `mode` that you set yourself is not changed by the system |
+| Expo, `AkThemeProvider` | — | New optional props `brand` and `textSize` | None |
+| Expo, type `AkTheme` | Literal types of the default theme | Wider types and new fields (`density`, `fontFamilies`, `fontFamiliesAr`, `motionLevel`, `textScale`, `reduceMotion`) | **Action** only if you build an `AkTheme` yourself, for example in a test |
+| Expo, `AkCheckbox` | `checked: boolean` | Also `'mixed'`, and an optional `hint`; a press on a mixed box asks for checked | None; check types that you derive from the props |
+| Expo, `AkTextField` | — | Optional `optional`, `optionalText`, `disabled`, `readOnly`; the hint uses the muted text colour | None |
+| Expo, `AkButton` | Padding 16, label style | Padding and gap of the touch density, body text in weight 500; a still ring when the system asks for less motion | Check narrow buttons: a busy one needs about 70 px beside its label |
+| Expo theme (`exports/expo/theme.ts`) | Colours, space, radius, size, type | Also `motion`, `distance` and `chart`; new type sizes | None, unless you list every key |

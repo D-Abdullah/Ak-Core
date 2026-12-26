@@ -2,7 +2,7 @@
  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
  "name": "AK Default",
  "version": "2025.10",
- "description": "AK Default 2.0.0-dev. Inputs: {\"mode\": \"light|dark|hc|hc-dark\", \"density\": \"compact|default|touch\", \"motion\": \"quiet|standard|expressive\"}. Brand (brand layer): replace the base set's primitives; then, in the mode-light set, set the RGB of every shadow colour in elevation.1 to elevation.5 to the RGB of the brand's palette.neutral.12 (offsets, blur and alpha unchanged), and in the base set set palette.scrim.light to that RGB at alpha 0.48. The dark, hc and hc-dark shadows and scrims do not depend on the brand. The DTCG sets do not derive these values themselves; source/build.ts (buildShadows, scrimLight) applies exactly this rule to brand layers. Direction is not a token input.",
+ "description": "AK Default 2.0.0. Inputs: {\"mode\": \"light|dark|hc|hc-dark\", \"density\": \"compact|default|touch\", \"motion\": \"quiet|standard|expressive\"}. Brand (brand layer): replace the base set's primitives; then, in the mode-light set, set the RGB of every shadow colour in elevation.1 to elevation.5 to the RGB of the brand's palette.neutral.12 (offsets, blur and alpha unchanged), and in the base set set palette.scrim.light to that RGB at alpha 0.48. The dark, hc and hc-dark shadows and scrims do not depend on the brand. The DTCG sets do not derive these values themselves; source/build.ts (buildShadows, scrimLight) applies exactly this rule to brand layers. Direction is not a token input.",
  "sets": {
   "base": {
    "description": "Primitives, non-color, typography, motion, component tokens.",

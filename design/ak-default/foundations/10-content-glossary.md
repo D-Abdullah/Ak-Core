@@ -1,6 +1,6 @@
 # Content and glossary
 
-Version 2.0.0-dev. Words used in the interface, in both languages, so the same thing always has the same name (audit finding D-23). English is US English spelling, with dates and numbers formatted as `en-GB` (day-first; calendars start on Monday). Arabic uses `ar-EG` (day-first; calendars start on Saturday). These are the two default locales of the system (owner decision 2026-12-04, DS-50; week starts from `Intl`, see `08-locale.md`). Interface text uses sentence case, no full stop on labels and buttons. Arabic is Modern Standard Arabic; Western digits. Sample nouns are domain-free (record, request, project, document, member, task, report, plan, file, team); see `09-sample-data.md`.
+Version 2.0.0. Words used in the interface, in both languages, so the same thing always has the same name (audit finding D-23). English is US English spelling, with dates and numbers formatted as `en-GB` (day-first; calendars start on Monday). Arabic uses `ar-EG` (day-first; calendars start on Saturday). These are the two default locales of the system (owner decision 2026-12-04, DS-50; week starts from `Intl`, see `08-locale.md`). Interface text uses sentence case, no full stop on labels and buttons. Arabic is Modern Standard Arabic; Western digits. Sample nouns are domain-free (record, request, project, document, member, task, report, plan, file, team); see `09-sample-data.md`.
 
 ## Rules
 

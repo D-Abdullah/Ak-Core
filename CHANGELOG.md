@@ -3,10 +3,24 @@
 All notable changes to AK-Core. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer.
 Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPROVED by the owner).
 
-## [Unreleased] — stage AK-PREP (before AK0)
+## [Unreleased] — stage AK-PREP, then AK Default 2.0 (before AK0)
 
 ### Added
 
+- AK Default 2.0.0 in `design/ak-default/` (`IMPLEMENTED`; not released yet and not approved, the last released version is
+  1.0.1): new components and page templates, shipped font files, motion levels, client themes, visitor preferences, chart
+  adapter, illustrations, email files and stricter build and browser checks. What a product changes:
+  `design/ak-default/governance/migration.md` (1.0.1 → 2.0.0).
+- The project copy (change requests CR-046 and CR-048): `tooling/copy/` builds, checks and rehearses one private copy of
+  AK-Core for a first project, with a sample application, system patterns, a code standard and its checker, a debug kit and
+  the commands for plans, documents and reports. Guide: `docs/copy-guide/README.md`.
+- Skills in `tooling/claude/project/skills/`: `ak`, `ak-plan`, `ak-run-waves`, `ak-page-map`, `ak-prototype`,
+  `ak-art-direction`, `ak-slice`, `ak-copy-ar-en`, `ak-debug` and `ak-review`; trial tasks that grade them in `tooling/evals/`.
+- Review packs in `tooling/review/` (change request CR-047): one independent review gets a limited pack and answers in a
+  fixed form; the Codex adapter and the design system audit use it.
+- Session tools in `tooling/session/`: context meter, check of the changed files at the end of a turn, run log of agents.
+- A package for the global settings of the owner in `tooling/global-settings/`, with apply and undo; only the owner runs it.
+- A README for each group of tools, and one table of every subject in the root README.
 - Wave scripts in `tooling/waves/`: they check the task graph, the files that a task may change, and that tests really ran.
 - `tooling/validators/check-language.mjs`: English in the repository, Arabic only as product content.
 - Design system QA: `npm run show` (all cards, also on a phone in the same network), `npm run look` (picture sheets), and the

@@ -1,6 +1,6 @@
 {
  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
- "$description": "AK Default 2.0.0-dev — motion level \"quiet\".",
+ "$description": "AK Default 2.0.0 — motion level \"quiet\".",
  "motion": {
   "duration": {
    "enter": {
