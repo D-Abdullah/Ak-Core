@@ -1028,6 +1028,14 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-progress progress:not([value]):dir(rtl) { animation-direction: reverse; } /* the sweep follows the reading direction */
 .ak-progress[data-tone="danger"] progress::-webkit-progress-value { background: var(--color-feedback-danger-icon); }
 .ak-progress[data-tone="danger"] progress::-moz-progress-bar { background: var(--color-feedback-danger-icon); }
+@media (forced-colors: active) { /* system backgrounds are dropped: the track gets a line, the done part a system fill */
+  .ak-progress progress { forced-color-adjust: none; background: Canvas; border: var(--border-width-hairline) solid CanvasText; }
+  .ak-progress progress::-webkit-progress-bar { background: Canvas; }
+  .ak-progress progress::-webkit-progress-value, .ak-progress[data-tone="danger"] progress::-webkit-progress-value { background: CanvasText; }
+  .ak-progress progress::-moz-progress-bar, .ak-progress[data-tone="danger"] progress::-moz-progress-bar { background: CanvasText; }
+  .ak-progress progress:not([value]) { background: linear-gradient(90deg, Canvas 0%, CanvasText 50%, Canvas 100%) 0 0 / 200% 100%; /* ak-lint: physical a symmetric gradient; its sweep is mirrored by the :dir(rtl) rule above */ }
+  .ak-progress progress:not([value])::-webkit-progress-bar { background: transparent; }
+}
 .ak-ring { --ak-ring-value: 0; inline-size: var(--size-avatar-md); block-size: var(--size-avatar-md); border-radius: var(--radius-full); display: inline-grid; place-items: center;
   background: conic-gradient(var(--color-action-primary-bg) calc(var(--ak-ring-value) * 1%), var(--color-bg-active) 0); font-variant-numeric: tabular-nums; position: relative; }
 .ak-ring::before { content: ""; position: absolute; inset: var(--space-4); border-radius: inherit; background: var(--color-bg-surface); }

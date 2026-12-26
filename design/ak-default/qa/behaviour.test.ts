@@ -854,7 +854,19 @@ for (const lang of ['en', 'ar']) {
     check('T3.2', `${lang}, onboarding: saving an empty name is an error on the field`, await tied(name));
     for (const step of ['1', '2', '3']) await at.locator(`[data-ak-step="${step}"] [data-ak-skip]`).click();
     const end = { shown: await at.locator('[data-ak-step="4"]').isVisible(), set: await at.locator('[data-ak-out][data-ak-set]').count() };
-    check('T3.2', `${lang}, onboarding: every step can be left out and the end is reached with nothing set`, end.shown && end.set === 0, end); await p.close(); }
+    check('T3.2', `${lang}, onboarding: every step can be left out and the end is reached with nothing set`, end.shown && end.set === 0, end);
+    const moment = () => at.locator('[data-ak-signature="onboarding-complete"]').evaluate((e: Element) => getComputedStyle(e).animationName);
+    const still = await moment(); await p.emulateMedia({ reducedMotion: 'no-preference' }); const moves = await moment();
+    check('T3.2', `${lang}, onboarding: the end is the signature moment, and it stands still under reduced motion`, moves === 'ak-rise' && still === 'none', { moves, still });
+    await p.close(); }
+
+  { const { p, at } = await open('Progress'); await p.emulateMedia({ forcedColors: 'active' });
+    // the pixels in the middle row of the bar: the done part and the rest must differ, and the track must have a line
+    const bar = at.locator('progress[value]').first(), box = (await bar.boundingBox())!, png = (await bar.screenshot()).toString('base64');
+    const seen = await p.evaluate(async (d: string) => { const i = new Image(); i.src = `data:image/png;base64,${d}`; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d')!; x.drawImage(i, 0, 0);
+      const row = x.getImageData(0, Math.floor(i.height / 2), i.width, 1).data; const light = [...Array(i.width).keys()].map((n) => (row[n * 4] + row[n * 4 + 1] + row[n * 4 + 2]) / 3); return { min: Math.min(...light), max: Math.max(...light) }; }, png);
+    const line = await bar.evaluate((e: Element) => parseFloat(getComputedStyle(e).borderTopWidth));
+    check('T3.2', `${lang}, progress bar in forced colours: the done part differs from the rest and the track has a line`, box.width > 0 && seen.max - seen.min > 150 && line > 0, { ...seen, line }); await p.close(); }
 
   { const { p, at } = await open('TemplateSettings');
     const form = at.locator('form[data-ak-save]').first(), email = form.locator('input[name=email]'), line = form.locator('[data-ak-state-line]'), alert = form.locator('[data-ak-failed]');

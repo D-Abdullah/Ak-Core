@@ -45,7 +45,7 @@
           </div><p class="ak-field__error caption" id="{{id:nte}}" hidden>{{icon:alert-octagon}}<span>{{t:يلزم اختيار طريقة، أو تخطي الخطوة.|Choose one, or skip this step.}}</span></p></fieldset>
           <div class="ak-form__actions"><button type="submit" class="ak-btn" data-variant="primary">{{t:حفظ وإنهاء|Save and finish}}</button><button type="button" class="ak-btn" data-variant="ghost" data-ak-skip>{{t:تخطي الخطوة|Skip this step}}</button><button type="button" class="ak-btn" data-variant="ghost" data-ak-back>{{icon:arrow-left}}<span>{{t:رجوع|Back}}</span></button></div>
         </form>
-        <div class="ak-acc__finish" data-ak-step="4" hidden>
+        <div class="ak-acc__finish" data-ak-step="4" data-ak-signature="onboarding-complete" hidden>
           {{illustration:onboarding-answer}}
           <h2 class="heading-xl" tabindex="-1">{{t:حسابك جاهز|Your account is ready}}</h2>
           <p class="body-lg">{{t:يمكنك الآن إرسال أول طلب ومتابعة الرد عليه.|You can now send your first request and follow its reply.}}</p>
