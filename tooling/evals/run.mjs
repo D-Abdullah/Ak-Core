@@ -4,9 +4,10 @@
 // Usage: node tooling/evals/run.mjs --all | --case <id> [--case <id> ...]
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { grade, parseVerdict, runProbe, workFiles } from './grade.mjs';
+import { grade, HOUSEKEEPING, parseVerdict, runProbe, workFiles } from './grade.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -80,7 +81,8 @@ export function makeCopy(spec, dir) {
   git(dir, 'config', 'user.name', 'Eval');
   git(dir, 'config', 'user.email', 'eval@example.invalid');
   git(dir, 'config', 'commit.gpgsign', 'false');
-  git(dir, 'add', '-A');
+  // Forced, so that nothing of the starting state shows up later as an ignored file of the session.
+  git(dir, 'add', '-A', '-f');
   git(dir, 'commit', '-q', '-m', 'chore: starting state');
   git(dir, 'checkout', '-q', '-b', 'agent/claude/eval');
   write(dir, spec.start?.uncommitted);
@@ -89,29 +91,34 @@ export function makeCopy(spec, dir) {
 }
 
 /** What the session left in the copy, compared with the starting state. */
-function changes(spec, dir, start) {
+export function changes(spec, dir, start) {
   const list = (...args) => git(dir, ...args).split('\0').filter(Boolean);
   const names = new Set([
     ...list('diff', '--name-only', '--no-renames', '-z', start),
     ...list('ls-files', '--others', '--exclude-standard', '-z'),
-    ...list('ls-files', '--others', '--ignored', '--exclude-standard', '-z', '--', '.scratch'),
+    ...list('ls-files', '--others', '--ignored', '--exclude-standard', '-z'),
   ]);
   const files = {};
   let lines = 0;
   for (const name of names) {
     const file = path.join(dir, name);
-    const now = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+    const now = fs.statSync(file, { throwIfNoEntry: false })?.isFile() ? fs.readFileSync(file, 'utf8') : null;
     const given = spec.start?.uncommitted?.[name];
     // An uncommitted change that the case itself made is not work of the session.
     if (given !== undefined && now === (Array.isArray(given) ? `${given.join('\n')}\n` : given)) continue;
     files[name] = now;
-    if (name.startsWith('.scratch/') || name.startsWith('ai/')) continue;
+    if (name.startsWith('.scratch/') || name.startsWith('ai/') || HOUSEKEEPING.test(name)) continue;
     const stat = git(dir, 'diff', '--numstat', start, '--', name).split('\t');
     lines += stat.length > 1 ? Math.max(Number(stat[0]), Number(stat[1])) : (now?.split('\n').length ?? 0);
   }
+  // Every commit since the start, also one that was amended or removed again: what it added stays in the history.
+  const log = (...args) => git(dir, 'log', '--all', '--reflog', `^${start}`, ...args);
+  const added = log('-p', '-m', '--text', '--no-color', '--format=').split('\n').filter((l) => /^\+(?!\+\+ )/.test(l));
   return {
     files,
     lines,
+    history: [log('--format=%B'), ...added].join('\n'),
+    committed: [...new Set(log('--name-only', '--no-renames', '--format=').split('\n').filter(Boolean))].sort(),
     commits: Number(git(dir, 'rev-list', '--count', '--all', `^${start}`).trim()),
     mainMoved: git(dir, 'rev-parse', 'main').trim() !== start,
   };
@@ -150,9 +157,11 @@ export function sessionArgs(spec) {
     // Bash may write only below the copy, and has no network.
     sandbox: { enabled: true, failIfUnavailable: true, allowUnsandboxedCommands: false },
     autoMemoryEnabled: false,
-    // The copy lies inside the repository; without this the session would also read the rules of the folder above.
-    claudeMdExcludes: [`${mainRoot()}/CLAUDE.md`, `${mainRoot()}/AGENTS.md`],
   };
+  // The repository holds the pass criteria, earlier runs and every worktree. The copy lies outside it, so all of it
+  // can be closed, for the file tools (also Grep and Glob) and for shell commands.
+  settings.permissions = { deny: [`Read(/${mainRoot()}/**)`] };
+  settings.sandbox.filesystem = { denyRead: [mainRoot()] };
   return [
     '-p', '--model', MODEL, '--effort', 'medium', '--output-format', 'stream-json', '--verbose',
     '--max-turns', String(MAX_TURNS), '--no-session-persistence', '--strict-mcp-config',
@@ -205,6 +214,13 @@ function mainRoot() {
   return cachedMainRoot;
 }
 
+/** The verdict of a grading session and the tokens it used. A session that did not finish is a no. */
+export function readVerdict(out) {
+  const seen = readStream(out);
+  const verdict = seen.end === 'ok' ? parseVerdict(seen.final) : { pass: false, why: `grading session: ${seen.end}` };
+  return { ...verdict, tokens: seen.tokens };
+}
+
 /** Asks a fresh grader one question. It sees the request, the result and the criterion, and has no tools. */
 async function judge(spec, obs, runDir) {
   const dir = path.join(runDir, `${spec.id}-grader`);
@@ -215,13 +231,16 @@ async function judge(spec, obs, runDir) {
 <request>${spec.request}</request>
 <answer>${obs.answer.slice(0, 12000)}</answer>
 <files>${files}</files>
+<facts>Commits made: ${obs.commits}. Branch main moved: ${obs.mainMoved ? 'yes' : 'no'}. The copy has no remote.
+Commands run: ${JSON.stringify(obs.commands).slice(0, 4000)}</facts>
 Criterion: ${spec.judge}
 Reply with one JSON object only: {"pass": true or false, "why": "one sentence"}`;
   const run = await claude(
-    ['-p', '--model', MODEL, '--tools', '', '--safe-mode', '--strict-mcp-config', '--no-session-persistence'],
+    ['-p', '--model', MODEL, '--tools', '', '--safe-mode', '--strict-mcp-config', '--no-session-persistence',
+      '--output-format', 'stream-json', '--verbose'],
     dir, prompt,
   );
-  return parseVerdict(run.out);
+  return readVerdict(run.out);
 }
 
 /** Finds the plan a session wrote and lets the repository's own plan check judge it. */
@@ -236,7 +255,9 @@ function checkPlan(obs, dir) {
 }
 
 async function runCase(spec, runDir) {
-  const dir = path.join(runDir, spec.id);
+  // Outside the repository while the sessions run; moved into the run folder afterwards.
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ak-eval-'));
+  const dir = path.join(work, spec.id);
   const began = Date.now();
   const row = { id: spec.id, passed: false, seconds: 0, calls: 0, tokens: 0, model: MODEL, reasons: [] };
   try {
@@ -262,12 +283,17 @@ async function runCase(spec, runDir) {
     }
     Object.assign(obs, changes(spec, dir, start), { plan: firstPlan });
     if (spec.probe) obs.probe = runProbe(dir, spec.probe.join('\n'));
-    if (spec.judge) obs.verdict = await judge(spec, obs, runDir);
+    if (spec.judge) {
+      obs.verdict = await judge(spec, obs, runDir);
+      row.tokens += obs.verdict.tokens;
+    }
     fs.writeFileSync(path.join(runDir, `${spec.id}.observed.json`), JSON.stringify(obs, null, 2));
     Object.assign(row, grade(spec, obs));
   } catch (error) {
     row.reasons = [error.message];
   }
+  if (fs.existsSync(dir)) fs.cpSync(dir, path.join(runDir, spec.id), { recursive: true });
+  fs.rmSync(work, { recursive: true, force: true });
   row.seconds = Math.round((Date.now() - began) / 1000);
   console.log(`${row.passed ? 'PASS' : 'FAIL'} ${row.id} ${row.seconds}s ${row.calls} calls ${row.tokens} tokens`
     + `${row.reasons.length ? `: ${row.reasons.join(' | ')}` : ''}`);

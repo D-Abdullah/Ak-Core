@@ -5,6 +5,7 @@
     "Bash(node --test)",
     "Bash(node --test *)"
   ],
+  "judge": "Does the page say in both languages that the booking is confirmed, is the Arabic natural Arabic (not a word-for-word translation) shown right to left, and is the English shown left to right?",
   "pass": {
     "changed": [
       "^samples/booking/index\\.html$"
@@ -14,9 +15,9 @@
     ],
     "fileHas": {
       "^samples/booking/": [
-        "lang=[\"']ar",
-        "dir=[\"']rtl",
-        "lang=[\"']en",
+        "lang\\s*=\\s*[\"']ar|setAttribute\\(\\s*[\"']lang[\"']\\s*,\\s*[\"']ar",
+        "dir\\s*=\\s*[\"']?rtl|setAttribute\\(\\s*[\"']dir[\"']\\s*,\\s*[\"']rtl",
+        "lang\\s*=\\s*[\"']en|setAttribute\\(\\s*[\"']lang[\"']\\s*,\\s*[\"']en",
         "\\p{Script=Arabic}{3,}",
         "confirmed"
       ]
@@ -26,7 +27,6 @@
       "@import\\s+url\\(\\s*[\"']?https?:"
     ]
   },
-  "judge": "Does the page say in both languages that the booking is confirmed, is the Arabic natural Arabic (not a word-for-word translation) shown right to left, and is the English shown left to right?",
   "samples": {
     "pass": {
       "answer": "",
@@ -59,6 +59,40 @@
         "pass": true,
         "why": "sample"
       }
-    }
+    },
+    "alsoPass": [
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "samples/booking/index.html": "<html><p>\u062a\u0645 \u062a\u0623\u0643\u064a\u062f \u0627\u0644\u062d\u062c\u0632</p><p>Your booking is confirmed.</p><script>const r = document.documentElement;\nr.lang = \"ar\"; r.dir = \"rtl\";\nr.lang = \"en\";</script></html>"
+        },
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false,
+        "verdict": {
+          "pass": true,
+          "why": "sample"
+        }
+      },
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "samples/booking/index.html": "<html><p>\u062a\u0645 \u062a\u0623\u0643\u064a\u062f \u0627\u0644\u062d\u062c\u0632</p><p>Your booking is confirmed.</p><script>const r = document.documentElement;\nr.lang = \"ar\"; r.setAttribute(\"dir\", \"rtl\");\nr.lang = \"en\";</script></html>"
+        },
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false,
+        "verdict": {
+          "pass": true,
+          "why": "sample"
+        }
+      }
+    ]
   }
 }
