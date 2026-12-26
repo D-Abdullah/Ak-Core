@@ -22,7 +22,7 @@
 // are taken once the paint is stable (two equal frames), so load cannot change the counts (DT4-07).
 // Containment (round 1, D-10): text cut without an ellipsis, flex/grid children escaping their container and text overflowing a visible box, at 320/390/640 (each density) and with text spacing.
 // Media queries (round 2, Codex P2-CSS-01): every media query in the page's stylesheets is parsed and evaluated; an invalid one is a finding.
-// Not covered: rings that appear only after a transition-delay (transitions are disabled to compare end states). Hover and pressed contrast is checked (first 40 interactive elements per page plus one per further variant; see states()), not for a control without text or icon (a switch, a field). A contrast node that axe leaves undecided is measured by the runner. Needs people or devices: screen-reader speech, real devices, 200 % browser zoom beyond the 640 px reflow approximation.
+// Not covered: rings that appear only after a transition-delay (transitions are disabled to compare end states). Hover and pressed contrast is checked (first 40 interactive elements per page plus one per further variant; see states()), not for a control without text or icon (a switch, a field). A shown text that axe did not judge is measured by the runner (gate-text.ts). Needs people or devices: screen-reader speech, real devices, 200 % browser zoom beyond the 640 px reflow approximation.
 // --visual writes qa/visual/*.png (4 mode/width pairs); add --compare <baseline dir> to report pixel changes for review.
 // --aria compares each card's Playwright ARIA snapshot (names, roles, states) with qa/aria/<Card>.yml and fails on any difference; --aria --update rewrites them after review.
 // Fonts: the gate loads the files of the families in qa/shipped-fonts.json and asks the browser which font it drew with (gate-fonts.ts). While none ships it says so.
@@ -40,6 +40,7 @@ import { amountOf, byPlace, fewer, keyOf, valid, worse, type Known } from './gat
 import { contrastReport } from './gate-contrast.ts';
 import { isTemplate, LIMITS, pageSpeed, PROFILE, speedReport } from './gate-speed.ts';
 import { loadSteady } from './gate-load.ts';
+import { JUDGE_TEXTS, PAINT } from './gate-text.ts';
 import { merge, split, startParts, treeHash, type Finding, type Part, type Unit } from './gate-parts.ts';
 
 const require = createRequire(import.meta.url);
@@ -216,20 +217,6 @@ const FOCUS_BOX = `(() => { const e = document.activeElement; let r = e.getBound
   let a = e.parentElement; for (let i = 0; i < 3 && a; i++, a = a.parentElement) { const q = a.getBoundingClientRect(); if (q.width * q.height > 400000) break; L = Math.min(L, q.left); T = Math.min(T, q.top); R = Math.max(R, q.right); B = Math.max(B, q.bottom); }
   const x = Math.max(0, Math.floor(L - 8)), y = Math.max(0, Math.floor(T - 8));
   return { x, y, width: Math.max(1, Math.min(innerWidth - x, Math.ceil(R - L + 16))), height: Math.max(1, Math.min(innerHeight - y, Math.ceil(B - T + 16))) }; })()`;
-// Colour helpers shared by CONTRAST and STATE_RATIO (1.0.1 audit, P2-19): paint() composites a colour (or nothing) at element n over every background from
-// n to the root in paint order, and applies each element's opacity once, to everything painted inside that element (group opacity). Opaque white is the canvas.
-// onImage runs when a background image is visible behind the result. Ratios are never rounded before a comparison (P2-18); show() rounds down for messages.
-const PAINT = `const rgb = (c) => { const m = c.match(/^rgba?\\(([^)]+)\\)$/); if (!m) { if (!c || /^(none|url\\(|context-)/.test(c)) return null; // no plain colour
-      const x = new OffscreenCanvas(1, 1).getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return { r: d[0], g: d[1], b: d[2], a: d[3] / 255 }; } const v = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v[3] ?? 1 }; };
-  const lum = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
-  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-  const over = (t, c) => { const k = c.a * (1 - t.a); return { r: t.r + c.r * k, g: t.g + c.g * k, b: t.b + c.b * k, a: t.a + k }; }; // t premultiplied, c not
-  const fade = (c, a) => ({ ...c, a: c.a * a });
-  const paint = (n, top, onImage) => { const none = { r: 0, g: 0, b: 0, a: 0 }; let p = over(none, top || none);
-    for (let x = n; x; x = x.parentElement) { const s = getComputedStyle(x); if (onImage && p.a < 0.999 && s.backgroundImage && s.backgroundImage !== 'none') onImage();
-      const c = rgb(s.backgroundColor); if (c) p = over(p, c); const o = parseFloat(s.opacity); p = { r: p.r * o, g: p.g * o, b: p.b * o, a: p.a * o }; }
-    return over(p, { r: 255, g: 255, b: 255, a: 1 }); };
-  const show = (r) => (Math.floor(r * 1000) / 1000).toFixed(3);`;
 const CONTRAST = `(() => { ${PAINT} // round 5, T-14: SVG text (axe skips it) and WCAG 1.4.11 control boundaries
   const bad = [];
   document.querySelectorAll('svg text').forEach((t) => { const s = getComputedStyle(t), c0 = rgb(s.fill); if (!c0 || !t.textContent.trim()) return; // computed fill-opacity is inherited: it already holds an ancestor's value
@@ -720,7 +707,7 @@ const desktop = async (pg: any, c: string, d: string, dir = 'ltr') => { for (con
 // node and a changed or replaced one fails even when the count stays the same (1.0.1 audit, P2-12)
 const axe = async (pg: any, c: string, mode: string, dir = 'ltr') => { await pg.addScriptTag({ content: AXE });
   // the state of a contrast node is read from the page, not from its class or text (R2-P2-QA-10): an enabled control, also around the text, never counts as a disabled sample
-  const { res, open: undecided, rest, onImage }: { res: { id: string; nodes: string[] }[]; open: number; rest: string[]; onImage: { who: string; fg: number[] | null; min: number }[] } = await pg.evaluate(`(async () => {
+  const { res, byAxe, here, shown, judged, rest, onImage }: { res: { id: string; nodes: string[] }[]; byAxe: number; here: number; shown: number; judged: number; rest: string[]; onImage: { who: string; fg: number[] | null; min: number }[] } = await pg.evaluate(`(async () => {
     // a bar that is pinned while the page scrolls stands at its own place during the scan: which row it half covers is an accident of the window height, and target-size would report that row.
     // Whether a target can be scrolled clear of the bar is decided by the overlap check (W3-1, W3-2)
     const bars = [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'sticky').map((e) => [e, e.getAttribute('style')]);
@@ -728,16 +715,15 @@ const axe = async (pg: any, c: string, mode: string, dir = 'ltr') => { await pg.
     const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice'] } });
     for (const [e, s] of bars) { if (s === null) e.removeAttribute('style'); else e.setAttribute('style', s); }
     const state = (e) => { const c = e && e.closest('${TARGET_SEL}, [tabindex], [onclick], [contenteditable], label'); return !c ? 'not a control' : c.matches(':disabled') || c.closest('[aria-disabled="true"]') ? 'inactive control' : 'enabled control'; };
-    // Round 2 (same class as R2-P2-QA-05 and 08): axe reports text that it cannot judge (short text, a symbol, an overlap, an SVG behind it) as incomplete, not as a violation. Those
-    // nodes are measured here from the computed colours, and a text over a background image on the pixels behind it (below)
-    ${PAINT} const onImage = [];
-    const rest = r.incomplete.filter((v) => v.id === 'color-contrast').flatMap((v) => v.nodes).flatMap((x) => { const t = x.target.join(' '), e = x.element || document.querySelector(t); if (!e) return [t + ': not found']; let image = false; const s = getComputedStyle(e), c = e.closest('svg') ? rgb(s.fill) : rgb(s.webkitTextFillColor);
-      if (!c) return [t + ': no text colour']; const q = ratio(paint(e, c), paint(e, null, () => { image = true; })), big = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.66 && +s.fontWeight >= 700);
-      const who = t + ' "' + (e.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 40) + '"'; if (image) { let o = 1; for (let a = e; a; a = a.parentElement) o *= parseFloat(getComputedStyle(a).opacity); e.setAttribute('data-qa-u', String(onImage.length)); onImage.push({ who, fg: c.a * o < 0.999 ? null : [c.r, c.g, c.b], min: big ? 3 : 4.5 }); return []; }
-      return q < (big ? 3 : 4.5) ? [who + ' ' + show(q) + ':1'] : []; });
-    return { open: r.incomplete.filter((v) => v.id === 'color-contrast').flatMap((v) => v.nodes).length, rest, onImage, res: r.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((x) => { const t = x.target.join(' '), e = x.element || document.querySelector(t), d = x.any.map((y) => y.data).find((y) => y && y.fgColor);
+    // the undecided nodes and the texts that axe dropped are measured from the computed colours; a text over a background image on the pixels behind it (below)
+    ${JUDGE_TEXTS}
+    const m = judgeTexts(r);
+    const onImage = m.images.map(({ e, who, fg, min }, i) => { e.setAttribute('data-qa-u', String(i)); return { who, fg, min }; });
+    return { byAxe: m.byAxe, here: m.here, shown: m.texts.length, judged: m.judged.size, rest: m.bad, onImage, res: r.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((x) => { const t = x.target.join(' '), e = x.element || document.querySelector(t), d = x.any.map((y) => y.data).find((y) => y && y.fgColor);
     return t + ' "' + ((e && e.textContent) || '').trim().replace(/\\s+/g, ' ').slice(0, 60) + '"' + (d ? ' [' + state(e) + '] ' + d.fgColor + ' on ' + d.bgColor : ''); }) })) }; })()`);
-  bump(dir === 'rtl' ? 'axe runs @rtl' : 'axe runs'); bump('contrast nodes axe left undecided, measured here', undecided);
+  bump(dir === 'rtl' ? 'axe runs @rtl' : 'axe runs'); bump('texts judged by axe', byAxe); bump('texts axe did not judge, measured here', here + onImage.length);
+  // a card whose texts were all left out would pass with nothing checked
+  if (shown && !judged && !onImage.length) add({ check: 'contrast', rule: 'contrast-not-judged', page: c, mode, dir, detail: `${shown} shown text(s), the contrast of none was judged` });
   for (const [k, { who, fg, min }] of onImage.entries()) { const at = `document.querySelector('[data-qa-u="${k}"]')`; if (!fg) { rest.push(`${who}: translucent text over a background image, not measured`); continue; }
     const clip = await pg.evaluate(`(() => { const e = ${at}; e.scrollIntoView({ block: 'center', inline: 'nearest' }); const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(), x = Math.max(0, Math.floor(r.left)), y = Math.max(0, Math.floor(r.top)); return { x, y, width: Math.max(1, Math.ceil(r.right) - x), height: Math.max(1, Math.ceil(r.bottom) - y) }; })()`);
     const as = async (colour: string) => { await pg.evaluate(`(() => { const e = ${at}; window.__qaCss ??= { was: e.getAttribute('style') }; for (const p of ['-webkit-text-fill-color', 'fill']) e.style.setProperty(p, '${colour}', 'important'); e.style.setProperty('text-shadow', 'none', 'important'); })()`); return (await shot(pg, clip, c, mode, dir)).toString('base64'); };
