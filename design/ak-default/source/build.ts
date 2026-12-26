@@ -8,7 +8,7 @@ import * as M from './model.ts';
 import { cssProblems, mapProblems, listProblems, fontProblems, familiesOf, type Truth, expoBrandProblems } from './check-exports.ts';
 import { fontFaceCss, fontFileProblems, outsideRequests, type FontList } from './fonts.ts';
 import * as THEME_FILE from './tokens/theme.ts'; // read whole: model.ts names its exports one by one, so a new theme could be left out there
-import { RAMPS, isHC, isDark, readRgba, resolve, runContrast, runViz, runTiers, componentContrast, cssPairProblems, cardCss, focusRulesDraw, releaseStatusProblems, resolverProblems, mapValueProblem, themeCoverage, lintCss, domainTermHits, contrastCoverage, CONTRAST_EXEMPT, bannedCopy, copyGate, drawsOutline, drawsShadow, shadowLayers, dtcgProblems, mapRowProblem, tsMember, tsKeyProblem, cardSources, inventoryProblems, versionProblems } from './checks.ts';
+import { RAMPS, isHC, isDark, readRgba, resolve, runContrast, runViz, runTiers, componentContrast, cssPairProblems, cardCss, focusRulesDraw, releaseStatusProblems, resolverProblems, mapValueProblem, themeCoverage, lintCss, domainTermHits, contrastCoverage, CONTRAST_EXEMPT, bannedCopy, copyGate, drawsOutline, drawsShadow, shadowLayers, dtcgProblems, mapRowProblem, tsMember, tsKeyProblem, cardSources, inventoryProblems, versionProblems, sampleProblems } from './checks.ts';
 import * as I from './icons.ts';
 import { illustration, illustrationProblems } from './illustrations.ts';
 import { themeProblems } from './theme-check.ts';
@@ -19,7 +19,6 @@ import { levelVars, reducedVars, motionProblems, signatureProblems } from './che
 import { reviewNoteProblems, devWordingProblems } from './check-shipped.ts';
 import { renamedTokenProblems } from './check-aliases.ts';
 import { approvalRecordProblems, approvedListProblems } from './check-approval.ts';
-import { sampleProblems } from './sample-requests.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = dirname(HERE);
