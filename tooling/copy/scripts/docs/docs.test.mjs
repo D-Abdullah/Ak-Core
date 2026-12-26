@@ -278,6 +278,16 @@ describe('the checks', () => {
     assert.equal(found.length, 2, found.join('\n'));
   });
 
+  it('passes a reference to the history below a folder that the table exempts', () => {
+    const root = project();
+    const kinds = JSON.parse(fs.readFileSync(path.join(root, 'scripts/docs/kinds.json'), 'utf8'));
+    kinds.historyExempt.push('docs/00-ak-core/decisions/');
+    write(root, 'scripts/docs/kinds.json', JSON.stringify(kinds));
+    write(root, 'docs/00-ak-core/decisions/record.md', 'Decided in D-RD-001.\n');
+    const { status, found } = check(root, '--only', 'history');
+    assert.equal(status, 0, found.join('\n'));
+  });
+
   it('answers a folder that is not a project with exit code 2', () => {
     const root = project();
     assert.equal(check(root, '--only', 'nothing').status, 2);
