@@ -68,7 +68,7 @@
           <p class="ak-sr-only" role="status" data-com-said data-removed="حُذف: #title. الإجمالي الآن #n" data-restored="عاد إلى السلة: #title. الإجمالي الآن #n" data-total="الإجمالي الآن #n"></p>
         </div>
         <section class="ak-breakdown body-sm" aria-labelledby="templatecart-ar-sum" data-com-summary>
-          <h2 class="heading-sm" id="templatecart-ar-sum">ملخص المبلغ</h2>
+          <h2 class="heading-sm" id="templatecart-ar-sum">الملخص</h2>
           <ul class="ak-breakdown__lines">
             <li class="ak-breakdown__line"><span>المجموع قبل الضريبة</span><span class="ak-breakdown__amount" data-com-sub><bdi>‏900 ¤</bdi></span></li>
             <li class="ak-breakdown__line" data-kind="discount"><span>خصم العضوية</span><span class="ak-breakdown__amount" data-com-discount><bdi>‏‎-90 ¤</bdi></span></li>
@@ -148,7 +148,7 @@
           <p class="ak-sr-only" role="status" data-com-said data-removed="Removed: #title. The total is now #n" data-restored="Restored: #title. The total is now #n" data-total="The total is now #n"></p>
         </div>
         <section class="ak-breakdown body-sm" aria-labelledby="templatecart-en-sum" data-com-summary>
-          <h2 class="heading-sm" id="templatecart-en-sum">Order summary</h2>
+          <h2 class="heading-sm" id="templatecart-en-sum">Summary</h2>
           <ul class="ak-breakdown__lines">
             <li class="ak-breakdown__line"><span>Subtotal</span><span class="ak-breakdown__amount" data-com-sub><bdi>¤900</bdi></span></li>
             <li class="ak-breakdown__line" data-kind="discount"><span>Member discount</span><span class="ak-breakdown__amount" data-com-discount><bdi>-¤90</bdi></span></li>
@@ -194,7 +194,7 @@ document.querySelectorAll('[data-com-cart]').forEach(function (cart) {
       line.querySelector('[data-com-amount] bdi').textContent = money(amount);
       sum += amount; live++;
     });
-    // members get a tenth off, tax is counted on what is left, and the processing fee of 18 is charged once per order
+    // members get a tenth off, tax is counted on what is left, and the processing fee of 18 is charged once per request
     var discount = Math.round(sum * 10) / 100, tax = Math.round((sum - discount) * 15) / 100, total = sum - discount + tax + 18;
     show('[data-com-sub]', sum); show('[data-com-discount]', -discount); show('[data-com-tax]', tax); show('[data-com-total]', total);
     // nothing left to pay for: the sum and the way to the checkout go, the empty state comes

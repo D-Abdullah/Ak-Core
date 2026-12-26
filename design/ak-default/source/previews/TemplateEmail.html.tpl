@@ -36,10 +36,10 @@
       <table class="ak-com-mail body-md" role="presentation" data-ak-mail="reminder" data-ak-component="TemplateEmail" data-ak-variant="reminder">
           <tbody>
             <tr><td class="ak-com-mail__cell ak-com-mail__top"><strong class="ak-com-mail__brand">{{t:اسم العلامة|Brand name}}</strong></td></tr>
-            <tr><td class="ak-com-mail__cell"><h3 class="heading-md">{{t:الطلب 1045 مستحق يوم {{date:2027-03-05}}|Request 1045 is due on {{date:2027-03-05}}}}</h3></td></tr>
-            <tr><td class="ak-com-mail__cell"><p>{{t:«تحديث سياسة السجلات» ينتظر ردّك. الموعد آخر يوم {{date:2027-03-05}} بتوقيت <bdi dir="ltr">UTC+02:00</bdi>.|“Update the records policy” is waiting for your reply. It is due by the end of {{date:2027-03-05}}, <bdi dir="ltr">UTC+02:00</bdi>.}}</p></td></tr>
-            <tr><td class="ak-com-mail__cell"><table class="ak-com-mail__action" role="presentation"><tbody><tr><td class="label"><a href="https://example.com/requests/1045">{{t:فتح الطلب|Open the request}}</a></td></tr></tbody></table></td></tr>
-            <tr><td class="ak-com-mail__cell"><p class="body-sm">{{t:إن لم يعمل الزر، انسخ هذا العنوان:|If the button does not work, copy this address:}} <bdi dir="ltr">https://example.com/requests/1045</bdi></p></td></tr>
+            <tr><td class="ak-com-mail__cell"><h3 class="heading-md">{{t:الطلب 1039 مستحق يوم {{date:2027-03-07}}|Request 1039 is due on {{date:2027-03-07}}}}</h3></td></tr>
+            <tr><td class="ak-com-mail__cell"><p>{{t:جواب «قائمة فحص الجودة» ينتظر مراجعتك قبل إرساله. الموعد آخر يوم {{date:2027-03-07}} بتوقيت <bdi dir="ltr">UTC+02:00</bdi>.|The answer on “Quality checklist” is waiting for your review before it is sent. It is due by the end of {{date:2027-03-07}}, <bdi dir="ltr">UTC+02:00</bdi>.}}</p></td></tr>
+            <tr><td class="ak-com-mail__cell"><table class="ak-com-mail__action" role="presentation"><tbody><tr><td class="label"><a href="https://example.com/requests/1039">{{t:فتح الطلب|Open the request}}</a></td></tr></tbody></table></td></tr>
+            <tr><td class="ak-com-mail__cell"><p class="body-sm">{{t:إن لم يعمل الزر، انسخ هذا العنوان:|If the button does not work, copy this address:}} <bdi dir="ltr">https://example.com/requests/1039</bdi></p></td></tr>
             <tr><td class="ak-com-mail__cell ak-com-mail__foot"><p class="caption">{{t:تصلك التذكيرات لأنك مسؤول عن الطلب. يمكنك إيقافها من الإعدادات.|You get reminders because the request is assigned to you. You can turn them off in settings.}}</p><p class="caption">{{t:اسم العلامة، عنوان تجريبي، المدينة|Brand name, sample address, City}}</p></td></tr>
           </tbody>
       </table>

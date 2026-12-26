@@ -82,7 +82,8 @@
 @media (max-width: {bp-lg-down}) { .ak-floor__flag { position: static; grid-area: 2 / 1; justify-self: end; } }
 /* on a phone the drawing takes the whole width of the sheet: the room's label needs the space between the walls */
 @media (max-width: {bp-md-down}) { .ak-floor { margin-inline: 0; } .ak-floor__flag { margin-inline-end: var(--space-inset-md); } }
-.ak-floor__size { position: absolute; inset-block-start: 81.5%; inset-inline-end: 13%; padding-inline: var(--space-4); background: var(--color-bg-overlay); color: var(--color-text-primary); font-weight: var(--font-weight-bold); }
+.ak-floor__size { position: absolute; inset-block-start: 81.5%; inset-inline-end: 19%; line-height: var(--line-height-tight); padding-inline: var(--space-4); background: var(--color-bg-overlay); color: var(--color-text-primary); font-weight: var(--font-weight-bold); }
+.ak-floor__size > :lang(ar) { line-height: inherit; } /* as for the other labels: else the Arabic patch is taller than its words and covers the wall */
 @media (forced-colors: active) { /* fill and stroke keep their token colours by themselves, which vanish on a system background. No ancestor in these selectors: it would not reach a plan that is repeated with <use> */
   .ak-floor__wall, .ak-floor__line, .ak-floor__fill, .ak-floor__measure { stroke: CanvasText; }
   .ak-floor__fill { fill: Canvas; }
