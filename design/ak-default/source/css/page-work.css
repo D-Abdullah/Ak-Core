@@ -1,8 +1,6 @@
 /* Composition of the work pages: dashboard, lists, detail, form flow, assistant, document, app home. */
 /* Order, grid and space only: how a part looks belongs to its component. */
 
-/* The admin shell of these pages: the column may shrink, so a long line never widens the page. */
-.ak-wrk > .ak-shell__main { grid-template-columns: minmax(0, 1fr); }
 /* Large text on a narrow phone: a long word breaks and a wide control scrolls, so the page never moves sideways. */
 .ak-wrk-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-inline-size: 0; overflow-wrap: anywhere; }
 .ak-wrk-tools > fieldset { min-inline-size: 0; max-inline-size: 100%; overflow-x: auto; }
@@ -28,6 +26,8 @@
 .ak-wrk-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-inline-md); }
 .ak-wrk-count, .ak-wrk-done { margin: 0; color: var(--color-text-secondary); }
 .ak-wrk-done:empty { position: absolute; }
+/* A placeholder bar in a stacked row has no text of its own, so it takes the room beside the column name. */
+.ak-wrk [data-stack] td > .ak-skeleton { flex: 1 1 var(--space-64); }
 /* Record: tabs with the conversation and the question box under it. */
 .ak-wrk-col, .ak-wrk-ask-one { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-md); align-content: start; min-inline-size: 0; }
 .ak-wrk-ask-one { margin-block-start: var(--space-stack-md); }
