@@ -21,6 +21,20 @@ The first command writes the files and records the AK-Core commit in `ai/CHANGES
 
 To try the whole path first, run `node tooling/copy/rehearse.mjs <another empty folder>`. It also builds the design system and runs the checks and tests that need no application packages.
 
+## Prove that the copy works
+
+The two checks above compare files. They do not show that somebody who knows only the copy can work in it. Before a
+version of the copy is trusted, try it with fresh agents. Each one gets the copy and its task, and nothing about AK-Core.
+
+| Try | Task | It passes when |
+| --- | --- | --- |
+| A page | Build one new page on sample data | It works in Arabic and English at 320, 390 and 1280 px: no sideways scroll, no script error, and the empty, refused and no-match cases show |
+| Two documents | Write two documents, for example a BRS and an ADR | The agent asked for nothing that the copy should say, and the document check reports nothing |
+| Ten questions | Answer ten questions that a new person would ask | All ten are right, with at most three files opened for each |
+| Guards and faults | Take a guard out of the settings, add a migration that drops a column, send many buyers for the last item | The copy check refuses the first, the migration guard the second, and the item is sold once in every round |
+
+What an agent did not find is written into the copy's pages. Then a second fresh agent asks the missed questions again.
+
 ## First commit
 
 In the new folder:
