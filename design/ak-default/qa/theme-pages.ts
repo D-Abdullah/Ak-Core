@@ -33,6 +33,16 @@ const themes = chosen('theme', options.theme, Object.keys(THEMES));
 const OVERFLOWERS = `(() => { const W = document.documentElement.clientWidth, out = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > W + 1 || r.left < -1); };
   return [...new Set([...document.body.querySelectorAll('*')].filter((e) => !e.closest('.ak-sr-only') && out(e) && !(e.parentElement !== document.body && out(e.parentElement)))
     .map((e) => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\\s+/).join('.') : '')))].slice(0, 5).join(', '); })()`;
+// A page shell cuts what is wider than itself, so such a part does not widen the document and nobody can scroll to it. Parts inside a box that scrolls or cuts by
+// its own rule (a table, a carousel, a shortened text) are meant that way, and a fixed or hidden part is not in the flow of the page
+const CUT = `(() => { const cuts = (e) => getComputedStyle(e).overflowX !== 'visible';
+  return [...document.querySelectorAll('.ak-shell')].flatMap((shell) => { const s = shell.getBoundingClientRect(); if (!s.width) return [];
+    const out = (e) => { const r = e.getBoundingClientRect(); if (!r.width || !r.height || (r.right <= s.right + 1 && r.left >= s.left - 1)) return false;
+      if (e.closest('.ak-sr-only, .ak-skip-link, dialog, [popover]') || getComputedStyle(e).visibility === 'hidden') return false;
+      for (let x = e; x && x !== shell; x = x.parentElement) { if (getComputedStyle(x).position === 'fixed' || (x !== e && cuts(x))) return false; }
+      return true; };
+    return [...shell.querySelectorAll('*')].filter((e) => out(e) && !(e.parentElement !== shell && out(e.parentElement)))
+      .map((e) => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\\s+/).join('.') : '')); }).slice(0, 5).join(', '); })()`;
 // axe leaves a text undecided when it is one character, is overlapped or has a picture behind it. Those are measured here from the computed colours, by the
 // same sum as in run.ts (which does not export it). Over a background image there is no one colour, so such a text, and a faded one, is only counted
 const CONTRAST = `(async () => { const r = await axe.run(document, { runOnly: { type: 'rule', values: ['color-contrast'] } });
@@ -84,6 +94,8 @@ const check = async (card: string, name: string, lang: string) => {
       const where = `${name} ${lang} ${mode} ${width}px`;
       const scroll: number = await page.evaluate(() => document.documentElement.scrollWidth);
       if (scroll > width + 1) found(`${card}: sideways overflow at ${width}px, ${await page.evaluate(OVERFLOWERS)}`, `${where} (${scroll}px)`);
+      const cut: string = await page.evaluate(CUT);
+      if (cut) found(`${card}: cut at the edge of the page shell, ${cut}`, where);
       const contrast: { passed: number; measured: number; unmeasured: number; bad: string[] } = await page.evaluate(CONTRAST);
       texts += contrast.passed; measured += contrast.measured; unmeasured += contrast.unmeasured;
       for (const node of contrast.bad) found(`${card}: contrast ${node}`, where);

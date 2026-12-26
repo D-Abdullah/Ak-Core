@@ -6,7 +6,7 @@ import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium } from 'playwright';
 
-const BASE = process.env.PAGE_URL ?? 'http://web:8080';
+const BASE = process.env.PAGE_URL ?? 'http://web.test:8080';
 
 let browser;
 before(async () => {

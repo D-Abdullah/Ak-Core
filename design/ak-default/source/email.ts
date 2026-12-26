@@ -129,6 +129,7 @@ function physical(prop: string, value: string, rtl: boolean): [string, string][]
   if (prop === 'border-block-end') return [['border-bottom', value]];
   if (prop === 'inline-size') return [['width', value]];
   if (prop === 'max-inline-size') return [['max-width', value]];
+  if (prop === 'block-size') return [['height', value]];
   if (prop === 'min-block-size') return [['min-height', value]];
   if (prop === 'background') return [['background-color', value]];
   if (prop === 'text-align') return [['text-align', value === 'start' ? start : value === 'end' ? end : value]];
@@ -222,6 +223,8 @@ function markup(node: Node, styles: Map<Node, Style>, dark: Map<string, string>,
   if (tag === 'td' || tag === 'th') {
     attrs.align = style.get('text-align')!.light;
     if (style.has('vertical-align')) attrs.valign = style.get('vertical-align')!.light;
+    // some programs read the attribute only
+    if (style.has('height')) attrs.height = String(parseFloat(style.get('height')!.light));
     if (!style.has('padding-top')) css.push('padding:0');
   }
   if (bg && (tag === 'table' || tag === 'td')) attrs.bgcolor = bg;
@@ -273,8 +276,8 @@ ${darkRules}
 }
 </style>
 </head>
-<body class="d1" dir="${dir}" bgcolor="${canvas.light}" style="margin:0;padding:0;background-color:${canvas.light}">
-<table role="presentation" class="d1" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${dir}" bgcolor="${canvas.light}" style="width:100%;background-color:${canvas.light}">
+<body class="d1" lang="${lang}" dir="${dir}" bgcolor="${canvas.light}" style="margin:0;padding:0;background-color:${canvas.light}">
+<table role="presentation" class="d1" width="100%" cellpadding="0" cellspacing="0" border="0" lang="${lang}" dir="${dir}" bgcolor="${canvas.light}" style="width:100%;background-color:${canvas.light}">
 <tr><td align="center" style="padding:${gutter}">
 <!--[if mso]><table role="presentation" width="${WIDTH}" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
 ${body}<!--[if mso]></td></tr></table><![endif]-->
