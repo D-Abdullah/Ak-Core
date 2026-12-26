@@ -34,4 +34,4 @@ Shows how far a task is, or that it is running when the length is unknown.
 **Do:** Say what happens after it finishes.  
 **Don't:** Fake progress that stalls at 99%.
 
-**Tokens used** (from `exports/ak-components.css`): `--ak-ring-value`, `--color-action-primary-bg`, `--color-bg-active`, `--color-bg-surface`, `--color-feedback-danger-icon`, `--color-text-secondary`, `--duration-loop`, `--font-weight-semibold`, `--radius-full`, `--radius-pill`, `--size-avatar-md`, `--size-progress`, `--space-4`, `--space-inline-sm`
+**Tokens used** (from `exports/ak-components.css`): `--ak-ring-value`, `--border-width-hairline`, `--color-action-primary-bg`, `--color-bg-active`, `--color-bg-surface`, `--color-feedback-danger-icon`, `--color-text-secondary`, `--duration-loop`, `--font-weight-semibold`, `--radius-full`, `--radius-pill`, `--size-avatar-md`, `--size-progress`, `--space-4`, `--space-inline-sm`

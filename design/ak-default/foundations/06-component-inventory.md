@@ -124,6 +124,11 @@ Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batc
 | CardRail | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | region with a scrollable list and two buttons | native scroll snap | FlatList horizontal |
 | MediaViewer | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | dialog (modal) with a picture region | CDK Dialog | Modal + zoomable view |
 | ChatThread | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | log with a message form | native + LiveAnnouncer | FlatList (inverted) + TextInput |
+| TemplateSignIn | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
+| TemplateOnboarding | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
+| TemplateSettings | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
+| TemplateProfile | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
+| TemplateNotifications | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
 
 ## State attributes (DS-26, DS-27)
 

@@ -257,3 +257,8 @@ Motion: `--motion-duration-exit` var(--duration-fast) · `--motion-duration-feed
 - CardRail — IMPLEMENTED — all
 - MediaViewer — IMPLEMENTED — all
 - ChatThread — IMPLEMENTED — all
+- TemplateSignIn — IMPLEMENTED — Web
+- TemplateOnboarding — IMPLEMENTED — Web
+- TemplateSettings — IMPLEMENTED — Web
+- TemplateProfile — IMPLEMENTED — Web
+- TemplateNotifications — IMPLEMENTED — Web
