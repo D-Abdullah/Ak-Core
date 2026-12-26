@@ -1516,7 +1516,9 @@ dialog.ak-consent:not([open]) { display: none; }
 .ak-fab:is(:hover, [data-ak-state="hover"]) { background: var(--color-action-primary-bg-hover); }
 .ak-fab:is(:active, [data-ak-state="active"]) { background: var(--color-action-primary-bg-active); transform: scale(0.97); }
 .ak-fab[data-icon-only] { padding: 0; inline-size: var(--size-fab); }
-.ak-fabdock { position: absolute; inset-inline-end: var(--space-inset-md); inset-block-end: calc(var(--size-tabbar) + var(--space-inset-md)); }
+.ak-fabdock { position: absolute; inset-inline-end: var(--space-inset-md); inset-block-end: calc(var(--size-tabbar) + var(--space-inset-md) + env(safe-area-inset-bottom)); } /* the tab bar grows by the inset */
+/* on a low screen (also 400% zoom) header and tab bar would leave the content only a slit, so the whole screen scrolls as one */
+@media (max-height: 479px) { .ak-scaffold { grid-template-rows: none; grid-auto-rows: max-content; align-content: start; overflow: auto; } .ak-scaffold__body { overflow: visible; } }
 
 /* ── Bottom sheet + action sheet ── */
 .ak-sheet { display: grid; gap: var(--space-stack-sm); padding-block: var(--space-8) calc(var(--space-inset-md) + env(safe-area-inset-bottom)); padding-inline: var(--space-inset-md); background: var(--color-bg-overlay); color: var(--color-text-primary);
