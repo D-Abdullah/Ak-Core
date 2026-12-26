@@ -23,6 +23,7 @@
     { "from": "agent-kit/schemas/review-findings.schema.json" },
     { "from": "agent-kit/prompts/21-INDEPENDENT-REVIEW.md" },
     { "from": "tooling/review/", "except": ["tooling/review/trial/**"] },
+    { "from": "tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs" },
     { "from": "tooling/session/" },
     { "from": "tooling/waves/" },
     { "from": "tooling/validators/check-language.mjs" },
@@ -150,7 +151,8 @@
 
     {"in": "scripts/docs/kinds.json", "find": "\".agents/\", \".codex/\"", "with": "\".agents/\", \"agent-kit/\", \"tooling/claude/\", \"tooling/debug-kit/\", \"tooling/review/\", \".codex/\""},
     {"in": "tooling/waves/waves.test.mjs", "pattern": "test\\('graph: the plan of AK Default 2\\.0 passes'[\\s\\S]*?\\n\\}\\);\\n", "with": ""},
-    {"in": "tooling/waves/waves.test.mjs", "pattern": "import \\{ GRAPH(, )?", "with": "import {", "optional": true},
+    { "in": "tooling/validators/ds-checksums.sh", "find": " (PRB-DS-253)", "with": "" },
+    { "in": "tooling/session/session.test.mjs", "find": "path.join(dir, '.scratch/notes')", "with": "path.join(dir, '.scratch/_tmp')" },
     { "in": "design/ak-default/source/tokens/CONTRACT.md", "pattern": "docs/adr/ADR-", "with": "docs/00-ak-core/adr/ADR-" },
 
     { "in": "scripts/docs/kinds.json", "find": "\"ai/waves/\"", "with": "\"ai/waves/ak-default\"" },

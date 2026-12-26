@@ -78,7 +78,10 @@ function main() {
   // These two read the TypeScript of the application, which is not installed here: the design system's copy stands in.
   const typescript = { env: { NODE_PATH: path.join(DS, 'qa/node_modules') } };
   node('code rules', ['tooling/code-rules/check.mjs'], typescript);
-  for (const folder of ['tooling/code-rules', 'tooling/patterns']) tests(folder, typescript);
+  // One case of the code rules runs the linter of the application and waits for its install.
+  node('tests of tooling/code-rules, without the case that needs the linter', ['--test', '--test-skip-pattern=refuses a crossed border', 'tooling/code-rules/*.test.mjs'],
+    { ...typescript, expect: (r) => r.status === 0 && /^. tests [1-9]/m.test(r.output) });
+  tests('tooling/patterns', typescript);
   step('nothing changed by the checks', 'git', ['status', '--porcelain'], { expect: (r) => r.status === 0 && !r.stdout.trim() });
 
   // AK-Core refuses the page. First its own design system must build unchanged, or the refusal would prove nothing.
