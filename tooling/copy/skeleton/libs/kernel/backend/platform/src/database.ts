@@ -16,16 +16,28 @@ export interface DatabaseParts {
   migrations: (new () => MigrationInterface)[];
 }
 
-/** A connection that is not open yet. The schema changes only through migrations. */
-export function createDataSource(url: string, ...modules: DatabaseParts[]): DataSource {
+/** A connection of a running program, not open yet. The schema changes only through migrations. */
+export const createDataSource = (url: string, ...modules: DatabaseParts[]) => connection(url, modules, { statement_timeout: TIMEOUT_MS, max: 10 });
+
+/**
+ * A connection for migrations only. A statement may run as long as it needs, because building an index on a
+ * large table takes minutes; it still gives up when it waits too long for a lock, so that it does not hold
+ * up the programs that are running.
+ */
+export const createMigrationSource = (url: string, ...modules: DatabaseParts[]) => connection(url, modules, { lock_timeout: TIMEOUT_MS, max: 1 });
+
+function connection(url: string, modules: DatabaseParts[], extra: Record<string, number>): DataSource {
   return new DataSource({
     type: 'postgres',
     url,
     entities: modules.flatMap((module) => module.entities),
     migrations: modules.flatMap((module) => module.migrations),
+    // Each migration has its own transaction. One that must run without (CREATE INDEX CONCURRENTLY) says
+    // `transaction = false`, which TypeORM refuses when all of them share one.
+    migrationsTransactionMode: 'each',
     synchronize: false,
     connectTimeoutMS: TIMEOUT_MS,
-    extra: { statement_timeout: TIMEOUT_MS, max: 10 },
+    extra,
   });
 }
 

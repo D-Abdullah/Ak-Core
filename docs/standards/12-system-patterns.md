@@ -8,13 +8,13 @@ Read these first; the sections below add only what is missing. Paths are under `
 
 | Subject | Already said (file:line) | Missing, and added here |
 |---|---|---|
-| Switches and settings | Three mechanisms, flag model, kill switches: `part-09-feature-toggling.md`:5, :24, :41. Typed settings registry with versions and audit: `part-08-platform-kernel.md`:103 | What can never be switched off, the answer when the store cannot be read, a stored value that is out of bounds, a test with each optional feature off |
+| Switches and settings | Three mechanisms, flag model, kill switches: `part-09-feature-toggling.md`:5, :33, :9 and :55. Typed settings registry with versions and audit: `part-08-platform-kernel.md`:103 | What can never be switched off, the answer when the store cannot be read, a stored value that is out of bounds, a test with each optional feature off |
 | A database that only grows | Change after freeze, expand then contract, what one release must not do: `part-12-data.md`:70, :74, :81. Migration lint: :86 | What the lint refuses, the written record, a rule for deleting data |
 | Limited stock and money | Idempotency and concurrency: `part-11-backend.md`:30, :31. Money as minor units: `part-12-data.md`:24. Payments, states, reconciliation: `part-08-platform-kernel.md`:224. Booking and inventory pack: `part-10-capability-packs.md`:12 | Late, repeated and out-of-order messages, payment after a hold ended, race and load tests |
 | Outside services | Adapters: `part-08-platform-kernel.md`:224, :133. Time limits, retries, circuit breakers, degraded mode: `part-11-backend.md`:55, :56, :57, :60 | A fake with failure cases, a rule that keeps the provider inside its adapter, the answer to "down" |
 | Work without a connection | Offline-first mobile pack: `part-10-capability-packs.md`:25. Offline page state: `part-15-page-map.md`:170 | What a device may decide alone, the queue, conflicts, device states |
 | Two people for sensitive steps | Maker-checker pack: `part-10-capability-packs.md`:10. Audit log: `part-08-platform-kernel.md`:147 | Requester never approves, exports, opening sensitive data is recorded |
-| Personal data | Data classes: `part-12-data.md`:12. Retention question: :56. Privacy center: `part-08-platform-kernel.md`:172. Baseline: `part-19-security-and-privacy.md`:29 | One row for each data type with owner and period, consent version |
+| Personal data | Data classes: `part-12-data.md`:9. Retention question: :56. Privacy center: `part-08-platform-kernel.md`:172. Baseline: `part-19-security-and-privacy.md`:29 | One row for each data type with owner and period, consent version |
 | Back to work after a failure | Backups and targets: `part-22-observability.md`:12. Restore drill: `part-18-quality.md`:22. Deploy order: `part-12-data.md`:88. Change freeze: `part-21-environments-and-delivery.md`:33 | One command back, freeze during critical hours as a setting of the project |
 | A replaceable look | Tokens and theming: `part-08-platform-kernel.md`:111. Design system: `part-14-design-system.md`:63 | A second test theme as the proof |
 
@@ -25,7 +25,7 @@ Sections 2 to 5 are shown once, in the sample application of the copy (`tooling/
 ## 2. Switches and settings
 
 - Every feature has a switch, and every business rule or number is a typed setting: key, type, default, limits, whether it can be off, what stops when it is off. All sit in one registry, and code reads a setting through its definition, never by a text.
-- Values are per tenant. The server refuses a wrong type and a value outside the limits. The database writes the history itself (old, new, who, when, why) and refuses a change to it.
+- Values are per tenant. The server refuses a wrong type and a value outside the limits. The database writes the history itself (old, new, who, when, why, and the database user that was connected), refuses a change to it, and refuses to empty the values at once. This does not hold against someone who may change the tables, or who writes as the database user of the program: a product gives the program a user that does not own the tables.
 - What can never be off is marked so in the registry, and the server answers "on" whatever is stored. Money rules, tenant separation, history, signature checks and idempotency are never switches that code could skip.
 - Each key states its answer when the store cannot be read or holds a wrong value: the side that loses no money and opens no access.
 - A test switches off every optional switch of the registry, one at a time and all together, and runs the critical flows. The owner names those flows.
@@ -33,7 +33,7 @@ Sections 2 to 5 are shown once, in the sample application of the copy (`tooling/
 
 ## 3. A database that only grows
 
-After the first real data: add, fill, switch, and clean up much later (Part 12.6). A script reads the migrations and refuses what loses data or breaks the release that still runs: dropping or renaming, a changed type, a required column without a default, a unique or check rule on filled data without the two-step form, overwriting or deleting rows. It passes only what it knows; SQL that it cannot read is refused. A removal needs a written record: date, reason, and the release that stopped using the field. A record is not an approval: a step that destroys data keeps the approvals of Parts 12.6 and 19.
+After the first real data: add, fill, switch, and clean up much later (Part 12.6). A script reads the migrations and refuses what loses data or breaks the release that still runs: dropping or renaming, a changed type, a required column without a default that always has a value, a new required rule on an old column, a unique or check rule on filled data without the two-step form, overwriting or deleting rows. It passes only what it knows; SQL that it cannot read is refused. One gap stays: it cannot know how large a table is, so it passes a plain `CREATE INDEX`, which stops writes until it is built. Part 12 (:81, :86) asks for `CONCURRENTLY` on a large table; the writer and the reviewer check that. Such an index is alone in a migration without a transaction, and a failed build leaves an invalid index to drop by hand (`tooling/copy/skeleton-patterns/README.md`). A removal needs a written record: date, reason, and the release that stopped using the field. A record is not an approval: a step that destroys data keeps the approvals of Parts 12.6 and 19.
 
 ## 4. Limited stock and money
 

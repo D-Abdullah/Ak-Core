@@ -23,6 +23,7 @@ export { configureHttp, FrameworkLog, TenantResolver } from './http.js';
 export { CLIENT_LOG_LIMITS, clientLogs, type ClientLogLimits } from './client-logs.js';
 export {
   createDataSource,
+  createMigrationSource,
   ended,
   secondsFromNow,
   stillRunning,

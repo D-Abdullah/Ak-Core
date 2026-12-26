@@ -4,13 +4,13 @@
  */
 import 'reflect-metadata';
 import { seedPings } from '@app/ping';
-import { commonSettings, configureLog, log, readSettings } from '@app/platform';
-import { appDataSource } from './database.js';
+import { commonSettings, configureLog, createMigrationSource, log, readSettings } from '@app/platform';
+import { APP_DATABASES } from './database.js';
 
 const settings = readSettings(commonSettings);
 configureLog('migrate', settings.LOG_LEVEL);
 
-const dataSource = await appDataSource(settings.DATABASE_URL).initialize();
+const dataSource = await createMigrationSource(settings.DATABASE_URL, ...APP_DATABASES).initialize();
 try {
   const applied = await dataSource.runMigrations();
   await seedPings(dataSource);
