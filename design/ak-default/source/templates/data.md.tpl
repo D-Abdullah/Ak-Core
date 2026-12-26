@@ -12,7 +12,7 @@ The fixtures are **domain-free** (1.0.0 content pass, CONFLICT-PREP-023): they d
 | Email | `name@example.com` | `example.com` is reserved for documentation (RFC 2606). An incomplete address in an error sample is `name@` (no domain; `name@example` would be valid for a browser). Organization mailboxes use `hello@` and `billing@`; the wrapping test in List uses one long local part. |
 | Phone | `+00 000 000 0000` | Not a real country code and not tied to any market; products use their own format. |
 | Address | 1 Example Street, Example City / 1 شارع المثال، مدينة المثال | Fictional. |
-| Time zone | UTC in the single-component cards; UTC+02:00 in the request story of the template pages | Products set their own. |
+| Time zone | UTC in the single-component cards (TimePicker also shows the same time at UTC+1, to teach the hint); UTC+02:00 in the request story of the template pages | Products set their own. |
 | Brand | "Brand name" / "اسم العلامة" | Logos and testimonials are labelled fictional (DS-39). |
 
 ## People (fictional)
@@ -57,7 +57,7 @@ The template pages tell one story about numbered requests, separate from the `RE
 | 1042 | Confirm the reading room floor plan / تأكيد مخطط غرفة القراءة | Layla Hassan | Omar Nabil | Waiting for a detail | 3 Mar 2027 |
 | 1045 | Update the records policy / تحديث سياسة السجلات (Project Cedar) | Layla Hassan | Nobody yet | Received | 5 Mar 2027 |
 | 1046 | Add two power sockets by the reading tables / إضافة مقبسَي كهرباء قرب طاولات القراءة | The reader of the step flow | Omar Nabil | Just sent | 2 working days |
-| 1051 | Annual report review / مراجعة التقرير السنوي | Layla Hassan | — | Paid | Review starts 7 Apr 2027 |
+| 1051 | Annual report review / مراجعة التقرير السنوي | Layla Hassan | — | Paid | 14 Apr 2027 (the review starts on 7 Apr) |
 
 - **1042** (Project Atlas): sent 1 March 9:12 AM, taken by Omar Nabil at 9:40 AM, asked for the width of the emergency exit 2 March 11:05 AM, answered (1.20 m) at 2:20 PM, confirmed 3 March 10:30 AM. A page shows the moment it stands at: the staff pages and the request page are at 2 March.
 - **1045** has nobody on it on every staff page, so no message addresses its reader as its owner. The due date reminder of the email template is about **1039**, which is with its reader.

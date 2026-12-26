@@ -2521,8 +2521,8 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
    The date of the change log, the one table of the document that does not print by rows, stays on one line. */
 [data-ak-component="TemplateDocument"] .ak-dl dd { display: block; }
 [data-ak-component="TemplateDocument"] .ak-table-wrap:not([data-print]) td:nth-child(2) { white-space: nowrap; }
-/* The statement of a requirement keeps a few words on each line; the table scrolls sideways to give it the room. On paper the cell is a block as wide as the row. */
-[data-ak-component="TemplateDocument"] .ak-table-wrap[data-print="rows"] td:nth-child(2) { min-inline-size: var(--space-160); }
+/* The statement of a requirement, the cell after its ID, keeps a few words on each line; the table scrolls sideways to give it the room. The traceability matrix starts with a plain cell and is not meant. On paper the cell is a block as wide as the row. */
+[data-ak-component="TemplateDocument"] .ak-table-wrap[data-print="rows"] tbody th:first-child + td { min-inline-size: var(--space-160); }
 
 /* ── Paper: a receipt and a document carry their content only, no button, no footer and no demo state. The receipt fits one A4 page. ── */
 @media print {

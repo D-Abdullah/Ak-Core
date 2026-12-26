@@ -1181,9 +1181,9 @@ for (const lang of ['en', 'ar']) {
     return [spaces && cleared === unset && set === null, { spaces, cleared, unset, set }]; });
 
   await run('T5.4', 'the avatar of the onboarding is a neutral figure until a name is saved, then shows its initials', 'TemplateOnboarding', 390, async (at) => {
-    const first = at.locator('[data-ak-step="1"]'), avatar = at.locator('[data-ak-account] .ak-avatar'), look = async () => ({ text: (await avatar.innerText()).trim(), figure: await avatar.locator('svg').count() });
+    const first = at.locator('[data-ak-step="1"]'), avatar = at.locator('[data-ak-account] .ak-avatar'), look = async () => ({ text: (await avatar.innerText()).trim(), figure: await avatar.locator('svg').count(), named: (await at.locator('[data-ak-account]').getAttribute('aria-label'))! });
     const before = await look(); await first.locator('[name=fullname]').fill(lang === 'ar' ? 'ليلى حسن' : 'Layla Hassan'); await first.locator('[type=submit]').click(); const after = await look();
-    return [before.text === '' && before.figure === 1 && after.text === (lang === 'ar' ? 'ل' : 'LH') && after.figure === 0, { before, after }]; });
+    return [before.text === '' && before.figure === 1 && after.text === (lang === 'ar' ? 'ل' : 'LH') && after.figure === 0 && !before.named.includes(':') && after.named === (lang === 'ar' ? 'حسابي: ليلى حسن' : 'My account: Layla Hassan'), { before, after }]; });
 
   await run('R14', 'a phone of plus signs is refused at its field', 'TemplateSettings', 390, async (at) => {
     const form = at.locator('form[data-ak-save]').first(), phone = form.locator('[name=phone]');
@@ -1573,7 +1573,7 @@ for (const card of ['Hero', 'TemplateWebHome']) for (const width of [320, 390, 7
       const to = (use ? svg : shape).getScreenCTM()!;
       for (let at = 0; at <= shape.getTotalLength(); at++) { const q = shape.getPointAtLength(at).matrixTransform(to); points.push([q.x, q.y]); }
     }
-    return [...floor.querySelectorAll('.ak-floor__label, .ak-floor__flag')].filter((l) => l.checkVisibility()).map((label) => {
+    return [...floor.querySelectorAll('.ak-floor__label, .ak-floor__flag, .ak-floor__size')].filter((l) => l.checkVisibility()).map((label) => {
       // as wide as the words and as high as the line: the room's box runs from wall to wall, and a font's own height is more than its letters take
       const text = label.querySelector('bdi'), words = document.createRange(); words.selectNodeContents(text ?? label);
       const line = label.getBoundingClientRect(), across = (text ? words : label).getBoundingClientRect();
@@ -1584,6 +1584,16 @@ for (const card of ['Hero', 'TemplateWebHome']) for (const width of [320, 390, 7
   check('PLAN', `${card}, ${width} px, both languages: every label of the floor plan stands free`, got.length >= 6 && got.every((l: any) => l.points > 1000 && !l.on), got.filter((l: any) => l.on));
   await p.close();
 }
+
+// ── Requirement tables on a phone: the statement has room for a few words a line, the short codes of the matrix take no more than they need
+{ const p = await cardPage('TemplateDocument', 390, 800);
+  await p.evaluate(() => document.fonts.ready);
+  const got = await p.evaluate(() => [...document.querySelectorAll('[data-print="rows"] tbody tr')].filter((r) => r.checkVisibility()).map((row) => ({
+    lang: row.closest('[lang]')!.getAttribute('lang'), statement: row.children[0].tagName === 'TH', width: Math.round(row.children[1].getBoundingClientRect().width) })));
+  const statements = got.filter((r: any) => r.statement), codes = got.filter((r: any) => !r.statement);
+  check('TABLE', 'TemplateDocument, 390 px, both languages: a statement keeps at least 160 px', statements.length >= 6 && statements.every((r: any) => r.width >= 160), statements);
+  check('TABLE', 'TemplateDocument, 390 px, both languages: the codes of the traceability matrix are not widened', codes.length >= 4 && codes.every((r: any) => r.width < 160), codes);
+  await p.close(); }
 
 // ── Table as cards: the fill and the frame belong to the row, so no cell may paint over the sides of the frame
 for (const kind of ['ak-table', 'ak-table ak-grid']) for (const dir of ['ltr', 'rtl']) {

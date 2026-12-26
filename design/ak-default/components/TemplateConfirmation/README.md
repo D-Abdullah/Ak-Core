@@ -1,4 +1,4 @@
-The page after a payment: the order number, what was paid, what happens next with dates, and one way to follow it.
+The page after a payment: the request number, what was paid, what happens next with dates, and one way to follow it.
 
 - **Use it for:** End of a payment or of a request that creates a record.
 - **Don't use it for:** A step that can still fail or wait for an answer.
