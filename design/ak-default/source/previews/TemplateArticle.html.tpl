@@ -21,7 +21,7 @@
           <nav class="ak-breadcrumbs body-sm" aria-label="{{t:مسار التنقل|Breadcrumb}}"><ol><li><a href="#">{{t:المدونة|Blog}}</a></li><li><span aria-current="page">{{t:طريقة العمل|How we work}}</span></li></ol></nav>
           <h1 class="ak-pub-title display-lg" id="{{id:h}}">{{t:طلب يحصل على ردّه من أول مرة|A request that gets answered the first time}}</h1>
           <p class="ak-pub-lead body-lg">{{t:خمس عادات صغيرة تغني عن جولة كاملة من الأسئلة.|Five small habits that save a whole round of questions.}}</p>
-          <p class="ak-pub-byline body-sm"><span class="ak-avatar" aria-hidden="true">{{t:لح|LH}}</span><span><strong>{{t:ليلى حسن|Layla Hassan}}</strong> <span class="ak-field__hint">{{t:<time datetime="2027-03-10">10 مارس 2027</time> · 4 دقائق قراءة|<time datetime="2027-03-10">10 Mar 2027</time> · 4 min read}}</span></span></p>
+          <p class="ak-pub-byline body-sm"><span class="ak-avatar" aria-hidden="true">{{t:سع|SA}}</span><span><strong>{{t:سارة علي|Sara Ali}}</strong> <span class="ak-field__hint">{{t:<time datetime="2027-03-10">10 مارس 2027</time> · 4 دقائق قراءة|<time datetime="2027-03-10">10 Mar 2027</time> · 4 min read}}</span></span></p>
         </div>
       </header>
       <div class="ak-pub-band ak-pub-article__body">
@@ -66,7 +66,7 @@
       <h2 class="heading-md" id="{{id:n}}">{{t:للقراءة بعده|Read next}}</h2>
       <ul class="ak-pub-next">
         <li><h3 class="heading-md"><a class="ak-link" data-standalone href="#">{{t:متى تُغلق الطلب، ومتى تتركه مفتوحًا|When to close a request and when to leave it open}}</a></h3><p class="body-sm ak-field__hint">{{t:عمر نبيل · 3 دقائق|Omar Nabil · 3 min}}</p></li>
-        <li><h3 class="heading-md"><a class="ak-link" data-standalone href="#">{{t:ملف واحد بدل خمس نسخ|One file instead of five copies}}</a></h3><p class="body-sm ak-field__hint">{{t:ليلى حسن · 5 دقائق|Layla Hassan · 5 min}}</p></li>
+        <li><h3 class="heading-md"><a class="ak-link" data-standalone href="#">{{t:ملف واحد بدل خمس نسخ|One file instead of five copies}}</a></h3><p class="body-sm ak-field__hint">{{t:سارة علي · 5 دقائق|Sara Ali · 5 min}}</p></li>
       </ul>
     </section>
   </main>

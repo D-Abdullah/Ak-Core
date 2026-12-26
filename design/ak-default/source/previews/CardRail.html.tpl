@@ -25,12 +25,12 @@
     <li><article class="ak-card">
       <h4 class="heading-sm"><a class="ak-card__link" href="#">{{t:تحديث سياسة المشتريات|Purchasing policy update}}</a></h4>
       <p class="ak-card__meta caption">{{icon:file}}<span>{{t:مشروع الأرز|Project Cedar}}</span></p>
-      <div class="ak-card__foot"><span class="body-sm">{{t:ينتظر المراجعة|Waiting for review}}</span><span class="ak-status caption" data-tone="warning">{{t:قيد المراجعة|In review}}</span></div>
+      <div class="ak-card__foot"><span class="body-sm">{{t:ينتظر المراجعة|Waiting for review}}</span><span class="ak-status caption" data-tone="info">{{t:قيد المراجعة|In review}}</span></div>
     </article></li>
     <li><article class="ak-card">
       <h4 class="heading-sm"><a class="ak-card__link" href="#">{{t:دليل استقبال الزوار|Visitor reception guide}}</a></h4>
       <p class="ak-card__meta caption">{{icon:file}}<span>{{t:مشروع دلتا|Project Delta}}</span></p>
-      <div class="ak-card__foot"><span class="body-sm">{{t:لا طلبات مفتوحة|No open requests}}</span><span class="ak-status caption" data-tone="info">{{t:مسودة|Draft}}</span></div>
+      <div class="ak-card__foot"><span class="body-sm">{{t:لا طلبات مفتوحة|No open requests}}</span><span class="ak-status caption">{{t:مسودة|Draft}}</span></div>
     </article></li>
     <li><article class="ak-card">
       <h4 class="heading-sm"><a class="ak-card__link" href="#">{{t:خطة الصيانة الربعية|Quarterly maintenance plan}}</a></h4>
@@ -72,7 +72,7 @@
     <li><article class="ak-card">
       <h4 class="heading-sm"><a class="ak-card__link" href="#">{{t:تحديث سياسة المشتريات|Purchasing policy update}}</a></h4>
       <p class="ak-card__meta caption">{{icon:file}}<span>{{t:مشروع الأرز|Project Cedar}}</span></p>
-      <div class="ak-card__foot"><span class="body-sm">{{t:ينتظر المراجعة|Waiting for review}}</span><span class="ak-status caption" data-tone="warning">{{t:قيد المراجعة|In review}}</span></div>
+      <div class="ak-card__foot"><span class="body-sm">{{t:ينتظر المراجعة|Waiting for review}}</span><span class="ak-status caption" data-tone="info">{{t:قيد المراجعة|In review}}</span></div>
     </article></li>
     <li><article class="ak-card">
       <h4 class="heading-sm"><a class="ak-card__link" href="#">{{t:خطة الصيانة الربعية|Quarterly maintenance plan}}</a></h4>

@@ -28,7 +28,7 @@
         </section>
         <section class="ak-txn-group" aria-labelledby="{{id:f}}">
           <div class="ak-txn-group__head"><h2 class="heading-sm" id="{{id:f}}">{{t:الملفات|Files}}</h2><a class="ak-link body-sm" data-standalone href="#">{{t:تعديل|Change}}<span class="ak-sr-only"> {{t:الملفات|the files}}</span></a></div>
-          <ul class="ak-txn-files body-md"><li>{{icon:receipt}}<bdi>annual-report-2026.pdf</bdi><span class="caption ak-field__hint">2.4 MB</span></li><li>{{icon:receipt}}<bdi>figures-page-12.xlsx</bdi><span class="caption ak-field__hint">86 KB</span></li></ul>
+          <ul class="ak-txn-files body-md"><li>{{icon:receipt}}<bdi>annual-report-2026.pdf</bdi><span class="caption ak-field__hint"><bdi>{{t:2.4 ميجابايت|2.4 MB}}</bdi></span></li><li>{{icon:receipt}}<bdi>figures-page-12.xlsx</bdi><span class="caption ak-field__hint"><bdi>{{t:86 كيلوبايت|86 KB}}</bdi></span></li></ul>
         </section>
         <section class="ak-txn-group" aria-labelledby="{{id:r}}">
           <div class="ak-txn-group__head"><h2 class="heading-sm" id="{{id:r}}">{{t:طريقة الرد|Where the reply goes}}</h2><a class="ak-link body-sm" data-standalone href="#">{{t:تعديل|Change}}<span class="ak-sr-only"> {{t:طريقة الرد|where the reply goes}}</span></a></div>

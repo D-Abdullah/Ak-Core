@@ -38,7 +38,7 @@
         <form class="ak-form" data-ak-step="3" novalidate hidden>
           <h2 class="heading-md" tabindex="-1">{{t:كيف يصلك خبر الرد؟|How should we tell you about replies?}}</h2>
           <p class="ak-acc__lead body-md">{{t:يمكن تغيير ذلك في أي وقت.|You can change this at any time.}}</p>
-          <fieldset class="ak-fieldset" data-ak-pick><legend class="ak-sr-only">{{t:الإشعارات|Notices}}</legend><div class="ak-choices__list">
+          <fieldset class="ak-fieldset" data-ak-pick><legend class="ak-sr-only">{{t:الإشعارات|Notifications}}</legend><div class="ak-choices__list">
             <div class="ak-choice"><label class="ak-check ak-choice__card"><input type="radio" name="{{id:nt}}" value="each" data-ak-label="{{t:بريد مع كل رد|An email for each reply}}" checked><span class="ak-choice__body"><span class="ak-choice__title">{{t:بريد مع كل رد|An email for each reply}}</span><span class="ak-check__hint caption">{{t:يصل الخبر في وقته|You hear at once}}</span></span></label></div>
             <div class="ak-choice"><label class="ak-check ak-choice__card"><input type="radio" name="{{id:nt}}" value="daily" data-ak-label="{{t:ملخص يومي|A daily summary}}"><span class="ak-choice__body"><span class="ak-choice__title">{{t:ملخص يومي|A daily summary}}</span><span class="ak-check__hint caption">{{t:رسالة واحدة كل صباح|One message each morning}}</span></span></label></div>
             <div class="ak-choice"><label class="ak-check ak-choice__card"><input type="radio" name="{{id:nt}}" value="app" data-ak-label="{{t:داخل المنتج فقط|Only in the product}}"><span class="ak-choice__body"><span class="ak-choice__title">{{t:داخل المنتج فقط|Only in the product}}</span><span class="ak-check__hint caption">{{t:لا رسائل بريد|No email}}</span></span></label></div>
