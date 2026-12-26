@@ -100,6 +100,7 @@
     { "in": "agent-kit/prompts/21-INDEPENDENT-REVIEW.md", "pattern": "<!-- GENERATED from[^\\n]*-->", "with": "<!-- The prompt of an independent review. -->" },
     { "in": "tooling/agents/run-codex-review.sh", "pattern": " \\(AK-CORE\\.md 23\\.3; P21\\)", "with": "" },
     { "in": "tooling/review/review.mjs", "find": "'ai/prep/evidence/codex-selftest/runs', ", "with": "" },
+    { "in": "tooling/review/review.test.mjs", "find": "'ai/prep/evidence/codex-selftest/runs/a.log', ", "with": "" },
     { "in": "tooling/agents/run-codex-task.sh", "pattern": " \\(AK-CORE\\.md 23\\.3, task mode\\)", "with": "" },
 
     { "in": [".claude/skills/ak-art-direction/SKILL.md", "tooling/claude/project/skills/ak-art-direction/SKILL.md"], "pattern": "after the gate `DATA_FROZEN`\\. Not passed:", "with": "after the owner has approved the database design. Not approved yet:" },
