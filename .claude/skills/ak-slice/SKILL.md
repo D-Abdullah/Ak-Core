@@ -39,7 +39,7 @@ One test that does what the owner will do, page to stored data and back: a case 
 docker compose up --build --wait
 bash scripts/app/flow-test.sh
 docker compose run --rm --build tools
-node tooling/code-rules/check.mjs
+docker compose run --rm --build tools node tooling/code-rules/check.mjs
 ```
 
 `tools` runs lint, types and every test; while you work, run one file with `docker compose run --rm --build tools pnpm exec vitest run <name>`. Read the count: zero tests is a failure, "could not run" is a failure.
