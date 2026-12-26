@@ -1,5 +1,6 @@
-// Inventory rows of the checkout, slot picker, review, confirmation, system pages, states page.
-import type { Inv } from './row.ts';
+// Inventory rows of the checkout, call time, check-your-request, confirmation, system pages and the states page.
+import { I, type Inv } from './row.ts';
 
 export const ROWS: Inv[] = [
+  I('TemplateCheckout', 9, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
 ];

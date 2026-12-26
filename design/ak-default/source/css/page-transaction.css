@@ -1,1 +1,19 @@
-/* Composition of the checkout, slot picker, review, confirmation, system pages, states page. */
+/* Composition of the checkout, call time, check-your-request, confirmation, system pages and the states page. Only grid, order, space and bands; the parts come from the components. */
+.ak-txn-main { grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-xl); padding-block: var(--space-section-sm); padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
+.ak-txn-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-sm); }
+.ak-txn-head > * { margin: 0; }
+.ak-txn-head h1 { text-wrap: balance; }
+
+/* ── Payment: the amount is read first and stays beside the form ── */
+.ak-txn-pay { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-inline-xl); align-items: start; }
+.ak-txn-figure { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ak-txn-amount { position: sticky; inset-block-start: var(--space-inset-md); }
+.ak-txn-form { min-inline-size: 0; }
+.ak-txn-provider { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-sm); margin: 0; padding: var(--space-inset-md); border: var(--border-width-default) dashed var(--color-border-strong); border-radius: var(--radius-card); min-inline-size: 0; }
+.ak-txn-provider p.body-sm { display: flex; align-items: flex-start; gap: var(--space-inline-xs); margin: 0; color: var(--color-text-secondary); }
+.ak-txn-provider p.body-sm > .ak-icon { flex: none; }
+.ak-txn-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-sm); justify-items: center; }
+.ak-txn-actions > [data-full] { justify-self: stretch; }
+@media (max-width: {bp-lg-down}) { .ak-txn-pay { grid-template-columns: minmax(0, 1fr); } .ak-txn-amount { position: static; } }
+@media (max-width: {bp-md-down}) { .ak-txn-main { padding-inline: var(--space-inset-md); } }
+.ak-txn-form .ak-field { max-inline-size: none; }
