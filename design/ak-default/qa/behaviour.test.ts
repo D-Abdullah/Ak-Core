@@ -537,4 +537,19 @@ for (const lang of ['en', 'ar']) for (const width of [360, 320]) {
 // ── T2.3: the chart adapter
 await chartCases(browser, check, DS);
 
+// ── T2.4: card rail — the buttons and the keys move one card in both directions and say the position; without the script the row still scrolls
+for (const [lang, forward, words] of [['en', 'ArrowRight', 'Card 2 of 8'], ['ar', 'ArrowLeft', 'البطاقة 2 من 8']]) {
+  const p = await browser.newPage({ viewport: { width: 360, height: 800 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'CardRail', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const rail = p.locator(`.pv-panel[lang="${lang}"] [data-ak-variant="scroll"]`), track = rail.locator('.ak-rail__track'), [back, on] = [rail.locator('[data-ak-rail-step="-1"]'), rail.locator('[data-ak-rail-step="1"]')], said = rail.locator('[role="status"]');
+  const state = async () => ({ at: await track.evaluate((t) => Math.round(Math.abs(t.scrollLeft))), said: await said.textContent(), back: await back.getAttribute('aria-disabled'), on: await on.getAttribute('aria-disabled') });
+  const first = await state(); await on.click(); await p.waitForTimeout(150); const second = await state(); await back.click(); await p.waitForTimeout(150); const again = await state();
+  await track.focus(); await p.keyboard.press(forward); await p.waitForTimeout(150); const key = await state(); await p.keyboard.press('End'); await p.waitForTimeout(150); const end = await state(); await p.keyboard.press('Home'); await p.waitForTimeout(150); const home = await state();
+  check('T2.4', `card rail ${lang}: the buttons move one card and back, and the position is said`, first.at === 0 && first.back === 'true' && first.on === 'false' && second.at > 100 && second.said === words && second.back === 'false' && again.at === 0, { first, second, again });
+  check('T2.4', `card rail ${lang}: the arrow of the reading direction moves one card, End goes to the last card and Home to the first`, key.said === words && key.at === second.at && end.on === 'true' && !!end.said?.includes('8') && end.at > key.at && home.at === 0, { key, end, home }); await p.close(); }
+{ const c = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 800 }, reducedMotion: 'reduce' }), p = await c.newPage(); await p.setContent(read('components/CardRail/preview.html').replace('<head>', () => `<head><style>${read('tokens.css') + read('components/bundle.css')}</style>`));
+  const rail = p.locator('.pv-panel[lang="en"] [data-ak-variant="scroll"]'), track = rail.locator('.ak-rail__track');
+  const buttons = await rail.locator('[data-ak-rail-step]').evaluateAll((b) => b.filter((e) => (e as HTMLElement).offsetParent !== null).length);
+  await track.focus(); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(300); const moved = await track.evaluate((t) => ({ at: t.scrollLeft, wide: t.scrollWidth - t.clientWidth }));
+  check('T2.4', 'card rail without script: no buttons that do nothing, and the keyboard still scrolls the row', buttons === 0 && moved.wide > 500 && moved.at > 0, { buttons, ...moved }); await c.close(); }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

@@ -20,4 +20,5 @@ export const ROWS: Inv[] = [
   I('Gallery', 5, 'Web', 'list of buttons + dialog (viewer)', 'native + CDK Dialog', '—'),
   I('VideoShell', 5, 'Web', 'figure + button, then native controls', 'native <video>', 'expo-video'),
   I('MapCard', 5, 'Web · APP', 'region + link', 'native', 'react-native-maps'),
+  I('CardRail', 10, 'all', 'region with a scrollable list and two buttons', 'native scroll snap', 'FlatList horizontal'),
 ];
