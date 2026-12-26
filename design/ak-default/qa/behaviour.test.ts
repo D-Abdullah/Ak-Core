@@ -594,4 +594,35 @@ for (const lang of ['en', 'ar']) {
     await p.keyboard.press('Escape'); const back = await p.evaluate(() => (document.activeElement as HTMLElement).classList.contains('ak-bell') && !document.querySelector('.ak-notices:popover-open'));
     check('T2.2', `${lang}, 320 × 256: the panel is the whole screen, the keyboard reaches every control in view, and Escape returns to the bell`, !!box && box.width === 320 && box.height === 256 && reached.size >= 9 && !hidden.length && back, { box, reached: [...reached], hidden, back }); await p.close(); } }
 
+// ── T2.2: the web header as a page uses it. The menu button is there below the desktop width, the panel and the phone menu work from the markup alone
+//    (also in a browser without invoker commands), the skip link is the first stop, and at 400% zoom every entry of the menu is reached by keyboard and touch
+{ const open = async (card: string, width: number, height: number, touch = false, older = false) => { const c = await browser.newContext({ viewport: { width, height }, hasTouch: touch, reducedMotion: 'reduce' }), p = await c.newPage();
+    await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+    if (older) await p.evaluate(() => { for (const b of document.querySelectorAll('[commandfor]')) { b.removeAttribute('commandfor'); b.removeAttribute('command'); } }); return { c, p }; };
+  const focused = (p: any) => p.evaluate(() => { const a = document.activeElement as HTMLElement, r = a.getBoundingClientRect(), inside = a.closest('dialog, [popover]');
+    return { name: a.getAttribute('aria-label') ?? a.textContent!.trim(), inside: inside?.matches('.ak-drawer') ? 'drawer' : inside?.matches('.ak-navpanel') ? 'panel' : '', seen: r.width > 1 && r.top >= -0.5 && r.bottom <= innerHeight + 0.5 && r.left >= -0.5 && r.right <= innerWidth + 0.5 }; });
+  { const { c, p } = await open('TopNav', 1280, 800); await p.keyboard.press('Tab'); const skip = await focused(p); await p.keyboard.press('Enter');
+    const landed = await p.evaluate(() => document.activeElement?.id);
+    check('T2.2', 'the skip link is the first stop, shows when it has the focus and moves the focus to the content', skip.seen && landed === 'topnav-ar-main', { skip, landed }); await c.close(); }
+  for (const lang of ['en', 'ar']) {
+    const panel = `.pv-panel[lang="${lang}"]`;
+    for (const width of [320, 390, 1023]) { const { c, p } = await open('TopNav', width, 800); const shown = await p.locator(`${panel} .ak-topnav__menu`).isVisible(), links = await p.locator(`${panel} .ak-topnav__list`).isVisible();
+      check('T2.2', `${lang}, ${width} px: the header has its menu button and no row of links`, shown && !links, { shown, links }); await c.close(); }
+    { const { c, p } = await open('TopNav', 1280, 800); const button = p.locator(`${panel} .ak-topnav__link[popovertarget]`), box = p.locator(`${panel} .ak-navpanel[popover]`); const closed = await box.isHidden();
+      await button.focus(); await p.keyboard.press('Enter'); const at = await box.boundingBox(), from = await button.boundingBox(); await p.keyboard.press('Tab'); const first = await focused(p); await p.keyboard.press('Escape');
+      const back = await button.evaluate((b: Element) => b === document.activeElement), gone = await box.isHidden();
+      check('T2.2', `${lang}, 1280 px: a panel of links opens below its button with the keyboard, Escape closes it and returns to the button`, closed && !!at && at.y >= from!.y + from!.height && at.x >= 0 && at.x + at.width <= 1280 && first.inside === 'panel' && back && gone, { closed, at, from, first, back, gone }); await c.close(); }
+    for (const older of [false, true]) { const name = older ? 'without invoker commands' : 'with invoker commands';
+      const { c, p } = await open('TopNav', 320, 256, true, older); const menu = p.locator(`${panel} .ak-topnav__menu`), drawer = p.locator(`${panel} .ak-drawer`);
+      await menu.tap(); const up = await drawer.evaluate((d: HTMLElement) => ({ shown: d.checkVisibility(), modal: d.matches(':modal') }));
+      await p.locator(`${panel} .ak-drawer summary`).tap(); const reached: string[] = [], unseen: string[] = []; await drawer.locator('.ak-drawer__header button').focus();
+      for (let i = 0; i < 12; i++) { if (i) await p.keyboard.press('Tab'); const got = await focused(p); if (got.inside !== 'drawer' || reached.includes(got.name)) continue; reached.push(got.name); if (!got.seen) unseen.push(got.name); }
+      const cta = drawer.locator('.ak-drawer__footer .ak-btn').first(); await cta.scrollIntoViewIfNeeded(); const last = await cta.boundingBox();
+      check('T2.2', `${lang}, 320 × 256, ${name}: touch opens the menu${older ? '' : ' as a modal dialog'}, and keyboard and touch reach every entry`, up.shown && up.modal === !older && reached.length >= 10 && !unseen.length && !!last && last.y >= 0 && last.y + last.height <= 256, { up, reached, unseen, last });
+      const squeezed = await drawer.locator('.ak-drawer__body').evaluate((b: HTMLElement) => b.scrollHeight - b.clientHeight);
+      check('T2.2', `${lang}, 320 × 256, ${name}: the list of the menu is not squeezed into its own scroll area between the head and the foot`, squeezed <= 1, squeezed);
+      await drawer.locator('.ak-drawer__header button').tap(); const tapped = await drawer.isHidden(); await menu.focus(); await p.keyboard.press('Enter'); await p.keyboard.press('Escape');
+      const back = await menu.evaluate((b: Element) => b === document.activeElement);
+      check('T2.2', `${lang}, 320 × 256, ${name}: the close button and Escape close the menu, and the focus returns to the menu button`, tapped && (await drawer.isHidden()) && back, { tapped, back }); await c.close(); } } }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);
