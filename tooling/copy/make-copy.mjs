@@ -27,7 +27,7 @@ function realTarget(folder) {
 /** A path as one word of a shell command. */
 const word = (p) => (/^[\w./-]+$/.test(p) ? p : `'${p.replaceAll("'", "'\\''")}'`);
 
-const inside = (child, parent) => child === parent || child.startsWith(`${parent}${path.sep}`);
+const inside = (child, parent) => child === parent || child.startsWith(parent.endsWith(path.sep) ? parent : `${parent}${path.sep}`);
 
 /** Stops when the folder is not fit to receive a copy, or the source is not fit to be copied. */
 function refuse(source, named, target) {
@@ -39,13 +39,18 @@ function refuse(source, named, target) {
   // Every checkout of the repository counts, the main one and each worktree.
   const checkouts = git(source, 'worktree', 'list', '--porcelain').split('\n').filter((l) => l.startsWith('worktree '))
     .map((l) => l.slice('worktree '.length)).filter((p) => fs.existsSync(p)).map((p) => fs.realpathSync(p));
-  if ([fs.realpathSync(source), ...checkouts].some((c) => inside(target, c))) throw new CopyError(`${target} is inside AK-Core; choose a folder outside it`);
+  checkouts.push(fs.realpathSync(source));
+  if (checkouts.some((c) => inside(target, c))) throw new CopyError(`${target} is inside AK-Core; choose a folder outside it`);
+  const held = checkouts.find((c) => inside(c, target));
+  if (held) throw new CopyError(`${target} contains AK-Core (${held}); choose a folder beside it`);
   const changes = git(source, 'status', '--porcelain', '--untracked-files=all');
   if (changes) throw new CopyError(`the source tree has changes that are not committed:\n${changes.trimEnd()}`);
 }
 
 /** A name as a disk without case sees it (macOS, Windows), where `Docs` and `docs` are one folder. */
 const fold = (name) => name.normalize('NFC').toLowerCase();
+
+const NESTED = 'is a repository of its own';
 
 /**
  * Every place in the folder that stands in the way of one of the paths, as a Map from the path in the folder to the
@@ -83,7 +88,10 @@ function findClashes(target, paths) {
           if (entry.name !== part) note(at, `differs only in upper or lower case from ${parts.slice(0, i + 1).join('/')}`, rel);
           if (entry.isSymbolicLink()) note(at, 'is a symbolic link', rel);
           else if (entry.isDirectory() && last) note(at, 'is a folder where a file should go', rel);
-          else if (entry.isDirectory()) next.push(at);
+          else if (entry.isDirectory()) {
+            next.push(at);
+            if (list(at, rel).some((e) => fold(e.name) === '.git')) note(at, NESTED, rel);
+          }
           else note(at, last ? 'a file is already there' : 'is a file where a folder should go', rel);
         }
       }
@@ -97,24 +105,84 @@ function findClashes(target, paths) {
 function clashReport(target, clashes) {
   const lines = [...clashes].sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([at, { why, rel }]) => `clash: ${at}: ${why}${at === rel ? '' : ` (the copy writes ${rel})`}`);
+  const head = `${clashes.size} clashes in ${target}; nothing was written`;
+  // Most of the list then comes from the stopped run, and advice about files of the owner would mislead.
+  if (clashes.has(MARKER)) return [head, `An earlier run did not finish, and most clashes may come from it. Read ${MARKER} first: it says how to clear up.`, ...lines].join('\n');
   const advice = ['Rename or move what is listed, run again, then bring your own content into the files of the copy.'];
-  if (clashes.has(MARKER)) advice.push(`An earlier run did not finish: ${MARKER} says which files to delete.`);
+  if ([...clashes.values()].some(({ why }) => why === NESTED)) {
+    advice.push('A repository on the way would take the files into its own history, not into yours: move it out of the way, or choose another folder for the copy.');
+  }
   if (clashes.has('.gitignore')) {
     advice.push('.gitignore: move yours aside, for example to gitignore.mine. After the run, add your lines to the new file before your next `git add`, or files that you ignore get committed.');
   }
   if (clashes.has('.gitattributes')) {
     advice.push('.gitattributes: move yours aside, for example to gitattributes.mine. After the run, add your lines at the end of the new file.');
   }
-  return [`${clashes.size} clashes in ${target}; nothing was written`, ...lines, ...advice].join('\n');
+  return [head, ...lines, ...advice].join('\n');
+}
+
+/**
+ * What tells an entry that the run made from one that came later. The change time of a file moves with every write,
+ * rename and change of mode. That of a folder moves with each file put in it, so a folder is known by its birth.
+ */
+const identity = (s, dir) => [s.dev, s.ino, ...(dir ? [s.birthtimeNs] : [s.size, s.ctimeNs])].join(' ');
+
+/**
+ * Removes one entry that the run made, only if it is still that entry and no folder above it became a link. Returns
+ * 'removed', 'gone', 'not empty', or why it was left. Node cannot check and remove in one step, so a change in the
+ * instant between the two is not seen.
+ */
+function takeBack({ at, dir, id }) {
+  try {
+    // The target is a real path, so every folder above an entry of the run was real when it was made.
+    const parent = path.dirname(at);
+    if (fs.realpathSync(parent) !== parent) return 'is behind a link now';
+    if (identity(fs.lstatSync(at, { bigint: true }), dir) !== id) return 'was changed or replaced after the run made it';
+    if (dir) fs.rmdirSync(at); else fs.rmSync(at);
+    return 'removed';
+  } catch (e) {
+    if (e.code === 'ENOENT' || e.code === 'ENOTDIR') return 'gone';
+    if (dir && (e.code === 'ENOTEMPTY' || e.code === 'EEXIST')) return 'not empty';
+    return `could not be removed (${e.code})`;
+  }
+}
+
+/** Takes back all that the run made, last first, and tells what became of it. The marker stays while something is left. */
+function takeAllBack(target, made) {
+  const marker = path.join(target, MARKER);
+  const files = made.filter((m) => !m.dir && m.at !== marker);
+  const [left, notes] = [[], []];
+  let removed = 0;
+  for (const entry of made.toReversed()) {
+    if (left.length && entry.at === marker) continue;
+    const result = takeBack(entry);
+    if (result === 'removed') removed += files.includes(entry) ? 1 : 0;
+    else if (result === 'gone') { if (!entry.dir) notes.push(`no longer there: ${entry.at}`); }
+    else if (result === 'not empty') {
+      // With something of the run left inside, that line says enough.
+      if (!left.some((l) => inside(l.at, entry.at))) notes.push(`stays, because it is not empty: ${entry.at}`);
+    } else left.push({ at: entry.at, why: result });
+  }
+  if (!left.length && !notes.length) return `the run removed what it had written (${files.length} files)`;
+  const lines = [`the run removed ${removed} of the ${files.length} files that it had written`];
+  if (left.length) lines.push(`${left.length} left in place:`, ...left.map(({ at, why }) => `left: ${at}: ${why}`));
+  lines.push(...notes);
+  if (left.length && fs.lstatSync(marker, { throwIfNoEntry: false })) lines.push(`${marker} stays: read it before you delete anything`);
+  return lines.join('\n');
 }
 
 /**
  * Writes the planned files, each one only where nothing is. The marker goes in first and out last, and the files of
- * `last` are written after all others. After an error the run takes back what it made itself, and nothing else.
+ * `last` are written after all others. After an error the run takes back what it made itself, as far as it is unchanged.
  */
 function write(target, targets, last) {
   const made = [];
-  const folder = (dir) => { fs.mkdirSync(dir); made.push({ at: dir, dir: true }); };
+  const folder = (dir) => {
+    fs.mkdirSync(dir);
+    const entry = { at: dir, dir: true };
+    made.push(entry);
+    entry.id = identity(fs.lstatSync(dir, { bigint: true }), true);
+  };
   const put = (rel, data, mode) => {
     let dir = target;
     for (const part of rel.split('/').slice(0, -1)) {
@@ -126,32 +194,33 @@ function write(target, targets, last) {
     const at = path.join(target, rel);
     // "wx" fails on anything that is there, a link included.
     const fd = fs.openSync(at, 'wx');
-    made.push({ at });
-    try { fs.writeFileSync(fd, data); fs.fchmodSync(fd, mode); } finally { fs.closeSync(fd); }
+    const entry = { at };
+    made.push(entry);
+    try { fs.writeFileSync(fd, data); fs.fchmodSync(fd, mode); } finally {
+      // Also after a failed write, so that half a file can be taken back.
+      try { entry.id = identity(fs.fstatSync(fd, { bigint: true })); } finally { fs.closeSync(fd); }
+    }
+    return entry;
   };
   try {
     const missing = [];
     for (let dir = target; !fs.existsSync(dir); dir = path.dirname(dir)) missing.unshift(dir);
     missing.forEach(folder);
     const order = [...targets].sort(([a], [b]) => Number(last.has(a)) - Number(last.has(b)));
-    put(MARKER, [
-      'A run of make-copy.mjs did not finish, so this is not a finished copy.',
-      'None of the files below was here when the run started. Delete those that are there, then this file, and run again.',
-      'Delete nothing else: every other file in this folder is yours.', '',
+    const marker = put(MARKER, [
+      'A run of make-copy.mjs did not finish, so this is not a finished copy.', '',
+      'Below are the paths that the run planned to write. It may have stopped before some, or taken some back, so a file at',
+      'one of these paths is not always from the run: a file that you made or changed since is yours.',
+      'To tell them apart, make a copy in a new, empty folder and compare the two, before you delete anything here.',
+      'Then delete the files that came from the run and this file, and run again. A file that is not listed is not from the run.', '',
       ...order.map(([rel]) => rel), '',
     ].join('\n'), 0o644);
     for (const [rel, file] of order) put(rel, file.data, file.executable ? 0o755 : 0o644);
-    fs.rmSync(path.join(target, MARKER));
+    const end = takeBack(marker);
+    if (end !== 'removed' && end !== 'gone') throw new CopyError(`${marker.at} ${end}`);
   } catch (e) {
-    let left = 0;
-    for (const { at, dir } of made.reverse()) {
-      // While a file could not be removed, the marker stays and names it.
-      if (left && at === path.join(target, MARKER)) continue;
-      try { if (dir) fs.rmdirSync(at); else fs.rmSync(at, { force: true }); } catch { if (!dir) left++; }
-    }
-    if (!(e instanceof CopyError) && !e.code) throw e;
-    const after = left ? `${left} files of this run could not be removed; ${path.join(target, MARKER)} lists what the run writes`
-      : `the run removed what it had written; nothing else in ${target} was changed`;
+    const after = takeAllBack(target, made);
+    if (!(e instanceof CopyError) && !e.code) { console.error(`make-copy: ${after}`); throw e; }
     throw new CopyError(`${e.message}\n${after}`);
   }
 }
@@ -174,6 +243,8 @@ function main(argv) {
     const clashes = findClashes(target, [MARKER, ...targets.keys()]);
     if (clashes.size) throw new CopyError(clashReport(target, clashes));
     const held = fs.existsSync(target) && fs.readdirSync(target).length > 0;
+    const named = path.resolve(rest[0]);
+    if (named !== target) console.log(`${named} leads through a link; writing to ${target}`);
     // check-copy.mjs starts from the origin note, so it is written last: a run that stops early leaves none.
     write(target, targets, new Set((manifest.origin ?? []).map((r) => r.in)));
     console.log(JSON.stringify({ copy: target, files: targets.size }));

@@ -6,7 +6,8 @@
 // origin note. It changes nothing and runs no file of the copy. It does not build the design system or run tests
 // (rehearse.mjs does). A named path is found by its first folder name, so a path written without one is not seen.
 // With --own-files the copy stands beside files of the folder's owner: then only the files of the copy are checked,
-// and the others are neither reported as added nor checked.
+// and the others are neither reported as added nor checked. If the folder is a repository, a file of the copy that Git
+// ignores there gives a warning, which is not a finding: the copy is whole, but a commit would miss the file.
 // Usage: node tooling/copy/check-copy.mjs <folder> [--own-files] [--source <tree>] [--manifest <file>]
 // Exit codes: 0 = clean; 1 = findings; 2 = usage error.
 import { spawnSync } from 'node:child_process';
@@ -66,6 +67,15 @@ function filesOfCopy(root, paths, linked) {
   }).sort();
 }
 
+/** Warnings about files of the copy that Git ignores in the folder. A file that Git already tracks is not ignored. */
+function ignoredByGit(root, files) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+  const r = spawnSync('git', ['-C', root, 'check-ignore', '-z', '--stdin'], { input: files.join('\0'), env, encoding: 'utf8', maxBuffer: 1 << 28 });
+  // 0 = some are ignored, 1 = none; anything else is no answer.
+  if (r.status === 0) return r.stdout.split('\0').filter(Boolean).map((rel) => `${rel}: is ignored by Git here, so \`git add\` leaves it out`);
+  return r.status === 1 ? [] : [`Git did not say which files it ignores: ${(r.stderr || r.error?.message || '').trim()}`];
+}
+
 /** Runs the link checker on the folder or, beside own files, on a temporary folder with the files of the copy alone. */
 function checkLinks(root, files, own) {
   const checker = path.join(here, '../validators/check-references.mjs');
@@ -103,18 +113,19 @@ function main(argv) {
 
   const findings = [];
   const bad = (check, at, what) => findings.push(`${check}: ${at}: ${what}`);
+  const throughLink = (rel, link) => bad('files', rel, `is reached through the link ${link}`);
   let plan;
   try {
     const note = path.join(root, ORIGIN);
-    plan = planOf(opts.source, manifest, fs.lstatSync(note, { throwIfNoEntry: false })?.isFile() ? fs.readFileSync(note, 'utf8') : undefined);
+    const real = filesOfCopy(root, [ORIGIN], throughLink).length && fs.lstatSync(note).isFile();
+    plan = planOf(opts.source, manifest, real ? fs.readFileSync(note, 'utf8') : undefined);
   } catch (e) {
     if (!(e instanceof CopyError)) throw e;
     findings.push(`origin: ${e.message}`);
   }
-  const throughLink = (rel, link) => bad('files', rel, `is reached through the link ${link}`);
   const files = own ? filesOfCopy(root, [...(plan?.keys() ?? [])], throughLink) : listFiles(root);
   if (!own && !files.length) { console.error(`check-copy: ${root} holds no file`); return 1; }
-  if (fs.existsSync(path.join(root, MARKER))) bad('unfinished', MARKER, 'a run of make-copy did not finish; this file says what to delete');
+  if (fs.existsSync(path.join(root, MARKER))) bad('unfinished', MARKER, 'a run of make-copy did not finish; this file says how to clear up');
   const have = new Set(files);
   const folders = new Set(files.flatMap((f) => f.split('/').slice(0, -1).map((_, i, p) => p.slice(0, i + 1).join('/'))));
   const exists = (p) => have.has(p) || folders.has(p);
@@ -223,6 +234,7 @@ function main(argv) {
     if (sums !== read(list).toString('utf8')) bad('checksums', list, 'does not fit the files of the design system');
   }
 
+  if (own && fs.existsSync(path.join(root, '.git'))) for (const w of ignoredByGit(root, files)) console.error(`warning: ${w}`);
   for (const f of findings) console.error(f);
   if (added) console.error('If the files that are not part of a copy are your own, run again with --own-files.');
   console.log(JSON.stringify({ check: 'copy', files: files.length, findings: findings.length }));

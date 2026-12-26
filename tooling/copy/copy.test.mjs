@@ -1,4 +1,4 @@
-// Tests of make-copy.mjs and check-copy.mjs on small made-up trees. Run: node --test tooling/copy/copy.test.mjs
+// Tests of make-copy.mjs, check-copy.mjs and the refusals of rehearse.mjs on small made-up trees. Run: node --test tooling/copy/copy.test.mjs
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -147,6 +147,30 @@ describe('make-copy', () => {
     const tree = path.join(temp(), 'tree');
     git(root, 'worktree', 'add', '-q', tree);
     refused(make(root, path.join(tree, 'new')), /inside AK-Core/);
+  });
+
+  test('refuses a folder that contains AK-Core or one of its worktrees', () => {
+    const around = temp();
+    const root = path.join(around, 'code', 'core');
+    fs.cpSync(source(), root, { recursive: true });
+    const before = snapshot(around);
+    refused(make(root, around), /contains AK-Core/, null);
+    assert.deepEqual(snapshot(around), before);
+    const beside = temp();
+    git(root, 'worktree', 'add', '-q', path.join(beside, 'tree'));
+    refused(make(root, beside), /contains AK-Core/, null);
+    assert.deepEqual(fs.readdirSync(beside), ['tree']);
+  });
+
+  test('names the real folder when a link above the target leads to it', () => {
+    const [real, links] = [temp(), temp()];
+    fs.symlinkSync(real, path.join(links, 'link'));
+    const named = path.join(links, 'link', 'new');
+    const r = make(source(), named);
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(r.stdout.startsWith(`${named} leads through a link; writing to ${path.join(real, 'new')}\n`), r.stdout);
+    assert.ok(fs.existsSync(path.join(real, 'new/docs/guide.md')));
+    assert.doesNotMatch(make(source()).stdout, /leads through a link/);
   });
 
   test('refuses a source with a change that is not committed, and with a new file', () => {
@@ -339,8 +363,12 @@ describe('make-copy into a folder that holds files', () => {
     assert.equal(r.status, 0, r.stderr);
     const after = snapshot(owner);
     for (const [rel, was] of Object.entries(before)) assert.equal(after[rel], was, rel);
-    assert.ok(after[path.join('docs', 'guide.md')] && after['.gitignore']);
-    assert.ok(!after['COPY-NOT-FINISHED.txt']);
+    // What was added is the copy and nothing else, in `.git` too.
+    const fresh = make(root);
+    assert.equal(fresh.status, 0, fresh.stderr);
+    const copied = Object.keys(snapshot(fresh.folder));
+    assert.ok(copied.includes('docs/guide.md') && copied.includes('.gitignore') && !copied.includes('COPY-NOT-FINISHED.txt'));
+    assert.deepEqual(Object.keys(after).sort(), [...new Set([...Object.keys(before), ...copied])].sort());
     const calls = fs.readFileSync(log, 'utf8').trim().split('\n');
     assert.ok(calls.length && calls.every((c) => c.startsWith(`${root} -C ${root} `)), calls.join('\n'));
     assert.match(r.stdout, new RegExp(`check-copy\\.mjs ${owner} --own-files\n`));
@@ -372,6 +400,15 @@ describe('make-copy into a folder that holds files', () => {
   clash('a folder differs in case only', (o) => put(o, 'Apps/own.txt', 'ours\n'), 'Apps: differs only in upper or lower case from apps');
   clash('a folder on the way is a link', (o, out) => fs.symlinkSync(out, path.join(o, 'apps')), 'apps: is a symbolic link');
   clash('a link stands where a file goes', (o, out) => fs.symlinkSync(path.join(out, 'none'), path.join(o, 'docs/guide.md')), 'docs/guide.md: is a symbolic link');
+
+  clash('a folder on the way is a repository', (o) => git(temp(), 'init', '-q', path.join(o, 'apps')), 'apps: is a repository of its own (the copy writes apps/README.md)');
+  clash('a folder on the way is a checkout with a .git file', (o) => put(o, 'apps/.git', 'gitdir: ../elsewhere\n'), 'apps: is a repository of its own (the copy writes apps/README.md)');
+  test('says once what to do with repositories on the way', () => {
+    const owner = ownFolder();
+    put(owner, 'apps/.git', 'gitdir: ../elsewhere\n');
+    put(owner, 'design/.git', 'gitdir: ../elsewhere\n');
+    assert.equal(make(root, owner).stderr.match(/A repository on the way would take/g)?.length, 1);
+  });
 
   test('lists every clash at once, and says what to do with the ignore and attribute files', () => {
     const owner = ownFolder();
@@ -421,15 +458,95 @@ describe('make-copy into a folder that holds files', () => {
     assert.deepEqual(snapshot(owner), before);
   });
 
-  /** Runs make-copy and kills it at the moment that `method` of fs is called for a path that ends with `name`. */
-  const killed = (folder, method, name) => {
-    const hook = path.join(temp(), 'kill.mjs');
+  /** Runs make-copy, and runs `code` in it when `method` of fs is first called for a path that ends with `name`. */
+  const during = (folder, method, name, code) => {
+    const hook = path.join(temp(), 'hook.mjs');
     fs.writeFileSync(hook, `import fs from 'node:fs';
 const real = fs.${method};
-fs.${method} = (file, ...rest) => { if (String(file).endsWith(${JSON.stringify(name)})) process.kill(process.pid, 'SIGKILL'); return real(file, ...rest); };
+fs.${method} = (file, ...rest) => {
+  if (String(file).endsWith(${JSON.stringify(name)})) { fs.${method} = real; ${code} }
+  return real(file, ...rest);
+};
 `);
     return spawnSync(process.execPath, ['--import', hook, path.join(here, 'make-copy.mjs'), folder, '--source', root, '--manifest', path.join(root, 'copy/manifest.json')], { encoding: 'utf8', env });
   };
+
+  const killed = (folder, method, name) => during(folder, method, name, "process.kill(process.pid, 'SIGKILL');");
+  /** The owner does something in the folder while the run is writing, and right after that the disk is full. */
+  const fullDisk = (folder, code) => during(folder, 'openSync', 'SHA256SUMS', `${code}; throw Object.assign(new Error('ENOSPC: disk is full'), { code: 'ENOSPC' });`);
+  const js = (...parts) => JSON.stringify(path.join(...parts));
+
+  for (const [how, code] of [
+    ['replaced', (at) => `fs.rmSync(${at}); fs.writeFileSync(${at}, 'mine')`],
+    ['changed', (at) => `fs.appendFileSync(${at}, 'mine')`],
+  ]) {
+    test(`leaves a file that the owner ${how} during the run, and names it`, () => {
+      const owner = ownFolder();
+      const before = snapshot(owner);
+      const r = fullDisk(owner, code(js(owner, 'docs/guide.md')));
+      assert.equal(r.status, 1, r.stdout + r.stderr);
+      assert.match(fs.readFileSync(path.join(owner, 'docs/guide.md'), 'utf8'), /mine$/);
+      assert.match(r.stderr, /^make-copy: ENOSPC[^]*\n1 left in place:\n/);
+      assert.ok(r.stderr.includes(`\nleft: ${path.join(owner, 'docs/guide.md')}: was changed or replaced`), r.stderr);
+      assert.match(r.stderr, /COPY-NOT-FINISHED\.txt stays/);
+      const now = snapshot(owner);
+      for (const [rel, was] of Object.entries(before)) assert.equal(now[rel], was, rel);
+      assert.deepEqual(Object.keys(now).filter((rel) => !(rel in before)).sort(), ['COPY-NOT-FINISHED.txt', 'docs/guide.md']);
+    });
+  }
+
+  test('removes nothing through a link that the owner put in the place of a folder', () => {
+    const [owner, outside] = [ownFolder(), temp()];
+    put(outside, 'README.md', 'theirs\n');
+    const beyond = snapshot(outside);
+    const r = fullDisk(owner, `fs.renameSync(${js(owner, 'apps')}, ${js(owner, 'moved')}); fs.symlinkSync(${js(outside)}, ${js(owner, 'apps')})`);
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.deepEqual(snapshot(outside), beyond);
+    assert.ok(fs.lstatSync(path.join(owner, 'apps')).isSymbolicLink());
+    assert.ok(fs.existsSync(path.join(owner, 'moved/README.md')));
+    assert.ok(r.stderr.includes(`\nleft: ${path.join(owner, 'apps/README.md')}: is behind a link now`), r.stderr);
+    assert.ok(fs.existsSync(path.join(owner, 'COPY-NOT-FINISHED.txt')));
+  });
+
+  test('leaves the empty folder that the owner put in the place of one of the run, and names the file that is gone', () => {
+    const owner = ownFolder();
+    const r = fullDisk(owner, `fs.renameSync(${js(owner, 'apps')}, ${js(owner, 'moved')}); fs.mkdirSync(${js(owner, 'apps')})`);
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.ok(fs.existsSync(path.join(owner, 'apps')));
+    assert.ok(r.stderr.includes(`\nleft: ${path.join(owner, 'apps')}: was changed or replaced`), r.stderr);
+    assert.ok(r.stderr.includes(`\nno longer there: ${path.join(owner, 'apps/README.md')}`), r.stderr);
+  });
+
+  test('says that a folder stays when the owner put a file into it', () => {
+    const owner = ownFolder();
+    const r = fullDisk(owner, `fs.writeFileSync(${js(owner, 'apps/mine.txt')}, 'mine')`);
+    assert.equal(fs.readFileSync(path.join(owner, 'apps/mine.txt'), 'utf8'), 'mine');
+    assert.ok(r.stderr.includes(`\nstays, because it is not empty: ${path.join(owner, 'apps')}`), r.stderr);
+    assert.ok(!fs.existsSync(path.join(owner, 'COPY-NOT-FINISHED.txt')), 'no file of the run is left');
+  });
+
+  test('does not remove a marker that the owner changed, also when every file is written', () => {
+    const owner = ownFolder();
+    const marker = path.join(owner, 'COPY-NOT-FINISHED.txt');
+    const r = during(owner, 'openSync', 'CHANGES-FROM-AK-CORE.md', `fs.appendFileSync(${js(marker)}, 'my note');`);
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(fs.readFileSync(marker, 'utf8'), /my note$/);
+    assert.ok(r.stderr.includes(`left: ${marker}: was changed or replaced`), r.stderr);
+  });
+
+  test('counts and names the files that could not be removed', { skip: process.getuid?.() === 0 }, () => {
+    const owner = ownFolder();
+    const r = fullDisk(owner, `fs.chmodSync(${js(owner, 'docs')}, 0o555)`);
+    fs.chmodSync(path.join(owner, 'docs'), 0o755);
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /\n2 left in place:\n/);
+    for (const rel of ['docs/README.md', 'docs/guide.md']) {
+      assert.ok(r.stderr.includes(`\nleft: ${path.join(owner, rel)}: could not be removed (EACCES)`), r.stderr);
+      assert.ok(fs.existsSync(path.join(owner, rel)));
+    }
+    assert.match(fs.readFileSync(path.join(owner, 'COPY-NOT-FINISHED.txt'), 'utf8'), /\ndocs\/guide\.md\n/);
+    assert.ok(!fs.existsSync(path.join(owner, 'apps')), 'the rest is removed');
+  });
 
   for (const [when, method, name, origin] of [['while files are still missing', 'openSync', 'SHA256SUMS', false], ['before its last step', 'rmSync', 'COPY-NOT-FINISHED.txt', true]]) {
     test(`leaves no copy that looks finished when it is killed ${when}`, () => {
@@ -441,13 +558,17 @@ fs.${method} = (file, ...rest) => { if (String(file).endsWith(${JSON.stringify(n
       const listed = fs.readFileSync(path.join(owner, 'COPY-NOT-FINISHED.txt'), 'utf8');
       assert.match(listed, /did not finish[\s\S]*\ndocs\/guide\.md\n/);
       assert.doesNotMatch(listed, /brief\.md/);
+      // By now a path of the list may hold a file of the owner, so the text must not tell anybody to delete them all.
+      assert.match(listed, /planned to write[^]*made or changed since is yours[^]*compare[^]*before you delete/i);
+      assert.doesNotMatch(listed, /Delete those that are there/);
       const c = checkOwn(owner, root);
       assert.equal(c.status, 1, c.stdout);
       assert.match(c.stderr, /unfinished: COPY-NOT-FINISHED\.txt/);
       const before = snapshot(owner);
       const again = make(root, owner);
       assert.equal(again.status, 1, again.stdout);
-      assert.match(again.stderr, /An earlier run did not finish/);
+      assert.match(again.stderr.split('\n')[1], /^An earlier run did not finish[^\n]*COPY-NOT-FINISHED\.txt/);
+      assert.doesNotMatch(again.stderr, /Rename or move|move yours aside/);
       assert.deepEqual(snapshot(owner), before);
     });
   }
@@ -487,6 +608,73 @@ describe('check-copy beside files of the owner', () => {
     const c = checkOwn(moved, root);
     assert.equal(c.status, 1, c.stdout);
     assert.match(c.stderr, /files: apps\/README\.md: is reached through the link apps/);
+  });
+});
+
+describe('check-copy and the repository of the owner', () => {
+  const root = source();
+
+  test('warns about files of the copy that an ignore file of the owner keeps out of a commit', () => {
+    const owner = ownFolder();
+    put(owner, 'design/.gitignore', '*.json\n');
+    assert.equal(make(root, owner).status, 0);
+    const before = snapshot(owner);
+    const c = checkOwn(owner, root);
+    assert.equal(c.status, 0, c.stderr);
+    assert.match(c.stderr, /^warning: design\/ak-default\/package\.json: is ignored by Git/m);
+    assert.equal(c.stderr.match(/^warning: /gm).length, 1);
+    assert.deepEqual(snapshot(owner), before);
+    // Git keeps a file that was added once, ignored or not.
+    git(owner, 'add', '-f', 'design/ak-default/package.json');
+    assert.doesNotMatch(checkOwn(owner, root).stderr, /warning/);
+  });
+
+  test('does not read the origin note through a link', () => {
+    const [owner, outside] = [ownFolder(), temp()];
+    assert.equal(make(root, owner).status, 0);
+    fs.renameSync(path.join(owner, 'ai'), path.join(outside, 'ai'));
+    fs.symlinkSync(path.join(outside, 'ai'), path.join(owner, 'ai'));
+    for (const c of [check(owner, root), checkOwn(owner, root)]) {
+      assert.equal(c.status, 1, c.stdout);
+      assert.match(c.stderr, /files: ai\/CHANGES-FROM-AK-CORE\.md: is reached through the link ai\norigin: /);
+    }
+  });
+});
+
+describe('rehearse', () => {
+  /** A made-up AK-Core that holds the tools themselves, because a rehearsal copies the tree that it stands in. */
+  const root = source(({ manifest, put: p }) => {
+    for (const rel of ['copy/rehearse.mjs', 'copy/make-copy.mjs', 'copy/check-copy.mjs', 'copy/manifest.mjs', 'copy/edition/process-text.mjs', 'validators/check-references.mjs']) {
+      p(`tooling/${rel}`, fs.readFileSync(path.join(here, '..', rel)));
+    }
+    manifest.leave.push({ paths: ['tooling/copy/', 'tooling/validators/'], reason: 'tools' });
+    p('tooling/copy/manifest.json', JSON.stringify(manifest));
+  });
+  const rehearse = (folder, more = {}) => spawnSync(process.execPath, [path.join(root, 'tooling/copy/rehearse.mjs'), folder], { encoding: 'utf8', env: { ...env, ...more } });
+
+  test('refuses a folder that is not empty before its first step', () => {
+    const owner = temp();
+    put(owner, 'private.txt', 'first\n');
+    git(owner, 'init', '-q', '-b', 'main');
+    git(owner, 'add', '-A');
+    git(owner, 'commit', '-qm', 'our own start');
+    put(owner, 'private.txt', 'not committed yet\n');
+    const [before, log] = [snapshot(owner), git(owner, 'log', '--format=%H %s')];
+    const r = rehearse(owner);
+    assert.notEqual(r.status, 0, r.stdout);
+    assert.equal(git(owner, 'log', '--format=%H %s'), log);
+    assert.deepEqual(snapshot(owner), before);
+    assert.match(r.stderr, /is not empty/);
+    assert.doesNotMatch(r.stdout, /PASS|FAIL/);
+  });
+
+  test('stops when a step fails that the later ones need', () => {
+    const bin = temp();
+    const real = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
+    put(bin, 'git', `#!/bin/sh\ncase "$*" in *'commit -q -m'*) exit 1;; esac\nexec '${real}' "$@"\n`, 0o755);
+    const r = rehearse(path.join(temp(), 'new'), { PATH: `${bin}${path.delimiter}${env.PATH}` });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stdout, /PASS {2}add the copy[^]*FAIL {2}first commit[^\n]*\n\s*\{"rehearsal"/);
   });
 });
 
