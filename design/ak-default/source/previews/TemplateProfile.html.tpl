@@ -27,7 +27,7 @@
         <div class="ak-acc__columns">
           <section class="ak-acc__block" aria-labelledby="{{id:f}}">
             <h2 class="heading-md" id="{{id:f}}">{{t:بيانات يراها الفريق|What your team sees}}</h2>
-            <dl class="ak-dl body-md" data-ak-view><dt>{{t:البريد|Email}}</dt><dd><bdi dir="ltr" data-ak-out="email">layla@example.com</bdi></dd><dt>{{t:المشروع|Project}}</dt><dd>{{t:مشروع أطلس|Project Atlas}}</dd><dt>{{t:الوقت المحلي|Time zone}}</dt><dd>{{t:توقيت غرينتش +3|GMT+3}}</dd><dt>{{t:عضو منذ|Member since}}</dt><dd>{{date:2025-09-14}}</dd></dl>
+            <dl class="ak-dl body-md" data-ak-view><dt>{{t:البريد|Email}}</dt><dd><bdi dir="ltr" data-ak-out="email">layla@example.com</bdi></dd><dt>{{t:المشروع|Project}}</dt><dd>{{t:مشروع أطلس|Project Atlas}}</dd><dt>{{t:الوقت المحلي|Time zone}}</dt><dd><bdi dir="ltr">UTC+02:00</bdi></dd><dt>{{t:عضو منذ|Member since}}</dt><dd>{{date:2025-09-14}}</dd></dl>
             <form class="ak-form" data-ak-form novalidate hidden aria-labelledby="{{id:f}}">
               <div class="ak-field"><label class="ak-field__label label" for="{{id:nm}}">{{t:الاسم الكامل|Full name}}</label><div class="ak-control"><input id="{{id:nm}}" name="fullname" autocomplete="name" required value="{{t:ليلى حسن|Layla Hassan}}"></div><p class="ak-field__error caption" id="{{id:nme}}" hidden>{{icon:alert-octagon}}<span>{{t:الاسم مطلوب|Enter your name}}</span></p></div>
               <div class="ak-field"><label class="ak-field__label label" for="{{id:rl}}">{{t:الدور (اختياري)|Role (optional)}}</label><div class="ak-control"><input id="{{id:rl}}" name="role" autocomplete="organization-title" value="{{t:منسقة المستندات|Document coordinator}}"></div><p class="ak-field__error caption" id="{{id:rle}}" hidden>{{icon:alert-octagon}}<span>{{t:الدور أطول من اللازم.|That role is too long.}}</span></p></div>
@@ -39,7 +39,7 @@
             <h2 class="heading-md" id="{{id:o}}">{{t:طلباتك المفتوحة|Your open requests}}</h2>
             <ul class="ak-list">
               <li class="ak-list__item"><span class="ak-avatar caption" data-tone="neutral" aria-hidden="true">{{icon:list}}</span><a class="ak-list__text" href="#"><span class="body-md">{{t:تأكيد مخطط غرفة القراءة|Confirm the reading room floor plan}}</span><span class="caption">{{t:الطلب 1042 · الرد قبل 3 مارس|Request 1042 · Reply by 3 Mar}}</span><span><span class="ak-status caption" data-tone="warning" data-wrap>{{t:ينتظر معلومة|Waiting for a detail}}</span></span></a></li>
-              <li class="ak-list__item"><span class="ak-avatar caption" data-tone="neutral" aria-hidden="true">{{icon:list}}</span><a class="ak-list__text" href="#"><span class="body-md">{{t:تحديث سياسة السجلات|Update the records policy}}</span><span class="caption">{{t:الطلب 1057 · الرد قبل 4 مارس|Request 1057 · Reply by 4 Mar}}</span><span><span class="ak-status caption" data-tone="info" data-wrap>{{t:قيد المراجعة|In review}}</span></span></a></li>
+              <li class="ak-list__item"><span class="ak-avatar caption" data-tone="neutral" aria-hidden="true">{{icon:list}}</span><a class="ak-list__text" href="#"><span class="body-md">{{t:تحديث سياسة السجلات|Update the records policy}}</span><span class="caption">{{t:الطلب 1045 · الرد قبل 5 مارس|Request 1045 · Reply by 5 Mar}}</span><span><span class="ak-status caption" data-tone="neutral" data-wrap>{{t:وصل|Received}}</span></span></a></li>
             </ul>
             <a class="ak-link body-md" data-standalone href="#">{{t:عرض كل الطلبات|See all requests}}</a>
           </section>
@@ -51,6 +51,7 @@
 </div>
 <!--/PANEL-->
 <script>
+// Profile: the details are read, edited in place, and put back as they were on Cancel.
 document.querySelectorAll('[data-ak-component="TemplateProfile"]:not([data-ready])').forEach(function (root) {
   root.setAttribute('data-ready', '');
   var one = function (selector) { return root.querySelector(selector); };
