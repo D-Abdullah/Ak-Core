@@ -756,3 +756,35 @@ test('a refused path list shows no text of the file, and only a plain file is re
   refused(folder, /not a regular file/);
   assert.doesNotMatch(folder.stderr, /at .*review\.mjs/);
 });
+
+const waived = (n, note) => findings('').coverage.map((c) => (c.standard === n ? { ...c, state: 'not-needed', note } : c));
+
+test('the owner page names every standard that a reviewer called not needed, with the reviewer and the reason', () => {
+  const f = fixture();
+  const one = pageOf(f, null, findings(f.head, { coverage: waived(7, 'no page changes in this diff') }));
+  assert.ok(passed(one), one.stdout + one.stderr);
+  assert.match(one.stdout, /\n\nCalled not needed:\n- standard 7 \(one\): no page changes in this diff\n\n/);
+  const both = pageOf(f, 'high', findings(f.head, { coverage: waived(7, 'no page changes in this diff') }),
+    findings(f.head, { reviewer: 'two', coverage: waived(7, 'only a sum was changed') }));
+  assert.match(both.stdout, /- standard 7 \(one\): no page changes in this diff\n- standard 7 \(two\): only a sum was changed\n/);
+  assert.match(pageOf(f, null, findings(f.head)).stdout, /Called not needed:\n- none\n/);
+});
+
+test('a note that only repeats "not needed" is refused by verify and by page', () => {
+  const f = fixture();
+  for (const note of ['not needed', 'Not needed here.', 'It is not-needed for this change', 'this standard is not applicable']) {
+    const report = findings(f.head, { coverage: waived(7, note) });
+    refused(pageOf(f, null, report), /standard 7: .*say why/);
+    const dir = pack(f).stdout.trim();
+    refused(run(f.dir, 'verify', dir, save(dir, report)), /standard 7: .*say why/);
+  }
+});
+
+test('a reviewer may have the name of a built-in property', () => {
+  const f = fixture();
+  const report = findings(f.head, { reviewer: 'constructor' });
+  const dir = pack(f, '--lane', 'high').stdout.trim();
+  const r = run(f.dir, 'verify', dir, save(dir, report));
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(passed(pageOf(f, 'high', report, findings(f.head, { reviewer: 'toString' }))));
+});

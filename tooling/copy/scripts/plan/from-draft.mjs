@@ -26,6 +26,7 @@ const ITEM = /^(#{2,4}) (Round|Phase|Task|Feature) ([A-Z]+[-_.]?\d+) (.+?)\s*$/;
 const NAMES_ITEM = /^\s{0,3}#{1,6}\s*(round|phase|task|feature)(?![a-z])/i;
 const LEVEL = { round: 2, phase: 3, task: 4, feature: 2 };
 const BOLD_ITEM = /^\s*(\*\*|__)\s*(?:\d+[.)]\s+)?(?:round|phase|task|feature)s?\s+[A-Z]+[-_.]?\d+\b.*\1\s*:?\s*$/i;
+const VERSION = /^(?:draft )?version:[ \t]*(\d+(?:\.\d+)*)/i;
 const WORD_AND_ID = /^(?:round|phase|task|feature)s?[*_`\]]*\s*[:#-]?\s*[*_`[]*[A-Z]+[-_.]?\d+/i;
 
 /**
@@ -114,11 +115,21 @@ function make(work, items, intro, date) {
     const rest = intro.filter((l) => l !== heading && !/^roles:[ \t]*$/.test(l)).join('\n').trim();
     const roles = named ? '' : `roles: ${ROLES.join(', ')}\n`;
     // A changed draft raises its own `Version:` line; the first one needs none.
-    const version = intro.map((l) => l.match(/^(?:draft )?version:[ \t]*(\d+(?:\.\d+)*)/i)?.[1]).find(Boolean) ?? '0.1';
+    const version = intro.map((l) => l.match(VERSION)?.[1]).find(Boolean) ?? '0.1';
     fs.writeFileSync(path.join(work, master), `# Master plan: ${heading.replace(/^# (Plan: )?/, '')}\n\nstatus: draft · version: ${version} · date: ${date} · owner: project owner\n${roles}\n${rest}\n`);
   }
   return kept;
 }
+
+/** A line above the first item that names a version in a form that make() does not read, such as "**Version:** 0.2". */
+const unreadVersion = (intro) => (intro.some((l) => VERSION.test(l)) ? undefined
+  : intro.find((l) => /^[\s>*_\-+|#]*(?:draft )?version[\s*_:|]+v?\d/i.test(l)));
+
+/** Whether the client report can read the `languages:` line. It takes two letters for each language and no names. */
+const languagesAreRead = (master) => {
+  const listed = (master.match(/^languages:(.*)$/m)?.[1] ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  return listed.length > 0 && listed.every((s) => /^[a-z]{2}$/i.test(s));
+};
 
 /** The first phase, in the order of the rounds, that still has work; undefined when the plan has none. */
 const nextPhase = (plan) => plan.rounds.toSorted(byId).flatMap((r) => plan.phases.filter((p) => p.round === r.id))
@@ -207,9 +218,11 @@ run((argv) => {
       const plan = loadPlan(work);
       const phase = nextPhase(plan);
       console.log(startPrompt(path.relative(path.resolve(opts.root), file), name, what, plan, phase));
+      const version = unreadVersion(intro);
+      if (version) console.error(`note: this line of the draft is not read as its version: ${version.trim()}. Write it as "Version: 0.2" at the start of a line of its own, and print the prompt again.`);
       // The client report refuses to run without this line, and adding it after the approval costs a new one.
-      if (!/^languages:[ \t]*\S/m.test(plan.master) && !/^client:[ \t]*none[ \t]*$/m.test(plan.master)) {
-        console.error('note: the plan does not say in which languages the client gets reports. Under the title of the draft write "languages: ar, en" with the languages of the client, or "client: none" for a project without one, and print the prompt again.');
+      if (!languagesAreRead(plan.master) && !/^client:[ \t]*none[ \t]*$/im.test(plan.master)) {
+        console.error('note: the plan does not say in two letters each in which languages the client gets reports. Under the title of the draft write "languages: ar, en" with the languages of the client, or "client: none" for a project without one, and print the prompt again.');
       }
       // The approval comes with the paste, so only what it does not settle is told to the session that plans.
       const gaps = phase ? phaseGaps({ ...plan, approved: true }, phase) : [];

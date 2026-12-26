@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sameEntries, snapshot, unchangedIn } from './snapshot.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const source = path.resolve(here, '../..');
@@ -148,11 +149,6 @@ function main() {
   git('put the guard back', 'checkout', '-q', '--', '.');
 }
 
-/** Every file of a folder outside .git, as path to bytes. */
-const snapshot = (root) => new Map(fs.readdirSync(root, { recursive: true }).map(String)
-  .filter((rel) => !rel.startsWith(`.git${path.sep}`) && fs.statSync(path.join(root, rel)).isFile())
-  .map((rel) => [rel, fs.readFileSync(path.join(root, rel))]));
-const unchangedIn = (before, after) => [...before].every(([rel, bytes]) => after.get(rel)?.equals(bytes));
 /** A step that only looks: it passes when `ok` says so. */
 const holds = (name, ok) => step(name, process.execPath, ['-e', ''], { cwd: source, expect: ok });
 
@@ -179,7 +175,7 @@ function ownFiles() {
     const clash = project('clash', { 'docs/README.md': 'our own start page\n' });
     const held = snapshot(clash);
     node('one clash refuses the copy', [makeCopy, clash], { cwd: source, expect: (r) => r.status === 1 && r.output.includes('docs/README.md') });
-    holds('nothing was written beside the clash', () => { const now = snapshot(clash); return now.size === held.size && unchangedIn(held, now); });
+    holds('nothing was written beside the clash', () => sameEntries(held, snapshot(clash)));
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
   }

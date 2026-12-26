@@ -111,9 +111,9 @@ A member can reserve a tool.
 3. The same session follows the steps of the prompt: it makes the tree with `node scripts/plan/from-draft.mjs <draft.md>`, runs `node scripts/plan/build.mjs` and `node scripts/plan/check.mjs --current`, commits `docs/` on that branch and opens the `PROMPT.md` of the first phase.
 4. A phase starts when the first lines of its `PROMPT.md` say `READY`. That needs the approval of `MASTER-PLAN` from step 2. Otherwise the page lists what is missing.
 
-A draft that changes before it is approved: raise the line `Version: 0.2` under its title (the first draft is 0.1 without that line) and print the prompt again. The old prompt no longer fits and is refused.
+A draft that changes before it is approved: raise the line `Version: 0.2` under its title (the first draft is 0.1 without that line; a version written in another way is named and not read) and print the prompt again. The old prompt no longer fits and is refused.
 
-The line `languages:` names the languages of the client report. A project without a client writes `client: none` in its place.
+The line `languages:` names the languages of the client report by their two letters, such as `languages: ar, en`. A project without a client writes `client: none` in its place.
 
 Later additions: `node scripts/docs/new.mjs feature "<title>"` and `node scripts/docs/new.mjs task "<title>" --phase P01`. A feature lists what it covers on its `requirements:` line, such as `requirements: FR-001, FR-002`.
 

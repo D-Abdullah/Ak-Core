@@ -912,6 +912,31 @@ describe('the start prompt leads to the work', () => {
       assert.match(read(root, 'docs/15-plan/MASTER-PLAN.md'), /^status: draft · version: 0\.2 · /m);
     }
   });
+  it('says so when a version line is written in a way that it does not read', () => {
+    const noted = (line) => {
+      const root = project();
+      const draft = '.scratch/draft.md';
+      fs.writeFileSync(path.join(root, draft), read(root, draft).replace(/^(# .+)$/m, `$1\n\n${line}`));
+      const r = run(root, 'plan/from-draft.mjs', draft, '--prompt');
+      assert.equal(r.status, 0, r.stderr);
+      return /note: [^\n]*"Version: 0\.2"/.test(r.stderr);
+    };
+    for (const line of ['**Version:** 0.2', '- Version: 0.2', 'Version: v0.2', 'Version 0.2', '| Version | 0.2 |']) assert.ok(noted(line), line);
+    for (const line of ['Version: 0.2', 'The version of the browser does not matter.']) assert.ok(!noted(line), line);
+  });
+  it('says so when the languages are names and not the two letters that the report reads', () => {
+    const noted = (line) => {
+      const root = project();
+      const draft = '.scratch/draft.md';
+      const bare = read(root, draft).replace(/^(languages|client):.*\n/gm, '');
+      fs.writeFileSync(path.join(root, draft), bare.replace(/^(# .+)$/m, `$1\n\n${line}`));
+      const r = run(root, 'plan/from-draft.mjs', draft, '--prompt');
+      assert.equal(r.status, 0, r.stderr);
+      return /note: [^\n]*languages: ar, en/.test(r.stderr);
+    };
+    for (const line of ['languages: Arabic, English', 'languages: ar, English', 'languages: ,']) assert.ok(noted(line), line);
+    for (const line of ['languages: ar, en', 'languages: AR', 'client: none']) assert.ok(!noted(line), line);
+  });
   it('does not ask again for a master plan that is approved, and names the next open phase', () => {
     const root = planned();
     approve(root, 'MASTER-PLAN');

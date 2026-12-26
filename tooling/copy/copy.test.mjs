@@ -7,6 +7,7 @@ import path from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { checksumList } from './manifest.mjs';
+import { sameEntries, snapshot as entriesOf } from './snapshot.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const temps = [];
@@ -644,7 +645,7 @@ describe('check-copy and the repository of the owner', () => {
 describe('rehearse', () => {
   /** A made-up AK-Core that holds the tools themselves, because a rehearsal copies the tree that it stands in. */
   const root = source(({ manifest, put: p }) => {
-    for (const rel of ['copy/rehearse.mjs', 'copy/make-copy.mjs', 'copy/check-copy.mjs', 'copy/manifest.mjs', 'copy/edition/process-text.mjs', 'validators/check-references.mjs']) {
+    for (const rel of ['copy/rehearse.mjs', 'copy/make-copy.mjs', 'copy/check-copy.mjs', 'copy/manifest.mjs', 'copy/snapshot.mjs', 'copy/edition/process-text.mjs', 'validators/check-references.mjs']) {
       p(`tooling/${rel}`, fs.readFileSync(path.join(here, '..', rel)));
     }
     manifest.leave.push({ paths: ['tooling/copy/', 'tooling/validators/'], reason: 'tools' });
@@ -686,4 +687,45 @@ test('a project does not get the prompt and schema of a review without a pack, w
 test('the checksum list is in the byte order of the paths, as ds-checksums.sh writes it', () => {
   const list = checksumList([['b', Buffer.from('2')], ['B', Buffer.from('1')], ['a/c', Buffer.from('3')]]);
   assert.deepEqual(list.trim().split('\n').map((l) => l.split('  ')[1]), ['B', 'a/c', 'b']);
+});
+
+test('the language list of a project lets Arabic into task files and client reports, not into the notes beside them', () => {
+  const { languageAllow } = JSON.parse(fs.readFileSync(path.join(here, 'manifest.json'), 'utf8'));
+  const root = temp();
+  put(root, languageAllow.to, JSON.stringify({ about: languageAllow.about, allowed: languageAllow.add }));
+  git(root, 'init', '-q', '-b', 'main');
+  git(root, 'add', '-A');
+  git(root, 'commit', '-qm', 'start');
+  const allowed = ['docs/15-plan/R1-a/P01-b/T001-texts.md', 'docs/15-plan/R1-a/P01-b/T120-texts.md', 'docs/15-plan/features/F001-a/README.md',
+    'docs/01-client/REPORT-ar.md', 'docs/14-releases/reports/2027-02-10/REPORT-ar.md'];
+  const refusedFiles = ['docs/15-plan/internal/notes/TEAM.md', 'docs/15-plan/internal/notes/T001-x.md', 'docs/15-plan/features/F001-a/TODO.md',
+    'docs/15-plan/features/F001-a/T001-x.md', 'docs/15-plan/R1-a/P01-b/TEAM-NOTES.md', 'docs/15-plan/R1-a/P01-b/TODO.md',
+    'docs/14-releases/reports/maintenance.md', 'docs/14-releases/reports/2027-02-10/internal-notes.md'];
+  for (const rel of [...allowed, ...refusedFiles]) put(root, rel, '\u0627\u062d\u062c\u0632 \u0627\u0644\u0623\u062f\u0627\u0629\n');
+  const r = spawnSync(process.execPath, [path.join(here, '../validators/check-language.mjs'), '--base', 'main'], { cwd: root, encoding: 'utf8', env });
+  const named = [...new Set([...`${r.stdout}${r.stderr}`.matchAll(/ARABIC\S* (docs\/\S+?\.md)/g)].map((m) => m[1]))].sort();
+  assert.deepEqual(named, refusedFiles.toSorted(), r.stdout + r.stderr);
+});
+
+test('a snapshot sees files, empty folders and links, and what became of them', () => {
+  const root = temp();
+  put(root, 'docs/a.md', 'a\n');
+  put(root, '.git/HEAD', 'ref\n');
+  const before = entriesOf(root);
+  const now = () => entriesOf(root);
+  assert.ok(sameEntries(before, now()));
+  put(root, '.git/index', 'x');
+  assert.ok(sameEntries(before, now()), 'the history of Git does not count');
+  fs.mkdirSync(path.join(root, 'design'));
+  assert.equal(sameEntries(before, now()), false, 'an empty folder was written');
+  fs.rmdirSync(path.join(root, 'design'));
+  fs.symlinkSync('missing', path.join(root, 'link'));
+  assert.equal(sameEntries(before, now()), false, 'a link was written');
+  fs.rmSync(path.join(root, 'link'));
+  // The same bytes behind a link are not the file that was there.
+  put(root, 'elsewhere.md', 'a\n');
+  const with2 = now();
+  fs.rmSync(path.join(root, 'docs/a.md'));
+  fs.symlinkSync('../elsewhere.md', path.join(root, 'docs/a.md'));
+  assert.equal(sameEntries(with2, now()), false, 'a file became a link');
 });
