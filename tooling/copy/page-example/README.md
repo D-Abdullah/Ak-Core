@@ -13,7 +13,8 @@ The folder `files/` mirrors the project root. `skeleton.patch` changes what alre
 | `apps/web/src/app/requests/requests-page.html` | The markup of the design page, with its classes and `data-ak-component` |
 | `apps/web/src/app/requests/requests-page.ts` | Its behaviour and states |
 | `apps/web/src/app/requests/requests.texts.ts` | Every text in both languages, from the two panels of the design page |
-| `apps/web/src/app/requests/requests.data.ts` | The sample data, behind the functions that will call the API |
+| `apps/web/src/app/requests/requests.data.ts` | The shape of the data and the two functions that will call the API |
+| `apps/web/src/app/requests/mock.ts` | The sample data that answers until then |
 | `apps/web/src/app/language.ts` | Language, direction and title of a routed page |
 | `apps/web/src/app/root.ts`, `routes.ts` | The router: `/` stays the first page, `/requests` is the new one |
 | `scripts/app/requests.test.mjs` | The page in a real browser |
@@ -37,7 +38,7 @@ States without a server: `/requests?mock=slow`, `?mock=empty`, `?mock=error`, `?
 
 ## From sample data to the API
 
-Replace `apps/web/src/app/requests/requests.data.ts` with the file below. The page, its template and its texts do not change. The answer is checked against the same shape that the sample had.
+Replace `apps/web/src/app/requests/requests.data.ts` with the file below and delete `mock.ts`. The page, its template and its texts do not change. The answer is checked against the same shape that the sample had.
 
 ```ts
 /** The calls of the requests page. It decides nothing: the API answers in the language that is asked for. */

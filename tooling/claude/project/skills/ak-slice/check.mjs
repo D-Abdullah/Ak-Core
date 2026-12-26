@@ -38,7 +38,7 @@ run('ak-slice');
 const skill = read('.claude/skills/ak-slice/SKILL.md');
 const found = problems(skill);
 const broken = {
-  'an invented time': skill.replace('| Scope and contract | not measured yet |', '| Scope and contract | 10 minutes |'),
+  'an invented time': skill.replace('| Scope and contract | 2 min, measured once |', '| Scope and contract | 10 minutes |'),
   'no table of steps': skill.replace('## Steps and time', '## Steps'),
   'no mock place': skill.replaceAll('mock.ts', 'data.ts'),
   'scripts not kept': skill.replaceAll('component scripts', 'scripts'),
