@@ -3,6 +3,8 @@
 import { spawnSync } from 'node:child_process';
 import { rmSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
+import { Linter } from 'eslint';
+import providers from '../../tooling/eslint/providers.mjs';
 
 const planted = [
   // A module may not go around tenantRows, whatever it calls its connection.
@@ -156,6 +158,68 @@ try {
 }
 process.stdout.write(`${outside.length} ways to a provider planted, ${inside} wrong answers\n`);
 
+/** Plants all files at once and lints them in one run; the rules that spoke, by file. */
+function lintPlanted(files) {
+  const written = [];
+  try {
+    for (const [path, source] of files) {
+      writeFileSync(path, `${source}\n`, { flag: 'wx' });
+      written.push(path);
+    }
+    const lint = spawnSync('node_modules/.bin/eslint', ['--format', 'json', ...written], { encoding: 'utf8' });
+    const results = JSON.parse(lint.stdout);
+    return written.map((path) => results.find((one) => one.filePath.endsWith(`/${path}`)).messages.map((m) => m.ruleId ?? m.message));
+  } finally {
+    for (const path of written) rmSync(path);
+  }
+}
+
+// The module that wires an adapter may name it in its decorator and nowhere else: anything more could hand
+// it to every file that imports the module.
+const FAKE = "import { FakePaymentProvider } from './adapters/fake-payment-provider.js';\n";
+const passedOn = [
+  `${FAKE}export { FakePaymentProvider };`,
+  `${FAKE}export { FakePaymentProvider as Provider };`,
+  `${FAKE}export default FakePaymentProvider;`,
+  `${FAKE}export const Provider = FakePaymentProvider;`,
+  `${FAKE}const Provider = FakePaymentProvider;\nexport { Provider };`,
+  `${FAKE}export class Provider extends FakePaymentProvider {}`,
+  `${FAKE}export const make = () => new FakePaymentProvider();`,
+  `${FAKE}export type Provider = FakePaymentProvider;`,
+  "import * as all from './adapters/fake-payment-provider.js';\nexport { all };",
+  "export import all = require('./adapters/fake-payment-provider.js');",
+  "export * from './adapters/fake-payment-provider.js';",
+  "export const lazy = () => import('./adapters/fake-payment-provider.js');",
+  "export type Provider = import('./adapters/fake-payment-provider.js').FakePaymentProvider;",
+];
+const wired = `import { Module } from '@nestjs/common';\n${FAKE}@Module({ providers: [{ provide: 'x', useFactory: () => new FakePaymentProvider() }] })\nexport class PlantedModule {}`;
+let handedOver = 0;
+const answers = lintPlanted([...passedOn, wired].map((source, i) => [`libs/domain/ping/src/stock/planted-${i}.module.ts`, source]));
+for (const [i, source] of [...passedOn, wired].entries()) {
+  const refusal = answers[i].includes('providers/inside-adapters');
+  const right = refusal === (source !== wired);
+  if (!right) handedOver += 1;
+  process.stdout.write(`${right ? (refusal ? 'refused' : 'allowed') : refusal ? 'REFUSED BUT ALLOWED' : 'NOT REFUSED'}: ${source.replaceAll('\n', ' ')}\n`);
+}
+process.stdout.write(`${passedOn.length} ways to pass an adapter on planted, ${handedOver} wrong answers\n`);
+
+// Every file that the compiler takes is checked, whatever its ending.
+const endings = ['ts', 'mts', 'cts', 'tsx'];
+const everyFault = "import Stripe from 'stripe';\nimport { Repository } from 'typeorm';\nconsole.log(Stripe, Repository);";
+let unseen = 0;
+for (const [i, rules] of lintPlanted(endings.map((ending) => [`libs/domain/ping/src/stock/planted-${ending}.${ending}`, everyFault])).entries()) {
+  const missing = ['providers/inside-adapters', 'tenant/rows-only', 'no-console'].filter((id) => !rules.includes(id));
+  unseen += missing.length;
+  process.stdout.write(`${missing.length ? `NOT REFUSED by ${missing.join(', ')}` : 'refused by all three rules'}: a .${endings[i]} file\n`);
+}
+
+// A project may itself lie below a folder named `adapters`; only a folder inside the project counts.
+const linter = new Linter({ cwd: '/work/adapters/app' });
+const speaks = (filename) =>
+  linter.verify("import Stripe from 'stripe';", [{ files: ['**/*.ts'], plugins: { providers }, rules: { 'providers/inside-adapters': 'error' } }], filename).length > 0;
+const placed = speaks('/work/adapters/app/libs/a.ts') && !speaks('/work/adapters/app/libs/adapters/a.ts');
+process.stdout.write(`${placed ? 'refused' : 'NOT REFUSED'}: a provider in a project below a folder named adapters\n`);
+
 // A database that only grows: the guard reads every migration, and then must refuse a planted one. It is
 // named here without a fallback, so that a missing guard fails the run.
 const guard = () => spawnSync(process.execPath, ['tooling/patterns/migration-guard.mjs'], { encoding: 'utf8' });
@@ -175,4 +239,4 @@ try {
 }
 const guarded = clean.status === 0 && stopped.status === 1 && stopped.stdout.includes('drops a column');
 process.stdout.write(`${guarded ? 'refused' : 'NOT REFUSED'}: a planted migration that drops a column\n`);
-process.exit(failed === 0 && unrefused === 0 && wrong.length === 0 && guarded && inside === 0 ? 0 : 1);
+process.exit(failed === 0 && unrefused === 0 && wrong.length === 0 && guarded && inside === 0 && handedOver === 0 && unseen === 0 && placed ? 0 : 1);

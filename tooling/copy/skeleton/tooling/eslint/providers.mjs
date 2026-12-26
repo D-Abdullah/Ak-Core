@@ -1,7 +1,9 @@
 // Keeps every outside service behind its adapter. Module and app code may import a short list of packages
 // only, may not reach the network itself, and uses an adapter only where modules are wired. A new provider
 // package is therefore refused everywhere but in a folder `adapters/`. It reads names, not behaviour: it is
-// not a sandbox, and it does not look into the kernel libraries or into tests.
+// not a sandbox, and it does not look into the kernel libraries or into tests. Code inside a decorator could
+// still hand an adapter on; a reviewer has to see that.
+import { relative } from 'node:path';
 
 /** What code outside an adapter may import, besides its own files and the packages of this workspace. */
 const PACKAGES = new Set(['@nestjs/common', '@nestjs/core', 'reflect-metadata', 'typeorm', 'zod', 'node:crypto']);
@@ -19,14 +21,16 @@ const rule = {
     messages: {
       package: `\`{{name}}\` is not on the list of packages for module and app code.${FIX}`,
       adapter: `\`{{name}}\` is an adapter: only the module that wires it may import it.${FIX}`,
+      wiring: '`{{name}}` comes from an adapter: here it may stand only inside a decorator such as `@Module({ providers: [...] })`.\nHow to fix: bind it to the interface of the module there, and export or use the interface.',
       unread: `The name of what is loaded is not written out.${FIX}`,
       reach: `\`{{name}}\` reaches outside without an adapter.${FIX}`,
     },
     schema: [],
   },
   create(context) {
-    const file = context.filename.replaceAll('\\', '/');
-    if (file.includes('/adapters/')) return {};
+    // Inside the project only: a project that itself lies below a folder `adapters` is still checked.
+    const file = relative(context.cwd, context.filename).replaceAll('\\', '/');
+    if (/(^|\/)adapters\//.test(file)) return {};
     const wires = file.endsWith('.module.ts');
 
     const check = (node, source) => {
@@ -35,9 +39,15 @@ const rule = {
       if (name === undefined) return context.report({ node, messageId: 'unread' });
       if (name.startsWith('.')) {
         if (name.includes('node_modules')) context.report({ node, messageId: 'package', data: { name } });
-        // Passing an adapter on would hand it to whoever imports the file that does.
-        const passesOn = node.type.startsWith('Export');
-        if (/\/adapters(\/|$)/.test(name) && (!wires || passesOn)) context.report({ node, messageId: 'adapter', data: { name } });
+        if (!/\/adapters(\/|$)/.test(name)) return;
+        if (!wires || node.type !== 'ImportDeclaration') return context.report({ node, messageId: 'adapter', data: { name } });
+        // The wiring file may name the adapter in a decorator and nowhere else. Every other use, an export
+        // under any name above all, could hand it to whoever imports this file.
+        for (const { identifier } of context.sourceCode.getDeclaredVariables(node).flatMap((variable) => variable.references)) {
+          let around = identifier.parent;
+          while (around && around.type !== 'Decorator') around = around.parent;
+          if (!around) context.report({ node: identifier, messageId: 'wiring', data: { name: identifier.name } });
+        }
         return;
       }
       if (name.startsWith('@app/')) {

@@ -29,7 +29,7 @@ export default defineConfig(
   globalIgnores(['**/dist/**', '**/.angular/**']),
   tseslint.configs.recommended,
   {
-    files: ['**/*.ts'],
+    files: ['**/*.{ts,mts,cts,tsx}'],
     plugins: { app: borders, logs: codes },
     rules: {
       'app/module-borders': ['error', { depConstraints }],
@@ -46,7 +46,7 @@ export default defineConfig(
   {
     // Module code reaches tenant data through tenantRows only. The rule reads types, so it needs the program.
     // Tests and sample rows write for several tenants on purpose.
-    files: ['libs/domain/**/*.ts'],
+    files: ['libs/domain/**/*.{ts,mts,cts,tsx}'],
     ignores: ['**/*.test.ts', '**/*.testkit.ts', '**/*.sample.ts'],
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
     plugins: { tenant },
@@ -54,7 +54,7 @@ export default defineConfig(
   },
   {
     // Outside services stay behind their adapters. No comment in these files can switch a rule off.
-    files: ['libs/domain/**/*.ts', 'libs/contracts/**/*.ts', 'apps/api/src/**/*.ts', 'apps/worker/src/**/*.ts'],
+    files: ['libs/{domain,contracts}/**/*.{ts,mts,cts,tsx}', 'apps/{api,worker}/src/**/*.{ts,mts,cts,tsx}'],
     ignores: ['**/*.test.ts', '**/*.testkit.ts'],
     linterOptions: { noInlineConfig: true },
     plugins: { providers },
