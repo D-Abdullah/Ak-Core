@@ -27,6 +27,28 @@
 .ak-acc__finish > p { margin: 0; }
 @media (max-width: {bp-md-down}) { .ak-acc__flow { grid-template-columns: minmax(0, 1fr); padding: var(--space-32) var(--space-inset-md); gap: var(--space-stack-xl); } }
 
+/* signed-in pages: the account menu beside the page */
+.ak-acc__page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 4fr); align-items: start; gap: var(--space-inline-xl); inline-size: min(100%, var(--container-wide)); box-sizing: border-box; justify-self: center; padding: var(--space-48) var(--space-inset-lg); }
+.ak-acc__body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-stack-xl); min-inline-size: 0; }
+
+/* settings: what a group is for beside its fields, a line between groups */
+.ak-acc__group { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: var(--space-stack-md) var(--space-inline-xl); padding-block-start: var(--space-stack-xl); border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-acc__about { display: grid; gap: var(--space-stack-xs); }
+.ak-acc__about > p { margin: 0; color: var(--color-text-secondary); }
+.ak-acc__switches { display: grid; justify-items: start; gap: var(--space-stack-md); }
+.ak-acc__leave { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-lg); max-inline-size: var(--size-dialog-md); }
+.ak-acc__leave > p { margin: 0; }
+.ak-acc__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-stack-sm) var(--space-inline-md); }
+.ak-acc__row > p { margin: 0; flex: 1 1 var(--space-160); }
+@media (max-width: {bp-lg-down}) {
+  .ak-acc__group { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: {bp-md-down}) {
+  .ak-acc__page { grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-lg); padding: var(--space-24) var(--space-inset-md) var(--space-32); }
+  .ak-acc__nav > ul { display: flex; flex-wrap: wrap; }
+  .ak-acc__nav .ak-navitem { inline-size: auto; }
+}
+
 @media (max-width: {bp-md-down}) {
   .ak-acc > :is(.ak-topnav, .ak-footer) { padding-inline: var(--space-inset-md); }
   .ak-acc__sign { grid-template-columns: minmax(0, 1fr); }
