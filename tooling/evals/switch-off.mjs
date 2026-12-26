@@ -34,6 +34,6 @@ try {
   if (fs.existsSync(copy)) compose('--profile', 'tools', 'down', '--volumes', '--remove-orphans', '--rmi', 'local');
   fs.rmSync(work, { recursive: true, force: true });
 }
-console.log(output.split('\n').filter((l) => /✓|✗|×|Test Files|Tests |FAIL|Error/.test(l)).join('\n'));
+console.log(output.split('\n').filter((l) => !l.startsWith('{') && /✓|✗|×|Test Files|Tests |FAIL|Error/.test(l)).join('\n'));
 console.log('%s switch-off in %ds', passed ? 'PASS' : 'FAIL', Math.round((Date.now() - began) / 1000));
 process.exitCode = passed ? 0 : 1;
