@@ -494,6 +494,8 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-drawer:popover-open { position: fixed; inset: 0; } /* a browser without invoker commands shows the drawer as a popover */
 .ak-drawer::backdrop { background: var(--color-scrim); }
 .ak-drawer__header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-inset-sm) var(--space-inset-md); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); }
+/* the name wraps here instead of ending in an ellipsis: at 200% text a drawer of 320 px cut it, and nothing else on screen says it */
+.ak-drawer__header > .ak-topnav__brand { min-inline-size: 0; white-space: normal; overflow-wrap: anywhere; }
 .ak-drawer__body { flex: 1; overflow: auto; padding: var(--space-inset-sm); min-block-size: var(--space-32); } /* 1.0.1: as in .ak-dialog__body */
 .ak-drawer__footer { padding: var(--space-inset-md); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); display: grid; gap: var(--space-stack-sm); }
 /* on a low screen (also 400% zoom) the whole drawer scrolls: a list squeezed between head and foot would show one entry at a time */
@@ -662,8 +664,13 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 /* ── Time picker list ── */
 .ak-timelist { max-block-size: calc(var(--density-row-height) * 5); min-inline-size: calc(var(--space-160) - var(--space-16)); }
 
-/* A popup opened over the page stays inside the viewport and scrolls, so that all of it can be reached at 400% zoom (320 x 256). */
-.ak-listbox[popover], .ak-calpop[popover] { box-sizing: border-box; min-inline-size: 0; max-inline-size: calc(100% - var(--space-16)); max-block-size: calc(100% - var(--space-16)); overflow: auto; }
+/* A popup opened over the page stays inside the viewport and scrolls, so that all of it can be reached at 400% zoom (320 x 256).
+   The height limit is that of the screen, never of the space beside the control: a popup cut to that space never "does not fit", so it never flips or
+   takes the middle of the screen (--ak-screen, overlays-menu.css), and beside a control at the lower edge it was a few pixels high. A list keeps its six rows. */
+.ak-listbox[popover], .ak-calpop[popover] { box-sizing: border-box; min-inline-size: 0; max-inline-size: calc(100% - var(--space-16)); max-block-size: calc(var(--size-screen) - var(--space-16)); overflow: auto; overscroll-behavior: contain; }
+.ak-listbox[popover] { max-block-size: min(var(--density-row-height) * 6 + var(--space-8) + var(--border-width-default) * 2, var(--size-screen) - var(--space-16)); }
+/* :where() keeps these as weak as one class, so that the flip rules a product gives its own class still win */
+.ak-listbox:where([popover]), .ak-calpop:where([popover]) { position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ak-screen; }
 /* ── Card ── */
 .ak-card { position: relative; display: grid; gap: var(--space-stack-sm); align-content: start; padding: var(--space-inset-md); background: var(--card-bg); color: var(--color-text-primary);
   border: var(--border-width-default) solid var(--card-border); border-radius: var(--radius-card); min-inline-size: 0; }
@@ -729,7 +736,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-popover__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-inline-sm); }
 .ak-popover__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-inline-sm); }
 /* --ak-screen (overlays-menu.css): when no side of the control has room, the middle of the screen, scrolling inside */
-.ak-popover[popover] { box-sizing: border-box; max-block-size: calc(var(--size-screen) - var(--space-16)); overflow: auto; overscroll-behavior: contain; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ak-screen; }
+.ak-popover[popover], .ak-filterpanel[popover] { box-sizing: border-box; max-block-size: calc(var(--size-screen) - var(--space-16)); overflow: auto; overscroll-behavior: contain; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ak-screen; }
 @supports (anchor-name: --a) { .ak-popover[popover] { position-area: block-end span-inline-end; margin-block-start: var(--space-8); } }
 /* ── Table as cards: with data-stack, a narrow container shows one card per row and each cell names its column (data-label).
    The markup states the table roles, because a changed display can drop them. ── */

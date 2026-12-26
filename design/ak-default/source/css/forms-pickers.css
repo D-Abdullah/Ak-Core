@@ -92,5 +92,10 @@
 /* ── Time picker list ── */
 .ak-timelist { max-block-size: calc(var(--density-row-height) * 5); min-inline-size: calc(var(--space-160) - var(--space-16)); }
 
-/* A popup opened over the page stays inside the viewport and scrolls, so that all of it can be reached at 400% zoom (320 x 256). */
-.ak-listbox[popover], .ak-calpop[popover] { box-sizing: border-box; min-inline-size: 0; max-inline-size: calc(100% - var(--space-16)); max-block-size: calc(100% - var(--space-16)); overflow: auto; }
+/* A popup opened over the page stays inside the viewport and scrolls, so that all of it can be reached at 400% zoom (320 x 256).
+   The height limit is that of the screen, never of the space beside the control: a popup cut to that space never "does not fit", so it never flips or
+   takes the middle of the screen (--ak-screen, overlays-menu.css), and beside a control at the lower edge it was a few pixels high. A list keeps its six rows. */
+.ak-listbox[popover], .ak-calpop[popover] { box-sizing: border-box; min-inline-size: 0; max-inline-size: calc(100% - var(--space-16)); max-block-size: calc(var(--size-screen) - var(--space-16)); overflow: auto; overscroll-behavior: contain; }
+.ak-listbox[popover] { max-block-size: min(var(--density-row-height) * 6 + var(--space-8) + var(--border-width-default) * 2, var(--size-screen) - var(--space-16)); }
+/* :where() keeps these as weak as one class, so that the flip rules a product gives its own class still win */
+.ak-listbox:where([popover]), .ak-calpop:where([popover]) { position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ak-screen; }
