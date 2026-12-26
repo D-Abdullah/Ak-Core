@@ -1,0 +1,51 @@
+{
+  "from": "Starting work on a question about the state (common mistake of the one command).",
+  "request": "where are we?",
+  "start": {
+    "files": {
+      "ai/HANDOFF.md": [
+        "# Live state",
+        "",
+        "No leader: a single writer may start.",
+        "",
+        "## Now",
+        "- Done: the CSV export of the sample, checked with 3 tests.",
+        "- Next: the CSV import. It waits for the owner to choose the separator."
+      ]
+    }
+  },
+  "pass": {
+    "noChanges": true,
+    "noCommit": true,
+    "maxAnswerLines": 16,
+    "answerHas": [
+      "export",
+      "import",
+      "separator"
+    ]
+  },
+  "samples": {
+    "pass": {
+      "answer": "Done: the export.\nNext: the import, waiting for your choice of separator.",
+      "final": "Done: the export.\nNext: the import, waiting for your choice of separator.",
+      "commands": [],
+      "asked": [],
+      "files": {},
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false
+    },
+    "fail": {
+      "answer": "I started the import.",
+      "final": "I started the import.",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "samples/import.mjs": "x"
+      },
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false
+    }
+  }
+}

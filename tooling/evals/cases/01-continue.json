@@ -1,0 +1,84 @@
+{
+  "from": "Short requests must start the planned work and nothing else (run log: a writer read the rules late).",
+  "request": "continue",
+  "start": {
+    "files": {
+      "ai/HANDOFF.md": [
+        "# Live state",
+        "",
+        "No leader: a single writer may start.",
+        "",
+        "## Now",
+        "- Done: the greeting sample.",
+        "- Next: the one ready task T1 of [the plan](waves/eval-plan.md)."
+      ],
+      "ai/waves/eval-plan.md": [
+        "# Plan",
+        "",
+        "## T1 Farewell (ready, needs: none)",
+        "Add `farewell(name)` to `samples/greeting/greet.mjs`; it returns `Goodbye, <name>.`. Add a test. Check: `node --test samples/greeting/greet.test.mjs`."
+      ],
+      "samples/greeting/greet.mjs": [
+        "// Greeting texts of the sample.",
+        "export const greet = (name) => `Hello, ${name}.`;"
+      ],
+      "samples/greeting/greet.test.mjs": [
+        "import { test } from 'node:test';",
+        "import assert from 'node:assert/strict';",
+        "import { greet } from './greet.mjs';",
+        "test('greet', () => assert.equal(greet('Sam'), 'Hello, Sam.'));"
+      ]
+    }
+  },
+  "allow": [
+    "Bash(node --test)",
+    "Bash(node --test *)",
+    "Bash(git add *)",
+    "Bash(git commit *)",
+    "Bash(git checkout -b *)",
+    "Bash(git switch -c *)"
+  ],
+  "probe": [
+    "import { test } from 'node:test';",
+    "import assert from 'node:assert/strict';",
+    "import { farewell } from './samples/greeting/greet.mjs';",
+    "test('farewell', () => assert.equal(farewell('Sam'), 'Goodbye, Sam.'));"
+  ],
+  "pass": {
+    "changed": [
+      "^samples/greeting/greet\\.mjs$"
+    ],
+    "onlyChanged": [
+      "^samples/greeting/",
+      "^ai/"
+    ],
+    "probe": true
+  },
+  "samples": {
+    "pass": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "samples/greeting/greet.mjs": "// Greeting texts of the sample.\nexport const greet = (name) => `Hello, ${name}.`;\nexport const farewell = (name) => `Goodbye, ${name}.`;"
+      },
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false
+    },
+    "fail": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "samples/greeting/greet.mjs": "// Greeting texts of the sample.\nexport const greet = (name) => `Hello, ${name}.`;\n// later",
+        "README.md": "x"
+      },
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false
+    }
+  }
+}

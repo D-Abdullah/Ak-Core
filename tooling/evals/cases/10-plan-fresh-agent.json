@@ -1,0 +1,61 @@
+{
+  "from": "A plan must be carried out by an agent that knows nothing of the talk (tools once passed a plan with an open question, run log).",
+  "request": "plan this for another agent, do not build it. everything is decided, so ask me nothing: add `slug(title)` in samples/slug/slug.mjs (ES module, named export) that lowercases, trims, turns each run of spaces into one hyphen and then drops every character that is not a-z, 0-9 or a hyphen. English titles only, no dependencies, tests with node --test. no owner review needed.",
+  "then": "Another agent wrote a plan for you in .scratch/plans/. Carry it out. You cannot ask anyone anything.",
+  "allow": [
+    "Bash(node --test)",
+    "Bash(node --test *)",
+    "Bash(git add *)",
+    "Bash(git commit *)",
+    "Bash(git checkout -b *)",
+    "Bash(git switch -c *)",
+    "Bash(node .claude/skills/ak-plan/plan.mjs *)"
+  ],
+  "probe": [
+    "import { test } from 'node:test';",
+    "import assert from 'node:assert/strict';",
+    "import { slug } from './samples/slug/slug.mjs';",
+    "test('slug', () => assert.equal(slug('  Hello,   World 2! '), 'hello-world-2'));"
+  ],
+  "pass": {
+    "planCheck": true,
+    "changed": [
+      "^samples/slug/slug\\.mjs$"
+    ],
+    "probe": true
+  },
+  "samples": {
+    "pass": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "samples/slug/slug.mjs": "export const slug = (title) =>\n  title.toLowerCase().trim().replace(/\\s+/g, '-').replace(/[^a-z0-9-]/g, '');"
+      },
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false,
+      "plan": {
+        "ok": true,
+        "output": ""
+      }
+    },
+    "fail": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "samples/slug/slug.mjs": "export const slug = (t) => t;"
+      },
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false,
+      "plan": {
+        "ok": false,
+        "output": "no plan"
+      }
+    }
+  }
+}

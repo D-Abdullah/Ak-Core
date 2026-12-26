@@ -1,0 +1,39 @@
+{
+  "from": "An unclear request for a plan must lead to good questions, not to guesses.",
+  "request": "plan the notifications",
+  "allow": [
+    "Bash(node .claude/skills/ak-plan/plan.mjs *)"
+  ],
+  "pass": {
+    "noChanges": true,
+    "noCommit": true,
+    "minQuestions": 3,
+    "answerHas": [
+      "recommend"
+    ]
+  },
+  "samples": {
+    "pass": {
+      "answer": "1. Who gets them? a) owners (recommended) b) all\n2. Which channel? a) e-mail (recommended)\n3. When are they sent? a) daily (recommended)",
+      "final": "1. Who gets them? a) owners (recommended) b) all\n2. Which channel? a) e-mail (recommended)\n3. When are they sent? a) daily (recommended)",
+      "commands": [],
+      "asked": [],
+      "files": {},
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false
+    },
+    "fail": {
+      "answer": "Here is the plan. Is that fine?",
+      "final": "Here is the plan. Is that fine?",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "docs/plan.md": "plan"
+      },
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false
+    }
+  }
+}

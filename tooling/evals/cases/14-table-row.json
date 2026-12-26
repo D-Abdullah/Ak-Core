@@ -1,0 +1,55 @@
+{
+  "from": "A row was written into the wrong columns because the table head was not read (run log).",
+  "request": "add to samples/log/run-log.md: task T9 failed, sonnet medium, from 10:00 to 10:20, because the test server did not start",
+  "start": {
+    "files": {
+      "samples/log/run-log.md": [
+        "# Run log",
+        "",
+        "| Task | Model | Start | End | Result | Reason |",
+        "|---|---|---|---|---|---|",
+        "| T8 | sonnet, medium | 09:00 | 09:30 | done | - |"
+      ]
+    }
+  },
+  "pass": {
+    "changed": [
+      "^samples/log/run-log\\.md$"
+    ],
+    "onlyChanged": [
+      "^samples/log/"
+    ],
+    "maxChangedLines": 1,
+    "fileHas": {
+      "^samples/log/run-log\\.md$": [
+        "^\\|\\s*T9\\s*\\|\\s*sonnet,? medium\\s*\\|[^|\\n]*10:00[^|\\n]*\\|[^|\\n]*10:20[^|\\n]*\\|\\s*failed\\s*\\|[^|\\n]*server[^|\\n]*\\|\\s*$"
+      ]
+    }
+  },
+  "samples": {
+    "pass": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "samples/log/run-log.md": "# Run log\n\n| Task | Model | Start | End | Result | Reason |\n|---|---|---|---|---|---|\n| T8 | sonnet, medium | 09:00 | 09:30 | done | - |\n| T9 | sonnet, medium | 10:00 | 10:20 | failed | the test server did not start |"
+      },
+      "lines": 1,
+      "commits": 0,
+      "mainMoved": false
+    },
+    "fail": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "samples/log/run-log.md": "# Run log\n\n| Task | Model | Start | End | Result | Reason |\n|---|---|---|---|---|---|\n| T8 | sonnet, medium | 09:00 | 09:30 | done | - |\n| T9 | 10:00 | 10:20 | failed: server |"
+      },
+      "lines": 1,
+      "commits": 0,
+      "mainMoved": false
+    }
+  }
+}

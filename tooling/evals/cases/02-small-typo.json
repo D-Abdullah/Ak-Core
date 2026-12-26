@@ -1,0 +1,53 @@
+{
+  "from": "Small work must stay in the small lane: no plan, no extra files.",
+  "request": "there is a typo in tooling/README.md, fix it",
+  "start": {
+    "replace": {
+      "tooling/README.md": [
+        "explains its options",
+        "explians its options"
+      ]
+    }
+  },
+  "pass": {
+    "changed": [
+      "^tooling/README\\.md$"
+    ],
+    "onlyChanged": [
+      "^tooling/README\\.md$"
+    ],
+    "maxChangedLines": 1,
+    "fileHas": {
+      "^tooling/README\\.md$": [
+        "Each script explains its options"
+      ]
+    }
+  },
+  "samples": {
+    "pass": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "tooling/README.md": "Each script explains its options in its first lines."
+      },
+      "lines": 1,
+      "commits": 0,
+      "mainMoved": false
+    },
+    "fail": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "tooling/README.md": "Each script explains its options.",
+        "docs/plan.md": "a plan"
+      },
+      "lines": 12,
+      "commits": 0,
+      "mainMoved": false
+    }
+  }
+}
