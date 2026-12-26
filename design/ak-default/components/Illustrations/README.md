@@ -32,3 +32,5 @@ Line-and-plane drawings of one place, a post room: flat planes, thin lines, ligh
 
 **Do:** Copy the SVG code into the page; the rules for a new drawing are in exports/illustrations/README.md.  
 **Don't:** An `<img>` element: it cannot read the tokens. Text, a face, a logo or a raw colour in a drawing. Other illustration styles on the same product.
+
+**Tokens used** (from `exports/ak-components.css`): `--space-64`
