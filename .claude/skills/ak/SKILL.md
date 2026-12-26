@@ -69,7 +69,7 @@ Check: the reply names the result, the command that checked it and its outcome, 
 
 ## 6. End every reply with this
 
-Put here only what only the owner can do, most urgent first. Work you can do yourself, such as a review or a check, is not the owner's: do it, or say it is next. An item stays until the owner has done it. Never hide a request in a paragraph.
+Put here only what only the owner can do, most urgent first. Work you can do yourself, such as a review or a check, is not the owner's: do it, or say it is next. An item stays until the owner has done it. Never hide a request in a paragraph. In a project with `STATUS.md`, an open item also stands in its table "Waiting for the owner" until the owner has done it.
 
 ```
 > **🔴 NEEDS YOU (2)**

@@ -1,10 +1,13 @@
 #!/usr/bin/env node
-// Prints where the work stands, from the heads of the task files and the state of each feature. It writes
-// nothing, so there is no second place where progress is kept.
+// Prints where the work stands, from the heads of the task files and the state of each feature, what waits for
+// the owner (the table in STATUS.md) and the newest lessons. It writes nothing, so there is no second place
+// where progress is kept.
 // Usage (from the project root): node scripts/report/progress.mjs [--root <dir>]
 // Exit codes: 0 = printed; 2 = usage error.
+import fs from 'node:fs';
+import path from 'node:path';
 import { Usage, parseArgs } from '../docs/lib.mjs';
-import { byId } from '../plan/model.mjs';
+import { byId, ownerItems } from '../plan/model.mjs';
 import { command, flat, git, projectPlan, stateOf } from './lib.mjs';
 
 const USAGE = 'node scripts/report/progress.mjs [--root <dir>]';
@@ -19,6 +22,20 @@ function lastChange(plan) {
   const [day, ...changed] = log.stdout.split('\n').filter(Boolean);
   const open = git(plan.root, ['status', '--porcelain', '--untracked-files=all', '--', ...files]).stdout.split('\n').filter(Boolean).map((l) => l.slice(3));
   return `${day} (${named(changed)})${open.length ? `, not yet committed: ${named(open)}` : ''}`;
+}
+
+const LESSONS = 'docs/13-operations/LESSONS.md';
+const SHOWN = 5;
+const textOf = (root, rel) => (fs.existsSync(path.join(root, rel)) ? fs.readFileSync(path.join(root, rel), 'utf8') : '');
+/** The rows of the table in some lines, without its head and rule. */
+const rowsOf = (lines) => lines.filter((l) => l.startsWith('|')).slice(2).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+
+/** The newest lessons, so that a person sees them without opening the file. */
+function lessons(root) {
+  const rows = rowsOf(textOf(root, LESSONS).split(/\r?\n/)).filter(([, lesson]) => lesson);
+  const items = rows.slice(-SHOWN).map(([date, lesson]) => `- ${flat(date)} ${flat(lesson)}`);
+  if (rows.length > SHOWN) items.push(`- ${rows.length - SHOWN} older in ${LESSONS}`);
+  return items.join('\n') || '- none';
 }
 
 command((argv) => {
@@ -39,6 +56,8 @@ command((argv) => {
     `Blocked:\n${listed(tasks.filter((t) => t.status === 'blocked'))}`,
     `Features:\n${plan.features.map((f) => `${f.id} ${flat(f.title)}: ${stateOf(plan, f)}`).join('\n') || '- none'}`,
     ...(unnamed.length ? [`Features without a README: ${unnamed.join(', ')}`] : []),
+    `Waiting for the owner:\n${ownerItems(plan.root)}`,
+    `Lessons:\n${lessons(plan.root)}`,
   ].join('\n\n'));
   return 0;
 }, USAGE);

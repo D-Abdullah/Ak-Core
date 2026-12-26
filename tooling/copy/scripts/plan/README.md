@@ -6,6 +6,8 @@ Run them from the project root. They work on `docs/15-plan/`.
 |---|---|
 | `node scripts/plan/check.mjs` | IDs, missing and empty parts, circles, features without a task, requirements without a feature, finished pages still on mock data, second plan files, part pages without a test command, built pages, approvals |
 | `node scripts/plan/check.mjs --base main` | On a task branch: also refuses a changed built page, a new approval or an ID that is gone |
+
+The start page `docs/15-plan/README.md` also lists what waits for the owner, from the table in `STATUS.md`. After a change of that table, run `build.mjs` on the joined branch; `check.mjs --current` reports the page as out of date until then.
 | `node scripts/plan/build.mjs` | On the joined branch only: writes the built pages from the task files |
 | `node scripts/plan/from-draft.mjs <draft.md> --prompt` | Judges a draft without writing and prints its start prompt. The owner pastes that once: it approves the draft and the `MASTER-PLAN` made from it, builds the tree and goes on to the next phase |
 | `node scripts/plan/from-draft.mjs <draft.md>` | Makes the tree from a draft the owner approved |

@@ -44,6 +44,7 @@ Files you own: <from the graph>. Need another file? Ask in the report with the e
 Check, named first: <command> and the result that counts
 Done means: <from the graph>
 Acceptance: <results that can be observed, one line each>
+Lessons: <the one or two lines of `node tooling/session/run-log.mjs lessons` that fit this task, or none>
 Read first: <the few files that hold the facts>
 Limits: no new dependency, no subagents, no weakened test; after two failed corrections stop and report
 Time: <minutes>; then commit what passes and report the rest
@@ -68,15 +69,15 @@ A report is a claim. Read the diff, then:
 
 | Time | Do |
 |---|---|
-| First failure | Give the same writer the exact output and what is wrong |
+| First failure | Give the same writer the exact output and what is wrong; log it: `run-log.mjs mistake`, with `--lesson` if others must know |
 | It fails after two corrections, or the writer gives up | One retry: a fresh agent, a better brief that says what was tried and ruled out |
 | The retry fails | Status `held`, reason in the state file, run log `--result failed --reason "..."`. Its dependents wait; all others go on |
 
 Never weaken the check, and never a third try in the same way. A held task returns when the plan or the owner changes it: split, simplify or backlog.
 
 ## 6. End of a batch
-1. Review the batch once (skill `ak-review`); high risk gets two reviewers.
-2. Update the state file once, at most ten lines: joined, running, held with reason, next, what waits for the owner.
+1. One clean-up pass and one review of the batch (skill `ak-review`); high risk gets two reviewers.
+2. Update the state file once, at most ten lines. What waits for the owner also goes into "Waiting for the owner" in `STATUS.md`; a done item leaves it.
 3. Clean up: `git worktree remove <path>`, without force, for each worktree whose work is pushed and joined. It deletes ignored files without a word, so look at `git status --short --ignored` there first. Remove your own test copies too. Keep and name everything that is not committed, not pushed, not joined or not yours.
 4. Pick again (section 2).
 
@@ -94,6 +95,5 @@ Needs you: <decision or nothing>
 ```
 
 ## Common mistakes
-
 - Joining on the report alone, running the tests in the task branch instead of on the merged tree, or letting the task's own graph decide what it owns.
 - Two writers on one shared file, a fifth writer "because it is small", or a third attempt instead of a hold.
