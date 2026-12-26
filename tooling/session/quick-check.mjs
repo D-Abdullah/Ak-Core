@@ -10,7 +10,8 @@
 // quick-check.json next to this file. Each command gets the matching files as last arguments unless `files` is
 // false; `cwd` is relative to the project root.
 //   { "checks": [ { "match": "\\.ts$", "cwd": ".", "files": false, "command": ["npx", "--no-install", "tsc", "--noEmit"] } ] }
-// A tool that cannot start or runs out of time is not broken code: it is skipped.
+// A tool that is not installed, cannot start or runs out of time is not broken code: it is skipped. So are files
+// that a stricter reader refuses without being broken: JSX in a .js file, JSON with comments.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -30,20 +31,27 @@ const run = (command, args, cwd) => {
   const r = spawnSync(command, args, { cwd, env: clean, encoding: 'utf8', timeout: left, maxBuffer: 1 << 24 });
   return r.error || r.status === null ? null : r;
 };
+// What npx and pnpm say when the tool itself is absent, also without a network. Exit codes 126 and 127 say it too.
+const NOT_INSTALLED = /missing packages|could not determine executable|npm error code (E404|ENOTFOUND|EAI_AGAIN|ENOTCACHED)|Command "[^"]+" not found/;
 const brief = (text) => text.trim().split('\n').slice(0, 12).join('\n');
 
 const builtIn = (file) => {
   if (file.endsWith('.json')) {
-    // These editor and compiler files allow comments.
+    // These editor and compiler files allow comments and commas at the end.
     if (/(^|\/)(tsconfig[^/]*|jsconfig|devcontainer)\.json$|(^|\/)\.vscode\//.test(file)) return null;
     return (root) => {
-      try { JSON.parse(fs.readFileSync(path.join(root, file), 'utf8')); return null; } catch (e) { return e.message; }
+      const text = fs.readFileSync(path.join(root, file), 'utf8').replace(/^\uFEFF/, '');
+      try { JSON.parse(text); return null; } catch (e) {
+        const hasComment = /\/[/*]/.test(text.replace(/"(?:[^"\\\n]|\\.)*"/g, '""'));
+        return hasComment ? null : e.message;
+      }
     };
   }
   const tool = /\.[cm]?js$/.test(file) ? [process.execPath, '--check'] : file.endsWith('.sh') ? ['bash', '-n'] : null;
   return tool && ((root) => {
     const r = run(tool[0], [tool[1], file], root);
-    return r && r.status !== 0 ? r.stderr : null;
+    if (!r || r.status === 0) return null;
+    return file.endsWith('.js') && r.stderr.includes("Unexpected token '<'") ? null : r.stderr;
   });
 };
 
@@ -92,7 +100,8 @@ const main = () => {
     const names = check.files === false ? [] : matched.map((f) => path.relative(where, path.join(root, f)));
     const [command, ...rest] = check.command;
     const r = run(command, [...rest, ...names], where);
-    if (r && r.status !== 0) broken.push(`${check.command.join(' ')}\n${brief(`${r.stdout}\n${r.stderr}`)}`);
+    const missing = r && (r.status === 126 || r.status === 127 || (r.status !== 0 && NOT_INSTALLED.test(r.stderr)));
+    if (r && r.status !== 0 && !missing) broken.push(`${check.command.join(' ')}\n${brief(`${r.stdout}\n${r.stderr}`)}`);
   }
   if (!broken.length) return 0;
   console.error(`Quick check of the changed files found broken work:\n${broken.join('\n\n')}`);

@@ -207,6 +207,33 @@ test('the stop check runs the commands of the project and skips a tool that is n
   assert.match(out.stderr, /type error in a\.ts/);
 });
 
+test('the stop check leaves alone what is not broken: JSX, JSON with a mark or comments, a tool that is not installed', (t) => {
+  const r = repo(t);
+  r.write('view.js', 'export const View = () => <p>hello</p>;\n');
+  r.write('mark.json', '\uFEFF{"a": 1}');
+  r.write('notes.json', '{\n  // why\n  "a": "http://x"\n}');
+  assert.equal(r.check().status, 0, r.check().stderr);
+  r.write('url.json', '{"a": "http://x",}');
+  assert.match(r.check().stderr, /url\.json/, 'an address in a text is no comment');
+  r.write('url.json', '{}');
+  const tools = temp(t);
+  const script = path.join(tools, 'quick-check.mjs');
+  fs.copyFileSync(path.join(here, 'quick-check.mjs'), script);
+  const checks = (command) => fs.writeFileSync(path.join(tools, 'quick-check.json'),
+    JSON.stringify({ checks: [{ match: '\\.ts$', files: false, command }] }));
+  const says = (text) => `echo '${text}' >&2; exit 1`;
+  ['no-such-tool-at-all', says('npm error npx canceled due to missing packages and no YES option: ["tsc@6.0.3"]'),
+    says('npm error code E404')].forEach((line, i) => {
+    checks(['sh', '-c', line]);
+    r.write('a.ts', 'x'.repeat(i + 1));
+    const out = r.check({}, script);
+    assert.equal(out.status, 0, out.stderr);
+  });
+  checks(['sh', '-c', says('a.ts(1,1): error TS2304: Cannot find name')]);
+  r.write('a.ts', 'broken');
+  assert.equal(r.check({}, script).status, 2, 'a real fault is still reported');
+});
+
 test('the run log keeps one line per slice and shows the failed and repeated ones', (t) => {
   const dir = temp(t);
   const run = (...args) => spawnSync(process.execPath, [path.join(here, 'run-log.mjs'), ...args], { cwd: dir, encoding: 'utf8' });
