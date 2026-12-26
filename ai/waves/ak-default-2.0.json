@@ -939,7 +939,7 @@
       "effort": "M",
       "check": "Tests of the kit and the skeleton; the pinned local stack really started; fault cases 1 and 3 found again with the commands",
       "done": "A planted browser error shows its source line, and one alert fires and names its runbook",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.29",
@@ -953,7 +953,7 @@
       "effort": "M",
       "check": "Tests of the session tools, the report and the copy; the skill check",
       "done": "A lesson logged in one session stands in the next brief and in the report of a project",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.30",
@@ -967,7 +967,7 @@
       "effort": "M",
       "check": "One stored result per step, run by fresh agents in a copy",
       "done": "Unclear request to client report runs through; the second session does not repeat the logged mistake; the switched-off feature refuses and the critical flow works",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T4.4",
