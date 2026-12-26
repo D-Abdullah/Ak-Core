@@ -1143,9 +1143,11 @@ for (const lang of ['en', 'ar']) {
           if (cut) { out.push(t.textContent!.trim().slice(0, 40)); break; } }
       }
       const buttons = [...panel.querySelectorAll('button, .ak-btn, .ak-footer')].filter((e) => e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })).map((e) => e.textContent!.trim().slice(0, 30));
-      return { out: out.slice(0, 6), cut: out.length, buttons, words: (panel as HTMLElement).innerText.length };
+      // a column that is squeezed to a letter or two is as unreadable as a cut one
+      const crushed = [...panel.querySelectorAll('tbody :is(th, td)')].filter((c) => c.checkVisibility() && c.getBoundingClientRect().width < 40).length;
+      return { out: out.slice(0, 6), cut: out.length, crushed, buttons, words: (panel as HTMLElement).innerText.length };
     });
-    check('W3', `${lang}, ${card} on A4: no text is cut and no button or footer is printed`, paper.cut === 0 && paper.buttons.length === 0 && paper.words > 300, paper);
+    check('W3', `${lang}, ${card} on A4: no text is cut, no column is crushed and no button or footer is printed`, paper.cut === 0 && paper.crushed === 0 && paper.buttons.length === 0 && paper.words > 300, paper);
     if (card === 'TemplateConfirmation') {
       await p.addStyleTag({ content: '.pv-title { display: none; } body { margin: 0; }' });
       const pdf = (await p.pdf({ format: 'A4', margin: { top: '15mm', bottom: '15mm', left: '15mm', right: '15mm' } })).toString('latin1');
