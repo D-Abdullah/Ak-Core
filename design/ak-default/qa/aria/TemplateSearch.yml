@@ -1,0 +1,193 @@
+- region "العربية":
+  - paragraph: قالب صفحة البحث
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatesearch-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - region "ما الذي تبحث عنه؟":
+      - heading "ما الذي تبحث عنه؟" [level=1]
+      - search:
+        - text: البحث في المساعدة والمقالات والمشاريع
+        - searchbox "البحث في المساعدة والمقالات والمشاريع": مخطط
+        - button "مسح البحث"
+        - button "بحث"
+      - group "نوع النتائج":
+        - text: نوع النتائج
+        - radio "الكل" [checked]
+        - text: الكل
+        - radio "المساعدة"
+        - text: المساعدة
+        - radio "المقالات"
+        - text: المقالات
+        - radio "المشاريع"
+        - text: المشاريع
+    - region "النتائج":
+      - heading "النتائج" [level=2]
+      - status: 4 نتائج
+      - list:
+        - listitem:
+          - paragraph: المساعدة
+          - heading "كيف أرفق مخططًا بطلب" [level=3]:
+            - link "كيف أرفق مخططًا بطلب":
+              - /url: "#"
+              - text: كيف أرفق
+              - mark: مخططًا
+              - text: بطلب
+          - paragraph: يقبل الطلب ملفات PDF والصور حتى 10 ميجابايت للملف.
+        - listitem:
+          - paragraph: المساعدة
+          - heading "تأكيد مخطط قبل الطباعة" [level=3]:
+            - link "تأكيد مخطط قبل الطباعة":
+              - /url: "#"
+              - text: تأكيد
+              - mark: مخطط
+              - text: قبل الطباعة
+          - paragraph:
+            - text: يطلب صاحب
+            - mark: المخطط
+            - text: التأكيد، ويظهر موعد الرد بجانب الطلب.
+        - listitem:
+          - paragraph: المقالات
+          - heading "طلب يحصل على ردّه من أول مرة" [level=3]:
+            - link "طلب يحصل على ردّه من أول مرة":
+              - /url: "#"
+          - paragraph:
+            - text: مثال من
+            - mark: مخطط
+            - text: غرفة القراءة، وخمس عادات تغني عن جولة أسئلة.
+        - listitem:
+          - paragraph: المشاريع
+          - 'heading "مشروع أطلس: مخطط غرفة القراءة" [level=3]':
+            - 'link "مشروع أطلس: مخطط غرفة القراءة"':
+              - /url: "#"
+              - text: "مشروع أطلس:"
+              - mark: مخطط
+              - text: غرفة القراءة
+          - paragraph:
+            - mark: المخطط
+            - text: مؤكَّد منذ 3 مارس 2027، وفيه سجل كل تعديل.
+  - text: © 2027 اسم العلامة
+  - link "الأسعار":
+    - /url: "#"
+  - link "من نحن":
+    - /url: "#"
+  - link "المدونة":
+    - /url: "#"
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Search page template
+  - link "Skip to content":
+    - /url: "#templatesearch-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - region "What are you looking for?":
+      - heading "What are you looking for?" [level=1]
+      - search:
+        - text: Search help, articles and projects
+        - searchbox "Search help, articles and projects": plan
+        - button "Clear search"
+        - button "Search"
+      - group "Kind of result":
+        - text: Kind of result
+        - radio "All" [checked]
+        - text: All
+        - radio "Help"
+        - text: Help
+        - radio "Articles"
+        - text: Articles
+        - radio "Projects"
+        - text: Projects
+    - region "Results":
+      - heading "Results" [level=2]
+      - status: 4 results
+      - list:
+        - listitem:
+          - paragraph: Help
+          - heading "How to attach a plan to a request" [level=3]:
+            - link "How to attach a plan to a request":
+              - /url: "#"
+              - text: How to attach a
+              - mark: plan
+              - text: to a request
+          - paragraph:
+            - text: A request takes PDF files and pictures, up to 10 MB each. A
+            - mark: plan
+            - text: can be added before or after sending.
+        - listitem:
+          - paragraph: Help
+          - heading "Confirming a plan before printing" [level=3]:
+            - link "Confirming a plan before printing":
+              - /url: "#"
+              - text: Confirming a
+              - mark: plan
+              - text: before printing
+          - paragraph:
+            - text: The owner of the
+            - mark: plan
+            - text: asks for a confirmation, and the reply date shows beside the request.
+        - listitem:
+          - paragraph: Articles
+          - heading "A request that gets answered the first time" [level=3]:
+            - link "A request that gets answered the first time":
+              - /url: "#"
+          - paragraph:
+            - text: An example from the reading room
+            - mark: plan
+            - text: ", and five habits that save a round of questions."
+        - listitem:
+          - paragraph: Projects
+          - 'heading "Project Atlas: reading room plan" [level=3]':
+            - 'link "Project Atlas: reading room plan"':
+              - /url: "#"
+              - text: "Project Atlas: reading room"
+              - mark: plan
+          - paragraph:
+            - text: The
+            - mark: plan
+            - text: was confirmed on 3 Mar 2027, with every change on record.
+  - text: © 2027 Brand name
+  - link "Pricing":
+    - /url: "#"
+  - link "About":
+    - /url: "#"
+  - link "Blog":
+    - /url: "#"
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

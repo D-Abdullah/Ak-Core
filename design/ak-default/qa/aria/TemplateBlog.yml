@@ -1,0 +1,200 @@
+- region "العربية":
+  - paragraph: قالب صفحة المدونة
+  - link "انتقل إلى المحتوى":
+    - /url: "#templateblog-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - region "المدونة":
+      - heading "المدونة" [level=1]
+      - heading "طلب يحصل على ردّه من أول مرة" [level=2]:
+        - link "طلب يحصل على ردّه من أول مرة":
+          - /url: "#"
+      - paragraph: خمس عادات صغيرة تغني عن جولة كاملة من الأسئلة.
+      - paragraph:
+        - text: ليلى حسن ·
+        - time: 10 مارس 2027
+        - text: · 4 دقائق
+      - 'figure "مشهد: طلب ينتظر معلومة"':
+        - paragraph: الطلب 1042 · مشروع أطلس
+        - paragraph: تأكيد مخطط غرفة القراءة
+        - paragraph: ينتظر معلومة
+        - paragraph: «كم عرض مخرج الطوارئ؟ لا أجده في المخطط».
+        - paragraph: عمر نبيل
+    - region "المقالات السابقة":
+      - heading "المقالات السابقة" [level=2]
+      - group "الموضوع":
+        - text: الموضوع
+        - radio "الكل" [checked]
+        - text: الكل
+        - radio "طريقة العمل"
+        - text: طريقة العمل
+        - radio "المنتج"
+        - text: المنتج
+        - radio "المستندات"
+        - text: المستندات
+      - list:
+        - listitem:
+          - paragraph:
+            - time: 4 مارس 2027
+            - text: · طريقة العمل
+          - heading "متى تُغلق الطلب، ومتى تتركه مفتوحًا" [level=3]:
+            - link "متى تُغلق الطلب، ومتى تتركه مفتوحًا":
+              - /url: "#"
+          - paragraph: سطر تأكيد واحد يوفّر سؤال «هل انتهى الأمر؟» بعد أسبوع.
+        - listitem:
+          - paragraph:
+            - time: 22 فبراير 2027
+            - text: · المنتج
+          - heading "موعد الرد صار يظهر في القائمة" [level=3]:
+            - link "موعد الرد صار يظهر في القائمة":
+              - /url: "#"
+          - paragraph: ترى المتأخر أولًا دون أن تفتح أي طلب.
+        - listitem:
+          - paragraph:
+            - time: 11 فبراير 2027
+            - text: · المستندات
+          - heading "ملف واحد بدل خمس نسخ" [level=3]:
+            - link "ملف واحد بدل خمس نسخ":
+              - /url: "#"
+          - paragraph: اسم فيه المحتوى والتاريخ يكفي غالبًا.
+        - listitem:
+          - paragraph:
+            - time: 28 يناير 2027
+            - text: · طريقة العمل
+          - heading "من يستلم الطلب حين يغيب صاحبه" [level=3]:
+            - link "من يستلم الطلب حين يغيب صاحبه":
+              - /url: "#"
+          - paragraph: قاعدة بسيطة تمنع الطلبات من الانتظار أسبوعين.
+    - region "مقال جديد على بريدك، مرة في الشهر":
+      - heading "مقال جديد على بريدك، مرة في الشهر" [level=2]
+      - text: البريد الإلكتروني
+      - textbox "البريد الإلكتروني"
+      - button "اشتراك"
+      - paragraph: يمكنك إلغاء الاشتراك من أي رسالة. لن نشارك بريدك.
+  - text: © 2027 اسم العلامة
+  - link "الأسعار":
+    - /url: "#"
+  - link "من نحن":
+    - /url: "#"
+  - link "المدونة":
+    - /url: "#"
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Blog page template
+  - link "Skip to content":
+    - /url: "#templateblog-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - region "Blog":
+      - heading "Blog" [level=1]
+      - heading "A request that gets answered the first time" [level=2]:
+        - link "A request that gets answered the first time":
+          - /url: "#"
+      - paragraph: Five small habits that save a whole round of questions.
+      - paragraph:
+        - text: Layla Hassan ·
+        - time: 10 Mar 2027
+        - text: · 4 min
+      - 'figure "Scene: a request waiting for a detail"':
+        - paragraph: Request 1042 · Project Atlas
+        - paragraph: Confirm the reading room floor plan
+        - paragraph: Waiting for a detail
+        - paragraph: “How wide is the emergency exit? I cannot find it on the plan.”
+        - paragraph: Omar Nabil
+    - region "Earlier stories":
+      - heading "Earlier stories" [level=2]
+      - group "Topic":
+        - text: Topic
+        - radio "All" [checked]
+        - text: All
+        - radio "How we work"
+        - text: How we work
+        - radio "Product"
+        - text: Product
+        - radio "Documents"
+        - text: Documents
+      - list:
+        - listitem:
+          - paragraph:
+            - time: 4 Mar 2027
+            - text: · How we work
+          - heading "When to close a request and when to leave it open" [level=3]:
+            - link "When to close a request and when to leave it open":
+              - /url: "#"
+          - paragraph: One line of confirmation spares the “is this done?” a week later.
+        - listitem:
+          - paragraph:
+            - time: 22 Feb 2027
+            - text: · Product
+          - heading "The reply date now shows in the list" [level=3]:
+            - link "The reply date now shows in the list":
+              - /url: "#"
+          - paragraph: You see what is late first, without opening a single request.
+        - listitem:
+          - paragraph:
+            - time: 11 Feb 2027
+            - text: · Documents
+          - heading "One file instead of five copies" [level=3]:
+            - link "One file instead of five copies":
+              - /url: "#"
+          - paragraph: A name that carries the content and the date is usually enough.
+        - listitem:
+          - paragraph:
+            - time: 28 Jan 2027
+            - text: · How we work
+          - heading "Who takes a request when its person is away" [level=3]:
+            - link "Who takes a request when its person is away":
+              - /url: "#"
+          - paragraph: A simple rule that stops requests from waiting two weeks.
+    - region "A new story in your inbox, once a month":
+      - heading "A new story in your inbox, once a month" [level=2]
+      - text: Email address
+      - textbox "Email address"
+      - button "Subscribe"
+      - paragraph: Unsubscribe from any email. We never share your address.
+  - text: © 2027 Brand name
+  - link "Pricing":
+    - /url: "#"
+  - link "About":
+    - /url: "#"
+  - link "Blog":
+    - /url: "#"
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

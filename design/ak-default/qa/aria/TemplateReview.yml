@@ -1,0 +1,126 @@
+- region "العربية":
+  - paragraph: قالب تدقيق الطلب
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatereview-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - paragraph: الخطوة 2 من 4
+    - heading "تدقيق الطلب قبل الدفع" [level=1]
+    - paragraph: لم يُخصم أي مبلغ بعد. كل تعديل يحفظ باقي الإجابات.
+    - region "المطلوب":
+      - heading "المطلوب" [level=2]
+      - link "تعديل المطلوب":
+        - /url: "#"
+      - term: النوع
+      - definition: مراجعة التقرير السنوي، مع مراجعة ثانية
+      - term: المشروع
+      - definition: مشروع أطلس
+      - term: ملاحظة
+      - definition: المطلوب تأكيد الأرقام في الصفحة 12 قبل الطباعة.
+    - region "الملفات":
+      - heading "الملفات" [level=2]
+      - link "تعديل الملفات":
+        - /url: "#"
+      - list:
+        - listitem: annual-report-2026.pdf 2.4 MB
+        - listitem: figures-page-12.xlsx 86 KB
+    - region "طريقة الرد":
+      - heading "طريقة الرد" [level=2]
+      - link "تعديل طريقة الرد":
+        - /url: "#"
+      - term: الاسم
+      - definition: ليلى حسن
+      - term: البريد
+      - definition: layla@example.com
+    - form "الموافقة قبل الدفع":
+      - checkbox "البيانات صحيحة، وشروط الخدمة مقبولة"
+      - text: البيانات صحيحة، وشروط الخدمة مقبولة
+    - group "المبلغ والمتابعة":
+      - paragraph: الإجمالي، شامل الضريبة والرسوم
+      - paragraph: ‏949.50 ¤
+      - button "المتابعة إلى الدفع"
+      - paragraph: أسعار للعرض.
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Check your request template
+  - link "Skip to content":
+    - /url: "#templatereview-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - paragraph: Step 2 of 4
+    - heading "Check your request before you pay" [level=1]
+    - paragraph: Nothing is charged yet. Changing one answer keeps the others.
+    - region "What you ask for":
+      - heading "What you ask for" [level=2]
+      - link "Change what you ask for":
+        - /url: "#"
+      - term: Type
+      - definition: Annual report review, with a second review
+      - term: Project
+      - definition: Project Atlas
+      - term: Note
+      - definition: Please confirm the figures on page 12 before printing.
+    - region "Files":
+      - heading "Files" [level=2]
+      - link "Change the files":
+        - /url: "#"
+      - list:
+        - listitem: annual-report-2026.pdf 2.4 MB
+        - listitem: figures-page-12.xlsx 86 KB
+    - region "Where the reply goes":
+      - heading "Where the reply goes" [level=2]
+      - link "Change where the reply goes":
+        - /url: "#"
+      - term: Name
+      - definition: Layla Hassan
+      - term: Email
+      - definition: layla@example.com
+    - form "Confirmation before payment":
+      - checkbox "The details are right and I accept the terms of service"
+      - text: The details are right and I accept the terms of service
+    - group "Amount and next step":
+      - paragraph: Total with tax and fee
+      - paragraph: ¤949.50
+      - button "Continue to payment"
+      - paragraph: Sample prices.
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

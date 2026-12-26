@@ -1,0 +1,232 @@
+- region "العربية":
+  - paragraph: قالب صفحة المقال
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatearticle-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - article "طلب يحصل على ردّه من أول مرة":
+      - navigation "مسار التنقل":
+        - list:
+          - listitem:
+            - link "المدونة":
+              - /url: "#"
+          - listitem: طريقة العمل
+      - heading "طلب يحصل على ردّه من أول مرة" [level=1]
+      - paragraph: خمس عادات صغيرة تغني عن جولة كاملة من الأسئلة.
+      - paragraph:
+        - strong: ليلى حسن
+        - time: 10 مارس 2027
+        - text: · 4 دقائق قراءة
+      - complementary:
+        - navigation "محتويات المقال":
+          - paragraph: محتويات المقال
+          - list:
+            - listitem:
+              - link "سؤال واحد في كل طلب":
+                - /url: "#templatearticle-ar-one"
+            - listitem:
+              - link "العنوان يقول ما تنتظره":
+                - /url: "#templatearticle-ar-two"
+            - listitem:
+              - link "المرفق الذي يغني عن رسالة":
+                - /url: "#templatearticle-ar-three"
+            - listitem:
+              - link "التاريخ الذي يمكن الوفاء به":
+                - /url: "#templatearticle-ar-four"
+            - listitem:
+              - link "بعد وصول الرد":
+                - /url: "#templatearticle-ar-five"
+      - region "سؤال واحد في كل طلب":
+        - heading "سؤال واحد في كل طلب" [level=2]
+        - paragraph: الطلب الذي يحمل ثلاثة أسئلة يحصل غالبًا على إجابة واحدة. يقرأ المسؤول السؤال الأول ويجيب عنه، ثم تضيع البقية بين الردود، ويعود صاحب الطلب ليسأل من جديد.
+        - paragraph: حين يكون لكل سؤال طلبه، يصبح له مسؤول وموعد رد وحالة خاصة به. وقد يُغلق السؤال السهل في ساعة، بينما يبقى الأصعب مفتوحًا دون أن يعطّل غيره.
+      - region "العنوان يقول ما تنتظره":
+        - heading "العنوان يقول ما تنتظره" [level=2]
+        - paragraph: «بخصوص المخطط» لا يقول شيئًا عن المطلوب. أما «تأكيد مخطط غرفة القراءة قبل الطباعة» فيقول ما المطلوب، وعلى أي شيء، ولماذا هو مستعجل.
+        - paragraph: "اختبار بسيط: لو قرأ زميل العنوان وحده بعد شهر، هل يعرف ما الذي كان منتظرًا؟ إن لم يعرف، فالعنوان يحتاج إلى فعل."
+      - region "المرفق الذي يغني عن رسالة":
+        - heading "المرفق الذي يغني عن رسالة" [level=2]
+        - paragraph: "أكثر ما يؤخر الرد معلومة ناقصة. قبل الإرسال، يفيد أن تسأل: ما الذي سيحتاج الطرف الآخر إلى رؤيته ليقرر؟ المخطط نفسه، والنسخة الحالية منه، والمقاس المشكوك فيه."
+        - paragraph: ملف واحد واضح أفضل من خمسة متشابهة. اسم الملف يحمل ما فيه وتاريخه، مثل reading-room-plan-2027-03-01.pdf، فلا يسأل أحد أي النسخ هي الأحدث.
+      - 'figure "طلب واحد بسؤال واحد: ثلاث خطوات وسجل كامل. مثال للعرض."':
+        - 'list "مثال: طلب مخطط غرفة القراءة"':
+          - listitem:
+            - paragraph:
+              - strong: ليلى حسن ترسل المخطط
+            - paragraph: 1 مارس، 9:12 ص · الرد قبل 3 مارس
+          - listitem:
+            - paragraph:
+              - strong: عمر نبيل يسأل عن عرض المخرج
+            - paragraph: 2 مارس، 11:05 ص · ينتظر معلومة
+          - listitem:
+            - paragraph:
+              - strong: تأكّد المخطط
+            - paragraph: 3 مارس، 10:30 ص
+        - text: "طلب واحد بسؤال واحد: ثلاث خطوات وسجل كامل. مثال للعرض."
+      - region "التاريخ الذي يمكن الوفاء به":
+        - heading "التاريخ الذي يمكن الوفاء به" [level=2]
+        - paragraph: "كلمة «عاجل» لا ترتّب شيئًا، لأن كل طلب عاجل عند صاحبه. التاريخ مع السبب يرتّب: «قبل الأربعاء، لأن الطباعة تبدأ الخميس»."
+        - paragraph: وإذا تعذّر التاريخ، فالأفضل أن يُقال ذلك في أول يوم لا في آخره. موعد جديد معروف أنفع من موعد قديم لا يصدّقه أحد.
+      - region "بعد وصول الرد":
+        - heading "بعد وصول الرد" [level=2]
+        - paragraph: "الرد الذي لا يُغلق الطلب يترك الباب مفتوحًا للشك: هل انتهى الأمر؟ سطر تأكيد واحد يكفي، ثم تُغلق الحالة ويبقى السجل كما هو."
+        - paragraph: بعد أشهر، حين يسأل أحدهم لماذا صار مخرج الطوارئ بعرض 1.20 م، يكون السؤال والإجابة وصاحبها في مكان واحد.
+      - heading "لديك سؤال ينتظر؟" [level=2]
+      - link "ابدأ طلبًا":
+        - /url: "#"
+    - region "للقراءة بعده":
+      - heading "للقراءة بعده" [level=2]
+      - list:
+        - listitem:
+          - heading "متى تُغلق الطلب، ومتى تتركه مفتوحًا" [level=3]:
+            - link "متى تُغلق الطلب، ومتى تتركه مفتوحًا":
+              - /url: "#"
+          - paragraph: عمر نبيل · 3 دقائق
+        - listitem:
+          - heading "ملف واحد بدل خمس نسخ" [level=3]:
+            - link "ملف واحد بدل خمس نسخ":
+              - /url: "#"
+          - paragraph: ليلى حسن · 5 دقائق
+  - text: © 2027 اسم العلامة
+  - link "الأسعار":
+    - /url: "#"
+  - link "من نحن":
+    - /url: "#"
+  - link "المدونة":
+    - /url: "#"
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Article page template
+  - link "Skip to content":
+    - /url: "#templatearticle-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - article "A request that gets answered the first time":
+      - navigation "Breadcrumb":
+        - list:
+          - listitem:
+            - link "Blog":
+              - /url: "#"
+          - listitem: How we work
+      - heading "A request that gets answered the first time" [level=1]
+      - paragraph: Five small habits that save a whole round of questions.
+      - paragraph:
+        - strong: Layla Hassan
+        - time: 10 Mar 2027
+        - text: · 4 min read
+      - complementary:
+        - navigation "In this article":
+          - paragraph: In this article
+          - list:
+            - listitem:
+              - link "One question per request":
+                - /url: "#templatearticle-en-one"
+            - listitem:
+              - link "A title that says what you are waiting for":
+                - /url: "#templatearticle-en-two"
+            - listitem:
+              - link "An attachment that saves a message":
+                - /url: "#templatearticle-en-three"
+            - listitem:
+              - link "A date that can be kept":
+                - /url: "#templatearticle-en-four"
+            - listitem:
+              - link "When the answer arrives":
+                - /url: "#templatearticle-en-five"
+      - region "One question per request":
+        - heading "One question per request" [level=2]
+        - paragraph: A request with three questions often gets one answer. The person reads the first, answers it, and the other two sink under the replies. A few days later you are asking again.
+        - paragraph: Give each question its own request and it gets its own person, reply date and status. The easy one can close within an hour while the hard one stays open without holding up the rest.
+      - region "A title that says what you are waiting for":
+        - heading "A title that says what you are waiting for" [level=2]
+        - paragraph: “About the plan” asks for nothing. “Confirm the reading room floor plan before printing” says what you need, about which thing, and why it cannot wait.
+        - paragraph: "A quick test: if a colleague read only the title a month from now, would they know what was expected? If not, the title needs a verb."
+      - region "An attachment that saves a message":
+        - heading "An attachment that saves a message" [level=2]
+        - paragraph: "What delays an answer most is one missing detail. Before you send, ask what the other person has to see to decide: the plan itself, the current version of it, and the measurement you are unsure of."
+        - paragraph: One clear file beats five that look alike. Put the content and the date in its name, such as reading-room-plan-2027-03-01.pdf, and nobody has to ask which copy is the latest.
+      - 'figure "One request, one question: three steps and a full record. Sample."':
+        - 'list "Example: the reading room plan request"':
+          - listitem:
+            - paragraph:
+              - strong: Layla Hassan sends the plan
+            - paragraph: 1 Mar, 9:12 AM · reply by 3 Mar
+          - listitem:
+            - paragraph:
+              - strong: Omar Nabil asks how wide the exit is
+            - paragraph: 2 Mar, 11:05 AM · waiting for a detail
+          - listitem:
+            - paragraph:
+              - strong: The plan is confirmed
+            - paragraph: 3 Mar, 10:30 AM
+        - text: "One request, one question: three steps and a full record. Sample."
+      - region "A date that can be kept":
+        - heading "A date that can be kept" [level=2]
+        - paragraph: "“Urgent” sorts nothing, because every request is urgent to its sender. A date with a reason does: “by Wednesday, because printing starts on Thursday”."
+        - paragraph: If the date cannot be met, the best time to say so is the first day, not the last. A new date everyone knows is worth more than an old one nobody believes.
+      - region "When the answer arrives":
+        - heading "When the answer arrives" [level=2]
+        - paragraph: "An answer that does not close the request leaves a doubt behind: is this finished? One line of confirmation is enough. Close it, and the record stays as it is."
+        - paragraph: Months later, when someone asks why the emergency exit is 1.20 m wide, the question, the answer and the person who gave it are still in one place.
+      - heading "Have a question waiting?" [level=2]
+      - link "Start a request":
+        - /url: "#"
+    - region "Read next":
+      - heading "Read next" [level=2]
+      - list:
+        - listitem:
+          - heading "When to close a request and when to leave it open" [level=3]:
+            - link "When to close a request and when to leave it open":
+              - /url: "#"
+          - paragraph: Omar Nabil · 3 min
+        - listitem:
+          - heading "One file instead of five copies" [level=3]:
+            - link "One file instead of five copies":
+              - /url: "#"
+          - paragraph: Layla Hassan · 5 min
+  - text: © 2027 Brand name
+  - link "Pricing":
+    - /url: "#"
+  - link "About":
+    - /url: "#"
+  - link "Blog":
+    - /url: "#"
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

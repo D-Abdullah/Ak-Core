@@ -1,0 +1,126 @@
+- region "العربية":
+  - paragraph: قالب الملف الشخصي
+  - link "انتقل إلى المحتوى":
+    - /url: "#templateprofile-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - 'link "حسابي: ليلى حسن"':
+    - /url: "#"
+  - main:
+    - navigation "حسابي":
+      - list:
+        - listitem:
+          - link "الملف الشخصي":
+            - /url: "#"
+        - listitem:
+          - link "الإعدادات":
+            - /url: "#"
+        - listitem:
+          - link "الإشعارات":
+            - /url: "#"
+    - heading "ليلى حسن" [level=1]
+    - paragraph: منسقة المستندات
+    - button "تعديل الملف"
+    - status
+    - region "بيانات يراها الفريق":
+      - heading "بيانات يراها الفريق" [level=2]
+      - term: البريد
+      - definition: layla@example.com
+      - term: المشروع
+      - definition: مشروع أطلس
+      - term: الوقت المحلي
+      - definition: توقيت غرينتش +3
+      - term: عضو منذ
+      - definition: 14 سبتمبر 2025
+    - region "طلباتك المفتوحة":
+      - heading "طلباتك المفتوحة" [level=2]
+      - list:
+        - listitem:
+          - link "تأكيد مخطط غرفة القراءة الطلب 1042 · الرد قبل 3 مارس ينتظر معلومة":
+            - /url: "#"
+        - listitem:
+          - link "تحديث سياسة السجلات الطلب 1057 · الرد قبل 4 مارس قيد المراجعة":
+            - /url: "#"
+      - link "عرض كل الطلبات":
+        - /url: "#"
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Profile template
+  - link "Skip to content":
+    - /url: "#templateprofile-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - 'link "My account: Layla Hassan"':
+    - /url: "#"
+  - main:
+    - navigation "My account":
+      - list:
+        - listitem:
+          - link "Profile":
+            - /url: "#"
+        - listitem:
+          - link "Settings":
+            - /url: "#"
+        - listitem:
+          - link "Notifications":
+            - /url: "#"
+    - heading "Layla Hassan" [level=1]
+    - paragraph: Document coordinator
+    - button "Edit profile"
+    - status
+    - region "What your team sees":
+      - heading "What your team sees" [level=2]
+      - term: Email
+      - definition: layla@example.com
+      - term: Project
+      - definition: Project Atlas
+      - term: Time zone
+      - definition: GMT+3
+      - term: Member since
+      - definition: 14 Sept 2025
+    - region "Your open requests":
+      - heading "Your open requests" [level=2]
+      - list:
+        - listitem:
+          - link "Confirm the reading room floor plan Request 1042 · Reply by 3 Mar Waiting for a detail":
+            - /url: "#"
+        - listitem:
+          - link "Update the records policy Request 1057 · Reply by 4 Mar In review":
+            - /url: "#"
+      - link "See all requests":
+        - /url: "#"
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

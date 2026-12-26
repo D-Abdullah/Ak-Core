@@ -1,0 +1,156 @@
+- region "العربية":
+  - paragraph: قالب الإعدادات
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatesettings-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - 'link "حسابي: ليلى حسن"':
+    - /url: "#"
+  - main:
+    - navigation "حسابي":
+      - list:
+        - listitem:
+          - link "الملف الشخصي":
+            - /url: "#"
+        - listitem:
+          - link "الإعدادات":
+            - /url: "#"
+        - listitem:
+          - link "الإشعارات":
+            - /url: "#"
+    - heading "الإعدادات" [level=1]
+    - region "بيانات التواصل":
+      - heading "بيانات التواصل" [level=2]
+      - paragraph: عليها تصل الردود على طلباتك.
+      - text: البريد الإلكتروني
+      - textbox "البريد الإلكتروني": layla@example.com
+      - text: الجوال (اختياري)
+      - textbox "الجوال (اختياري)": +00 000 000 0000
+      - paragraph: "للتجربة: البريد fail@example.com يُظهر تعذّر الحفظ."
+      - button "حفظ التغييرات"
+      - status
+    - region "اللغة والوقت":
+      - heading "اللغة والوقت" [level=2]
+      - paragraph: تظهر بها المواعيد والتواريخ.
+      - text: لغة الواجهة
+      - combobox "لغة الواجهة":
+        - option "العربية" [selected]
+        - option "English"
+      - text: المنطقة الزمنية
+      - combobox "المنطقة الزمنية":
+        - option "توقيت غرينتش +3" [selected]
+        - option "توقيت غرينتش +0"
+        - option "توقيت غرينتش +4"
+      - button "حفظ التغييرات"
+      - status
+    - region "الإشعارات":
+      - heading "الإشعارات" [level=2]
+      - paragraph: ما يصل إلى البريد.
+      - switch "بريد مع كل رد يصل فور وصول الرد" [checked]
+      - switch "ملخص يومي رسالة واحدة كل صباح"
+      - button "حفظ التغييرات"
+      - status
+    - region "الخروج والحذف":
+      - heading "الخروج والحذف" [level=2]
+      - paragraph: لكل منهما تأكيد قبل التنفيذ.
+      - paragraph: الخروج من هذا الجهاز. يبقى الحساب كما هو.
+      - button "تسجيل الخروج"
+      - paragraph: حذف الملف والمسودات والإعدادات نهائيًا.
+      - button "حذف الحساب"
+      - status
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Settings template
+  - link "Skip to content":
+    - /url: "#templatesettings-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - 'link "My account: Layla Hassan"':
+    - /url: "#"
+  - main:
+    - navigation "My account":
+      - list:
+        - listitem:
+          - link "Profile":
+            - /url: "#"
+        - listitem:
+          - link "Settings":
+            - /url: "#"
+        - listitem:
+          - link "Notifications":
+            - /url: "#"
+    - heading "Settings" [level=1]
+    - region "Contact details":
+      - heading "Contact details" [level=2]
+      - paragraph: Replies to your requests arrive here.
+      - text: Email
+      - textbox "Email": layla@example.com
+      - text: Mobile (optional)
+      - textbox "Mobile (optional)": +00 000 000 0000
+      - paragraph: "Sample: the email fail@example.com shows a failed save."
+      - button "Save changes"
+      - status
+    - region "Language and time":
+      - heading "Language and time" [level=2]
+      - paragraph: Dates and times are shown this way.
+      - text: Interface language
+      - combobox "Interface language":
+        - option "English" [selected]
+        - option "العربية"
+      - text: Time zone
+      - combobox "Time zone":
+        - option "GMT+3" [selected]
+        - option "GMT+0"
+        - option "GMT+4"
+      - button "Save changes"
+      - status
+    - region "Notices":
+      - heading "Notices" [level=2]
+      - paragraph: What reaches your inbox.
+      - switch "An email for each reply Sent as soon as a reply arrives" [checked]
+      - switch "A daily summary One message each morning"
+      - button "Save changes"
+      - status
+    - region "Signing out and deleting":
+      - heading "Signing out and deleting" [level=2]
+      - paragraph: Both ask you first.
+      - paragraph: Leave this device. Your account stays as it is.
+      - button "Sign out"
+      - paragraph: Delete your profile, drafts and settings for good.
+      - button "Delete account"
+      - status
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

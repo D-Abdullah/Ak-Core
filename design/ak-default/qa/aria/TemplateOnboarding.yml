@@ -1,0 +1,98 @@
+- region "العربية":
+  - paragraph: قالب التجهيز الأول
+  - link "انتقل إلى المحتوى":
+    - /url: "#templateonboarding-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - 'link "حسابي: ليلى حسن"':
+    - /url: "#"
+  - main:
+    - region "تجهيز حسابك":
+      - heading "تجهيز حسابك" [level=1]
+      - text: الخطوة 1 من 3
+      - progressbar "الخطوة 1 من 3": 1/3
+      - heading "الاسم والدور" [level=2]
+      - paragraph: يظهر الاسم مع كل طلب، فيعرف الفريق من أرسله.
+      - text: الاسم الكامل
+      - textbox "الاسم الكامل"
+      - text: الدور (اختياري)
+      - textbox "الدور (اختياري)"
+      - button "حفظ ومتابعة"
+      - button "تخطي الخطوة"
+    - complementary "ملفك حتى الآن":
+      - heading "ملفك حتى الآن" [level=2]
+      - term: الاسم
+      - definition: لم يُحدد
+      - term: الدور
+      - definition: لم يُحدد
+      - term: المشروع
+      - definition: لم يُحدد
+      - term: خبر الرد
+      - definition: لم يُحدد
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Onboarding template
+  - link "Skip to content":
+    - /url: "#templateonboarding-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - 'link "My account: Layla Hassan"':
+    - /url: "#"
+  - main:
+    - region "Set up your account":
+      - heading "Set up your account" [level=1]
+      - text: Step 1 of 3
+      - progressbar "Step 1 of 3": 1/3
+      - heading "Your name and role" [level=2]
+      - paragraph: Your name goes on each request, so the team knows who sent it.
+      - text: Full name
+      - textbox "Full name"
+      - text: Role (optional)
+      - textbox "Role (optional)"
+      - button "Save and continue"
+      - button "Skip this step"
+    - complementary "Your profile so far":
+      - heading "Your profile so far" [level=2]
+      - term: Name
+      - definition: Not set
+      - term: Role
+      - definition: Not set
+      - term: Project
+      - definition: Not set
+      - term: Replies
+      - definition: Not set
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

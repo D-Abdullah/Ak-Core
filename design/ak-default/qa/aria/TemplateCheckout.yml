@@ -1,0 +1,130 @@
+- region "العربية":
+  - paragraph: قالب الدفع
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatecheckout-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - paragraph: الخطوة 3 من 4 · الطلب 1042
+    - heading "دفع رسوم المراجعة" [level=1]
+    - list "خطوات الطلب":
+      - listitem: البيانات
+      - listitem: التدقيق
+      - listitem: الدفع
+      - listitem: التأكيد
+    - region "المبلغ المطلوب الآن":
+      - heading "المبلغ المطلوب الآن" [level=2]
+      - paragraph: ‏949.50 ¤
+      - list:
+        - listitem: مراجعة التقرير السنوي ‏450 ¤
+        - listitem: مراجعة ثانية ‏300 ¤
+        - listitem: تصدير البيانات ‏150 ¤
+        - listitem: خصم العضوية ‏‎-90 ¤
+        - listitem: الضريبة ‏121.50 ¤
+        - listitem: رسوم المعالجة ‏18 ¤
+      - paragraph: الإجمالي ‏949.50 ¤
+      - paragraph: لا رسوم أخرى بعد الدفع. أسعار للعرض.
+    - form "بيانات الدفع":
+      - text: الاسم في الإيصال
+      - textbox "الاسم في الإيصال": ليلى حسن
+      - text: البريد الذي يصله الإيصال
+      - textbox "البريد الذي يصله الإيصال": layla@example.com
+      - group "إطار مزوّد الدفع (عرض فقط)":
+        - text: إطار مزوّد الدفع (عرض فقط)
+        - paragraph: هنا يعرض مزوّد الدفع حقول البطاقة. أرقام البطاقة لا تمر بموقعنا ولا تُحفظ لدينا.
+        - text: نتيجة العرض التجريبي
+        - combobox "نتيجة العرض التجريبي":
+          - option "دفعة مقبولة" [selected]
+          - option "بطاقة مرفوضة"
+          - option "لا رد من البنك"
+      - link "العودة إلى تدقيق الطلب":
+        - /url: "#"
+    - group "المبلغ والمتابعة":
+      - paragraph: تدفع الآن
+      - paragraph: ‏949.50 ¤
+      - button "دفع ‏949.50 ¤"
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Checkout template
+  - link "Skip to content":
+    - /url: "#templatecheckout-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - paragraph: Step 3 of 4 · Request 1042
+    - heading "Pay for the review" [level=1]
+    - list "Request steps":
+      - listitem: Details
+      - listitem: Check
+      - listitem: Payment
+      - listitem: Confirmation
+    - region "What you pay now":
+      - heading "What you pay now" [level=2]
+      - paragraph: ¤949.50
+      - list:
+        - listitem: Annual report review ¤450
+        - listitem: Second review ¤300
+        - listitem: Data export ¤150
+        - listitem: Member discount -¤90
+        - listitem: Tax ¤121.50
+        - listitem: Processing fee ¤18
+      - paragraph: Total ¤949.50
+      - paragraph: Nothing else is charged later. Sample prices.
+    - form "Payment details":
+      - text: Name on the receipt
+      - textbox "Name on the receipt": Layla Hassan
+      - text: Email for the receipt
+      - textbox "Email for the receipt": layla@example.com
+      - group "Payment provider frame (sample)":
+        - text: Payment provider frame (sample)
+        - paragraph: The payment provider shows its card fields here. Card numbers never reach our site and we do not keep them.
+        - text: Sample result
+        - combobox "Sample result":
+          - option "Payment accepted" [selected]
+          - option "Card declined"
+          - option "No answer from the bank"
+      - link "Back to check the request":
+        - /url: "#"
+    - group "Amount and next step":
+      - paragraph: You pay now
+      - paragraph: ¤949.50
+      - button "Pay ¤949.50"
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

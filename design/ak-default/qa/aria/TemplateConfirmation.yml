@@ -1,0 +1,114 @@
+- region "العربية":
+  - paragraph: قالب التأكيد
+  - link "انتقل إلى المحتوى":
+    - /url: "#templateconfirmation-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - paragraph: تم الدفع
+    - heading "وصلتنا الدفعة، والطلب بدأ" [level=1]
+    - paragraph: أرسلنا الإيصال إلى layla@example.com
+    - link "متابعة الطلب":
+      - /url: "#"
+    - button "طباعة الإيصال"
+    - region "رقم الطلب":
+      - heading "رقم الطلب" [level=2]
+      - paragraph: REQ-1042
+      - text: المبلغ المدفوع ‏949.50 ¤ تاريخ الدفع 1 مارس 2027 المشروع مشروع أطلس الرد قبل 3 مارس 2027
+      - paragraph: بيانات للعرض.
+    - region "ما يحدث بعد ذلك":
+      - heading "ما يحدث بعد ذلك" [level=2]
+      - list:
+        - listitem:
+          - paragraph:
+            - strong: وصل الطلب والدفعة
+          - paragraph: اليوم
+        - listitem:
+          - paragraph:
+            - strong: عمر نبيل يستلم المراجعة
+          - paragraph: خلال يوم عمل، ويصلك إشعار باسم المسؤول
+        - listitem:
+          - paragraph:
+            - strong: الرد على الطلب
+          - paragraph: قبل 3 مارس 2027
+      - paragraph:
+        - text: هل تغيّر شيء؟
+        - link "مراسلة المسؤول":
+          - /url: "#"
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Confirmation template
+  - link "Skip to content":
+    - /url: "#templateconfirmation-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - paragraph: Paid
+    - heading "Payment received. The review is on." [level=1]
+    - paragraph: We sent the receipt to layla@example.com
+    - link "Follow the request":
+      - /url: "#"
+    - button "Print the receipt"
+    - region "Order number":
+      - heading "Order number" [level=2]
+      - paragraph: REQ-1042
+      - text: Amount paid ¤949.50 Paid on 1 Mar 2027 Project Project Atlas Reply by 3 Mar 2027
+      - paragraph: Sample data.
+    - region "What happens next":
+      - heading "What happens next" [level=2]
+      - list:
+        - listitem:
+          - paragraph:
+            - strong: Request and payment received
+          - paragraph: Today
+        - listitem:
+          - paragraph:
+            - strong: Omar Nabil takes the review
+          - paragraph: Within one working day; you get a notice with the name
+        - listitem:
+          - paragraph:
+            - strong: You get the reply
+          - paragraph: By 3 Mar 2027
+      - paragraph:
+        - text: Something changed?
+        - link "Message the reviewer":
+          - /url: "#"
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"
