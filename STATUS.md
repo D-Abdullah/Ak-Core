@@ -8,7 +8,7 @@
 | **Released** | AK Default 1.0.1. Version 2.0.0 is not released yet |
 | **What works today** | The specification as documents, the design system, the agent setup, the checks, the tool that makes and checks the project copy with its sample application |
 | **What does not exist yet** | The kernel, the `ak` tool, CI. Stages AK0 to AK9 and phase B are `PLANNED` and wait for the owner |
-| **Where the work is** | Waves 0 to 3 of [the plan](ai/waves/ak-default-2.0-plan.md) are joined, wave 4 is close to its end. Next: the README (task T4.5), its review, then version 2.0.0, the full check and the pull request (T5.1 to T5.6). [Task graph](ai/waves/ak-default-2.0.json) |
+| **Where the work is** | Waves 0 to 4 of [the plan](ai/waves/ak-default-2.0-plan.md) are joined. Next: version 2.0.0 with its changelog, the full check, the last review and the pull request (T5.1 to T5.6). [Task graph](ai/waves/ak-default-2.0.json) |
 | **Blockers** | None |
 
 ## Waiting for the owner

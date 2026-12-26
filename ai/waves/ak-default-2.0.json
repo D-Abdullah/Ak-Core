@@ -943,7 +943,7 @@
       "effort": "H",
       "check": "Every command is run; each point 1 to 28 has its page; the fresh reader of T4.8 gets only the README",
       "done": "All pass",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.6",
