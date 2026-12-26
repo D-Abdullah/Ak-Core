@@ -75,6 +75,15 @@ test('the load test passes within its limits and names each limit that is broken
   assert.match(judge({ requests: 0, won: 0, unexpected: 0, p95Ms: Infinity, requestsPerSecond: 0 }, limits).join(), /no request was made/);
 });
 
+test('the load test hands over what it measured, so that no limit is compared with a rounded number', async () => {
+  const result = await load(await shop(), limits);
+  assert.ok(!Number.isInteger(result.p95Ms) && !Number.isInteger(result.requestsPerSecond), JSON.stringify(result));
+  const kept = { requests: 100, won: 3, unexpected: 0, p95Ms: 60, requestsPerSecond: 10 };
+  assert.deepEqual(judge(kept, limits), []);
+  assert.match(judge({ ...kept, p95Ms: 60.4 }, limits).join(), /60\.4 ms, the limit is 60 ms/);
+  assert.match(judge({ ...kept, requestsPerSecond: 9.96 }, limits).join(), /9\.96 requests/);
+});
+
 test('the limits file is complete, and a missing or unknown limit is refused', () => {
   assert.ok(readLimits().buyers >= 50);
   const folder = mkdtempSync(join(tmpdir(), 'limits-'));

@@ -40,18 +40,21 @@ export async function load(url, limits) {
   return {
     requests: times.length,
     ...counts,
-    p95Ms: times.length ? Math.round(times[Math.ceil(times.length * 0.95) - 1]) : Infinity,
-    requestsPerSecond: Math.round(times.length / seconds),
+    p95Ms: times.length ? times[Math.ceil(times.length * 0.95) - 1] : Infinity,
+    requestsPerSecond: times.length / seconds,
   };
 }
+
+/** A measured number for people: two digits after the point. The limits are compared with the full number. */
+const shown = (value) => Math.round(value * 100) / 100;
 
 /** What broke a limit; an empty list is a pass. */
 export function judge(result, limits) {
   const broken = [];
   if (!result.requests) broken.push('no request was made');
-  if (result.p95Ms > limits.maxP95Ms) broken.push(`95 of 100 answers within ${result.p95Ms} ms, the limit is ${limits.maxP95Ms} ms`);
+  if (result.p95Ms > limits.maxP95Ms) broken.push(`95 of 100 answers within ${shown(result.p95Ms)} ms, the limit is ${limits.maxP95Ms} ms`);
   if (result.unexpected / Math.max(result.requests, 1) > limits.maxUnexpectedRate) broken.push(`${result.unexpected} unexpected answers of ${result.requests}`);
-  if (result.requestsPerSecond < limits.minRequestsPerSecond) broken.push(`${result.requestsPerSecond} requests each second, at least ${limits.minRequestsPerSecond} expected`);
+  if (result.requestsPerSecond < limits.minRequestsPerSecond) broken.push(`${shown(result.requestsPerSecond)} requests each second, at least ${limits.minRequestsPerSecond} expected`);
   if (result.won !== limits.stock) broken.push(`${result.won} items were held, the stock is ${limits.stock}`);
   return broken;
 }
@@ -59,7 +62,7 @@ export function judge(result, limits) {
 async function main(args) {
   const limits = readLimits(option(args, '--limits', undefined));
   const result = await load(option(args, '--url', 'http://127.0.0.1:47810'), limits);
-  process.stdout.write(`${JSON.stringify(result)}\n`);
+  process.stdout.write(`${JSON.stringify({ ...result, p95Ms: shown(result.p95Ms), requestsPerSecond: shown(result.requestsPerSecond) })}\n`);
   const broken = judge(result, limits);
   for (const line of broken) process.stdout.write(`FAIL ${line}\n`);
   process.stdout.write(broken.length ? 'load test failed\n' : 'load test passed: every limit is kept\n');

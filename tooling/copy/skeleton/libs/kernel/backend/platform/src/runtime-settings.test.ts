@@ -95,6 +95,25 @@ describe('a setting', () => {
     await expect(dataSource.query('TRUNCATE setting_changes')).rejects.toThrow('only added to');
   });
 
+  it('cannot be emptied at once, which the history would not see', async () => {
+    await as(() => settings.set('test.size', 5, who));
+    await expect(dataSource.query('TRUNCATE setting_values')).rejects.toThrow('one by one');
+    expect(await as(() => settings.integer(size))).toBe(5);
+  });
+
+  it('records the database user of a change that names someone else', async () => {
+    await as(() => settings.set('test.size', 5, who));
+    await dataSource.query("UPDATE setting_values SET value = '6', changed_by = 'manager', reason = 'x', changed_at = clock_timestamp()");
+    const [user] = (await dataSource.query('SELECT session_user::text AS name')) as { name: string }[];
+    const [last] = (await dataSource.query('SELECT changed_by, database_user FROM setting_changes ORDER BY id DESC LIMIT 1')) as unknown[];
+    expect(last).toEqual({ changed_by: 'manager', database_user: user?.name });
+  });
+
+  it('is not read outside a work context, which is a mistake in the program and not an outage', async () => {
+    await expect(settings.integer(size)).rejects.toThrow();
+    await expect(settings.isOn(feature)).rejects.toThrow();
+  });
+
   it('keeps what cannot be off on, whatever the database says', async () => {
     await direct('test.guard', 'false');
     expect(await as(() => settings.isOn(guard))).toBe(true);
@@ -127,5 +146,8 @@ describe('a setting', () => {
     expect(() => buildRegistry([feature], [outsider])).toThrow('two settings');
     expect(() => buildRegistry([switchSetting({ ...guard, default: false })])).toThrow('cannot be switched off is on');
     expect(() => buildRegistry([integerSetting({ ...size, whenUnreadable: 50 })])).toThrow('within the limits');
+    expect(() => buildRegistry([switchSetting({ ...feature, stops: ' ' })])).toThrow('in words');
+    expect(() => buildRegistry([integerSetting({ ...size, what: '' })])).toThrow('in words');
+    expect(() => buildRegistry([integerSetting({ ...size, default: 1, min: 0, max: 1, whenUnreadable: 0 })])).toThrow('is a switch');
   });
 });

@@ -13,7 +13,20 @@ import { REGISTRY } from './settings-registry.js';
 const env = readSettings(commonSettings);
 configureLog('set-setting', env.LOG_LEVEL);
 const [key, text, ...rest] = process.argv.slice(2);
-const option = (name: string) => (rest.includes(name) ? (rest[rest.indexOf(name) + 1] ?? '') : '');
+
+/** The words after the value: exactly `--who <name> --reason <why>`, in any order. Anything else is refused. */
+function whoAndWhy(words: string[]): { who: string; reason: string } {
+  const found = new Map<string, string>();
+  for (let i = 0; i < words.length; i += 2) {
+    const [name = '', value] = words.slice(i, i + 2);
+    if (!['--who', '--reason'].includes(name)) throw new SettingRefused(`${name} is not --who or --reason (put a text of several words in quotes)`);
+    // A forgotten value would take the next option as its text and store it in the history.
+    if (value === undefined || value.startsWith('--')) throw new SettingRefused(`${name} has no value`);
+    if (found.has(name)) throw new SettingRefused(`${name} is given twice`);
+    found.set(name, value);
+  }
+  return { who: found.get('--who') ?? '', reason: found.get('--reason') ?? '' };
+}
 
 const dataSource = await appDataSource(env.DATABASE_URL).initialize();
 try {
@@ -29,7 +42,7 @@ try {
     }
     // Only these forms become a value of another type; anything else stays text and is refused.
     const value = /^(true|false|-?\d+)$/.test(text ?? '') ? (JSON.parse(text as string) as unknown) : text;
-    await settings.set(key, value, { who: option('--who'), reason: option('--reason') });
+    await settings.set(key, value, whoAndWhy(rest));
     process.stdout.write(`${key} is now ${text}\n`);
   });
 } catch (error) {

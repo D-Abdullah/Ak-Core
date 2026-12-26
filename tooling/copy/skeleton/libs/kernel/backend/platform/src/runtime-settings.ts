@@ -2,7 +2,9 @@
  * Switches and business numbers that the owner changes without a release: a typed registry in the code,
  * values for each tenant in the database, and a history of every change that the database writes itself.
  * Values are read from the database each time (no cache). It does not sign anyone in: whoever calls `set`
- * says who is asking. It is not the feature flag module of the product (no targeting, no rollout), and it
+ * says who is asking, and the history keeps the database user beside that name. It cannot stop someone who may
+ * change the tables or their triggers, or who writes to the database as the user of the program; that needs
+ * separate database users. It is not the feature flag module of the product (no targeting, no rollout), and it
  * holds no secret.
  */
 import { DataSource } from 'typeorm';
@@ -54,9 +56,12 @@ export function buildRegistry(...modules: readonly SettingDefinition[][]): Reado
     const refuse = (why: string) => new Error(`Setting ${definition.key}: ${why}`);
     if (!KEY.test(definition.key)) throw refuse('the key is <module>.<name>');
     if (registry.has(definition.key)) throw refuse('two settings have this key');
+    if (!(definition.kind === 'switch' ? definition.stops : definition.what).trim()) throw refuse('it says in words what it stops or decides');
     if (definition.kind === 'switch') {
       if (!definition.canBeOff && !(definition.default && definition.whenUnreadable)) throw refuse('what cannot be switched off is on');
     } else {
+      // The test that switches every feature off finds switches only.
+      if (definition.min === 0 && definition.max === 1) throw refuse('a choice between 0 and 1 is a switch');
       for (const value of [definition.default, definition.whenUnreadable]) {
         if (!fits(definition, value)) throw refuse('the default and the fallback are whole numbers within the limits');
       }
@@ -126,12 +131,11 @@ export class RuntimeSettings {
   }
 
   private async read(definition: SettingDefinition): Promise<unknown> {
+    // Outside the try: a read without a work context is a mistake in the program, not a store that is down.
+    const { tenantId } = currentContext();
     let rows: { value: unknown }[];
     try {
-      rows = await this.dataSource.query('SELECT value FROM setting_values WHERE tenant_id = $1 AND key = $2', [
-        currentContext().tenantId,
-        definition.key,
-      ]);
+      rows = await this.dataSource.query('SELECT value FROM setting_values WHERE tenant_id = $1 AND key = $2', [tenantId, definition.key]);
     } catch (error) {
       log.warn({ code: 'SETTING_UNREADABLE', setting: definition.key, error }, 'settings.unreadable');
       return definition.whenUnreadable;
@@ -166,9 +170,11 @@ class CreateSettings1798300800000 implements MigrationInterface {
         new_value jsonb,
         changed_by text NOT NULL,
         reason text NOT NULL,
-        changed_at timestamptz NOT NULL DEFAULT clock_timestamp()
+        changed_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+        database_user text NOT NULL DEFAULT session_user
       )`);
-    // The database writes the history, so that a change made past the program is in it too.
+    // The database writes the history, so that a change made past the program is in it too. Such a change can
+    // carry any name in changed_by; database_user is who was really connected.
     await runner.query(`
       CREATE FUNCTION record_setting_change() RETURNS trigger LANGUAGE plpgsql AS $$
       BEGIN
@@ -201,6 +207,15 @@ class CreateSettings1798300800000 implements MigrationInterface {
     await runner.query(`
       CREATE TRIGGER setting_changes_not_emptied BEFORE TRUNCATE ON setting_changes
       FOR EACH STATEMENT EXECUTE FUNCTION keep_history()`);
+    // Emptying the table at once fires no trigger for its rows, so those removals would not be in the history.
+    await runner.query(`
+      CREATE FUNCTION refuse_emptying() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        RAISE EXCEPTION 'settings are removed one by one, so that each is in the history';
+      END $$`);
+    await runner.query(`
+      CREATE TRIGGER setting_values_not_emptied BEFORE TRUNCATE ON setting_values
+      FOR EACH STATEMENT EXECUTE FUNCTION refuse_emptying()`);
   }
 
   async down(runner: QueryRunner): Promise<void> {
@@ -208,6 +223,7 @@ class CreateSettings1798300800000 implements MigrationInterface {
     await runner.query('DROP TABLE setting_changes');
     await runner.query('DROP FUNCTION record_setting_change');
     await runner.query('DROP FUNCTION keep_history');
+    await runner.query('DROP FUNCTION refuse_emptying');
   }
 }
 
