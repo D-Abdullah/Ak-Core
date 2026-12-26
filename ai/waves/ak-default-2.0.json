@@ -821,7 +821,7 @@
       "effort": "M",
       "check": "Links",
       "done": "You have the table. Moves in scope go on; deletions wait for you",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T4.2",
@@ -1146,7 +1146,7 @@
       "effort": "H",
       "check": "Run against a stand-in home folder, with undo",
       "done": "One table: what, why, what it changes, undo; two reviewers; the owner runs it",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.22",
