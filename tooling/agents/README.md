@@ -27,6 +27,7 @@ was removed in Codex 0.154.0. Grok Build stays disabled until the AK3 ADR (D-12)
   `-c approval_policy="never"` and `-c web_search="disabled"` on the command line, so the reviewed tree cannot steer the
   reviewer through its own AGENTS.md or `.codex/` config. Trusted context: AGENTS.md as committed on the base of the
   pack. Codex has no repository access: code outside the pack is not visible to it.
+- A pack built with `--paths` is limited; its result is never a pass of the whole change.
 - The read-only sandbox limits writes, not reads elsewhere on disk (ASSUMPTION), so the adapter sends two files of a
   pack under `.scratch/` of this repository and no other: `codex-input.md` as the text and `findings.schema.json` as the
   shape of the answer. It takes a private copy of each and sends it only when `review.mjs outgoing` accepts it: the
