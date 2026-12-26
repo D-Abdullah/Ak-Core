@@ -1,5 +1,5 @@
 diff --git a/.claude/hooks/guard-bash.sh b/.claude/hooks/guard-bash.sh
-index 11b4c3c..eddd921 100755
+index 11b4c3c..32ab8b9 100755
 --- a/.claude/hooks/guard-bash.sh
 +++ b/.claude/hooks/guard-bash.sh
 @@ -3,8 +3,8 @@
@@ -13,35 +13,254 @@ index 11b4c3c..eddd921 100755
  # Project-only rules (gate approval, Codex adapters) are disabled in the global copy: the installer sets
  # AK_GUARD_PROJECT_RULES default to 0 (D-13).
  source "$(dirname "$0")/lib.sh"
-@@ -76,9 +76,21 @@ while IFS= read -r seg; do
+@@ -48,13 +48,44 @@ done <<< "$(printf '%s' "$envscan" | sed -E 's/(\&\&|\|\||\$\(|[;|&`])/\n/g')"
+ # awk running commands (checked on the whole command: the program text contains parentheses).
+ printf '%s' "$cn" | grep -Eq '(^|[^A-Za-z0-9_])(g|m)?awk[[:space:]].*(system[[:space:]]*\(|[|][[:space:]]*getline)' && ak_block "awk running commands is not allowed"
+ 
+-# ---------- Segment rules ----------
+-segments="$(printf '%s' "$cn" | sed -E 's/(\&\&|\|\||\$\(|[;|&()`])/\n/g')"
+-while IFS= read -r seg; do
+-  seg="$(printf '%s' "$seg" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
+-  [[ -z "$seg" ]] && continue
++# ---------- Rules of one command, used by both ways to split (at the end of this file) ----------
++opt='([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*'  # flags before a subcommand, each with one value at most
++has() { printf '%s' "$1" | grep -Eiq -- "$2"; }
++
++# core.hooksPath switches the Git hooks off or to other scripts. Reading it is fine. $1 = the words after `config`.
++check_hooks_path() {
++  has " $1" '[[:space:]](core[.]hookspath([[:space:]=]|$)|(--)?(remove|rename)-section[[:space:]]+core([[:space:]]|$))' || return 0
++  has " $1" '^[[:space:]]*(get|list)[[:space:]]|[[:space:]](--get(-all|-regexp|-urlmatch)?|--list|-l)([[:space:]]|$)' && return 0
++  # What is left is a change when it names an action or gives a value behind the name.
++  if has " $1" '^[[:space:]]*(set|unset|remove-section|rename-section)[[:space:]]|[[:space:]]--(add|unset|unset-all|replace-all|remove-section|rename-section)([[:space:]]|$)|core[.]hookspath([[:space:]]+-[^[:space:]]+)*[[:space:]]+[^-[:space:]]'; then
++    ak_block "changing core.hooksPath switches the Git hooks off; only the owner does that"
++  fi
++}
++
++# Merging is for the owner. Only the subcommand counts, so a title that holds the word "merge" passes. $1 = words after `gh`.
++check_merge() {
++  if has "$1" "^${opt}[[:space:]]+pr${opt}[[:space:]]+merge([[:space:]]|\$)" && ! has "$1" 'merge([[:space:]]+[^-[:space:]]+)?[[:space:]]+(--help|-h)[[:space:]]*$'; then
++    ak_block "merging a pull request is owner-only"
++  fi
++  has "$1" "^${opt}[[:space:]]+api[[:space:]]" || return 0
++  has "$1" '(mergePullRequest|enablePullRequestAutoMerge|enqueuePullRequest|mergeBranch)' && ak_block "merging through the GitHub API is owner-only"
++  # A call without a method and without fields only asks whether the pull request is merged.
++  if has "$1" '(pulls/[^[:space:]/]+/merge|/merges)([[:space:]?]|$)' \
++     && ! has "$1" '[[:space:]](-X|--method)[[:space:]=]?get([[:space:]]|$)' \
++     && has "$1" '[[:space:]](-X|--method|-f|--field|--raw-field|--input)'; then
++    ak_block "merging through the GitHub API is owner-only"
++  fi
++}
++
++# judge <command> [read]: "read" says that segments.awk read the command as a shell does, so quoted text is still one word.
++# Two kinds of rules need that: they would refuse a text that only talks about a merge.
++judge() {
++  local seg core word args pkgs p how="${2:-}"
++  seg="$(printf '%s' "$1" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
++  [[ -z "$seg" ]] && return 0
+   # Drop leading assignments and wrappers to find the command word.
+   core="$(printf '%s' "$seg" | sed -E 's/^(([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*|sudo|command|builtin|exec|nohup|time|nice)[[:space:]]+)*//')"
++  if [[ "$how" == read ]]; then core="$(bare "$seg")"; fi
+   # `env VAR=x cmd` runs cmd: judge cmd; bare `env` or `env -flags` dumps the environment (handled below).
+   if [[ "$core" =~ ^env[[:space:]]+[A-Za-z_][A-Za-z0-9_]*= ]]; then
+     core="$(printf '%s' "$core" | sed -E 's/^env[[:space:]]+(([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*)[[:space:]]+)*//')"
+@@ -76,15 +107,22 @@ while IFS= read -r seg; do
        fi
        printf '%s' "$args" | grep -Eq '(^|[[:space:]])-c[[:space:]]|--up[a-z-]*|--receive-p[a-z-]*|--ext[a-z-]*|--output(=|[[:space:]])|--exec(=|[[:space:]])' \
          && ak_block "git with config override or exec/output flags is not allowed"
 -      printf '%s' "$args" | grep -Eq '(^|[[:space:]])credential([[:space:]]|$)' && ak_block "git credential helpers are never invoked";;
 +      printf '%s' "$args" | grep -Eq '(^|[[:space:]])credential([[:space:]]|$)' && ak_block "git credential helpers are never invoked"
-+      # core.hooksPath switches the Git hooks off or to other scripts. Reading it is fine.
-+      printf '%s' "$args" | grep -Eq '(^|[[:space:]])--config-env' && ak_block "git with config override is not allowed"
-+      opt='([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*'
-+      if printf '%s' "$args" | grep -Eiq "^${opt}[[:space:]]+config[[:space:]](.*[[:space:]])?(core[.]hookspath|(--)?(remove|rename)-section[[:space:]]+core)([[:space:]=]|\$)" \
-+         && ! printf '%s' "$args" | grep -Eiq '[[:space:]]config([[:space:]]+--[a-z-]+)*[[:space:]]+(--get|--get-all|get)([[:space:]]+--[a-z-]+)*[[:space:]]+core[.]hookspath$'; then
-+        ak_block "changing core.hooksPath switches the Git hooks off; only the owner does that"
++      if [[ "$how" == read ]]; then
++        has "$args" '(^|[[:space:]])(--config-env|--config[[:space:]=]+core[.]hookspath)' && ak_block "git with config override is not allowed"
++        [[ "$args" =~ ^${opt}[[:space:]]+config[[:space:]]+(.*)$ ]] && check_hooks_path "${BASH_REMATCH[3]}"
 +      fi;;
      gh)
 -      printf '%s' "$args" | grep -Eq 'auth[[:space:]]+token|--show-token' && ak_block "printing GitHub tokens is never allowed";;
 +      printf '%s' "$args" | grep -Eq 'auth[[:space:]]+token|--show-token' && ak_block "printing GitHub tokens is never allowed"
-+      # Merging is for the owner. Only the subcommand counts, so a title that holds the word "merge" passes.
-+      opt='([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*'
-+      printf '%s' "$args" | grep -Eq "^${opt}[[:space:]]+pr${opt}[[:space:]]+merge([[:space:]]|\$)" && ak_block "merging a pull request is owner-only"
-+      printf '%s' "$args" | grep -Eq "^${opt}[[:space:]]+api[[:space:]].*(pulls/[^[:space:]/]+/merge|/merges|mergePullRequest|enablePullRequestAutoMerge|mergeBranch)" \
-+        && ak_block "merging through the GitHub API is owner-only";;
++      if [[ "$how" == read ]]; then check_merge "$args"; fi;;
      find)
        printf '%s' "$args" | grep -Eq '(^|[[:space:]])-(exec|execdir|ok|okdir|delete|fprint|fprintf|fls)([[:space:]]|$)' \
          && ak_block "find with exec/delete/write actions is not allowed";;
+     rg)   printf '%s' "$args" | grep -Eq '(^|[[:space:]])--pre' && ak_block "rg --pre runs a program";;
+     sort) printf '%s' "$args" | grep -Eq '(^|[[:space:]])--com' && ak_block "sort --compress-program runs a program";;
+     env|printenv|export|declare|typeset|compgen|set)
++      # `set -e` on its own line of a script prints nothing.
++      [[ "$how" == read && "$word" == set && -n "${args// /}" ]] && return 0
+       if [[ "$word" == printenv ]] || [[ -z "${args// /}" ]] || printf '%s' "$args" | grep -Eq '^[[:space:]]*-(0|p|x|v|e)([[:space:]]|$)'; then
+         ak_block "dumping or reading the environment can leak secrets"
+       fi;;
+@@ -114,5 +152,42 @@ while IFS= read -r seg; do
+   if [[ "$PROJECT_RULES" != 0 ]] && printf '%s' "$seg" | grep -Eq '(^|[^A-Za-z0-9_-])ak(\.[cm]?js)?[[:space:]]+approve'; then
+     ak_block "gate approval is owner-only"
+   fi
+-done <<< "$segments"
++  return 0
++}
++
++# ---------- First split: at every separator, quoted or not ----------
++segments="$(printf '%s' "$cn" | sed -E 's/(\&\&|\|\||\$\(|[;|&()`])/\n/g')"
++while IFS= read -r seg; do judge "$seg"; done <<< "$segments"
++
++# ---------- Second split: as a shell reads it ----------
++# It sees what the first one misses: a command on its own line, behind `then`, `do`, `!`, `{`, `timeout` or `xargs`, and
++# inside `sh -c "..."` or `eval`.
++WORD='[^[:space:]]+'
++WRAP="[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*|command|builtin|exec|nohup|coproc|time([[:space:]]+-p)?|env([[:space:]]+[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*)+"
++WRAP="$WRAP|sudo([[:space:]]+-$WORD)*|nice([[:space:]]+-n[[:space:]]+-?[0-9]+|[[:space:]]+-$WORD)*"
++WRAP="$WRAP|timeout([[:space:]]+-[ks][[:space:]]+$WORD|[[:space:]]+-$WORD)*[[:space:]]+[0-9.]+[smhd]?"
++WRAP="$WRAP|xargs([[:space:]]+-[InPLdsa][[:space:]]+$WORD|[[:space:]]+-$WORD)*"
++WRAP="$WRAP|if|then|elif|else|while|until|do|!|[{]"
++bare() { printf '%s' "$1" | sed -E "s#^(($WRAP)[[:space:]]+)*##"; }
++
++judge_read() { # text, how deep `sh -c` is nested
++  local list seg core
++  list="$(printf '%s' "$1" | LC_ALL=C awk -f "$(dirname "$0")/segments.awk")" \
++    || list="$list"$'\n'"$(printf '%s' "$1" | dequote | sed -E 's/(\&\&|\|\||\$\(|[;|&()`])/\n/g')"  # an open quote: split roughly as well
++  while IFS= read -r seg; do
++    [[ -z "${seg// /}" ]] && continue
++    # No rule looks at these words, and each command costs about 20 ms.
++    [[ "$seg" =~ ^[[:space:]]*(echo|printf|cd|ls|cat|head|tail|mkdir|cp|test)([[:space:]]|$) ]] && continue
++    has "$seg" "^[[:space:]]*((export|env|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*)[[:space:]]+)*GIT_CONFIG_(KEY_[0-9]+|PARAMETERS)=[^[:space:]]*core[.]hookspath" \
++      && ak_block "git with config override is not allowed"
++    judge "$seg" read
++    core="$(bare "$seg" | sed -E 's/^[[:space:]]+//')"
++    if [[ "$core" =~ ^([^[:space:]]*/)?(ba|z|da|k)?sh([[:space:]]+[-+][^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*[[:space:]]+-[a-z]*c[[:space:]]+(.*)$ ]]; then core="${BASH_REMATCH[5]}"
++    elif [[ "$core" =~ ^eval[[:space:]]+(.*)$ ]]; then core="${BASH_REMATCH[1]}"
++    else continue; fi
++    (( $2 < 4 )) || ak_block "shells nested this deep cannot be checked"
++    judge_read "$(printf '%s' "$core" | LC_ALL=C tr '\001\002\003\004\005\006\007\010\016\017\020\021\022\023\024\025' ' \t\n;|&()<>#`{}!$')" $(( $2 + 1 ))
++  done <<< "$list"
++}
++judge_read "$cmd" 0
+ exit 0
+diff --git a/.claude/hooks/segments.awk b/.claude/hooks/segments.awk
+new file mode 100644
+index 0000000..cf18395
+--- /dev/null
++++ b/.claude/hooks/segments.awk
+@@ -0,0 +1,118 @@
++# Splits a shell command into the simple commands it runs, one per line, for guard-bash.sh.
++#
++# It reads quotes, $( ), backticks, parentheses, comments, redirects and here-documents the way a shell does, so that
++# text inside quotes is not taken for a command and a command on its own line is not missed. It is no full shell
++# parser: a command put together from variables is not seen.
++#
++# Output: quotes and redirects are gone. A blank or a sign with a meaning for the shell that stood in quotes becomes
++# one control character, so a quoted text stays one word. The guard turns it back with `tr` (same order as in MARKS).
++# The body of a here-document is data and left out, unless a shell reads it. With an unquoted end word the shell still
++# runs $( ) and backticks in it, so those are read.
++# Exit code 3: a quote, a parenthesis or a here-document was left open, so the split cannot be trusted.
++# Run it with LC_ALL=C.
++
++BEGIN {
++  SIGNS = " \t\n;|&()<>#`{}!$"
++  MARKS = "\001\002\003\004\005\006\007\010\016\017\020\021\022\023\024\025"
++}
++{ text = text $0 "\n" }
++
++function mark(ch,   at) { at = index(SIGNS, ch); return at ? substr(MARKS, at, 1) : ch }
++function add(ch) { buf[depth] = buf[depth] ch }
++function finish(   line) {
++  line = buf[depth]; buf[depth] = ""
++  gsub(/>[^ \t]*/, " ", line)
++  if (line ~ /[^ \t]/) print line
++}
++# kind: "c" commands, "d" text in double quotes. closer: the sign that ends it. math: inside (( )), where << is no
++# here-document.
++function open(kind, closer, math) { depth++; type[depth] = kind; ends[depth] = closer; sums[depth] = math; buf[depth] = "" }
++function close_quote(   inner) { inner = buf[depth]; depth--; if (inner == "") empty_word(); add(inner) }
++# '' and "" that stand alone are a word too: `git config core.hooksPath ''` sets a value.
++function empty_word() {
++  if (buf[depth] ~ /(^|[ \t])$/ && substr(text, i + 1, 1) ~ /[ \t\n;|&)`]/) add("\026")
++}
++
++# Reads the end word of a here-document that starts at `at`; returns the place after it.
++function heredoc(at,   ch, word, tabs, quote, plain) {
++  if (substr(text, at, 1) == "-") { tabs = 1; at++ }
++  while (substr(text, at, 1) ~ /[ \t]/) at++
++  for (; at <= size; at++) {
++    ch = substr(text, at, 1)
++    if (quote != "") { if (ch == quote) quote = ""; else word = word ch; continue }
++    if (ch == "'" || ch == "\"") { quote = ch; plain = 1; continue }
++    if (ch == "\\") { plain = 1; continue }
++    if (ch ~ /[ \t\n;|&()<>`]/) break
++    word = word ch
++  }
++  waiting++; endword[waiting] = word; striptabs[waiting] = tabs; isplain[waiting] = plain
++  isshell[waiting] = (buf[depth] ~ /(^|[ \t\/])(ba|z|da|k)?sh([ \t]|$)/)
++  return at
++}
++# Called behind a line end: jumps over the bodies that start here.
++function skip_bodies(at,   n, stop, line, body) {
++  for (n = 1; n <= waiting; n++) {
++    if (isshell[n]) break
++    body = ""
++    for (;;) {
++      if (at > size) { broken = 1; break }
++      stop = index(substr(text, at), "\n")
++      line = substr(text, at, stop - 1); at += stop
++      if (striptabs[n]) sub(/^\t+/, "", line)
++      if (line == endword[n]) break
++      body = body line "\n"
++    }
++    # Read at the end, as one text in double quotes.
++    if (!isplain[n] && body ~ /[$][(]|`/) { gsub(/"/, "", body); text = text ": \"" body "\"\n"; size = length(text) }
++  }
++  waiting = 0
++  return at
++}
++
++END {
++  size = length(text); depth = 0; open("c", "", 0)
++  for (i = 1; i <= size; i++) {
++    ch = substr(text, i, 1); two = substr(text, i, 2)
++
++    if (type[depth] == "d") {
++      if (ch == "\"") close_quote()
++      else if (ch == "\\") { i++; ch = substr(text, i, 1); if (ch != "\n") add(mark(ch)) }
++      else if (two == "$(") { add("_"); i++; open("c", ")", 0) }
++      else if (ch == "`") { add("_"); open("c", "`", 0) }
++      else add(mark(ch))
++      continue
++    }
++
++    if (ch == "\\") { i++; ch = substr(text, i, 1); if (ch != "\n") add(mark(ch)) }
++    else if (ch == "'") {
++      escapes = (buf[depth] ~ /[$]$/); if (escapes) sub(/[$]$/, "", buf[depth])
++      if (substr(text, i + 1, 1) == "'") { i++; empty_word(); continue }
++      for (i++; i <= size; i++) {
++        ch = substr(text, i, 1)
++        if (ch == "'") break
++        if (escapes && ch == "\\") { i++; ch = substr(text, i, 1) }
++        add(mark(ch))
++      }
++      if (i > size) broken = 1
++    }
++    else if (ch == "\"") { sub(/[$]$/, "", buf[depth]); open("d", "", 0) }
++    else if (two == "$(") { add("_"); i++; open("c", ")", sums[depth] || substr(text, i + 1, 1) == "(") }
++    else if (ch == "`" && ends[depth] == "`") { finish(); depth-- }
++    else if (ch == "`") { add("_"); open("c", "`", 0) }
++    else if (ch == "(") { finish(); open("c", ")", sums[depth] || two == "((") }
++    else if (ch == ")") { finish(); if (ends[depth] == ")") depth-- }
++    else if (ch == "#" && buf[depth] ~ /(^|[ \t])$/) { while (i < size && substr(text, i + 1, 1) != "\n") i++ }
++    else if (ch == "<" && two == "<<" && substr(text, i, 3) != "<<<" && !sums[depth]) { i = heredoc(i + 2) - 1 }
++    else if (ch == "<" || ch == ">" || two == "&>") {
++      sub(/(^|[ \t])[0-9]+$/, " ", buf[depth]); add(" >")
++      while (substr(text, i + 1, 1) ~ /[<>&|]/) i++
++      while (substr(text, i + 1, 1) ~ /[ \t]/) i++
++    }
++    else if (ch == "\n") { finish(); i = skip_bodies(i + 1) - 1 }
++    else if (ch == ";" || ch == "|" || ch == "&") finish()
++    else add(ch)
++  }
++  if (depth != 1) broken = 1
++  while (depth > 0) { finish(); depth-- }
++  exit broken ? 3 : 0
++}
 diff --git a/.claude/hooks/tests/test-hooks.sh b/.claude/hooks/tests/test-hooks.sh
-index d1c90bf..8af6a85 100755
+index d1c90bf..cd15518 100755
 --- a/.claude/hooks/tests/test-hooks.sh
 +++ b/.claude/hooks/tests/test-hooks.sh
-@@ -154,6 +154,30 @@ git show HEAD:.env
+@@ -154,6 +154,72 @@ git show HEAD:.env
  cat prod.env
  cat prod.env.local
  cat config.env.production
@@ -54,49 +273,128 @@ index d1c90bf..8af6a85 100755
 +git config unset core.hooksPath
 +git config --add core.hooksPath x
 +git config --replace-all core.hooksPath x
++git config -f .git/config core.hooksPath x
++git config core.hooksPath ''
++git config core.hooksPath ""
++bash -c "git config core.hooksPath ''"
++git config core.hooksPath x 2>/dev/null
 +git -C . config 'core.hooksPath' x
++git -C "/tmp/my dir" config core.hooksPath x
 +git config --get core.hooksPath && git config core.hooksPath x
 +git config --remove-section core
 +git --config-env=core.hooksPath=X status
++git clone --config core.hooksPath=x /a /b
++GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git commit -m x
++export GIT_CONFIG_KEY_0=core.hooksPath
++if true; then git config core.hooksPath x; fi
++bash -c "git config core.hooksPath x"
 +gh pr merge 34
 +gh pr merge 34 --squash --auto
++gh pr merge 34 2>&1 | tail -3
 +gh pr -R o/r merge 34
 +gh -R o/r pr merge 34
 +gh --repo=o/r pr merge
++gh "pr" 'merge' 34
 +cd x && gh pr merge
 +GH_REPO=o/r gh pr merge 34
++env GH_REPO=o/r gh pr merge 34
++if true; then gh pr merge 34; fi
++if gh pr checks 34; then gh pr merge 34; fi
++for n in a b; do gh pr merge 34; done
++while ! gh pr merge 34; do sleep 1; done
++{ gh pr merge 34; }
++! gh pr merge 34
++timeout 60 gh pr merge 34
++timeout -k 5 60s gh pr merge 34
++sudo -n nice -n 5 gh pr merge 34
++echo 34 | xargs gh pr merge
++echo 34 | xargs -I {} gh pr merge {}
++bash -c "gh pr merge 34"
++bash -lc 'cd x && gh pr merge 34'
++sh -c "bash -c 'gh pr merge 34'"
++eval "gh pr merge 34"
++bash -euo pipefail -c 'gh pr merge 34'
++time -p gh pr merge 34
++gh pr merge 34 --subject x -b "-h"
++case x in x) gh pr merge 34;; esac
++echo "$(gh pr merge 34)"
++echo "`gh pr merge 34`"
++(cd x; gh pr merge 34)
 +gh api -X PUT repos/o/r/pulls/34/merge
 +gh api --method PUT /repos/o/r/pulls/34/merge -f merge_method=squash
++gh api repos/o/r/pulls/34/merge -XPUT
 +gh api repos/o/r/merges -f base=main -f head=x
 +gh api graphql -f query='mutation{mergePullRequest(input:{pullRequestId:"x"}){clientMutationId}}'
++gh api graphql -f query='mutation M($id: ID!) { mergePullRequest(input: {pullRequestId: $id}) { clientMutationId } }'
++if true; then git push origin main; fi
++timeout 60 git push origin main
++bash -c "git push origin main"
++echo main | xargs git push origin
  EOF
  
  # --- guard-bash: must allow ---
-@@ -199,6 +223,20 @@ ls -la .claude
+@@ -199,6 +265,37 @@ ls -la .claude
  cat ai/prep/HANDOFF.md
  cat .nvmrc
  echo 24.23.0 > .nvmrc
 +git config --get core.hooksPath
++git config --get core.hooksPath 2>/dev/null
++git config --get core.hooksPath 2>&1
 +git config --global --get core.hooksPath
++git config --type=path --get core.hooksPath
++git config --get-regexp core.hookspath
 +git config get core.hooksPath
++git config core.hooksPath
++git config core.hooksPath || echo none
 +git config user.name
 +git config --local core.autocrlf false
 +git merge --no-ff agent/claude/x
 +git commit -m "docs: git config core.hooksPath x is refused"
++git commit -m "docs(guard): agents never merge (gh pr merge is refused)"
++git commit -m "docs: first; gh pr merge 34 && more"
++git commit -m 'docs: `gh pr merge 34` is owner-only'
 +git log --grep config core.hooksPath
++rg 'git push|gh pr merge' docs
++grep -rnE 'gh pr create|gh pr merge 34' docs
++gh pr merge 34 --help
 +gh pr view 34
++gh pr view 34 # the owner runs: gh pr merge 34
 +gh pr create --title "docs: gh pr merge is refused" --body-file b.md
++gh pr create --title "docs: the guard (gh pr merge)" --body-file b.md
 +gh pr create --title "merge the two lists" --body x
 +gh pr list --search merge
 +gh pr checks 34
 +gh api repos/o/r/pulls/34
++gh api repos/o/r/pulls/34/merge
++gh api -X GET repos/o/r/pulls/34/merge
++echo $((1<<2))
  EOF
  got=$(printf 'x{' | CLAUDE_PROJECT_DIR="$ROOT" "$H/guard-bash.sh" >/dev/null 2>&1; echo $?)
  [[ "$got" == 2 ]] && ok || ko "guard-bash unparseable input expected 2 got $got"
-@@ -225,6 +263,15 @@ done
+@@ -225,6 +322,35 @@ done
  touch "$wt/w/.claude/.git"; path_case 2 "$wt/w/.claude/hooks/lib.sh"
  rm -rf "$wt"
  
++# --- guard-bash: commands of several lines ---
++bash_case 2 $'cd x\ngh pr merge 34'
++bash_case 2 $'git status\ngit config core.hooksPath /dev/null'
++bash_case 2 $'gh pr merge \\\n  34'
++bash_case 2 $'gh pr \\\n  merge 34'
++bash_case 2 $'cd x\nfind y -delete'
++bash_case 2 $'cd x\ngit push origin main'
++bash_case 2 $'cat > a.md <<EOF\ntext\nEOF\ngh pr merge 34'
++bash_case 2 $'cat <<\'A\' - <<"B"\none\nA\ntwo\nB\ngh pr merge 34'
++bash_case 2 $'echo $((1<<2))\ngh pr merge 34'
++bash_case 2 $'bash <<EOF\ngh pr merge 34\nEOF'
++bash_case 2 $'cat <<EOF\n$(gh pr merge 34)\nEOF'
++bash_case 2 $'echo it\\\'s\ngh pr merge 34'
++bash_case 2 $'# a comment that isn\'t closed\ngh pr merge 34'
++bash_case 2 $'echo \'open quote\ngh pr merge 34'
++bash_case 0 $'cat > a.md <<\'EOF\'\nThe owner runs:\ngh pr merge 34\ngit config core.hooksPath x\nEOF'
++bash_case 0 $'git commit -m "$(cat <<\'EOF\'\ndocs: who merges\n\nIt isn\'t the agent:\ngh pr merge 34\nEOF\n)"'
++bash_case 0 $'git commit -m "docs: who merges\n\ngh pr merge 34 is refused"'
++bash_case 0 $'cd x\nset -e\ngh pr view 34'
++
 +# --- settings.json: every hook command points to a file that exists, and the lines of tooling/session are all there ---
 +while IFS= read -r line; do
 +  f="$(printf '%s' "$line" | grep -Eo '(\.claude|tooling)/[A-Za-z0-9_./-]+' | head -n 1)"
@@ -191,14 +489,14 @@ index d5e12d9..88abd11 100644
      ],
      "PreCompact": [
 diff --git a/AGENTS.md b/AGENTS.md
-index 9c72d37..d3bcf04 100644
+index 9c72d37..9fcd5b8 100644
 --- a/AGENTS.md
 +++ b/AGENTS.md
 @@ -45,6 +45,9 @@ These rules win over older order, team, review, test and effort rules in this re
  8. Update state once per batch, ten lines at most. No evidence file for small work.
  9. After two failed corrections of the same problem, start clean with a better prompt.
  10. Report in five lines: result, check, what is left.
-+11. Time per slice (one component, one page or one script): a small one aims at 10 minutes from start to joined, a normal one at 45. Lint, links, language, secrets and checksums run by script, once per join, not after every edit and not by an agent. If checking takes longer than making, simplify the check. When the time is up, join what passes and make the rest its own slice; approved scope never goes to the backlog. Never shortened: high-risk work, accessibility, right-to-left, the look at the rendered page, and the one full gate before a release.
++11. Time per slice (one component, one page or one script): a small one aims at 10 minutes from start to joined, a normal one at 45. Lint, links, language, secrets and checksums run by script, once per join, not after every edit and not by an agent. If checking takes longer than making, simplify the check. When the time is up, join what passes and make the rest its own slice; approved scope never goes to the backlog without the word of the owner (rule 5 sends findings there, not scope). Never shortened: high-risk work, accessibility, right-to-left, the look at the rendered page, and the one full gate before a release.
 +12. Before any plan, read what exists, then ask the owner everything only the owner can answer. No plan is written while an important question is open. Subagents return their questions; the lead asks once. Running approved plans go on.
 +13. A short or vague request: build the context first (state, code, tests, decisions), say in two lines what you understood, write your defaults as assumptions, and ask only when two readings lead to really different work, or the step costs money, touches real data or cannot be undone.
  
