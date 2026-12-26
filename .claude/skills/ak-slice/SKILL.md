@@ -8,7 +8,7 @@ One page, one path, real from the screen to the database and back. Then one pass
 
 ## 1. Check the scope, then name the slice
 
-The page is a row of `docs/09-design/PAGE-MAP.md`, or an approved requirement says it. Neither, but the owner asked for exactly this page: add its row to the page map first (`ak-page-map` names the columns), with `none: asked for by the owner, no requirement yet` under Requirements. Neither, and nobody asked: say so and stop (`ak-page-map` or the owner). **The backend waits for the requirement.** Look for an approved requirement of this page each time, also when its row already stands in the map: a row is not a requirement. While Requirements says `none` or `open`, or names an ID that is not approved, the page stays on mock data. The order of design and backend work is that of `AGENTS.md`.
+The page is a row of `docs/09-design/PAGE-MAP.md`, or an approved requirement says it. Neither, but the owner asked for exactly this page: add its row to the page map first (`ak-page-map` names the columns), with `none: asked for by the owner, no requirement yet` under Requirements. Neither, and nobody asked: say so and stop (`ak-page-map` or the owner). **The backend waits for the requirement.** Look for an approved requirement of this page each time, also when its row already stands in the map: a row is not a requirement. While Requirements says `none` or `open`, or names an ID that is not approved, the page stays on mock data. **Which way holds is in the `AGENTS.md` of the project: read it before step 2.** Where it says data and backend first, that is the normal way: the backend of step 4 comes first and the page after its design approval; a page on mock data before that needs the owner's recorded exception, also when the owner asked for the page: without one, stop and say what is missing. Where its "Order of work" has all pages approved on mock data first, such a page is design, and its backend waits until the database design is approved.
 
 Write four lines: who, the one thing they get done, the path (page, call, stored data, what comes back), and the acceptance as Given, When, Then with the requirement IDs. No requirement yet: write "no requirement yet" in their place, never an invented ID. Read `apps/README.md`, the code standard `docs/standards/13-code.md` and the good example `libs/domain/ping` before writing. Leave out: every other role, path and setting.
 
@@ -42,16 +42,16 @@ Then, only with an approved requirement, the backend: the module with its rule, 
 
 ## 5. The happy path test
 
-One test that does what the owner will do, page to stored data and back: a case beside `scripts/app/page.test.mjs`, or the flow test of the module (`libs/domain/ping/src/ping.flow.test.ts` shows one). The stub that `new.mjs page` wrote holds only a `todo`, which counts as no test. From the project root, after the last edit (a page on mock data needs only the page test and the last two lines):
+One test that does what the owner will do, page to stored data and back: a case beside `scripts/app/page.test.mjs`, or the flow test of the module (`libs/domain/ping/src/ping.flow.test.ts` shows one). The stub that `new.mjs page` wrote holds only a `todo`, which counts as no test. From the project root, after the last edit, run the related tests (a page on mock data needs no module test):
 
 ```bash
 docker compose up --build --wait
 bash scripts/app/flow-test.sh
-docker compose run --rm --build tools
+docker compose run --rm --build tools pnpm exec vitest run <name>
 docker compose run --rm --build tools node tooling/code-rules/check.mjs
 ```
 
-`tools` runs lint, types and every test; while you work, run one file with `docker compose run --rm --build tools pnpm exec vitest run <name>`. Read the count: zero tests is a failure, "could not run" is a failure.
+The full suite, `docker compose run --rm --build tools` (lint, types and every test), runs once for each pull request, not for each slice. Read the count: zero tests is a failure, "could not run" is a failure.
 
 ## 6. Show it
 
@@ -68,7 +68,7 @@ Send the owner the address (`http://127.0.0.1:47810`, or `WEB_PORT`), what to do
 | Accessibility | The path by keyboard alone, focus visible, names on every control, errors announced |
 | Edge cases | Double press sends once, a very long name, the most rows the page gets, offline |
 
-Each row gets a check or a written reason. A minor finding that does not fit goes to the backlog, listed; approved scope goes there only with the word of the owner. One pass: no second round of polishing. Review comes once per batch (`ak-review`).
+Each row gets a check or a written reason. A minor finding that does not fit goes to the backlog, listed; approved scope goes there only with the word of the owner. Run the related tests again after its last edit. One pass: no second round of polishing. Review comes once per batch (`ak-review`).
 
 ## Steps and time
 

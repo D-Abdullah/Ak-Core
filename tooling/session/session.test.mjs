@@ -221,17 +221,61 @@ test('the stop check leaves alone what is not broken: JSX, JSON with a mark or c
   fs.copyFileSync(path.join(here, 'quick-check.mjs'), script);
   const checks = (command) => fs.writeFileSync(path.join(tools, 'quick-check.json'),
     JSON.stringify({ checks: [{ match: '\\.ts$', files: false, command }] }));
-  const says = (text) => `echo '${text}' >&2; exit 1`;
-  ['no-such-tool-at-all', says('npm error npx canceled due to missing packages and no YES option: ["tsc@6.0.3"]'),
-    says('npm error code E404')].forEach((line, i) => {
-    checks(['sh', '-c', line]);
+  // A stand-in for the launcher: it is believed only when the command starts with its name.
+  const npx = path.join(tools, 'npx');
+  const says = (text) => { fs.writeFileSync(npx, `#!/bin/sh\necho '${text}' >&2; exit 1\n`, { mode: 0o755 }); return [npx]; };
+  [() => ['no-such-tool-at-all'], () => says('npm error npx canceled due to missing packages and no YES option: ["tsc@6.0.3"]'),
+    () => says('npm error code E404'), () => says(' ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command "tsc" not found')].forEach((command, i) => {
+    checks(command());
     r.write('a.ts', 'x'.repeat(i + 1));
     const out = r.check({}, script);
     assert.equal(out.status, 0, out.stderr);
   });
-  checks(['sh', '-c', says('a.ts(1,1): error TS2304: Cannot find name')]);
+  checks(says('a.ts(1,1): error TS2304: Cannot find name'));
   r.write('a.ts', 'broken');
   assert.equal(r.check({}, script).status, 2, 'a real fault is still reported');
+});
+
+test('the stop check reports a checker that ran, also when its words are those of a launcher', (t) => {
+  const r = repo(t);
+  const tools = temp(t);
+  const script = path.join(tools, 'quick-check.mjs');
+  fs.copyFileSync(path.join(here, 'quick-check.mjs'), script);
+  const npx = path.join(tools, 'npx');
+  const cases = [
+    ['sh', 'echo "a.ts: missing packages field" >&2; exit 1'],
+    ['sh', 'echo "npm error code E404" >&2; exit 1'],
+    [npx, 'echo "a.ts: missing packages field" >&2; exit 1'],
+    [npx, 'echo "a.ts: Command \\"build\\" not found" >&2; exit 1'],
+  ];
+  cases.forEach(([command, body], i) => {
+    fs.writeFileSync(npx, `#!/bin/sh\n${body}\n`, { mode: 0o755 });
+    fs.writeFileSync(path.join(tools, 'quick-check.json'),
+      JSON.stringify({ checks: [{ match: '\\.ts$', files: false, command: command === 'sh' ? ['sh', '-c', body] : [npx] }] }));
+    r.write('a.ts', 'x'.repeat(i + 1));
+    assert.equal(r.check({}, script).status, 2, body);
+  });
+});
+
+test('the stop check does not count a file as checked while its check could not run', (t) => {
+  const r = repo(t);
+  const tools = temp(t);
+  const script = path.join(tools, 'quick-check.mjs');
+  fs.copyFileSync(path.join(here, 'quick-check.mjs'), script);
+  const checker = path.join(tools, 'checker');
+  fs.writeFileSync(path.join(tools, 'quick-check.json'), JSON.stringify({ checks: [{ match: '\\.ts$', command: [checker] }] }));
+  r.write('a.ts', 'x\n');
+  assert.equal(r.check({}, script).status, 0, 'the tool cannot start');
+  fs.writeFileSync(checker, '#!/bin/sh\nkill -9 $$\n', { mode: 0o755 });
+  r.write('b.ts', 'x\n');
+  assert.equal(r.check({}, script).status, 0, 'the tool does not finish');
+  fs.writeFileSync(checker, '#!/bin/sh\necho "bad: $*"; exit 1\n', { mode: 0o755 });
+  assert.equal(r.check({}, script).status, 0, 'no new change, no new try');
+  r.write('c.json', '{}');
+  const out = r.check({}, script);
+  assert.equal(out.status, 2, out.stderr);
+  assert.match(out.stderr, /bad: a\.ts b\.ts/);
+  assert.equal(r.check({}, script).status, 0, 'reported once');
 });
 
 test('the stop check still reports real faults beside comments and in .js files', (t) => {
@@ -242,13 +286,59 @@ test('the stop check still reports real faults beside comments and in .js files'
     'package.json': '{\n  // why\n  "a": 1\n}',
     'less.js': 'const v = < 5;\n',
     'empty.js': 'const a = <;\n',
+    'hole.json': '[/* note */,]',
+    'object.json': '{/* note */,}',
+    'comma.json': '{,}',
+    'gap.json': '[1,,2]',
+    'tail.json': '// why\n[1,,]',
+    'open.json': '"abc/*\n*/def"',
+    'tsconfig.json': '{"compilerOptions": }',
+    'jsconfig.json': '[,]',
+    'devcontainer.json': '{"a": 1,, }',
+    '.vscode/settings.json': '{"a": 1 "b": 2}',
   };
+  fs.mkdirSync(path.join(r.dir, '.vscode'));
   for (const [name, text] of Object.entries(faults)) {
     r.write(name, text);
     const out = r.check();
     assert.equal(out.status, 2, name);
     assert.ok(out.stderr.includes(name), out.stderr);
   }
+});
+
+test('the stop check accepts comments and a last comma where editors and compilers do', (t) => {
+  const r = repo(t);
+  fs.mkdirSync(path.join(r.dir, '.vscode'));
+  for (const name of ['tsconfig.base.json', 'jsconfig.json', 'devcontainer.json', '.vscode/settings.json']) {
+    r.write(name, '{\n  "a": [1, "x,]", {"b": true,},], // why\n  /* why */\n}\n');
+  }
+  r.write('tsconfig.json', '{"a": [1,],}');
+  const out = r.check();
+  assert.equal(out.status, 0, out.stderr);
+});
+
+test('the stop check says once that it cannot check JSX, unless a command of the project does', (t) => {
+  const r = repo(t);
+  r.write('view.js', 'export const View = () => <p>hello</p>;\nconst broken = ;\n');
+  const out = r.check();
+  assert.equal(out.status, 0, out.stderr);
+  assert.match(JSON.parse(out.stdout).systemMessage, /did not check view\.js/);
+  assert.equal(r.check().stdout, '', 'once');
+  const tools = temp(t);
+  const script = path.join(tools, 'quick-check.mjs');
+  fs.copyFileSync(path.join(here, 'quick-check.mjs'), script);
+  fs.writeFileSync(path.join(tools, 'quick-check.json'), JSON.stringify({ checks: [{ match: '\\.js$', command: ['true'] }] }));
+  r.write('view.js', 'export const View = () => <p>bye</p>;\n');
+  assert.equal(r.check({}, script).stdout, '');
+});
+
+test('the stop check keeps the word about JSX until no broken file hides it', (t) => {
+  const r = repo(t);
+  r.write('view.js', 'export const View = () => <p>hello</p>;\n');
+  r.write('b.json', '{');
+  assert.equal(r.check().status, 2);
+  r.write('b.json', '{}');
+  assert.match(JSON.parse(r.check().stdout).systemMessage, /view\.js/);
 });
 
 test('the stop check reports a file once, also when another file changes', (t) => {
@@ -279,6 +369,43 @@ test('the stop check says when there are too many files', (t) => {
   assert.equal(out.status, 0);
   assert.match(JSON.parse(out.stdout).systemMessage, /101 files/);
   assert.equal(r.check().stdout, '');
+});
+
+test('the stop check checks a skipped batch when it gets small enough, and meanwhile what changes', (t) => {
+  const r = repo(t);
+  for (let i = 0; i < 101; i++) r.write(`f${i}.json`, '{}');
+  r.write('broken.json', '{');
+  assert.match(JSON.parse(r.check().stdout).systemMessage, /102 files/);
+  r.write('late.json', '{');
+  const late = r.check();
+  assert.equal(late.status, 2, 'a file changed after the warning');
+  assert.doesNotMatch(late.stderr, /broken\.json/);
+  fs.rmSync(path.join(r.dir, 'late.json'));
+  fs.rmSync(path.join(r.dir, 'f0.json'));
+  assert.equal(r.check().stdout, '', 'the same batch is announced once');
+  fs.rmSync(path.join(r.dir, 'f1.json'));
+  const out = r.check();
+  assert.equal(out.status, 2, out.stderr);
+  assert.match(out.stderr, /broken\.json/);
+  assert.equal(r.check().status, 0);
+});
+
+test('the stop check does not repeat an unfinished check at every turn beside a skipped batch', (t) => {
+  const r = repo(t);
+  const tools = temp(t);
+  const script = path.join(tools, 'quick-check.mjs');
+  fs.copyFileSync(path.join(here, 'quick-check.mjs'), script);
+  const checker = path.join(tools, 'checker');
+  const log = path.join(tools, 'log');
+  fs.writeFileSync(checker, `#!/bin/sh\necho run >> '${log}'\nkill -9 $$\n`, { mode: 0o755 });
+  fs.writeFileSync(path.join(tools, 'quick-check.json'), JSON.stringify({ checks: [{ match: '\\.ts$', command: [checker] }] }));
+  for (let i = 0; i < 101; i++) r.write(`f${i}.json`, '{}');
+  assert.match(JSON.parse(r.check({}, script).stdout).systemMessage, /101 files/);
+  r.write('late.ts', 'x\n');
+  for (let i = 0; i < 3; i++) assert.equal(r.check({}, script).status, 0);
+  assert.equal(fs.readFileSync(log, 'utf8'), 'run\n', 'one try for one change');
+  r.write('new.json', '{');
+  assert.match(r.check({}, script).stderr, /new\.json/, 'the next change is still checked');
 });
 
 test('the run log keeps one line per slice and shows the failed and repeated ones', (t) => {

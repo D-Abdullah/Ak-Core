@@ -38,7 +38,7 @@ A fact that only the owner knows (a role, a permission, who sees whose data): as
 node .claude/skills/ak-page-map/map.mjs docs/09-design/PAGE-MAP.md --out design/ak-default/qa/results/page-map/index.html
 ```
 
-It fails on an empty cell, a missing state, an unknown card or requirement ID and a double order. It prints, and shows on the page, the requirements without a page and the pages without a requirement. Each of those gets a decision: add the page, add the requirement (a change for the owner), or keep it listed with why. Never drop one silently. If you also write the gaps into the map, put them in a `text` code block: an ID in plain text there counts as "has a page" for `node scripts/docs/trace.mjs`.
+It fails on an empty cell, a missing state, an unknown card or requirement ID, a `none` or `open` without its words, and an order that is double or not written as 1, 2, 3. It prints, and shows on the page, the requirements without a page and the pages without a requirement. Each of those gets a decision: add the page, add the requirement (a change for the owner), or keep it listed with why. Never drop one silently. If you also write the gaps into the map, put them in a `text` code block: an ID in plain text there counts as "has a page" for `node scripts/docs/trace.mjs`.
 
 Add `--lang ar` for Arabic headings. Change the table and build again, never the HTML. Put `*` into `design/ak-default/qa/results/page-map/.gitignore`.
 
