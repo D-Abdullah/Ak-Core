@@ -7,6 +7,7 @@
 import { pino } from 'pino';
 import { newTraceId, redact } from '@app/contracts-platform';
 import { peekContext } from './context.js';
+import { sendError } from './error-reports.js';
 
 let serviceName = 'app';
 
@@ -59,20 +60,19 @@ function shape(line: Record<string, unknown>): Record<string, unknown> {
   return result;
 }
 
+/** What every line says about where it comes from. */
+function origin() {
+  const context = peekContext();
+  return { service: serviceName, traceId: context?.traceId ?? processTraceId, tenantId: context?.tenantId ?? null };
+}
+
 const lines = pino(
   {
     base: undefined,
     messageKey: 'event',
     timestamp: pino.stdTimeFunctions.isoTime,
     formatters: { level: (label) => ({ level: label }), log: shape },
-    mixin: () => {
-      const context = peekContext();
-      return {
-        service: serviceName,
-        traceId: context?.traceId ?? processTraceId,
-        tenantId: context?.tenantId ?? null,
-      };
-    },
+    mixin: origin,
   },
   // Written through process.stdout so that a test can read the lines.
   { write: (line: string) => void process.stdout.write(line) },
@@ -91,8 +91,11 @@ const writer =
   (first: unknown, second: unknown) => {
     const fields = first instanceof Error ? { error: first } : typeof first === 'object' && first ? (first as Record<string, unknown>) : {};
     const event = typeof first === 'string' ? first : second;
-    if (typeof event === 'string' && EVENT.test(event)) lines[level]({ ...fields }, event);
-    else lines[level]({ ...fields, detail: fields.detail ?? String(event) }, 'log.event_refused');
+    const named = typeof event === 'string' && EVENT.test(event);
+    const name = named ? event : 'log.event_refused';
+    const written = named ? { ...fields } : { ...fields, detail: fields.detail ?? String(event) };
+    lines[level](written, name);
+    if (level === 'error' || level === 'fatal') sendError({ ...shape({ ...origin(), ...written }), level, event: name });
   };
 
 /**

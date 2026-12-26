@@ -19,6 +19,8 @@ export {
 export { Refused } from './refused.js';
 export { currentContext, inSingleTenant, peekContext, runInContext, type WorkContext } from './context.js';
 export { configureLog, describeError, log, LOG_FIELDS } from './log.js';
+export { localErrorTarget, useErrorTarget, type ErrorReport, type ErrorTarget } from './error-reports.js';
+export { timed, type StepEvent } from './spans.js';
 export { configureHttp, FrameworkLog, TenantResolver } from './http.js';
 export { CLIENT_LOG_LIMITS, clientLogs, type ClientLogLimits } from './client-logs.js';
 export {
