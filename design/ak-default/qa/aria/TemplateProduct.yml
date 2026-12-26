@@ -1,0 +1,138 @@
+- region "العربية":
+  - paragraph: قالب صفحة الخدمة
+  - link "انتقل إلى المحتوى":
+    - /url: "#templateproduct-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - paragraph: متاحة للطلب خدمة · تسليم خلال 5 أيام عمل
+    - heading "مراجعة التقرير السنوي" [level=1]
+    - paragraph: مراجِع يقرأ تقريرك قبل الطباعة، ويعلّم كل رقم لا يطابق جدوله وكل جملة تحتمل معنيين.
+    - form "خيارات الخدمة":
+      - group "عمق المراجعة":
+        - text: عمق المراجعة
+        - radio "مراجعة واحدة ‏450 ¤" [checked]
+        - text: مراجعة واحدة مراجِع واحد وملف بالملاحظات ‏450 ¤
+        - radio "مراجعتان ‏750 ¤"
+        - text: مراجعتان مراجِع ثانٍ يقرأ النسخة بعد التعديل ‏750 ¤
+      - checkbox "إضافة تصدير البيانات كل الأرقام المراجَعة في جدول واحد، ‏150 ¤"
+      - text: إضافة تصدير البيانات كل الأرقام المراجَعة في جدول واحد، ‏150 ¤
+      - group "يوم البدء":
+        - text: يوم البدء
+        - radio "7 أبريل 2027" [checked]
+        - text: 7 أبريل 2027
+        - radio "11 أبريل 2027"
+        - text: 11 أبريل 2027
+        - paragraph: يوم 5 أبريل 2027 ممتلئ. لا يُثبَّت موعد قبل الدفع.
+    - region "السعر":
+      - heading "السعر" [level=2]
+      - list:
+        - listitem: المراجعة ‏450 ¤
+        - listitem: الضريبة (نسبة تجريبية 15%) ‏67.50 ¤
+      - paragraph: الإجمالي ‏517.50 ¤
+      - paragraph: دفعة واحدة بلا اشتراك. أسعار للعرض.
+    - region "ما تحصل عليه":
+      - heading "ما تحصل عليه" [level=2]
+      - list:
+        - listitem: ملاحظات على صفحات التقرير نفسها
+        - listitem: قائمة بالأرقام التي تخالف مصدرها
+        - listitem: مكالمة مدتها 30 دقيقة لشرح الملاحظات
+        - listitem: قراءة ثانية للصفحات المعدَّلة خلال 14 يومًا
+      - paragraph: لا تشمل الخدمة كتابة التقرير ولا التدقيق المحاسبي.
+    - figure "مثال على ملاحظة من ملف المراجعة":
+      - blockquote:
+        - paragraph: "صفحة 12: الإجمالي في هذه الفقرة لا يطابق الجدول في صفحة 14. أيّ الرقمين هو الصحيح؟"
+      - text: مثال على ملاحظة من ملف المراجعة
+    - group "السعر والإضافة إلى السلة":
+      - paragraph: الإجمالي مع الضريبة
+      - paragraph: ‏517.50 ¤
+      - button "أضف إلى السلة"
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Product page template
+  - link "Skip to content":
+    - /url: "#templateproduct-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - paragraph: Open for requests Service · delivered in 5 working days
+    - heading "Annual report review" [level=1]
+    - paragraph: A reviewer reads your report before it goes to print and marks every figure that does not match its table and every sentence with two meanings.
+    - form "Service options":
+      - group "How deep the review goes":
+        - text: How deep the review goes
+        - radio "One review ¤450" [checked]
+        - text: One review One reviewer and a file of notes ¤450
+        - radio "Two reviews ¤750"
+        - text: Two reviews A second reviewer reads the corrected version ¤750
+      - checkbox "Add a data export Every checked figure in one spreadsheet, ¤150"
+      - text: Add a data export Every checked figure in one spreadsheet, ¤150
+      - group "Start date":
+        - text: Start date
+        - radio "7 Apr 2027" [checked]
+        - text: 7 Apr 2027
+        - radio "11 Apr 2027"
+        - text: 11 Apr 2027
+        - paragraph: 5 Apr 2027 is full. No date is held until you pay.
+    - region "Price":
+      - heading "Price" [level=2]
+      - list:
+        - listitem: Review ¤450
+        - listitem: Tax (sample rate 15%) ¤67.50
+      - paragraph: Total ¤517.50
+      - paragraph: One payment, no subscription. Sample prices.
+    - region "What you get":
+      - heading "What you get" [level=2]
+      - list:
+        - listitem: Notes placed on the pages of your report
+        - listitem: A list of figures that differ from their source
+        - listitem: A 30-minute call to walk through the notes
+        - listitem: A second look at changed pages within 14 days
+      - paragraph: Writing the report and a financial audit are not included.
+    - figure "A sample note from a review file":
+      - blockquote:
+        - paragraph: "Page 12: the total in this paragraph differs from the table on page 14. Which one is right?"
+      - text: A sample note from a review file
+    - group "Price and add to cart":
+      - paragraph: Total with tax
+      - paragraph: ¤517.50
+      - button "Add to cart"
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

@@ -1,0 +1,168 @@
+- region "العربية":
+  - paragraph: قالب السلة
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatecart-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - heading "سلتك" [level=1]
+    - status:
+      - strong: تغيّر شيئان منذ زيارتك
+      - paragraph: ارتفع سعر النسخة المطبوعة، ولم تعد ترجمة الملخص متاحة.
+    - list "ما في السلة":
+      - listitem:
+        - heading "مراجعة التقرير السنوي" [level=2]
+        - paragraph: مراجعة واحدة، تبدأ 7 أبريل 2027
+        - paragraph: ‏450 ¤
+        - paragraph: سعر الواحدة ‏450 ¤
+        - text: العدد مراجعة التقرير السنوي
+        - button "تقليل العدد" [disabled]
+        - spinbutton "العدد مراجعة التقرير السنوي": "1"
+        - button "زيادة العدد"
+        - text: من 1 إلى 10
+        - button "حذف مراجعة التقرير السنوي"
+      - listitem:
+        - heading "تصدير البيانات" [level=2]
+        - paragraph: الأرقام المراجَعة في جدول واحد
+        - paragraph: ‏150 ¤
+        - paragraph: سعر الواحدة ‏150 ¤
+        - text: العدد تصدير البيانات
+        - button "تقليل العدد" [disabled]
+        - spinbutton "العدد تصدير البيانات": "1"
+        - button "زيادة العدد"
+        - text: من 1 إلى 10
+        - button "حذف تصدير البيانات"
+      - listitem:
+        - heading "نسخة مطبوعة مجلّدة" [level=2]
+        - paragraph: تصلك بالبريد بعد المراجعة
+        - paragraph: "تغيّر السعر منذ زيارتك: كان ‏40 ¤ للواحدة."
+        - paragraph: ‏90 ¤
+        - paragraph: سعر الواحدة ‏45 ¤
+        - text: العدد نسخة مطبوعة مجلّدة
+        - button "تقليل العدد"
+        - spinbutton "العدد نسخة مطبوعة مجلّدة": "2"
+        - button "زيادة العدد"
+        - text: من 1 إلى 10
+        - button "حذف نسخة مطبوعة مجلّدة"
+      - listitem:
+        - heading "ترجمة الملخص" [level=2]
+        - paragraph: توقفنا عن تقديمها، ولم تُحسب في الإجمالي.
+        - text: لم تعد متاحة
+        - button "حذف ترجمة الملخص"
+    - status
+    - region "ملخص المبلغ":
+      - heading "ملخص المبلغ" [level=2]
+      - list:
+        - listitem: المجموع قبل الضريبة ‏690 ¤
+        - listitem: الضريبة (نسبة تجريبية 15%) ‏103.50 ¤
+      - paragraph: الإجمالي ‏793.50 ¤
+      - paragraph: لا رسوم أخرى عند الدفع. أسعار للعرض.
+    - group "المبلغ والمتابعة":
+      - paragraph: الإجمالي مع الضريبة
+      - paragraph: ‏793.50 ¤
+      - link "متابعة للدفع":
+        - /url: "#"
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Cart template
+  - link "Skip to content":
+    - /url: "#templatecart-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - heading "Your cart" [level=1]
+    - status:
+      - strong: Two things changed since your last visit
+      - paragraph: The printed copy costs more now, and the summary translation is no longer offered.
+    - list "Items in your cart":
+      - listitem:
+        - heading "Annual report review" [level=2]
+        - paragraph: One review, starting 7 Apr 2027
+        - paragraph: ¤450
+        - paragraph: Each ¤450
+        - text: Quantity Annual report review
+        - button "Decrease quantity" [disabled]
+        - spinbutton "Quantity Annual report review": "1"
+        - button "Increase quantity"
+        - text: 1 to 10
+        - button "Remove Annual report review"
+      - listitem:
+        - heading "Data export" [level=2]
+        - paragraph: Checked figures in one spreadsheet
+        - paragraph: ¤150
+        - paragraph: Each ¤150
+        - text: Quantity Data export
+        - button "Decrease quantity" [disabled]
+        - spinbutton "Quantity Data export": "1"
+        - button "Increase quantity"
+        - text: 1 to 10
+        - button "Remove Data export"
+      - listitem:
+        - heading "Printed bound copy" [level=2]
+        - paragraph: Sent by post after the review
+        - paragraph: "The price changed since your last visit: it was ¤40 each."
+        - paragraph: ¤90
+        - paragraph: Each ¤45
+        - text: Quantity Printed bound copy
+        - button "Decrease quantity"
+        - spinbutton "Quantity Printed bound copy": "2"
+        - button "Increase quantity"
+        - text: 1 to 10
+        - button "Remove Printed bound copy"
+      - listitem:
+        - heading "Summary translation" [level=2]
+        - paragraph: We stopped offering it. It is not part of your total.
+        - text: No longer offered
+        - button "Remove Summary translation"
+    - status
+    - region "Order summary":
+      - heading "Order summary" [level=2]
+      - list:
+        - listitem: Subtotal ¤690
+        - listitem: Tax (sample rate 15%) ¤103.50
+      - paragraph: Total ¤793.50
+      - paragraph: Nothing else is added at checkout. Sample prices.
+    - group "Amount and next step":
+      - paragraph: Total with tax
+      - paragraph: ¤793.50
+      - link "Go to checkout":
+        - /url: "#"
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

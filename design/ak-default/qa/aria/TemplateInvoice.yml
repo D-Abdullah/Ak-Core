@@ -1,0 +1,370 @@
+- region "العربية":
+  - paragraph: قالب الفاتورة
+  - link "انتقل إلى المحتوى":
+    - /url: "#templateinvoice-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - paragraph: فاتورة نموذجية
+    - heading "فاتورة INV-2027-0042" [level=1]
+    - paragraph: مدفوعة دُفعت يوم 15 أبريل 2027، ولا مبلغ مستحق.
+    - paragraph:
+      - button "طباعة أو حفظ PDF"
+    - term: من
+    - definition:
+      - strong: اسم العلامة
+      - text: "عنوان تجريبي، المدينة الرقم الضريبي (تجريبي): 000-000-000"
+    - term: إلى
+    - definition:
+      - strong: ليلى حسن
+      - text: مشروع أطلس layla@example.com
+    - term: الطلب
+    - definition:
+      - strong: "الطلب 1051: مراجعة التقرير السنوي"
+      - text: "تاريخ الإصدار: 15 أبريل 2027"
+    - table "بنود المراجعة":
+      - caption: بنود المراجعة
+      - rowgroup:
+        - row "البند الصفحات المبلغ":
+          - columnheader "البند"
+          - columnheader "الصفحات"
+          - columnheader "المبلغ"
+      - rowgroup:
+        - row "المراجعة الأولى، الملخص التنفيذي 2 ‏30 ¤":
+          - rowheader "المراجعة الأولى، الملخص التنفيذي"
+          - cell "2"
+          - cell "‏30 ¤"
+        - row "المراجعة الأولى، رسالة الإدارة 3 ‏30 ¤":
+          - rowheader "المراجعة الأولى، رسالة الإدارة"
+          - cell "3"
+          - cell "‏30 ¤"
+        - row "المراجعة الأولى، نشاط العام 4 ‏30 ¤":
+          - rowheader "المراجعة الأولى، نشاط العام"
+          - cell "4"
+          - cell "‏30 ¤"
+        - row "المراجعة الأولى، المشاريع المنجزة 5 ‏30 ¤":
+          - rowheader "المراجعة الأولى، المشاريع المنجزة"
+          - cell "5"
+          - cell "‏30 ¤"
+        - row "المراجعة الأولى، المشاريع الجارية 2 ‏30 ¤":
+          - rowheader "المراجعة الأولى، المشاريع الجارية"
+          - cell "2"
+          - cell "‏30 ¤"
+        - row "المراجعة الأولى، خطة العام القادم 3 ‏30 ¤":
+          - rowheader "المراجعة الأولى، خطة العام القادم"
+          - cell "3"
+          - cell "‏30 ¤"
+        - row "المراجعة الأولى، الفريق 4 ‏30 ¤":
+          - rowheader "المراجعة الأولى، الفريق"
+          - cell "4"
+          - cell "‏30 ¤"
+        - row "المراجعة الأولى، التدريب 5 ‏30 ¤":
+          - rowheader "المراجعة الأولى، التدريب"
+          - cell "5"
+          - cell "‏30 ¤"
+        - row "المراجعة الأولى، المشتريات 2 ‏30 ¤":
+          - rowheader "المراجعة الأولى، المشتريات"
+          - cell "2"
+          - cell "‏30 ¤"
+        - row "المراجعة الأولى، المخاطر 3 ‏30 ¤":
+          - rowheader "المراجعة الأولى، المخاطر"
+          - cell "3"
+          - cell "‏30 ¤"
+        - row "المراجعة الأولى، الجداول المالية 4 ‏30 ¤":
+          - rowheader "المراجعة الأولى، الجداول المالية"
+          - cell "4"
+          - cell "‏30 ¤"
+        - row "المراجعة الأولى، الإيضاحات 5 ‏30 ¤":
+          - rowheader "المراجعة الأولى، الإيضاحات"
+          - cell "5"
+          - cell "‏30 ¤"
+        - row "المراجعة الأولى، الملاحق 2 ‏30 ¤":
+          - rowheader "المراجعة الأولى، الملاحق"
+          - cell "2"
+          - cell "‏30 ¤"
+        - row "المراجعة الأولى، الرسوم البيانية 3 ‏30 ¤":
+          - rowheader "المراجعة الأولى، الرسوم البيانية"
+          - cell "3"
+          - cell "‏30 ¤"
+        - row "المراجعة الأولى، الفهرس والمراجع 4 ‏30 ¤":
+          - rowheader "المراجعة الأولى، الفهرس والمراجع"
+          - cell "4"
+          - cell "‏30 ¤"
+        - row "المراجعة الثانية، الملخص التنفيذي 2 ‏20 ¤":
+          - rowheader "المراجعة الثانية، الملخص التنفيذي"
+          - cell "2"
+          - cell "‏20 ¤"
+        - row "المراجعة الثانية، رسالة الإدارة 3 ‏20 ¤":
+          - rowheader "المراجعة الثانية، رسالة الإدارة"
+          - cell "3"
+          - cell "‏20 ¤"
+        - row "المراجعة الثانية، نشاط العام 4 ‏20 ¤":
+          - rowheader "المراجعة الثانية، نشاط العام"
+          - cell "4"
+          - cell "‏20 ¤"
+        - row "المراجعة الثانية، المشاريع المنجزة 5 ‏20 ¤":
+          - rowheader "المراجعة الثانية، المشاريع المنجزة"
+          - cell "5"
+          - cell "‏20 ¤"
+        - row "المراجعة الثانية، المشاريع الجارية 2 ‏20 ¤":
+          - rowheader "المراجعة الثانية، المشاريع الجارية"
+          - cell "2"
+          - cell "‏20 ¤"
+        - row "المراجعة الثانية، خطة العام القادم 3 ‏20 ¤":
+          - rowheader "المراجعة الثانية، خطة العام القادم"
+          - cell "3"
+          - cell "‏20 ¤"
+        - row "المراجعة الثانية، الفريق 4 ‏20 ¤":
+          - rowheader "المراجعة الثانية، الفريق"
+          - cell "4"
+          - cell "‏20 ¤"
+        - row "المراجعة الثانية، التدريب 5 ‏20 ¤":
+          - rowheader "المراجعة الثانية، التدريب"
+          - cell "5"
+          - cell "‏20 ¤"
+        - row "المراجعة الثانية، المشتريات 2 ‏20 ¤":
+          - rowheader "المراجعة الثانية، المشتريات"
+          - cell "2"
+          - cell "‏20 ¤"
+        - row "المراجعة الثانية، المخاطر 3 ‏20 ¤":
+          - rowheader "المراجعة الثانية، المخاطر"
+          - cell "3"
+          - cell "‏20 ¤"
+        - row "المراجعة الثانية، الجداول المالية 4 ‏20 ¤":
+          - rowheader "المراجعة الثانية، الجداول المالية"
+          - cell "4"
+          - cell "‏20 ¤"
+        - row "المراجعة الثانية، الإيضاحات 5 ‏20 ¤":
+          - rowheader "المراجعة الثانية، الإيضاحات"
+          - cell "5"
+          - cell "‏20 ¤"
+        - row "المراجعة الثانية، الملاحق 2 ‏20 ¤":
+          - rowheader "المراجعة الثانية، الملاحق"
+          - cell "2"
+          - cell "‏20 ¤"
+        - row "المراجعة الثانية، الرسوم البيانية 3 ‏20 ¤":
+          - rowheader "المراجعة الثانية، الرسوم البيانية"
+          - cell "3"
+          - cell "‏20 ¤"
+        - row "المراجعة الثانية، الفهرس والمراجع 4 ‏20 ¤":
+          - rowheader "المراجعة الثانية، الفهرس والمراجع"
+          - cell "4"
+          - cell "‏20 ¤"
+        - row "تصدير البيانات 1 ‏150 ¤":
+          - rowheader "تصدير البيانات"
+          - cell "1"
+          - cell "‏150 ¤"
+    - region "الإجماليات":
+      - heading "الإجماليات" [level=2]
+      - list:
+        - listitem: مجموع البنود ‏900 ¤
+        - listitem: خصم العضوية ‏‎-90 ¤
+        - listitem: الضريبة (نسبة تجريبية 15%) ‏121.50 ¤
+        - listitem: رسوم المعالجة ‏18 ¤
+      - paragraph: الإجمالي المدفوع ‏949.50 ¤
+    - paragraph: مثال للعرض فقط. ما يجب أن تتضمنه الفاتورة يختلف من بلد إلى آخر، فراجِعه قبل الاستخدام.
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Invoice template
+  - link "Skip to content":
+    - /url: "#templateinvoice-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - paragraph: Sample invoice
+    - heading "Invoice INV-2027-0042" [level=1]
+    - paragraph: Paid Paid on 15 Apr 2027. Nothing is due.
+    - paragraph:
+      - button "Print or save as PDF"
+    - term: From
+    - definition:
+      - strong: Brand name
+      - text: "Sample address, City Tax number (sample): 000-000-000"
+    - term: To
+    - definition:
+      - strong: Layla Hassan
+      - text: Project Atlas layla@example.com
+    - term: Request
+    - definition:
+      - strong: "Request 1051: Annual report review"
+      - text: Issued on 15 Apr 2027
+    - table "Review lines":
+      - caption: Review lines
+      - rowgroup:
+        - row "Item Pages Amount":
+          - columnheader "Item"
+          - columnheader "Pages"
+          - columnheader "Amount"
+      - rowgroup:
+        - row "First review, executive summary 2 ¤30":
+          - rowheader "First review, executive summary"
+          - cell "2"
+          - cell "¤30"
+        - row "First review, letter from management 3 ¤30":
+          - rowheader "First review, letter from management"
+          - cell "3"
+          - cell "¤30"
+        - row "First review, the year in review 4 ¤30":
+          - rowheader "First review, the year in review"
+          - cell "4"
+          - cell "¤30"
+        - row "First review, completed projects 5 ¤30":
+          - rowheader "First review, completed projects"
+          - cell "5"
+          - cell "¤30"
+        - row "First review, ongoing projects 2 ¤30":
+          - rowheader "First review, ongoing projects"
+          - cell "2"
+          - cell "¤30"
+        - row "First review, plan for next year 3 ¤30":
+          - rowheader "First review, plan for next year"
+          - cell "3"
+          - cell "¤30"
+        - row "First review, the team 4 ¤30":
+          - rowheader "First review, the team"
+          - cell "4"
+          - cell "¤30"
+        - row "First review, training 5 ¤30":
+          - rowheader "First review, training"
+          - cell "5"
+          - cell "¤30"
+        - row "First review, purchasing 2 ¤30":
+          - rowheader "First review, purchasing"
+          - cell "2"
+          - cell "¤30"
+        - row "First review, risks 3 ¤30":
+          - rowheader "First review, risks"
+          - cell "3"
+          - cell "¤30"
+        - row "First review, financial tables 4 ¤30":
+          - rowheader "First review, financial tables"
+          - cell "4"
+          - cell "¤30"
+        - row "First review, notes to the tables 5 ¤30":
+          - rowheader "First review, notes to the tables"
+          - cell "5"
+          - cell "¤30"
+        - row "First review, appendices 2 ¤30":
+          - rowheader "First review, appendices"
+          - cell "2"
+          - cell "¤30"
+        - row "First review, charts 3 ¤30":
+          - rowheader "First review, charts"
+          - cell "3"
+          - cell "¤30"
+        - row "First review, index and references 4 ¤30":
+          - rowheader "First review, index and references"
+          - cell "4"
+          - cell "¤30"
+        - row "Second review, executive summary 2 ¤20":
+          - rowheader "Second review, executive summary"
+          - cell "2"
+          - cell "¤20"
+        - row "Second review, letter from management 3 ¤20":
+          - rowheader "Second review, letter from management"
+          - cell "3"
+          - cell "¤20"
+        - row "Second review, the year in review 4 ¤20":
+          - rowheader "Second review, the year in review"
+          - cell "4"
+          - cell "¤20"
+        - row "Second review, completed projects 5 ¤20":
+          - rowheader "Second review, completed projects"
+          - cell "5"
+          - cell "¤20"
+        - row "Second review, ongoing projects 2 ¤20":
+          - rowheader "Second review, ongoing projects"
+          - cell "2"
+          - cell "¤20"
+        - row "Second review, plan for next year 3 ¤20":
+          - rowheader "Second review, plan for next year"
+          - cell "3"
+          - cell "¤20"
+        - row "Second review, the team 4 ¤20":
+          - rowheader "Second review, the team"
+          - cell "4"
+          - cell "¤20"
+        - row "Second review, training 5 ¤20":
+          - rowheader "Second review, training"
+          - cell "5"
+          - cell "¤20"
+        - row "Second review, purchasing 2 ¤20":
+          - rowheader "Second review, purchasing"
+          - cell "2"
+          - cell "¤20"
+        - row "Second review, risks 3 ¤20":
+          - rowheader "Second review, risks"
+          - cell "3"
+          - cell "¤20"
+        - row "Second review, financial tables 4 ¤20":
+          - rowheader "Second review, financial tables"
+          - cell "4"
+          - cell "¤20"
+        - row "Second review, notes to the tables 5 ¤20":
+          - rowheader "Second review, notes to the tables"
+          - cell "5"
+          - cell "¤20"
+        - row "Second review, appendices 2 ¤20":
+          - rowheader "Second review, appendices"
+          - cell "2"
+          - cell "¤20"
+        - row "Second review, charts 3 ¤20":
+          - rowheader "Second review, charts"
+          - cell "3"
+          - cell "¤20"
+        - row "Second review, index and references 4 ¤20":
+          - rowheader "Second review, index and references"
+          - cell "4"
+          - cell "¤20"
+        - row "Data export 1 ¤150":
+          - rowheader "Data export"
+          - cell "1"
+          - cell "¤150"
+    - region "Totals":
+      - heading "Totals" [level=2]
+      - list:
+        - listitem: Sum of the lines ¤900
+        - listitem: Member discount -¤90
+        - listitem: Tax (sample rate 15%) ¤121.50
+        - listitem: Processing fee ¤18
+      - paragraph: Total paid ¤949.50
+    - paragraph: A sample only. What an invoice must contain differs from country to country, so check it before you use it.
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

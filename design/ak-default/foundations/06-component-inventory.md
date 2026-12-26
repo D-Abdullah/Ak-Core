@@ -147,6 +147,10 @@ Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batc
 | TemplateServerError | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
 | TemplateSessionExpired | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
 | TemplateMaintenance | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
+| TemplateProduct | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
+| TemplateCart | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
+| TemplateInvoice | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
+| TemplateEmail | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | main + presentation tables | server-side mail template | — |
 
 ## State attributes (DS-26, DS-27)
 

@@ -15,6 +15,7 @@ import * as work from './docs/work.ts';
 import * as pagePublic from './docs/page-public.ts';
 import * as pageAccount from './docs/page-account.ts';
 import * as pageTransaction from './docs/page-transaction.ts';
+import * as pageCommerce from './docs/page-commerce.ts';
 
 export type Doc = {
   what: string; use: string; avoid: string;
@@ -25,7 +26,7 @@ export type Doc = {
 };
 // Windows forced colours (DS-51), stated in every guideline. Specific behaviour per card lives in FC below.
 export const FC_DEFAULT = 'System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).';
-const FAMILIES = [base, buttons, forms, navigation, overlays, shell, data, content, pageHome, publicPages, work, pagePublic, pageAccount, pageTransaction];
+const FAMILIES = [base, buttons, forms, navigation, overlays, shell, data, content, pageHome, publicPages, work, pagePublic, pageAccount, pageTransaction, pageCommerce];
 function merge<T>(what: string, parts: Record<string, T>[]): Record<string, T> {
   const out: Record<string, T> = {};
   for (const part of parts) for (const [card, v] of Object.entries(part)) { if (card in out) throw new Error(`source/docs/: ${card} has its ${what} in two files`); out[card] = v; }
