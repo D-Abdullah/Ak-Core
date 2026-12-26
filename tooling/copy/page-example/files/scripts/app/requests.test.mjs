@@ -1,0 +1,195 @@
+// The requests page in a real browser, on the sample data: what a person does with it, its states and its size.
+// It does not judge the look and does not call an API. Run: PAGE_URL=<address> node --test scripts/app/requests.test.mjs
+import assert from 'node:assert/strict';
+import process from 'node:process';
+import { after, before, test } from 'node:test';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { chromium } from 'playwright';
+
+const BASE = process.env.PAGE_URL ?? 'http://web:8080';
+
+let browser;
+before(async () => {
+  browser = await chromium.launch();
+});
+after(() => browser?.close());
+
+/** A visit of its own, in English unless the test says otherwise. Script errors are collected in `errors`. */
+async function visit(t, { query = '', language = 'en', width = 1280 } = {}) {
+  const context = await browser.newContext({ viewport: { width, height: 900 } });
+  t.after(() => context.close());
+  await context.addInitScript((chosen) => {
+    if (!localStorage.getItem('language')) localStorage.setItem('language', chosen);
+  }, language);
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (line) => line.type() === 'error' && errors.push(line.text()));
+  // There is no API here; the log address of the recorder is answered so that it stays quiet.
+  await page.route('**/api/v1/client-logs', (route) => route.fulfill({ status: 204 }));
+  await page.goto(`${BASE}/requests${query}`);
+  return { page, errors };
+}
+
+/** The page renders after the event: waits for the reading to become what is expected, then asserts it. */
+async function settles(read, expected, message) {
+  for (let i = 0; i < 40 && (await read()) !== expected; i += 1) await sleep(50);
+  assert.equal(await read(), expected, message);
+}
+
+const rows = (page) => page.locator('[data-table] tbody tr:visible');
+const count = (page) => page.locator('[data-count]');
+const box = (page, number) => page.getByRole('checkbox', { name: `Select request ${number}` });
+const ready = (page) => count(page).filter({ hasText: 'Showing 6 of 6' }).waitFor();
+const focused = (page) => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent);
+
+test('Arabic is the start, English is a switch away, and the choice is kept', async (t) => {
+  const { page, errors } = await visit(t, { language: 'ar' });
+  await page.getByRole('heading', { level: 1, name: 'الطلبات' }).waitFor();
+  assert.equal(await page.getAttribute('html', 'dir'), 'rtl');
+  await count(page).filter({ hasText: 'المعروض: 6 من 6' }).waitFor();
+  await page.locator('.ak-sidebar__foot a').click();
+  await ready(page);
+  assert.equal(await page.getAttribute('html', 'dir'), 'ltr');
+  await page.reload();
+  await ready(page);
+  assert.deepEqual(errors, []);
+});
+
+test('search and filters narrow the list, and an empty result has a way back', async (t) => {
+  const { page } = await visit(t);
+  await ready(page);
+  for (const [name, shown] of [['Mine', 4], ['Unassigned', 2], ['Waiting', 1], ['All', 6]]) {
+    await page.getByRole('radio', { name }).check();
+    await settles(() => rows(page).count(), shown, name);
+  }
+  const search = page.getByRole('searchbox', { name: 'Search requests' });
+  await search.fill('1036');
+  await settles(() => rows(page).count(), 1);
+  await search.fill('nothing like this');
+  await page.getByRole('heading', { name: 'No requests match' }).waitFor();
+  await settles(() => page.locator('[data-table]').isVisible(), false);
+  await settles(() => page.locator('[data-all-label]').isVisible(), false);
+  await page.getByRole('button', { name: 'Show all requests' }).click();
+  await ready(page);
+  await settles(() => focused(page), 'Search requests');
+});
+
+test('a row that leaves the view is no longer selected', async (t) => {
+  const { page } = await visit(t);
+  await ready(page);
+  await box(page, 1045).check();
+  await box(page, 1042).check();
+  await settles(() => page.locator('[data-selected-count]').textContent(), '2 selected');
+  await settles(() => page.locator('[data-all]').evaluate((all) => all.indeterminate), true);
+  await page.getByRole('radio', { name: 'Unassigned' }).check();
+  await settles(() => page.locator('[data-selected-count]').textContent(), '1 selected');
+  await page.getByRole('radio', { name: 'All' }).check();
+  await settles(() => box(page, 1042).isChecked(), false);
+  await page.getByRole('button', { name: 'Clear selection' }).click();
+  await settles(() => page.locator('[data-bulk]').isVisible(), false);
+});
+
+test('search, filter, select all and take work by keyboard alone', async (t) => {
+  const { page, errors } = await visit(t);
+  await ready(page);
+  const search = page.getByRole('searchbox', { name: 'Search requests' });
+  for (let i = 0; i < 30 && !(await search.evaluate((field) => field === document.activeElement)); i += 1) {
+    await page.keyboard.press('Tab');
+  }
+  await page.keyboard.type('plates');
+  await settles(() => rows(page).count(), 1);
+  await page.keyboard.press('Control+A');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Tab');
+  // Two arrows from "All" reach "Unassigned".
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await settles(() => rows(page).count(), 2);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Space');
+  await settles(() => page.locator('[data-selected-count]').textContent(), '2 selected');
+  await page.keyboard.press('Tab');
+  await settles(async () => (await focused(page)).trim(), 'Take selected');
+  await page.keyboard.press('Enter');
+  await page.locator('[data-done]').filter({ hasText: 'You now hold the 2 selected.' }).waitFor();
+  await settles(() => focused(page), 'Search requests');
+  // As in the design page, the taken rows stay in view until the filter changes.
+  await settles(() => rows(page).count(), 2);
+  await settles(() => rows(page).filter({ hasText: 'Omar Nabil' }).count(), 2);
+  await page.getByRole('radio', { name: 'All' }).check();
+  await page.getByRole('radio', { name: 'Unassigned' }).check();
+  await page.getByRole('heading', { name: 'No requests match' }).waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('a slow list shows its shape while it loads', async (t) => {
+  const { page } = await visit(t, { query: '?mock=slow' });
+  await page.locator('[aria-busy=true] .ak-skeleton').first().waitFor();
+  await page.getByRole('status').filter({ hasText: 'Loading requests' }).waitFor({ state: 'attached' });
+  await ready(page);
+  assert.equal(await page.locator('.ak-skeleton').count(), 0);
+});
+
+test('a list without requests says so, without search or filters', async (t) => {
+  const { page } = await visit(t, { query: '?mock=empty' });
+  await page.getByRole('heading', { name: 'No requests yet' }).waitFor();
+  assert.equal(await page.getByRole('searchbox').count(), 0);
+});
+
+test('a failed read keeps the search, and Reload brings the list', async (t) => {
+  const { page } = await visit(t, { query: '?mock=error' });
+  const alert = page.getByRole('alert');
+  await alert.filter({ hasText: "Couldn't load requests" }).waitFor();
+  assert.match(await alert.textContent(), /[0-9a-f]{32}/);
+  await page.getByRole('searchbox').fill('plates');
+  // The next read succeeds.
+  await page.evaluate(() => history.replaceState(null, '', location.pathname));
+  await page.getByRole('button', { name: 'Reload' }).click();
+  await count(page).filter({ hasText: 'Showing 1 of 6' }).waitFor();
+  await settles(() => focused(page), 'Search requests');
+});
+
+test('a failed take says so and keeps the selection', async (t) => {
+  const { page } = await visit(t, { query: '?mock=take-error' });
+  await ready(page);
+  await box(page, 1045).check();
+  await page.getByRole('button', { name: 'Take selected' }).click();
+  await page.getByRole('alert').filter({ hasText: 'The requests were not taken' }).waitFor();
+  assert.equal(await box(page, 1045).isChecked(), true);
+  await settles(() => rows(page).filter({ hasText: 'Nobody yet' }).count(), 2);
+});
+
+test('a second press while a take is on its way does nothing', async (t) => {
+  const { page } = await visit(t, { query: '?mock=slow' });
+  await ready(page);
+  await box(page, 1045).check();
+  const take = page.getByRole('button', { name: 'Take selected' });
+  await take.click();
+  await page.locator('[data-take][aria-busy=true]').waitFor();
+  await box(page, 1036).check();
+  // Were this press taken, the message would count the second request too.
+  await take.click();
+  await page.locator('[data-done]').filter({ hasText: 'You now hold the 1 selected.' }).waitFor();
+});
+
+test('the skip link stays on the page', async (t) => {
+  const { page } = await visit(t);
+  await ready(page);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  assert.equal(new URL(page.url()).pathname, '/requests');
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'requests-main');
+});
+
+test('no sideways scroll on narrow screens, in either language and in every state', async (t) => {
+  for (const language of ['ar', 'en']) {
+    for (const query of ['', '?mock=empty', '?mock=error']) {
+      const { page } = await visit(t, { query, language, width: 320 });
+      await page.locator('[data-count], .ak-state').first().waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, `${language} ${query}`);
+    }
+  }
+});

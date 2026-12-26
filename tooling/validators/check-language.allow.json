@@ -33,6 +33,9 @@
     { "path": "tooling/claude/project/skills/ak-copy-ar-en/faults.md", "reason": "Sample data: Arabic interface texts of the copy skill" },
     { "path": ".claude/skills/ak-page-map/map.mjs", "reason": "Product content: Arabic headings of the page map" },
     { "path": "tooling/claude/project/skills/ak-page-map/map.mjs", "reason": "Product content: Arabic headings of the page map" },
-    { "path": "tooling/claude/project/skills/ak-page-map/check.mjs", "reason": "Test data: Arabic page titles of the page map" }
+    { "path": "tooling/claude/project/skills/ak-page-map/check.mjs", "reason": "Test data: Arabic page titles of the page map" },
+    { "path": "tooling/copy/page-example/files/apps/web/src/app/requests/requests.texts.ts", "reason": "Product content: the Arabic and English texts of the page example" },
+    { "path": "tooling/copy/page-example/files/apps/web/src/app/requests/mock.ts", "reason": "Sample data of the page example" },
+    { "path": "tooling/copy/page-example/files/scripts/app/requests.test.mjs", "reason": "Test data: the Arabic texts the page example must show" }
   ]
 }

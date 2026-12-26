@@ -22,8 +22,9 @@ Take the finished page of AK Default: the approved one in `design/approved/`, el
 
 1. Move its markup with every `ak-` class and `data-ak-component` into the page. Keep one language of the preview; every text goes into the text file of the page in Arabic and English (as `apps/web/src/app/texts.ts`).
 2. Icons come from the sprite (`assets/icons/sprite.svg`), styles from the exports. Your own CSS is layout only.
-3. Keep the component scripts: a script of the design page stays a file of its own, its logic unchanged, run after the page is rendered. Never write its behaviour again from memory.
+3. Keep the component scripts: a script of the design page stays a file of its own, its logic unchanged, run after the page is rendered. Exception: a script that keeps the data of the page (rows, filters, selection) cannot call an API or change language. Write that behaviour as state of the page, from the script line by line, never from memory, and list what differs.
 4. A component with an Angular version in `design/ak-default/platforms/angular/` (for mobile `platforms/expo/`) is used. One without is built now, in `libs/ui` (mobile `libs/ui-native`), from the `README.md` of its card: only the one this page needs.
+5. The skeleton starts with one page and no router. The second page brings it: `tooling/copy/page-example/` shows the router, the address in the recorder and the rule in `Caddyfile.local`.
 
 ## 4. Mock data in one place
 
@@ -33,7 +34,7 @@ Then the backend: the module with its rule, endpoint and table (`tenant_id` on e
 
 ## 5. The happy path test
 
-One test that does what the owner will do, page to stored data and back: a case beside `scripts/app/page.test.mjs`, or the flow test of the module (`libs/domain/ping/src/ping.flow.test.ts` shows one). The stub that `new.mjs page` wrote holds only a `todo`, which counts as no test. From the project root, after the last edit:
+One test that does what the owner will do, page to stored data and back: a case beside `scripts/app/page.test.mjs`, or the flow test of the module (`libs/domain/ping/src/ping.flow.test.ts` shows one). The stub that `new.mjs page` wrote holds only a `todo`, which counts as no test. From the project root, after the last edit (a page on mock data needs only the page test and the last two lines):
 
 ```bash
 docker compose up --build --wait
@@ -65,11 +66,11 @@ Each row gets a check or a written reason. What does not fit goes to the backlog
 
 | Step | Time |
 |---|---|
-| Scope and contract | not measured yet |
-| Page from the design page | not measured yet |
+| Scope and contract | 2 min, measured once |
+| Page from the design page | 8 min with its states, measured once |
 | Data and backend | not measured yet |
-| Happy path test and showing | not measured yet |
-| Hardening pass | not measured yet |
+| Happy path test and showing | 9 min, measured once |
+| Hardening pass | 5 min, measured once |
 
 ## Hand over
 
