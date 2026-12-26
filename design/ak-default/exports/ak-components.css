@@ -494,6 +494,8 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-drawer:popover-open { position: fixed; inset: 0; } /* a browser without invoker commands shows the drawer as a popover */
 .ak-drawer::backdrop { background: var(--color-scrim); }
 .ak-drawer__header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-inset-sm) var(--space-inset-md); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); }
+/* the name wraps here instead of ending in an ellipsis: at 200% text a drawer of 320 px cut it, and nothing else on screen says it */
+.ak-drawer__header > .ak-topnav__brand { min-inline-size: 0; white-space: normal; overflow-wrap: anywhere; }
 .ak-drawer__body { flex: 1; overflow: auto; padding: var(--space-inset-sm); min-block-size: var(--space-32); } /* 1.0.1: as in .ak-dialog__body */
 .ak-drawer__footer { padding: var(--space-inset-md); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); display: grid; gap: var(--space-stack-sm); }
 /* on a low screen (also 400% zoom) the whole drawer scrolls: a list squeezed between head and foot would show one entry at a time */
