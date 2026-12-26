@@ -31,6 +31,7 @@
 /* Record: tabs with the conversation and the question box under it. */
 .ak-wrk-col, .ak-wrk-ask-one { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-md); align-content: start; min-inline-size: 0; }
 .ak-wrk-ask-one { margin-block-start: var(--space-stack-md); }
+.ak-wrk-col > :is(h2, ul, dl) { margin-block: 0; }
 .ak-wrk-send { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-md); }
 .ak-wrk-send > p { margin: 0; }
 
