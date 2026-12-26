@@ -821,4 +821,64 @@ for (const lang of ['en', 'ar']) {
     const shown = await p.locator('.ak-step__label > span, .ak-step__meta').evaluateAll(seen);
     check('T2.2', 'on paper every step is named', shown.length === 6 && shown.every(Boolean), shown); await p.close(); } }
 
+// ── T3.2: the account pages. Each card page is used as a person would use it, in both languages
+for (const lang of ['en', 'ar']) {
+  const open = async (card: string) => {
+    const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`);
+    await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+    return { p, at: p.locator(`.pv-panel[lang="${lang}"]`) };
+  };
+  const focused = (p: any): Promise<string> => p.evaluate(() => { const e = document.activeElement as HTMLInputElement; return e.name || e.textContent!.trim(); });
+  // the message that a field points to, and whether a person sees it
+  const tied = (input: any): Promise<boolean> => input.evaluate((e: HTMLElement) => e.getAttribute('aria-invalid') === 'true'
+    && (e.getAttribute('aria-describedby') ?? '').split(' ').some((id) => { const m = document.getElementById(id); return !!m && m.classList.contains('ak-field__error') && m.checkVisibility(); }));
+
+  { const { p, at } = await open('TemplateSignIn');
+    const form = at.locator('[data-ak-signin]'), email = form.locator('input[name=email]'), password = form.locator('input[name=password]'), send = form.locator('button[type=submit]');
+    await send.click();
+    check('T3.2', `${lang}, sign-in: empty fields show messages tied to them and the first one has the focus`, (await tied(email)) && (await tied(password)) && (await focused(p)) === 'email', await focused(p));
+    await email.fill('nobody@example.com'); await password.fill('short'); await send.click();
+    const wrong = { alert: await at.locator('[data-ak-wrong]').isVisible(), email: await email.inputValue(), password: await password.inputValue() };
+    check('T3.2', `${lang}, sign-in: a failed sign-in shows one message, keeps the email and empties the password`, wrong.alert && wrong.email === 'nobody@example.com' && wrong.password === '', wrong);
+    await password.fill('long enough words'); await send.click();
+    const code = at.locator('input[autocomplete=one-time-code]'); await code.fill('000000'); await at.locator('[data-ak-code] button[type=submit]').click();
+    check('T3.2', `${lang}, sign-in: a wrong code is an error on the code field`, await tied(code));
+    await at.locator('[data-ak-step="code"] [data-ak-go="password"]').click();
+    await at.locator('[data-ak-step="password"] [data-ak-go="reset"]').click();
+    await at.locator('[data-ak-reset] input').fill('nobody@example.com'); await at.locator('[data-ak-reset] button[type=submit]').click();
+    check('T3.2', `${lang}, sign-in: asking for a new password ends on the neutral answer, with its heading focused`, await at.locator('[data-ak-step="sent"] h2').evaluate((h: Element) => h === document.activeElement));
+    await p.close(); }
+
+  { const { p, at } = await open('TemplateOnboarding');
+    const name = at.locator('input[name=fullname]'); await at.locator('[data-ak-step="1"] button[type=submit]').click();
+    check('T3.2', `${lang}, onboarding: saving an empty name is an error on the field`, await tied(name));
+    for (const step of ['1', '2', '3']) await at.locator(`[data-ak-step="${step}"] [data-ak-skip]`).click();
+    const end = { shown: await at.locator('[data-ak-step="4"]').isVisible(), set: await at.locator('[data-ak-out][data-ak-set]').count() };
+    check('T3.2', `${lang}, onboarding: every step can be left out and the end is reached with nothing set`, end.shown && end.set === 0, end); await p.close(); }
+
+  { const { p, at } = await open('TemplateSettings');
+    const form = at.locator('form[data-ak-save]').first(), email = form.locator('input[name=email]'), line = form.locator('[data-ak-state-line]'), alert = form.locator('[data-ak-failed]');
+    await email.fill('fail@example.com'); const dirty = (await line.innerText()).trim();
+    await form.locator('button[type=submit]').click(); await alert.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
+    check('T3.2', `${lang}, settings: a change is marked as not saved, and a failed save says so and keeps the value`, !!dirty && (await alert.isVisible()) && (await email.inputValue()) === 'fail@example.com', { dirty });
+    await email.fill('layla.h@example.com'); await form.locator('button[type=submit]').click(); await p.waitForTimeout(700);
+    const saved = { tone: await line.getAttribute('data-tone'), alert: await alert.isVisible() };
+    check('T3.2', `${lang}, settings: a saved group says so and the failure is gone`, saved.tone === 'success' && !saved.alert, saved);
+    const ask = at.locator('.ak-acc__leave [data-ak-ask]').last(), box = at.locator('dialog[role=alertdialog]').last(); await ask.click();
+    const safe = await box.locator('[data-ak-close="no"]').evaluate((b: Element) => b === document.activeElement);
+    await p.keyboard.press('Escape'); const kept = !(await box.isVisible()) && (await at.locator('[data-ak-left]').innerText()).trim() === '';
+    check('T3.2', `${lang}, settings: deleting the account asks first, the safe button has the focus, and Escape changes nothing`, safe && kept, { safe, kept }); await p.close(); }
+
+  { const { p, at } = await open('TemplateProfile');
+    const before = await at.locator('h1').innerText(), name = at.locator('input[name=fullname]');
+    await at.locator('[data-ak-edit]').click(); await name.fill('   '); await at.locator('[data-ak-form] button[type=submit]').click();
+    const wrong = await tied(name); await at.locator('[data-ak-cancel]').click(); await at.locator('[data-ak-edit]').click();
+    const back = await name.inputValue();
+    check('T3.2', `${lang}, profile: an empty name is refused, and Cancel puts the old values back`, wrong && back === before && (await at.locator('h1').innerText()) === before, { wrong, back }); await p.close(); }
+
+  { const { p, at } = await open('TemplateNotifications');
+    const unread = at.locator('.ak-notice[data-unread]'), before = await unread.count(); await at.locator('[data-ak-notices-read]').click();
+    check('T3.2', `${lang}, notifications: mark all as read leaves no unread row`, before > 0 && (await unread.count()) === 0, { before }); await p.close(); }
+}
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

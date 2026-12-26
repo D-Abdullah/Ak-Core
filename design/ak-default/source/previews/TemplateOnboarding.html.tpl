@@ -1,4 +1,4 @@
-<!-- @dsCard group="Templates" height=1100 subtitle="First setup in three steps that can each be left out, a profile that fills as you go, and a finished state with the next action" -->
+<!-- @dsCard group="Templates" height=1623 subtitle="First setup in three steps that can each be left out, a profile that fills as you go, and a finished state with the next action" -->
 <!--STACK-->
 <!--PANEL-->
 <p class="pv-title overline">{{t:قالب التجهيز الأول|Onboarding template}}</p>

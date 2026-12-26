@@ -1,4 +1,4 @@
-<!-- @dsCard group="Templates" height=1000 subtitle="Sign-in: email and password, one-time code, and a new-password link that does not tell whether the account exists" -->
+<!-- @dsCard group="Templates" height=1632 subtitle="Sign-in: email and password, one-time code, and a new-password link that does not tell whether the account exists" -->
 <!--STACK-->
 <!--PANEL-->
 <p class="pv-title overline">{{t:قالب تسجيل الدخول|Sign-in template}}</p>

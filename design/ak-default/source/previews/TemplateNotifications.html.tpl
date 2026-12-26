@@ -1,4 +1,4 @@
-<!-- @dsCard group="Templates" height=1000 subtitle="All notifications as a page: by day, with a filter for unread ones and mark as read" -->
+<!-- @dsCard group="Templates" height=2168 subtitle="All notifications as a page: by day, with a filter for unread ones and mark as read" -->
 <!--STACK-->
 <!--PANEL-->
 <p class="pv-title overline">{{t:قالب الإشعارات|Notifications template}}</p>

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Templates" height=1500 subtitle="Account settings in groups that are saved one by one with a clear result, and sign-out and account deletion that ask first" -->
+<!-- @dsCard group="Templates" height=2843 subtitle="Account settings in groups that are saved one by one with a clear result, and sign-out and account deletion that ask first" -->
 <!--STACK-->
 <!--PANEL-->
 <p class="pv-title overline">{{t:قالب الإعدادات|Settings template}}</p>
