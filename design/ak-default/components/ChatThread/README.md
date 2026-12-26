@@ -27,6 +27,7 @@ A conversation between people, with the lines the system adds, and a box to writ
 | failed | Danger edge, icon, words and a retry. |
 | writing | aria-busy entry with the name. |
 | new while reading older | Nothing moves; a button counts them. |
+| earlier messages loaded | Put above the others: not counted, and the message being read stays in place. |
 | replying | The quoted text above the box, with a cancel button. |
 
 **Accessibility** — Role: log (polite) and a form Keyboard: Enter sends, Shift+Enter is a new line, Escape ends a reply. The log is a tab stop and scrolls with the keys. Screen reader: New messages are announced politely; the writer is named for every message.

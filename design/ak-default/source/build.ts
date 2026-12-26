@@ -354,6 +354,7 @@ w('components/bundle.css', `/* AK Default ${M.VERSION} — design-system preview
 
 // previews: source/previews/<Name>.html.tpl → components/<Name>/preview.html
 const ICON_FAILS: string[] = [];
+const LEFT: string[] = []; // a placeholder that nothing filled would be shown to people as it stands
 const ic = (n: string) => { if (!I.ICONS[n]) { ICON_FAILS.push(`unknown icon: ${n}`); return ''; } return I.svg(n); };
 const illus = (n: string, label?: string) => { const svg = illustration(n, label); if (!svg) ICON_FAILS.push(`unknown illustration: ${n}`); return svg ?? ''; };
 lintFails.push(...illustrationProblems(readFileSync(join(HERE, 'previews', 'Illustrations.html.tpl'), 'utf8')));
@@ -466,9 +467,10 @@ ${fill(panel, comp, 'ar', 'ar').trim()}
 ${fill(panel, comp, 'en', 'en').trim()}
 </section>
 </div>${modes ? `\n<div class="pv-modes">\n${M.MODES.map((m) => `<div class="pv-mode" data-theme="${m}" dir="ltr" lang="en"><span class="pv-label">${m}</span>\n${fill(modes, comp, m, 'en').trim()}\n</div>`).join('\n')}\n</div>` : ''}`;
+  LEFT.push(...[...new Set(body.match(/\{\{.{0,60}|.{0,60}\}\}/g) ?? [])].map((x) => `${f}: placeholder not filled (a text in {{t:…}} may hold no brace): ${x}`));
   w(`components/${comp}/preview.html`, `${marker}\n<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${comp} — AK Default ${M.VERSION}</title>\n</head>\n<body class="pv">\n${body}\n${tail}\n</body>\n</html>\n`);
 }
-lintFails.push(...ICON_FAILS);
+lintFails.push(...ICON_FAILS, ...LEFT);
 // every class used in a preview must be defined somewhere (component, preview or type CSS)
 { const css = `${COMP_CSS}\n${PV_CSS}\n${BASE}\n${typeClasses.join('\n')}`;
   const defined = new Set([...css.matchAll(/\.([a-z][a-z0-9_-]*)/g)].map((m) => m[1]));

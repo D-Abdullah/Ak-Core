@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chartCases } from './charts-cases.ts';
+import { contentCases } from './content-cases.ts';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const at = process.argv.indexOf('--tree');
@@ -626,6 +627,7 @@ for (const lang of ['en', 'ar']) for (const width of [360, 320]) {
 
 // ── T2.3: the chart adapter
 await chartCases(browser, check, DS);
+await contentCases(browser, check, DS);
 
 // ── T2.4: card rail — the buttons and the keys move one card in both directions and say the position; without the script the row still scrolls
 for (const [lang, forward, words] of [['en', 'ArrowRight', 'Card 2 of 8'], ['ar', 'ArrowLeft', 'البطاقة 2 من 8']]) {

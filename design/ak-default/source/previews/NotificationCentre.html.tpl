@@ -2,7 +2,7 @@
 <!--STACK-->
 <!--PANEL-->
 <p class="pv-title overline">{{t:مركز الإشعارات|Notification centre}}</p>
-<div data-ak-component="NotificationCentre" data-ak-variant="bell" data-ak-none="{{t:الإشعارات|Notifications}}" data-ak-some="{{t:الإشعارات، غير المقروءة: {n}|Notifications, {n} unread}}" data-ak-new="{{t:إشعار جديد: {title}|New notification: {title}}}" data-ak-many="{{t:إشعارات جديدة: {n}|New notifications: {n}}}" data-ak-all="{{t:عُلّمت كل الإشعارات كمقروءة|All notifications are marked as read}}">
+<div data-ak-component="NotificationCentre" data-ak-variant="bell" data-ak-none="{{t:الإشعارات|Notifications}}" data-ak-some="{{t:الإشعارات، غير المقروءة: #n|Notifications, #n unread}}" data-ak-new="{{t:إشعار جديد: #title|New notification: #title}}" data-ak-many="{{t:إشعارات جديدة: #n|New notifications: #n}}" data-ak-all="{{t:عُلّمت كل الإشعارات كمقروءة|All notifications are marked as read}}">
   <button type="button" class="ak-iconbtn ak-bell" data-variant="secondary" popovertarget="{{id:pop}}" aria-label="{{t:الإشعارات، غير المقروءة: 2|Notifications, 2 unread}}">{{icon:bell}}<span class="ak-badge caption ak-bell__count" data-tone="accent" aria-hidden="true">2</span></button>
   <div class="ak-notices body-sm" popover id="{{id:pop}}" role="dialog" aria-labelledby="{{id:ph}}">
     <div class="ak-notices__head"><h3 class="heading-sm" id="{{id:ph}}">{{t:الإشعارات|Notifications}}</h3><a class="ak-iconbtn" data-variant="ghost" href="#" aria-label="{{t:إعدادات الإشعارات|Notification settings}}">{{icon:settings}}</a><button type="button" class="ak-iconbtn" data-variant="ghost" popovertarget="{{id:pop}}" popovertargetaction="hide" aria-label="{{t:إغلاق|Close}}">{{icon:close}}</button></div>
@@ -21,7 +21,7 @@
   <p class="ak-sr-only" role="status" data-ak-notices-live></p>
 </div>
 <p class="pv-label">{{t:صفحة على الهاتف|A page on a phone}}</p>
-<section class="ak-notices body-sm" data-ak-component="NotificationCentre" data-ak-variant="page" aria-labelledby="{{id:h}}" data-ak-none="{{t:الإشعارات|Notifications}}" data-ak-some="{{t:الإشعارات، غير المقروءة: {n}|Notifications, {n} unread}}" data-ak-new="{{t:إشعار جديد: {title}|New notification: {title}}}" data-ak-many="{{t:إشعارات جديدة: {n}|New notifications: {n}}}" data-ak-all="{{t:عُلّمت كل الإشعارات كمقروءة|All notifications are marked as read}}">
+<section class="ak-notices body-sm" data-ak-component="NotificationCentre" data-ak-variant="page" aria-labelledby="{{id:h}}" data-ak-none="{{t:الإشعارات|Notifications}}" data-ak-some="{{t:الإشعارات، غير المقروءة: #n|Notifications, #n unread}}" data-ak-new="{{t:إشعار جديد: #title|New notification: #title}}" data-ak-many="{{t:إشعارات جديدة: #n|New notifications: #n}}" data-ak-all="{{t:عُلّمت كل الإشعارات كمقروءة|All notifications are marked as read}}">
   <div class="ak-notices__head"><h3 class="heading-sm" id="{{id:h}}">{{t:كل الإشعارات|All notifications}}</h3><a class="ak-iconbtn" data-variant="ghost" href="#" aria-label="{{t:إعدادات الإشعارات|Notification settings}}">{{icon:settings}}</a></div>
   <div class="ak-notices__tools"><fieldset class="ak-segmented"><legend class="ak-sr-only">{{t:عرض الإشعارات|Show notifications}}</legend><label><input type="radio" name="{{id:f}}" value="all" checked>{{t:الكل|All}}</label><label><input type="radio" name="{{id:f}}" value="unread">{{t:غير المقروءة|Unread}}</label></fieldset><button type="button" class="ak-btn" data-variant="ghost" data-size="sm" data-ak-notices-read>{{t:تعليم الكل كمقروء|Mark all as read}}</button></div>
   <div class="ak-notices__body">
@@ -42,7 +42,8 @@
 <!--/PANEL-->
 <script>
 /* Notification centre behaviour: mark one or all as read, keep the number on the bell, and announce each new notification once, politely.
-   The product loads, renders and saves. A new notification is announced when the product adds its row (with its own data-id) to the list.
+   The product loads, renders and saves. The list is newest first: a new notification is announced when the product adds
+   its unread row (with its own data-id) above the rows that are there. Older rows added below, and rows already read, are not announced.
    The component sends "ak-notices-read" (detail: ids) so that the product can save the change. */
 document.querySelectorAll('[data-ak-component="NotificationCentre"]:not([data-ready])').forEach(function (root) {
   var list = root.querySelector('.ak-notices__body');
@@ -57,7 +58,7 @@ document.querySelectorAll('[data-ak-component="NotificationCentre"]:not([data-re
     var n = unread().length, badge = bell.querySelector('.ak-bell__count');
     badge.textContent = n > 99 ? '99+' : String(n);
     badge.hidden = !n;
-    bell.setAttribute('aria-label', n ? root.dataset.akSome.replace('{n}', n) : root.dataset.akNone);
+    bell.setAttribute('aria-label', n ? root.dataset.akSome.replace('#n', n) : root.dataset.akNone);
   };
   var read = function (some) {
     some.forEach(function (row) { row.removeAttribute('data-unread'); });
@@ -66,10 +67,11 @@ document.querySelectorAll('[data-ak-component="NotificationCentre"]:not([data-re
   };
   rows().forEach(function (row) { seen.add(row.dataset.id); });
   new MutationObserver(function () {
-    var fresh = rows().filter(function (row) { return !seen.has(row.dataset.id); });
-    fresh.forEach(function (row) { seen.add(row.dataset.id); });
+    var all = rows(), first = all.findIndex(function (row) { return seen.has(row.dataset.id); });
+    var fresh = all.filter(function (row, i) { return !seen.has(row.dataset.id) && row.hasAttribute('data-unread') && (first < 0 || i < first); });
+    all.forEach(function (row) { seen.add(row.dataset.id); });
     count();
-    if (fresh.length) say(fresh.length === 1 ? root.dataset.akNew.replace('{title}', fresh[0].querySelector('.ak-notice__title a').textContent) : root.dataset.akMany.replace('{n}', fresh.length));
+    if (fresh.length) say(fresh.length === 1 ? root.dataset.akNew.replace('#title', function () { return fresh[0].querySelector('.ak-notice__title a').textContent; }) : root.dataset.akMany.replace('#n', fresh.length));
   }).observe(list, { childList: true, subtree: true });
   /* on a phone the panel covers the page, so it closes when the focus leaves it: a focus behind it would not be seen */
   var panel = root.querySelector('.ak-notices[popover]');
