@@ -2,5 +2,6 @@
 import { I, type Inv } from './row.ts';
 
 export const ROWS: Inv[] = [
+  I('TemplateArticle', 9, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
   I('TemplatePricing', 9, 'Web', 'banner + main + contentinfo', 'route + standalone components', '—'),
 ];

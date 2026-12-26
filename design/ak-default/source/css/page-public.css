@@ -38,3 +38,29 @@
   .ak-pub-finder__ask { gap: var(--space-stack-sm); }
   .ak-pub-answer { padding: var(--space-inset-md); }
 }
+
+/* ── Article: contents beside a narrow column of text ── */
+.ak-pub-article { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; }
+.ak-pub-article__head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-sm); max-inline-size: var(--container-prose); }
+.ak-pub-byline { display: flex; align-items: center; gap: var(--space-inline-sm); }
+.ak-pub-byline > span:last-child { display: grid; }
+.ak-pub-article__body { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--space-64); }
+.ak-pub-article__aside { align-self: start; position: sticky; inset-block-start: var(--space-24); }
+.ak-pub-toc { display: grid; gap: var(--space-stack-xs); }
+.ak-pub-article__aside ol { margin: 0; padding: 0; list-style: none; display: grid; }
+.ak-pub-tocfold { display: none; }
+.ak-pub-tocfold > summary { display: flex; justify-content: space-between; align-items: center; min-block-size: var(--size-target-touch); cursor: pointer; }
+.ak-pub-prose { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-section-sm); max-inline-size: var(--container-prose); }
+.ak-pub-prose > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-md); }
+.ak-pub-band .ak-pub-figure { margin: 0; }
+.ak-pub-figure { display: grid; gap: var(--space-stack-sm); padding: var(--space-inset-lg); background: var(--color-bg-surface-raised); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-card); }
+.ak-pub-end { display: grid; justify-items: start; gap: var(--space-stack-sm); padding-block-start: var(--space-stack-lg); border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-pub-next { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-stack-md) var(--space-64); margin: 0; padding: 0; list-style: none; }
+.ak-pub-next > li { padding-block-start: var(--space-stack-sm); border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
+
+@media (max-width: {bp-md-down}) {
+  .ak-pub-article__body, .ak-pub-next { grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-lg); }
+  .ak-pub-article__aside { position: static; }
+  .ak-pub-toc { display: none; }
+  .ak-pub-tocfold { display: block; }
+}
