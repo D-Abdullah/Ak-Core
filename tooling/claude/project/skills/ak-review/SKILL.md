@@ -39,6 +39,8 @@ Give the reviewer the pack and nothing else: `claude-brief.md` for an agent, `co
 
 Never send the writer's reasoning, notes, chat, commit explanations of why it is correct, or your opinion of the work.
 
+Always ask the reviewer: can a developer who is new to this code understand it without asking? Name each file where the answer is no.
+
 Check: read the brief once and delete every sentence that argues for the change.
 
 ## 4. Sort the findings

@@ -14,6 +14,9 @@ import { ROWS as content } from './inventory/content.ts';
 import { ROWS as pageHome } from './inventory/page-home.ts';
 import { ROWS as publicPages } from './inventory/public.ts';
 import { ROWS as work } from './inventory/work.ts';
+import { ROWS as pagePublic } from './inventory/page-public.ts';
+import { ROWS as pageAccount } from './inventory/page-account.ts';
+import { ROWS as pageTransaction } from './inventory/page-transaction.ts';
 export type { Inv } from './inventory/row.ts';
 
 // The components of the last approved release, 1.0.1 (PD-131): the same list as in 1.0.0 (PD-016, tag ak-default-v1.0.0). A frozen record: only the owner's approval of a
@@ -33,4 +36,4 @@ export const APPROVED_COMPONENTS: readonly string[] = [
 ];
 // The order of the output: the approved components in the order of the list above, then every other card in the order of the families here.
 const place = (r: Inv) => { const i = APPROVED_COMPONENTS.indexOf(r.name); return i < 0 ? APPROVED_COMPONENTS.length : i; };
-export const INVENTORY: Inv[] = [...base, ...buttons, ...forms, ...navigation, ...overlays, ...shell, ...data, ...content, ...pageHome, ...publicPages, ...work].sort((a, b) => place(a) - place(b));
+export const INVENTORY: Inv[] = [...base, ...buttons, ...forms, ...navigation, ...overlays, ...shell, ...data, ...content, ...pageHome, ...publicPages, ...work, ...pagePublic, ...pageAccount, ...pageTransaction].sort((a, b) => place(a) - place(b));

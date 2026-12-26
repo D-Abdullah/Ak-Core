@@ -527,7 +527,7 @@
       "effort": "H",
       "check": "Related checks; 320 × 256 px",
       "done": "Every menu is reachable at 400% zoom",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T2.3",
@@ -616,7 +616,7 @@
       "effort": "H",
       "check": "Related checks; licence record",
       "done": "No grey placeholder left",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T3.1",
@@ -1118,7 +1118,7 @@
       "effort": "M",
       "check": "Must-fail tests for a crossed border and a file that is too long",
       "done": "The skeleton passes its own rules",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.20",

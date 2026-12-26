@@ -32,6 +32,24 @@ export async function chartCases(browser: any, check: Check, ds: string) {
   const english = figures.slice(figures.length / 2), arabic = figures.slice(0, figures.length / 2);
   check('T2.3', 'the card has the five chart types in Arabic and in English', figures.length === 10, figures.length);
 
+  // ADR-0024, rule 6: a chart that is drawn by hand also starts at the right in Arabic and at the left in English. The Arabic marks must be the mirror of the English ones.
+  for (const [card, chart, marks, first] of [['KpiStat', '.ak-spark', 'path, circle', '0-100'], ['TemplateWebHome', '.ak-chart__plot', '.bar', '13']]) {
+    const p = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+    await p.goto(`file://${join(ds, 'components', card, 'preview.html')}`);
+    // how far each mark is from the start of the chart, in percent of its width; for a line: its first and its last point
+    const places = (lang: string) => p.locator(`.pv-panel[lang="${lang}"] ${chart}`).first().evaluate((svg: Element, a: any) => {
+      const box = svg.getBoundingClientRect(), from = (x: number) => Math.round(100 * (a.lang === 'ar' ? box.right - x : x - box.left) / box.width);
+      return [...svg.querySelectorAll(a.marks)].map((m: any) => {
+        if (m.tagName !== 'path') { const r = m.getBoundingClientRect(); return from((r.left + r.right) / 2); }
+        const at = (n: number) => from(m.getPointAtLength(n).matrixTransform(m.getScreenCTM()).x);
+        return `${at(0)}-${at(m.getTotalLength())}`;
+      }).join(' ');
+    }, { marks, lang });
+    const en = await places('en'), ar = await places('ar');
+    check('T2.3', `${card}: the hand-drawn chart starts at the right in Arabic and at the left in English`, en === ar && en.startsWith(first), { en, ar });
+    await p.close();
+  }
+
   // The policy of a strict site: scripts and styles only with the nonce of this page, nothing from anywhere else.
   const styles = `${read('tokens.css')}\n${read('exports/ak-components.css')}\n${['demo-aubergine', 'demo-forest'].map((b) => read(`exports/brands/${b}.css`)).join('\n')}`;
   const open = async (lang: 'ar' | 'en', media: Record<string, string> = {}, list = lang === 'ar' ? arabic : english) => {

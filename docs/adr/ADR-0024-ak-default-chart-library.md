@@ -1,6 +1,6 @@
 # ADR-0024: Chart library pinned by AK Default 2.0
 
-Status: accepted by the owner on 2026-12-22 (PD-079) · Date: 2026-12-20
+Status: accepted by the owner on 2026-12-22 (PD-079); rule 6 changed by the owner on 2026-12-26 (PD-170) · Date: 2026-12-20
 Deciders: owner (decides), Claude (draft) · Related: CR-031 (Q4), D-RD-500, ADR-0023, card `ChartKit`, `AK-CORE.md` 16.3
 
 ## Context and problem
@@ -50,7 +50,7 @@ Proposed: **option A, `echarts` pinned at exactly 6.1.0**, with these rules:
 3. One adapter in AK Default turns tokens into an ECharts theme. It reads computed values and runs again when the mode or the brand changes.
 4. The generated ARIA label is not enough. The wrapper adds the title, the one-sentence summary, the table view and a keyboard path to the values.
 5. Patterns (`aria.decal`) are on in `hc` and `hc-dark`.
-6. The plot stays left-to-right; titles, legends and labels follow the page.
+6. The whole chart follows the page, the plot included. In Arabic it starts at the right and runs to the left: the first category stands at the right and the value axis on the right. In English it starts at the left and runs to the right. This holds for drawings without a script too.
 7. APP keeps SVG references through `react-native-svg`. The wrapper `@wuba/react-native-echarts` (3.1.1, MIT) is a candidate, decided with CR-RD-06.
 
 **Acceptance in B2.4.** The pin becomes final only if all of these pass: the chart script is at most 200 KB (gzip), measured as described below; a page with nonces in its content security policy shows no violation; the keyboard path works; all four modes pass the contrast gate. A failure that can be fixed in our own code, with the same pin, limits and scope, is fixed and checked again. If that is not possible, B2.4 stops. The owner then chooses: another pin with the same checks, another limit, or an exception to D-RD-500. The agent does not switch by itself.

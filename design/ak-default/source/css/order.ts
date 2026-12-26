@@ -1,7 +1,7 @@
 // AK Default — the order of the component CSS. build.ts joins these files in exactly this order into one text; the order is the cascade, so a later file wins.
 // This list is the only place that sets it. A file in this folder that is not listed, a listed file that does not exist, or a file listed twice fails the build.
 // To add a file: create <name>.css here and add one line at its place in the cascade. A new file that only adds classes of its own goes before the first base-fixes line,
-// so that the shared layers (forced colours, touch targets, print) still win. Families without a file yet: account, system.
+// so that the shared layers (forced colours, touch targets, print) still win.
 export type Family = 'base' | 'layout' | 'motion' | 'buttons' | 'forms' | 'navigation' | 'overlays' | 'shell' | 'data' | 'content' | 'page-home' | 'public' | 'account' | 'work' | 'system' | 'preferences';
 /** Files of this folder that belong to the base layer (ak-default.css), not to the component CSS. build.ts puts each at its place in BASE. */
 export const BASE_CSS: readonly string[] = ['type.css', 'motion-base.css', 'preferences-base.css'];
@@ -57,6 +57,10 @@ export const CSS_ORDER: readonly (readonly [file: string, family: Family])[] = [
   ['preferences.css', 'preferences'],
   ['overlays-sticky-action-bar.css', 'overlays'],
   ['overlays-notification-centre.css', 'overlays'],
+  ['page-public.css', 'public'],
+  ['page-account.css', 'account'],
+  ['page-work.css', 'work'],
+  ['page-transaction.css', 'system'],
   ['base-fixes.css', 'base'],
   ['overlays-stacking.css', 'overlays'],
   ['motion.css', 'motion'],

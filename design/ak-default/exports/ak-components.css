@@ -2007,6 +2007,10 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 }
 @media (max-height: 479px) { .ak-notices__head { position: static; } .ak-notices[popover] { scroll-padding-block-start: 0; } }
 @media print { .ak-bell { display: none; } .ak-notices { overflow: visible; } .ak-notice { break-inside: avoid; } }
+/* Composition of the public pages: pricing, about, contact, article, blog, legal, search. */
+/* Composition of the account pages: sign-in, onboarding, profile, settings, notifications. */
+/* Composition of the work pages: dashboard, lists, detail, form flow, assistant, document, app home. */
+/* Composition of the checkout, slot picker, review, confirmation, system pages, states page. */
 /* ── QA fixes (Batch 8): controls reset with `all: unset` re-state the shared two-tone focus ring ── */
 :is(.ak-table__sort, .ak-presets button, .ak-swipe__action, .ak-grid__group button):focus-visible { outline: var(--border-width-focus) solid transparent; outline-offset: var(--focus-ring-offset); border-radius: var(--radius-xs);
   box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
