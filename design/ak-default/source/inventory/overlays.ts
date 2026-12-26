@@ -10,4 +10,5 @@ export const ROWS: Inv[] = [
   I('BottomSheet', 6, 'APP', 'dialog', '—', '@gorhom/bottom-sheet or Modal'),
   I('ActionSheet', 6, 'APP', 'menu', '—', 'ActionSheetIOS / sheet'),
   I('ConsentBanner', 4, 'Web', 'region + dialog (settings)', 'CDK Dialog', '—'),
+  I('StickyActionBar', 9, 'Web · APP', 'group (amount + main action)', 'native; position: sticky', 'View pinned above the safe area'),
 ];

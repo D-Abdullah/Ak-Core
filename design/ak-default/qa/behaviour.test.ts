@@ -537,4 +537,28 @@ for (const lang of ['en', 'ar']) for (const width of [360, 320]) {
 // ── T2.3: the chart adapter
 await chartCases(browser, check, DS);
 
+// ── T2.2: the sticky action bar. It stays at the lower edge of a phone screen, never covers the field or link that has the focus, lets go on a low screen (400% zoom)
+//    and while someone types on touch, and is a side column where there is room
+for (const dir of ['ltr', 'rtl']) {
+  const links = Array.from({ length: 30 }, (_, i) => `<p><a class="ak-link" data-standalone href="#" data-n="${i}">Term ${i}</a></p>`).join('');
+  const body = `<div class="ak-actionlayout"><div class="ak-actionlayout__grid"><div class="ak-actionlayout__main"><textarea id="note" aria-label="Note"></textarea>${links}</div>`
+    + '<div class="ak-actionbar" id="bar" role="group" aria-label="Amount and confirmation"><div class="ak-actionbar__info"><p class="ak-actionbar__label caption">To pay now</p><p class="ak-actionbar__value heading-sm">450.00</p></div>'
+    + '<div class="ak-actionbar__actions"><button type="button" class="ak-btn" data-variant="primary" id="go">Confirm visit</button></div></div></div></div>';
+  const open = async (width: number, height: number, touch = false) => { const c = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce' }), p = await c.newPage();
+    await p.setContent(`<!doctype html><html lang="en" dir="${dir}" data-theme="light" data-ak-platform="web"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>${css('ak-default.css')}\nbody { margin: 0; }</style></head><body>${body}</body></html>`); return { c, p }; };
+  const bar = (p: any) => p.evaluate(() => { const b = document.getElementById('bar')!, r = b.getBoundingClientRect(); return { position: getComputedStyle(b).position, left: Math.round(r.left), top: Math.round(r.top), bottom: Math.round(r.bottom), width: Math.round(r.width) }; });
+  { const { c, p } = await open(390, 700); const first = await bar(p); const covered: string[] = [];
+    for (let i = 0; i < 31; i++) { await p.keyboard.press('Tab'); const hit = await p.evaluate(() => { const a = document.activeElement!.getBoundingClientRect(), b = document.getElementById('bar')!.getBoundingClientRect();
+        return a.bottom > b.top + 0.5 && a.top < b.bottom - 0.5 ? (document.activeElement!.textContent || document.activeElement!.id) : ''; }); if (hit) covered.push(hit); }
+    check('T2.2', `${dir}, 390 px: the action bar stays at the lower edge of the screen`, first.position === 'sticky' && first.bottom === 700, first);
+    check('T2.2', `${dir}, 390 px: the bar covers no field or link that takes the focus`, !covered.length, covered.slice(0, 4)); await c.close(); }
+  { const { c, p } = await open(320, 256); const got = await bar(p); let reached = false;
+    for (let i = 0; i < 40 && !reached; i++) { await p.keyboard.press('Tab'); reached = await p.evaluate(() => document.activeElement?.id === 'go'); }
+    const shown = await p.evaluate(() => { const r = document.getElementById('go')!.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 0.5 && r.left >= 0 && r.right <= innerWidth + 0.5; });
+    check('T2.2', `${dir}, 320 × 256: the bar stops sticking and its action is reached with the keyboard`, got.position === 'static' && got.top > 256 && reached && shown, { got, reached, shown }); await c.close(); }
+  { const { c, p } = await open(390, 700, true); await p.tap('#note'); const typing = await bar(p); await p.evaluate(() => (document.activeElement as HTMLElement).blur()); const after = await bar(p);
+    check('T2.2', `${dir}, touch: the bar lets go while a text field has the focus, and comes back`, typing.position === 'static' && after.position === 'sticky', { typing, after }); await c.close(); }
+  { const { c, p } = await open(1280, 800); await p.mouse.wheel(0, 500); await p.waitForTimeout(200); const got = await bar(p); const main = await p.evaluate(() => { const r = document.querySelector('.ak-actionlayout__main')!.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right) }; });
+    check('T2.2', `${dir}, 1280 px: the bar is a side column after the content and stays in view while the page scrolls`, got.width === 320 && (dir === 'rtl' ? got.left < main.left : got.left >= main.right) && got.top >= 0 && got.top < 40, { got, main }); await c.close(); } }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);
