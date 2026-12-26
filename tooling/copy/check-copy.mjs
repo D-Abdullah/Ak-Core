@@ -16,7 +16,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const USAGE = 'node tooling/copy/check-copy.mjs <folder>';
 // The first folder of a path that a file may name.
 const TOPS = String.raw`(?:\.claude|\.codex|\.githooks|\.agents|\.github|ai|apps|libs|design|docs|scripts|tooling|agent-kit|infra)`;
-const NAMED = new RegExp(String.raw`(?<![\w.@~/-])(?:\./)?(${TOPS}/[\w@./*<>{}$\[\]|-]*)`, 'g');
+// A path right after `"$ROOT"/` counts; one inside a longer path or an address does not.
+const NAMED = new RegExp(String.raw`(?<![\w.@~-]|[\w.@~-]\/)(?:\./)?(${TOPS}/[\w@./*<>{}$\[\]|-]*)`, 'g');
 // Files that are data for tests or made by a machine: a path in them is not a promise.
 const NOT_A_GUIDE = /(\.test\.(mjs|ts)$)|(\.testkit\.ts$)|(^|\/)(tests|testdata)\/|(^|\/)(package-lock\.json|pnpm-lock\.yaml)$/;
 const DESIGN = 'design/ak-default/';

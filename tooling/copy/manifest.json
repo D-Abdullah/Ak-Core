@@ -204,7 +204,7 @@
       "docs/08-api/API.md", "docs/09-design/PAGE-MAP.md", "docs/14-releases/reports", "design/ak-default/qa/results/**",
       "apps/*/dist/**", "**/planted*", "libs/migration-cleanups.json", "ai/CHECKPOINT.md", "ai/approvals", "ai/waves/plan.json",
       "ai/evidence/codex-selftest/runs", ".claude/settings.local.json", ".claude/worktrees", "infra/secrets", ".codex/auth", "tooling/ak-cli/ak.js",
-      "apps/web/shelf.ts"
+      "apps/web/shelf.ts", ".github/CODEOWNERS"
     ],
     "mustNotExist": [
       ".claude/worktrees/**", ".scratch/**", "**/node_modules/**", "ai/prep/**", "ai/waves/ak-default*", "ai/evidence-staging/**",
