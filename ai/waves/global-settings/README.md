@@ -60,7 +60,7 @@ To try a part on an empty folder instead of your home, add `--home <folder>`. Th
 
 ## Good to know before you choose
 
-- **Take `language` only after its sources are changed.** The same two lines must first change in `tooling/claude/global/CLAUDE.global.md` and `tooling/codex/AGENTS.global.md`. Otherwise the next `tooling/update-agent-setup.sh` finds texts it does not know and refuses the whole update.
+- **`language`** writes the same two lines that the sources `tooling/claude/global/CLAUDE.global.md` and `tooling/codex/AGENTS.global.md` have now, so the next `tooling/update-agent-setup.sh` knows them.
 - **The check of the installed setup will complain for a while.** After `reply-style`, `language` or `updated-copies`, `tooling/validators/check-agent-setup.sh` reports files that differ from its list, until you run `tooling/update-agent-setup.sh`. That script also brings the files of `reply-style` and `updated-copies` by itself; if you plan to run it anyway, skip these two parts.
 - **`reply-style`** has an effect only when `ak-report` is the chosen output style, and after a restart.
 - **`working-rules` and `agent-models`** reach Claude Code only; Codex does not read that folder. They are text that the model follows, not a lock.

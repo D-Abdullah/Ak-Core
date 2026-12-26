@@ -1,4 +1,4 @@
-// Tests of this block. Run: node --test ai/waves/global-settings/
+// Tests of this block. Run: node --test ai/waves/global-settings/global-settings.test.mjs
 // Every test works in a home folder of its own below the temporary folder; the real home is never read or written.
 // The older copies come from the history of this repository, so a clone without history cannot run them, and says so.
 import { test } from 'node:test';

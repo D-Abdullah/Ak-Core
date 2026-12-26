@@ -62,4 +62,4 @@ GAPS / QUESTIONS / NOT VERIFIED
 ## Language
 
 - Write findings, code, commits and files in English.
-- When the user talks to you in Arabic, reply in Egyptian Arabic; keep technical terms and code in English.
+- Always answer in English, also when the user writes in another language.
