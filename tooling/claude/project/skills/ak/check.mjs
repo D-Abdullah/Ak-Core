@@ -48,12 +48,18 @@ export function checkSkill(name, root = REPO) {
   if (/@latest\b|\bnpx (?!--no-install)/.test(text)) problems.push('an unpinned tool is called');
 
   // A path is a backticked word with a slash; "<...>" marks a part that the reader fills in.
+  const missing = (word) => {
+    if (!word.includes('/') || /[<>*]/.test(word) || word.startsWith('/') || word.includes('..')) return;
+    if (!MAY_BE_MISSING.has(word) && !existsSync(join(root, word))) problems.push(`names a missing path: ${word}`);
+  };
+  // In a fenced block only words under a known folder count: templates hold words such as "yes/no", and json is example data.
+  for (const [, language, body] of text.matchAll(/^ *```(\w*)\n([\s\S]*?)^ *```/gm)) {
+    if (language === 'json') continue;
+    for (const word of body.split(/[\s"'(),;]+/)) if (/^(\.claude|\.scratch|ai|design|docs|scripts|tooling)\//.test(word)) missing(word.replace(/[.:]+$/, ''));
+  }
   for (const [, code] of text.matchAll(/`([^`\n]+)`/g)) {
     const words = code.split(/\s+/);
-    for (const word of words) {
-      if (!word.includes('/') || /[<>*]/.test(word) || word.startsWith('/') || word.includes('..')) continue;
-      if (!MAY_BE_MISSING.has(word) && !existsSync(join(root, word))) problems.push(`names a missing path: ${word}`);
-    }
+    words.forEach(missing);
     if (words.length > 1 && ['node', 'git', 'gh'].includes(words[0])) {
       try { execFileSync(words[0], ['--version'], { stdio: 'ignore' }); } catch { problems.push(`command not found: ${words[0]}`); }
     }
@@ -67,6 +73,7 @@ function brokenCopiesFail(name) {
     'copies differ': (live) => writeFileSync(live, `${readFileSync(live, 'utf8')}\nmore\n`),
     'too long': (live, source) => [live, source].forEach((f) => writeFileSync(f, readFileSync(f, 'utf8') + 'x\n'.repeat(MAX_LINES))),
     'missing path': (live, source) => [live, source].forEach((f) => writeFileSync(f, `${readFileSync(f, 'utf8')}\nSee \`tooling/nothing/here.sh\`.\n`)),
+    'missing path in a block': (live, source) => [live, source].forEach((f) => writeFileSync(f, `${readFileSync(f, 'utf8')}\n\`\`\`bash\nnode tooling/nothing/block.mjs\n\`\`\`\n`)),
     'wrong name': (live, source) => [live, source].forEach((f) => writeFileSync(f, readFileSync(f, 'utf8').replace(`name: ${name}`, 'name: other'))),
     'unpinned tool': (live, source) => [live, source].forEach((f) => writeFileSync(f, `${readFileSync(f, 'utf8')}\nnpx some-tool\n`)),
   };
@@ -77,9 +84,11 @@ function brokenCopiesFail(name) {
       mkdirSync(dirname(join(root, file)), { recursive: true });
       cpSync(join(REPO, file), join(root, file));
     }
-    const before = checkSkill(name, root).length;
+    const before = checkSkill(name, root);
     damage(...copies(name).map((f) => join(root, f)));
-    if (checkSkill(name, root).length <= before) missed.push(label);
+    // A longer file can also pass the line limit, so a broken path must be named itself.
+    const added = checkSkill(name, root).filter((p) => !before.includes(p));
+    if (!(label.startsWith('missing path') ? added.some((p) => p.startsWith('names a missing path')) : added.length)) missed.push(label);
     rmSync(root, { recursive: true, force: true });
   }
   return { tried: Object.keys(breaks).length, missed };

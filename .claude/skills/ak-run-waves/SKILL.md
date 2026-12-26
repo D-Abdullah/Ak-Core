@@ -35,7 +35,7 @@ Shared files (lists, lockfiles, generated files, the graph, the state file) belo
 ## 3. Start a task
 
 1. `git worktree add .claude/worktrees/<id> -b agent/<agent>/<id> <integration branch>`. One worktree per file set; two writers never share one.
-2. Write the brief to `.scratch/waves/<id>.md`. The writer knows nothing of this conversation:
+2. Write the brief to `.scratch/_tmp/waves/<id>.md`. The writer knows nothing of this conversation:
 
 ```
 Goal: <what and for whom>
@@ -43,24 +43,26 @@ Worktree and branch: <absolute path>, <branch>. Write only there. Commit there; 
 Files you own: <from the graph>. Need another file? Ask in the report with the exact change.
 Check, named first: <command> and the result that counts
 Done means: <from the graph>
+Acceptance: <results that can be observed, one line each>
 Read first: <the few files that hold the facts>
 Limits: no new dependency, no subagents, no weakened test; after two failed corrections stop and report
 Time: <minutes>; then commit what passes and report the rest
 Report, in this order: result in one line; check with exit code and counts; files; what is left; own mistakes with cause
 ```
 
-3. Start the writer with the brief (an agent, or the Codex task adapter in `tooling/agents/`, which makes its own worktree in place of step 1), set the task to `running`, and if `tooling/session/run-log.mjs` exists: `node tooling/session/run-log.mjs start --task <id> --model "<model and effort>"`.
+3. Start the writer with the brief (an agent; Codex below), set the task to `running`, and if `tooling/session/run-log.mjs` exists: `node tooling/session/run-log.mjs start --task <id> --model "<model and effort>"`.
+
+Codex, in place of step 1: `tooling/agents/run-codex-task.sh <id> .scratch/_tmp/waves/<id>.md <integration branch>` (without the branch it starts from the main branch of the remote). It makes its own worktree on `agent/codex/<id>` and never commits: read its diff, run the check there, and commit it on that branch before the join.
 
 While writers run, do work that touches none of their files. Never write a result you have not received.
 
 ## 4. Join, one task at a time
-
 A report is a claim. Read the diff, then:
 
-1. In the task worktree: `node tooling/waves/check-owns.mjs --task <id> --base <integration branch> --graph <absolute path of YOUR graph>`. Your copy, so a task cannot widen its own `owns`. A file outside it: no join; the writer takes it out, or you decide and record why.
+1. In the task worktree, `git status --short` prints nothing; a file left uncommitted would be lost, so it is committed or explained first. Then, still there, run your copy of the script on your copy of the graph, so a task cannot change the check or widen its `owns`: `node <integration checkout>/tooling/waves/check-owns.mjs --task <id> --base <integration branch> --graph <integration checkout>/<graph>`. A file outside it: no join; the writer takes it out, or you decide and record why.
 2. In the integration checkout, clean tree: `git merge --no-ff --no-commit <branch>`. A conflict: `git merge --abort`, find which owner rule broke.
-3. On the merged tree, rebuild what is generated and run the related tests, with a count that proves they ran: `node tooling/waves/run-check.mjs --min <n> -- <test command>`.
-4. Pass: `git commit -m "merge: <what> (<id>)"`, status `joined`, `node tooling/session/run-log.mjs end --task <id> --result joined`. Fail: `git merge --abort`, confirm `git status --short` is empty, go to section 5.
+3. On the merged tree, rebuild what is generated and run the related tests, with a count that proves they ran: `node tooling/waves/run-check.mjs --min <n> -- <test command>`. It reads only `node --test` and the design system runners; for another runner (Vitest, Jest) run the plain test command and read its count. Zero tests is a failure.
+4. Pass: `git add` the rebuilt files by name (`git status --short` lists them), then `git commit -m "merge: <what> (<id>)"`, status `joined`, `node tooling/session/run-log.mjs end --task <id> --result joined`. Fail: `git restore <files that git diff --name-only lists>`, delete the new files the build or tests made, then `git merge --abort` (it refuses while a rebuilt file is changed), confirm `git status --short` is empty, go to section 5.
 
 ## 5. A task that fails
 
@@ -93,7 +95,5 @@ Needs you: <decision or nothing>
 
 ## Common mistakes
 
-- Joining on the report alone, or running the tests in the task branch instead of on the merged tree.
-- Letting the task's own copy of the graph decide what it owns.
-- Two writers on one shared file, or a fifth writer "because it is small".
-- A third attempt instead of a hold, so that the whole wave waits for one task.
+- Joining on the report alone, running the tests in the task branch instead of on the merged tree, or letting the task's own graph decide what it owns.
+- Two writers on one shared file, a fifth writer "because it is small", or a third attempt instead of a hold.

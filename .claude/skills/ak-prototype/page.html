@@ -13,17 +13,17 @@
 </head>
 <body>
 <main class="ak-shell__main" data-ak-platform="web">
-    <div class="ak-form__actions"><span class="ak-status caption" data-tone="warning" data-ar="[ar] Prototype: sample data, nothing is sent" data-en="Prototype: sample data, nothing is sent"></span><button class="ak-btn" data-variant="ghost" type="button" id="lang" data-ar="English" data-en="[ar] Arabic"></button></div>
+    <div class="ak-form__actions"><span class="ak-status caption" data-wrap data-tone="warning"><span data-ar="[ar] Prototype: sample data, nothing is sent" data-en="Prototype: sample data, nothing is sent"></span></span><button class="ak-btn" data-variant="ghost" type="button" id="lang"><span data-ar="English" data-en="[ar] Arabic"></span></button></div>
     <section id="start">
-      <h1 class="heading-lg" data-ar="[ar] First step" data-en="First step"></h1>
+      <h1 class="heading-lg"><span data-ar="[ar] First step" data-en="First step"></span></h1>
       <form class="ak-form" data-next="done">
-        <div class="ak-field"><label class="ak-field__label label" for="name" data-ar="[ar] Name" data-en="Name"></label><div class="ak-control"><input id="name" autocomplete="off" required></div></div>
-        <div class="ak-form__actions"><button class="ak-btn" data-variant="primary" data-ar="[ar] Continue" data-en="Continue"></button></div>
+        <div class="ak-field"><label class="ak-field__label label" for="name"><span data-ar="[ar] Name" data-en="Name"></span></label><div class="ak-control"><input id="name" autocomplete="off" required></div></div>
+        <div class="ak-form__actions"><button class="ak-btn" data-variant="primary"><span data-ar="[ar] Continue" data-en="Continue"></span></button></div>
       </form>
     </section>
     <section id="done" hidden>
-      <h1 class="heading-lg" data-ar="[ar] Recorded" data-en="Recorded"></h1>
-      <p><a class="ak-link body-md" href="#start" data-ar="[ar] Start again" data-en="Start again"></a></p>
+      <h1 class="heading-lg"><span data-ar="[ar] Recorded" data-en="Recorded"></span></h1>
+      <p><a class="ak-link body-md" href="#start"><span data-ar="[ar] Start again" data-en="Start again"></span></a></p>
     </section>
 </main>
 <script>
@@ -33,6 +33,7 @@ const show = () => {
   const id = location.hash.slice(1), found = screens.find((s) => s.id === id) ?? screens[0];
   for (const s of screens) s.hidden = s !== found;
   scrollTo(0, 0);
+  return found;
 };
 document.getElementById('lang').addEventListener('click', () => {
   root.lang = root.lang === 'ar' ? 'en' : 'ar';
@@ -40,7 +41,13 @@ document.getElementById('lang').addEventListener('click', () => {
   words();
 });
 for (const form of document.querySelectorAll('form[data-next]')) form.addEventListener('submit', (e) => { e.preventDefault(); location.hash = form.dataset.next; });
-addEventListener('hashchange', show);
+// The control that was used is gone with its screen, so the focus moves to the new heading; a screen reader then says where it is.
+addEventListener('hashchange', () => {
+  const heading = show().querySelector('h1, h2');
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus();
+});
 words();
 show();
 </script>

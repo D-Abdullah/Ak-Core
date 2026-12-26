@@ -6,6 +6,8 @@ description: A clickable first slice that the owner tries the same day, one main
 
 It answers one question before anything is built: is this the right path, with the right words? It is thrown away afterwards.
 
+A prototype of product screens is design work: it starts after `DATA_FROZEN`, or after an exception the owner recorded (`AGENTS.md`, non-negotiable rule 1). Neither: say so and stop.
+
 ## 1. Fix the slice (before any markup)
 
 Write four lines in the chat: who uses it, the one thing they get done, the screens in order (three to six), and the question the owner should answer by trying it.
@@ -22,7 +24,7 @@ For each screen: heading, labels, options, button words, the message at the end,
 
 1. In the project root: `mkdir -p design/ak-default/qa/results/prototype`, then write `*` into a `.gitignore` in that folder, so that nothing there is committed.
 2. Copy `page.html` from the folder of this skill to `design/ak-default/qa/results/prototype/<name>.html`. It has the styles, the language switch, screens picked by the address, and the "sample data" line. Keep all four, and replace every `[ar] ...` marker with real Arabic.
-3. Take markup for each control from `design/ak-default/components/<Card>/preview.html` (read the card that does the job; keep one language, move both texts into `data-ar` and `data-en`). One `<section id="...">` per screen; the next screen is `data-next` on a form or a link to `#id`.
+3. Take markup for each control from `design/ak-default/components/<Card>/preview.html` (read the card that does the job; keep one language; put both texts into `data-ar` and `data-en` of a `<span>` inside the element, so an icon beside it stays). One `<section id="...">` per screen; the next screen is `data-next` on a form or a link to `#id`.
 4. Rules: only `ak-` classes and type classes of the design system; no colour, font or size of your own; no request to another server; nothing sent or stored; what the person chose is shown again on the last screen.
 
 ## 4. Open it and try it yourself
