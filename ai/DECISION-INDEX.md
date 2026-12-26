@@ -26,7 +26,7 @@ and `docs/adr/`. Who decided is written there: some rows are an agent's choice. 
 
 ## How the work is done
 
-- Ten light working rules: lanes, thin slice first, checks, review, effort, parallel work, reports ([PD-152](DECISIONS.md), [CR-046](../docs/change-requests/CR-046-ak-default-2-and-light-rules.md), [AGENTS.md](../AGENTS.md)).
+- Thirteen light working rules: lanes, thin slice first, checks, review, effort, parallel work, reports ([PD-152](DECISIONS.md), [CR-046](../docs/change-requests/CR-046-ak-default-2-and-light-rules.md), [AGENTS.md](../AGENTS.md)).
 - Disk space is checked at the start and before heavy work; under 40 GB free the owner is told; agents remove their own joined worktrees and test copies ([PD-174](DECISIONS.md)).
 - One review per batch by a reviewer that did not write it, without waiting for Codex; high risk gets two ([PD-159](DECISIONS.md)).
 - Agents are Sonnet (medium, high if hard); Opus orchestrates, takes high-risk and final reviews and a task that failed once ([PD-165](DECISIONS.md)).

@@ -1,6 +1,6 @@
 # Live state
 
-The one state file of the agents: what is true now, ten lines at most per batch. Plan: [waves/ak-default-2.0-plan.md](waves/ak-default-2.0-plan.md), graph with the status of every task: [waves/ak-default-2.0.json](waves/ak-default-2.0.json). Finished batches with their proofs, limits and backlog: [waves/ak-default-2.0-log.md](waves/ak-default-2.0-log.md). Decisions that still bind: [DECISION-INDEX.md](DECISION-INDEX.md); newest: PD-148 to PD-175. Everything in `prep/` is history.
+The one state file of the agents: what is true now, ten lines at most per batch. Plan: [waves/ak-default-2.0-plan.md](waves/ak-default-2.0-plan.md), graph with the status of every task: [waves/ak-default-2.0.json](waves/ak-default-2.0.json). Finished batches with their proofs, limits and backlog: [waves/ak-default-2.0-log.md](waves/ak-default-2.0-log.md). Decisions that still bind: [DECISION-INDEX.md](DECISION-INDEX.md); newest: PD-148 to PD-176. Everything in `prep/` is history.
 
 **Leader:** the session `577076e9` (since 2026-12-25, 20:15 Cairo). A new session writes its own name here first; a session that no longer stands here stops writing.
 
@@ -18,7 +18,12 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 - **T5.1 is joined** (`5779f88e`). The version reads 2.0.0, everywhere with "not released yet"; 1.0.1 has its own entry again; `migration.md` lists what a product changes; the phone test is `design/ak-default/governance/phone-test.md`. On the joined tree: build and typecheck clean, 315 negative tests and 1093 behaviour tests with 0 failed, card gate of Hero and DataGrid 0 findings (partial run). Of the 41 findings that 1.0.1 left open, 35 are closed or rejected with proof; 6 minor ones and PRB-DS-266 (major) were open. For the owner: three Hero classes are removed without the one minor version that `governance.md` asks for.
 - **T5.7 is joined** (`b54b6bd1`). PRB-DS-266 (major) and the six minor findings of 1.0.1 are closed; 2.0 has no known open finding of 1.0.1 left. On the joined tree: build and typecheck clean, 320 negative tests and 1179 behaviour tests with 0 failed, card gate of 13 cards 0 findings (partial run, ARIA snapshots not compared). Checked in Chromium only. It is reviewed in T5.3, like T5.1.
 - **T5.2 is joined.** Gate 2 on `76ff0c04` passed all 14 steps (`ai/evidence-staging/ds-2.0.0/gate-2`): 151 of 151 cards, 145883 checks, 1179 behaviour tests, 0 findings, empty open list, two builds with the same bytes. Gate 1 failed on five stale accessibility snapshots (Avatar, Card, Illustrations, MapCard, OfflineBanner); the leader read each difference (only the new samples and picture names of T2.4) and renewed them. Partial runs never compare these snapshots.
-- **Next:** T5.3, the final review, is running with `.scratch/notes/t53-brief.md` (PD-175 names who reads the 298 design files). Results go to `ai/evidence-staging/ds-2.0.0/review/`. Then T5.4 (one fix pass), T5.5, T5.6.
+- **T5.3, the final review, is running** (plan: `.scratch/notes/t53-brief.md`; who reads what: PD-175). Answers lie in `.scratch/ds-2.0.0-review/` and go to `ai/evidence-staging/ds-2.0.0/review/` when all have ended.
+  - Codex on skills and guides: ended, 3 blockers, 7 majors, 1 minor. The leader reproduced the eight script findings (stop check F01, F02, F04, F05; page map F03, F06, F07, F08). F11 is half right: rule 11 exists, the index said ten rules, repaired.
+  - Codex design audit, part 1 of 3 (claims and tokens): ended, 1 blocker, 4 majors, 4 minors. The code was read for AKD-01 (a pending decision counts as an approval), 02 (a week strip without a tab stop), 03 (empty Expo fonts pass) and 05 (an incomplete email set passes): right as described, not run yet. AKD-04 is the open owner question about the Hero classes. AKD-06 to 09 are not judged yet. Parts 2 and 3 are running.
+  - `ds-design-auditor` and `ds-tech-auditor`: running in `wt-ds2-t5.3-look` and `wt-ds2-t5.3-tech`.
+- **T5.4a is running** (PD-176): fixes for the first of these, branch `agent/claude/ds2-t5.4a`, brief `.scratch/notes/brief-t5.4a.md`. It is joined after T5.3.
+- **Next:** collect the readers, join T5.3, then the rest of T5.4 (one fix pass, re-check of blockers and majors by a fresh reviewer, ARIA snapshots, full gate into `gate-3`), T5.5, T5.6.
 
 ## Waits for the owner (no task waits for these)
 
