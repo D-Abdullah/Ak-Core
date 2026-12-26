@@ -766,7 +766,7 @@
       "effort": "M",
       "check": "Six runs per skill",
       "done": "Better with than without, or rewritten once",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "S3",
@@ -785,7 +785,7 @@
       "effort": "H",
       "check": "Six runs per skill",
       "done": "Better with than without, or rewritten once",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "S4",
