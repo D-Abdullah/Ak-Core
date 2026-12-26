@@ -24,7 +24,7 @@
       <div class="ak-actionlayout__main">
         <section class="ak-txn-group" aria-labelledby="{{id:w}}">
           <div class="ak-txn-group__head"><h2 class="heading-sm" id="{{id:w}}">{{t:المطلوب|What you ask for}}</h2><a class="ak-link body-sm" data-standalone href="#">{{t:تعديل|Change}}<span class="ak-sr-only"> {{t:المطلوب|what you ask for}}</span></a></div>
-          <dl class="ak-dl body-md"><dt>{{t:النوع|Type}}</dt><dd>{{t:مراجعة التقرير السنوي، مع مراجعة ثانية|Annual report review, with a second review}}</dd><dt>{{t:المشروع|Project}}</dt><dd>{{t:مشروع أطلس|Project Atlas}}</dd><dt>{{t:ملاحظة|Note}}</dt><dd>{{t:المطلوب تأكيد الأرقام في الصفحة 12 قبل الطباعة.|Please confirm the figures on page 12 before printing.}}</dd></dl>
+          <dl class="ak-dl body-md"><dt>{{t:النوع|Type}}</dt><dd>{{t:مراجعة التقرير السنوي، مع مراجعة ثانية|Annual report review, with a second review}}</dd><dt>{{t:المشروع|Project}}</dt><dd>{{t:مشروع أطلس|Project Atlas}}</dd><dt>{{t:ملاحظة|Note}}</dt><dd>{{t:المطلوب تأكيد الأرقام في الصفحة 12 قبل الطباعة.|Please confirm the figures on page 12 before printing.}}</dd><dt>{{t:إضافة|Add-on}}</dt><dd>{{t:تصدير البيانات: الأرقام المراجَعة في جدول واحد|Data export: checked figures in one spreadsheet}}</dd></dl>
         </section>
         <section class="ak-txn-group" aria-labelledby="{{id:f}}">
           <div class="ak-txn-group__head"><h2 class="heading-sm" id="{{id:f}}">{{t:الملفات|Files}}</h2><a class="ak-link body-sm" data-standalone href="#">{{t:تعديل|Change}}<span class="ak-sr-only"> {{t:الملفات|the files}}</span></a></div>
@@ -42,7 +42,7 @@
       </div>
       <div class="ak-actionbar" role="group" aria-label="{{t:المبلغ والمتابعة|Amount and next step}}">
         <div class="ak-actionbar__info"><p class="ak-actionbar__label caption">{{t:الإجمالي، شامل الضريبة والرسوم|Total with tax and fee}}</p><p class="ak-actionbar__value heading-sm"><bdi>{{money:949.50}}</bdi></p></div>
-        <div class="ak-actionbar__actions"><button class="ak-btn" data-variant="primary" type="submit" form="{{id:c}}">{{t:المتابعة إلى الدفع|Continue to payment}}</button></div>
+        <div class="ak-actionbar__actions"><button class="ak-btn" data-variant="primary" type="submit" form="{{id:c}}">{{t:متابعة للدفع|Continue to payment}}</button></div>
         <p class="ak-actionbar__note caption">{{t:أسعار للعرض.|Sample prices.}}</p>
       </div>
     </div></div>

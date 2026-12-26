@@ -4,7 +4,7 @@
 <p class="pv-title overline">{{t:قالب التجهيز الأول|Onboarding template}}</p>
 <div class="ak-shell ak-acc" data-ak-platform="web" data-ak-component="TemplateOnboarding" data-ak-variant="default">
   <a class="ak-skip-link ak-sr-only label" href="#{{id:main}}">{{t:انتقل إلى المحتوى|Skip to content}}</a>
-  <header class="ak-topnav ak-night body-md" data-theme="dark"><a class="ak-topnav__brand" href="#" title="{{t:اسم العلامة|Brand name}}">{{t:اسم العلامة|Brand name}}</a><nav aria-label="{{t:التنقل الرئيسي|Main}}"><ul class="ak-topnav__list"><li><a class="ak-topnav__link" href="#">{{t:الرئيسية|Home}}</a></li><li><a class="ak-topnav__link" href="#">{{t:المشاريع|Projects}}</a></li><li><a class="ak-topnav__link" href="#">{{t:المساعدة|Help}}</a></li></ul></nav><div class="ak-topnav__actions"><a class="ak-btn" data-variant="ghost" href="#" lang="{{t:en|ar}}" hreflang="{{t:en|ar}}">{{icon:globe}}<span>{{t:English|العربية}}</span></a><a class="ak-iconbtn ak-topnav__keep" data-variant="ghost" href="#" aria-label="{{t:حسابي: ليلى حسن|My account: Layla Hassan}}"><span class="ak-avatar" data-size="sm" aria-hidden="true">{{t:لح|LH}}</span></a><button type="button" class="ak-iconbtn ak-topnav__menu ak-topnav__keep" data-variant="ghost" aria-label="{{t:القائمة|Menu}}" popovertarget="{{id:m}}" commandfor="{{id:m}}" command="show-modal">{{icon:menu}}</button></div></header>
+  <header class="ak-topnav ak-night body-md" data-theme="dark"><a class="ak-topnav__brand" href="#" title="{{t:اسم العلامة|Brand name}}">{{t:اسم العلامة|Brand name}}</a><nav aria-label="{{t:التنقل الرئيسي|Main}}"><ul class="ak-topnav__list"><li><a class="ak-topnav__link" href="#">{{t:الرئيسية|Home}}</a></li><li><a class="ak-topnav__link" href="#">{{t:المشاريع|Projects}}</a></li><li><a class="ak-topnav__link" href="#">{{t:المساعدة|Help}}</a></li></ul></nav><div class="ak-topnav__actions"><a class="ak-btn" data-variant="ghost" href="#" lang="{{t:en|ar}}" hreflang="{{t:en|ar}}">{{icon:globe}}<span>{{t:English|العربية}}</span></a><a class="ak-iconbtn ak-topnav__keep" data-variant="ghost" href="#" aria-label="{{t:حسابي|My account}}" data-ak-account data-ak-named="{{t:حسابي: #name|My account: #name}}"><span class="ak-avatar" data-size="sm" data-tone="neutral" aria-hidden="true">{{icon:user}}</span></a><button type="button" class="ak-iconbtn ak-topnav__menu ak-topnav__keep" data-variant="ghost" aria-label="{{t:القائمة|Menu}}" popovertarget="{{id:m}}" commandfor="{{id:m}}" command="show-modal">{{icon:menu}}</button></div></header>
   <dialog class="ak-drawer body-md" popover id="{{id:m}}" closedby="any" aria-label="{{t:القائمة|Menu}}">
     <div class="ak-drawer__header"><span class="ak-topnav__brand" title="{{t:اسم العلامة|Brand name}}">{{t:اسم العلامة|Brand name}}</span><button type="button" class="ak-iconbtn" data-variant="ghost" aria-label="{{t:إغلاق القائمة|Close menu}}" popovertarget="{{id:m}}" popovertargetaction="hide" commandfor="{{id:m}}" command="close" autofocus>{{icon:close}}</button></div>
     <nav class="ak-drawer__body" aria-label="{{t:قائمة الموقع|Site menu}}"><ul class="ak-navlist">
@@ -82,6 +82,15 @@ document.querySelectorAll('[data-ak-component="TemplateOnboarding"]:not([data-re
   }
   var at = 1;
   var notSet = one('[data-ak-out]').textContent;
+  // Until a name is saved the avatar is a neutral figure. A saved name gives its initials: two in Latin script, one in Arabic,
+  // because Arabic letters join and two initials would read as a word.
+  function showName(name) {
+    var link = one('[data-ak-account]'), avatar = link.querySelector('.ak-avatar');
+    var words = name.split(/\s+/), first = Array.from(words[0])[0], last = words.length > 1 ? Array.from(words[words.length - 1])[0] : '';
+    avatar.textContent = /\p{Script=Arabic}/u.test(first) ? first : (first + last).toUpperCase();
+    avatar.removeAttribute('data-tone');
+    link.setAttribute('aria-label', link.dataset.akNamed.replace('#name', function () { return name; }));
+  }
   function step(next) {
     at = next;
     root.querySelectorAll('[data-ak-step]').forEach(function (part) { part.hidden = +part.dataset.akStep !== next; });
@@ -101,7 +110,8 @@ document.querySelectorAll('[data-ak-component="TemplateOnboarding"]:not([data-re
   function save(form) {
     if (at === 1) {
       if (!checkAll(form)) return;
-      keep('fullname', form.elements.fullname.value.trim()); keep('role', form.elements.role.value.trim());
+      var name = form.elements.fullname.value.trim();
+      keep('fullname', name); keep('role', form.elements.role.value.trim()); showName(name);
     } else {
       var group = form.querySelector('[data-ak-pick]'), picked = group.querySelector('input:checked'), error = group.querySelector('.ak-field__error');
       error.hidden = !!picked;

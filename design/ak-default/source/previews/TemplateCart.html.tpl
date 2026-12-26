@@ -60,7 +60,7 @@
           <p class="ak-sr-only" role="status" data-com-said data-removed="{{t:حُذف: #title. الإجمالي الآن #n|Removed: #title. The total is now #n}}" data-restored="{{t:عاد إلى السلة: #title. الإجمالي الآن #n|Restored: #title. The total is now #n}}" data-total="{{t:الإجمالي الآن #n|The total is now #n}}"></p>
         </div>
         <section class="ak-breakdown body-sm" aria-labelledby="{{id:sum}}" data-com-summary>
-          <h2 class="heading-sm" id="{{id:sum}}">{{t:ملخص المبلغ|Order summary}}</h2>
+          <h2 class="heading-sm" id="{{id:sum}}">{{t:الملخص|Summary}}</h2>
           <ul class="ak-breakdown__lines">
             <li class="ak-breakdown__line"><span>{{t:المجموع قبل الضريبة|Subtotal}}</span><span class="ak-breakdown__amount" data-com-sub><bdi>{{money:900}}</bdi></span></li>
             <li class="ak-breakdown__line" data-kind="discount"><span>{{t:خصم العضوية|Member discount}}</span><span class="ak-breakdown__amount" data-com-discount><bdi>{{money:-90}}</bdi></span></li>
@@ -105,7 +105,7 @@ document.querySelectorAll('[data-com-cart]').forEach(function (cart) {
       line.querySelector('[data-com-amount] bdi').textContent = money(amount);
       sum += amount; live++;
     });
-    // members get a tenth off, tax is counted on what is left, and the processing fee of 18 is charged once per order
+    // members get a tenth off, tax is counted on what is left, and the processing fee of 18 is charged once per request
     var discount = Math.round(sum * 10) / 100, tax = Math.round((sum - discount) * 15) / 100, total = sum - discount + tax + 18;
     show('[data-com-sub]', sum); show('[data-com-discount]', -discount); show('[data-com-tax]', tax); show('[data-com-total]', total);
     // nothing left to pay for: the sum and the way to the checkout go, the empty state comes

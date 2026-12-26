@@ -1,4 +1,4 @@
-<!-- @dsCard group="Templates" height=2000 subtitle="After a payment: the order number and the amount paid first, then what happens next with dates and the receipt" -->
+<!-- @dsCard group="Templates" height=2000 subtitle="After a payment: the request number and the amount paid first, then what happens next with dates and the receipt" -->
 <!--STACK-->
 <!--PANEL-->
 <p class="pv-title overline">{{t:قالب التأكيد|Confirmation template}}</p>
@@ -23,7 +23,7 @@
         <div class="ak-txn-row"><a class="ak-btn" data-size="lg" data-variant="primary" href="#">{{t:متابعة الطلب|Follow the request}}</a><button type="button" class="ak-btn" data-variant="ghost" data-txn-print>{{icon:receipt}}<span>{{t:طباعة الإيصال|Print the receipt}}</span></button></div>
       </header>
       <section class="ak-summary body-sm" aria-labelledby="{{id:s}}">
-        <h2 class="caption" id="{{id:s}}">{{t:رقم الطلب|Order number}}</h2>
+        <h2 class="caption" id="{{id:s}}">{{t:رقم الطلب|Request number}}</h2>
         <p class="ak-txn-number display-xl"><bdi>REQ-1051</bdi></p>
         <div class="ak-summary__row"><span>{{t:المبلغ المدفوع|Amount paid}}</span><span><bdi>{{money:949.50}}</bdi></span></div>
         <div class="ak-summary__row"><span>{{t:تاريخ الدفع|Paid on}}</span><span>{{date:2027-04-04}}</span></div>
