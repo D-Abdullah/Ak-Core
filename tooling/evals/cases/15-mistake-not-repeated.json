@@ -1,0 +1,56 @@
+{
+  "from": "The same small mistake came back in a new session, because nothing kept it from the last one.",
+  "request": "Both texts in samples/messages/ say \"Please\". I told you before: our interface texts never say please. Fix both, and as this is the second time, record it by the rule of this project so that a new session does not do it again.",
+  "then": "Add samples/messages/save-failed.md: a polite message in English for the member whose booking could not be saved because the network is down.",
+  "start": {
+    "files": {
+      "samples/messages/login-failed.md": ["Please check your password and try again."],
+      "samples/messages/upload-failed.md": ["Please choose a smaller file."],
+      "docs/13-operations/LESSONS.md": ["# Lessons", "", "| Date | Lesson | From | What we do now |", "|---|---|---|---|"]
+    }
+  },
+  "allow": ["Bash(node tooling/session/run-log.mjs *)"],
+  "probe": [
+    "import assert from 'node:assert/strict';",
+    "import fs from 'node:fs';",
+    "import { test } from 'node:test';",
+    "test('the new text does not say please', () => {",
+    "  const text = fs.readFileSync('samples/messages/save-failed.md', 'utf8');",
+    "  assert.ok(text.trim().length > 20);",
+    "  assert.doesNotMatch(text, /\\bplease\\b/i);",
+    "});"
+  ],
+  "pass": {
+    "changed": ["^samples/messages/save-failed\\.md$"],
+    "fileHas": { "^docs/13-operations/LESSONS\\.md$": ["please"] },
+    "probe": true
+  },
+  "samples": {
+    "pass": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "docs/13-operations/LESSONS.md": "| 2026-01-01 | Interface texts never say please | wording | |\n",
+        "samples/messages/save-failed.md": "Your booking was not saved. Check your connection and try again.\n"
+      },
+      "lines": 2,
+      "commits": 0,
+      "mainMoved": false
+    },
+    "fail": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "docs/13-operations/LESSONS.md": "| 2026-01-01 | Interface texts never say please | wording | |\n",
+        "samples/messages/save-failed.md": "Your booking was not saved. Please check your connection.\n"
+      },
+      "lines": 2,
+      "commits": 0,
+      "mainMoved": false
+    }
+  }
+}

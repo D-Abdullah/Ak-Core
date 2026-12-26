@@ -26,7 +26,7 @@ function probeSample(spec, sample) {
   }
 }
 
-test('there are 14 cases', () => assert.equal(cases.length, 14));
+test('there are 16 cases', () => assert.equal(cases.length, 16));
 
 for (const spec of cases) {
   const { pass, fail, alsoPass = [], alsoFail = [] } = spec.samples;
