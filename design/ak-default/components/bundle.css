@@ -2499,6 +2499,11 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 }
 .ak-txn-form { max-inline-size: none; }
 
+/* A document description is a sentence with codes in it, so it flows as text: as flex items the brackets would stand apart from their code.
+   The date of the change log, the one table of the document that does not print by rows, stays on one line. */
+[data-ak-component="TemplateDocument"] .ak-dl dd { display: block; }
+[data-ak-component="TemplateDocument"] .ak-table-wrap:not([data-print]) td:nth-child(2) { white-space: nowrap; }
+
 /* ── Paper: a receipt and a document carry their content only, no button, no footer and no demo state. The receipt fits one A4 page. ── */
 @media print {
   [data-ak-component="TemplateDocument"][data-ak-variant="states"], [data-ak-component="TemplateDocument"] .ak-footer,

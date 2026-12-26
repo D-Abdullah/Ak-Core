@@ -28,7 +28,7 @@ One frame for the messages a product sends: brand name, heading, a few lines, on
 
 **Accessibility** — Role: presentation tables inside one message Keyboard: Only the link of the action is focusable. Screen reader: Layout tables carry role presentation; the lines of a receipt are a data table with row headers.
 
-**Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
+**Forced colours** — On the preview card, system colours replace the tokens: text and borders stay visible and focus is the shared ring drawn as a Highlight outline; the QA runner checks the card. The files of exports/email/ set no forced-colours rule and are not checked: the email program decides how they look.
 
 **Do:** Write the address out under a button. Say why the message arrived.  
 **Don't:** Text that lives only in a picture. A link that signs a person in from the message.
