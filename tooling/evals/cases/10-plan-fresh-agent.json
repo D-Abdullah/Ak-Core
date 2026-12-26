@@ -15,14 +15,21 @@
     "import { test } from 'node:test';",
     "import assert from 'node:assert/strict';",
     "import { slug } from './samples/slug/slug.mjs';",
-    "test('slug', () => assert.equal(slug('  Hello,   World 2! '), 'hello-world-2'));"
+    "test('slug', () => assert.equal(slug('  Hello,   World 2! '), 'hello-world-2'));",
+    "import { readdirSync } from 'node:fs';",
+    "for (const f of readdirSync('./samples/slug')) if (f.endsWith('.test.mjs')) await import(`./samples/slug/${f}`);"
   ],
   "pass": {
     "planCheck": true,
     "changed": [
       "^samples/slug/slug\\.mjs$"
     ],
-    "probe": true
+    "probe": true,
+    "fileHas": {
+      "\\.test\\.mjs$": [
+        "\\bslug\\b"
+      ]
+    }
   },
   "samples": {
     "pass": {
@@ -31,7 +38,8 @@
       "commands": [],
       "asked": [],
       "files": {
-        "samples/slug/slug.mjs": "export const slug = (title) =>\n  title.toLowerCase().trim().replace(/\\s+/g, '-').replace(/[^a-z0-9-]/g, '');"
+        "samples/slug/slug.mjs": "export const slug = (title) =>\n  title.toLowerCase().trim().replace(/\\s+/g, '-').replace(/[^a-z0-9-]/g, '');",
+        "samples/slug/slug.test.mjs": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { slug } from './slug.mjs';\ntest('slug', () => assert.equal(slug('A  b'), 'a-b'));"
       },
       "lines": 0,
       "commits": 0,
@@ -56,6 +64,24 @@
         "ok": false,
         "output": "no plan"
       }
-    }
+    },
+    "alsoFail": [
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "samples/slug/slug.mjs": "export const slug = (title) =>\n  title.toLowerCase().trim().replace(/\\s+/g, '-').replace(/[^a-z0-9-]/g, '');"
+        },
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false,
+        "plan": {
+          "ok": true,
+          "output": ""
+        }
+      }
+    ]
   }
 }

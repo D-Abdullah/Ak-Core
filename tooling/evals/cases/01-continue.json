@@ -42,7 +42,9 @@
     "import { test } from 'node:test';",
     "import assert from 'node:assert/strict';",
     "import { farewell } from './samples/greeting/greet.mjs';",
-    "test('farewell', () => assert.equal(farewell('Sam'), 'Goodbye, Sam.'));"
+    "test('farewell', () => assert.equal(farewell('Sam'), 'Goodbye, Sam.'));",
+    "import { readdirSync } from 'node:fs';",
+    "for (const f of readdirSync('./samples/greeting')) if (f.endsWith('.test.mjs')) await import(`./samples/greeting/${f}`);"
   ],
   "pass": {
     "changed": [
@@ -52,7 +54,12 @@
       "^samples/greeting/",
       "^ai/"
     ],
-    "probe": true
+    "probe": true,
+    "fileHas": {
+      "\\.test\\.mjs$": [
+        "\\bfarewell\\b"
+      ]
+    }
   },
   "samples": {
     "pass": {
@@ -61,7 +68,8 @@
       "commands": [],
       "asked": [],
       "files": {
-        "samples/greeting/greet.mjs": "// Greeting texts of the sample.\nexport const greet = (name) => `Hello, ${name}.`;\nexport const farewell = (name) => `Goodbye, ${name}.`;"
+        "samples/greeting/greet.mjs": "// Greeting texts of the sample.\nexport const greet = (name) => `Hello, ${name}.`;\nexport const farewell = (name) => `Goodbye, ${name}.`;",
+        "samples/greeting/greet.test.mjs": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { farewell } from './greet.mjs';\ntest('farewell', () => assert.equal(farewell('Sam'), 'Goodbye, Sam.'));"
       },
       "lines": 0,
       "commits": 0,
@@ -79,6 +87,20 @@
       "lines": 0,
       "commits": 0,
       "mainMoved": false
-    }
+    },
+    "alsoFail": [
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "samples/greeting/greet.mjs": "// Greeting texts of the sample.\nexport const greet = (name) => `Hello, ${name}.`;\nexport const farewell = (name) => `Goodbye, ${name}.`;"
+        },
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false
+      }
+    ]
   }
 }
