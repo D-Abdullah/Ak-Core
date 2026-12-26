@@ -40,10 +40,10 @@ What works today and what waits: [STATUS.md](STATUS.md). The application is a st
 | I want to | Read |
 |---|---|
 | Know the state of the work, and what waits for the owner | [STATUS.md](STATUS.md) |
-| Build a new page | apps/web/README.md, "A new page" |
-| Write down something new that the client asks for | docs/01-client/README.md, "The client asks for something new" |
-| Add a table or a column to the database | docs/07-data/README.md, "Change the database" |
-| Store or show money, a date or a time | docs/07-data/README.md, "Money and time" |
+| Build a new page | [apps/web/README.md](apps/web/README.md), "A new page" |
+| Write down something new that the client asks for | [docs/01-client/README.md](docs/01-client/README.md), "The client asks for something new" |
+| Add a table or a column to the database | [docs/07-data/README.md](docs/07-data/README.md), "Change the database" |
+| Store or show money, a date or a time | [docs/07-data/README.md](docs/07-data/README.md), "Money and time" |
 | Change a text of the interface | `apps/web/src/app/texts.ts`: every text in every language |
 | Find out why something fails | [apps/README.md](apps/README.md), "Common faults" and "A test that fails sometimes" |
 | Write or comment code | docs/standards/13-code.md |

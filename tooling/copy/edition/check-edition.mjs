@@ -51,7 +51,10 @@ const PLAIN = new Set([
   'git config core.hooksPath .githooks', 'git push --dry-run origin HEAD:master', 'git push --no-verify', 'design/', 'docs/',
 ]);
 // Files of the document tree and the skeleton that the edition may link to.
-const OUTSIDE_EDITION = ['apps/README.md', 'docs/README.md', 'docs/15-plan/README.md'];
+const OUTSIDE_EDITION = [
+  'apps/README.md', 'apps/web/README.md', 'docs/README.md', 'docs/01-client/README.md', 'docs/07-data/README.md',
+  'docs/15-plan/README.md',
+];
 const ALLOWED_HOSTS = ['docs.github.com'];
 
 const AK_CORE_ONLY = [
