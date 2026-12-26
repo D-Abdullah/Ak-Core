@@ -4,20 +4,31 @@
     - paragraph: جارٍ التحميل
     - status: جارٍ تحميل الطلبات
     - heading "الطلبات" [level=2]
-    - button "طلب جديد"
-    - searchbox "بحث في الطلبات"
-    - button "تصفية ، عامل واحد مفعّل"
-    - text: مارس 2027
-    - button "إزالة مارس 2027"
+    - paragraph: مشروع أطلس ومشروع الأرز · بيانات للعرض
+    - button "ابدأ طلبًا"
+    - searchbox "ابحث في الطلبات"
+    - group "اعرض":
+      - text: اعرض
+      - radio "الكل" [checked]
+      - text: الكل
+      - radio "معي"
+      - text: معي
+      - radio "بلا مسؤول"
+      - text: بلا مسؤول
+      - radio "تنتظر"
+      - text: تنتظر
     - region "جارٍ تحميل الطلبات":
-      - table:
+      - table "الطلبات":
+        - caption: الطلبات
         - rowgroup:
-          - row "رقم الطلب مقدّم الطلب تاريخ الاستحقاق الحالة الإجمالي (¤)":
-            - columnheader "رقم الطلب"
-            - columnheader "مقدّم الطلب"
-            - columnheader "تاريخ الاستحقاق"
+          - row "تحديد الطلب الرقم من المسؤول الحالة الرد قبل":
+            - columnheader "تحديد"
+            - columnheader "الطلب"
+            - columnheader "الرقم"
+            - columnheader "من"
+            - columnheader "المسؤول"
             - columnheader "الحالة"
-            - columnheader "الإجمالي (¤)"
+            - columnheader "الرد قبل"
         - rowgroup:
           - row:
             - cell
@@ -25,7 +36,19 @@
             - cell
             - cell
             - cell
+            - cell
+            - cell
           - row:
+            - cell
+            - cell
+            - cell
+            - cell
+            - cell
+            - cell
+            - cell
+          - row:
+            - cell
+            - cell
             - cell
             - cell
             - cell
@@ -34,52 +57,59 @@
   - region "أول استخدام":
     - paragraph: أول استخدام
     - heading "الطلبات" [level=2]
+    - paragraph: مشروع أطلس ومشروع الأرز · بيانات للعرض
     - heading "لا توجد طلبات بعد" [level=3]
-    - paragraph: يظهر هنا كل طلب يُرسَل أو يُضاف يدويًا، مع حالته وموعد استحقاقه.
+    - paragraph: يظهر هنا كل طلب يُرسَل أو يُضاف يدويًا، مع حالته وموعد الرد.
     - button "إضافة طلب"
   - region "لا نتائج":
     - paragraph: لا نتائج
     - heading "الطلبات" [level=2]
-    - button "طلب جديد"
-    - searchbox "بحث في الطلبات"
-    - button "تصفية ، عامل واحد مفعّل"
-    - text: مارس 2028
-    - button "إزالة مارس 2028"
-    - status: لا توجد نتائج
-    - region "نتائج البحث":
-      - table:
-        - rowgroup:
-          - row "رقم الطلب مقدّم الطلب تاريخ الاستحقاق الحالة الإجمالي (¤)":
-            - columnheader "رقم الطلب"
-            - columnheader "مقدّم الطلب"
-            - columnheader "تاريخ الاستحقاق"
-            - columnheader "الحالة"
-            - columnheader "الإجمالي (¤)"
-        - rowgroup:
-          - row "لا توجد طلبات تطابق «مارس 2028» مسح عوامل التصفية":
-            - cell "لا توجد طلبات تطابق «مارس 2028» مسح عوامل التصفية":
-              - paragraph: لا توجد طلبات تطابق «مارس 2028»
-              - button "مسح عوامل التصفية"
+    - paragraph: مشروع أطلس ومشروع الأرز · بيانات للعرض
+    - button "ابدأ طلبًا"
+    - searchbox "ابحث في الطلبات": مخازن
+    - group "اعرض":
+      - text: اعرض
+      - radio "الكل" [checked]
+      - text: الكل
+      - radio "معي"
+      - text: معي
+      - radio "بلا مسؤول"
+      - text: بلا مسؤول
+      - radio "تنتظر"
+      - text: تنتظر
+    - status: "المعروض: 0 من 6"
+    - heading "لا طلبات تطابق بحثك" [level=3]
+    - paragraph: جرّب اسمًا آخر، أو اعرض كل الطلبات.
+    - button "اعرض كل الطلبات"
   - region "تعذّر التحميل":
     - paragraph: تعذّر التحميل
     - heading "الطلبات" [level=2]
-    - button "طلب جديد"
-    - searchbox "بحث في الطلبات"
-    - button "تصفية ، عامل واحد مفعّل"
-    - text: مارس 2027
-    - button "إزالة مارس 2027"
+    - paragraph: مشروع أطلس ومشروع الأرز · بيانات للعرض
+    - button "ابدأ طلبًا"
+    - searchbox "ابحث في الطلبات"
+    - group "اعرض":
+      - text: اعرض
+      - radio "الكل" [checked]
+      - text: الكل
+      - radio "معي"
+      - text: معي
+      - radio "بلا مسؤول"
+      - text: بلا مسؤول
+      - radio "تنتظر"
+      - text: تنتظر
     - alert:
       - heading "تعذّر تحميل الطلبات" [level=3]
-      - paragraph: الخادم لم يرد في الوقت المحدد. عوامل التصفية محفوظة، ولم يتغير أي شيء.
+      - paragraph: الخادم لم يرد في الوقت المحدد. بحثك محفوظ، ولم يتغير أي شيء.
       - button "إعادة التحميل"
-      - paragraph: "رقم المرجع للدعم: ERR-7F3A-21"
+      - paragraph: "رقم المرجع للدعم: 7F3A-2210"
   - region "لا صلاحية":
     - paragraph: لا صلاحية
     - heading "الطلبات" [level=2]
+    - paragraph: مشروع أطلس ومشروع الأرز · بيانات للعرض
     - heading "ليست لديك صلاحية لعرض الطلبات" [level=3]
     - paragraph: دورك الحالي «محاسب». يمكن لمالك الحساب منحك هذه الصلاحية.
     - button "طلب الصلاحية"
-    - link "العودة إلى النظرة العامة":
+    - link "العودة إلى «اليوم»":
       - /url: "#"
 - region "English":
   - paragraph: Admin list states
@@ -87,20 +117,31 @@
     - paragraph: Loading
     - status: Loading requests
     - heading "Requests" [level=2]
-    - button "New request"
+    - paragraph: Project Atlas and Project Cedar · Sample data
+    - button "Start a request"
     - searchbox "Search requests"
-    - button "Filter , 1 active"
-    - text: March 2027
-    - button "Remove March 2027"
+    - group "Show":
+      - text: Show
+      - radio "All" [checked]
+      - text: All
+      - radio "Mine"
+      - text: Mine
+      - radio "Unassigned"
+      - text: Unassigned
+      - radio "Waiting"
+      - text: Waiting
     - region "Loading requests":
-      - table:
+      - table "Requests":
+        - caption: Requests
         - rowgroup:
-          - row "Request Requester Due date Status Total (¤)":
+          - row "Selection Request Number From With Status Reply by":
+            - columnheader "Selection"
             - columnheader "Request"
-            - columnheader "Requester"
-            - columnheader "Due date"
+            - columnheader "Number"
+            - columnheader "From"
+            - columnheader "With"
             - columnheader "Status"
-            - columnheader "Total (¤)"
+            - columnheader "Reply by"
         - rowgroup:
           - row:
             - cell
@@ -108,7 +149,19 @@
             - cell
             - cell
             - cell
+            - cell
+            - cell
           - row:
+            - cell
+            - cell
+            - cell
+            - cell
+            - cell
+            - cell
+            - cell
+          - row:
+            - cell
+            - cell
             - cell
             - cell
             - cell
@@ -117,50 +170,57 @@
   - region "First use":
     - paragraph: First use
     - heading "Requests" [level=2]
+    - paragraph: Project Atlas and Project Cedar · Sample data
     - heading "No requests yet" [level=3]
-    - paragraph: When someone sends a request or you add one by hand, it shows here with its status and due date.
+    - paragraph: When someone sends a request or you add one by hand, it shows here with its status and reply date.
     - button "Add a request"
   - region "No results":
     - paragraph: No results
     - heading "Requests" [level=2]
-    - button "New request"
-    - searchbox "Search requests"
-    - button "Filter , 1 active"
-    - text: March 2028
-    - button "Remove March 2028"
-    - status: 0 results
-    - region "Search results":
-      - table:
-        - rowgroup:
-          - row "Request Requester Due date Status Total (¤)":
-            - columnheader "Request"
-            - columnheader "Requester"
-            - columnheader "Due date"
-            - columnheader "Status"
-            - columnheader "Total (¤)"
-        - rowgroup:
-          - row "No requests match \"March 2028\" Clear filters":
-            - cell "No requests match \"March 2028\" Clear filters":
-              - paragraph: No requests match "March 2028"
-              - button "Clear filters"
+    - paragraph: Project Atlas and Project Cedar · Sample data
+    - button "Start a request"
+    - searchbox "Search requests": warehouse
+    - group "Show":
+      - text: Show
+      - radio "All" [checked]
+      - text: All
+      - radio "Mine"
+      - text: Mine
+      - radio "Unassigned"
+      - text: Unassigned
+      - radio "Waiting"
+      - text: Waiting
+    - status: Showing 0 of 6
+    - heading "No requests match" [level=3]
+    - paragraph: Try another name, or show every request.
+    - button "Show all requests"
   - region "Load failed":
     - paragraph: Load failed
     - heading "Requests" [level=2]
-    - button "New request"
+    - paragraph: Project Atlas and Project Cedar · Sample data
+    - button "Start a request"
     - searchbox "Search requests"
-    - button "Filter , 1 active"
-    - text: March 2027
-    - button "Remove March 2027"
+    - group "Show":
+      - text: Show
+      - radio "All" [checked]
+      - text: All
+      - radio "Mine"
+      - text: Mine
+      - radio "Unassigned"
+      - text: Unassigned
+      - radio "Waiting"
+      - text: Waiting
     - alert:
       - heading "Couldn't load requests" [level=3]
-      - paragraph: The server didn't respond in time. Your filters are kept and nothing was changed.
+      - paragraph: The server didn't respond in time. Your search is kept and nothing was changed.
       - button "Reload"
-      - paragraph: "Support reference: ERR-7F3A-21"
+      - paragraph: "Support reference: 7F3A-2210"
   - region "No access":
     - paragraph: No access
     - heading "Requests" [level=2]
+    - paragraph: Project Atlas and Project Cedar · Sample data
     - heading "You don't have access to requests" [level=3]
     - paragraph: Your role is "Accountant". The account owner can grant this access.
     - button "Request access"
-    - link "Back to overview":
+    - link "Back to Today":
       - /url: "#"

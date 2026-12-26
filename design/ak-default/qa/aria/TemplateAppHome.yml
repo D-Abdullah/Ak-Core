@@ -1,17 +1,21 @@
 - region "العربية":
   - paragraph: قالب الشاشة الرئيسية للتطبيق
+  - button "ابدأ طلبًا"
   - button "الإشعارات، إشعار واحد جديد"
   - heading "أهلًا ليلى" [level=1]
   - main:
     - article:
-      - paragraph: الطلب القادم
-      - heading "مراجعة التقرير السنوي" [level=2]
-      - paragraph: الأحد 14 مارس، 8:00 م
-      - paragraph: الرد مستحق خلال 3 أيام
-      - button "الرد على المراجع"
-    - group "إجراءات سريعة":
-      - button "الملفات"
-      - button "طلب جديد"
+      - paragraph: ينتظر منك · الطلب 1042
+      - heading "تأكيد مخطط غرفة القراءة" [level=2]
+      - paragraph: يحتاج عمر إلى عرض مخرج الطوارئ قبل 3 مارس.
+      - button "أرسل العرض إلى عمر"
+    - list "طلباتك الأخرى":
+      - listitem:
+        - link "أرقام التقرير السنوي 2026 الطلب 1038 · قيد المراجعة":
+          - /url: "#"
+      - listitem:
+        - link "أرشفة ملفات 2025 الطلب 1031 · مؤكَّد":
+          - /url: "#"
   - navigation "الأقسام":
     - button "الرئيسية"
     - button "بحث"
@@ -19,18 +23,22 @@
     - button "حسابي"
 - region "English":
   - paragraph: APP home template
+  - button "Start a request"
   - button "Notifications, 1 new"
   - heading "Hi Layla" [level=1]
   - main:
     - article:
-      - paragraph: Next request
-      - heading "Annual report review" [level=2]
-      - paragraph: Sun 14 Mar, 8:00 PM
-      - paragraph: Reply due in 3 days
-      - button "Reply to the reviewer"
-    - group "Quick actions":
-      - button "Files"
-      - button "New request"
+      - paragraph: Waiting for you · Request 1042
+      - heading "Confirm the reading room floor plan" [level=2]
+      - paragraph: Omar needs the width of the emergency exit by 3 March.
+      - button "Send Omar the width"
+    - list "Your other requests":
+      - listitem:
+        - link "Figures for the annual report 2026 Request 1038 · In review":
+          - /url: "#"
+      - listitem:
+        - link "Archive the 2025 files Request 1031 · Confirmed":
+          - /url: "#"
   - navigation "Sections":
     - button "Home"
     - button "Search"

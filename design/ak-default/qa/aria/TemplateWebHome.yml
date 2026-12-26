@@ -117,6 +117,12 @@
         - /url: "#"
       - text: يستغرق بضع دقائق، ويمكنك حفظ مسودة.
   - text: © 2027 اسم العلامة
+  - link "الأسعار":
+    - /url: "#"
+  - link "من نحن":
+    - /url: "#"
+  - link "المدونة":
+    - /url: "#"
   - link "الخصوصية":
     - /url: "#"
   - link "إعدادات الخصوصية":
@@ -240,6 +246,12 @@
         - /url: "#"
       - text: It takes a few minutes, and you can save a draft.
   - text: © 2027 Brand name
+  - link "Pricing":
+    - /url: "#"
+  - link "About":
+    - /url: "#"
+  - link "Blog":
+    - /url: "#"
   - link "Privacy":
     - /url: "#"
   - link "Privacy settings":

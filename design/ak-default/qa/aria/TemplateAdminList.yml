@@ -1,138 +1,258 @@
 - region "العربية":
   - paragraph: قالب قائمة الإدارة
+  - link "انتقل إلى المحتوى":
+    - /url: "#templateadminlist-ar-main"
   - complementary:
-    - text: لوحة الإدارة
-    - navigation "الإدارة":
+    - text: اسم العلامة
+    - navigation "التنقل الرئيسي":
       - list:
         - listitem:
-          - link "نظرة عامة":
+          - link "اليوم":
             - /url: "#"
         - listitem:
           - link "الطلبات":
             - /url: "#"
         - listitem:
-          - link "الفواتير":
+          - link "المشاريع":
             - /url: "#"
+        - listitem:
+          - link "المساعد":
+            - /url: "#"
+        - listitem:
+          - link "المساعدة":
+            - /url: "#"
+    - link "English":
+      - /url: "#"
   - main:
     - heading "الطلبات" [level=1]
-    - button "طلب جديد"
-    - paragraph: هذا الشهر
-    - paragraph: "3"
-    - paragraph: قيمة الطلبات
-    - paragraph: ‏139,050 ¤
-    - paragraph: متأخرة
-    - paragraph: "0"
-    - searchbox "بحث في الطلبات"
-    - button "تصفية ، عامل واحد مفعّل"
-    - text: مارس 2027
-    - button "إزالة مارس 2027"
+    - paragraph: مشروع أطلس ومشروع الأرز · بيانات للعرض
+    - button "ابدأ طلبًا"
+    - searchbox "ابحث في الطلبات"
+    - group "اعرض":
+      - text: اعرض
+      - radio "الكل" [checked]
+      - text: الكل
+      - radio "معي"
+      - text: معي
+      - radio "بلا مسؤول"
+      - text: بلا مسؤول
+      - radio "تنتظر"
+      - text: تنتظر
+    - checkbox "حدّد كل المعروض"
+    - text: حدّد كل المعروض
+    - status: "المعروض: 6 من 6"
+    - status
     - region "جدول الطلبات":
-      - table "الطلبات (3)":
-        - caption: الطلبات (3)
+      - table "الطلبات":
+        - caption: الطلبات
         - rowgroup:
-          - row "رقم الطلب مقدّم الطلب تاريخ الاستحقاق الحالة الإجمالي (¤)":
-            - columnheader "رقم الطلب"
-            - columnheader "مقدّم الطلب"
-            - columnheader "تاريخ الاستحقاق"
+          - row "تحديد الطلب الرقم من المسؤول الحالة الرد قبل":
+            - columnheader "تحديد"
+            - columnheader "الطلب"
+            - columnheader "الرقم"
+            - columnheader "من"
+            - columnheader "المسؤول"
             - columnheader "الحالة"
-            - columnheader "الإجمالي (¤)"
+            - columnheader "الرد قبل"
         - rowgroup:
-          - row "REQ-2026-004812 ليلى حسن 14 مارس مؤكَّد 81,000.00":
-            - cell "REQ-2026-004812":
-              - link "REQ-2026-004812":
+          - row "تحديد الطلب 1042 تأكيد مخطط غرفة القراءة 1042 ليلى حسن عمر نبيل ينتظر معلومة 3 مارس 2027":
+            - cell "تحديد الطلب 1042":
+              - checkbox "تحديد الطلب 1042"
+            - cell "تأكيد مخطط غرفة القراءة":
+              - link "تأكيد مخطط غرفة القراءة":
                 - /url: "#"
+            - cell "1042"
             - cell "ليلى حسن"
-            - cell "14 مارس"
-            - cell "مؤكَّد"
-            - cell "81,000.00"
-          - row "REQ-2026-004815 شركة المثال المحدودة 19 مارس قيد المراجعة 45,600.00":
-            - cell "REQ-2026-004815":
-              - link "REQ-2026-004815":
+            - cell "عمر نبيل"
+            - cell "ينتظر معلومة"
+            - cell "3 مارس 2027":
+              - time: 3 مارس 2027
+          - row "تحديد الطلب 1045 تحديث سياسة السجلات 1045 ليلى حسن لا أحد بعد وصل 5 مارس 2027":
+            - cell "تحديد الطلب 1045":
+              - checkbox "تحديد الطلب 1045"
+            - cell "تحديث سياسة السجلات":
+              - link "تحديث سياسة السجلات":
                 - /url: "#"
+            - cell "1045"
+            - cell "ليلى حسن"
+            - cell "لا أحد بعد"
+            - cell "وصل"
+            - cell "5 مارس 2027":
+              - time: 5 مارس 2027
+          - row "تحديد الطلب 1039 قائمة فحص الجودة 1039 شركة المثال المحدودة عمر نبيل قيد المراجعة 7 مارس 2027":
+            - cell "تحديد الطلب 1039":
+              - checkbox "تحديد الطلب 1039"
+            - cell "قائمة فحص الجودة":
+              - link "قائمة فحص الجودة":
+                - /url: "#"
+            - cell "1039"
             - cell "شركة المثال المحدودة"
-            - cell "19 مارس"
+            - cell "عمر نبيل"
             - cell "قيد المراجعة"
-            - cell "45,600.00"
-          - row "REQ-2026-004821 ألكسندرا مونتغمري-ويتفيلد 14 مارس مؤكَّد 12,450.00":
-            - cell "REQ-2026-004821":
-              - link "REQ-2026-004821":
+            - cell "7 مارس 2027":
+              - time: 7 مارس 2027
+          - row "تحديد الطلب 1038 أرقام التقرير السنوي 2026 1038 ليلى حسن عمر نبيل قيد المراجعة 8 مارس 2027":
+            - cell "تحديد الطلب 1038":
+              - checkbox "تحديد الطلب 1038"
+            - cell "أرقام التقرير السنوي 2026":
+              - link "أرقام التقرير السنوي 2026":
                 - /url: "#"
-            - cell "ألكسندرا مونتغمري-ويتفيلد"
-            - cell "14 مارس"
+            - cell "1038"
+            - cell "ليلى حسن"
+            - cell "عمر نبيل"
+            - cell "قيد المراجعة"
+            - cell "8 مارس 2027":
+              - time: 8 مارس 2027
+          - row "تحديد الطلب 1036 لوحات أسماء المكاتب 1036 شركة المثال المحدودة لا أحد بعد وصل 9 مارس 2027":
+            - cell "تحديد الطلب 1036":
+              - checkbox "تحديد الطلب 1036"
+            - cell "لوحات أسماء المكاتب":
+              - link "لوحات أسماء المكاتب":
+                - /url: "#"
+            - cell "1036"
+            - cell "شركة المثال المحدودة"
+            - cell "لا أحد بعد"
+            - cell "وصل"
+            - cell "9 مارس 2027":
+              - time: 9 مارس 2027
+          - row "تحديد الطلب 1031 أرشفة ملفات 2025 1031 ليلى حسن عمر نبيل مؤكَّد 24 فبراير 2027":
+            - cell "تحديد الطلب 1031":
+              - checkbox "تحديد الطلب 1031"
+            - cell "أرشفة ملفات 2025":
+              - link "أرشفة ملفات 2025":
+                - /url: "#"
+            - cell "1031"
+            - cell "ليلى حسن"
+            - cell "عمر نبيل"
             - cell "مؤكَّد"
-            - cell "12,450.00"
-    - navigation "صفحات الطلبات":
-      - text: عرض 1–3 من 3
-      - list:
-        - listitem:
-          - link "1":
-            - /url: "#"
+            - cell "24 فبراير 2027":
+              - time: 24 فبراير 2027
 - region "English":
   - paragraph: Admin list template
+  - link "Skip to content":
+    - /url: "#templateadminlist-en-main"
   - complementary:
-    - text: Admin
-    - navigation "Admin":
+    - text: Brand name
+    - navigation "Main":
       - list:
         - listitem:
-          - link "Overview":
+          - link "Today":
             - /url: "#"
         - listitem:
           - link "Requests":
             - /url: "#"
         - listitem:
-          - link "Invoices":
+          - link "Projects":
             - /url: "#"
+        - listitem:
+          - link "Assistant":
+            - /url: "#"
+        - listitem:
+          - link "Help":
+            - /url: "#"
+    - link "العربية":
+      - /url: "#"
   - main:
     - heading "Requests" [level=1]
-    - button "New request"
-    - paragraph: This month
-    - paragraph: "3"
-    - paragraph: Requests value
-    - paragraph: ¤139,050
-    - paragraph: Overdue
-    - paragraph: "0"
+    - paragraph: Project Atlas and Project Cedar · Sample data
+    - button "Start a request"
     - searchbox "Search requests"
-    - button "Filter , 1 active"
-    - text: March 2027
-    - button "Remove March 2027"
+    - group "Show":
+      - text: Show
+      - radio "All" [checked]
+      - text: All
+      - radio "Mine"
+      - text: Mine
+      - radio "Unassigned"
+      - text: Unassigned
+      - radio "Waiting"
+      - text: Waiting
+    - checkbox "Select all shown"
+    - text: Select all shown
+    - status: Showing 6 of 6
+    - status
     - region "Requests table":
-      - table "Requests (3)":
-        - caption: Requests (3)
+      - table "Requests":
+        - caption: Requests
         - rowgroup:
-          - row "Request Requester Due date Status Total (¤)":
+          - row "Selection Request Number From With Status Reply by":
+            - columnheader "Selection"
             - columnheader "Request"
-            - columnheader "Requester"
-            - columnheader "Due date"
+            - columnheader "Number"
+            - columnheader "From"
+            - columnheader "With"
             - columnheader "Status"
-            - columnheader "Total (¤)"
+            - columnheader "Reply by"
         - rowgroup:
-          - row "REQ-2026-004812 Layla Hassan 14 Mar Confirmed 81,000.00":
-            - cell "REQ-2026-004812":
-              - link "REQ-2026-004812":
+          - row "Select request 1042 Confirm the reading room floor plan 1042 Layla Hassan Omar Nabil Waiting for a detail 3 Mar 2027":
+            - cell "Select request 1042":
+              - checkbox "Select request 1042"
+            - cell "Confirm the reading room floor plan":
+              - link "Confirm the reading room floor plan":
                 - /url: "#"
+            - cell "1042"
             - cell "Layla Hassan"
-            - cell "14 Mar"
-            - cell "Confirmed"
-            - cell "81,000.00"
-          - row "REQ-2026-004815 Example Organization Ltd. 19 Mar In review 45,600.00":
-            - cell "REQ-2026-004815":
-              - link "REQ-2026-004815":
+            - cell "Omar Nabil"
+            - cell "Waiting for a detail"
+            - cell "3 Mar 2027":
+              - time: 3 Mar 2027
+          - row "Select request 1045 Update the records policy 1045 Layla Hassan Nobody yet Received 5 Mar 2027":
+            - cell "Select request 1045":
+              - checkbox "Select request 1045"
+            - cell "Update the records policy":
+              - link "Update the records policy":
                 - /url: "#"
+            - cell "1045"
+            - cell "Layla Hassan"
+            - cell "Nobody yet"
+            - cell "Received"
+            - cell "5 Mar 2027":
+              - time: 5 Mar 2027
+          - row "Select request 1039 Quality checklist 1039 Example Organization Ltd. Omar Nabil In review 7 Mar 2027":
+            - cell "Select request 1039":
+              - checkbox "Select request 1039"
+            - cell "Quality checklist":
+              - link "Quality checklist":
+                - /url: "#"
+            - cell "1039"
             - cell "Example Organization Ltd."
-            - cell "19 Mar"
+            - cell "Omar Nabil"
             - cell "In review"
-            - cell "45,600.00"
-          - row "REQ-2026-004821 Alexandra Montgomery-Whitfield 14 Mar Confirmed 12,450.00":
-            - cell "REQ-2026-004821":
-              - link "REQ-2026-004821":
+            - cell "7 Mar 2027":
+              - time: 7 Mar 2027
+          - row "Select request 1038 Figures for the annual report 2026 1038 Layla Hassan Omar Nabil In review 8 Mar 2027":
+            - cell "Select request 1038":
+              - checkbox "Select request 1038"
+            - cell "Figures for the annual report 2026":
+              - link "Figures for the annual report 2026":
                 - /url: "#"
-            - cell "Alexandra Montgomery-Whitfield"
-            - cell "14 Mar"
+            - cell "1038"
+            - cell "Layla Hassan"
+            - cell "Omar Nabil"
+            - cell "In review"
+            - cell "8 Mar 2027":
+              - time: 8 Mar 2027
+          - row "Select request 1036 Name plates for the offices 1036 Example Organization Ltd. Nobody yet Received 9 Mar 2027":
+            - cell "Select request 1036":
+              - checkbox "Select request 1036"
+            - cell "Name plates for the offices":
+              - link "Name plates for the offices":
+                - /url: "#"
+            - cell "1036"
+            - cell "Example Organization Ltd."
+            - cell "Nobody yet"
+            - cell "Received"
+            - cell "9 Mar 2027":
+              - time: 9 Mar 2027
+          - row "Select request 1031 Archive the 2025 files 1031 Layla Hassan Omar Nabil Confirmed 24 Feb 2027":
+            - cell "Select request 1031":
+              - checkbox "Select request 1031"
+            - cell "Archive the 2025 files":
+              - link "Archive the 2025 files":
+                - /url: "#"
+            - cell "1031"
+            - cell "Layla Hassan"
+            - cell "Omar Nabil"
             - cell "Confirmed"
-            - cell "12,450.00"
-    - navigation "Request pages":
-      - text: Showing 1–3 of 3
-      - list:
-        - listitem:
-          - link "1":
-            - /url: "#"
+            - cell "24 Feb 2027":
+              - time: 24 Feb 2027
