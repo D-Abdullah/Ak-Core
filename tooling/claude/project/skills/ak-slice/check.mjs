@@ -12,12 +12,12 @@ const read = (path) => readFileSync(new URL(path, repo), 'utf8');
 /** Where a path of a copied project is kept here. */
 const HOMES = ['tooling/copy/skeleton/', 'tooling/copy/tree/', 'tooling/copy/'];
 const HERE = [
-  'apps/README.md', 'libs/domain/ping', 'apps/web/src/app/texts.ts', 'apps/web/src/app/api.ts', 'libs/ui', 'libs/ui-native',
+  'apps/README.md', 'apps/web', 'libs/domain/ping', 'apps/web/src/app/texts.ts', 'apps/web/src/app/api.ts', 'libs/ui', 'libs/ui-native',
   'scripts/app/page.test.mjs', 'scripts/app/flow-test.sh', 'libs/domain/ping/src/ping.flow.test.ts',
 ];
 // Also: files of a copied project that this repository keeps elsewhere or that the person makes.
-for (const path of [...HERE, 'docs/09-design/PAGE-MAP.md', 'scripts/docs/new.mjs', 'design/approved/', 'assets/icons/sprite.svg', 'tooling/code-rules/check.mjs']) MAY_BE_MISSING.add(path);
-MAY_BE_MISSING.add('platforms/expo/').add('http://127.0.0.1:47810');
+for (const path of [...HERE, 'docs/09-design/PAGE-MAP.md', 'docs/02-business/BRS.md', 'scripts/docs/new.mjs', 'design/approved/', 'assets/icons/sprite.svg', 'tooling/code-rules/check.mjs']) MAY_BE_MISSING.add(path);
+MAY_BE_MISSING.add('platforms/expo/').add('http://127.0.0.1:47810').add('apps/admin'); // apps/admin comes when it is needed
 
 const problems = (skill) => {
   const found = [];
@@ -28,9 +28,11 @@ const problems = (skill) => {
   if (!has('tooling/copy/code-rules/check.mjs') || !has('tooling/copy/scripts/docs/new.mjs')) found.push('a script of the copy is gone');
   const steps = /## Steps and time\n([\s\S]*?)\n## /.exec(skill)?.[1] ?? '';
   const rows = steps.split('\n').filter((l) => l.startsWith('| ') && !l.startsWith('| Step'));
+  if (/--app web\b/.test(skill)) found.push('the page record is fixed to the web application');
   if (rows.length < 4) found.push('the table of steps and time is missing');
   for (const row of rows) if (!/\| (not measured yet|\d+[^|]*measured[^|]*) \|$/.test(row)) found.push(`a time without a measurement: ${row}`);
-  for (const word of ['mock.ts', 'platforms/angular', 'component scripts', 'Then stop']) if (!skill.includes(word)) found.push(`the skill no longer says: ${word}`);
+  // The last six keep a page that only the owner asked for away from a backend, on every run, and its commands usable.
+  for (const word of ['mock.ts', 'platforms/angular', 'component scripts', 'Then stop', 'The backend waits for the requirement', 'a row is not a requirement', 'only with an approved requirement', 'never an invented ID', 'leave `--req` out', 'Chosen: <']) if (!skill.includes(word)) found.push(`the skill no longer says: ${word}`);
   return found;
 };
 
@@ -43,6 +45,13 @@ const broken = {
   'no mock place': skill.replaceAll('mock.ts', 'data.ts'),
   'scripts not kept': skill.replaceAll('component scripts', 'scripts'),
   'no stop': skill.replace('Then stop', 'Then go on'),
+  'a backend without a requirement': skill.replace('**The backend waits for the requirement.**', ''),
+  'a row of the map counts as a requirement': skill.replace(': a row is not a requirement', ''),
+  'a backend step without its condition': skill.replace('only with an approved requirement, ', ''),
+  'an invented requirement ID': skill.replace(', never an invented ID', ''),
+  'a requirement ID that is always asked for': skill.replace('leave `--req` out', 'use `--req`'),
+  'a staff page recorded under web': skill.replace('--app <web, admin or mobile, as chosen above>', '--app web'),
+  'open choices not reported': skill.replace('Chosen: <', 'Notes: <'),
 };
 for (const [label, text] of Object.entries(broken)) if (problems(text).length <= found.length) found.push(`a broken skill passed (${label})`);
 for (const p of found) console.log(`FAILED ak-slice: ${p}`);

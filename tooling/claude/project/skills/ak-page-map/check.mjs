@@ -43,6 +43,10 @@ else {
 }
 const loose = tried(table.replace('| FR-001 |', '| none: legal |'));
 if (!loose.ok || !loose.out.includes('pages without a requirement (1): WEB-01-01')) found.push('a page without a requirement is not listed');
+// ak-slice adds a row for a page that only the owner asked for. The words it prescribes must pass here and list the page.
+const asked = /`(none: asked for by the owner[^`]*)` under Requirements/.exec(readFileSync(join(repo, '.claude/skills/ak-slice/SKILL.md'), 'utf8'))?.[1];
+const askedMap = tried(table.replace('| FR-001 |', `| ${asked} |`));
+if (!asked || !askedMap.ok || !askedMap.out.includes('pages without a requirement (1): WEB-01-01')) found.push(`the row that ak-slice prescribes is refused or not listed: ${asked}`);
 const broken = {
   'a missing state': table.replace('offline: shows the last list; ', ''),
   'an unknown component': table.replace('TemplateSearch, List', 'TemplateSearch, ToolGrid'),

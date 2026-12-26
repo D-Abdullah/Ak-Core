@@ -2,6 +2,10 @@
 
 One template for each kind. The commands (`node scripts/docs/new.mjs`) fill them in; do not copy them by hand and leave no empty document behind. Each document follows its standard in `docs/standards/`.
 
+- **Template and standard:** the template decides the headings, the standard decides what stands under them. Where a template has fewer headings than its standard, the line "From the standard" names the sections that belong there. The samples keep the numbers of the standard.
+- **An open question** (`OQ-NN`) has an owner and a due point: a date, or the approval that waits for it when no date is known. Never invent a date.
+- **A sample or a trial document** goes to the same folder as the real one, has "(sample)" in its title, stays `draft` and is never approved. The real document replaces it.
+
 | Kind | Template | Sample |
 |---|---|---|
 | client file | [client-file.md](client-file.md) | with the standard |

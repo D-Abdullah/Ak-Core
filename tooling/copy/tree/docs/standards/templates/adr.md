@@ -2,7 +2,7 @@
 
 Status: proposed · Date: {{DATE}}
 Deciders: project owner (decides) · Related: {{REQ}}
-Trigger: which line of the list in `docs/standards/06-adr.md`
+Trigger: which line of the list in `docs/standards/06-adr.md`, or "asked for by the owner"
 
 ## Context and problem
 
@@ -13,7 +13,7 @@ Trigger: which line of the list in `docs/standards/06-adr.md`
 
 ## Considered options
 
-At least two real options, and "do nothing" when it is possible.
+At least two real options, and "do nothing" when it is possible. More than two serious options: add the matrix of the standard.
 
 ## Decision
 
