@@ -38,7 +38,8 @@
     <section class="ak-pub-band ak-pub-band--raised" aria-labelledby="{{id:s}}">
       <form class="ak-newsletter">
         <h2 class="heading-md" id="{{id:s}}">{{t:مقال جديد على بريدك، مرة في الشهر|A new story in your inbox, once a month}}</h2>
-        <div class="ak-newsletter__row"><div class="ak-control"><label class="ak-sr-only" for="{{id:e}}">{{t:البريد الإلكتروني|Email address}}</label><input id="{{id:e}}" type="email" autocomplete="email" dir="ltr" required></div><button class="ak-btn" data-variant="primary">{{t:اشتراك|Subscribe}}</button></div>
+        <label class="ak-field__label label" for="{{id:e}}">{{t:البريد الإلكتروني|Email address}}</label>
+        <div class="ak-newsletter__row"><div class="ak-control"><input id="{{id:e}}" type="email" autocomplete="email" dir="ltr" required></div><button class="ak-btn" data-variant="primary">{{t:اشتراك|Subscribe}}</button></div>
         <p class="caption ak-field__hint">{{t:يمكنك إلغاء الاشتراك من أي رسالة. لن نشارك بريدك.|Unsubscribe from any email. We never share your address.}}</p>
       </form>
     </section>

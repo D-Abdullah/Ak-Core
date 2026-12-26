@@ -18,7 +18,7 @@
         <dt>{{t:المالك|Owner}}</dt><dd>{{t:عمر نبيل، مالك المنتج|Omar Nabil, product owner}}</dd>
         <dt>{{t:الإصدار|Version}}</dt><dd><span class="ak-id">0.3.0</span></dd>
         <dt>{{t:التاريخ|Date}}</dt><dd>{{date:2027-03-04}}</dd>
-        <dt>{{t:الحالة|Status}}</dt><dd><span class="ak-status caption">{{t:مسودة|Draft}}</span></dd>
+        <dt>{{t:الحالة|Status}}</dt><dd><span class="ak-status caption" data-tone="warning" data-wrap>{{t:مسودة · بانتظار موافقة المالك|Draft · awaiting owner approval}}</span></dd>
         <dt>{{t:يملك المعرّفات|Owns}}</dt><dd><span class="ak-id">FR, NFR, DR, IR, SEC, ACC</span></dd>
         <dt>{{t:مستندات مرتبطة|Related}}</dt><dd><span class="ak-id">BRS 1.2.0</span> · <span class="ak-id">PRD 1.0.0</span> · <span class="ak-id">TRD 0.2.0</span></dd>
         <dt>{{t:المعايير|Standards}}</dt><dd><span class="ak-id">ISO/IEC/IEEE 29148:2018</span> · <span class="ak-id">ISO/IEC 25010:2023</span></dd>

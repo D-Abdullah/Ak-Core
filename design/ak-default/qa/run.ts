@@ -40,7 +40,7 @@ import { amountOf, byPlace, fewer, keyOf, valid, worse, type Known } from './gat
 import { contrastReport } from './gate-contrast.ts';
 import { isTemplate, LIMITS, pageSpeed, PROFILE, speedReport } from './gate-speed.ts';
 import { loadSteady } from './gate-load.ts';
-import { JUDGE_TEXTS, PAINT } from './gate-text.ts';
+import { FRAMES, JUDGE_TEXTS, measureOnPixels, PAINT, steadyShot } from './gate-text.ts';
 import { merge, split, startParts, treeHash, type Finding, type Part, type Unit } from './gate-parts.ts';
 
 const require = createRequire(import.meta.url);
@@ -418,13 +418,6 @@ const RING_CONTRAST = async ([a, b, min = 3]: [string, string, number?]): Promis
   let n = 0; for (let i = 0; i < f.length; i += 4) { if (f[i] === u[i] && f[i + 1] === u[i + 1] && f[i + 2] === u[i + 2]) continue; const p = L(f[i], f[i + 1], f[i + 2]), q = L(u[i], u[i + 1], u[i + 2]); if ((Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05) >= min) n++; }
   return n;
 };
-// The lowest contrast between one text colour and what is behind the text, over the pixels that the glyphs paint: those that differ clearly
-// between the text in white and in black (a repaint alone moves an antialiased edge by a few levels). The third screenshot is the page without the text
-const WORST_PIXEL = async ([a, b, bare, fg]: [string, string, string, number[]]): Promise<number> => { const g: any = globalThis;
-  const load = async (d: string) => { const i = await g.createImageBitmap(await (await fetch('data:image/png;base64,' + d)).blob()); const x = new g.OffscreenCanvas(i.width, i.height).getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(0, 0, i.width, i.height).data as Uint8ClampedArray; };
-  const t = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, L = (r: number, gg: number, bb: number) => 0.2126 * t(r) + 0.7152 * t(gg) + 0.0722 * t(bb), p = L(fg[0], fg[1], fg[2]);
-  const w = await load(a), z = await load(b), d = await load(bare); let worst = 21, painted = 0; for (let k = 0; k < d.length; k += 4) { if (Math.max(w[k] - z[k], w[k + 1] - z[k + 1], w[k + 2] - z[k + 2]) < 64) continue; painted++; const q = L(d[k], d[k + 1], d[k + 2]); worst = Math.min(worst, (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05)); }
-  return painted ? worst : 1; }; // text that paints nothing has no contrast
 const NO_CARET = `* { caret-color: transparent !important; transition: none !important; }`; // end states only: transitions would make focused and blurred screenshots catch mid-fade frames
 const TEXT_SPACING = `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-block-end: 2em !important; }`;
 
@@ -625,10 +618,8 @@ const open = async (c: string, mode: string, width: number, opts: Record<string,
 // Stable paint (D-10 round-4 review fixes, DT4-07): a screenshot counts only when two consecutive captures are equal (each capture renders a
 // new frame; after a mismatch the runner waits two animation frames before the next one), so a slow machine cannot catch a frame before the
 // style change is painted; a clip that never settles within 8 captures is a finding, not a guess.
-const FRAMES = 'new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(0))))';
-const shot = async (pg: any, clip: any, c: string, mode: string, dir = 'ltr'): Promise<Buffer> => { let prev: Buffer | null = null;
-  for (let k = 0; k < 8; k++) { if (k > 1) await pg.evaluate(FRAMES); const b: Buffer = await pg.screenshot({ clip, animations: 'disabled' }); if (prev && b.equals(prev)) return b; prev = b; }
-  add({ check: 'keyboard', rule: 'paint-unstable', page: c, mode, dir, detail: `a ${clip.width}x${clip.height} clip at ${clip.x},${clip.y} changed in each of 8 frames` }); return prev as Buffer; };
+const shot = async (pg: any, clip: any, c: string, mode: string, dir = 'ltr', fullPage = false): Promise<Buffer> => { const { png, steady } = await steadyShot(pg, { clip, fullPage });
+  if (!steady) add({ check: 'keyboard', rule: 'paint-unstable', page: c, mode, dir, detail: `a ${clip.width}x${clip.height} clip at ${clip.x},${clip.y} changed in each of 8 frames` }); return png; };
 // A stop passes only if PIXELS change between focused and blurred (round 5, T-12/T-13): computed-style changes that are not painted
 // (forced colors drop box-shadow; transparent or background-coloured rings) do not count. Demo cards showing a forced focus state are noted, not failed.
 // D-10 round-3 review fixes (Codex P2-03): the walk ends only when focus wraps (to the first stop; a return to any other
@@ -707,7 +698,7 @@ const desktop = async (pg: any, c: string, d: string, dir = 'ltr') => { for (con
 // node and a changed or replaced one fails even when the count stays the same (1.0.1 audit, P2-12)
 const axe = async (pg: any, c: string, mode: string, dir = 'ltr') => { await pg.addScriptTag({ content: AXE });
   // the state of a contrast node is read from the page, not from its class or text (R2-P2-QA-10): an enabled control, also around the text, never counts as a disabled sample
-  const { res, byAxe, here, shown, judged, rest, onImage }: { res: { id: string; nodes: string[] }[]; byAxe: number; here: number; shown: number; judged: number; rest: string[]; onImage: { who: string; fg: number[] | null; min: number }[] } = await pg.evaluate(`(async () => {
+  const { res, byAxe, here, shown, judged, bad, unjudged, skipped, pixels }: { res: { id: string; nodes: string[] }[]; byAxe: number; here: number; shown: number; judged: number; bad: string[]; unjudged: string[]; skipped: Record<string, number>; pixels: number } = await pg.evaluate(`(async () => {
     // a bar that is pinned while the page scrolls stands at its own place during the scan: which row it half covers is an accident of the window height, and target-size would report that row.
     // Whether a target can be scrolled clear of the bar is decided by the overlap check (W3-1, W3-2)
     const bars = [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'sticky').map((e) => [e, e.getAttribute('style')]);
@@ -715,21 +706,18 @@ const axe = async (pg: any, c: string, mode: string, dir = 'ltr') => { await pg.
     const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice'] } });
     for (const [e, s] of bars) { if (s === null) e.removeAttribute('style'); else e.setAttribute('style', s); }
     const state = (e) => { const c = e && e.closest('${TARGET_SEL}, [tabindex], [onclick], [contenteditable], label'); return !c ? 'not a control' : c.matches(':disabled') || c.closest('[aria-disabled="true"]') ? 'inactive control' : 'enabled control'; };
-    // the undecided nodes and the texts that axe dropped are measured from the computed colours; a text over a background image on the pixels behind it (below)
+    // the undecided nodes and the texts that axe dropped are measured from the computed colours; where a sum cannot know what is behind a text, it is measured on pixels (below)
     ${JUDGE_TEXTS}
     const m = judgeTexts(r);
-    const onImage = m.images.map(({ e, who, fg, min }, i) => { e.setAttribute('data-qa-u', String(i)); return { who, fg, min }; });
-    return { byAxe: m.byAxe, here: m.here, shown: m.texts.length, judged: m.judged.size, rest: m.bad, onImage, res: r.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((x) => { const t = x.target.join(' '), e = x.element || document.querySelector(t), d = x.any.map((y) => y.data).find((y) => y && y.fgColor);
+    return { byAxe: m.byAxe, here: m.here, shown: m.texts.length, judged: m.judged.size, bad: m.bad, unjudged: m.unjudged, skipped: m.skipped, pixels: m.pixels, res: r.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((x) => { const t = x.target.join(' '), e = x.element || document.querySelector(t), d = x.any.map((y) => y.data).find((y) => y && y.fgColor);
     return t + ' "' + ((e && e.textContent) || '').trim().replace(/\\s+/g, ' ').slice(0, 60) + '"' + (d ? ' [' + state(e) + '] ' + d.fgColor + ' on ' + d.bgColor : ''); }) })) }; })()`);
-  bump(dir === 'rtl' ? 'axe runs @rtl' : 'axe runs'); bump('texts judged by axe', byAxe); bump('texts axe did not judge, measured here', here + onImage.length);
+  bump(dir === 'rtl' ? 'axe runs @rtl' : 'axe runs'); bump('texts judged by axe', byAxe); bump('texts measured by the sum of their colours', here); bump('texts measured on pixels', pixels);
+  for (const [why, n] of Object.entries(skipped)) bump(`texts skipped: ${why}`, n);
   // a card whose texts were all left out would pass with nothing checked
-  if (shown && !judged && !onImage.length) add({ check: 'contrast', rule: 'contrast-not-judged', page: c, mode, dir, detail: `${shown} shown text(s), the contrast of none was judged` });
-  for (const [k, { who, fg, min }] of onImage.entries()) { const at = `document.querySelector('[data-qa-u="${k}"]')`; if (!fg) { rest.push(`${who}: translucent text over a background image, not measured`); continue; }
-    const clip = await pg.evaluate(`(() => { const e = ${at}; e.scrollIntoView({ block: 'center', inline: 'nearest' }); const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(), x = Math.max(0, Math.floor(r.left)), y = Math.max(0, Math.floor(r.top)); return { x, y, width: Math.max(1, Math.ceil(r.right) - x), height: Math.max(1, Math.ceil(r.bottom) - y) }; })()`);
-    const as = async (colour: string) => { await pg.evaluate(`(() => { const e = ${at}; window.__qaCss ??= { was: e.getAttribute('style') }; for (const p of ['-webkit-text-fill-color', 'fill']) e.style.setProperty(p, '${colour}', 'important'); e.style.setProperty('text-shadow', 'none', 'important'); })()`); return (await shot(pg, clip, c, mode, dir)).toString('base64'); };
-    const shots = [await as('#fff'), await as('#000'), await as('transparent')]; await pg.evaluate(`(() => { const e = ${at}; const was = window.__qaCss.was; window.__qaCss = null; if (was === null) e.removeAttribute('style'); else e.setAttribute('style', was); })()`);
-    const worst: number = await pg.evaluate(WORST_PIXEL, [...shots, fg]); bump('texts over a background image, measured on pixels'); if (worst < min) rest.push(`${who} ${(Math.floor(worst * 1000) / 1000).toFixed(3)}:1 over a background image`); }
-  if (rest.length) add({ check: 'contrast', rule: 'undecided-contrast', page: c, mode, dir, detail: rest.slice(0, 8).join(' | '), nodes: rest.length });
+  if (shown && !judged && !pixels) add({ check: 'contrast', rule: 'contrast-not-judged', page: c, mode, dir, detail: `${shown} shown text(s), the contrast of none was judged` });
+  if (pixels) { const m = await measureOnPixels(pg, ({ clip, fullPage }) => shot(pg, clip, c, mode, dir, fullPage)); bad.push(...m.bad); unjudged.push(...m.unjudged); if (m.covered) bump('texts skipped: initials under their own photo', m.covered); }
+  if (bad.length) add({ check: 'contrast', rule: 'undecided-contrast', page: c, mode, dir, detail: bad.slice(0, 8).join(' | '), nodes: bad.length });
+  if (unjudged.length) add({ check: 'contrast', rule: 'contrast-not-judged', page: c, mode, dir, detail: unjudged.slice(0, 8).join(' | '), nodes: unjudged.length });
   for (const v of res) if (!HARNESS_NOISE.has(v.id)) add({ check: 'axe', rule: v.id, page: c, mode, dir, detail: `${v.nodes.length} node(s): ${v.nodes.join(' | ')}`, nodes: v.nodes.length }); };
 // Frozen grid columns (D-10 round-4 review fixes, DT4-01): at every 10 px from 320 to 800 px, in one context per density and direction
 const SWEEP = Array.from({ length: 49 }, (_, i) => 320 + i * 10);

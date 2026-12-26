@@ -571,7 +571,8 @@ const REVIEW: (Case | Check | Build)[] = [
     const last = { version: '1.0.1', date: '2026-12-22', decision: 'PD-131' }, row = (text: string) => `| PD-131 | 2026-12-22 | ${text} | owner message |`;
     const wanted: [string, number][] = [['**The release of AK Default 1.0.1 is approved (A3.8).** The agent prepares the release commit.', 0], ['The release of AK Default 1.0.1 is approved.', 0],
       ['Approval of 1.0.1 is pending.', 1], ['**The release of AK Default 1.0.1 is not approved.**', 1], ['The owner did not approve 1.0.1.', 1], ['**The release of AK Default 1.0.1 is refused.** It was not approved.', 1],
-      ['**The release of AK Default 1.0.10 is approved.**', 1], ['**The release of AK Default 1.0.1 is approved only after the gate.**', 1], ['**Choice of the agent.** The release of AK Default 1.0.1 is approved.', 1]];
+      ['**The release of AK Default 1.0.10 is approved.**', 1], ['**The release of AK Default 1.0.1 is approved only after the gate.**', 1], ['**Choice of the agent.** The release of AK Default 1.0.1 is approved.', 1],
+      ['**The release of AK Default 1.0.1 is approved (not yet).**', 1], ['The release of AK Default 1.0.1 is approved (pending the review).', 1], ['The release of AK Default 1.0.1 is approved (PD-131).', 0], ['The release of AK Default 1.0.1 is approved (NOT-1).', 1]];
     const wrong = wanted.filter(([text, n]) => approvalRecordProblems(last, row(text)).length !== n).map(([text]) => text);
     if (!approvalRecordProblems(last, '').length) wrong.push('no row at all');
     return wrong.join(' | '); } },
@@ -618,7 +619,7 @@ const run = async (c: Case): Promise<{ ok: boolean; got: string }> => {
   try {
     for (const f of FILES) { mkdirSync(dirname(join(d, f)), { recursive: true }); copyFileSync(join(ROOT, f), join(d, f)); }
     symlinkSync(join(HERE, 'node_modules'), join(d, 'qa', 'node_modules'));
-    if (OLD) for (const f of ['run.ts', 'accepted.json', 'known-findings.json']) if (f !== 'known-findings.json' || existsSync(join(OLD, f))) cpSync(join(OLD, f), join(d, 'qa', f)); // the list has the form that its runner reads
+    if (OLD) for (const f of ['run.ts', 'gate-text.ts', 'accepted.json', 'known-findings.json']) if (!['gate-text.ts', 'known-findings.json'].includes(f) || existsSync(join(OLD, f))) cpSync(join(OLD, f), join(d, 'qa', f)); // the list has the form that its runner reads
     await c.setup(d);
     // the result must come from this run: whatever the setup left is deleted first, and a result counts only with a page count and a list of findings (DS102B-10)
     const results = join(d, 'qa', 'results'); rmSync(results, { recursive: true, force: true });

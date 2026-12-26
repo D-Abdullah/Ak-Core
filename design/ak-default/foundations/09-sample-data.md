@@ -12,7 +12,7 @@ The fixtures are **domain-free** (1.0.0 content pass, CONFLICT-PREP-023): they d
 | Email | `name@example.com` | `example.com` is reserved for documentation (RFC 2606). An incomplete address in an error sample is `name@` (no domain; `name@example` would be valid for a browser). Organization mailboxes use `hello@` and `billing@`; the wrapping test in List uses one long local part. |
 | Phone | `+00 000 000 0000` | Not a real country code and not tied to any market; products use their own format. |
 | Address | 1 Example Street, Example City / 1 شارع المثال، مدينة المثال | Fictional. |
-| Time zone | UTC | Products set their own. |
+| Time zone | UTC in the single-component cards (TimePicker also shows the same time at UTC+1, to teach the hint); UTC+02:00 in the request story of the template pages | Products set their own. |
 | Brand | "Brand name" / "اسم العلامة" | Logos and testimonials are labelled fictional (DS-39). |
 
 ## People (fictional)
@@ -44,6 +44,26 @@ Totals: the three dated requests amount to **¤139,050.00** (TemplateAdminList K
 - The reviewer asked a question on 3 March; the requester's reply is due **7 March 2027** ("Reply due in 3 days" on 4 March).
 - The request can be edited until the review starts; after that the requester adds a comment and the reviewer updates the request.
 
+## The request story of the template pages
+
+The template pages tell one story about numbered requests, separate from the `REQ-2026-…` records above. The numbers and titles are also listed in `source/checks.ts` (`SAMPLE_REQUESTS`), which the build reads against every page.
+
+| Number | Title (EN / AR) | From | With | Status | Reply by |
+| --- | --- | --- | --- | --- | --- |
+| 1031 | Archive the 2025 files / أرشفة ملفات 2025 | Layla Hassan | Omar Nabil | Confirmed | 24 Feb 2027 |
+| 1036 | Name plates for the offices / لوحات أسماء المكاتب | Example Organization Ltd. | Nobody yet | Received | 9 Mar 2027 |
+| 1038 | Figures for the annual report 2026 / أرقام التقرير السنوي 2026 | Layla Hassan | Omar Nabil | In review | 8 Mar 2027 |
+| 1039 | Quality checklist / قائمة فحص الجودة | Example Organization Ltd. | Omar Nabil | In review | 7 Mar 2027 |
+| 1042 | Confirm the reading room floor plan / تأكيد مخطط غرفة القراءة | Layla Hassan | Omar Nabil | Waiting for a detail | 3 Mar 2027 |
+| 1045 | Update the records policy / تحديث سياسة السجلات (Project Cedar) | Layla Hassan | Nobody yet | Received | 5 Mar 2027 |
+| 1046 | Add two power sockets by the reading tables / إضافة مقبسَي كهرباء قرب طاولات القراءة | The reader of the step flow | Omar Nabil | Just sent | 2 working days |
+| 1051 | Annual report review / مراجعة التقرير السنوي | Layla Hassan | — | Paid | 14 Apr 2027 (the review starts on 7 Apr) |
+
+- **1042** (Project Atlas): sent 1 March 9:12 AM, taken by Omar Nabil at 9:40 AM, asked for the width of the emergency exit 2 March 11:05 AM, answered (1.20 m) at 2:20 PM, confirmed 3 March 10:30 AM. A page shows the moment it stands at: the staff pages and the request page are at 2 March.
+- **1045** has nobody on it on every staff page, so no message addresses its reader as its owner. The due date reminder of the email template is about **1039**, which is with its reader.
+- **1051**, cart to invoice: Annual report review ¤450, Second review ¤300, Data export ¤150, subtotal ¤900, member discount -¤90, tax (sample rate 15%) ¤121.50, processing fee ¤18, total **¤949.50**. Paid 4 April 2027; invoice `INV-2027-0042`.
+- The product page offers the same service at ¤450 for one review and ¤750 for two, with the data export at ¤150.
+
 ## Projects
 
 | Project (EN / AR) | Owner | Open requests | Updated |
@@ -73,8 +93,10 @@ The two charts of ChartKit, July to December 2026, for the whole workspace. Reve
 ## Other fixtures
 
 - Plans (PricingTable, Card, PriceDisplay) are priced per request: Basic ¤280, Standard ¤450, Advanced ¤720; prices include tax and no rate is shown (no market tax rate in samples).
-- Invoices use `INV-2026-0004xx` and belong to the invoices story in DataGrid, not to the requests above. KPI figures (KpiStat, ChartKit, DataViz: yearly requests, monthly totals, requests by project) are illustrative aggregates for the whole workspace, not sums of the three requests above.
+- The pricing page template sells monthly plans instead: Basic ¤120, Standard ¤450, Advanced ¤900 a month (¤1,200, ¤4,500, ¤9,000 a year), tax included.
+- The one rate in the samples is the 15% of the 1051 purchase pages and its invoice; they label it as a sample rate.
+- Invoices use `INV-2026-0004xx` and belong to the invoices story in DataGrid, not to the requests above. The one exception is `INV-2027-0042`, the invoice of request 1051. KPI figures (KpiStat, ChartKit, DataViz: yearly requests, monthly totals, requests by project) are illustrative aggregates for the whole workspace, not sums of the three requests above.
 - Documents use the AK-Core ID scheme (`BR-01`, `FR-001`, `NFR-01`, `ADR-0001`; foundation `11-document-standards.md`); IDs in samples are fictional.
-- Support references use `ERR-xxxx-xx`. Times shown "now" use 10:42 AM (phone status bars: 10:42); "today" is 4 March 2027 in APP and Admin samples.
+- Support references use `ERR-xxxx-xx`. Times shown "now" use 10:42 AM (phone status bars: 10:42); "today" is 4 March 2027 for the `REQ-2026-…` records; the request story pages stand at their own day in early March 2027 (see above).
 
 Changing a fixture: update this file first, then every card that shows the record, in both languages.
