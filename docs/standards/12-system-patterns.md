@@ -38,17 +38,18 @@ After the first real data: add, fill, switch, and clean up much later (Part 12.6
 ## 4. Limited stock and money
 
 - The database refuses one item too many, whatever the code does: a count that follows the holds, with a check on it. A hold has an end time, judged by the clock of the database.
-- Every step that makes a hold or a payment carries an idempotency key that the database keeps unique. A hold has one open payment and is paid once.
+- Every step that makes a hold or a payment carries an idempotency key that the database keeps unique. A hold has one open payment and is paid once. The provider gets the ID of our payment as its key, never the key of the client: two tenants may send the same one.
+- The price is the one at the moment of payment, not of the hold. This is a choice: a product that promises the price during the hold stores it on the hold.
 - Our payment is saved before the provider is asked. No answer means `unknown`, never "not charged".
 - Provider messages are signed, remembered in the same transaction as their effect, and safe in any order: a captured payment is never undone by an earlier step.
-- Money that arrives after the hold ended, or with another amount, sells nothing and is marked `refund_due`.
+- The direct answer and the message of the provider both carry amount and currency, and both are compared with our payment. Money that arrives after the hold ended, or another amount before the sale, sells nothing and is marked `refund_due`. Another amount after the sale leaves the sale as it is and is reported (`PAYMENT_AMOUNT_DIFFERS`); a person settles it.
 - Money is a whole number of minor units with its currency.
-- The daily matching is one function on two lists: only theirs, only ours, another amount, a refund owed, listed twice.
+- The daily matching is one function on two lists: only theirs, only ours, another amount, a refund owed, listed twice. A refund that the provider lists as paid back is no longer a difference.
 - A race test (50 or more buyers for one item, repeated, on the real database) is shown to fail without the rule. A load test (k6) reads its limits from a file.
 
 ## 5. Outside services
 
-Each provider (payment, SMS, email, storage, AI) has one adapter behind an interface of the module, a fake with success, refusal, slow, down and a repeated message, a time limit, a switch, and a written answer to "down". For payments: it stays `unknown`, nothing is charged with a new key, and the message or the matching settles it. Lint refuses a provider package, a network call and an adapter import outside its place. It reads names and is not a sandbox. A real adapter adds a circuit breaker (Part 11.5) and retries only what is safe to repeat.
+Each provider (payment, SMS, email, storage, AI) has one adapter behind an interface of the module, a fake with success, refusal, slow, down, another amount and a repeated message, a time limit, a switch, and a written answer to "down". For payments: it stays `unknown`, nothing is charged with a new key, and the message settles it. When no message comes, the matching shows it and a person settles it. Lint refuses a provider package, a network call and an adapter import outside its place; the module that wires an adapter names it only inside its `@Module` decorator. It reads names and is not a sandbox. A real adapter adds a circuit breaker (Part 11.5) and retries only what is safe to repeat.
 
 ## 6. Work without a connection
 
