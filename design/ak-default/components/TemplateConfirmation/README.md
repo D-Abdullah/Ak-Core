@@ -30,4 +30,4 @@ The page after a payment: the order number, what was paid, what happens next wit
 **Do:** Give the number people will be asked for. Say when the next thing happens.  
 **Don't:** Offers that push the number off the first screen.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-hairline`, `--color-border-default`, `--container-prose`, `--space-inline-xl`, `--space-stack-md`, `--space-stack-xl`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-hairline`, `--color-border-default`, `--container-prose`, `--space-inline-xl`, `--space-stack-md`, `--space-stack-sm`, `--space-stack-xl`
