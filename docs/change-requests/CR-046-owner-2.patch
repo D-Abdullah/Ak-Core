@@ -1,0 +1,236 @@
+diff --git a/.claude/hooks/guard-bash.sh b/.claude/hooks/guard-bash.sh
+index 11b4c3c..eddd921 100755
+--- a/.claude/hooks/guard-bash.sh
++++ b/.claude/hooks/guard-bash.sh
+@@ -3,8 +3,8 @@
+ # Source: AK-CORE.md 24.4; AK-PREP prompt PREP-01.4; reviews in ai/prep/reviews/ (PREP-01 review + re-review).
+ # Design: the command is split into segments (&&, ||, ;, |, &, newline, parentheses, backticks, $( ) and each
+ # segment is judged by its command word. `git push` is allowlisted to one safe form instead of denylisted, because
+-# denylisting push targets proved bypassable. Pattern checks are defense in depth, not a sandbox: binding controls
+-# are the permission rules, CODEOWNERS and branch protection.
++# denylisting push targets proved bypassable. Pattern checks are defense in depth, not a sandbox: a command can be
++# written in a way they do not see. The server side stops a merge or a push only where branch protection is on.
+ # Project-only rules (gate approval, Codex adapters) are disabled in the global copy: the installer sets
+ # AK_GUARD_PROJECT_RULES default to 0 (D-13).
+ source "$(dirname "$0")/lib.sh"
+@@ -76,9 +76,21 @@ while IFS= read -r seg; do
+       fi
+       printf '%s' "$args" | grep -Eq '(^|[[:space:]])-c[[:space:]]|--up[a-z-]*|--receive-p[a-z-]*|--ext[a-z-]*|--output(=|[[:space:]])|--exec(=|[[:space:]])' \
+         && ak_block "git with config override or exec/output flags is not allowed"
+-      printf '%s' "$args" | grep -Eq '(^|[[:space:]])credential([[:space:]]|$)' && ak_block "git credential helpers are never invoked";;
++      printf '%s' "$args" | grep -Eq '(^|[[:space:]])credential([[:space:]]|$)' && ak_block "git credential helpers are never invoked"
++      # core.hooksPath switches the Git hooks off or to other scripts. Reading it is fine.
++      printf '%s' "$args" | grep -Eq '(^|[[:space:]])--config-env' && ak_block "git with config override is not allowed"
++      opt='([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*'
++      if printf '%s' "$args" | grep -Eiq "^${opt}[[:space:]]+config[[:space:]](.*[[:space:]])?(core[.]hookspath|(--)?(remove|rename)-section[[:space:]]+core)([[:space:]=]|\$)" \
++         && ! printf '%s' "$args" | grep -Eiq '[[:space:]]config([[:space:]]+--[a-z-]+)*[[:space:]]+(--get|--get-all|get)([[:space:]]+--[a-z-]+)*[[:space:]]+core[.]hookspath$'; then
++        ak_block "changing core.hooksPath switches the Git hooks off; only the owner does that"
++      fi;;
+     gh)
+-      printf '%s' "$args" | grep -Eq 'auth[[:space:]]+token|--show-token' && ak_block "printing GitHub tokens is never allowed";;
++      printf '%s' "$args" | grep -Eq 'auth[[:space:]]+token|--show-token' && ak_block "printing GitHub tokens is never allowed"
++      # Merging is for the owner. Only the subcommand counts, so a title that holds the word "merge" passes.
++      opt='([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*'
++      printf '%s' "$args" | grep -Eq "^${opt}[[:space:]]+pr${opt}[[:space:]]+merge([[:space:]]|\$)" && ak_block "merging a pull request is owner-only"
++      printf '%s' "$args" | grep -Eq "^${opt}[[:space:]]+api[[:space:]].*(pulls/[^[:space:]/]+/merge|/merges|mergePullRequest|enablePullRequestAutoMerge|mergeBranch)" \
++        && ak_block "merging through the GitHub API is owner-only";;
+     find)
+       printf '%s' "$args" | grep -Eq '(^|[[:space:]])-(exec|execdir|ok|okdir|delete|fprint|fprintf|fls)([[:space:]]|$)' \
+         && ak_block "find with exec/delete/write actions is not allowed";;
+diff --git a/.claude/hooks/tests/test-hooks.sh b/.claude/hooks/tests/test-hooks.sh
+index d1c90bf..8af6a85 100755
+--- a/.claude/hooks/tests/test-hooks.sh
++++ b/.claude/hooks/tests/test-hooks.sh
+@@ -154,6 +154,30 @@ git show HEAD:.env
+ cat prod.env
+ cat prod.env.local
+ cat config.env.production
++git config core.hooksPath /dev/null
++git config --global core.hooksPath x
++git config --local CORE.HOOKSPATH x
++git config set core.hooksPath x
++git config set --global core.hookspath x
++git config --unset core.hooksPath
++git config unset core.hooksPath
++git config --add core.hooksPath x
++git config --replace-all core.hooksPath x
++git -C . config 'core.hooksPath' x
++git config --get core.hooksPath && git config core.hooksPath x
++git config --remove-section core
++git --config-env=core.hooksPath=X status
++gh pr merge 34
++gh pr merge 34 --squash --auto
++gh pr -R o/r merge 34
++gh -R o/r pr merge 34
++gh --repo=o/r pr merge
++cd x && gh pr merge
++GH_REPO=o/r gh pr merge 34
++gh api -X PUT repos/o/r/pulls/34/merge
++gh api --method PUT /repos/o/r/pulls/34/merge -f merge_method=squash
++gh api repos/o/r/merges -f base=main -f head=x
++gh api graphql -f query='mutation{mergePullRequest(input:{pullRequestId:"x"}){clientMutationId}}'
+ EOF
+ 
+ # --- guard-bash: must allow ---
+@@ -199,6 +223,20 @@ ls -la .claude
+ cat ai/prep/HANDOFF.md
+ cat .nvmrc
+ echo 24.23.0 > .nvmrc
++git config --get core.hooksPath
++git config --global --get core.hooksPath
++git config get core.hooksPath
++git config user.name
++git config --local core.autocrlf false
++git merge --no-ff agent/claude/x
++git commit -m "docs: git config core.hooksPath x is refused"
++git log --grep config core.hooksPath
++gh pr view 34
++gh pr create --title "docs: gh pr merge is refused" --body-file b.md
++gh pr create --title "merge the two lists" --body x
++gh pr list --search merge
++gh pr checks 34
++gh api repos/o/r/pulls/34
+ EOF
+ got=$(printf 'x{' | CLAUDE_PROJECT_DIR="$ROOT" "$H/guard-bash.sh" >/dev/null 2>&1; echo $?)
+ [[ "$got" == 2 ]] && ok || ko "guard-bash unparseable input expected 2 got $got"
+@@ -225,6 +263,15 @@ done
+ touch "$wt/w/.claude/.git"; path_case 2 "$wt/w/.claude/hooks/lib.sh"
+ rm -rf "$wt"
+ 
++# --- settings.json: every hook command points to a file that exists, and the lines of tooling/session are all there ---
++while IFS= read -r line; do
++  f="$(printf '%s' "$line" | grep -Eo '(\.claude|tooling)/[A-Za-z0-9_./-]+' | head -n 1)"
++  [[ -n "$f" && -f "$ROOT/$f" ]] && ok || ko "settings.json names a missing hook: $line"
++done < <(jq -r '.hooks[][].hooks[].command' "$ROOT/.claude/settings.json")
++jq -e --slurpfile want "$ROOT/tooling/session/settings-hooks.json" \
++  '.hooks as $have | $want[0].hooks | to_entries | all(.key as $k | .value - $have[$k] == [])' "$ROOT/.claude/settings.json" >/dev/null \
++  && ok || ko "settings.json lacks a hook line of tooling/session/settings-hooks.json"
++
+ # --- guards fail closed without jq (review R-04) ---
+ nojq="$(mktemp -d)" || exit 1; for b in bash cat dirname git sed tr grep realpath printf; do
+   src="$(command -v "$b" 2>/dev/null)" && ln -s "$src" "$nojq/$b"; done
+diff --git a/.claude/settings.json b/.claude/settings.json
+index d5e12d9..88abd11 100644
+--- a/.claude/settings.json
++++ b/.claude/settings.json
+@@ -53,6 +53,27 @@
+             "timeout": 15
+           }
+         ]
++      },
++      {
++        "matcher": "compact",
++        "hooks": [
++          {
++            "type": "command",
++            "command": "node \"$CLAUDE_PROJECT_DIR\"/tooling/session/context-hook.mjs",
++            "timeout": 10
++          }
++        ]
++      }
++    ],
++    "UserPromptSubmit": [
++      {
++        "hooks": [
++          {
++            "type": "command",
++            "command": "node \"$CLAUDE_PROJECT_DIR\"/tooling/session/context-hook.mjs",
++            "timeout": 10
++          }
++        ]
+       }
+     ],
+     "PreToolUse": [
+@@ -75,6 +96,16 @@
+             "timeout": 10
+           }
+         ]
++      },
++      {
++        "matcher": "ExitPlanMode",
++        "hooks": [
++          {
++            "type": "command",
++            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/skills/ak-plan/plan.mjs hook",
++            "timeout": 10
++          }
++        ]
+       }
+     ],
+     "PostToolUse": [
+@@ -87,6 +118,15 @@
+             "timeout": 60
+           }
+         ]
++      },
++      {
++        "hooks": [
++          {
++            "type": "command",
++            "command": "node \"$CLAUDE_PROJECT_DIR\"/tooling/session/context-hook.mjs",
++            "timeout": 10
++          }
++        ]
+       }
+     ],
+     "Stop": [
+@@ -98,6 +138,15 @@
+             "timeout": 15
+           }
+         ]
++      },
++      {
++        "hooks": [
++          {
++            "type": "command",
++            "command": "node \"$CLAUDE_PROJECT_DIR\"/tooling/session/quick-check.mjs",
++            "timeout": 30
++          }
++        ]
+       }
+     ],
+     "PreCompact": [
+diff --git a/AGENTS.md b/AGENTS.md
+index 9c72d37..d3bcf04 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -45,6 +45,9 @@ These rules win over older order, team, review, test and effort rules in this re
+ 8. Update state once per batch, ten lines at most. No evidence file for small work.
+ 9. After two failed corrections of the same problem, start clean with a better prompt.
+ 10. Report in five lines: result, check, what is left.
++11. Time per slice (one component, one page or one script): a small one aims at 10 minutes from start to joined, a normal one at 45. Lint, links, language, secrets and checksums run by script, once per join, not after every edit and not by an agent. If checking takes longer than making, simplify the check. When the time is up, join what passes and make the rest its own slice; approved scope never goes to the backlog. Never shortened: high-risk work, accessibility, right-to-left, the look at the rendered page, and the one full gate before a release.
++12. Before any plan, read what exists, then ask the owner everything only the owner can answer. No plan is written while an important question is open. Subagents return their questions; the lead asks once. Running approved plans go on.
++13. A short or vague request: build the context first (state, code, tests, decisions), say in two lines what you understood, write your defaults as assumptions, and ask only when two readings lead to really different work, or the step costs money, touches real data or cannot be undone.
+ 
+ A blocker is a reproduced defect that loses data, leaks a secret, opens access, reports false success, breaks accessibility or right-to-left in a shipped part, or misses the request. A major or high finding is a real defect that a user or the next task will meet; it is fixed in the same pass (rule 5). Everything else is backlog.
+ 
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 03eed36..807a215 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -16,6 +16,16 @@
+ | Need | Use |
+ |---|---|
+ | Facts from spec, plan, prompts, design-system docs | `spec-reader` subagent (brief with `file:line`) |
++| Where the work stands, what waits for the owner, "continue", or a short request | `ak` skill |
++| A plan, a change of a plan, the start prompt | `ak-plan` skill |
++| Run a task graph with parallel writers, join tasks, handle a failed task | `ak-run-waves` skill |
++| Which pages the requirements need, what each needs, in which order | `ak-page-map` skill |
++| A clickable first slice to try on a phone the same day | `ak-prototype` skill |
++| A look before pages are built: two compositions, the owner picks | `ak-art-direction` skill |
++| One page built to the data and back, then one hardening pass | `ak-slice` skill |
++| Interface text in Arabic and English | `ak-copy-ar-en` skill |
++| Something is broken and the cause is unknown | `ak-debug` skill |
++| Review of a finished batch, or what to do with findings | `ak-review` skill |
+ | Independent review of a diff, document or plan | Claude wrote it: `codex-dispatcher` → `tooling/agents/run-codex-review.sh`. Codex wrote it: `independent-reviewer`. High risk (working rule 2): both, or two separate `independent-reviewer` agents when Codex is not available |
+ | Isolated implementation by a second model | `codex-task` skill → `tooling/agents/run-codex-task.sh` (worktree, never merges) |
+ | UI, design tokens, components, Claude Design prompts | `ak-default-design-system` skill; QA with `ds-tech-auditor` + `ds-design-auditor` (`independent-ds-qa` method) |
+@@ -27,7 +37,7 @@
+ 
+ ## Guardrails (hooks in `.claude/hooks/`, tests: `.claude/hooks/tests/test-hooks.sh`)
+ 
+-`guard-bash` and `guard-paths` block secret reads, destructive commands, force/main pushes, `@latest`, unversioned `npm -g` installs, gate approvals and direct `codex exec` (pattern checks are defense in depth, not a sandbox); `format-and-check` validates JSON/shell/YAML after edits; `session-start`, `stop-progress` (asks once per batch) and `checkpoint` keep state current. Never weaken a guard to get work done; propose a change request instead.
++`guard-bash` and `guard-paths` block secret reads, destructive commands, force/main pushes, merging a pull request, a changed `core.hooksPath`, `@latest`, unversioned `npm -g` installs, gate approvals and direct `codex exec` (pattern checks are defense in depth, not a sandbox); `format-and-check` validates JSON/shell/YAML after edits; `session-start`, `stop-progress` (asks once per batch) and `checkpoint` keep state current; `context-hook.mjs` says when to hand over, `quick-check.mjs` checks the changed files once before the session stops (both in `tooling/session/`), and `plan.mjs hook` refuses a plan with open questions. Never weaken a guard to get work done; propose a change request instead.
+ 
+ ## Red lines
+ 

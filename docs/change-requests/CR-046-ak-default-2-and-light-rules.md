@@ -68,6 +68,7 @@ What never changes: agents do not merge, push to `main`, force-push, tag, releas
 | `ai/waves/ak-default-2.0-plan.md` | The plan, with the edits of the owner |
 | `CR-046-owner.patch` | `AGENTS.md`, `CLAUDE.md`, settings and hooks, together with the open patches of CR-029 and CR-038 |
 | `CR-046-guard.patch` | The two guards, and in `AGENTS.md` and `CLAUDE.md` the review rule (PD-159) and the language rule (PD-160). One block: refusing it refuses all of them; then the two rules need a patch of their own |
+| `CR-046-owner-2.patch` | `AGENTS.md`: working rules 11 (time per slice), 12 (questions before a plan) and 13 (short requests). `CLAUDE.md`: a row for each `ak` skill. `.claude/settings.json`: the context meter, the quick check when a session stops, the check of a plan; appended, nothing replaced. `guard-bash.sh`: refuses `gh pr merge`, the same merge through `gh api`, and a changed `core.hooksPath`; its head comment no longer promises branch protection. Tests for all of it |
 
 ## 6. Risk and way back
 
