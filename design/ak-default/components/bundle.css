@@ -589,7 +589,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-topnav__link { display: inline-flex; align-items: center; box-sizing: border-box; /* a link and a button are equally tall */ gap: var(--space-4); min-block-size: var(--density-control-height); padding-inline: var(--space-4); background: none; border: 0;
   border-block-end: var(--border-width-strong) solid transparent; color: var(--color-text-secondary); font: inherit; font-weight: var(--font-weight-medium); text-decoration: none; cursor: pointer; }
 .ak-topnav__link:is(:hover, [data-ak-state="hover"]) { color: var(--color-text-primary); }
-.ak-topnav__link[aria-current="page"] { color: var(--color-text-primary); border-block-end-color: var(--color-border-selected); }
+.ak-topnav__link:is([aria-current="page"], [aria-current="true"]) { color: var(--color-text-primary); border-block-end-color: var(--color-border-selected); }
 .ak-topnav__link[aria-expanded] > .ak-icon { --density-icon-size: var(--size-icon-sm); }
 @media (prefers-reduced-motion: no-preference) { .ak-topnav__link[aria-expanded] > .ak-icon { transition: transform var(--motion-duration-feedback) var(--easing-standard); } }
 .ak-topnav__link[aria-expanded="true"] { color: var(--color-text-primary); }
@@ -632,9 +632,9 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-navitem > .ak-icon { color: var(--color-text-muted); flex: none; }
 .ak-navitem > .ak-badge { margin-inline-start: auto; }
 .ak-navitem:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); color: var(--color-text-primary); }
-.ak-navitem[aria-current="page"] { background: var(--color-bg-selected); color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
-.ak-navitem[aria-current="page"] > .ak-icon { color: var(--color-action-primary-bg); }
-.ak-navitem[aria-current="page"]::before { content: ""; position: absolute; inset-block: var(--space-8); inset-inline-start: 0; inline-size: var(--border-width-strong); border-radius: var(--radius-pill); background: var(--color-border-selected); }
+.ak-navitem:is([aria-current="page"], [aria-current="true"]) { background: var(--color-bg-selected); color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
+.ak-navitem:is([aria-current="page"], [aria-current="true"]) > .ak-icon { color: var(--color-action-primary-bg); }
+.ak-navitem:is([aria-current="page"], [aria-current="true"])::before { content: ""; position: absolute; inset-block: var(--space-8); inset-inline-start: 0; inline-size: var(--border-width-strong); border-radius: var(--radius-pill); background: var(--color-border-selected); }
 .ak-navitem[aria-expanded] > .ak-icon:last-child { margin-inline-start: auto; --density-icon-size: var(--size-icon-sm); }
 .ak-navitem[aria-expanded="true"] > .ak-icon:last-child { transform: rotate(180deg); }
 /* a section of the menu as a native details element: it opens without script */
@@ -1669,6 +1669,7 @@ dialog.ak-consent:not([open]) { display: none; }
 @media (max-width: 767px) { .ak-newsletter__row { flex-direction: column; align-items: stretch; } }
 .ak-form { display: grid; gap: var(--space-stack-md); max-inline-size: var(--size-dialog-md); }
 .ak-form > * { margin: 0; }
+.ak-form > .ak-field { max-inline-size: none; } /* as wide as the row of two fields */
 .ak-form__row { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-stack-md) var(--space-inline-md); }
 @media (max-width: 767px) { .ak-form__row { grid-template-columns: minmax(0, 1fr); } }
 .ak-form__actions { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); align-items: center; }
@@ -1855,7 +1856,7 @@ dialog.ak-consent:not([open]) { display: none; }
 /* ═════════════ Batch 7 — page templates, advanced grid ═════════════ */
 
 /* ── Page shells ── */
-.ak-shell { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--color-bg-canvas); color: var(--color-text-primary); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); overflow: hidden; }
+.ak-shell { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--color-bg-canvas); color: var(--color-text-primary); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); overflow: clip; } /* clip, not hidden: hidden would make a scroll container, and nothing inside could stay in view while the page scrolls */
 .ak-shell__main { display: grid; gap: var(--space-stack-lg); padding: var(--space-inset-lg); align-content: start; min-inline-size: 0; }
 .ak-shell--admin { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 .ak-shell--admin > .ak-sidebar { min-block-size: 100%; }
@@ -2141,7 +2142,6 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
    It places components and gives the bands their space. It does not change how a component looks. */
 
 /* ── Shared frame: bands run from edge to edge, their content keeps the wide measure ── */
-.ak-shell.ak-pub { overflow: clip; } /* hidden would make a scroll container, and a sticky contents list could not stay in view */
 .ak-pub > .ak-shell__main { gap: 0; padding: 0; grid-template-columns: minmax(0, 1fr); }
 .ak-pub > :is(.ak-topnav, .ak-footer), .ak-pub-band { padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
 .ak-pub-band { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-lg); align-content: start; padding-block: var(--space-section-sm); }
@@ -2166,6 +2166,7 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 .ak-pub-finder:has(input[value="l"]:checked):has(input[value="year"]:checked) [data-answer="l-year"] { display: grid; }
 .ak-pub-totals { display: grid; gap: var(--space-stack-xs); }
 .ak-pub-totals > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-4) var(--space-inline-md); padding-block-start: var(--space-stack-xs); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
+.ak-pub-totals dd { margin: 0; }
 .ak-pub-totals dt { color: var(--color-text-secondary); }
 .ak-pub-after { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-64); align-items: start; }
 .ak-pub-note { padding-inline-start: var(--space-inset-md); border-inline-start: var(--border-width-strong) solid var(--color-border-selected); }
@@ -2282,7 +2283,6 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
   .ak-pub-clause, .ak-pub-plain { grid-area: auto; }
 }
 /* ── Account pages ── sign-in, onboarding, profile, settings, notifications: order and space only; every control is a component. */
-.ak-shell.ak-acc { overflow: clip; } /* hidden would make a scroll container */
 .ak-acc > .ak-shell__main { gap: 0; padding: 0; grid-template-columns: minmax(0, 1fr); }
 .ak-acc > :is(.ak-topnav, .ak-footer) { padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
 .ak-acc:lang(ar) { --font-display: var(--font-text); }
@@ -2394,6 +2394,7 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 
 /* ── Unknown address: the way on as a list beside the message ── */
 .ak-txn-lost { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-inline-xl); align-items: start; }
+.ak-txn-lost .ak-txn-row { align-items: flex-end; } /* the field has a visible label above it */
 .ak-txn-lost form > div { flex: 1 1 var(--space-160); max-inline-size: none; }
 .ak-txn-places { display: grid; margin: 0; padding: 0; list-style: none; border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
 .ak-txn-places > li { display: grid; gap: var(--space-4); padding-block: var(--space-stack-md); border-block-end: var(--border-width-hairline) solid var(--color-border-default); }
@@ -2452,7 +2453,8 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 .ak-shell:not(.ak-shell--admin) { grid-template-columns: minmax(0, 1fr); }
 .ak-topnav__brand { min-inline-size: 0; overflow-x: clip; overflow-y: visible; white-space: nowrap; text-overflow: ellipsis; }
 @media (max-width: 399px) { .ak-topnav__actions > .ak-btn.ak-topnav__keep { display: none; } }
-.ak-pagehead > div:first-child:has(> .ak-shell__menu) { display: flex; align-items: center; gap: var(--space-inline-sm); }
+.ak-pagehead > div:first-child:has(> .ak-shell__menu) { display: flex; align-items: flex-start; gap: var(--space-inline-sm); }
+.ak-pagehead .ak-shell__menu ~ * { min-inline-size: 0; min-block-size: var(--density-control-height); align-content: center; } /* one line: beside the middle of the button; a long title: the button stays at its first line */
 .ak-pricing__hint { display: none; margin: 0; color: var(--color-text-secondary); }
 @media (max-width: 767px) { .ak-pricing__hint { display: block; } }
 .ak-grid [role="gridcell"][data-active]:focus-visible, .ak-grid [role="gridcell"][data-active][data-ak-state="focus"] { background: var(--color-bg-selected); box-shadow: inset 0 0 0 calc(var(--border-width-focus) * 2) var(--color-focus-ring), inset 0 0 0 calc(var(--border-width-focus) * 3) var(--color-focus-ring-inner); }
@@ -2575,9 +2577,9 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 /* ── Forced colours: focus and current/selected cues that do not rely on box-shadow, background or weight ── */
 @media (forced-colors: active) {
   .ak-menuitem:is(:focus-visible, [data-ak-state="focus"]) { outline: var(--border-width-focus) solid Highlight; outline-offset: calc(var(--border-width-focus) * -1); } /* the inset box-shadow ring is dropped in forced colours */
-  .ak-page[aria-current="page"], .ak-cal [aria-selected="true"] > .ak-cal__day, .ak-navitem[aria-current="page"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
-  .ak-navitem[aria-current="page"] > .ak-icon { color: SelectedItemText; }
-  .ak-navitem[aria-current="page"]::before { background: SelectedItemText; }
+  .ak-page[aria-current="page"], .ak-cal [aria-selected="true"] > .ak-cal__day, .ak-navitem:is([aria-current="page"], [aria-current="true"]) { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+  .ak-navitem:is([aria-current="page"], [aria-current="true"]) > .ak-icon { color: SelectedItemText; }
+  .ak-navitem:is([aria-current="page"], [aria-current="true"])::before { background: SelectedItemText; }
   .ak-cal__day[data-in-range] { outline: var(--border-width-hairline) dashed CanvasText; outline-offset: calc(var(--border-width-hairline) * -2); }
   .ak-cal__day[data-today]::after { background: CanvasText; }
 }
@@ -2601,7 +2603,7 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
   /* The active grid cell's outline is drawn inside the cell, like its ring in the other modes, so a frozen column never covers it */
   .ak-grid [role="gridcell"]:is(:focus-visible, [data-ak-state="focus"]) { outline-offset: calc(var(--border-width-focus) * -1); }
   /* A count inside the current nav item is drawn in the inverse system pair, not in author colours */
-  .ak-navitem[aria-current="page"] > .ak-badge { background: SelectedItemText; color: SelectedItem; }
+  .ak-navitem:is([aria-current="page"], [aria-current="true"]) > .ak-badge { background: SelectedItemText; color: SelectedItem; }
 }
 
 /* ── Touch-target layer (touch targets >= 44x44 px on APP and mobile Web) ──

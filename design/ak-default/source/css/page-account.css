@@ -1,5 +1,4 @@
 /* ── Account pages ── sign-in, onboarding, profile, settings, notifications: order and space only; every control is a component. */
-.ak-shell.ak-acc { overflow: clip; } /* hidden would make a scroll container */
 .ak-acc > .ak-shell__main { gap: 0; padding: 0; grid-template-columns: minmax(0, 1fr); }
 .ak-acc > :is(.ak-topnav, .ak-footer) { padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
 .ak-acc:lang(ar) { --font-display: var(--font-text); }

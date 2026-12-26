@@ -2,7 +2,6 @@
    It places components and gives the bands their space. It does not change how a component looks. */
 
 /* ── Shared frame: bands run from edge to edge, their content keeps the wide measure ── */
-.ak-shell.ak-pub { overflow: clip; } /* hidden would make a scroll container, and a sticky contents list could not stay in view */
 .ak-pub > .ak-shell__main { gap: 0; padding: 0; grid-template-columns: minmax(0, 1fr); }
 .ak-pub > :is(.ak-topnav, .ak-footer), .ak-pub-band { padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
 .ak-pub-band { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-lg); align-content: start; padding-block: var(--space-section-sm); }
@@ -27,6 +26,7 @@
 .ak-pub-finder:has(input[value="l"]:checked):has(input[value="year"]:checked) [data-answer="l-year"] { display: grid; }
 .ak-pub-totals { display: grid; gap: var(--space-stack-xs); }
 .ak-pub-totals > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-4) var(--space-inline-md); padding-block-start: var(--space-stack-xs); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
+.ak-pub-totals dd { margin: 0; }
 .ak-pub-totals dt { color: var(--color-text-secondary); }
 .ak-pub-after { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-64); align-items: start; }
 .ak-pub-note { padding-inline-start: var(--space-inset-md); border-inline-start: var(--border-width-strong) solid var(--color-border-selected); }

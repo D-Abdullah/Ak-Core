@@ -953,4 +953,22 @@ for (const lang of ['en', 'ar']) {
       await password.fill('example-Pass-01'); await go.click();
       check('T3.4', `${lang}: signing in again names the empty password and keeps the address`, tied && (await panel.locator('[data-txn-ok]').isVisible()) && (await panel.locator('input[name="email"]').inputValue()) === 'layla@example.com', tied); await p.close(); } } }
 
+// ── W3: what the pages of wave 3 share. The main action is on the first phone screen, the end of a payment is a signature moment, controls stand on one line
+for (const lang of ['en', 'ar']) {
+  const open = async (card: string, width: number, height: number) => { const p = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`);
+    await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') }); return { p, at: p.locator(`.pv-panel[lang="${lang}"]`) }; };
+  for (const card of ['TemplateCheckout', 'TemplateReview']) { const { p, at } = await open(card, 390, 844);
+    await at.locator('.ak-shell').evaluate((e: Element) => e.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    const first = await at.locator('.ak-actionbar button').evaluate((e: Element) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); });
+    check('W3', `${lang}, ${card}: the main action is on the first phone screen`, first); await p.close(); }
+  { const { p, at } = await open('TemplateConfirmation', 1280, 900); const moment = () => at.locator('[data-ak-signature="checkout-success"]').evaluate((e: Element) => getComputedStyle(e).animationName);
+    const still = await moment(); await p.emulateMedia({ reducedMotion: 'no-preference' }); const moves = await moment();
+    check('W3', `${lang}, confirmation: the paid order is the signature moment, and it stands still under reduced motion`, moves === 'ak-rise' && still === 'none', { moves, still }); await p.close(); }
+  { const { p, at } = await open('TemplateNotFound', 1280, 900); const low = (s: string) => at.locator(s).evaluate((e: Element) => e.getBoundingClientRect().bottom);
+    const lows = [await low('.ak-txn-lost .ak-control'), await low('.ak-txn-lost form button')];
+    check('W3', `${lang}, not found: the search button stands on the line of its field`, Math.abs(lows[0] - lows[1]) <= 1, lows); await p.close(); }
+  { const { p, at } = await open('TemplateReview', 390, 844); const mark = await at.locator('.ak-drawer .ak-navitem[aria-current]').evaluateAll((all: Element[]) => all.map((e) => getComputedStyle(e, '::before').content));
+    check('W3', `${lang}, review: the menu marks the section that the page belongs to`, mark.length === 1 && mark[0] !== 'none', mark); await p.close(); }
+}
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

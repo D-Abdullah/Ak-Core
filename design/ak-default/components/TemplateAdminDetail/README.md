@@ -29,4 +29,4 @@ Admin record page: status in the head, primary + split actions, risk alert, tabs
 **Do:** Show the next risk first.  
 **Don't:** Burying status inside tabs.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-control`, `--border-width-hairline`, `--color-action-secondary-border`, `--color-text-on-accent`, `--font-size-caption`, `--space-16`, `--space-4`, `--space-8`, `--space-inline-md`, `--space-inline-sm`, `--space-inline-xl`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-md`, `--space-stack-sm`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-control`, `--border-width-hairline`, `--color-action-secondary-border`, `--color-text-on-accent`, `--density-control-height`, `--font-size-caption`, `--space-16`, `--space-4`, `--space-8`, `--space-inline-md`, `--space-inline-sm`, `--space-inline-xl`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-md`, `--space-stack-sm`

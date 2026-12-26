@@ -1,7 +1,7 @@
 /* ═════════════ Batch 7 — page templates, advanced grid ═════════════ */
 
 /* ── Page shells ── */
-.ak-shell { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--color-bg-canvas); color: var(--color-text-primary); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); overflow: hidden; }
+.ak-shell { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--color-bg-canvas); color: var(--color-text-primary); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); overflow: clip; } /* clip, not hidden: hidden would make a scroll container, and nothing inside could stay in view while the page scrolls */
 .ak-shell__main { display: grid; gap: var(--space-stack-lg); padding: var(--space-inset-lg); align-content: start; min-inline-size: 0; }
 .ak-shell--admin { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 .ak-shell--admin > .ak-sidebar { min-block-size: 100%; }

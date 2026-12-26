@@ -67,5 +67,5 @@ export type SignatureMoment = { id: string; card: string; built: boolean; purpos
 export const SIGNATURE_MOMENTS: SignatureMoment[] = [
   { id: 'landing-hero', card: 'TemplateWebHome', built: true, purpose: 'Shows the product at work when the landing page opens for the first time.', still: 'The finished scene is there from the first frame.' },
   { id: 'onboarding-complete', card: 'TemplateOnboarding', built: true, purpose: 'Confirms that the setup is finished and shows what the person can do now.', still: 'The finished state with its message and its next action, without a change.' },
-  { id: 'checkout-success', card: 'TemplateCheckout', built: false, purpose: 'Confirms that the payment worked and that the order exists.', still: 'The confirmation with the order number, without a change.' },
+  { id: 'checkout-success', card: 'TemplateConfirmation', built: true, purpose: 'Confirms that the payment worked and that the order exists.', still: 'The confirmation with the order number, without a change.' },
 ];

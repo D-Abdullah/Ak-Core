@@ -375,11 +375,14 @@ const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbo
   const line = (e, side) => { const s = getComputedStyle(e), c = rgb(s['border' + side + 'Color']); return s['border' + side + 'Style'] === 'none' || !c || c.a === 0 ? 0 : parseFloat(s['border' + side + 'Width']); };
   const joined = (e, o, w) => { const g = e.parentElement; if (o.previousElementSibling !== e || !g.matches('.ak-btngroup, .ak-splitbtn') || !e.matches('.ak-btn') || !o.matches('.ak-btn')) return false;
     const rtl = getComputedStyle(g).direction === 'rtl'; return w <= Math.min(line(e, rtl ? 'Left' : 'Right'), line(o, rtl ? 'Right' : 'Left')) + 0.1; };
-  const H = els.map(hit), M = els.map(need);
+  // A sticky part lies over whatever scrolls below it, so its boxes prove nothing at one scroll position. The thirteen points below decide: they scroll the other target into
+  // view first and ask who takes the click there, so a bar that a target cannot be scrolled clear of is still a finding
+  const pinned = (e) => { for (let a = e; a; a = a.parentElement) if (getComputedStyle(a).position === 'sticky') return a; return null; };
+  const H = els.map(hit), M = els.map(need), P = els.map(pinned);
   els.forEach((e, i) => { const h = H[i], min = M[i], tol = min === ${TARGET_MIN} ? 0.001 : 0.02, q = e.getBoundingClientRect(); const [w, t] = min === ${APP_MIN} ? [Math.min(q.width, h.R - h.L), Math.min(q.height, h.B - h.T)] : [h.R - h.L, h.B - h.T]; // an APP control is that big itself
     if (w < min - tol || t < min - tol) { const col = e.matches('.ak-cal__day') ? e.closest('td') : e.matches('.ak-cal td') ? e : null, cal = col && col.closest('.ak-cal');
       if (min > ${TARGET_MIN} && cal && t >= min - tol && w >= ${TARGET_MIN} && w >= col.getBoundingClientRect().width - 0.5 && cal.getBoundingClientRect().width < 7 * min) days++; else fail(min, e, w, t); }
-    for (let j = i + 1; j < els.length; j++) { const o = els[j], g = H[j]; if (o.contains(e) || e.contains(o)) continue; // every pair of unrelated targets, two plain boxes included (1.0.1 audit, P2-17)
+    for (let j = i + 1; j < els.length; j++) { const o = els[j], g = H[j]; if (o.contains(e) || e.contains(o) || P[i] !== P[j]) continue; // every pair of unrelated targets, two plain boxes included (1.0.1 audit, P2-17)
       const x = Math.min(h.R, g.R) - Math.max(h.L, g.L); if (x > 0.5 && (h.grown || g.grown || !joined(e, o, x)) && Math.min(h.B, g.B) - Math.max(h.T, g.T) > 0.5) overlap.push(name(e) + ' / ' + name(o)); } });
   // 2.0, T0.6 (F4, PRB-DS-226 and 244): two targets that both take clicks must not cover each other, whatever their size and whatever draws the area (a ::before, a ::after, a layer).
   // Thirteen points of each box are asked who takes the click there: nine at 25, 50 and 75 % of each axis, and four 3 px inside the middle of each side (a border line that neighbours share
