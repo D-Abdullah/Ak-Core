@@ -16,7 +16,7 @@
   </dialog>
   <main class="ak-shell__main ak-txn-main" id="{{id:main}}" tabindex="-1">
     <header class="ak-txn-head">
-      <p class="caption ak-field__hint">{{t:الخطوة 3 من 4 · الطلب 1042|Step 3 of 4 · Request 1042}}</p>
+      <p class="caption ak-field__hint">{{t:الخطوة 3 من 4 · الطلب 1051|Step 3 of 4 · Request 1051}}</p>
       <h1 class="heading-xl">{{t:دفع رسوم المراجعة|Pay for the review}}</h1>
       <ol class="ak-steps caption" aria-label="{{t:خطوات الطلب|Request steps}}"><li class="ak-step" data-state="complete"><span class="ak-step__label">{{icon:check-circle}}<span>{{t:البيانات|Details}}</span></span></li><li class="ak-step" data-state="complete"><span class="ak-step__label">{{icon:check-circle}}<span>{{t:التدقيق|Check}}</span></span></li><li class="ak-step" aria-current="step"><span class="ak-step__label">{{icon:receipt}}<span>{{t:الدفع|Payment}}</span></span></li><li class="ak-step" data-state="upcoming"><span class="ak-step__label">{{icon:check}}<span>{{t:التأكيد|Confirmation}}</span></span></li></ol>
     </header>
@@ -46,7 +46,7 @@
         </fieldset>
         <div class="ak-alert body-sm" data-tone="danger" role="alert" data-txn-result="declined" hidden>{{icon:alert-octagon}}<div class="ak-alert__body"><strong>{{t:رفض البنك البطاقة|The bank declined the card}}</strong><p>{{t:لم يُخصم أي مبلغ وبياناتك كما هي. يمكن الدفع ببطاقة أخرى أو سؤال البنك.|Nothing was charged. Your details are still here: try another card or ask your bank.}}</p></div><span></span></div>
         <div class="ak-alert body-sm" data-tone="warning" role="alert" data-txn-result="unknown" hidden>{{icon:alert-triangle}}<div class="ak-alert__body"><strong>{{t:لم تتأكد الدفعة بعد|We do not know yet if the payment went through}}</strong><p>{{t:من الأفضل عدم الدفع مرة ثانية. نتحقق الآن مع مزوّد الدفع وتصلك النتيجة على بريدك.|Do not pay again. We are checking with the payment provider and will email you the result.}}</p><div class="ak-alert__actions"><a class="ak-btn" data-size="sm" data-variant="secondary" href="#">{{t:متابعة حالة الدفع|Check payment status}}</a></div></div><span></span></div>
-        <div class="ak-alert body-sm" data-tone="success" role="status" data-txn-result="paid" hidden>{{icon:check-circle}}<div class="ak-alert__body"><strong>{{t:تم الدفع وتسجّل الطلب 1042|Payment received, request 1042 is in}}</strong><p>{{t:الإيصال في الطريق إلى بريدك.|The receipt is on its way to your inbox.}}</p><div class="ak-alert__actions"><a class="ak-btn" data-size="sm" data-variant="primary" href="#">{{t:عرض التأكيد|See the confirmation}}</a></div></div><span></span></div>
+        <div class="ak-alert body-sm" data-tone="success" role="status" data-txn-result="paid" hidden>{{icon:check-circle}}<div class="ak-alert__body"><strong>{{t:تم الدفع وتسجّل الطلب 1051|Payment received, request 1051 is in}}</strong><p>{{t:الإيصال في الطريق إلى بريدك.|The receipt is on its way to your inbox.}}</p><div class="ak-alert__actions"><a class="ak-btn" data-size="sm" data-variant="primary" href="#">{{t:عرض التأكيد|See the confirmation}}</a></div></div><span></span></div>
         <a class="ak-link body-sm" data-standalone href="#">{{t:العودة إلى تدقيق الطلب|Back to check the request}}</a>
       </form>
       </div></div>

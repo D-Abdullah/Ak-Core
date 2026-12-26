@@ -53,12 +53,12 @@
 
     <section class="ak-stack" aria-labelledby="templatedocument-ar-h2">
       <h2 class="heading-md" id="templatedocument-ar-h2">2. المتطلبات الوظيفية</h2>
-      <div class="ak-table-wrap" tabindex="0" role="region" aria-labelledby="templatedocument-ar-h2">
+      <div class="ak-table-wrap" data-print="rows" tabindex="0" role="region" aria-labelledby="templatedocument-ar-h2">
         <table class="ak-table body-sm" aria-labelledby="templatedocument-ar-h2">
           <thead><tr><th scope="col">المعرّف</th><th scope="col">النص</th><th scope="col">السبب</th><th scope="col">المصدر</th><th scope="col">الأولوية</th><th scope="col">معيار القبول</th><th scope="col">المالك</th><th scope="col">الحالة</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><span class="ak-id">FR-001</span></th><td>عندما يرسل عضو طلبًا صالحًا، يجب أن يعطيه النظام معرّفًا فريدًا خلال ثانية واحدة. <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span></td><td>يُشار إلى الطلبات في الدعم والتدقيق.</td><td><span class="ak-id">BR-03</span></td><td><span class="ak-id">Must@R1</span></td><td>بافتراض عضو مسجّل الدخول، عندما يرسل طلبًا صالحًا، فإن النظام يعرض معرّفًا جديدًا بصيغة <span class="ak-id">REQ-YYYY-NNNNNN</span> خلال ثانية واحدة. طريقة التحقق: اختبار (<span class="ak-id">T</span>).</td><td>عمر نبيل</td><td><span class="ak-status caption" data-tone="success">تمت مراجعته</span></td></tr>
-            <tr><th scope="row"><span class="ak-id">FR-002</span></th><td>إذا فشل حفظ طلب، فيجب أن يحتفظ النظام بالبيانات المُدخلة ويعرض السبب.</td><td>لا يُطلب من أحد إعادة إدخال بياناته.</td><td><span class="ak-id">BR-05</span></td><td><span class="ak-id">Should@R1</span></td><td>بافتراض نموذج طلب مكتمل، عندما يرفض الخادم الحفظ، فإن الحقول تبقى ممتلئة ويظهر السبب في أعلى النموذج. طريقة التحقق: اختبار (<span class="ak-id">T</span>).</td><td>سارة علي</td><td><span class="ak-status caption" data-tone="warning">مسودة</span></td></tr>
+            <tr><th scope="row"><span class="ak-id">FR-001</span></th><td data-label="النص">عندما يرسل عضو طلبًا صالحًا، يجب أن يعطيه النظام معرّفًا فريدًا خلال ثانية واحدة. <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span></td><td data-label="السبب">يُشار إلى الطلبات في الدعم والتدقيق.</td><td data-label="المصدر"><span class="ak-id">BR-03</span></td><td data-label="الأولوية"><span class="ak-id">Must@R1</span></td><td data-label="معيار القبول">بافتراض عضو مسجّل الدخول، عندما يرسل طلبًا صالحًا، فإن النظام يعرض معرّفًا جديدًا بصيغة <span class="ak-id">REQ-YYYY-NNNNNN</span> خلال ثانية واحدة. طريقة التحقق: اختبار (<span class="ak-id">T</span>).</td><td data-label="المالك">عمر نبيل</td><td data-label="الحالة"><span class="ak-status caption" data-tone="success">تمت مراجعته</span></td></tr>
+            <tr><th scope="row"><span class="ak-id">FR-002</span></th><td data-label="النص">إذا فشل حفظ طلب، فيجب أن يحتفظ النظام بالبيانات المُدخلة ويعرض السبب.</td><td data-label="السبب">لا يُطلب من أحد إعادة إدخال بياناته.</td><td data-label="المصدر"><span class="ak-id">BR-05</span></td><td data-label="الأولوية"><span class="ak-id">Should@R1</span></td><td data-label="معيار القبول">بافتراض نموذج طلب مكتمل، عندما يرفض الخادم الحفظ، فإن الحقول تبقى ممتلئة ويظهر السبب في أعلى النموذج. طريقة التحقق: اختبار (<span class="ak-id">T</span>).</td><td data-label="المالك">سارة علي</td><td data-label="الحالة"><span class="ak-status caption" data-tone="warning">مسودة</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -67,11 +67,11 @@
 
     <section class="ak-stack" aria-labelledby="templatedocument-ar-h3">
       <h2 class="heading-md" id="templatedocument-ar-h3">3. المتطلبات غير الوظيفية</h2>
-      <div class="ak-table-wrap" tabindex="0" role="region" aria-labelledby="templatedocument-ar-h3">
+      <div class="ak-table-wrap" data-print="rows" tabindex="0" role="region" aria-labelledby="templatedocument-ar-h3">
         <table class="ak-table body-sm" aria-labelledby="templatedocument-ar-h3">
           <thead><tr><th scope="col">المعرّف</th><th scope="col">النص</th><th scope="col">خاصية الجودة</th><th scope="col">المقياس</th><th scope="col">الحد</th><th scope="col">الطريقة</th><th scope="col">البيئة</th><th scope="col">التحقق</th><th scope="col">حالة الادعاء</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><span class="ak-id">NFR-01</span></th><td>يجب أن تُحمَّل قائمة الطلبات ضمن الحد المذكور تحت الحمل المتوقع.</td><td>كفاءة الأداء (<span class="ak-id">ISO/IEC 25010</span>)</td><td>زمن التحميل عند المئين 95</td><td><span class="ak-id">≤ 1.5 s</span> <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span></td><td>اختبار حمل، 200 مستخدم افتراضي لمدة 10 دقائق</td><td>بيئة الاختبار، 10,000 طلب</td><td>اختبار (T)</td><td><span class="ak-status caption" data-tone="warning"><span class="ak-id">UNVERIFIED</span></span></td></tr>
+            <tr><th scope="row"><span class="ak-id">NFR-01</span></th><td data-label="النص">يجب أن تُحمَّل قائمة الطلبات ضمن الحد المذكور تحت الحمل المتوقع.</td><td data-label="خاصية الجودة">كفاءة الأداء (<span class="ak-id">ISO/IEC 25010</span>)</td><td data-label="المقياس">زمن التحميل عند المئين 95</td><td data-label="الحد"><span class="ak-id">≤ 1.5 s</span> <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span></td><td data-label="الطريقة">اختبار حمل، 200 مستخدم افتراضي لمدة 10 دقائق</td><td data-label="البيئة">بيئة الاختبار، 10,000 طلب</td><td data-label="التحقق">اختبار (T)</td><td data-label="حالة الادعاء"><span class="ak-status caption" data-tone="warning"><span class="ak-id">UNVERIFIED</span></span></td></tr>
           </tbody>
         </table>
       </div>
@@ -80,12 +80,12 @@
 
     <section class="ak-stack" aria-labelledby="templatedocument-ar-h4">
       <h2 class="heading-md" id="templatedocument-ar-h4">4. مصفوفة التتبع</h2>
-      <div class="ak-table-wrap" tabindex="0" role="region" aria-labelledby="templatedocument-ar-h4">
+      <div class="ak-table-wrap" data-print="rows" tabindex="0" role="region" aria-labelledby="templatedocument-ar-h4">
         <table class="ak-table body-sm" aria-labelledby="templatedocument-ar-h4">
           <thead><tr><th scope="col">قاعدة العمل</th><th scope="col">الميزة</th><th scope="col">المتطلب</th><th scope="col">التنفيذ</th><th scope="col">الاختبار</th><th scope="col">الدليل</th></tr></thead>
           <tbody>
-            <tr><td><span class="ak-id">BR-03</span></td><td><span class="ak-id">FEAT-02</span></td><th scope="row"><span class="ak-id">FR-001</span></th><td><span class="ak-id">API-04</span></td><td><span class="ak-id">TEST-011</span></td><td><span class="ak-status caption" data-tone="success"><span class="ak-id">VERIFIED 2027-03-02 EV-0042</span></span><br><span class="caption"><span class="ak-id">npm test -- --grep FR-001</span> · نجح 12 من 12 · <span class="ak-id">CI</span>، بيئة الاختبار</span></td></tr>
-            <tr><td><span class="ak-id">BR-05</span></td><td><span class="ak-id">FEAT-04</span></td><th scope="row"><span class="ak-id">FR-002</span></th><td><span class="ak-id">MOD-07</span></td><td>لا يوجد بعد</td><td><span class="ak-status caption" data-tone="danger">يتيم — لا يجتاز البوابة</span></td></tr>
+            <tr><td data-label="قاعدة العمل"><span class="ak-id">BR-03</span></td><td data-label="الميزة"><span class="ak-id">FEAT-02</span></td><th scope="row"><span class="ak-id">FR-001</span></th><td data-label="التنفيذ"><span class="ak-id">API-04</span></td><td data-label="الاختبار"><span class="ak-id">TEST-011</span></td><td data-label="الدليل"><span class="ak-status caption" data-tone="success"><span class="ak-id">VERIFIED 2027-03-02 EV-0042</span></span><br><span class="caption"><span class="ak-id">npm test -- --grep FR-001</span> · نجح 12 من 12 · <span class="ak-id">CI</span>، بيئة الاختبار</span></td></tr>
+            <tr><td data-label="قاعدة العمل"><span class="ak-id">BR-05</span></td><td data-label="الميزة"><span class="ak-id">FEAT-04</span></td><th scope="row"><span class="ak-id">FR-002</span></th><td data-label="التنفيذ"><span class="ak-id">MOD-07</span></td><td data-label="الاختبار">لا يوجد بعد</td><td data-label="الدليل"><span class="ak-status caption" data-tone="danger">يتيم — لا يجتاز البوابة</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -120,14 +120,14 @@
     <section class="ak-summary" aria-labelledby="templatedocument-ar-h8">
       <h2 class="heading-md" id="templatedocument-ar-h8">8. الاعتماد</h2>
       <div class="ak-summary__row body-sm"><span>يعتمده</span><span>مالك المنتج فقط</span></div>
-      <div class="ak-summary__row body-sm"><span>الحالة</span><span class="ak-status caption" data-tone="warning">بانتظار موافقة المالك</span></div>
+      <div class="ak-summary__row body-sm"><span>الحالة</span><span class="ak-status caption" data-tone="warning" data-wrap>بانتظار موافقة المالك</span></div>
       <p class="caption">لا يعتمد الكاتب مستنده. يسجل المالك الموافقة مع التاريخ والنطاق.</p>
     </section>
   </main>
   <footer class="ak-footer ak-night body-sm" data-theme="dark"><div class="ak-footer__legal caption"><span>© 2027 اسم العلامة</span><span class="ak-cluster"><a href="#">الخصوصية</a><a href="#">إعدادات الخصوصية</a></span></div></footer>
 </div>
-<p class="pv-title overline">حالات المستند</p>
 <div class="pv-stack" data-ak-platform="web" data-ak-component="TemplateDocument" data-ak-variant="states">
+  <p class="pv-title overline">حالات المستند</p>
   <section class="ak-shell body-md" aria-labelledby="templatedocument-ar-s1"><div class="ak-shell__main">
     <p class="pv-title overline" id="templatedocument-ar-s1">جارٍ التحميل</p>
     <p class="ak-sr-only" role="status">جارٍ تحميل المستند</p>
@@ -193,12 +193,12 @@
 
     <section class="ak-stack" aria-labelledby="templatedocument-en-h2">
       <h2 class="heading-md" id="templatedocument-en-h2">2. Functional requirements</h2>
-      <div class="ak-table-wrap" tabindex="0" role="region" aria-labelledby="templatedocument-en-h2">
+      <div class="ak-table-wrap" data-print="rows" tabindex="0" role="region" aria-labelledby="templatedocument-en-h2">
         <table class="ak-table body-sm" aria-labelledby="templatedocument-en-h2">
           <thead><tr><th scope="col">ID</th><th scope="col">Statement</th><th scope="col">Rationale</th><th scope="col">Source</th><th scope="col">Priority</th><th scope="col">Acceptance</th><th scope="col">Owner</th><th scope="col">Status</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><span class="ak-id">FR-001</span></th><td>When a member submits a valid request, the system shall assign it a unique ID within 1 second. <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span></td><td>Requests are referenced in support and audits.</td><td><span class="ak-id">BR-03</span></td><td><span class="ak-id">Must@R1</span></td><td>Given a signed-in member, When they submit a valid request, Then the system shows a new ID in the format <span class="ak-id">REQ-YYYY-NNNNNN</span> within 1 second. Verification: Test (T).</td><td>Omar Nabil</td><td><span class="ak-status caption" data-tone="success">reviewed</span></td></tr>
-            <tr><th scope="row"><span class="ak-id">FR-002</span></th><td>If saving a request fails, then the system shall keep the entered data and show the reason.</td><td>Nobody has to type their data again.</td><td><span class="ak-id">BR-05</span></td><td><span class="ak-id">Should@R1</span></td><td>Given a completed request form, When the server rejects the save, Then every field keeps its value and the reason shows at the top of the form. Verification: Test (T).</td><td>Sara Ali</td><td><span class="ak-status caption" data-tone="warning">draft</span></td></tr>
+            <tr><th scope="row"><span class="ak-id">FR-001</span></th><td data-label="Statement">When a member submits a valid request, the system shall assign it a unique ID within 1 second. <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span></td><td data-label="Rationale">Requests are referenced in support and audits.</td><td data-label="Source"><span class="ak-id">BR-03</span></td><td data-label="Priority"><span class="ak-id">Must@R1</span></td><td data-label="Acceptance">Given a signed-in member, When they submit a valid request, Then the system shows a new ID in the format <span class="ak-id">REQ-YYYY-NNNNNN</span> within 1 second. Verification: Test (T).</td><td data-label="Owner">Omar Nabil</td><td data-label="Status"><span class="ak-status caption" data-tone="success">reviewed</span></td></tr>
+            <tr><th scope="row"><span class="ak-id">FR-002</span></th><td data-label="Statement">If saving a request fails, then the system shall keep the entered data and show the reason.</td><td data-label="Rationale">Nobody has to type their data again.</td><td data-label="Source"><span class="ak-id">BR-05</span></td><td data-label="Priority"><span class="ak-id">Should@R1</span></td><td data-label="Acceptance">Given a completed request form, When the server rejects the save, Then every field keeps its value and the reason shows at the top of the form. Verification: Test (T).</td><td data-label="Owner">Sara Ali</td><td data-label="Status"><span class="ak-status caption" data-tone="warning">draft</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -207,11 +207,11 @@
 
     <section class="ak-stack" aria-labelledby="templatedocument-en-h3">
       <h2 class="heading-md" id="templatedocument-en-h3">3. Non-functional requirements</h2>
-      <div class="ak-table-wrap" tabindex="0" role="region" aria-labelledby="templatedocument-en-h3">
+      <div class="ak-table-wrap" data-print="rows" tabindex="0" role="region" aria-labelledby="templatedocument-en-h3">
         <table class="ak-table body-sm" aria-labelledby="templatedocument-en-h3">
           <thead><tr><th scope="col">ID</th><th scope="col">Statement</th><th scope="col">Quality characteristic</th><th scope="col">Metric</th><th scope="col">Threshold</th><th scope="col">Method</th><th scope="col">Environment</th><th scope="col">Verification</th><th scope="col">Claim</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><span class="ak-id">NFR-01</span></th><td>The request list shall load within the threshold under the expected load.</td><td>Performance efficiency (<span class="ak-id">ISO/IEC 25010</span>)</td><td>Load time, 95th percentile</td><td><span class="ak-id">≤ 1.5 s</span> <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span></td><td>Load test, 200 virtual users for 10 minutes</td><td>Staging, 10,000 requests</td><td>Test (T)</td><td><span class="ak-status caption" data-tone="warning"><span class="ak-id">UNVERIFIED</span></span></td></tr>
+            <tr><th scope="row"><span class="ak-id">NFR-01</span></th><td data-label="Statement">The request list shall load within the threshold under the expected load.</td><td data-label="Quality characteristic">Performance efficiency (<span class="ak-id">ISO/IEC 25010</span>)</td><td data-label="Metric">Load time, 95th percentile</td><td data-label="Threshold"><span class="ak-id">≤ 1.5 s</span> <span class="ak-status caption" data-tone="accent"><span class="ak-id">ASSUMPTION</span></span></td><td data-label="Method">Load test, 200 virtual users for 10 minutes</td><td data-label="Environment">Staging, 10,000 requests</td><td data-label="Verification">Test (T)</td><td data-label="Claim"><span class="ak-status caption" data-tone="warning"><span class="ak-id">UNVERIFIED</span></span></td></tr>
           </tbody>
         </table>
       </div>
@@ -220,12 +220,12 @@
 
     <section class="ak-stack" aria-labelledby="templatedocument-en-h4">
       <h2 class="heading-md" id="templatedocument-en-h4">4. Traceability matrix</h2>
-      <div class="ak-table-wrap" tabindex="0" role="region" aria-labelledby="templatedocument-en-h4">
+      <div class="ak-table-wrap" data-print="rows" tabindex="0" role="region" aria-labelledby="templatedocument-en-h4">
         <table class="ak-table body-sm" aria-labelledby="templatedocument-en-h4">
           <thead><tr><th scope="col">Business rule</th><th scope="col">Feature</th><th scope="col">Requirement</th><th scope="col">Implementation</th><th scope="col">Test</th><th scope="col">Evidence</th></tr></thead>
           <tbody>
-            <tr><td><span class="ak-id">BR-03</span></td><td><span class="ak-id">FEAT-02</span></td><th scope="row"><span class="ak-id">FR-001</span></th><td><span class="ak-id">API-04</span></td><td><span class="ak-id">TEST-011</span></td><td><span class="ak-status caption" data-tone="success"><span class="ak-id">VERIFIED 2027-03-02 EV-0042</span></span><br><span class="caption"><span class="ak-id">npm test -- --grep FR-001</span> · 12 of 12 passed · CI, staging</span></td></tr>
-            <tr><td><span class="ak-id">BR-05</span></td><td><span class="ak-id">FEAT-04</span></td><th scope="row"><span class="ak-id">FR-002</span></th><td><span class="ak-id">MOD-07</span></td><td>None yet</td><td><span class="ak-status caption" data-tone="danger">Orphan — fails the gate</span></td></tr>
+            <tr><td data-label="Business rule"><span class="ak-id">BR-03</span></td><td data-label="Feature"><span class="ak-id">FEAT-02</span></td><th scope="row"><span class="ak-id">FR-001</span></th><td data-label="Implementation"><span class="ak-id">API-04</span></td><td data-label="Test"><span class="ak-id">TEST-011</span></td><td data-label="Evidence"><span class="ak-status caption" data-tone="success"><span class="ak-id">VERIFIED 2027-03-02 EV-0042</span></span><br><span class="caption"><span class="ak-id">npm test -- --grep FR-001</span> · 12 of 12 passed · CI, staging</span></td></tr>
+            <tr><td data-label="Business rule"><span class="ak-id">BR-05</span></td><td data-label="Feature"><span class="ak-id">FEAT-04</span></td><th scope="row"><span class="ak-id">FR-002</span></th><td data-label="Implementation"><span class="ak-id">MOD-07</span></td><td data-label="Test">None yet</td><td data-label="Evidence"><span class="ak-status caption" data-tone="danger">Orphan — fails the gate</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -260,14 +260,14 @@
     <section class="ak-summary" aria-labelledby="templatedocument-en-h8">
       <h2 class="heading-md" id="templatedocument-en-h8">8. Sign-off</h2>
       <div class="ak-summary__row body-sm"><span>Signed off by</span><span>Product owner only</span></div>
-      <div class="ak-summary__row body-sm"><span>Status</span><span class="ak-status caption" data-tone="warning">Awaiting owner approval</span></div>
+      <div class="ak-summary__row body-sm"><span>Status</span><span class="ak-status caption" data-tone="warning" data-wrap>Awaiting owner approval</span></div>
       <p class="caption">The author never approves their own document. The owner records the approval with its date and scope.</p>
     </section>
   </main>
   <footer class="ak-footer ak-night body-sm" data-theme="dark"><div class="ak-footer__legal caption"><span>© 2027 Brand name</span><span class="ak-cluster"><a href="#">Privacy</a><a href="#">Privacy settings</a></span></div></footer>
 </div>
-<p class="pv-title overline">Document states</p>
 <div class="pv-stack" data-ak-platform="web" data-ak-component="TemplateDocument" data-ak-variant="states">
+  <p class="pv-title overline">Document states</p>
   <section class="ak-shell body-md" aria-labelledby="templatedocument-en-s1"><div class="ak-shell__main">
     <p class="pv-title overline" id="templatedocument-en-s1">Loading</p>
     <p class="ak-sr-only" role="status">Loading document</p>

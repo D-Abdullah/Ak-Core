@@ -14,7 +14,15 @@
   .ak-table-wrap[data-stack] tbody tr > :first-child { box-shadow: none; }
   .ak-table-wrap[data-stack] tbody tr[data-selected] { background: var(--color-bg-selected); box-shadow: inset 0 0 0 var(--border-width-strong) var(--color-border-selected); }
 }
-@media print { .ak-table-wrap { overflow: visible; } .ak-table thead th { position: static; } .ak-table tr { break-inside: avoid; } }
+@media print { .ak-table-wrap { overflow: visible; } .ak-table thead th { position: static; } .ak-table tr { break-inside: avoid; } .ak-table :is(thead, tbody) :is(th, td) { white-space: normal; overflow-wrap: break-word; padding-inline: var(--space-4); } .ak-table .ak-status { white-space: normal; max-inline-size: 100%; } }
+/* A table with more columns than paper can hold says so with data-print="rows": each row prints as a block, and each value carries the name of its column. */
+@media print {
+  .ak-table-wrap[data-print="rows"] :is(.ak-table, tbody, tr, th, td) { display: block; }
+  .ak-table-wrap[data-print="rows"] thead { display: none; }
+  .ak-table-wrap[data-print="rows"] tbody tr { padding-block: var(--space-inset-sm); border-block-end: var(--border-width-hairline) solid var(--color-border-default); }
+  .ak-table-wrap[data-print="rows"] :is(th, td) { block-size: auto; border: 0; padding-block: var(--space-4); }
+  .ak-table-wrap[data-print="rows"] td[data-label]::before { content: attr(data-label) ": "; color: var(--color-text-secondary); }
+}
 
 /* ── A table that scrolls sideways says so, where it is narrow ── */
 .ak-scrollhint { display: none; margin: 0; color: var(--color-text-muted); }

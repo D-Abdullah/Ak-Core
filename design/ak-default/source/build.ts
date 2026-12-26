@@ -8,7 +8,7 @@ import * as M from './model.ts';
 import { cssProblems, mapProblems, listProblems, fontProblems, familiesOf, type Truth, expoBrandProblems } from './check-exports.ts';
 import { fontFaceCss, fontFileProblems, outsideRequests, type FontList } from './fonts.ts';
 import * as THEME_FILE from './tokens/theme.ts'; // read whole: model.ts names its exports one by one, so a new theme could be left out there
-import { RAMPS, isHC, isDark, readRgba, resolve, runContrast, runViz, runTiers, componentContrast, cssPairProblems, cardCss, focusRulesDraw, releaseStatusProblems, resolverProblems, mapValueProblem, themeCoverage, lintCss, domainTermHits, contrastCoverage, CONTRAST_EXEMPT, bannedCopy, copyGate, drawsOutline, drawsShadow, shadowLayers, dtcgProblems, mapRowProblem, tsMember, tsKeyProblem, cardSources, inventoryProblems, versionProblems } from './checks.ts';
+import { RAMPS, isHC, isDark, readRgba, resolve, runContrast, runViz, runTiers, componentContrast, cssPairProblems, cardCss, focusRulesDraw, releaseStatusProblems, resolverProblems, mapValueProblem, themeCoverage, lintCss, domainTermHits, contrastCoverage, CONTRAST_EXEMPT, bannedCopy, copyGate, drawsOutline, drawsShadow, shadowLayers, dtcgProblems, mapRowProblem, tsMember, tsKeyProblem, cardSources, inventoryProblems, versionProblems, sampleProblems } from './checks.ts';
 import * as I from './icons.ts';
 import { illustration, illustrationProblems } from './illustrations.ts';
 import { themeProblems } from './theme-check.ts';
@@ -457,6 +457,8 @@ for (const comp of TEMPLATES) {
   const src = readFileSync(join(HERE, 'previews', f), 'utf8');
   const marker = src.split('\n')[0];
   if (!marker.startsWith('<!-- @dsCard')) lintFails.push(`${f}: first line must be the @dsCard marker`);
+  // the pages share one sample product; a component card shows made-up values of its own
+  if (/^(Template|NotificationCentre)/.test(comp)) lintFails.push(...sampleProblems(`source/previews/${f}`, src));
   const panel = src.match(/<!--PANEL-->([\s\S]*?)<!--\/PANEL-->/)?.[1] ?? '';
   const modes = src.match(/<!--MODES-->([\s\S]*?)<!--\/MODES-->/)?.[1];
   const tail = src.replace(/<!--PANEL-->[\s\S]*?<!--\/PANEL-->/, '').replace(/<!--MODES-->[\s\S]*?<!--\/MODES-->/, '').split('\n').slice(1).join('\n').replace('<!--STACK-->', '').trim();

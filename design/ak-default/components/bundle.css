@@ -869,7 +869,15 @@ a.ak-list__text { color: inherit; text-decoration: none; }
   .ak-table-wrap[data-stack] tbody tr > :first-child { box-shadow: none; }
   .ak-table-wrap[data-stack] tbody tr[data-selected] { background: var(--color-bg-selected); box-shadow: inset 0 0 0 var(--border-width-strong) var(--color-border-selected); }
 }
-@media print { .ak-table-wrap { overflow: visible; } .ak-table thead th { position: static; } .ak-table tr { break-inside: avoid; } }
+@media print { .ak-table-wrap { overflow: visible; } .ak-table thead th { position: static; } .ak-table tr { break-inside: avoid; } .ak-table :is(thead, tbody) :is(th, td) { white-space: normal; overflow-wrap: break-word; padding-inline: var(--space-4); } .ak-table .ak-status { white-space: normal; max-inline-size: 100%; } }
+/* A table with more columns than paper can hold says so with data-print="rows": each row prints as a block, and each value carries the name of its column. */
+@media print {
+  .ak-table-wrap[data-print="rows"] :is(.ak-table, tbody, tr, th, td) { display: block; }
+  .ak-table-wrap[data-print="rows"] thead { display: none; }
+  .ak-table-wrap[data-print="rows"] tbody tr { padding-block: var(--space-inset-sm); border-block-end: var(--border-width-hairline) solid var(--color-border-default); }
+  .ak-table-wrap[data-print="rows"] :is(th, td) { block-size: auto; border: 0; padding-block: var(--space-4); }
+  .ak-table-wrap[data-print="rows"] td[data-label]::before { content: attr(data-label) ": "; color: var(--color-text-secondary); }
+}
 
 /* ── A table that scrolls sideways says so, where it is narrow ── */
 .ak-scrollhint { display: none; margin: 0; color: var(--color-text-muted); }
@@ -1870,7 +1878,7 @@ dialog.ak-consent:not([open]) { display: none; }
 .ak-split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-inline-xl); align-items: start; }
 .ak-split > aside { position: sticky; inset-block-start: var(--space-inset-md); display: grid; gap: var(--space-stack-md); }
 .ak-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-160) + var(--space-24)), 1fr)); gap: var(--space-inline-md); }
-.ak-summary { display: grid; gap: var(--space-stack-sm); padding: var(--space-inset-md); border-radius: var(--radius-card); background: var(--color-bg-surface-raised); border: var(--border-width-default) solid var(--color-border-default); }
+.ak-summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-sm); padding: var(--space-inset-md); border-radius: var(--radius-card); background: var(--color-bg-surface-raised); border: var(--border-width-default) solid var(--color-border-default); }
 .ak-summary > * { margin: 0; }
 .ak-summary__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-inline-md); color: var(--color-text-secondary); } /* a long value wraps under its label at 320 px instead of escaping */
 .ak-summary__row > :last-child { color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
@@ -2481,6 +2489,17 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
   .ak-txn-work, .ak-txn-kept { padding-inline: var(--space-inset-md); }
 }
 .ak-txn-form { max-inline-size: none; }
+
+/* ── Paper: a receipt and a document carry their content only, no button, no footer and no demo state. The receipt fits one A4 page. ── */
+@media print {
+  [data-ak-component="TemplateDocument"][data-ak-variant="states"], [data-ak-component="TemplateDocument"] .ak-footer,
+  [data-ak-component="TemplateConfirmation"] .ak-footer, .ak-txn-done .ak-txn-row { display: none !important; } /* the card page lays its states out in a later layer */
+  /* a grid does not grow when a row moves to the next sheet, and the text after it is printed over it; blocks do */
+  [data-ak-component="TemplateDocument"]:is([data-ak-variant="srs"]), [data-ak-component="TemplateDocument"] :is(.ak-shell__main, .ak-stack) { display: block; }
+  [data-ak-component="TemplateDocument"] :is(.ak-shell__main, .ak-stack) > * { margin-block-end: var(--space-stack-md); }
+  .ak-txn-main:has(.ak-txn-done) { gap: var(--space-stack-md); padding-block: 0; }
+  .ak-txn-next { gap: var(--space-stack-sm); padding-block-start: var(--space-stack-md); }
+}
 /* Composition of the product, cart and invoice pages and of the email frame. Only grid, order, space and bands; the parts come from the components.
    It does not style the components themselves. */
 .ak-com-main { grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-xl); padding-block: var(--space-section-sm); padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
