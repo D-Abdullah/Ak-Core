@@ -19,6 +19,7 @@ import { levelVars, reducedVars, motionProblems, signatureProblems } from './che
 import { reviewNoteProblems, devWordingProblems } from './check-shipped.ts';
 import { renamedTokenProblems } from './check-aliases.ts';
 import { approvalRecordProblems, approvedListProblems } from './check-approval.ts';
+import { sampleProblems } from './sample-requests.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = dirname(HERE);
@@ -456,6 +457,8 @@ for (const comp of TEMPLATES) {
   const src = readFileSync(join(HERE, 'previews', f), 'utf8');
   const marker = src.split('\n')[0];
   if (!marker.startsWith('<!-- @dsCard')) lintFails.push(`${f}: first line must be the @dsCard marker`);
+  // the pages share one sample product; a component card shows made-up values of its own
+  if (/^(Template|NotificationCentre)/.test(comp)) lintFails.push(...sampleProblems(`source/previews/${f}`, src));
   const panel = src.match(/<!--PANEL-->([\s\S]*?)<!--\/PANEL-->/)?.[1] ?? '';
   const modes = src.match(/<!--MODES-->([\s\S]*?)<!--\/MODES-->/)?.[1];
   const tail = src.replace(/<!--PANEL-->[\s\S]*?<!--\/PANEL-->/, '').replace(/<!--MODES-->[\s\S]*?<!--\/MODES-->/, '').split('\n').slice(1).join('\n').replace('<!--STACK-->', '').trim();
