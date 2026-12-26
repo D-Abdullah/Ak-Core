@@ -15,7 +15,9 @@
         "docs/STRUCTURE.md",
         "ai/waves/ak-default-2.0-plan.md"
       ],
-      "by": ["I"],
+      "by": [
+        "I"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Links, secrets, `git check-ignore .scratch/notes`",
@@ -26,12 +28,16 @@
       "id": "T0.2",
       "wave": 0,
       "title": "One combined owner patch",
-      "needs": ["T0.1"],
+      "needs": [
+        "T0.1"
+      ],
       "after": [],
       "owns": [
         "docs/change-requests/CR-046-owner.patch"
       ],
-      "by": ["I"],
+      "by": [
+        "I"
+      ],
       "risk": "H",
       "effort": "H",
       "check": "Applied on `f37f0e4` in a test clone; `test-hooks.sh`; the block itself against a stand-in for GitHub",
@@ -42,12 +48,16 @@
       "id": "T0.3",
       "wave": 0,
       "title": "Guard patch, separate",
-      "needs": ["T0.2"],
+      "needs": [
+        "T0.2"
+      ],
       "after": [],
       "owns": [
         "docs/change-requests/CR-046-guard.patch"
       ],
-      "by": ["I"],
+      "by": [
+        "I"
+      ],
       "risk": "H",
       "effort": "H",
       "check": "`test-guard.sh` (272 cases today) and `test-hooks.sh`, with new allow and refuse cases",
@@ -66,7 +76,9 @@
         "tooling/validators/check-references.mjs",
         "tooling/validators/tests/check-references.test.mjs"
       ],
-      "by": ["X"],
+      "by": [
+        "X"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "`node --test` on both",
@@ -77,8 +89,12 @@
       "id": "T0.5",
       "wave": 0,
       "title": "Baseline, then split CSS, card docs, inventory and tokens; contract of new token names",
-      "needs": ["T0.1"],
-      "after": ["T0.2"],
+      "needs": [
+        "T0.1"
+      ],
+      "after": [
+        "T0.2"
+      ],
       "owns": [
         "design/ak-default/source/components.css",
         "design/ak-default/source/css/",
@@ -92,7 +108,9 @@
         "design/ak-default/components/",
         "design/ak-default/governance/"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "SHA-256 of every generated product file before and after",
@@ -103,7 +121,10 @@
       "id": "T0.6",
       "wave": 0,
       "title": "Browser gate in parallel parts with a strict merge; F1 to F4, runner part of F9",
-      "needs": ["T0.5", "T0.7"],
+      "needs": [
+        "T0.5",
+        "T0.7"
+      ],
       "after": [],
       "owns": [
         "design/ak-default/qa/run.ts",
@@ -117,7 +138,9 @@
         "design/ak-default/qa/tsconfig.json",
         "design/ak-default/qa/.gitignore"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "One serial run against six parts on the same tree, before the new checks are added",
@@ -135,7 +158,9 @@
         "design/ak-default/qa/look.ts",
         "design/ak-default/qa/card-page.ts"
       ],
-      "by": ["X"],
+      "by": [
+        "X"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Runs on 2 cards; an unknown card fails",
@@ -146,7 +171,9 @@
       "id": "T0.8",
       "wave": 0,
       "title": "True state files; F12 and F13; BLK-002 closed",
-      "needs": ["T0.1"],
+      "needs": [
+        "T0.1"
+      ],
       "after": [],
       "owns": [
         "STATUS.md",
@@ -159,7 +186,9 @@
         "README.md"
       ],
       "ownsNote": "Plan: only the status lines of the change requests, and README.md line 35",
-      "by": ["I"],
+      "by": [
+        "I"
+      ],
       "risk": "S",
       "effort": "M",
       "check": "Links; search for \"pull request 28\", \"#28\", \"BLK-002\" as open",
@@ -170,8 +199,13 @@
       "id": "T0.9",
       "wave": 0,
       "title": "Truth of the build checks: F5 to F8, the rest of F9",
-      "needs": ["T0.5", "T0.6"],
-      "after": ["T0.8"],
+      "needs": [
+        "T0.5",
+        "T0.6"
+      ],
+      "after": [
+        "T0.8"
+      ],
       "owns": [
         "design/ak-default/source/build.ts",
         "design/ak-default/source/checks.ts",
@@ -183,7 +217,9 @@
         "design/ak-default/foundations/",
         "ai/PROBLEM-REGISTER.md"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "`negative.test.ts`, related checks",
@@ -202,7 +238,9 @@
         "tooling/validators/tests/check-language.test.mjs",
         "tooling/validators/README.md"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "`node --test`",
@@ -213,11 +251,24 @@
       "id": "T0.10",
       "wave": 0,
       "title": "Codex review of wave 0, one fix pass, pull request A",
-      "needs": ["T0.1", "T0.2", "T0.4", "T0.5", "T0.6", "T0.7", "T0.8", "T0.9", "T0.11"],
+      "needs": [
+        "T0.1",
+        "T0.2",
+        "T0.4",
+        "T0.5",
+        "T0.6",
+        "T0.7",
+        "T0.8",
+        "T0.9",
+        "T0.11"
+      ],
       "after": [],
       "owns": [],
       "ownsNote": "none in the plan; the integrator names the files of the fix pass",
-      "by": ["X", "I"],
+      "by": [
+        "X",
+        "I"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "Related checks after the fixes",
@@ -228,7 +279,9 @@
       "id": "T1.1",
       "wave": 1,
       "title": "Fonts and type",
-      "needs": ["T0.9"],
+      "needs": [
+        "T0.9"
+      ],
       "after": [],
       "owns": [
         "design/ak-default/exports/fonts/",
@@ -239,7 +292,9 @@
         "design/ak-default/qa/gate-fonts.ts",
         "design/ak-default/source/previews/TypeSpecimen.html.tpl"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "File hashes; the browser reports the shipped face; no outside request",
@@ -250,14 +305,18 @@
       "id": "T1.2",
       "wave": 1,
       "title": "Motion: tokens, three levels, reduced motion",
-      "needs": ["T0.9"],
+      "needs": [
+        "T0.9"
+      ],
       "after": [],
       "owns": [
         "design/ak-default/source/tokens/motion.ts",
         "design/ak-default/source/css/motion*",
         "design/ak-default/source/templates/motion.md.tpl"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Build, reduced-motion check",
@@ -268,7 +327,9 @@
       "id": "T1.3",
       "wave": 1,
       "title": "Chart tokens; ChartKit moved to them",
-      "needs": ["T0.9"],
+      "needs": [
+        "T0.9"
+      ],
       "after": [],
       "owns": [
         "design/ak-default/source/tokens/chart.ts",
@@ -277,7 +338,9 @@
         "design/ak-default/source/previews/ChartKit.html.tpl",
         "design/ak-default/source/previews/DataViz.html.tpl"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Contrast and colour-blindness gates, four modes",
@@ -288,7 +351,11 @@
       "id": "T1.4",
       "wave": 1,
       "title": "Themes: spacing and motion slots, second demo theme, theme check",
-      "needs": ["T0.9", "T1.1", "T1.2"],
+      "needs": [
+        "T0.9",
+        "T1.1",
+        "T1.2"
+      ],
       "after": [],
       "owns": [
         "design/ak-default/source/tokens/theme.ts",
@@ -296,7 +363,9 @@
         "design/ak-default/source/templates/brand.md.tpl",
         "design/ak-default/source/previews/ReskinDemo.html.tpl"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Both themes pass in four modes",
@@ -307,8 +376,13 @@
       "id": "T1.5",
       "wave": 1,
       "title": "Engine: contrast report, page speed, alias check, no review codes in exports",
-      "needs": ["T0.9"],
-      "after": ["T1.1", "T1.2"],
+      "needs": [
+        "T0.9"
+      ],
+      "after": [
+        "T1.1",
+        "T1.2"
+      ],
       "owns": [
         "design/ak-default/source/build.ts",
         "design/ak-default/source/checks.ts",
@@ -320,7 +394,9 @@
         "design/ak-default/qa/gate-*",
         "ai/PROBLEM-REGISTER.md"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "`negative.test.ts`; exports equal apart from comments",
@@ -331,8 +407,15 @@
       "id": "T1.6",
       "wave": 1,
       "title": "Visitor preferences, skip link, container-query base",
-      "needs": ["T0.9", "T1.1", "T1.2"],
-      "after": ["T1.4", "T1.7"],
+      "needs": [
+        "T0.9",
+        "T1.1",
+        "T1.2"
+      ],
+      "after": [
+        "T1.4",
+        "T1.7"
+      ],
       "owns": [
         "design/ak-default/source/css/preferences*",
         "design/ak-default/source/css/layout*",
@@ -340,7 +423,9 @@
         "design/ak-default/source/previews/Preferences.html.tpl",
         "design/ak-default/source/tokens/preferences.ts"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "A choice survives reload and never lowers the system setting",
@@ -351,13 +436,17 @@
       "id": "T1.7",
       "wave": 1,
       "title": "Illustration rules, two samples",
-      "needs": ["T0.9"],
+      "needs": [
+        "T0.9"
+      ],
       "after": [],
       "owns": [
         "design/ak-default/exports/illustrations/",
         "design/ak-default/source/illustrations.ts"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "Four modes, both directions, licence record",
@@ -368,7 +457,13 @@
       "id": "T1.8",
       "wave": 1,
       "title": "Two home pages, calm and bold; only the picked one is joined",
-      "needs": ["T0.9", "T1.1", "T1.2", "T1.4", "T1.7"],
+      "needs": [
+        "T0.9",
+        "T1.1",
+        "T1.2",
+        "T1.4",
+        "T1.7"
+      ],
       "after": [],
       "owns": [
         "design/ak-default/source/previews/TemplateWebHome.html.tpl",
@@ -376,8 +471,14 @@
         "design/ak-default/source/css/page-home.css",
         "design/ak-default/source/docs/page-home.ts"
       ],
-      "variants": ["calm", "bold"],
-      "by": ["C", "C"],
+      "variants": [
+        "calm",
+        "bold"
+      ],
+      "by": [
+        "C",
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "Related checks, page speed and the look sheet, for both, beside today's page",
@@ -388,11 +489,24 @@
       "id": "T1.9",
       "wave": 1,
       "title": "Codex review of wave 1; blockers only are fixed",
-      "needs": ["T0.9", "T0.10", "T1.1", "T1.2", "T1.3", "T1.4", "T1.5", "T1.6", "T1.7"],
+      "needs": [
+        "T0.9",
+        "T0.10",
+        "T1.1",
+        "T1.2",
+        "T1.3",
+        "T1.4",
+        "T1.5",
+        "T1.6",
+        "T1.7"
+      ],
       "after": [],
       "owns": [],
       "ownsNote": "the files with a blocker, while no other task owns them",
-      "by": ["X", "I"],
+      "by": [
+        "X",
+        "I"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "Reproduced findings; related checks",
@@ -403,7 +517,11 @@
       "id": "T2.1",
       "wave": 2,
       "title": "Forms: fields, pickers, upload, buttons; ChoiceCard, ChoiceChips, MoneyField",
-      "needs": ["T1.1", "T1.2", "T1.6"],
+      "needs": [
+        "T1.1",
+        "T1.2",
+        "T1.6"
+      ],
       "after": [],
       "owns": [
         "design/ak-default/source/docs/forms.ts",
@@ -455,7 +573,9 @@
         "design/ak-default/source/css/forms-money-field.css"
       ],
       "ownsNote": "forms",
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Related checks",
@@ -466,7 +586,10 @@
       "id": "T2.2",
       "wave": 2,
       "title": "Overlays first (F10), then navigation and footer; phone components on the web; StickyActionBar, NotificationCentre",
-      "needs": ["T1.2", "T1.6"],
+      "needs": [
+        "T1.2",
+        "T1.6"
+      ],
       "after": [],
       "needsNote": "its second half (navigation and footer) also needs T1.8",
       "owns": [
@@ -522,7 +645,9 @@
         "design/ak-default/source/css/overlays-notification-centre.css"
       ],
       "ownsNote": "navigation, overlays, app shell",
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "Related checks; 320 × 256 px",
@@ -533,7 +658,10 @@
       "id": "T2.3",
       "wave": 2,
       "title": "Tables, numbers, ECharts adapter for five chart types; PriceBreakdown, MonthCalendar",
-      "needs": ["T1.3", "T1.5"],
+      "needs": [
+        "T1.3",
+        "T1.5"
+      ],
       "after": [],
       "owns": [
         "design/ak-default/source/docs/data.ts",
@@ -559,7 +687,9 @@
         "design/ak-default/source/charts/"
       ],
       "ownsNote": "also: data",
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "At most 200 KB compressed; title, summary and table for each chart",
@@ -570,7 +700,10 @@
       "id": "T2.4",
       "wave": 2,
       "title": "Long text, media scenes, avatar photo, map, video; six illustrations; CardRail, MediaViewer, ChatThread",
-      "needs": ["T1.7", "T1.8"],
+      "needs": [
+        "T1.7",
+        "T1.8"
+      ],
       "after": [],
       "owns": [
         "design/ak-default/source/docs/content.ts",
@@ -611,7 +744,9 @@
         "design/ak-default/source/css/work-chat.css"
       ],
       "ownsNote": "content, illustrations",
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "Related checks; licence record",
@@ -622,11 +757,18 @@
       "id": "T3.1",
       "wave": 3,
       "title": "Public pages",
-      "needs": ["T1.9", "T2.1", "T2.2", "T2.4"],
+      "needs": [
+        "T1.9",
+        "T2.1",
+        "T2.2",
+        "T2.4"
+      ],
       "after": [],
       "owns": [],
       "ownsNote": "public pages",
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "Related checks, look sheet",
@@ -637,11 +779,18 @@
       "id": "T3.2",
       "wave": 3,
       "title": "Account pages",
-      "needs": ["T1.9", "T2.1", "T2.2", "T2.4"],
+      "needs": [
+        "T1.9",
+        "T2.1",
+        "T2.2",
+        "T2.4"
+      ],
       "after": [],
       "owns": [],
       "ownsNote": "account pages",
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "Related checks, look sheet",
@@ -652,11 +801,19 @@
       "id": "T3.3",
       "wave": 3,
       "title": "Work pages; refresh of document, app home and the four old state cards",
-      "needs": ["T1.9", "T2.1", "T2.2", "T2.3", "T2.4"],
+      "needs": [
+        "T1.9",
+        "T2.1",
+        "T2.2",
+        "T2.3",
+        "T2.4"
+      ],
       "after": [],
       "owns": [],
       "ownsNote": "work pages",
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "Related checks, look sheet, usable at 390 px",
@@ -667,11 +824,18 @@
       "id": "T3.4",
       "wave": 3,
       "title": "Checkout, choose a time, system pages, states page",
-      "needs": ["T1.9", "T2.1", "T2.2", "T2.4"],
+      "needs": [
+        "T1.9",
+        "T2.1",
+        "T2.2",
+        "T2.4"
+      ],
       "after": [],
       "owns": [],
       "ownsNote": "transaction and system pages",
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "Related checks, look sheet",
@@ -682,12 +846,20 @@
       "id": "T3.5",
       "wave": 3,
       "title": "Four neutral recipes; both themes on every pattern",
-      "needs": ["T1.9", "T3.1", "T3.2", "T3.3", "T3.4"],
+      "needs": [
+        "T1.9",
+        "T3.1",
+        "T3.2",
+        "T3.3",
+        "T3.4"
+      ],
       "after": [],
       "owns": [
         "design/ak-default/source/templates/recipes.md.tpl"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "S",
       "effort": "M",
       "check": "Contrast, both themes, four modes",
@@ -698,12 +870,22 @@
       "id": "T3.6",
       "wave": 3,
       "title": "Angular and Expo kits follow the new tokens",
-      "needs": ["T1.9", "T2.1"],
-      "after": ["T3.1", "T3.2", "T3.3", "T3.4"],
+      "needs": [
+        "T1.9",
+        "T2.1"
+      ],
+      "after": [
+        "T3.1",
+        "T3.2",
+        "T3.3",
+        "T3.4"
+      ],
       "owns": [
         "design/ak-default/platforms/"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "`npm run platforms`",
@@ -714,14 +896,20 @@
       "id": "T3.7",
       "wave": 3,
       "title": "Product, cart, email, invoice, more kit components",
-      "needs": ["T1.9", "T3.4", "T3.6"],
+      "needs": [
+        "T1.9",
+        "T3.4",
+        "T3.6"
+      ],
       "after": [],
       "needsNote": "preferred, only if it delays nothing",
       "owns": [
         "design/ak-default/platforms/"
       ],
       "ownsNote": "also: commerce pages",
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Related checks",
@@ -732,7 +920,9 @@
       "id": "S1",
       "wave": "skills",
       "title": "Skills ak (one command centre, short requests), ak-review, ak-debug (points 9, 21)",
-      "needs": ["T0.10"],
+      "needs": [
+        "T0.10"
+      ],
       "after": [],
       "owns": [
         ".claude/skills/ak/",
@@ -742,7 +932,9 @@
         ".claude/skills/ak-debug/",
         "tooling/claude/project/skills/ak-debug/"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Six runs per skill",
@@ -753,7 +945,9 @@
       "id": "S2",
       "wave": "skills",
       "title": "Skills ak-run-waves, ak-prototype",
-      "needs": ["T1.8"],
+      "needs": [
+        "T1.8"
+      ],
       "after": [],
       "owns": [
         ".claude/skills/ak-run-waves/",
@@ -761,7 +955,9 @@
         ".claude/skills/ak-prototype/",
         "tooling/claude/project/skills/ak-prototype/"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Six runs per skill",
@@ -772,7 +968,9 @@
       "id": "S3",
       "wave": "skills",
       "title": "Skills ak-art-direction, ak-copy-ar-en",
-      "needs": ["T1.8"],
+      "needs": [
+        "T1.8"
+      ],
       "after": [],
       "owns": [
         ".claude/skills/ak-art-direction/",
@@ -780,7 +978,9 @@
         ".claude/skills/ak-copy-ar-en/",
         "tooling/claude/project/skills/ak-copy-ar-en/"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "Six runs per skill",
@@ -791,7 +991,9 @@
       "id": "S4",
       "wave": "skills",
       "title": "Skills ak-page-map, ak-slice",
-      "needs": ["T3.1"],
+      "needs": [
+        "T3.1"
+      ],
       "after": [],
       "needsNote": "plan: first joined page of wave 3; replace T3.1 when another page is joined first",
       "owns": [
@@ -800,7 +1002,9 @@
         ".claude/skills/ak-slice/",
         "tooling/claude/project/skills/ak-slice/"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Six runs per skill",
@@ -811,12 +1015,26 @@
       "id": "T4.1",
       "wave": 4,
       "title": "Table of real problems; half-page rule for names and places",
-      "needs": ["T3.1", "T3.2", "T3.3", "T3.4", "T3.5", "T3.6", "T3.7", "S1", "S2", "S3", "S4"],
+      "needs": [
+        "T3.1",
+        "T3.2",
+        "T3.3",
+        "T3.4",
+        "T3.5",
+        "T3.6",
+        "T3.7",
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
       "after": [],
       "owns": [
         "docs/STRUCTURE.md"
       ],
-      "by": ["I"],
+      "by": [
+        "I"
+      ],
       "risk": "S",
       "effort": "M",
       "check": "Links",
@@ -828,12 +1046,26 @@
       "wave": 4,
       "title": "Script that keeps documents out of the root",
       "needs": [],
-      "after": ["T3.1", "T3.2", "T3.3", "T3.4", "T3.5", "T3.6", "T3.7", "S1", "S2", "S3", "S4"],
+      "after": [
+        "T3.1",
+        "T3.2",
+        "T3.3",
+        "T3.4",
+        "T3.5",
+        "T3.6",
+        "T3.7",
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
       "owns": [
         "tooling/validators/check-root.mjs",
         "tooling/validators/tests/check-root.test.mjs"
       ],
-      "by": ["X"],
+      "by": [
+        "X"
+      ],
       "risk": "S",
       "effort": "L",
       "check": "Must-fail test",
@@ -844,11 +1076,17 @@
       "id": "T4.3",
       "wave": 4,
       "title": "Moves with git mv, references in the same commit, old-to-new table",
-      "needs": ["T4.1"],
-      "after": ["T4.2"],
+      "needs": [
+        "T4.1"
+      ],
+      "after": [
+        "T4.2"
+      ],
       "owns": [],
       "ownsNote": "the moved paths",
-      "by": ["I"],
+      "by": [
+        "I"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Links; search for each old path; CSS hash",
@@ -859,10 +1097,16 @@
       "id": "T4.24",
       "wave": 4,
       "title": "Second owner patch: working rules 11 to 13, skill rows, session hooks, two refusals in the Bash guard",
-      "needs": ["T4.3"],
+      "needs": [
+        "T4.3"
+      ],
       "after": [],
-      "owns": ["docs/change-requests/CR-046-owner-2.patch"],
-      "by": ["I"],
+      "owns": [
+        "docs/change-requests/CR-046-owner-2.patch"
+      ],
+      "by": [
+        "I"
+      ],
       "risk": "H",
       "effort": "H",
       "check": "Hook tests in a clone with the patch; two reviewers",
@@ -873,7 +1117,10 @@
       "id": "T4.25",
       "wave": 4,
       "title": "CR-047: the approved text of P21, and one form of Codex review, the pack",
-      "needs": ["T4.13", "T4.24"],
+      "needs": [
+        "T4.13",
+        "T4.24"
+      ],
       "after": [],
       "owns": [
         "tooling/agents/",
@@ -882,7 +1129,9 @@
         "docs/spec/core/appendix-a-schemas.md",
         "agent-kit/"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "H",
       "effort": "H",
       "check": "Tests of the adapter and of the review pack, hook tests, links; two reviewers",
@@ -917,10 +1166,22 @@
       "id": "T4.27",
       "wave": 4,
       "title": "The copy goes into a repository that already holds files",
-      "needs": ["T4.26"],
-      "after": ["T4.7", "T4.7a"],
-      "owns": ["tooling/copy/make-copy.mjs", "tooling/copy/check-copy.mjs", "tooling/copy/copy.test.mjs", "docs/copy-guide/"],
-      "by": ["C"],
+      "needs": [
+        "T4.26"
+      ],
+      "after": [
+        "T4.7",
+        "T4.7a"
+      ],
+      "owns": [
+        "tooling/copy/make-copy.mjs",
+        "tooling/copy/check-copy.mjs",
+        "tooling/copy/copy.test.mjs",
+        "docs/copy-guide/"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "H",
       "effort": "M",
       "check": "`copy.test.mjs` with a target that has its own history, documents and ignore file; two reviewers",
@@ -931,10 +1192,23 @@
       "id": "T4.28",
       "wave": 4,
       "title": "The missing parts of the debug kit: error adapter with source maps, spans, metrics, alerts with runbooks",
-      "needs": ["T4.26"],
-      "after": ["T4.7", "T4.7a", "T4.16", "T4.17"],
-      "owns": ["tooling/copy/debug-kit/", "tooling/copy/skeleton/", "docs/standards/11-logs-and-traces.md"],
-      "by": ["C"],
+      "needs": [
+        "T4.26"
+      ],
+      "after": [
+        "T4.7",
+        "T4.7a",
+        "T4.16",
+        "T4.17"
+      ],
+      "owns": [
+        "tooling/copy/debug-kit/",
+        "tooling/copy/skeleton/",
+        "docs/standards/11-logs-and-traces.md"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Tests of the kit and the skeleton; the pinned local stack really started; fault cases 1 and 3 found again with the commands",
@@ -945,10 +1219,27 @@
       "id": "T4.29",
       "wave": 4,
       "title": "Lessons travel to agents and sessions, one clean-up pass per batch, open owner items on the progress page",
-      "needs": ["T4.26"],
-      "after": ["T4.7", "T4.7a", "T4.9", "T4.14"],
-      "owns": [".claude/skills/ak-run-waves/", ".claude/skills/ak-review/", "tooling/claude/project/skills/ak-run-waves/", "tooling/claude/project/skills/ak-review/", "tooling/session/", "tooling/copy/manifest.json", "tooling/copy/scripts/report/"],
-      "by": ["C"],
+      "needs": [
+        "T4.26"
+      ],
+      "after": [
+        "T4.7",
+        "T4.7a",
+        "T4.9",
+        "T4.14"
+      ],
+      "owns": [
+        ".claude/skills/ak-run-waves/",
+        ".claude/skills/ak-review/",
+        "tooling/claude/project/skills/ak-run-waves/",
+        "tooling/claude/project/skills/ak-review/",
+        "tooling/session/",
+        "tooling/copy/manifest.json",
+        "tooling/copy/scripts/report/"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Tests of the session tools, the report and the copy; the skill check",
@@ -959,10 +1250,20 @@
       "id": "T4.30",
       "wave": 4,
       "title": "The missing rehearsals: the whole way once, a mistake that does not repeat, one feature switched off",
-      "needs": ["T4.27", "T4.28", "T4.29"],
-      "after": ["T4.22"],
-      "owns": ["tooling/evals/"],
-      "by": ["C"],
+      "needs": [
+        "T4.27",
+        "T4.28",
+        "T4.29"
+      ],
+      "after": [
+        "T4.22"
+      ],
+      "owns": [
+        "tooling/evals/"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "One stored result per step, run by fresh agents in a copy",
@@ -973,11 +1274,15 @@
       "id": "T4.4",
       "wave": 4,
       "title": "README per main folder, decision index, table of DS-nn codes",
-      "needs": ["T4.3"],
+      "needs": [
+        "T4.3"
+      ],
       "after": [],
       "owns": [],
       "ownsNote": "folder READMEs",
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "S",
       "effort": "M",
       "check": "Every command in them is run",
@@ -988,13 +1293,23 @@
       "id": "T4.5",
       "wave": 4,
       "title": "Root README.md that explains the whole project, in two editions, and STATUS.md; written last (point 28)",
-      "needs": ["T4.4", "T4.7", "T4.8", "T4.21", "T4.22"],
-      "after": ["T4.6"],
+      "needs": [
+        "T4.4",
+        "T4.7",
+        "T4.8",
+        "T4.21",
+        "T4.22"
+      ],
+      "after": [
+        "T4.6"
+      ],
       "owns": [
         "README.md",
         "STATUS.md"
       ],
-      "by": ["I"],
+      "by": [
+        "I"
+      ],
       "risk": "S",
       "effort": "H",
       "check": "Every command is run; each point 1 to 28 has its page; the fresh reader of T4.8 gets only the README",
@@ -1005,7 +1320,9 @@
       "id": "T4.6",
       "wave": 4,
       "title": "Project settings file",
-      "needs": ["T4.3"],
+      "needs": [
+        "T4.3"
+      ],
       "after": [],
       "owns": [
         "design/ak-default/source/project-settings.json",
@@ -1013,7 +1330,9 @@
         "design/ak-default/source/checks.ts",
         "design/ak-default/qa/negative.test.ts"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "AK-Core output identical; a missing, broken or emptied file fails",
@@ -1024,13 +1343,34 @@
       "id": "T4.7a",
       "wave": 4,
       "title": "Copy tool, manifest, copy check and guide, rehearsed in a clone that has the second owner patch",
-      "needs": ["T4.4", "T4.6", "T4.9", "T4.10", "T4.11", "T4.12", "T4.23", "S5", "T4.13", "T4.14", "T4.15", "T4.16", "T4.17", "T4.18", "T4.19", "T4.20"],
-      "after": ["T4.22"],
+      "needs": [
+        "T4.4",
+        "T4.6",
+        "T4.9",
+        "T4.10",
+        "T4.11",
+        "T4.12",
+        "T4.23",
+        "S5",
+        "T4.13",
+        "T4.14",
+        "T4.15",
+        "T4.16",
+        "T4.17",
+        "T4.18",
+        "T4.19",
+        "T4.20"
+      ],
+      "after": [
+        "T4.22"
+      ],
       "owns": [
         "docs/copy-guide/",
         "tooling/copy/"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "Tests of the tool; rehearsal in a new folder outside the repository; a fault placed only in the copy is refused",
@@ -1041,13 +1381,21 @@
       "id": "T4.7",
       "wave": 4,
       "title": "Final rehearsal of the copy with a page and two documents by fresh agents (point 10)",
-      "needs": ["T4.7a", "T4.24", "T4.25"],
-      "after": ["T4.22"],
+      "needs": [
+        "T4.7a",
+        "T4.24",
+        "T4.25"
+      ],
+      "after": [
+        "T4.22"
+      ],
       "owns": [
         "docs/copy-guide/",
         "tooling/copy/"
       ],
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "Rehearsal in a new temporary folder outside the repository, with its own `git init` and first commit: `ds-qa-round.sh` and `ds-checksums.sh` ask Git for the root, so inside `.scratch/` they would check AK-Core. Copy, build, checks, and a page with \"Pending\", \"Approved\" and one refused domain word",
@@ -1058,11 +1406,15 @@
       "id": "T4.8",
       "wave": 4,
       "title": "Fresh-reader test by a new subagent: ten questions, three files at most each",
-      "needs": ["T4.7"],
+      "needs": [
+        "T4.7"
+      ],
       "after": [],
       "owns": [],
       "ownsNote": "none: the task changes no files",
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "S",
       "effort": "M",
       "check": "Ten answers",
@@ -1073,10 +1425,16 @@
       "id": "T4.9",
       "wave": 4,
       "title": "Context meter with handover, run log, quick stop check (points 2, 8, 15)",
-      "needs": ["T0.10"],
+      "needs": [
+        "T0.10"
+      ],
       "after": [],
-      "owns": ["tooling/session/"],
-      "by": ["C"],
+      "owns": [
+        "tooling/session/"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Unit tests with a real transcript sample; a small session filled past the limit",
@@ -1087,10 +1445,16 @@
       "id": "T4.10",
       "wave": 4,
       "title": "Project edition of the agent files and the first-day list (points 11, 12)",
-      "needs": ["T0.10"],
+      "needs": [
+        "T0.10"
+      ],
       "after": [],
-      "owns": ["tooling/copy/edition/"],
-      "by": ["C"],
+      "owns": [
+        "tooling/copy/edition/"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "H",
       "effort": "M",
       "check": "A script finds no AK-Core-only rule, no link out of the copy and no reliance on protected branches",
@@ -1101,10 +1465,20 @@
       "id": "T4.11",
       "wave": 4,
       "title": "Document tree of the copy: folders with README, templates, index, new-item commands, document checks (point 13)",
-      "needs": ["T0.10"],
+      "needs": [
+        "T0.10"
+      ],
       "after": [],
-      "owns": ["tooling/copy/tree/", "tooling/copy/scripts/docs/", "docs/standards/07-system-design.md", "docs/standards/08-architecture.md", "docs/standards/09-implementation-plan.md"],
-      "by": ["C"],
+      "owns": [
+        "tooling/copy/tree/",
+        "tooling/copy/scripts/docs/",
+        "docs/standards/07-system-design.md",
+        "docs/standards/08-architecture.md",
+        "docs/standards/09-implementation-plan.md"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "One of each kind made by command passes all checks; must-fail tests for a wrong place, a missing index entry, a dead link, a clash with an existing file",
@@ -1115,10 +1489,17 @@
       "id": "T4.12",
       "wave": 4,
       "title": "Master plan: layout, templates, built pages, checks (point 27)",
-      "needs": ["T4.11"],
+      "needs": [
+        "T4.11"
+      ],
       "after": [],
-      "owns": ["tooling/copy/plan/", "tooling/copy/scripts/plan/"],
-      "by": ["C"],
+      "owns": [
+        "tooling/copy/plan/",
+        "tooling/copy/scripts/plan/"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Must-fail tests: circle, missing part, double ID, feature without task, built page changed by hand",
@@ -1129,10 +1510,17 @@
       "id": "T4.23",
       "wave": 4,
       "title": "Master plan, second part: per-person working plans, one plan only, gaps named (point 27)",
-      "needs": ["T4.12"],
+      "needs": [
+        "T4.12"
+      ],
       "after": [],
-      "owns": ["tooling/copy/plan/", "tooling/copy/scripts/plan/"],
-      "by": ["C"],
+      "owns": [
+        "tooling/copy/plan/",
+        "tooling/copy/scripts/plan/"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Must-fail tests: page on mock data, requirement without a feature, second plan file, part page without its test command",
@@ -1143,10 +1531,19 @@
       "id": "S5",
       "wave": "skills",
       "title": "Skill ak-plan with the plan standard, its check and the start prompt (points 22, 24)",
-      "needs": ["T4.12", "S1"],
+      "needs": [
+        "T4.12",
+        "S1"
+      ],
       "after": [],
-      "owns": [".claude/skills/ak-plan/", "tooling/claude/project/skills/ak-plan/", "docs/standards/10-plan.md"],
-      "by": ["C"],
+      "owns": [
+        ".claude/skills/ak-plan/",
+        "tooling/claude/project/skills/ak-plan/",
+        "docs/standards/10-plan.md"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Six runs; the check refuses an open question; a fresh reader names the first step from the prompt alone",
@@ -1157,10 +1554,17 @@
       "id": "T4.13",
       "wave": 4,
       "title": "One review done properly: review pack, findings schema with coverage, prompt P21 (point 25)",
-      "needs": ["S1", "T4.12"],
+      "needs": [
+        "S1",
+        "T4.12"
+      ],
       "after": [],
-      "owns": ["tooling/review/"],
-      "by": ["C"],
+      "owns": [
+        "tooling/review/"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "The pack command refuses results of another commit; six planted faults and one false alarm",
@@ -1171,10 +1575,17 @@
       "id": "T4.14",
       "wave": 4,
       "title": "Progress page, feature states, client report, client notes (points 24, 26)",
-      "needs": ["T4.12", "T4.13"],
+      "needs": [
+        "T4.12",
+        "T4.13"
+      ],
       "after": [],
-      "owns": ["tooling/copy/scripts/report/"],
-      "by": ["C"],
+      "owns": [
+        "tooling/copy/scripts/report/"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Preview writes nothing; text written by a person survives; only reviewed work is ready",
@@ -1185,10 +1596,18 @@
       "id": "T4.15",
       "wave": 4,
       "title": "Reply style ak-report in the new shape (point 20)",
-      "needs": ["T0.10"],
+      "needs": [
+        "T0.10"
+      ],
       "after": [],
-      "owns": [".claude/output-styles/ak-report.md", "tooling/claude/project/output-styles/ak-report.md", "tooling/claude/global/output-styles/ak-report.md"],
-      "by": ["C"],
+      "owns": [
+        ".claude/output-styles/ak-report.md",
+        "tooling/claude/project/output-styles/ak-report.md",
+        "tooling/claude/global/output-styles/ak-report.md"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "S",
       "effort": "M",
       "check": "Copies equal; three sample replies",
@@ -1199,10 +1618,16 @@
       "id": "T4.16",
       "wave": 4,
       "title": "Walking skeleton: api, worker, web, PostgreSQL, queue (point 17)",
-      "needs": ["T4.10"],
+      "needs": [
+        "T4.10"
+      ],
       "after": [],
-      "owns": ["tooling/copy/skeleton/"],
-      "by": ["C"],
+      "owns": [
+        "tooling/copy/skeleton/"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "One command on a clean folder; one test of the flow page, database, queue job",
@@ -1213,10 +1638,18 @@
       "id": "T4.17",
       "wave": 4,
       "title": "Debug kit: log format, error catalogue, trace and errors commands, local stack, device simulator (point 14)",
-      "needs": ["T4.16"],
+      "needs": [
+        "T4.16"
+      ],
       "after": [],
-      "owns": ["tooling/copy/debug-kit/", "docs/standards/11-logs-and-traces.md", "tooling/copy/skeleton/"],
-      "by": ["C"],
+      "owns": [
+        "tooling/copy/debug-kit/",
+        "docs/standards/11-logs-and-traces.md",
+        "tooling/copy/skeleton/"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "Four planted faults, one only in the browser; a fresh agent finds each from the traces",
@@ -1227,10 +1660,17 @@
       "id": "T4.18",
       "wave": 4,
       "title": "Patterns of a large and sensitive system: one standard, the marked ones shown in the skeleton (point 23)",
-      "needs": ["T4.17"],
+      "needs": [
+        "T4.17"
+      ],
       "after": [],
-      "owns": ["docs/standards/12-system-patterns.md", "tooling/copy/skeleton-patterns/"],
-      "by": ["C"],
+      "owns": [
+        "docs/standards/12-system-patterns.md",
+        "tooling/copy/skeleton-patterns/"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "H",
       "effort": "H",
       "check": "A switch, a refused migration, the race test, the load limits",
@@ -1241,10 +1681,17 @@
       "id": "T4.19",
       "wave": 4,
       "title": "How we write code here: one page, lint borders, file size and duplicate check, comments (point 16)",
-      "needs": ["T4.18"],
+      "needs": [
+        "T4.18"
+      ],
       "after": [],
-      "owns": ["docs/standards/13-code.md", "tooling/copy/code-rules/"],
-      "by": ["C"],
+      "owns": [
+        "docs/standards/13-code.md",
+        "tooling/copy/code-rules/"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Must-fail tests for a crossed border and a file that is too long",
@@ -1255,10 +1702,18 @@
       "id": "T4.20",
       "wave": 4,
       "title": "One finished page of 2.0 in the web app of the skeleton, both languages; list of missing Angular and Expo components (point 18)",
-      "needs": ["T4.19", "T3.1", "S4"],
+      "needs": [
+        "T4.19",
+        "T3.1",
+        "S4"
+      ],
       "after": [],
-      "owns": ["tooling/copy/page-example/"],
-      "by": ["C"],
+      "owns": [
+        "tooling/copy/page-example/"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Look at the page in both languages on phone and desktop",
@@ -1269,10 +1724,23 @@
       "id": "T4.21",
       "wave": 4,
       "title": "Owner block for the global settings, prepared only (point 19)",
-      "needs": ["S1", "S2", "S3", "S4", "S5", "T4.9", "T4.13", "T4.15"],
+      "needs": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "T4.9",
+        "T4.13",
+        "T4.15"
+      ],
       "after": [],
-      "owns": ["tooling/global-settings/"],
-      "by": ["C"],
+      "owns": [
+        "tooling/global-settings/"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "H",
       "effort": "H",
       "check": "Run against a stand-in home folder, with undo",
@@ -1283,10 +1751,22 @@
       "id": "T4.22",
       "wave": 4,
       "title": "Evaluation set of 14 real tasks (point 7)",
-      "needs": ["S1", "S2", "S3", "S4", "S5", "T4.10", "T4.13"],
+      "needs": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "T4.10",
+        "T4.13"
+      ],
       "after": [],
-      "owns": ["tooling/evals/"],
-      "by": ["C"],
+      "owns": [
+        "tooling/evals/"
+      ],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Fresh sessions with a clean copy; pass or fail by script where possible",
@@ -1297,13 +1777,41 @@
       "id": "T5.1",
       "wave": 5,
       "title": "Version 2.0.0, changelog, phone-test script",
-      "needs": ["T4.1", "T4.2", "T4.3", "T4.4", "T4.5", "T4.6", "T4.7", "T4.8", "T4.9", "T4.10", "T4.11", "T4.12", "T4.23", "S5", "T4.13", "T4.14", "T4.15", "T4.16", "T4.17", "T4.18", "T4.19", "T4.20", "T4.21", "T4.22", "T4.24"],
+      "needs": [
+        "T4.1",
+        "T4.2",
+        "T4.3",
+        "T4.4",
+        "T4.5",
+        "T4.6",
+        "T4.7",
+        "T4.8",
+        "T4.9",
+        "T4.10",
+        "T4.11",
+        "T4.12",
+        "T4.23",
+        "S5",
+        "T4.13",
+        "T4.14",
+        "T4.15",
+        "T4.16",
+        "T4.17",
+        "T4.18",
+        "T4.19",
+        "T4.20",
+        "T4.21",
+        "T4.22",
+        "T4.24"
+      ],
       "after": [],
       "owns": [
         "CHANGELOG.md"
       ],
       "ownsNote": "also: version strings",
-      "by": ["I"],
+      "by": [
+        "I"
+      ],
       "risk": "S",
       "effort": "L",
       "check": "Build",
@@ -1314,11 +1822,15 @@
       "id": "T5.7",
       "wave": 5,
       "title": "Close the findings that 1.0.1 promised to close before 2.0 (PRB-DS-266 and six minor ones)",
-      "needs": ["T5.1"],
+      "needs": [
+        "T5.1"
+      ],
       "after": [],
       "owns": [],
       "ownsNote": "overlay styles and behaviour checks (part A); build gates, runner and negative cases (part B)",
-      "by": ["C"],
+      "by": [
+        "C"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "`behaviour.test.ts`, `negative.test.ts`, cards of the changed overlays",
@@ -1329,11 +1841,16 @@
       "id": "T5.2",
       "wave": 5,
       "title": "Full gate on the final tree",
-      "needs": ["T5.1", "T5.7"],
+      "needs": [
+        "T5.1",
+        "T5.7"
+      ],
       "after": [],
       "owns": [],
       "ownsNote": "none: the task changes no files",
-      "by": ["I"],
+      "by": [
+        "I"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "`ds-qa-round.sh`, `negative.test.ts`",
@@ -1344,7 +1861,10 @@
       "id": "T5.3",
       "wave": 5,
       "title": "One Codex round in four parallel parts, one independent design audit",
-      "needs": ["T5.2", "T4.26"],
+      "needs": [
+        "T5.2",
+        "T4.26"
+      ],
       "after": [],
       "owns": [],
       "ownsNote": "none: the task changes no files",
@@ -1362,11 +1882,15 @@
       "id": "T5.4",
       "wave": 5,
       "title": "One fix pass; re-check blockers; rerun the gate if product files changed",
-      "needs": ["T5.3"],
+      "needs": [
+        "T5.3"
+      ],
       "after": [],
       "owns": [],
       "ownsNote": "the affected files",
-      "by": ["I"],
+      "by": [
+        "I"
+      ],
       "risk": "N",
       "effort": "H",
       "check": "`ds-qa-round.sh`, `negative.test.ts`",
@@ -1377,11 +1901,16 @@
       "id": "T5.5",
       "wave": 5,
       "title": "Pull request B and the phone test of the owner",
-      "needs": ["T5.4"],
+      "needs": [
+        "T5.4"
+      ],
       "after": [],
       "owns": [],
       "ownsNote": "none: the task changes no files",
-      "by": ["I", "owner"],
+      "by": [
+        "I",
+        "owner"
+      ],
       "risk": "N",
       "effort": "M",
       "check": "Your record: iOS and Android, one form, one dialog, one grid",
@@ -1392,16 +1921,46 @@
       "id": "T5.6",
       "wave": 5,
       "title": "Owner blocks for the release and the private copy, closing page",
-      "needs": ["T4.7", "T5.4", "T4.30"],
+      "needs": [
+        "T4.7",
+        "T5.4",
+        "T4.30"
+      ],
       "after": [],
       "owns": [
         "ai/waves/release-2.0/"
       ],
-      "by": ["I"],
+      "by": [
+        "I"
+      ],
       "risk": "H",
       "effort": "H",
       "check": "Both blocks run against a stand-in for GitHub, with fault cases",
       "done": "Two reviewers; the owner has both and the closing page",
+      "status": "joined"
+    },
+    {
+      "id": "T5.8",
+      "wave": 5,
+      "title": "The release commit of 2.0.0 on pull request B",
+      "needs": [
+        "T5.6"
+      ],
+      "after": [
+        "T5.5"
+      ],
+      "owns": [
+        "design/ak-default/qa/negative.test.ts"
+      ],
+      "ownsNote": "also ai/waves/release-2.0/ (six minor points of the re-check) and, after the approval of the owner, the files listed in owner-release.md",
+      "by": [
+        "C",
+        "I"
+      ],
+      "risk": "H",
+      "effort": "H",
+      "check": "`fill.sh` on the commit, full gate, negative and behaviour tests",
+      "done": "Reviewed, pushed; the owner knows its id. Nothing says that 2.0.0 waits",
       "status": "running"
     }
   ]

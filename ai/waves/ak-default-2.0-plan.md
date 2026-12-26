@@ -266,6 +266,7 @@ Approved on 2026-12-25. Each task starts as soon as its needs are done, beside w
 | T5.4 | One fix pass; re-check blockers; rerun the gate if product files changed | T5.3 | the affected files | I | N/H | Same gate | No blocker open. For the release the stricter bar holds (PD-080, PD-156): no major or high finding open either, and each open minor has a task and a target release |
 | T5.5 | Pull request B and your phone test | T5.4 | – | I, you | N/M | Your record: iOS and Android, one form, one dialog, one grid | You decide |
 | T5.6 | Owner block that signs and publishes 2.0.0, built like the one of 1.0.1; owner block or exact steps for the private copy with its own Git history; one closing page | T4.7, T5.4, T4.30 | `ai/waves/release-2.0/` | I | H/H | Both blocks run against a stand-in for GitHub, with fault cases | Two reviewers; the owner has both and the closing page |
+| T5.8 | The release commit of 2.0.0 on pull request B: records, released names, texts, tests; before it the six minor points of the re-check of T5.6 (added 2026-12-27) | T5.6; the approval of the owner after T5.5 | the list in `ai/waves/release-2.0/owner-release.md` | C, I | H/H | `fill.sh` on the commit, full gate, negative and behaviour tests | Reviewed and pushed; the owner knows its id |
 
 ---
 
