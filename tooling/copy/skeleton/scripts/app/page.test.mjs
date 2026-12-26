@@ -8,7 +8,7 @@ import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium } from 'playwright';
 
-const BASE = process.env.PAGE_URL ?? 'http://web:8080';
+const BASE = process.env.PAGE_URL ?? 'http://web.test:8080';
 const PINGS = '**/api/v1/pings';
 const TRACE = '531759d57ab17475df1a8449ee274a19';
 

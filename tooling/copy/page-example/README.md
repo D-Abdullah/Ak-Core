@@ -29,7 +29,7 @@ bash tooling/copy/page-example/assemble.sh <new folder>
 cd <new folder>
 docker compose up --build --wait                          # then open http://127.0.0.1:47810/requests
 docker compose run --rm --build tools pnpm --filter @app/web typecheck
-docker compose run --rm --build -e PAGE_URL=http://web:8080 page-test node --test scripts/app/requests.test.mjs
+docker compose run --rm --build -e PAGE_URL=http://web.test:8080 page-test node --test scripts/app/requests.test.mjs
 ```
 
 Without Docker: `pnpm install --prefer-offline`, `pnpm build`, serve `apps/web/dist/web/browser` with the fonts and `icons/sprite.svg` of the exports under `assets/`, and answer an address with its own `index.html`.

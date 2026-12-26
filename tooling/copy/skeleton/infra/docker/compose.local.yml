@@ -112,6 +112,10 @@ services:
     logging: *logging
     ports:
       - "127.0.0.1:${WEB_PORT:-47810}:8080"
+    networks:
+      default:
+        # Chromium turns http://web into https://web, whatever the port. This name it leaves alone.
+        aliases: ["web.test"]
     depends_on:
       api:
         condition: service_healthy
@@ -147,7 +151,7 @@ services:
       target: page-test
     init: true
     environment:
-      PAGE_URL: http://web:8080
+      PAGE_URL: http://web.test:8080
     depends_on:
       web:
         condition: service_healthy
