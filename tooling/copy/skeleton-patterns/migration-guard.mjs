@@ -732,7 +732,7 @@ export function checkSources(ts, sources) {
     // passed to `new DataSource` or to `super` of a class that extends it, typed `DatabaseParts` or
     // `DataSourceOptions`, or in a class that implements one of them. Names, fields, assignments, spreads,
     // `Object.assign` and `Object.freeze` are followed within this file. An object that comes from another
-    // file or out of any other function call is not followed.
+    // file, out of any other function call, or in through a parameter of a function is not followed.
     const PARTS = /\b(DatabaseParts|DataSourceOptions)\b/;
     const flows = new Map(); // name in this file -> every expression that can put something into it
     const roots = new Set(); // expressions, and classes, that are a connection or part of one
