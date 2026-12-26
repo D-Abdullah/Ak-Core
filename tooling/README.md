@@ -1,26 +1,37 @@
-# `tooling/` — scripts and canonical agent configuration
+# `tooling/`: scripts and canonical agent configuration
 
 | | |
 |---|---|
-| Purpose | Tools that set up the agents, reach Codex and check the repository |
+| Purpose | Set up the agents, reach Codex, keep parallel work safe and check the repository |
 | Owner | The Orchestrator maintains; the owner runs everything that changes a home folder |
 
 | Path | Content |
 |---|---|
-| [agents/](agents/README.md) | The only way to reach Codex: review and task adapters, their self-test, the unattended launcher (locked) |
-| [claude/](claude/README.md) | Canonical Claude Code configuration |
-| [codex/](codex/README.md) | Canonical Codex configuration |
-| [evals/](evals/README.md) | Evaluation set for the way of working |
-| [global-settings/](global-settings/README.md) | Changes to the global settings of the owner, one part at a time, with undo |
-| [lib/](lib/README.md) | Code shared by the setup scripts |
-| [tests/](tests/README.md) | Tests of the setup scripts |
+| [agents/](agents/README.md) | The only way to reach Codex: review and task adapters, self-test, unattended launcher (locked) |
+| [claude/](claude/README.md), [codex/](codex/README.md) | Canonical configuration of the two agents |
+| `copy/` | What only the private project copy gets: application skeleton, document tree, scripts, rules, debug kit |
+| [evals/](evals/README.md) | Evaluation set for the way of working (a run costs model usage) |
+| [global-settings/](global-settings/README.md) | Changes to the owner's global settings, one part at a time, with undo |
+| `review/` | `review.mjs`: builds one review pack and checks the findings, with its prompt, standards and schema |
+| `session/` | Hooks for long sessions: context meter, quick stop check, run log |
+| [waves/](waves/README.md) | Checks of the task graph, of file ownership and of test runs |
 | [validators/](validators/README.md) | Checks of the repository, the agent setup and the design system |
-| `agent-setup.inventory` | List of every file the installer places, with its mode and source |
-| `backup-agent-setup.sh` | Encrypted backup of the agent setup |
-| `install-agent-setup.sh` | Installs into an empty destination only |
-| `update-agent-setup.sh`, `undo-agent-setup.sh` | Updates an installed setup in place; takes the last update back |
+| [tests/](tests/README.md) | Tests of the setup scripts |
+| [lib/](lib/README.md) | Code shared by the setup scripts |
+| `install-`, `update-`, `undo-`, `backup-agent-setup.sh`, `agent-setup.inventory` | Setup of the agents in a home folder, and the list of files it places |
 
-Each script explains its options in its first lines.
+## Run
 
-**Belongs here:** tools for building AK-Core. **Does not belong here:** product code (later under libs/ and apps/), test output
-(`ai/prep/evidence/`), secrets.
+The checks before a pull request, then the tests of the Node scripts. Each script explains its options in its first lines.
+
+```sh
+node tooling/validators/check-references.mjs
+node tooling/validators/scan-secrets.mjs
+node tooling/validators/check-language.mjs
+node tooling/validators/check-root.mjs
+node --test 'tooling/validators/tests/*.test.mjs'
+node --test 'tooling/{waves,review,session}/*.test.mjs' 'tooling/{evals,global-settings}/*.test.mjs'
+```
+
+**Belongs here:** tools for building AK-Core. **Does not belong here:** product code (later under libs/ and apps/), test
+output (it goes below `.scratch/`), secrets.
