@@ -1282,7 +1282,7 @@
       "effort": "M",
       "check": "`ds-qa-round.sh`, `negative.test.ts`",
       "done": "All pass on Node 24.23.0",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T5.3",
@@ -1300,7 +1300,7 @@
       "effort": "H",
       "check": "Reproduced findings",
       "done": "What T1.9 reviewed and nobody changed is not reviewed again",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T5.4",

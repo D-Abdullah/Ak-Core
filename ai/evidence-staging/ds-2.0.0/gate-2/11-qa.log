@@ -1,0 +1,1231 @@
+# 2026-12-26T14:50:25Z step=11-qa dir=ds/qa
+$ npm run qa
+
+> qa
+> node qa.ts
+
+........................................................................................................................................................
+151 pages · density cases: 68 · shipped font faces: 11 · reduced-motion pages: 151 · Arabic RTL panels: 153 · axe runs: 604 · contrast nodes axe left undecided, measured here: 132 · id references: 2976 · texts checked for the font that drew them: 8150 · shipped face IBM Plex Sans 100 700 (IBMPlexSansVar-Roman-Latin1.woff2): 151 · shipped face IBM Plex Sans Arabic 400 (IBMPlexSansArabic-Regular.woff2): 151 · shipped face IBM Plex Sans Arabic 500 (IBMPlexSansArabic-Medium.woff2): 126 · shipped face IBM Plex Sans Arabic 600 (IBMPlexSansArabic-SemiBold.woff2): 150 · media-query checks: 151 · focus stops (light): 2355 · hover checks (light): 2081 · pressed checks (light): 2081 · targets @dark 1280@default: 2879 · focus stops (dark): 2355 · hover checks (dark): 2081 · pressed checks (dark): 2081 · targets @hc 1280@default: 2879 · focus stops (hc): 2355 · hover checks (hc): 2081 · pressed checks (hc): 2081 · targets @hc-dark 1280@default: 2879 · focus stops (hc-dark): 2355 · hover checks (hc-dark): 2081 · pressed checks (hc-dark): 2081 · focus stops (forced-colors): 2355 · axe runs @rtl: 151 · id references @rtl: 744 · focus stops (light@rtl): 2355 · aria snapshots: 151 · reflow pages @320@default: 151 · ellipsis truncations @320@default: 6 · targets @320@default: 2611 · reflow pages @390@default: 151 · ellipsis truncations @390@default: 4 · targets @390@default: 2611 · reflow pages @640@default: 151 · ellipsis truncations @640@default: 0 · targets @640@default: 2661 · targets @1024@default: 2879 · targets @1280@default: 2879 · reflow pages @320@compact: 151 · ellipsis truncations @320@compact: 6 · targets @320@compact: 2611 · reflow pages @390@compact: 151 · ellipsis truncations @390@compact: 4 · targets @390@compact: 2611 · reflow pages @640@compact: 151 · ellipsis truncations @640@compact: 0 · targets @640@compact: 2661 · targets @1024@compact: 2879 · targets @1280@compact: 2879 · reflow pages @320@touch: 151 · ellipsis truncations @320@touch: 6 · targets @320@touch: 2611 · reflow pages @390@touch: 151 · ellipsis truncations @390@touch: 4 · targets @390@touch: 2611 · reflow pages @640@touch: 151 · ellipsis truncations @640@touch: 0 · targets @640@touch: 2661 · targets @1024@touch: 2879 · targets @1280@touch: 2879 · reflow pages @320@default@rtl: 151 · ellipsis truncations @320@default@rtl: 6 · targets @320@default@rtl: 2611 · reflow pages @390@default@rtl: 151 · ellipsis truncations @390@default@rtl: 4 · targets @390@default@rtl: 2611 · reflow pages @640@default@rtl: 151 · ellipsis truncations @640@default@rtl: 0 · targets @640@default@rtl: 2661 · targets @1024@default@rtl: 2879 · targets @1280@default@rtl: 2879 · targets @360@touch: 2611 · coarse pointer asserted @360@coarse: 151 · targets @360@coarse: 2611 · coarse pointer asserted @390@coarse: 151 · targets @390@coarse: 2611 · coarse pointer asserted @1024@coarse: 151 · targets @1024@coarse: 2879 · coarse pointer asserted @1280@coarse: 151 · targets @1280@coarse: 2879 · coarse pointer asserted @390@coarse@rtl: 151 · targets @390@coarse@rtl: 2611 · text-spacing pages: 151 · shipped face IBM Plex Sans Arabic 700 (IBMPlexSansArabic-Bold.woff2): 31 · shipped face IBM Plex Mono 400 (IBMPlexMono-Regular-Latin1.woff2): 31 · demo focus states (light): 50 · demo focus states (dark): 50 · demo focus states (hc): 52 · demo focus states (hc-dark): 52 · demo focus states (forced-colors): 30 · demo focus states (light@rtl): 50 · state cues (forced-colors): 366 · focus cues around several stops (light): 54 · focus cues around several stops (dark): 54 · focus cues around several stops (hc): 54 · focus cues around several stops (hc-dark): 54 · focus cues around several stops (forced-colors): 54 · focus cues around several stops (light@rtl): 54 · shipped face Fraunces 100 900 (fraunces-latin-standard-normal.woff2): 37 · active descendants (light): 14 · active descendants (dark): 14 · active descendants (hc): 14 · active descendants (hc-dark): 14 · active descendants (forced-colors): 14 · active descendants (light@rtl): 14 · shipped face IBM Plex Mono 400 (IBMPlexMono-Regular-Pi.woff2): 2 · frozen-column cells @320-800@default: 1482 · cells beside a frozen column @320-800@default: 1226 · frozen-column cells @320-800@default@rtl: 1482 · cells beside a frozen column @320-800@default@rtl: 1226 · frozen-column cells @320-800@compact: 1482 · cells beside a frozen column @320-800@compact: 1226 · frozen-column cells @320-800@compact@rtl: 1482 · cells beside a frozen column @320-800@compact@rtl: 1226 · frozen-column cells @320-800@touch: 1482 · cells beside a frozen column @320-800@touch: 1226 · frozen-column cells @320-800@touch@rtl: 1482 · cells beside a frozen column @320-800@touch@rtl: 1226 · shipped face IBM Plex Sans 100 700 (IBMPlexSansVar-Roman-Pi.woff2): 4 · calendar days at full column width (narrow calendar) @320@touch: 396 · calendar days at full column width (narrow calendar) @1024@touch: 266 · calendar days at full column width (narrow calendar) @1280@touch: 266 · calendar days at full column width (narrow calendar) @1024@coarse: 266 · calendar days at full column width (narrow calendar) @1280@coarse: 266 · texts over a background image, measured on pixels: 10 · shipped face Amiri 400 (amiri-arabic-400-normal.woff2): 3 · shipped face Amiri 700 (amiri-arabic-700-normal.woff2): 2 · templates measured for page speed: 38
+FONTS: IBM Plex Sans, IBM Plex Sans Arabic, IBM Plex Mono, Fraunces, Amiri
+RELOADS after a network change: 0
+PAGE SPEED TemplateAbout: LCP 1712 ms, CLS 0.003
+PAGE SPEED TemplateAdminDetail: LCP 952 ms, CLS 0
+PAGE SPEED TemplateAdminDetailStates: LCP 912 ms, CLS 0
+PAGE SPEED TemplateAdminList: LCP 948 ms, CLS 0
+PAGE SPEED TemplateAdminStates: LCP 940 ms, CLS 0
+PAGE SPEED TemplateAppHome: LCP 900 ms, CLS 0.001
+PAGE SPEED TemplateAppStates: LCP 936 ms, CLS 0
+PAGE SPEED TemplateArticle: LCP 992 ms, CLS 0.007
+PAGE SPEED TemplateAssistant: LCP 944 ms, CLS 0
+PAGE SPEED TemplateBlog: LCP 1692 ms, CLS 0
+PAGE SPEED TemplateCart: LCP 968 ms, CLS 0
+PAGE SPEED TemplateCheckout: LCP 980 ms, CLS 0
+PAGE SPEED TemplateChooseTime: LCP 928 ms, CLS 0.001
+PAGE SPEED TemplateConfirmation: LCP 1472 ms, CLS 0
+PAGE SPEED TemplateContact: LCP 1700 ms, CLS 0
+PAGE SPEED TemplateDashboard: LCP 988 ms, CLS 0
+PAGE SPEED TemplateDetail: LCP 992 ms, CLS 0
+PAGE SPEED TemplateDocument: LCP 1048 ms, CLS 0
+PAGE SPEED TemplateEmail: LCP 996 ms, CLS 0.001
+PAGE SPEED TemplateFlow: LCP 1000 ms, CLS 0
+PAGE SPEED TemplateFlowStates: LCP 1012 ms, CLS 0
+PAGE SPEED TemplateInvoice: LCP 920 ms, CLS 0.047
+PAGE SPEED TemplateLegal: LCP 944 ms, CLS 0.014
+PAGE SPEED TemplateMaintenance: LCP 932 ms, CLS 0.01
+PAGE SPEED TemplateNotFound: LCP 940 ms, CLS 0
+PAGE SPEED TemplateNotifications: LCP 964 ms, CLS 0
+PAGE SPEED TemplateOnboarding: LCP 924 ms, CLS 0
+PAGE SPEED TemplatePricing: LCP 1744 ms, CLS 0
+PAGE SPEED TemplateProduct: LCP 1032 ms, CLS 0.037
+PAGE SPEED TemplateProfile: LCP 1716 ms, CLS 0
+PAGE SPEED TemplateReview: LCP 940 ms, CLS 0.009
+PAGE SPEED TemplateSearch: LCP 1712 ms, CLS 0
+PAGE SPEED TemplateServerError: LCP 956 ms, CLS 0.019
+PAGE SPEED TemplateSessionExpired: LCP 936 ms, CLS 0.023
+PAGE SPEED TemplateSettings: LCP 968 ms, CLS 0
+PAGE SPEED TemplateSignIn: LCP 1696 ms, CLS 0
+PAGE SPEED TemplateStates: LCP 936 ms, CLS 0.001
+PAGE SPEED TemplateWebHome: LCP 2124 ms, CLS 0.078
+QA OK: 0 findings outside qa/accepted.json
+PASS RC101-01 ak-default.css: the four modes of the brand differ
+PASS RC101-01 ak-default.css, no system setting, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, no system setting, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, no system setting, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, no system setting, no theme, no platform, brand on a part: light
+PASS RC101-01 ak-default.css, no system setting, no theme, no platform, brand on <html>: light
+PASS RC101-01 ak-default.css, no system setting, no theme, data-ak-platform="web", brand on a part: light
+PASS RC101-01 ak-default.css, no system setting, no theme, data-ak-platform="web", brand on <html>: light
+PASS RC101-01 ak-default.css, system dark, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark, no theme, no platform, brand on a part: dark
+PASS RC101-01 ak-default.css, system dark, no theme, no platform, brand on <html>: dark
+PASS RC101-01 ak-default.css, system dark, no theme, data-ak-platform="web", brand on a part: light
+PASS RC101-01 ak-default.css, system dark, no theme, data-ak-platform="web", brand on <html>: light
+PASS RC101-01 ak-default.css, system contrast, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system contrast, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system contrast, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system contrast, no theme, no platform, brand on a part: hc
+PASS RC101-01 ak-default.css, system contrast, no theme, no platform, brand on <html>: hc
+PASS RC101-01 ak-default.css, system contrast, no theme, data-ak-platform="web", brand on a part: hc
+PASS RC101-01 ak-default.css, system contrast, no theme, data-ak-platform="web", brand on <html>: hc
+PASS RC101-01 ak-default.css, system dark and contrast, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark and contrast, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark and contrast, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, system dark and contrast, no theme, no platform, brand on a part: hc-dark
+PASS RC101-01 ak-default.css, system dark and contrast, no theme, no platform, brand on <html>: hc-dark
+PASS RC101-01 ak-default.css, system dark and contrast, no theme, data-ak-platform="web", brand on a part: hc
+PASS RC101-01 ak-default.css, system dark and contrast, no theme, data-ak-platform="web", brand on <html>: hc
+PASS RC101-01 ak-default.css, forced colours, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, system dark, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, system dark, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default.css, forced colours, system dark, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css: the four modes of the brand differ
+PASS RC101-01 ak-default-fallback.css, no system setting, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, no system setting, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, no system setting, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system contrast, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system contrast, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system contrast, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark and contrast, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark and contrast, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, system dark and contrast, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, system dark, root without a theme: 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, system dark, root data-theme="hc": 680 nested areas show the nearest theme
+PASS RC101-01 ak-default-fallback.css, forced colours, system dark, root data-theme="dark": 680 nested areas show the nearest theme
+PASS RC101-01 dark > brand > light area and light > brand > dark area: the brand colours of the area
+PASS RC101-01 dark > Web part without a theme > brand: dark
+PASS F-06 ak-default.css, root without a theme: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root without a theme: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default.css, root without a theme, system {"colorScheme":"dark"}: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root without a theme, system {"colorScheme":"dark"}: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default.css, root without a theme, system {"contrast":"more"}: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root without a theme, system {"contrast":"more"}: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default.css, root data-theme="light": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root data-theme="light": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default.css, root data-theme="dark": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root data-theme="dark": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default.css, root data-theme="hc": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root data-theme="hc": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default.css, root data-theme="hc-dark": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default.css, root data-theme="hc-dark": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root without a theme: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root without a theme: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root without a theme, system {"colorScheme":"dark"}: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root without a theme, system {"colorScheme":"dark"}: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root without a theme, system {"contrast":"more"}: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root without a theme, system {"contrast":"more"}: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root data-theme="light": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root data-theme="light": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root data-theme="dark": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root data-theme="dark": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root data-theme="hc": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root data-theme="hc": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ak-default-fallback.css, root data-theme="hc-dark": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ak-default-fallback.css, root data-theme="hc-dark": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root without a theme: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root without a theme: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root without a theme, system {"colorScheme":"dark"}: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root without a theme, system {"colorScheme":"dark"}: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root without a theme, system {"contrast":"more"}: 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root without a theme, system {"contrast":"more"}: 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root data-theme="light": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root data-theme="light": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root data-theme="dark": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root data-theme="dark": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root data-theme="hc": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root data-theme="hc": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS F-06 ../tokens.css, root data-theme="hc-dark": 456 orders of brand and areas: the innermost area has the colours and shadows of the brand in its own theme
+PASS F-06 ../tokens.css, root data-theme="hc-dark": 456 orders of brand and areas: the shadows are those of the same area without a brand, in light with the tint of the brand
+PASS RC101-04 ltr, 320 px, 1 action(s): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 2 action(s) inside a part that sets another count: the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 2 action(s) (shown, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 2 action(s) (hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s) (shown, hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s) (shown, hidden, shown), then three and one: the row follows
+PASS RC101-04 ltr, 320 px, 3 action(s) (hidden, hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s) (shown, shown, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 1 action(s) (hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 320 px, 3 action(s) (shown, until-found, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 1 action(s): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 2 action(s) inside a part that sets another count: the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 2 action(s) (shown, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 2 action(s) (hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s) (shown, hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s) (shown, hidden, shown), then three and one: the row follows
+PASS RC101-04 ltr, 1280 px, 3 action(s) (hidden, hidden, shown): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s) (shown, shown, hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 1 action(s) (hidden): the row moves by the actions that show
+PASS RC101-04 ltr, 1280 px, 3 action(s) (shown, until-found, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 1 action(s): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 2 action(s) inside a part that sets another count: the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 2 action(s) (shown, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 2 action(s) (hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s) (shown, hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s) (shown, hidden, shown), then three and one: the row follows
+PASS RC101-04 rtl, 320 px, 3 action(s) (hidden, hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s) (shown, shown, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 1 action(s) (hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 320 px, 3 action(s) (shown, until-found, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 1 action(s): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 2 action(s) inside a part that sets another count: the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 2 action(s) (shown, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 2 action(s) (hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s) (shown, hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s) (shown, hidden, shown), then three and one: the row follows
+PASS RC101-04 rtl, 1280 px, 3 action(s) (hidden, hidden, shown): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s) (shown, shown, hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 1 action(s) (hidden): the row moves by the actions that show
+PASS RC101-04 rtl, 1280 px, 3 action(s) (shown, until-found, hidden): the row moves by the actions that show
+PASS RC101-R2-04 ltr, 320 px, two actions in a hidden group: the row does not move
+PASS RC101-R2-04 ltr, 320 px, one action in a hidden group: the row does not move
+PASS RC101-R2-04 ltr, 320 px, three actions in a hidden group: the row does not move
+PASS RC101-R2-04 ltr, 320 px, two actions in a group that is hidden="until-found": the row does not move
+PASS RC101-R2-04 ltr, 320 px, no group: the row does not move
+PASS RC101-R2-04 ltr, 320 px, an empty group: the row does not move
+PASS RC101-R2-04 ltr, 320 px: the group is shown and hidden again, and the row follows
+PASS RC101-R2-04 ltr, 320 px: 121 sets of actions that are shown, hidden or until-found: the row moves by those that show, at most three
+PASS RC101-R2-04 ltr, 320 px: a group inside another element still opens the row
+PASS RC101-R2-04 ltr, 1280 px, two actions in a hidden group: the row does not move
+PASS RC101-R2-04 ltr, 1280 px, one action in a hidden group: the row does not move
+PASS RC101-R2-04 ltr, 1280 px, three actions in a hidden group: the row does not move
+PASS RC101-R2-04 ltr, 1280 px, two actions in a group that is hidden="until-found": the row does not move
+PASS RC101-R2-04 ltr, 1280 px, no group: the row does not move
+PASS RC101-R2-04 ltr, 1280 px, an empty group: the row does not move
+PASS RC101-R2-04 ltr, 1280 px: the group is shown and hidden again, and the row follows
+PASS RC101-R2-04 ltr, 1280 px: 121 sets of actions that are shown, hidden or until-found: the row moves by those that show, at most three
+PASS RC101-R2-04 ltr, 1280 px: a group inside another element still opens the row
+PASS RC101-R2-04 rtl, 320 px, two actions in a hidden group: the row does not move
+PASS RC101-R2-04 rtl, 320 px, one action in a hidden group: the row does not move
+PASS RC101-R2-04 rtl, 320 px, three actions in a hidden group: the row does not move
+PASS RC101-R2-04 rtl, 320 px, two actions in a group that is hidden="until-found": the row does not move
+PASS RC101-R2-04 rtl, 320 px, no group: the row does not move
+PASS RC101-R2-04 rtl, 320 px, an empty group: the row does not move
+PASS RC101-R2-04 rtl, 320 px: the group is shown and hidden again, and the row follows
+PASS RC101-R2-04 rtl, 320 px: 121 sets of actions that are shown, hidden or until-found: the row moves by those that show, at most three
+PASS RC101-R2-04 rtl, 320 px: a group inside another element still opens the row
+PASS RC101-R2-04 rtl, 1280 px, two actions in a hidden group: the row does not move
+PASS RC101-R2-04 rtl, 1280 px, one action in a hidden group: the row does not move
+PASS RC101-R2-04 rtl, 1280 px, three actions in a hidden group: the row does not move
+PASS RC101-R2-04 rtl, 1280 px, two actions in a group that is hidden="until-found": the row does not move
+PASS RC101-R2-04 rtl, 1280 px, no group: the row does not move
+PASS RC101-R2-04 rtl, 1280 px, an empty group: the row does not move
+PASS RC101-R2-04 rtl, 1280 px: the group is shown and hidden again, and the row follows
+PASS RC101-R2-04 rtl, 1280 px: 121 sets of actions that are shown, hidden or until-found: the row moves by those that show, at most three
+PASS RC101-R2-04 rtl, 1280 px: a group inside another element still opens the row
+PASS RC101-R3-06 the SwipeActions guideline and the migration guide say where hidden goes
+PASS RC101-R3-06 ltr: hidden on the group or on both actions: the row does not move; on an element around the group: it moves, as the texts say
+PASS RC101-R3-06 rtl: hidden on the group or on both actions: the row does not move; on an element around the group: it moves, as the texts say
+PASS RC101-02 platform: a busy link with href and disabled still opens, by pointer and by key
+PASS RC101-02 platform: a busy submit button without disabled still submits
+PASS RC101-02 the documented way for a link, no href and aria-disabled: no navigation and no request
+PASS RC101-02 the documented way for a submit button, disabled: no request
+PASS RC101-02 governance/migration.md tells a button from a link
+PASS RC101-02 platforms/README.md tells a button from a link
+PASS RC101-02 platforms/angular/src/lib/ak-button.ts tells a button from a link
+PASS RC101-05 platform: a body with only a disabled field and no tab stop cannot be scrolled with the keyboard
+PASS RC101-05 the documented way, a body with only a disabled field: Tab reaches it and Page Down shows its end
+PASS RC101-05 platform: a body with only a control with tabindex="-1" and no tab stop cannot be scrolled with the keyboard
+PASS RC101-05 the documented way, a body with only a control with tabindex="-1": Tab reaches it and Page Down shows its end
+PASS RC101-05 platform: a body with no control and no tab stop cannot be scrolled with the keyboard
+PASS RC101-05 the documented way, a body with no control: Tab reaches it and Page Down shows its end
+PASS RC101-R2-02 source/docs/overlays.ts: every dialog body that can scroll needs a tab stop, whatever controls it holds
+PASS RC101-R2-02 components/Dialog/README.md: every dialog body that can scroll needs a tab stop, whatever controls it holds
+PASS RC101-R2-02 components/Drawer/README.md has the same rule for the side panel
+PASS RC101-R2-02 components/MobileDrawer/README.md says when a body needs none
+PASS RC101-R3-05 components/MobileDrawer/README.md: disabled buttons and links with tabindex="-1" do not count as reached
+PASS RC101-R2-02 platform: ltr, dialog body with only a select and no tab stop: the end is out of reach
+PASS RC101-R2-02 ltr, dialog body with only a select, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: ltr, dialog body with only a range slider and no tab stop: the end is out of reach
+PASS RC101-R2-02 ltr, dialog body with only a range slider, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: ltr, dialog body with only a listbox that takes the keys and no tab stop: the end is out of reach
+PASS RC101-R2-02 ltr, dialog body with only a listbox that takes the keys, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: ltr, sidepanel body with only a select and no tab stop: the end is out of reach
+PASS RC101-R2-02 ltr, sidepanel body with only a select, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: ltr, sidepanel body with only a range slider and no tab stop: the end is out of reach
+PASS RC101-R2-02 ltr, sidepanel body with only a range slider, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: ltr, sidepanel body with only a listbox that takes the keys and no tab stop: the end is out of reach
+PASS RC101-R2-02 ltr, sidepanel body with only a listbox that takes the keys, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: rtl, dialog body with only a select and no tab stop: the end is out of reach
+PASS RC101-R2-02 rtl, dialog body with only a select, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: rtl, dialog body with only a range slider and no tab stop: the end is out of reach
+PASS RC101-R2-02 rtl, dialog body with only a range slider, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: rtl, dialog body with only a listbox that takes the keys and no tab stop: the end is out of reach
+PASS RC101-R2-02 rtl, dialog body with only a listbox that takes the keys, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: rtl, sidepanel body with only a select and no tab stop: the end is out of reach
+PASS RC101-R2-02 rtl, sidepanel body with only a select, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: rtl, sidepanel body with only a range slider and no tab stop: the end is out of reach
+PASS RC101-R2-02 rtl, sidepanel body with only a range slider, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 platform: rtl, sidepanel body with only a listbox that takes the keys and no tab stop: the end is out of reach
+PASS RC101-R2-02 rtl, sidepanel body with only a listbox that takes the keys, written as the guideline says: the keyboard reaches the end
+PASS RC101-R2-02 ltr, drawer body with only links: Tab reaches the last one and shows it
+PASS RC101-R3-05 platform: ltr, drawer body with only disabled buttons and links with tabindex="-1", no tab stop: the end is out of reach
+PASS RC101-R3-05 ltr, the same body written as the guideline says: the keyboard reaches the end, and it is still the navigation
+PASS RC101-R2-02 rtl, drawer body with only links: Tab reaches the last one and shows it
+PASS RC101-R3-05 platform: rtl, drawer body with only disabled buttons and links with tabindex="-1", no tab stop: the end is out of reach
+PASS RC101-R3-05 rtl, the same body written as the guideline says: the keyboard reaches the end, and it is still the navigation
+PASS F-02 light, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 light, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 dark, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 hc-dark, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS F-02 forced colours, system dark, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), light, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), dark, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), hc-dark, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, dialog, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, dialog, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, dialog, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, dialog, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, sidepanel, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, sidepanel, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, sidepanel, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, sidepanel, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, drawer, with header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, drawer, with header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, drawer, no header, with footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS LR-04 rtl, scrollbar on the left (inline-end), forced colours, system dark, drawer, no header, no footer: ring pixels on top, bottom, left and right at three scroll positions
+PASS PRB-DS-265 governance/migration.md gives these declarations for a toast region and a consent banner
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-dialog as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-dialog as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-dialog as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-dialog as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-sidepanel as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-sidepanel as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-sidepanel as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-sidepanel as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-drawer as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-drawer as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-drawer as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-drawer as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-palette as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-palette as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-palette as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-palette as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-sheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-sheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-sheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-sheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-actionsheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-actionsheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-actionsheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-actionsheet as a modal dialog: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-sheet as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-sheet as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-sheet as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-sheet as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-actionsheet as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-actionsheet as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-actionsheet as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-actionsheet as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-popover as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-popover as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-popover as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-popover as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-filterpanel as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-filterpanel as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-filterpanel as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-filterpanel as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-filterpanel as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-filterpanel as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-filterpanel as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-filterpanel as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-filterpanel with its one class as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-filterpanel with its one class as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-filterpanel with its one class as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-filterpanel with its one class as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-menu as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-menu as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-menu as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-menu as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-menu as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-menu as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-menu as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-menu as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-listbox as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-listbox as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-listbox as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-listbox as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-listbox as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-listbox as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-listbox as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-listbox as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-calpop as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-calpop as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-calpop as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-calpop as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-calpop as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-calpop as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-calpop as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-calpop as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-calpop as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-calpop as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-calpop as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-calpop as a popover: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-calpop as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-calpop as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-calpop as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-calpop as a popover beside its trigger: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-toast-region as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-toast-region as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-toast-region as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-toast-region as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, usual text size: .ak-consent as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, ar, 200% text size: .ak-consent as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, usual text size: .ak-consent as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-265 320 x 256, en, 200% text size: .ak-consent as a part at the edge of the screen, with the declarations of migration.md: all of it can be reached
+PASS PRB-DS-266 320 x 256, ar, usual text size: the last line of a long text in .ak-dialog shows whole
+PASS PRB-DS-266 320 x 256, ar, 200% text size: the last line of a long text in .ak-dialog shows whole
+PASS PRB-DS-266 320 x 256, en, usual text size: the last line of a long text in .ak-dialog shows whole
+PASS PRB-DS-266 320 x 256, en, 200% text size: the last line of a long text in .ak-dialog shows whole
+PASS PRB-DS-266 320 x 256, ar, usual text size: the last line of a long text in .ak-sidepanel shows whole
+PASS PRB-DS-266 320 x 256, ar, 200% text size: the last line of a long text in .ak-sidepanel shows whole
+PASS PRB-DS-266 320 x 256, en, usual text size: the last line of a long text in .ak-sidepanel shows whole
+PASS PRB-DS-266 320 x 256, en, 200% text size: the last line of a long text in .ak-sidepanel shows whole
+PASS PRB-DS-266 320 x 256, ar, usual text size: the last line of a long text in .ak-drawer shows whole
+PASS PRB-DS-266 320 x 256, ar, 200% text size: the last line of a long text in .ak-drawer shows whole
+PASS PRB-DS-266 320 x 256, en, usual text size: the last line of a long text in .ak-drawer shows whole
+PASS PRB-DS-266 320 x 256, en, 200% text size: the last line of a long text in .ak-drawer shows whole
+PASS PRB-DS-265 320 x 256, ar, long .ak-sheet as a dialog: the keyboard reaches the last line
+PASS PRB-DS-265 320 x 256, en, long .ak-sheet as a dialog: the keyboard reaches the last line
+PASS PRB-DS-266 1280 x 800, ar, listbox beside a trigger at the top: it is below it, six rows high
+PASS PRB-DS-266 1280 x 800, ar, listbox beside a trigger at the bottom: it is flipped above it, six rows high
+PASS PRB-DS-266 390 x 844, ar, listbox beside a trigger at the top: it is below it, six rows high
+PASS PRB-DS-266 390 x 844, ar, listbox beside a trigger at the bottom: it is flipped above it, six rows high
+PASS PRB-DS-266 1280 x 800, en, listbox beside a trigger at the top: it is below it, six rows high
+PASS PRB-DS-266 1280 x 800, en, listbox beside a trigger at the bottom: it is flipped above it, six rows high
+PASS PRB-DS-266 390 x 844, en, listbox beside a trigger at the top: it is below it, six rows high
+PASS PRB-DS-266 390 x 844, en, listbox beside a trigger at the bottom: it is flipped above it, six rows high
+PASS PRB-DS-266 1280 x 800, ar, calendar beside a trigger at the top: it is below it, whole
+PASS PRB-DS-266 1280 x 800, ar, calendar beside a trigger at the bottom: it is flipped above it, whole
+PASS PRB-DS-266 390 x 844, ar, calendar beside a trigger at the top: it is below it, whole
+PASS PRB-DS-266 390 x 844, ar, calendar beside a trigger at the bottom: it is flipped above it, whole
+PASS PRB-DS-266 1280 x 800, en, calendar beside a trigger at the top: it is below it, whole
+PASS PRB-DS-266 1280 x 800, en, calendar beside a trigger at the bottom: it is flipped above it, whole
+PASS PRB-DS-266 390 x 844, en, calendar beside a trigger at the top: it is below it, whole
+PASS PRB-DS-266 390 x 844, en, calendar beside a trigger at the bottom: it is flipped above it, whole
+PASS PRB-DS-266 the flip rules a product gives its own class win on a listbox
+PASS PRB-DS-266 the flip rules a product gives its own class win on a calendar
+PASS PRB-DS-265 1280 x 800, ar, trigger at the top: the popover is below it, nothing of it is cut, and its only limit is the screen less 16 px
+PASS PRB-DS-265 1280 x 800, ar, trigger at the bottom: the popover is flipped above it, nothing of it is cut, and its only limit is the screen less 16 px
+PASS PRB-DS-265 390 x 844, ar, trigger at the top: the popover is below it, nothing of it is cut, and its only limit is the screen less 16 px
+PASS PRB-DS-265 390 x 844, ar, trigger at the bottom: the popover is flipped above it, nothing of it is cut, and its only limit is the screen less 16 px
+PASS PRB-DS-265 1280 x 800, en, trigger at the top: the popover is below it, nothing of it is cut, and its only limit is the screen less 16 px
+PASS PRB-DS-265 1280 x 800, en, trigger at the bottom: the popover is flipped above it, nothing of it is cut, and its only limit is the screen less 16 px
+PASS PRB-DS-265 390 x 844, en, trigger at the top: the popover is below it, nothing of it is cut, and its only limit is the screen less 16 px
+PASS PRB-DS-265 390 x 844, en, trigger at the bottom: the popover is flipped above it, nothing of it is cut, and its only limit is the screen less 16 px
+PASS T1.3 ar, 320 px: chart text of at least 11 px that touches nothing and stays on the screen
+PASS T1.3 ar, 320 px: each chart has a title, a sentence and its numbers as a table
+PASS T1.3 ar, 390 px: chart text of at least 11 px that touches nothing and stays on the screen
+PASS T1.3 ar, 390 px: each chart has a title, a sentence and its numbers as a table
+PASS T1.3 ar, 768 px: chart text of at least 11 px that touches nothing and stays on the screen
+PASS T1.3 ar, 768 px: each chart has a title, a sentence and its numbers as a table
+PASS T1.3 ar, 1280 px: chart text of at least 11 px that touches nothing and stays on the screen
+PASS T1.3 ar, 1280 px: each chart has a title, a sentence and its numbers as a table
+PASS T1.3 en, 320 px: chart text of at least 11 px that touches nothing and stays on the screen
+PASS T1.3 en, 320 px: each chart has a title, a sentence and its numbers as a table
+PASS T1.3 en, 390 px: chart text of at least 11 px that touches nothing and stays on the screen
+PASS T1.3 en, 390 px: each chart has a title, a sentence and its numbers as a table
+PASS T1.3 en, 768 px: chart text of at least 11 px that touches nothing and stays on the screen
+PASS T1.3 en, 768 px: each chart has a title, a sentence and its numbers as a table
+PASS T1.3 en, 1280 px: chart text of at least 11 px that touches nothing and stays on the screen
+PASS T1.3 en, 1280 px: each chart has a title, a sentence and its numbers as a table
+PASS T1.3 each of the eight chart tokens changes what is drawn
+PASS T1.2 ak-default.css, no-preference: areas inside areas have the motion level of the nearest one
+PASS T1.2 ak-default.css, reduce: areas inside areas have the motion level of the nearest one
+PASS T1.2 ak-default-fallback.css, no-preference: areas inside areas have the motion level of the nearest one
+PASS T1.2 ak-default-fallback.css, reduce: areas inside areas have the motion level of the nearest one
+PASS T1.2 standard: below the screen a reveal waits
+PASS T1.2 standard: print shows everything
+PASS T1.2 standard: at the end of the page everything is complete, small last parts too
+PASS T1.2 expressive: below the screen a reveal waits
+PASS T1.2 expressive: print shows everything
+PASS T1.2 expressive: at the end of the page everything is complete, small last parts too
+PASS T1.2 quiet: below the screen a reveal is there, complete
+PASS T1.2 quiet: print shows everything
+PASS T1.2 quiet: at the end of the page everything is complete, small last parts too
+PASS T1.2 reduced motion: a reveal below the screen is there and no animation exists
+PASS T1.2 SectionHeader, no-preference: the button plays the three levels again
+PASS T1.2 SectionHeader, reduce: the button plays the three levels again
+PASS T1.2 reduced motion wins over the values that a product sets on <html>
+PASS T1.2 no-preference: a popover comes in, and its exit replaces the entrance
+PASS T1.2 reduce: a popover opens without a movement
+PASS T1.6 ar: the skip link is off screen until it has the focus, then it stands at the start corner
+PASS T1.6 ar: Enter on the skip link moves the focus to the main content
+PASS T1.6 ar: by keyboard, with a status text for each change
+PASS T1.6 ar: the three choices take effect
+PASS T1.6 ar: they survive a reload, in the controls of both languages too
+PASS T1.6 ar: they are there before the body is painted
+PASS T1.6 ar: no script error
+PASS T1.6 en: the skip link is off screen until it has the focus, then it stands at the start corner
+PASS T1.6 en: Enter on the skip link moves the focus to the main content
+PASS T1.6 en: by keyboard, with a status text for each change
+PASS T1.6 en: the three choices take effect
+PASS T1.6 en: they survive a reload, in the controls of both languages too
+PASS T1.6 en: they are there before the body is painted
+PASS T1.6 en: no script error
+PASS T1.6 no theme: more contrast gives the colours of hc
+PASS T1.6 no theme, demo-aubergine: more contrast gives the colours of hc
+PASS T1.6 no theme, demo-forest: more contrast gives the colours of hc
+PASS T1.6 light: more contrast gives the colours of hc
+PASS T1.6 light, demo-aubergine: more contrast gives the colours of hc
+PASS T1.6 light, demo-forest: more contrast gives the colours of hc
+PASS T1.6 dark: more contrast gives the colours of hc-dark
+PASS T1.6 dark, demo-aubergine: more contrast gives the colours of hc-dark
+PASS T1.6 dark, demo-forest: more contrast gives the colours of hc-dark
+PASS T1.6 switching a choice off does not lower what the system asks, and the status says so
+PASS T1.6 a stored { is ignored
+PASS T1.6 a stored null is ignored
+PASS T1.6 a stored "large" is ignored
+PASS T1.6 a stored [1] is ignored
+PASS T1.6 a stored {"text":"huge","motion":"no","contrast":true} is ignored
+PASS T1.6 storage blocked: the choice works on the page and the status says it is not saved
+PASS T1.6 without the script: the controls are disabled, a note says why, the page has its default look
+PASS T1.6 a split in a narrow container has one column, in a wide one two
+PASS T1.6 320 px, largest text: none of the 151 cards gets wider, Arabic and English
+PASS T2.1 money field: plain digits while typing, Arabic digits become 0-9, grouped on leaving, the spoken amount follows
+PASS T2.1 money field: below the minimum and above the maximum show the message, a value between them clears it
+PASS MONEY-1 money field: what it cannot read stays as typed, is invalid and says how to write it
+PASS MONEY-3 money field: a readable amount is grouped and filled to the places of the currency, digit for digit, and compared with its limits
+PASS MONEY-3 money field: more places than data-decimals is an error, not a rounding
+PASS MONEY-1 money field: the error is in aria-describedby beside the hint, and is removed again
+PASS MONEY-1 money field: coming back to an unreadable amount leaves it as it is
+PASS MONEY-2 money field: the caret stays in place when digits become 0-9, in the middle, over a selection and after a paste
+PASS MONEY-2 money field: an input method that is composing is left alone, and the digit becomes 0-9 when it is done
+PASS MONEY-1 money field: every field with data-ak-money has its own limit message and unreadable message, in its language
+PASS MONEY-1 money field: without an error element the field is still marked invalid
+PASS T2.1 choice card: a press on the card chooses it and only then shows its extra field
+PASS T2.1 Combobox ar: the popup is fully reachable at 320 x 256
+PASS T2.1 Combobox en: the popup is fully reachable at 320 x 256
+PASS T2.1 MultiSelect ar: the popup is fully reachable at 320 x 256
+PASS T2.1 MultiSelect en: the popup is fully reachable at 320 x 256
+PASS T2.1 DatePicker ar: the popup is fully reachable at 320 x 256
+PASS T2.1 DatePicker en: the popup is fully reachable at 320 x 256
+PASS T2.1 DateRangePicker ar: the popup is fully reachable at 320 x 256
+PASS T2.1 DateRangePicker en: the popup is fully reachable at 320 x 256
+PASS T2.1 TimePicker ar: the popup is fully reachable at 320 x 256
+PASS T2.1 TimePicker en: the popup is fully reachable at 320 x 256
+PASS T2.1 PhoneInput ar: the popup is fully reachable at 320 x 256
+PASS T2.1 PhoneInput en: the popup is fully reachable at 320 x 256
+PASS T2.1 SplitButton ar: the popup is fully reachable at 320 x 256
+PASS T2.1 SplitButton en: the popup is fully reachable at 320 x 256
+PASS PRB-DS-266 the style sheet says something for a low screen
+PASS PRB-DS-266 ltr, 320 × 256, form dialog: it fits the screen, and touch and keyboard reach close, end, other, main
+PASS PRB-DS-266 rtl, 320 × 256, form dialog: it fits the screen, and touch and keyboard reach close, end, other, main
+PASS PRB-DS-266 ltr, 320 × 256, long dialog: it fits the screen, and touch and keyboard reach close, end, other, main
+PASS PRB-DS-266 rtl, 320 × 256, long dialog: it fits the screen, and touch and keyboard reach close, end, other, main
+PASS PRB-DS-266 ltr, 320 × 256, side drawer: it fits the screen, and touch and keyboard reach close, end, other, main
+PASS PRB-DS-266 rtl, 320 × 256, side drawer: it fits the screen, and touch and keyboard reach close, end, other, main
+PASS PRB-DS-266 ltr, 320 × 256, bottom sheet: it fits the screen, and touch and keyboard reach close, end, other, main
+PASS PRB-DS-266 rtl, 320 × 256, bottom sheet: it fits the screen, and touch and keyboard reach close, end, other, main
+PASS PRB-DS-266 ltr, 320 × 256, action sheet: it fits the screen, and touch and keyboard reach first, main, close
+PASS PRB-DS-266 rtl, 320 × 256, action sheet: it fits the screen, and touch and keyboard reach first, main, close
+PASS PRB-DS-266 ltr, 320 × 256, command palette: it fits the screen, and touch and keyboard reach other, close, end
+PASS PRB-DS-266 rtl, 320 × 256, command palette: it fits the screen, and touch and keyboard reach other, close, end
+PASS PRB-DS-266 ltr, 320 × 256, popover: it fits the screen, and touch and keyboard reach close, end, other, main
+PASS PRB-DS-266 rtl, 320 × 256, popover: it fits the screen, and touch and keyboard reach close, end, other, main
+PASS PRB-DS-266 ltr, 320 × 256, menu: it fits the screen, and touch and keyboard reach main
+PASS PRB-DS-266 rtl, 320 × 256, menu: it fits the screen, and touch and keyboard reach main
+PASS PRB-DS-266 ltr, 320 × 256, consent banner: it fits the screen, and touch and keyboard reach head, other, main
+PASS PRB-DS-266 rtl, 320 × 256, consent banner: it fits the screen, and touch and keyboard reach head, other, main
+PASS PRB-DS-266 ltr, 320 × 256, privacy settings: it fits the screen, and touch and keyboard reach switch0, switch1, other, main
+PASS PRB-DS-266 rtl, 320 × 256, privacy settings: it fits the screen, and touch and keyboard reach switch0, switch1, other, main
+PASS PRB-DS-266 ltr, 320 × 256, toasts: it fits the screen, and touch and keyboard reach other, main
+PASS PRB-DS-266 rtl, 320 × 256, toasts: it fits the screen, and touch and keyboard reach other, main
+PASS PRB-DS-266 must fail: each of the 11 overlays loses something by touch when it cannot scroll by itself
+PASS PRB-DS-266 must fail: without the rules for a low screen, both dialogs and the side drawer lose something by touch
+PASS MENU-5 1280 x 500, ltr, menu beside its control: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 500, rtl, menu beside its control: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 800, ltr, menu beside its control: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 800, rtl, menu beside its control: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 390 x 844, ltr, menu beside its control: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 390 x 844, rtl, menu beside its control: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 320 x 256, ltr, menu beside its control: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 320 x 256, rtl, menu beside its control: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 500, ltr, split button menu: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 500, rtl, split button menu: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 800, ltr, split button menu: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 800, rtl, split button menu: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 390 x 844, ltr, split button menu: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 390 x 844, rtl, split button menu: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 320 x 256, ltr, split button menu: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 320 x 256, rtl, split button menu: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 500, ltr, menu with no place of its own: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 500, rtl, menu with no place of its own: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 800, ltr, menu with no place of its own: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 800, rtl, menu with no place of its own: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 390 x 844, ltr, menu with no place of its own: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 390 x 844, rtl, menu with no place of its own: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 320 x 256, ltr, menu with no place of its own: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 320 x 256, rtl, menu with no place of its own: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 500, ltr, context menu at a point: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 500, rtl, context menu at a point: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 800, ltr, context menu at a point: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 800, rtl, context menu at a point: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 390 x 844, ltr, context menu at a point: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 390 x 844, rtl, context menu at a point: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 320 x 256, ltr, context menu at a point: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 320 x 256, rtl, context menu at a point: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 500, ltr, popover: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 500, rtl, popover: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 800, ltr, popover: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 1280 x 800, rtl, popover: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 390 x 844, ltr, popover: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 390 x 844, rtl, popover: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 320 x 256, ltr, popover: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-5 320 x 256, rtl, popover: all of 14 and 30 items by keyboard, wheel and touch
+PASS MENU-6 1280 x 500, ltr, menu beside its control: 30 items keep their place
+PASS MENU-6 1280 x 500, rtl, menu beside its control: 30 items keep their place
+PASS MENU-6 1280 x 500, ltr, split button menu: 30 items keep their place
+PASS MENU-6 1280 x 500, rtl, split button menu: 30 items keep their place
+PASS MENU-6 1280 x 500, ltr, context menu at a point: 30 items keep their place
+PASS MENU-6 1280 x 500, rtl, context menu at a point: 30 items keep their place
+PASS MENU-6 1280 x 500, ltr, popover: 30 items keep their place
+PASS MENU-6 1280 x 500, rtl, popover: 30 items keep their place
+PASS MENU-5 1280 x 800, ltr, menu beside its control, control at the top: below it, whole
+PASS MENU-5 1280 x 800, ltr, menu beside its control, control at the middle: below it, whole
+PASS MENU-5 1280 x 800, ltr, menu beside its control, control at the bottom: flipped above it, whole
+PASS MENU-5 1280 x 800, rtl, menu beside its control, control at the top: below it, whole
+PASS MENU-5 1280 x 800, rtl, menu beside its control, control at the middle: below it, whole
+PASS MENU-5 1280 x 800, rtl, menu beside its control, control at the bottom: flipped above it, whole
+PASS MENU-5 1280 x 800, ltr, split button menu, control at the top: below it, whole
+PASS MENU-5 1280 x 800, ltr, split button menu, control at the middle: below it, whole
+PASS MENU-5 1280 x 800, ltr, split button menu, control at the bottom: flipped above it, whole
+PASS MENU-5 1280 x 800, rtl, split button menu, control at the top: below it, whole
+PASS MENU-5 1280 x 800, rtl, split button menu, control at the middle: below it, whole
+PASS MENU-5 1280 x 800, rtl, split button menu, control at the bottom: flipped above it, whole
+PASS MENU-5 1280 x 800, ltr, popover, control at the top: below it, whole
+PASS MENU-5 1280 x 800, ltr, popover, control at the middle: below it, whole
+PASS MENU-5 1280 x 800, ltr, popover, control at the bottom: flipped above it, whole
+PASS MENU-5 1280 x 800, rtl, popover, control at the top: below it, whole
+PASS MENU-5 1280 x 800, rtl, popover, control at the middle: below it, whole
+PASS MENU-5 1280 x 800, rtl, popover, control at the bottom: flipped above it, whole
+PASS PRB-DS-266 motion level quiet: a dialog comes in from 8 px, a toast from 0 px
+PASS PRB-DS-266 motion level standard: a dialog comes in from 8 px, a toast from 8 px
+PASS W1-02 ak-default.css, no preference, <html without a theme>: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, no preference, <html data-theme="light">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, no preference, <html data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, more contrast chosen, <html without a theme>: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, more contrast chosen, <html data-theme="light">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, more contrast chosen, <html data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, system contrast, <html without a theme>: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, system contrast, <html data-theme="light">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, system contrast, <html data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-aubergine, no preference, <html without a theme>: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-aubergine, no preference, <html data-theme="light">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-aubergine, no preference, <html data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-aubergine, no preference, <html data-ak-brand="demo-aubergine">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-aubergine, no preference, <html data-ak-brand="demo-aubergine" data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-aubergine, more contrast chosen, <html without a theme>: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-aubergine, more contrast chosen, <html data-theme="light">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-aubergine, more contrast chosen, <html data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-aubergine, more contrast chosen, <html data-ak-brand="demo-aubergine">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-aubergine, more contrast chosen, <html data-ak-brand="demo-aubergine" data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-aubergine, system contrast, <html without a theme>: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-aubergine, system contrast, <html data-theme="light">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-aubergine, system contrast, <html data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-aubergine, system contrast, <html data-ak-brand="demo-aubergine">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-aubergine, system contrast, <html data-ak-brand="demo-aubergine" data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-forest, no preference, <html without a theme>: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-forest, no preference, <html data-theme="light">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-forest, no preference, <html data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-forest, no preference, <html data-ak-brand="demo-forest">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-forest, no preference, <html data-ak-brand="demo-forest" data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-forest, more contrast chosen, <html without a theme>: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-forest, more contrast chosen, <html data-theme="light">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-forest, more contrast chosen, <html data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-forest, more contrast chosen, <html data-ak-brand="demo-forest">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-forest, more contrast chosen, <html data-ak-brand="demo-forest" data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-forest, system contrast, <html without a theme>: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-forest, system contrast, <html data-theme="light">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-forest, system contrast, <html data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-forest, system contrast, <html data-ak-brand="demo-forest">: each area keeps its theme and its text 7:1
+PASS W1-02 ak-default.css, demo-forest, system contrast, <html data-ak-brand="demo-forest" data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, no preference, <html without a theme>: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, no preference, <html data-theme="light">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, no preference, <html data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, more contrast chosen, <html without a theme>: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, more contrast chosen, <html data-theme="light">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, more contrast chosen, <html data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, system contrast, <html without a theme>: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, system contrast, <html data-theme="light">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, system contrast, <html data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-aubergine, no preference, <html without a theme>: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-aubergine, no preference, <html data-theme="light">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-aubergine, no preference, <html data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-aubergine, no preference, <html data-ak-brand="demo-aubergine">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-aubergine, no preference, <html data-ak-brand="demo-aubergine" data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-aubergine, more contrast chosen, <html without a theme>: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-aubergine, more contrast chosen, <html data-theme="light">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-aubergine, more contrast chosen, <html data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-aubergine, more contrast chosen, <html data-ak-brand="demo-aubergine">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-aubergine, more contrast chosen, <html data-ak-brand="demo-aubergine" data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-aubergine, system contrast, <html without a theme>: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-aubergine, system contrast, <html data-theme="light">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-aubergine, system contrast, <html data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-aubergine, system contrast, <html data-ak-brand="demo-aubergine">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-aubergine, system contrast, <html data-ak-brand="demo-aubergine" data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-forest, no preference, <html without a theme>: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-forest, no preference, <html data-theme="light">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-forest, no preference, <html data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-forest, no preference, <html data-ak-brand="demo-forest">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-forest, no preference, <html data-ak-brand="demo-forest" data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-forest, more contrast chosen, <html without a theme>: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-forest, more contrast chosen, <html data-theme="light">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-forest, more contrast chosen, <html data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-forest, more contrast chosen, <html data-ak-brand="demo-forest">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-forest, more contrast chosen, <html data-ak-brand="demo-forest" data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-forest, system contrast, <html without a theme>: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-forest, system contrast, <html data-theme="light">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-forest, system contrast, <html data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-forest, system contrast, <html data-ak-brand="demo-forest">: each area keeps its theme and its text 7:1
+PASS W1-01 ak-default-fallback.css, demo-forest, system contrast, <html data-ak-brand="demo-forest" data-theme="dark">: each area keeps its theme and its text 7:1
+PASS W1-05 the text faces of the product are loaded for both scripts
+PASS W1-05 an English <em> is drawn slanted, not like plain text
+PASS W1-05 an Arabic <em> is upright and heavier: drawn like weight 600
+PASS W1-05 an English <i> is drawn slanted, not like plain text
+PASS W1-05 an Arabic <i> is upright and heavier: drawn like weight 600
+PASS W1-05 an English <cite> is drawn slanted, not like plain text
+PASS W1-05 an Arabic <cite> is upright and heavier: drawn like weight 600
+PASS W1-05 an English <dfn> is drawn slanted, not like plain text
+PASS W1-05 an Arabic <dfn> is upright and heavier: drawn like weight 600
+PASS W1-05 Arabic inside an English emphasis is not slanted
+PASS T2.3 month calendar en: one tab stop, arrows move a day and a week, Home and End the week, Enter chooses and says the day
+PASS T2.3 month calendar en: every day button has its date as YYYY-MM-DD, and "ak-day" sends it with the label
+PASS T2.3 month calendar en: a full day is not chosen; Page Down asks for the next month and Page Up stops at the limit
+PASS T2.3 month calendar ar: one tab stop, arrows move a day and a week, Home and End the week, Enter chooses and says the day
+PASS T2.3 month calendar ar: every day button has its date as YYYY-MM-DD, and "ak-day" sends it with the label
+PASS T2.3 month calendar ar: a full day is not chosen; Page Down asks for the next month and Page Up stops at the limit
+PASS T1.8 bold home page on A4, en: all five steps are printed, and nothing lies over them
+PASS T1.8 bold home page on Letter, en: all five steps are printed, and nothing lies over them
+PASS T1.8 bold home page on A4, ar: all five steps are printed, and nothing lies over them
+PASS T1.8 bold home page on Letter, ar: all five steps are printed, and nothing lies over them
+PASS T1.8 forced colours, light palette: walls, lines, shelves, measure and pin of the floor plan have the text colour of the palette
+PASS T1.8 forced colours, dark palette: walls, lines, shelves, measure and pin of the floor plan have the text colour of the palette
+PASS T1.8 bold home page, en, 360 px with 200% text: no line of text is cut at the edge
+PASS T1.8 bold home page, en, 320 px with 200% text: no line of text is cut at the edge
+PASS T1.8 bold home page, ar, 360 px with 200% text: no line of text is cut at the edge
+PASS T1.8 bold home page, ar, 320 px with 200% text: no line of text is cut at the edge
+     chart script: 570787 bytes minified, 198175 bytes gzip, limit 200000
+PASS T2.3 the chart script is at most 200000 bytes compressed
+PASS T2.3 the card has the five chart types in Arabic and in English
+PASS T2.3 KpiStat: the hand-drawn chart starts at the right in Arabic and at the left in English
+PASS T2.3 TemplateWebHome: the hand-drawn chart starts at the right in Arabic and at the left in English
+PASS T2.3 en: every chart is drawn, with its title, sentence and table, and the still drawing is hidden
+PASS T2.3 en: in four modes and both demo themes the charts take the colour tokens, with patterns in high contrast only
+PASS T2.3 en: the categories run from left to right and the value axis stands at the start
+PASS T2.3 en: every line is named beside it, not by the legend alone
+PASS T2.3 en: the arrow keys read the values, with a visible focus
+PASS T2.3 en: no animation under reduced motion
+PASS T2.3 en: the charts follow a 320 px column without a sideways scroll
+PASS T2.3 en: no violation of a strict content security policy and no script error
+PASS T2.3 ar: every chart is drawn, with its title, sentence and table, and the still drawing is hidden
+PASS T2.3 ar: in four modes and both demo themes the charts take the colour tokens, with patterns in high contrast only
+PASS T2.3 ar: the categories run from right to left and the value axis stands at the start
+PASS T2.3 ar: every line is named beside it, not by the legend alone
+PASS T2.3 ar: the arrow keys read the values, with a visible focus
+PASS T2.3 ar: no animation under reduced motion
+PASS T2.3 ar: the charts follow a 320 px column without a sideways scroll
+PASS T2.3 ar: no violation of a strict content security policy and no script error
+PASS T2.3 with motion allowed the first drawing moves; new empty data shows the empty state; destroy() gives the still drawing back
+PASS T2.3 a table is read: minus signs, direction marks, Arabic and Persian digits and separators, a currency or percent sign, a dash for no value
+PASS T2.3 a cell that cannot be read for certain is refused, never turned into a number or into "no data"
+PASS T2.3 en: a chart that cannot be drawn truly is not drawn; its table is open and one sentence says so
+PASS T2.3 en: the console names the row and the column
+PASS T2.3 en: the number of decimals is read from Arabic digits too
+PASS T2.3 ar: a chart that cannot be drawn truly is not drawn; its table is open and one sentence says so
+PASS T2.3 ar: the console names the row and the column
+PASS T2.3 ar: the number of decimals is read from Arabic digits too
+PASS T2.3 en: a name with braces, a percent sign and a line break is written as it is, at the last value of its line
+PASS T2.3 en: the tooltip runs left to right, the name at the start and the value at the end, as plain text
+PASS T2.3 en: an open tooltip breaks no content security policy
+PASS T2.3 ar: a name with braces, a percent sign and a line break is written as it is, at the last value of its line
+PASS T2.3 ar: the tooltip runs right to left, the name at the start and the value at the end, as plain text
+PASS T2.3 ar: an open tooltip breaks no content security policy
+PASS T2.3 a value that is not zero is not written as 0
+PASS T2.3 en: every label of the value axis says its tick, no two are the same, and update() writes its values without rounding
+PASS T2.3 ar: every label of the value axis says its tick, no two are the same, and update() writes its values without rounding
+PASS T2.3 the server SVG is painted with the tokens of the page, without script
+PASS T2.4 notifications en: the bell says its number in a whole sentence
+PASS T2.4 notifications en: one new notification is announced with its title, several with their number
+PASS T2.4 notifications en: older rows that are loaded below, and rows that are already read, are not announced as new
+PASS T2.4 notifications ar: the bell says its number in a whole sentence
+PASS T2.4 notifications ar: one new notification is announced with its title, several with their number
+PASS T2.4 notifications ar: older rows that are loaded below, and rows that are already read, are not announced as new
+PASS T2.4 chat thread en: earlier messages of "them" loaded above are not counted and do not move the reader
+PASS T2.4 chat thread en: after earlier messages of "them", new messages below are counted from one
+PASS T2.4 chat thread en: earlier messages of "me" loaded above are not counted and do not move the reader
+PASS T2.4 chat thread en: after earlier messages of "me", new messages below are counted from one
+PASS T2.4 chat thread ar: earlier messages of "them" loaded above are not counted and do not move the reader
+PASS T2.4 chat thread ar: after earlier messages of "them", new messages below are counted from one
+PASS T2.4 chat thread ar: earlier messages of "me" loaded above are not counted and do not move the reader
+PASS T2.4 chat thread ar: after earlier messages of "me", new messages below are counted from one
+PASS T2.4 media viewer en: loading and error of the picture on show are said, and nothing is said for a picture without a state
+PASS T2.4 media viewer en: a retry moves the focus to the picture area, and the arrows go on from there
+PASS T2.4 media viewer en: an arrow pressed on the retry button does not lose the focus
+PASS T2.4 media viewer ar: loading and error of the picture on show are said, and nothing is said for a picture without a state
+PASS T2.4 media viewer ar: a retry moves the focus to the picture area, and the arrows go on from there
+PASS T2.4 media viewer ar: an arrow pressed on the retry button does not lose the focus
+PASS T2.4 card rail en: a grid in which every card fits is no tab stop and leaves Home, End and the arrows to the page; a narrow one is a rail again
+PASS T2.4 card rail ar: a grid in which every card fits is no tab stop and leaves Home, End and the arrows to the page; a narrow one is a rail again
+PASS T2.4 home page en, 390 px, with invoker commands: the menu button opens the menu, Escape closes it and the focus is back
+PASS T2.4 home page en, 390 px, without invoker commands: the menu button opens the menu, Escape closes it and the focus is back
+PASS T2.4 home page ar, 390 px, with invoker commands: the menu button opens the menu, Escape closes it and the focus is back
+PASS T2.4 home page ar, 390 px, without invoker commands: the menu button opens the menu, Escape closes it and the focus is back
+PASS T2.4 card rail en: the buttons move one card and back, and the position is said
+PASS T2.4 card rail en: the arrow of the reading direction moves one card, End goes to the last card and Home to the first
+PASS T2.4 card rail ar: the buttons move one card and back, and the position is said
+PASS T2.4 card rail ar: the arrow of the reading direction moves one card, End goes to the last card and Home to the first
+PASS T2.4 card rail without script: no buttons that do nothing, and the keyboard still scrolls the row
+PASS T2.4 media viewer en: a closed viewer is not on the page; a picture opens it at that picture with the focus inside
+PASS T2.4 media viewer en: arrows follow the reading direction and stop at the ends; a swipe does the same
+PASS T2.4 media viewer en: a zoomed picture is not changed by arrows or a swipe; Escape closes and the focus is on the opening picture again
+PASS T2.4 media viewer ar: a closed viewer is not on the page; a picture opens it at that picture with the focus inside
+PASS T2.4 media viewer ar: arrows follow the reading direction and stop at the ends; a swipe does the same
+PASS T2.4 media viewer ar: a zoomed picture is not changed by arrows or a swipe; Escape closes and the focus is on the opening picture again
+PASS T2.4 media viewer at 400% zoom (320 × 256): close, zoom and next can be scrolled into view
+PASS T2.4 media viewer: a picture that fails shows the error with a retry that is announced; a loaded one has no state
+PASS T2.4 chat thread en: at the end a new message scrolls into view; while older ones are read nothing moves and they are counted
+PASS T2.4 chat thread en: reply quotes and focuses the box; Enter sends the text once, Shift+Enter is a new line; send again names its message
+PASS T2.4 chat thread ar: at the end a new message scrolls into view; while older ones are read nothing moves and they are counted
+PASS T2.4 chat thread ar: reply quotes and focuses the box; Enter sends the text once, Shift+Enter is a new line; send again names its message
+PASS T2.4 avatar photo slot: a picture that fails shows the initials unchanged, a loaded one covers them
+PASS T2.4 contents en: the section being read is marked, and the list is still in view at the last section
+PASS T2.4 contents ar: the section being read is marked, and the list is still in view at the last section
+PASS T2.4 contents without script: a link brings its section to the top of the screen
+PASS T2.2 ltr, 390 px: the action bar stays at the lower edge of the screen
+PASS T2.2 ltr, 390 px: the bar covers no field or link that takes the focus
+PASS T2.2 ltr, 320 × 256: the bar stops sticking and its action is reached with the keyboard
+PASS T2.2 ltr, touch: the bar lets go while a text field has the focus, and comes back
+PASS T2.2 ltr, 1280 px: the bar is a side column after the content and stays in view while the page scrolls
+PASS T2.2 rtl, 390 px: the action bar stays at the lower edge of the screen
+PASS T2.2 rtl, 390 px: the bar covers no field or link that takes the focus
+PASS T2.2 rtl, 320 × 256: the bar stops sticking and its action is reached with the keyboard
+PASS T2.2 rtl, touch: the bar lets go while a text field has the focus, and comes back
+PASS T2.2 rtl, 1280 px: the bar is a side column after the content and stays in view while the page scrolls
+PASS T2.2 en, 1280 px: the bell opens a panel beside it, on the screen
+PASS T2.2 en: one marked as read lowers the number on the bell, and the focus moves to the next unread row
+PASS T2.2 en: the Unread filter shows only unread rows
+PASS T2.2 en: all marked as read empties the filtered list, takes the number off the bell, says so and tells the product
+PASS T2.2 en: a new notification is counted and announced once, not again when its row is drawn again
+PASS T2.2 en, 320 × 256: tabbing past the last control closes the panel, so the focus is never behind it
+PASS T2.2 en, 320 × 256: the panel is the whole screen, the keyboard reaches every control in view, and Escape returns to the bell
+PASS T2.2 ar, 1280 px: the bell opens a panel beside it, on the screen
+PASS T2.2 ar: one marked as read lowers the number on the bell, and the focus moves to the next unread row
+PASS T2.2 ar: the Unread filter shows only unread rows
+PASS T2.2 ar: all marked as read empties the filtered list, takes the number off the bell, says so and tells the product
+PASS T2.2 ar: a new notification is counted and announced once, not again when its row is drawn again
+PASS T2.2 ar, 320 × 256: tabbing past the last control closes the panel, so the focus is never behind it
+PASS T2.2 ar, 320 × 256: the panel is the whole screen, the keyboard reaches every control in view, and Escape returns to the bell
+PASS T2.2 the skip link is the first stop, shows when it has the focus and moves the focus to the content
+PASS T2.2 en, 320 px: the header has its menu button and no row of links
+PASS T2.2 en, 390 px: the header has its menu button and no row of links
+PASS T2.2 en, 1023 px: the header has its menu button and no row of links
+PASS T2.2 en, 1280 px: a panel of links opens below its button with the keyboard, Escape closes it and returns to the button
+PASS T2.2 en, 320 × 256, with invoker commands: touch opens the menu as a modal dialog, and keyboard and touch reach every entry
+PASS T2.2 en, 320 × 256, with invoker commands: the list of the menu is not squeezed into its own scroll area between the head and the foot
+PASS T2.2 en, 320 × 256, with invoker commands: the close button and Escape close the menu, and the focus returns to the menu button
+PASS T2.2 en, 320 × 256, without invoker commands: touch opens the menu, and keyboard and touch reach every entry
+PASS T2.2 en, 320 × 256, without invoker commands: the list of the menu is not squeezed into its own scroll area between the head and the foot
+PASS T2.2 en, 320 × 256, without invoker commands: the close button and Escape close the menu, and the focus returns to the menu button
+PASS T2.2 ar, 320 px: the header has its menu button and no row of links
+PASS T2.2 ar, 390 px: the header has its menu button and no row of links
+PASS T2.2 ar, 1023 px: the header has its menu button and no row of links
+PASS T2.2 ar, 1280 px: a panel of links opens below its button with the keyboard, Escape closes it and returns to the button
+PASS T2.2 ar, 320 × 256, with invoker commands: touch opens the menu as a modal dialog, and keyboard and touch reach every entry
+PASS T2.2 ar, 320 × 256, with invoker commands: the list of the menu is not squeezed into its own scroll area between the head and the foot
+PASS T2.2 ar, 320 × 256, with invoker commands: the close button and Escape close the menu, and the focus returns to the menu button
+PASS T2.2 ar, 320 × 256, without invoker commands: touch opens the menu, and keyboard and touch reach every entry
+PASS T2.2 ar, 320 × 256, without invoker commands: the list of the menu is not squeezed into its own scroll area between the head and the foot
+PASS T2.2 ar, 320 × 256, without invoker commands: the close button and Escape close the menu, and the focus returns to the menu button
+PASS T2.2 with a home indicator the floating button stays above the tab bar
+PASS T2.2 320 × 256: the app screen scrolls as one, the content is not left a slit between header and tab bar
+PASS T2.2 en: tabs that are links look like tabs, are at least 44 px high and name the current page
+PASS T2.2 ar: tabs that are links look like tabs, are at least 44 px high and name the current page
+PASS T2.2 on a phone the stepper shows the current name only and reads out all of them
+PASS T2.2 on paper every step is named
+PASS T3.3 en: a search without a match shows the empty result and no table
+PASS T3.3 en: Show all requests clears the search and brings the six rows back
+PASS T3.3 en: the unassigned filter shows the two requests that nobody holds
+PASS T3.3 en: a selection opens the bulk bar with its count
+PASS T3.3 en: Take selected gives the rows a person, closes the bar and says so
+PASS T3.3 ar: a search without a match shows the empty result and no table
+PASS T3.3 ar: Show all requests clears the search and brings the six rows back
+PASS T3.3 ar: the unassigned filter shows the two requests that nobody holds
+PASS T3.3 ar: a selection opens the bulk bar with its count
+PASS T3.3 ar: Take selected gives the rows a person, closes the bar and says so
+PASS T4.7 rtl: in a table of cards a wrapped text in either script keeps the side of the table
+PASS T4.7 rtl: in a table of cards a value that moves below its column name stays at the end edge
+PASS T4.7 rtl: in a table of cards the empty state and a button keep their centred text
+PASS T4.7 rtl: in a table of cards the row header is as wide as its card and has no line below it
+PASS T4.7 rtl: in a table of cards a value wider than its card keeps its start in sight
+PASS T4.7 ltr: in a table of cards a wrapped text in either script keeps the side of the table
+PASS T4.7 ltr: in a table of cards a value that moves below its column name stays at the end edge
+PASS T4.7 ltr: in a table of cards the empty state and a button keep their centred text
+PASS T4.7 ltr: in a table of cards the row header is as wide as its card and has no line below it
+PASS T4.7 ltr: in a table of cards a value wider than its card keeps its start in sight
+PASS T3.3 en: ArrowRight opens the next tab and only its panel
+PASS T3.3 en: the action in the page head opens the conversation and puts the cursor in the question box
+PASS T3.3 en: an empty question shows an error tied to its field
+PASS T3.3 en: a question joins the conversation and clears the box
+PASS T3.3 ar: ArrowLeft opens the next tab and only its panel
+PASS T3.3 ar: the action in the page head opens the conversation and puts the cursor in the question box
+PASS T3.3 ar: an empty question shows an error tied to its field
+PASS T3.3 ar: a question joins the conversation and clears the box
+PASS T3.3 en: while an answer is written there is a stop button and no send button
+PASS T3.3 en: Stop ends the answer, says so and brings the send button back
+PASS T3.3 en: Try again replaces the failed answer with its own words and sources
+PASS T3.3 en: an empty question is not sent
+PASS T3.3 en: Enter sends the question and an answer starts
+PASS T3.3 en: Escape stops the answer
+PASS T3.3 en: a stopped answer is marked in the log
+PASS T3.3 en: a question that was not prepared gets an honest sample answer that ends by itself
+PASS T3.3 en: a prepared question gets its own answer
+PASS T3.3 ar: while an answer is written there is a stop button and no send button
+PASS T3.3 ar: Stop ends the answer, says so and brings the send button back
+PASS T3.3 ar: Try again replaces the failed answer with its own words and sources
+PASS T3.3 ar: an empty question is not sent
+PASS T3.3 ar: Enter sends the question and an answer starts
+PASS T3.3 ar: Escape stops the answer
+PASS T3.3 ar: a stopped answer is marked in the log
+PASS T3.3 ar: a question that was not prepared gets an honest sample answer that ends by itself
+PASS T3.3 ar: a prepared question gets its own answer
+PASS T3.3 en: sending without the tick is refused, and the summary takes the focus
+PASS T3.3 en: an empty request line keeps the first step and shows its error
+PASS T3.3 en: the review shows the changed line and the one file that is left
+PASS T3.3 en: Back keeps what was typed
+PASS T3.3 en: a ticked request is sent and shows its number in place of the form
+PASS T3.3 ar: sending without the tick is refused, and the summary takes the focus
+PASS T3.3 ar: an empty request line keeps the first step and shows its error
+PASS T3.3 ar: the review shows the changed line and the one file that is left
+PASS T3.3 ar: Back keeps what was typed
+PASS T3.3 ar: a ticked request is sent and shows its number in place of the form
+PASS T3.3 en: the step marker stands on the step that shows
+PASS T3.3 en: the review says when the optional details are empty
+PASS T3.3 en: the review shows the typed details, and a change takes the tick back
+PASS T3.3 en: another way of answering takes the tick back too
+PASS T3.3 en: a file of another kind or over 10 MB is refused by name with the reason, and the file that fits stays
+PASS T3.3 ar: the step marker stands on the step that shows
+PASS T3.3 ar: the review says when the optional details are empty
+PASS T3.3 ar: the review shows the typed details, and a change takes the tick back
+PASS T3.3 ar: another way of answering takes the tick back too
+PASS T3.3 ar: a file of another kind or over 10 MB is refused by name with the reason, and the file that fits stays
+PASS T3.3 en: a page of the plan opens larger and Escape closes it
+PASS T3.3 ar: a page of the plan opens larger and Escape closes it
+PASS T3.2 en, sign-in: empty fields show messages tied to them and the first one has the focus
+PASS T3.2 en, sign-in: a failed sign-in shows one message, keeps the email and empties the password
+PASS T3.2 en, sign-in: a wrong code is an error on the code field
+PASS T3.2 en, sign-in: asking for a new password ends on the neutral answer, with its heading focused
+PASS T3.2 en, onboarding: saving an empty name is an error on the field
+PASS T3.2 en, onboarding: every step can be left out and the end is reached with nothing set
+PASS T3.2 en, onboarding: the end is the signature moment, and it stands still under reduced motion
+PASS T3.2 en, progress bar in forced colours: the done part differs from the rest and the track has a line
+PASS T3.2 en, settings: a change is marked as not saved, and a failed save says so and keeps the value
+PASS T3.2 en, settings: a saved group says so and the failure is gone
+PASS T3.2 en, settings: deleting the account asks first, the safe button has the focus, and Escape changes nothing
+PASS T3.2 en, profile: an empty name is refused, and Cancel puts the old values back
+PASS T3.2 en, notifications: mark all as read leaves no unread row
+PASS T3.2 ar, sign-in: empty fields show messages tied to them and the first one has the focus
+PASS T3.2 ar, sign-in: a failed sign-in shows one message, keeps the email and empties the password
+PASS T3.2 ar, sign-in: a wrong code is an error on the code field
+PASS T3.2 ar, sign-in: asking for a new password ends on the neutral answer, with its heading focused
+PASS T3.2 ar, onboarding: saving an empty name is an error on the field
+PASS T3.2 ar, onboarding: every step can be left out and the end is reached with nothing set
+PASS T3.2 ar, onboarding: the end is the signature moment, and it stands still under reduced motion
+PASS T3.2 ar, progress bar in forced colours: the done part differs from the rest and the track has a line
+PASS T3.2 ar, settings: a change is marked as not saved, and a failed save says so and keeps the value
+PASS T3.2 ar, settings: a saved group says so and the failure is gone
+PASS T3.2 ar, settings: deleting the account asks first, the safe button has the focus, and Escape changes nothing
+PASS T3.2 ar, profile: an empty name is refused, and Cancel puts the old values back
+PASS T3.2 ar, notifications: mark all as read leaves no unread row
+PASS T3.1 en: one plan is shown, and it follows the number of requests and the way of paying
+PASS T3.1 en: search shows typing, no result with a way out, then marked results that the kind filter narrows
+PASS T3.1 en: a form with two gaps says which, takes the focus to the summary and keeps what was typed
+PASS T3.1 en: a complete form shows the sent state with the address
+PASS T3.1 en: the topic filter leaves only the stories of that topic
+PASS T3.1 ar: one plan is shown, and it follows the number of requests and the way of paying
+PASS T3.1 ar: search shows typing, no result with a way out, then marked results that the kind filter narrows
+PASS T3.1 ar: a form with two gaps says which, takes the focus to the summary and keeps what was typed
+PASS T3.1 ar: a complete form shows the sent state with the address
+PASS T3.1 ar: the topic filter leaves only the stories of that topic
+PASS R7 en: a suggestion can still be chosen a second after typing, with the arrows and Enter
+PASS R7 en: Escape, leaving the field and submit close the suggestions, a click chooses one, and an empty box counts nothing
+PASS R8 en: marking the matched words leaves the whole text of every result
+PASS R8 en: a year costs ten months, and the saving is two months
+PASS R17 en: the choice for more requests says from how many to how many
+PASS R16 en: at 320 px with text at 200% no text of the page passes the edge
+PASS R8 en: the count says how many rows are shown of all twelve
+PASS R11 en: after Take the unassigned filter is empty, and no button does nothing
+PASS R13 en: the dashboard counts the same requests as the list
+PASS R8 en: a sent question is confirmed in words
+PASS R12 en: onboarding refuses a name of spaces and shows a cleared role as not set
+PASS R14 en: a phone of plus signs is refused at its field
+PASS R8 en: what was saved counts as saved: typing it again leaves nothing to save
+PASS R9 en: the settings name the sample zone as UTC+02:00
+PASS R9 en: TemplateProfile gives the records policy the number 1045
+PASS R9 en: TemplateNotifications gives the records policy the number 1045
+PASS R9 en: NotificationCentre gives the records policy the number 1045
+PASS R15 en: a new code takes the old error away
+PASS R7 ar: a suggestion can still be chosen a second after typing, with the arrows and Enter
+PASS R7 ar: Escape, leaving the field and submit close the suggestions, a click chooses one, and an empty box counts nothing
+PASS R8 ar: marking the matched words leaves the whole text of every result
+PASS R8 ar: a year costs ten months, and the saving is two months
+PASS R17 ar: the choice for more requests says from how many to how many
+PASS R16 ar: at 320 px with text at 200% no text of the page passes the edge
+PASS R8 ar: the count says how many rows are shown of all twelve
+PASS R11 ar: after Take the unassigned filter is empty, and no button does nothing
+PASS R13 ar: the dashboard counts the same requests as the list
+PASS R8 ar: a sent question is confirmed in words
+PASS R12 ar: onboarding refuses a name of spaces and shows a cleared role as not set
+PASS R14 ar: a phone of plus signs is refused at its field
+PASS R8 ar: what was saved counts as saved: typing it again leaves nothing to save
+PASS R9 ar: the settings name the sample zone as UTC+02:00
+PASS R9 ar: TemplateProfile gives the records policy the number 1045
+PASS R9 ar: TemplateNotifications gives the records policy the number 1045
+PASS R9 ar: NotificationCentre gives the records policy the number 1045
+PASS R15 ar: a new code takes the old error away
+PASS T3.4 en: checkout names an unfinished address under its field and keeps it
+PASS T3.4 en: after a declined card the typed data stays and the person can pay again
+PASS T3.4 en: two presses start one payment, and an unknown result keeps the button shut
+PASS T3.4 en: the check page asks for the confirmation before payment
+PASS T3.4 en: a call needs a time, a day without one leads to the next day, and the choice is said with its zone
+PASS T3.4 en: signing in again names the empty password and keeps the address
+PASS T3.4 ar: checkout names an unfinished address under its field and keeps it
+PASS T3.4 ar: after a declined card the typed data stays and the person can pay again
+PASS T3.4 ar: two presses start one payment, and an unknown result keeps the button shut
+PASS T3.4 ar: the check page asks for the confirmation before payment
+PASS T3.4 ar: a call needs a time, a day without one leads to the next day, and the choice is said with its zone
+PASS T3.4 ar: signing in again names the empty password and keeps the address
+PASS W3 en, TemplateCheckout: the main action is on the first phone screen
+PASS W3 en, TemplateReview: the main action is on the first phone screen
+PASS W3 en, confirmation: the paid order is the signature moment, and it stands still under reduced motion
+PASS W3 en, not found: the search button stands on the line of its field
+PASS W3 en, review: the menu marks the section that the page belongs to
+PASS W3 ar, TemplateCheckout: the main action is on the first phone screen
+PASS W3 ar, TemplateReview: the main action is on the first phone screen
+PASS W3 ar, confirmation: the paid order is the signature moment, and it stands still under reduced motion
+PASS W3 ar, not found: the search button stands on the line of its field
+PASS W3 ar, review: the menu marks the section that the page belongs to
+PASS T3.7 en, TemplateProduct: the main action is on the first phone screen
+PASS T3.7 en, TemplateCart: the main action is on the first phone screen
+PASS T3.7 en: the product total follows the options with tax, and adding is confirmed
+PASS T3.7 en: the number of a line changes its amount and the total
+PASS T3.7 en: a removed line leaves the total, offers undo where it stood, and comes back
+PASS T3.7 en: with nothing left to pay the cart says so and offers no checkout
+PASS T3.7 en: the empty state speaks of paying, not of an empty cart, while a line is still listed
+PASS T3.7 en: the cart names the fee that the checkout adds, and does not deny it
+PASS T3.7 en: a total of the cart written by the script has the currency sign of the build
+PASS T3.7 en: a price of the product written by the script has the currency sign of the build
+PASS T3.7 en: a valid quantity changes the total while the field still has the focus
+PASS T3.7 en: an Arabic digit three is three
+PASS T3.7 en: a quantity that is empty, no whole number or outside 1 to 10 stays, is marked with the range and is not counted
+PASS T3.7 en: the message under a quantity does not stretch its control
+PASS T3.7 en: a step from a marked field starts at the last valid number and takes the mark away
+PASS T3.7 en: End, Home, Page Up and Page Down of the quantity field go to the limits
+PASS T3.7 en: removal and undo are each spoken with the new total
+PASS T3.7 en: on a phone the message of adding stands above the bar, with its link free
+PASS T3.7 en: at 320 px with 200% text the name of a cart line has the whole line, with the amount below it
+PASS T3.7 en: at 390 px with 200% text the name of a cart line has the whole line, with the amount below it
+PASS T3.7 en: on a wide screen the amount of a cart line stands beside its name
+PASS T3.7 en: the invoice lines add up to its totals, and the total is that of request 1051
+PASS T3.7 en: in print the invoice keeps a real table with a repeating head, longer than one A4 page, without its button
+PASS T3.7 en: in print the three parties of the invoice stand side by side
+PASS T3.7 en: three messages of 600 px at most without pictures or scripts, the receipt adds up to 949.50, the code and the zone are text, and 320 px holds them
+PASS T3.7 exports/email/receipt.en.html: a click near either side of the button reaches its link
+PASS T3.7 exports/email/receipt.en.html: the button keeps 44 px without the padding of its link, and the language stands on the body and the outer table
+PASS T3.7 exports/email/receipt.en.html: a whole message without a variable or outside request, readable at 600 and 320 px, light and dark
+PASS T3.7 exports/email/code.en.html: a click near either side of the button reaches its link
+PASS T3.7 exports/email/code.en.html: the button keeps 44 px without the padding of its link, and the language stands on the body and the outer table
+PASS T3.7 exports/email/code.en.html: a whole message without a variable or outside request, readable at 600 and 320 px, light and dark
+PASS T3.7 exports/email/reminder.en.html: a click near either side of the button reaches its link
+PASS T3.7 exports/email/reminder.en.html: the button keeps 44 px without the padding of its link, and the language stands on the body and the outer table
+PASS T3.7 exports/email/reminder.en.html: a whole message without a variable or outside request, readable at 600 and 320 px, light and dark
+PASS T3.7 ar, TemplateProduct: the main action is on the first phone screen
+PASS T3.7 ar, TemplateCart: the main action is on the first phone screen
+PASS T3.7 ar: the product total follows the options with tax, and adding is confirmed
+PASS T3.7 ar: the number of a line changes its amount and the total
+PASS T3.7 ar: a removed line leaves the total, offers undo where it stood, and comes back
+PASS T3.7 ar: with nothing left to pay the cart says so and offers no checkout
+PASS T3.7 ar: the empty state speaks of paying, not of an empty cart, while a line is still listed
+PASS T3.7 ar: the cart names the fee that the checkout adds, and does not deny it
+PASS T3.7 ar: a total of the cart written by the script has the currency sign of the build
+PASS T3.7 ar: a price of the product written by the script has the currency sign of the build
+PASS T3.7 ar: a valid quantity changes the total while the field still has the focus
+PASS T3.7 ar: an Arabic digit three is three
+PASS T3.7 ar: a quantity that is empty, no whole number or outside 1 to 10 stays, is marked with the range and is not counted
+PASS T3.7 ar: the message under a quantity does not stretch its control
+PASS T3.7 ar: a step from a marked field starts at the last valid number and takes the mark away
+PASS T3.7 ar: End, Home, Page Up and Page Down of the quantity field go to the limits
+PASS T3.7 ar: removal and undo are each spoken with the new total
+PASS T3.7 ar: on a phone the message of adding stands above the bar, with its link free
+PASS T3.7 ar: at 320 px with 200% text the name of a cart line has the whole line, with the amount below it
+PASS T3.7 ar: at 390 px with 200% text the name of a cart line has the whole line, with the amount below it
+PASS T3.7 ar: on a wide screen the amount of a cart line stands beside its name
+PASS T3.7 ar: the invoice lines add up to its totals, and the total is that of request 1051
+PASS T3.7 ar: in print the invoice keeps a real table with a repeating head, longer than one A4 page, without its button
+PASS T3.7 ar: in print the three parties of the invoice stand side by side
+PASS T3.7 ar: three messages of 600 px at most without pictures or scripts, the receipt adds up to 949.50, the code and the zone are text, and 320 px holds them
+PASS T3.7 exports/email/receipt.ar.html: a click near either side of the button reaches its link
+PASS T3.7 exports/email/receipt.ar.html: the button keeps 44 px without the padding of its link, and the language stands on the body and the outer table
+PASS T3.7 exports/email/receipt.ar.html: a whole message without a variable or outside request, readable at 600 and 320 px, light and dark
+PASS T3.7 exports/email/code.ar.html: a click near either side of the button reaches its link
+PASS T3.7 exports/email/code.ar.html: the button keeps 44 px without the padding of its link, and the language stands on the body and the outer table
+PASS T3.7 exports/email/code.ar.html: a whole message without a variable or outside request, readable at 600 and 320 px, light and dark
+PASS T3.7 exports/email/reminder.ar.html: a click near either side of the button reaches its link
+PASS T3.7 exports/email/reminder.ar.html: the button keeps 44 px without the padding of its link, and the language stands on the body and the outer table
+PASS T3.7 exports/email/reminder.ar.html: a whole message without a variable or outside request, readable at 600 and 320 px, light and dark
+PASS W3 en, call time: another zone shows the same moment in that zone and says so
+PASS W3 en, call time: a moment that falls on the next day takes the shown day with it
+PASS W3 en, call time: back in the first zone the first moment stands
+PASS W3 en, call time: a missing time is an error of the group of times
+PASS W3 en, call time: a day without times has its own error, tied to the days
+PASS W3 en, document: at 320px and 200% text the sign-off card keeps its words inside the screen
+PASS W3 en, TemplateDocument on A4: no text is cut, no column is crushed and no button or footer is printed
+PASS W3 en, TemplateConfirmation on A4: no text is cut, no column is crushed and no button or footer is printed
+PASS W3 en, the printed receipt takes one A4 page
+PASS W3 ar, call time: another zone shows the same moment in that zone and says so
+PASS W3 ar, call time: a moment that falls on the next day takes the shown day with it
+PASS W3 ar, call time: back in the first zone the first moment stands
+PASS W3 ar, call time: a missing time is an error of the group of times
+PASS W3 ar, call time: a day without times has its own error, tied to the days
+PASS W3 ar, document: at 320px and 200% text the sign-off card keeps its words inside the screen
+PASS W3 ar, TemplateDocument on A4: no text is cut, no column is crushed and no button or footer is printed
+PASS W3 ar, TemplateConfirmation on A4: no text is cut, no column is crushed and no button or footer is printed
+PASS W3 ar, the printed receipt takes one A4 page
+chromium 153.0.8010.12; 1179 checks, failed: 0
+exit=0
