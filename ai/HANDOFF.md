@@ -8,23 +8,22 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 
 - **Joined today:** the repairs of wave 3 (`5ca2cb3`; whole tree: build, typecheck, 1039 behaviour checks, 286 negative tests, 0 failed), the repairs of T4.20 and T4.22 (same reviewer: all four findings closed), T4.4 (guides, decision index, finding codes), T4.6 (one settings file for the facts of a project), the stop check that reads the worktree of the session (`17e7112`).
 - **Reviews:** the reviewer of wave 3 closed R1 to R9 (PASS, `756f99e`). The review of the shop pages, emails, recipes and demo themes (T3.5, T3.7) found no blocker, 6 major and 8 minor findings, W3C-1 to W3C-14 in `.scratch/notes/review-wave3c.md`.
-- **Running:** the repairs of W3C on `agent/claude/ds2-t3.7-fix2`, brief `brief-t37-fix.md`; after the join the same reviewer re-checks only the six major ones. T4.7a on `agent/claude/ds2-t4.7a` (copy tool, manifest, check, guide; PD-172), brief `brief-t47a.md`.
+- **Running:** the join of `agent/claude/ds2-t3.7-fix2` (merge commit `ec09c3a7` is local, not pushed; build, typecheck and 315 negative tests pass, behaviour suite and card gate run; logs `.scratch/output/join-T3.7/`); after the push the same reviewer re-checks only the six major findings. T4.7a on `agent/claude/ds2-t4.7a` (copy tool, manifest, check, guide; PD-172) is finished, not joined: rehearsal 39 of 39 steps, 1331 files, 0 findings; two reviewers read it together with T4.4 and T4.6, brief `review-copy-brief.md`.
 - **Sample application, run on the joined tree (2026-12-26):** page in a real browser 17 of 17, trace through API, queue and worker, outage test (database killed, worker killed twice), lint, types, 123 tests and the border check: all pass. The first run failed: Chromium 161 turns `http://web` into `https://web`; the service now also answers to `web.test`. The copy needs `tooling/patterns/` and `tooling/code-rules/`, or its own check fails. Not run: the browser test of `page-example/`.
 - **T4.24, second owner patch:** `docs/change-requests/CR-046-owner-2.patch`, sha256 `cf032944584ada627fbd64d335e8583bd52c9dbba265baf12f77ef19c08ee038`. Two reviewers pass it: 389 hook tests, all their findings closed. **The owner applies it**; then T4.24 is `joined`.
-- **Next:** T4.7 (last rehearsal with fresh agents, needs T4.7a and T4.24); T4.8; T4.5; T5.1 to T5.6. T4.4 and T4.6 are reviewed in the next batch.
+- **Next:** repairs from that review, join T4.7a, `semver` (`.scratch/notes/t416-semver.sh`); then T4.7 (last rehearsal with fresh agents, needs T4.7a and T4.24); T4.8; T4.5; T5.1 to T5.6.
 
 ## Waits for the owner
 
 1. Apply the second owner patch (T4.24), and say whether `tooling/session/` and `ak-plan/plan.mjs`, which the hooks start, become protected files too.
 2. Bold home page (joined, recommended) or the calm one (`agent/claude/ds2-t1.8-calm`, `e50389e`), PD-168.
-3. CR-047: approve (recommended) or reject.
+3. CR-047 and CR-048 (folders of Part 3.2, moved state files): approve (recommended) or reject.
 4. Merge [pull request 34](https://github.com/D-Abdullah/Ak-Core/pull/34) (wave 0; full gate passed on `1359661`).
 5. Choose the parts of the global settings: [guide](../tooling/global-settings/README.md).
 6. Two deletions in [the file table](waves/ak-default-2.0-file-order.md): keep `ai/prep/evidence/`, delete two one-time scripts after 2.0.0 (both recommended).
 
 ## Must pass before the project copy
 
-- `scripts/app/flow-test.sh` with its own browser container (build it with `.scratch/notes/t416-assemble-long.sh <new folder>`), `outage-test.sh`, and the full verify at the last commit of T4.16; the image build with the new line in `.dockerignore`.
 - Raise `semver` 7.8.5 to 7.8.6 for `bullmq` after a passing run (GHSA-rfgr-cjwv-66j6).
 
 ## For T4.7 (collected from the finished tasks; details in the log)
@@ -32,10 +31,9 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 - **Ship:** `.nvmrc`; `design/ak-default/` with `exports/`, without `apca-w3`; `.claude/hooks/` with `lib.sh`, `segments.awk`, `format-and-check.sh` and the hook tests; `tooling/validators/` with `redact.mjs`; `tooling/agents/`, `tooling/session/`, `tooling/review/`, `tooling/waves/` (with the path of the graph of the copy); the skills, `ak-plan` included.
 - **Move:** `tooling/copy/scripts/report/`, `docs/` and `plan/` to `scripts/`, without tests (leave out `docs.test.mjs`); `debug-kit/` to `tooling/debug-kit/`; `skeleton-patterns/` to `tooling/patterns/`; `code-rules/` to `tooling/code-rules/` (`border-test.mjs` needs both folders); decide the place of `page-example/`, which `ak-slice` names. Place the tree with `place-tree.mjs`; a README of the skeleton replaces the one of the tree.
 - **Change for the copy:** the texts "binding control" (`guard-bash.sh`; gone with the second owner patch) and "AK-Core guard" (`lib.sh:6`); history codes in `docs/standards/` 01 to 06; names in the agent files; `run-log.mjs start` writes below `.scratch/_tmp/`; its own allow lists (the two entries of the skeleton), ignore file and deny rules; `gaps.mjs` uses the requirement rule of `trace.mjs`.
-- **After T4.6:** a copy keeps `copy-exceptions.json` in step with its glossary and `tokens/release.ts` with `pendingReleaseStatus`; the negative suite tests the words of AK-Core and fails in a copy with other settings (solution comes from T4.7a).
+- **After T4.6:** a copy keeps `copy-exceptions.json` in step with its glossary and `tokens/release.ts` with `pendingReleaseStatus`; the 15 negative cases about the words of AK-Core are left out in a renamed copy, with a visible line (on the branch of T4.7a).
 - **Add to `AGENTS.md` of the copy:** "Before writing code, read `docs/standards/13-code.md`; run `node tooling/code-rules/check.mjs` once per join." First-day list: `node scripts/plan/person.mjs <name>`. `check.mjs --base` is for task branches only (PD-166).
 - **Fault rehearsal:** also one switch off, one refused migration, the race test. No gate runs the `check.mjs` of the skills yet.
-- **Change request to write:** the new folders of Part 3.2, and the moved paths of `ai/DECISIONS.md` and `ai/PROBLEM-REGISTER.md` in the long plan of `docs/spec/`.
 
 ## To know while working
 
