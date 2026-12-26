@@ -15,7 +15,7 @@ A row of cards that scrolls sideways and stops on a card. It never moves by itse
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| .ak-rail__track | ul, tabindex="0", named | The scroll area; it works without script. |
+| .ak-rail__track | ul, tabindex="0", named | The scroll area; it works without script. The script takes the tab stop away while every card fits. |
 | data-ak-count | "Card #n of #total" | The words of the position, per language. |
 
 **States**
