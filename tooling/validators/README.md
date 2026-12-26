@@ -20,4 +20,4 @@
 | `restructure-prep04.sh` | Historical record: the restructure of 7 December 2026. Never run it again | Never |
 | [tests/](tests/) | Unit tests: `node --test 'tooling/validators/tests/*.test.mjs'` | After a change of a `.mjs` file or of `ds-checksums.sh` |
 
-**Does not belong here:** results (`ai/prep/evidence/`), tests of the agent setup ([`tooling/tests/`](../tests/README.md)).
+**Does not belong here:** results (`ai/evidence-staging/` for a gate or a release, otherwise the pull request), tests of the agent setup ([`tooling/tests/`](../tests/README.md)).
