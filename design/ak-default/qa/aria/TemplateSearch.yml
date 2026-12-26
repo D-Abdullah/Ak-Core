@@ -24,7 +24,7 @@
       - heading "ما الذي تبحث عنه؟" [level=1]
       - search:
         - text: البحث في المساعدة والمقالات والمشاريع
-        - searchbox "البحث في المساعدة والمقالات والمشاريع": مخطط
+        - combobox "البحث في المساعدة والمقالات والمشاريع": مخطط
         - button "مسح البحث"
         - button "بحث"
       - group "نوع النتائج":
@@ -119,7 +119,7 @@
       - heading "What are you looking for?" [level=1]
       - search:
         - text: Search help, articles and projects
-        - searchbox "Search help, articles and projects": plan
+        - combobox "Search help, articles and projects": plan
         - button "Clear search"
         - button "Search"
       - group "Kind of result":

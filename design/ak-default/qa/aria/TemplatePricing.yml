@@ -29,8 +29,8 @@
         - text: حتى 20
         - radio "حتى 150" [checked]
         - text: حتى 150
-        - radio "أكثر"
-        - text: أكثر
+        - radio "من 151 إلى 500"
+        - text: من 151 إلى 500
       - group "طريقة الدفع":
         - text: طريقة الدفع
         - radio "شهريًا" [checked]
@@ -164,8 +164,8 @@
         - text: Up to 20
         - radio "Up to 150" [checked]
         - text: Up to 150
-        - radio "More"
-        - text: More
+        - radio "151 to 500"
+        - text: 151 to 500
       - group "How you pay":
         - text: How you pay
         - radio "Monthly" [checked]

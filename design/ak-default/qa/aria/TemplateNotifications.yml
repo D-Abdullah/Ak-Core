@@ -56,11 +56,11 @@
         - listitem:
           - paragraph:
             - text: "غير مقروء:"
-            - link "موعد الرد على الطلب 1057 غدًا":
+            - link "موعد الرد على الطلب 1045 يوم 5 مارس":
               - /url: "#"
           - paragraph: تحديث سياسة السجلات · مشروع الأرز
           - time: 8:00 ص
-          - 'button "تعليم كمقروء: موعد الرد على الطلب 1057"'
+          - 'button "تعليم كمقروء: موعد الرد على الطلب 1045"'
       - heading "أمس" [level=3]
       - list "أمس":
         - listitem:
@@ -145,11 +145,11 @@
         - listitem:
           - paragraph:
             - text: "Unread:"
-            - link "Request 1057 is due for a reply tomorrow":
+            - link "Request 1045 is due for a reply on 5 March":
               - /url: "#"
           - paragraph: Update the records policy · Project Cedar
           - time: 8:00 AM
-          - 'button "Mark as read: request 1057 is due"'
+          - 'button "Mark as read: request 1045 is due"'
       - heading "Yesterday" [level=3]
       - list "Yesterday":
         - listitem:

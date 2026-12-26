@@ -23,7 +23,7 @@
           <div class="ak-acc__about"><h2 class="heading-md" id="{{id:g1}}">{{t:بيانات التواصل|Contact details}}</h2><p class="body-sm">{{t:عليها تصل الردود على طلباتك.|Replies to your requests arrive here.}}</p></div>
           <form class="ak-form" data-ak-save novalidate>
             <div class="ak-field"><label class="ak-field__label label" for="{{id:em}}">{{t:البريد الإلكتروني|Email}}</label><div class="ak-control"><input id="{{id:em}}" type="email" name="email" autocomplete="email" dir="ltr" required value="layla@example.com"></div><p class="ak-field__error caption" id="{{id:eme}}" hidden>{{icon:alert-octagon}}<span>{{t:يلزم بريد مثل name@example.com|Enter an email like name@example.com}}</span></p></div>
-            <div class="ak-field"><label class="ak-field__label label" for="{{id:ph}}">{{t:الجوال (اختياري)|Mobile (optional)}}</label><div class="ak-control"><input id="{{id:ph}}" type="tel" name="phone" autocomplete="tel" dir="ltr" value="+00 000 000 0000" pattern="[+0-9 ]{8,}"></div><p class="ak-field__error caption" id="{{id:phe}}" hidden>{{icon:alert-octagon}}<span>{{t:يلزم 8 أرقام على الأقل، مع رمز البلد|Enter at least 8 digits, with the country code}}</span></p></div>
+            <div class="ak-field"><label class="ak-field__label label" for="{{id:ph}}">{{t:الجوال (اختياري)|Mobile (optional)}}</label><div class="ak-control"><input id="{{id:ph}}" type="tel" name="phone" autocomplete="tel" dir="ltr" value="+00 000 000 0000" pattern="\+?( *[0-9]){8,} *"></div><p class="ak-field__error caption" id="{{id:phe}}" hidden>{{icon:alert-octagon}}<span>{{t:يلزم 8 أرقام على الأقل، مع رمز البلد|Enter at least 8 digits, with the country code}}</span></p></div>
             <p class="ak-acc__sample caption">{{t:للتجربة: البريد fail@example.com يُظهر تعذّر الحفظ.|Sample: the email fail@example.com shows a failed save.}}</p>
             <div class="ak-alert body-sm" data-tone="danger" role="alert" data-ak-failed hidden>{{icon:alert-octagon}}<div class="ak-alert__body"><strong>{{t:تعذّر حفظ التغييرات|Changes not saved}}</strong><p>{{t:انقطع الاتصال. القيم المكتوبة ما زالت هنا، ويمكن الحفظ من جديد.|The connection dropped. Your values are still here; save again.}}</p></div><span></span></div>
             <div class="ak-form__actions"><button type="submit" class="ak-btn" data-variant="secondary">{{t:حفظ التغييرات|Save changes}}</button><p class="ak-inline caption" data-tone="neutral" role="status" data-ak-state-line></p></div>
@@ -33,7 +33,7 @@
           <div class="ak-acc__about"><h2 class="heading-md" id="{{id:g2}}">{{t:اللغة والوقت|Language and time}}</h2><p class="body-sm">{{t:تظهر بها المواعيد والتواريخ.|Dates and times are shown this way.}}</p></div>
           <form class="ak-form" data-ak-save novalidate>
             <div class="ak-field"><label class="ak-field__label label" for="{{id:lg}}">{{t:لغة الواجهة|Interface language}}</label><div class="ak-control" data-select><select id="{{id:lg}}" name="language" autocomplete="off"><option>{{t:العربية|English}}</option><option>{{t:English|العربية}}</option></select>{{icon:chevron-down}}</div></div>
-            <div class="ak-field"><label class="ak-field__label label" for="{{id:tz}}">{{t:المنطقة الزمنية|Time zone}}</label><div class="ak-control" data-select><select id="{{id:tz}}" name="zone" autocomplete="off"><option>{{t:توقيت غرينتش +3|GMT+3}}</option><option>{{t:توقيت غرينتش +0|GMT+0}}</option><option>{{t:توقيت غرينتش +4|GMT+4}}</option></select>{{icon:chevron-down}}</div></div>
+            <div class="ak-field"><label class="ak-field__label label" for="{{id:tz}}">{{t:المنطقة الزمنية|Time zone}}</label><div class="ak-control" data-select><select id="{{id:tz}}" name="zone" autocomplete="off"><option>UTC+02:00</option><option>UTC+00:00</option><option>UTC+04:00</option></select>{{icon:chevron-down}}</div></div>
             <div class="ak-alert body-sm" data-tone="danger" role="alert" data-ak-failed hidden>{{icon:alert-octagon}}<div class="ak-alert__body"><strong>{{t:تعذّر حفظ التغييرات|Changes not saved}}</strong><p>{{t:انقطع الاتصال. القيم المكتوبة ما زالت هنا، ويمكن الحفظ من جديد.|The connection dropped. Your values are still here; save again.}}</p></div><span></span></div>
             <div class="ak-form__actions"><button type="submit" class="ak-btn" data-variant="secondary">{{t:حفظ التغييرات|Save changes}}</button><p class="ak-inline caption" data-tone="neutral" role="status" data-ak-state-line></p></div>
           </form>
@@ -72,6 +72,7 @@
 </div>
 <!--/PANEL-->
 <script>
+// Settings: each group is saved on its own and says whether it holds changes, was saved or failed; signing out and deleting ask first.
 document.querySelectorAll('[data-ak-component="TemplateSettings"]:not([data-ready])').forEach(function (root) {
   root.setAttribute('data-ready', '');
   function mark(input, bad) {

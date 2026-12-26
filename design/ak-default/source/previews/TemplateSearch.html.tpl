@@ -20,7 +20,7 @@
         <h1 class="ak-pub-title display-lg" id="{{id:h}}">{{t:ما الذي تبحث عنه؟|What are you looking for?}}</h1>
         <search class="ak-pub-search__field">
           <form class="ak-pub-search__row" action="#">
-            <div class="ak-control ak-search"><label class="ak-sr-only" for="{{id:q}}">{{t:البحث في المساعدة والمقالات والمشاريع|Search help, articles and projects}}</label>{{icon:search}}<input id="{{id:q}}" name="q" type="search" enterkeyhint="search" autocomplete="off" value="{{t:مخطط|plan}}"><button class="ak-control__action" type="button" data-clear aria-label="{{t:مسح البحث|Clear search}}">{{icon:close}}</button></div>
+            <div class="ak-combobox"><div class="ak-control ak-search"><label class="ak-sr-only" for="{{id:q}}">{{t:البحث في المساعدة والمقالات والمشاريع|Search help, articles and projects}}</label>{{icon:search}}<input id="{{id:q}}" name="q" type="search" enterkeyhint="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="{{id:l}}" value="{{t:مخطط|plan}}"><button class="ak-control__action" type="button" data-clear aria-label="{{t:مسح البحث|Clear search}}">{{icon:close}}</button></div><ul class="ak-listbox body-sm" role="listbox" id="{{id:l}}" aria-label="{{t:يبحث الناس كثيرًا عن|People often search for}}" hidden><li class="ak-listbox__status caption" role="presentation">{{t:يبحث الناس كثيرًا عن|People often search for}}</li><li class="ak-option" role="option" id="{{id:s1}}" aria-selected="false">{{icon:search}}<span>{{t:مخطط|plan}}</span></li><li class="ak-option" role="option" id="{{id:s2}}" aria-selected="false">{{icon:search}}<span>{{t:موعد الرد|reply date}}</span></li><li class="ak-option" role="option" id="{{id:s3}}" aria-selected="false">{{icon:search}}<span>{{t:مرفق|attach}}</span></li></ul></div>
             <button class="ak-btn" data-variant="primary">{{t:بحث|Search}}</button>
           </form>
         </search>
@@ -31,8 +31,6 @@
         <p class="caption ak-field__hint" role="status" data-count data-busy="{{t:جارٍ البحث…|Searching…}}" data-zero="{{t:لا توجد نتائج|No results}}" data-one="{{t:نتيجة واحدة|1 result}}" data-two="{{t:نتيجتان|#n results}}" data-few="{{t:#n نتائج|#n results}}" data-many="{{t:#n نتيجة|#n results}}" data-other="{{t:#n نتيجة|#n results}}">{{t:4 نتائج|4 results}}</p>
         <div class="ak-pub-search__typing">
           <p class="ak-loading body-sm"><span class="ak-spinner" aria-hidden="true"></span>{{t:جارٍ البحث…|Searching…}}</p>
-          <p class="label">{{t:يبحث الناس كثيرًا عن|People often search for}}</p>
-          <ul class="ak-cluster"><li><button type="button" class="ak-btn" data-variant="ghost" data-suggest>{{icon:search}}<span>{{t:مخطط|plan}}</span></button></li><li><button type="button" class="ak-btn" data-variant="ghost" data-suggest>{{icon:search}}<span>{{t:موعد الرد|reply date}}</span></button></li><li><button type="button" class="ak-btn" data-variant="ghost" data-suggest>{{icon:search}}<span>{{t:مرفق|attach}}</span></button></li></ul>
         </div>
         <ul class="ak-pub-results"><li class="ak-pub-result" data-kind="help"><p class="caption ak-field__hint">{{t:المساعدة|Help}}</p><h3 class="heading-md"><a class="ak-link" data-standalone href="#"><span data-mark>{{t:كيف أرفق <mark>مخططًا</mark> بطلب|How to attach a <mark>plan</mark> to a request}}</span></a></h3><p class="body-sm" data-mark>{{t:يقبل الطلب ملفات <bdi>PDF</bdi> والصور حتى 10 ميجابايت للملف.|A request takes PDF files and pictures, up to 10 MB each. A <mark>plan</mark> can be added before or after sending.}}</p></li><li class="ak-pub-result" data-kind="help"><p class="caption ak-field__hint">{{t:المساعدة|Help}}</p><h3 class="heading-md"><a class="ak-link" data-standalone href="#"><span data-mark>{{t:تأكيد <mark>مخطط</mark> قبل الطباعة|Confirming a <mark>plan</mark> before printing}}</span></a></h3><p class="body-sm" data-mark>{{t:يطلب صاحب <mark>المخطط</mark> التأكيد، ويظهر موعد الرد بجانب الطلب.|The owner of the <mark>plan</mark> asks for a confirmation, and the reply date shows beside the request.}}</p></li><li class="ak-pub-result" data-kind="blog"><p class="caption ak-field__hint">{{t:المقالات|Articles}}</p><h3 class="heading-md"><a class="ak-link" data-standalone href="#"><span data-mark>{{t:طلب يحصل على ردّه من أول مرة|A request that gets answered the first time}}</span></a></h3><p class="body-sm" data-mark>{{t:مثال من <mark>مخطط</mark> غرفة القراءة، وخمس عادات تغني عن جولة أسئلة.|An example from the reading room <mark>plan</mark>, and five habits that save a round of questions.}}</p></li><li class="ak-pub-result" data-kind="project"><p class="caption ak-field__hint">{{t:المشاريع|Projects}}</p><h3 class="heading-md"><a class="ak-link" data-standalone href="#"><span data-mark>{{t:مشروع أطلس: <mark>مخطط</mark> غرفة القراءة|Project Atlas: reading room <mark>plan</mark>}}</span></a></h3><p class="body-sm" data-mark>{{t:<mark>المخطط</mark> مؤكَّد منذ 3 مارس 2027، وفيه سجل كل تعديل.|The <mark>plan</mark> was confirmed on 3 Mar 2027, with every change on record.}}</p></li></ul>
         <div class="ak-state ak-pub-search__none">
@@ -48,9 +46,11 @@
 </div>
 <!--/PANEL-->
 <script>
+// Search page: looks through the results on the page as the person types, and offers common searches in a list under the field.
 document.querySelectorAll('[data-pub-search]').forEach(function (root) {
   // The sample looks through the results that are on the page. A product asks its own index here.
   var input = root.querySelector('input[type="search"]'), count = root.querySelector('[data-count]');
+  var list = root.querySelector('[role="listbox"]'), options = Array.from(list.querySelectorAll('[role="option"]')), active = -1;
   var lang = root.closest('[lang]').lang, rules = new Intl.PluralRules(lang === 'ar' ? 'ar-EG' : 'en-GB'), timer;
   function mark(el, word) {
     var text = el.textContent, at = word ? text.toLowerCase().indexOf(word) : -1;
@@ -72,19 +72,50 @@ document.querySelectorAll('[data-pub-search]').forEach(function (root) {
       if (hit) found += 1;
       item.querySelectorAll('[data-mark]').forEach(function (el) { mark(el, word); });
     });
-    root.dataset.state = found ? 'results' : 'none';
-    count.textContent = (found ? count.dataset[rules.select(found)] : count.dataset.zero).replace('#n', found);
+    root.dataset.state = !word ? 'empty' : found ? 'results' : 'none';
+    // Nothing was asked yet, so there is no number to give.
+    count.textContent = !word ? '' : (found ? count.dataset[rules.select(found)] : count.dataset.zero).replace('#n', found);
   }
   function type() {
     clearTimeout(timer);
+    if (!input.value.trim()) { show(); return; }
     root.dataset.state = 'typing';
     count.textContent = count.dataset.busy;
     timer = setTimeout(show, 600);
   }
-  input.addEventListener('input', type);
-  root.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(timer); show(); });
+  function point(i) {
+    active = i;
+    options.forEach(function (o, n) { o.setAttribute('aria-selected', n === i); o.toggleAttribute('data-active', n === i); });
+    if (i < 0) input.removeAttribute('aria-activedescendant'); else input.setAttribute('aria-activedescendant', options[i].id);
+  }
+  function open(on) {
+    list.hidden = !on;
+    input.setAttribute('aria-expanded', on);
+    point(-1);
+  }
+  function choose(option) { input.value = option.textContent.trim(); open(false); clearTimeout(timer); show(); input.focus(); }
+  input.addEventListener('input', function () { open(true); type(); });
+  input.addEventListener('focus', function () { if (!input.value) open(true); });
+  input.addEventListener('click', function () { if (!input.value) open(true); });
+  input.addEventListener('blur', function () { open(false); });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (list.hidden) open(true);
+      var step = e.key === 'ArrowDown' ? 1 : -1;
+      point(active < 0 && step < 0 ? options.length - 1 : (active + step + options.length) % options.length);
+    } else if (e.key === 'Enter' && !list.hidden && active > -1) {
+      e.preventDefault(); choose(options[active]);
+    } else if (e.key === 'Escape' && !list.hidden) {
+      // A search field empties itself on Escape; the first press only closes the list.
+      e.preventDefault(); open(false);
+    }
+  });
+  // A press on the list must not take the focus from the field, or the list would close before the click lands.
+  list.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  options.forEach(function (o) { o.addEventListener('click', function () { choose(o); }); });
+  root.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); open(false); clearTimeout(timer); show(); });
   root.querySelectorAll('input[type="radio"]').forEach(function (r) { r.addEventListener('change', function () { clearTimeout(timer); show(); }); });
-  root.querySelectorAll('[data-suggest]').forEach(function (b) { b.addEventListener('click', function () { input.value = b.textContent.trim(); input.focus(); clearTimeout(timer); show(); }); });
-  root.querySelectorAll('[data-clear]').forEach(function (b) { b.addEventListener('click', function () { input.value = ''; input.focus(); type(); }); });
+  root.querySelectorAll('[data-clear]').forEach(function (b) { b.addEventListener('click', function () { input.value = ''; input.focus(); open(true); type(); }); });
 });
 </script>

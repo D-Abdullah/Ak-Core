@@ -69,6 +69,7 @@
 </div>
 <!--/PANEL-->
 <script>
+// Sign-in: password, then a code, with a way to ask for a new password that never tells whether an account exists.
 document.querySelectorAll('[data-ak-component="TemplateSignIn"]:not([data-ready])').forEach(function (root) {
   root.setAttribute('data-ready', '');
   var one = function (selector) { return root.querySelector(selector); };
@@ -99,7 +100,11 @@ document.querySelectorAll('[data-ak-component="TemplateSignIn"]:not([data-ready]
       var shown = reveal.getAttribute('aria-pressed') !== 'true';
       reveal.setAttribute('aria-pressed', String(shown)); reveal.parentElement.querySelector('input').type = shown ? 'text' : 'password';
     }
-    if (e.target.closest('[data-ak-resend]')) { var note = one('[data-ak-resent]'); note.textContent = note.dataset.akText; }
+    if (e.target.closest('[data-ak-resend]')) {
+      // The message about the old code no longer applies.
+      var code = one('[data-ak-code] input'), note = one('[data-ak-resent]');
+      code.value = ''; mark(code, false); note.textContent = note.dataset.akText;
+    }
   });
   one('[data-ak-signin]').addEventListener('submit', function (e) {
     e.preventDefault();
