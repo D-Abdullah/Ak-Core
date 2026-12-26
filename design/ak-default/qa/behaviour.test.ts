@@ -639,4 +639,15 @@ for (const lang of ['en', 'ar']) {
     const got = await p.locator(`.pv-panel[lang="${lang}"] [data-ak-variant="links"] a`).evaluateAll((all: HTMLElement[]) => all.map((a) => ({ line: getComputedStyle(a).textDecorationLine, high: a.getBoundingClientRect().height, current: a.getAttribute('aria-current') })));
     check('T2.2', `${lang}: tabs that are links look like tabs, are at least 44 px high and name the current page`, got.length === 3 && got.every((a: any) => a.line === 'none' && a.high >= 44) && got.filter((a: any) => a.current === 'page').length === 1, got); await p.close(); } }
 
+// ── T2.2: the stepper on a phone and on paper. Only the current step shows its name on a phone, but all names are still read out, and a printed page names every step
+{ const list = '<ol class="ak-steps" aria-label="Steps">' + [['complete', 'Details'], ['', 'Review'], ['upcoming', 'Confirmation']].map(([state, name]) =>
+    `<li class="ak-step"${state ? ` data-state="${state}"` : ' aria-current="step"'}><span class="ak-step__label"><span>${name}</span></span><span class="ak-step__meta">${name} state</span></li>`).join('') + '</ol>';
+  const seen = (all: HTMLElement[]) => all.map((e) => e.getBoundingClientRect().width > 4 && getComputedStyle(e).display !== 'none');
+  { const p = await page('ak-default.css', list, 'data-theme="light"', {}, 390);
+    const read = await p.locator('ol').ariaSnapshot(), shown = await p.locator('.ak-step__label > span').evaluateAll(seen);
+    check('T2.2', 'on a phone the stepper shows the current name only and reads out all of them', shown.join() === 'false,true,false' && ['Details', 'Review', 'Confirmation', 'Details state', 'Confirmation state'].every((t) => read.includes(t)), { shown, read }); await p.close(); }
+  { const p = await page('ak-default.css', list, 'data-theme="light"', {}, 700); await p.emulateMedia({ media: 'print' });
+    const shown = await p.locator('.ak-step__label > span, .ak-step__meta').evaluateAll(seen);
+    check('T2.2', 'on paper every step is named', shown.length === 6 && shown.every(Boolean), shown); await p.close(); } }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);
