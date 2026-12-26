@@ -53,7 +53,7 @@ RISK-NNN; who confirms each legal statement.
 
 ## 8. Measures and glossary
 
-From the standard: section 12.
+From the standard: section 12, and the glossary of section 13.
 
 How and when each measure is read; one term per thing.
 

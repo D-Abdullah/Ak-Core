@@ -73,16 +73,70 @@ describe('the tree', () => {
     for (const d of table.docsFolders.filter((d) => d !== 'standards')) assert.ok(fs.existsSync(path.join(TREE, 'docs', d, 'README.md')), d);
   });
 
-  it('gives every section of a standard a place in its template, once', () => {
-    const pairs = { 'client-file': '01-client-file', brs: '02-brs', prd: '03-prd', srs: '04-srs', trd: '05-trd' };
-    for (const [template, standard] of Object.entries(pairs)) {
-      const rows = fs.readFileSync(path.resolve(HERE, '../../../../docs/standards', `${standard}.md`), 'utf8').split(/^## /m).find((part) => part.startsWith('2. '));
+  // Which sections of the standard stand under which heading of the template. "header" is the block above the first
+  // heading. A changed template or standard changes this table too, so that somebody looks at both.
+  const PLACES = {
+    'client-file': { standard: '01-client-file', places: {
+      header: '1', '0. Decision brief': '', '1. One-page summary': '2', '2. Goals': '3', '3. Who uses it': '4', '4. Look and feel': '5', '5. Features': '6', '6. Trust': '7',
+      '7. What if': '8, 9', '8. Ownership and way of work': '10, 11', '9. Timeline and running costs': '12, 13', '10. Options, needs, scope and warranty': '14, 15, 16', '11. Acceptance summary': '17', 'Sign-off': '18' } },
+    brs: { standard: '02-brs', places: {
+      header: '1', '0. Decision brief': '0', '1. Business context': '2', '2. Stakeholders': '3', '3. Scope': '4', '4. Today and tomorrow': '5', '5. Business rules': '6',
+      '6. Business data, constraints, assumptions': '7, 8, 9', '7. Risks and law': '10, 11', '8. Measures and glossary': '12, and the glossary of section 13', 'Sign-off': '13' } },
+    prd: { standard: '03-prd', places: {
+      header: '1', '0. Decision brief': '0', '1. Summary and goals served': '2, 3', '2. Users and journeys': '4, 5, 6', '3. Features': '7', '4. Platforms, structure and roles': '8, 9, 10',
+      '5. Experience, content and messages': '11, 12, 13', '6. Release, left out, open points': '14, 15, 16, 17, 18', 'Sign-off': '19' } },
+    srs: { standard: '04-srs', places: {
+      header: '', '0. Decision brief': '0', '1. Introduction and description': '1, 2', '2. Functional requirements': '3', '3. Data and interfaces': '4, 5', '4. Quality, security, privacy': '6, 7, 8',
+      '5. Accessibility, languages, operation': '9, 10, 11', '6. Acceptance and errors': '12', '7. Trace': '13', 'Sign-off': '14' } },
+    trd: { standard: '05-trd', places: {
+      header: '1', '0. Decision brief': '0', '1. Quality goals': '2', '2. Context and strategy': '3, 4', '3. Building blocks and runtime': '5, 6, 9, 10', '4. Data and API': '7, 8, 11',
+      '5. Security, performance, reliability, watching': '12, 13, 14, 15', '6. Testing, delivery, versions': '16, 17, 19', '7. Risks, debt and trace': '18, 20, and the trace of section 21', 'Sign-off': '21' } },
+  };
+  /** The headings of a template in their order, each with the sections that its line names. */
+  const placesOf = (text) => text.split(/^## /m).map((part, i) => {
+    const line = i ? /^From the standard: sections? (.+)\.$/m.exec(part) : /The header above is section (\d+) of the standard\./.exec(part);
+    return [i ? part.split('\n')[0] : 'header', line?.[1] ?? ''];
+  });
+  const templateText = (name) => read(TREE, `docs/standards/templates/${name}.md`);
+  const standardText = (name) => fs.readFileSync(path.resolve(HERE, '../../../../docs/standards', `${name}.md`), 'utf8');
+
+  it('gives every section of a standard a place under the right heading of its template', () => {
+    for (const [template, { standard, places }] of Object.entries(PLACES)) {
+      assert.deepEqual(placesOf(templateText(template)), Object.entries(places), template);
+      const rows = standardText(standard).split(/^## /m).find((part) => part.startsWith('2. '));
       const wanted = [...rows.matchAll(/^\| (\d+) \|/gm)].map((m) => Number(m[1]));
-      const text = read(TREE, `docs/standards/templates/${template}.md`);
-      const named = [...text.matchAll(/^From the standard: sections? ([\d, ]+)\.$|The header above is section (\d+) of the standard\./gm)].flatMap((m) => (m[1] ?? m[2]).split(', ').map(Number));
+      const whole = Object.values(places).flatMap((p) => p.replace(/, and the .*/, '').split(', ').filter(Boolean).map(Number));
       assert.ok(wanted.length > 10, standard);
-      assert.deepEqual(named.sort((x, y) => x - y), wanted, template);
+      assert.deepEqual(whole.sort((x, y) => x - y), wanted, template);
     }
+    assert.match(templateText('srs'), /^\| ID \| Requirement \| From \| Priority \| Check \|$/m);
+  });
+
+  it('must fail on a template with a lost heading, a lost line or two swapped lines', () => {
+    const { places } = PLACES.brs;
+    const brs = templateText('brs');
+    const broken = {
+      'a lost heading': brs.replace('## 5. Business rules\n', ''),
+      'a lost line': brs.replace('From the standard: section 6.\n', ''),
+      'swapped lines': brs.replace('section 6.', 'section X.').replace('section 5.', 'section 6.').replace('section X.', 'section 5.'),
+    };
+    for (const [label, text] of Object.entries(broken)) assert.notDeepEqual(placesOf(text), Object.entries(places), label);
+  });
+
+  it('gives every part of the ADR standard a place in its template, in the same order', () => {
+    // The matrix has no heading of its own: it stands under the options and only for more than two of them.
+    const marks = {
+      Title: '# {{ID}}: {{TITLE}}', 'Status, date, deciders, related': 'Status: proposed · Date: {{DATE}}\nDeciders: project owner (decides) · Related: {{REQ}}\nTrigger: ', Context: '## Context and problem',
+      Drivers: '## Decision drivers\n\n| Driver | From | Weight |', Options: '## Considered options', 'Matrix (more than two serious options)': 'More than two serious options: add the matrix',
+      Decision: '## Decision\n', Consequences: '## Consequences\n\n- Good:\n- Bad:\n- Cost of undoing it:\n- Not solved:', Guard: '## Guard', 'Look again': '## Look again',
+    };
+    const parts = standardText('06-adr').split(/^## /m).find((part) => part.startsWith('3. '));
+    assert.deepEqual([...parts.matchAll(/^\| ([^|]+) \|/gm)].map((m) => m[1]).filter((name) => name !== 'Part'), Object.keys(marks));
+    const missing = (text) => { let at = -1; return Object.entries(marks).filter(([, mark]) => { const next = text.indexOf(mark, at + 1); if (next < 0) return true; at = next; return false; }).map(([name]) => name); };
+    const adr = templateText('adr');
+    assert.deepEqual(missing(adr), []);
+    assert.deepEqual(missing(adr.replace('## Guard\n', '')), ['Guard']);
+    assert.deepEqual(missing(adr.replace('| Driver | From | Weight |\n', '')), ['Drivers']);
   });
 
   it('is placed beside the files a project already has', () => {

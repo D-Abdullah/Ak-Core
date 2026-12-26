@@ -8,21 +8,21 @@ One page, one path, real from the screen to the database and back. Then one pass
 
 ## 1. Check the scope, then name the slice
 
-The page is a row of `docs/09-design/PAGE-MAP.md`, or an approved requirement says it. Neither, but the owner asked for exactly this page: add its row to the page map first, with "asked for by the owner, no requirement yet", and build it on mock data only; the backend waits for the requirement. Neither, and nobody asked: say so and stop (`ak-page-map` or the owner). The order of design and backend work is that of `AGENTS.md`.
+The page is a row of `docs/09-design/PAGE-MAP.md`, or an approved requirement says it. Neither, but the owner asked for exactly this page: add its row to the page map first (`ak-page-map` names the columns), with `none: asked for by the owner, no requirement yet` under Requirements. Neither, and nobody asked: say so and stop (`ak-page-map` or the owner). **The backend waits for the requirement.** Look for an approved requirement of this page each time, also when its row already stands in the map: a row is not a requirement. While Requirements says `none` or `open`, or names an ID that is not approved, the page stays on mock data. The order of design and backend work is that of `AGENTS.md`.
 
-Write four lines: who, the one thing they get done, the path (page, call, stored data, what comes back), and the acceptance as Given, When, Then with the requirement IDs. Read `apps/README.md`, the code standard `docs/standards/13-code.md` and the good example `libs/domain/ping` before writing. Leave out: every other role, path and setting.
+Write four lines: who, the one thing they get done, the path (page, call, stored data, what comes back), and the acceptance as Given, When, Then with the requirement IDs. No requirement yet: write "no requirement yet" in their place, never an invented ID. Read `apps/README.md`, the code standard `docs/standards/13-code.md` and the good example `libs/domain/ping` before writing. Leave out: every other role, path and setting.
 
 Where the request is silent, do not guess in secret. Take the smallest answer and list it under "Chosen" in the hand over:
 
 - **Application:** customers and visitors: `apps/web`. Staff: `apps/admin`; while it does not exist, `apps/web`, and the hand over says so. Making `apps/admin` is a task of its own.
 - **Fields and roles:** only those that the one path needs. A role that nobody named is "not decided", never invented.
 - **Way in:** the page gets its entry in the navigation, and a link from the page before it on the path.
-- **Words:** a new word of the business goes into the glossary of the project in both languages before it is used in a text.
+- **Words:** a new word of the business goes into the glossary in both languages before it is used in a text: `docs/02-business/BRS.md`. While there is no BRS, list the words under "Chosen".
 - **Name of the product:** from the project; a placeholder such as "Starter app" that is still there goes into the hand over.
 
 ## 2. Contract first
 
-The shape of the request and the answer goes into `libs/contracts/<name>` (schema and type), checked by both sides. A new module: `node scripts/docs/new.mjs module "<title>"`. A page record: `node scripts/docs/new.mjs page "<title>" --app web --req <ID>`.
+The shape of the request and the answer goes into `libs/contracts/<name>` (schema and type), checked by both sides. A new module: `node scripts/docs/new.mjs module "<title>"`. A page record: `node scripts/docs/new.mjs page "<title>" --app <web, admin or mobile, as chosen above> --req <ID>`; without a requirement leave `--req` out.
 
 ## 3. The page, moved and not redrawn
 
@@ -38,7 +38,7 @@ Take the finished page of AK Default: the approved one in `design/approved/`, el
 
 While the API does not exist, the data of the page is one typed value in `apps/web/src/app/<page>/mock.ts`, of the type of the contract, returned by the one function that will call the API. No sample value anywhere else. The backend step changes that function and deletes `mock.ts`; the page does not change. The plan check names a page that still imports a mock.
 
-Then the backend: the module with its rule, endpoint and table (`tenant_id` on every table), and the call in one API file as in `apps/web/src/app/api.ts`. Not part of this slice: say "on mock data".
+Then, only with an approved requirement, the backend: the module with its rule, endpoint and table (`tenant_id` on every table), and the call in one API file as in `apps/web/src/app/api.ts`. Not part of this slice: say "on mock data".
 
 ## 5. The happy path test
 

@@ -47,9 +47,9 @@ TST-NN; environments and the way back; exact versions.
 
 ## 7. Risks, debt and trace
 
-From the standard: sections 18, 20.
+From the standard: sections 18, 20, and the trace of section 21.
 
-RISK-NNN; requirement to module to test.
+AI in the product and in the work, or "not used"; RISK-NNN; requirement to module to test.
 
 ## Sign-off
 

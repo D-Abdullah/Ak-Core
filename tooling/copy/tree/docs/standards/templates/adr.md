@@ -13,7 +13,7 @@ Trigger: which line of the list in `docs/standards/06-adr.md`, or "asked for by 
 
 ## Considered options
 
-At least two real options, and "do nothing" when it is possible.
+At least two real options, and "do nothing" when it is possible. More than two serious options: add the matrix of the standard.
 
 ## Decision
 

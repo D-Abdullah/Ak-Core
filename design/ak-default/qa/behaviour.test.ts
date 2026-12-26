@@ -845,10 +845,25 @@ for (const [lang, width] of [['en', 1280], ['ar', 390]] as const) {
 for (const [dir, name, value] of [['rtl', 'right', 'left'], ['ltr', 'left', 'right']] as const) {
   const texts = ['Example Organization for Office Supplies and Maintenance Ltd.', '\u0645\u062b\u0627\u0644 '.repeat(14).trim()];
   const p = await page('ak-default.css', `<div dir="${dir}" class="ak-table-wrap" data-stack><table class="ak-table"><tbody>${texts.map((t) => `<tr><td><bdi>${t}</bdi></td><td data-label="A"><bdi>${t}</bdi></td></tr>`).join('')}</tbody></table></div>`, 'data-theme="light"', {}, 240);
-  const sides = await p.locator('td').evaluateAll((cells: Element[]) => cells.map((td: Element) => { const text = td.firstElementChild!, range = document.createRange(); range.selectNodeContents(text);
-    const box = text.getBoundingClientRect(), lines = [...range.getClientRects()], last = lines[lines.length - 1]!;
-    return lines.length < 2 ? 'one line' : Math.abs(last.left - box.left) < 2 ? 'left' : Math.abs(last.right - box.right) < 2 ? 'right' : 'neither'; }));
-  check('T4.7', `${dir}: in a table of cards a wrapped text in either script keeps the side of the table`, sides.join() === [name, value, name, value].join(), sides); await p.close(); }
+  /* Every line of the text is measured against the room inside its cell, so a value that sits at the wrong edge as a whole is seen too. */
+  type Side = { lines: number; below: boolean; side: string };
+  const sidesOf = (cells: Element[]): Side[] => cells.map((td: Element) => { const range = document.createRange(); range.selectNodeContents(td);
+    const s = getComputedStyle(td), cell = td.getBoundingClientRect(), from = cell.left + parseFloat(s.paddingLeft), to = cell.right - parseFloat(s.paddingRight), lines = [...range.getClientRects()], last = lines[lines.length - 1]!;
+    return { lines: new Set(lines.map((l) => Math.round(l.top))).size, below: last.top - cell.top > last.height, side: Math.abs(last.left - from) < 2 ? 'left' : Math.abs(last.right - to) < 2 ? 'right' : 'neither' }; });
+  const long: Side[] = await p.locator('td').evaluateAll(sidesOf);
+  check('T4.7', `${dir}: in a table of cards a wrapped text in either script keeps the side of the table`, long.every((c) => c.lines > 1) && long.map((c) => c.side).join() === [name, value, name, value].join(), long); await p.close();
+  // A short value beside a long column name moves below it: as an element, as bare text and as two elements
+  const label = 'A rather long name of a column', short = ['<bdi>Example value</bdi>', 'Example value', '<bdi>First value</bdi><bdi>Second value 12345</bdi>'];
+  const q = await page('ak-default.css', `<div dir="${dir}" class="ak-table-wrap" data-stack><table class="ak-table"><tbody>${short.map((t) => `<tr><td data-label="${label}">${t}</td></tr>`).join('')}</tbody></table></div>`, 'data-theme="light"', {}, 240);
+  const moved: Side[] = await q.locator('td').evaluateAll(sidesOf);
+  check('T4.7', `${dir}: in a table of cards a value that moves below its column name stays at the end edge`, moved.every((c) => c.below && c.side === value), moved); await q.close();
+  // Parts that centre their own text keep it
+  const c = await page('ak-default.css', `<div dir="${dir}" class="ak-table-wrap" data-stack><table class="ak-table"><tbody><tr class="ak-table__empty"><td colspan="2"><div class="ak-empty"><p>${texts[0]}</p></div></td></tr><tr><td><button class="ak-btn">${texts[0]}</button></td></tr></tbody></table></div>`, 'data-theme="light"', {}, 240);
+  const aligned = await c.locator('.ak-empty, .ak-btn').evaluateAll((all: Element[]) => all.map((e) => getComputedStyle(e).textAlign));
+  check('T4.7', `${dir}: in a table of cards the empty state and a button keep their centred text`, aligned.join() === 'center,center', aligned); await c.close();
+  const h = await page('ak-default.css', `<div dir="${dir}" class="ak-table-wrap" data-stack><table class="ak-table"><tbody>${'<tr><th scope="row">Name</th><td data-label="A">1</td></tr>'.repeat(2)}</tbody></table></div>`, 'data-theme="light"', {}, 240);
+  const head = await h.evaluate(() => { const th = document.querySelector('th')!; return { row: th.parentElement!.clientWidth, width: th.offsetWidth, line: getComputedStyle(th).borderBlockEndWidth }; });
+  check('T4.7', `${dir}: in a table of cards the row header is as wide as its card and has no line below it`, head.width === head.row && head.line === '0px', head); await h.close(); }
 
 // The record page: the tabs follow the arrow keys of the writing direction, and an empty question is refused at its field
 for (const [lang, next] of [['en', 'ArrowRight'], ['ar', 'ArrowLeft']] as const) {
