@@ -26,12 +26,30 @@ k6 run --no-usage-report -e BASE_URL=http://127.0.0.1:47810 tooling/patterns/loa
    "date": "2027-03-01", "reason": "replaced by the column remark", "unusedSince": "1.4.0" }]
 ```
 
-`statement` is the line that the guard printed. A record lifts a removal, a rename, a type change or an overwrite; it cannot lift what the guard cannot read.
+`statement` is the line that the guard printed. A record lifts a removal, a rename, a type change, an overwrite, a new required rule (`SET NOT NULL`), and a default that is dropped or can be NULL; it cannot lift what the guard cannot read.
 
-**What the guard allows:** `CREATE TABLE`, indexes that are not unique, `ADD COLUMN` without a rule, `DROP NOT NULL`, `SET DEFAULT`, `NOT VALID` then `VALIDATE CONSTRAINT`, `CREATE UNIQUE INDEX CONCURRENTLY` then `USING INDEX`, backfills `WHERE column IS NULL`, `INSERT`, and functions and triggers on tables of the same migration. The SQL is written out in `up`, as `runner.query` calls or through a helper of the same file.
+**What the guard allows:** `CREATE TABLE`, indexes that are not unique, `ADD COLUMN` without a rule, `DROP NOT NULL`, `SET DEFAULT`, `NOT VALID` then `VALIDATE CONSTRAINT`, `CREATE UNIQUE INDEX CONCURRENTLY` then `USING INDEX`, backfills `WHERE column IS NULL`, `INSERT`, types, sequences, extensions, views, comments, and functions and triggers on tables of the same migration. A unique, check or foreign key rule may stand on a table that the same migration creates. The SQL is written out in `up`, as `runner.query` calls or through a helper of the same file. A file with a migration only declares: a test or a script keeps its migrations in a file beside it.
 
 Everything else is refused, row-level security and grants too: allowing a new form is a reviewed change of the guard.
 
-**What it cannot see:** SQL that runs outside a migration, a statement that is safe in form and slow on a large table (a plain `CREATE INDEX` locks writes), and whether the earlier release still needs what a record removes.
+**An index on a table that has rows:** a plain `CREATE INDEX` passes, but it stops all writes to the table until it is built. On a large table use `CREATE INDEX CONCURRENTLY`. PostgreSQL refuses that inside a transaction, so the migration says so and holds this one statement, with a name for the index:
+
+```ts
+class IndexOrderCode1830000000000 implements MigrationInterface {
+  transaction = false as const;
+  async up(runner: QueryRunner) {
+    await runner.query('CREATE UNIQUE INDEX CONCURRENTLY orders_code ON orders (code)');
+  }
+  async down(runner: QueryRunner) {
+    await runner.query('DROP INDEX orders_code');
+  }
+}
+```
+
+A unique rule follows in the next migration: `ALTER TABLE orders ADD CONSTRAINT orders_code UNIQUE USING INDEX orders_code`. Migrations run over `createMigrationSource`, which has no time limit for a statement; the connection of the programs stops one after 5 seconds.
+
+**When such a build fails** (a duplicate value, a lost connection, a wait of more than 5 seconds for a lock), nothing is rolled back. An invalid index stays: queries do not use it, but every write pays for it. The migration is not recorded, and running it again fails with "already exists". Look for it with `SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid`, remove the cause, run `DROP INDEX CONCURRENTLY orders_code` by hand, and run the migrations again.
+
+**What it cannot see:** SQL that runs outside a migration, a statement that is safe in form and slow on a large table, an index expression that fails for new values, code in a package or outside `libs/` and `apps/`, and whether the earlier release still needs what a record removes. It is made for mistakes; it does not replace the review against someone who hides a change on purpose.
 
 **Run the tests** from the root of a project: `node --test "tooling/patterns/*.test.mjs"`.

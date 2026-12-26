@@ -24,15 +24,26 @@ const refuse = (message, statement) => finding('refused', message, statement);
 
 // ---------------------------------------------------------------------------------------------------- SQL
 
+/** The text cannot be read with certainty. The message says what to write instead. */
+class Unreadable extends Error {}
+
+const CLOSES = { ')': '(', ']': '[' };
+
 /**
  * Cuts SQL into statements of tokens. A token is a word (upper case in `up`), a quoted name, a string, a
- * dollar-quoted body or one sign. Comments are dropped. Returns null for text that does not end properly.
+ * dollar-quoted body or one sign. Comments are dropped. It knows only the plain spellings: what PostgreSQL
+ * would decode or join (character codes, strings in two parts) throws `Unreadable`, because the text that
+ * runs would not be the text that was read.
  */
-export function tokenize(sql) {
+function cutSql(sql) {
   const statements = [[]];
-  let depth = 0;
+  const open = [];
   let i = 0;
   const push = (type, text, value = text) => statements.at(-1).push({ type, text, value, up: type === 'word' ? text.toUpperCase() : '' });
+  const pushString = (text, value) => {
+    if (statements.at(-1).at(-1)?.type === 'string') throw new Unreadable('PostgreSQL joins two strings in a row: write one string');
+    push('string', text, value);
+  };
   while (i < sql.length) {
     const rest = sql.slice(i);
     let match;
@@ -46,43 +57,73 @@ export function tokenize(sql) {
         if (sql.startsWith('/*', i)) [level, i] = [level + 1, i + 2];
         else if (sql.startsWith('*/', i)) [level, i] = [level - 1, i + 2];
         else i += 1;
-        if (i >= sql.length && level > 0) return null;
+        if (i >= sql.length && level > 0) throw new Unreadable('a comment does not end');
       } while (level > 0);
-    } else if ((match = /^[Ee]'(?:[^'\\]|\\[\s\S]|'')*'/.exec(rest))) {
-      push('string', match[0], match[0].slice(2, -1));
+    } else if (/^U&['"]/i.test(rest)) {
+      throw new Unreadable('a U& text holds character codes: write the letters themselves');
+    } else if ((match = /^E'((?:[^'\\]|'')*)(['\\])/i.exec(rest))) {
+      if (match[2] === '\\') throw new Unreadable('a backslash in an E string is a character code: write a plain string');
+      pushString(match[0], match[1].replaceAll("''", "'"));
       i += match[0].length;
     } else if ((match = /^'(?:[^']|'')*'/.exec(rest))) {
-      push('string', match[0], match[0].slice(1, -1).replaceAll("''", "'"));
+      pushString(match[0], match[0].slice(1, -1).replaceAll("''", "'"));
       i += match[0].length;
     } else if ((match = /^"(?:[^"]|"")+"/.exec(rest))) {
       push('name', match[0], match[0].slice(1, -1).replaceAll('""', '"'));
       i += match[0].length;
-    } else if ((match = /^(\$(?:[A-Za-z_]\w*)?\$)([\s\S]*?)\1/.exec(rest))) {
+    } else if ((match = /^(\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$)([\s\S]*?)\1/.exec(rest))) {
       push('body', match[0], match[2]);
       i += match[0].length;
-    } else if ((match = /^[\p{L}_][\p{L}\p{N}_$]*/u.exec(rest))) {
+    } else if ((match = /^[A-Za-z_][A-Za-z0-9_$]*/.exec(rest))) {
+      if (rest[match[0].length] === "'") throw new Unreadable(`${match[0]} stands directly before a string: write a plain string, or a space between them`);
       push('word', match[0]);
       i += match[0].length;
-    } else if ((match = /^\d+(\.\d+)?/.exec(rest))) {
+    } else if ((match = /^\d+(\.\d+)?/.exec(rest) ?? /^\$\d+/.exec(rest))) {
       push('number', match[0]);
       i += match[0].length;
-    } else if (/^['"]/.test(rest) || /^\$(?:[A-Za-z_]\w*)?\$/.test(rest)) {
-      return null;
+    } else if (/^['"]/.test(rest)) {
+      throw new Unreadable('a string or a quoted name does not end');
+    } else if (rest[0] === '$') {
+      throw new Unreadable('a $ that starts no $$ text, $tag$ text (letters a to z) or parameter such as $1');
+    } else if (!/^[()[\],;.:=<>+\-*/%^|&!~?@#`]/.test(rest)) {
+      throw new Unreadable(`the character ${JSON.stringify(String.fromCodePoint(rest.codePointAt(0)))} outside a string: put a name with it in double quotes`);
     } else {
       const sign = rest[0];
-      if (sign === '(') depth += 1;
-      if (sign === ')') depth -= 1;
-      if (depth < 0) return null;
-      if (sign === ';' && depth === 0) statements.push([]);
+      if (sign === '(' || sign === '[') open.push(sign);
+      if (CLOSES[sign] && open.pop() !== CLOSES[sign]) throw new Unreadable('the brackets do not match');
+      if (sign === ';' && open.length === 0) statements.push([]);
       else push('sign', sign);
       i += 1;
     }
   }
-  return depth === 0 ? statements.filter((statement) => statement.length) : null;
+  if (open.length) throw new Unreadable('a bracket does not close');
+  return statements.filter((statement) => statement.length);
 }
+
+/** The statements of the text, or the reason why they cannot be read: one of the two. */
+function readSql(sql) {
+  try {
+    return { statements: cutSql(sql) };
+  } catch (error) {
+    if (!(error instanceof Unreadable)) throw error;
+    return { why: `cannot read the SQL text: ${error.message}` };
+  }
+}
+
+/** The statements of the text as tokens, or null when it cannot be read with certainty. */
+export const tokenize = (sql) => readSql(sql).statements ?? null;
 
 /** The statement as one line, the form that a clean-up record copies. */
 export const show = (tokens) => tokens.map((t) => t.text).join(' ').replace(/\s+/g, ' ');
+
+/** One part of a name as PostgreSQL knows it: an unquoted one folds to small letters. */
+function nameOf(token) {
+  if (token?.type === 'word') return token.text.toLowerCase();
+  if (token?.type !== 'name') return undefined;
+  return /^[a-z_][a-z0-9_$]*$/.test(token.value) ? token.value : `"${token.value.replaceAll('"', '""')}"`;
+}
+
+const isSign = (token, ...signs) => token?.type === 'sign' && signs.includes(token.text);
 
 /** A reader over the tokens of one statement. */
 function reader(tokens) {
@@ -104,18 +145,21 @@ function reader(tokens) {
       at += 1;
       return true;
     },
-    /** A table, column or other name, with its schema. Undefined when no name comes next. */
+    /**
+     * A table, column or other name, with its schema unless that is `public`. A part that PostgreSQL would
+     * not write bare stays in quotes: "public.orders" is one name and not the table orders. Undefined when
+     * no whole name comes next.
+     */
     name() {
-      const part = () => {
+      const parts = [];
+      do {
         const token = tokens[at];
         if (token?.type !== 'word' && token?.type !== 'name') return undefined;
         at += 1;
-        // PostgreSQL folds an unquoted name to small letters.
-        return token.type === 'name' ? token.value : token.text.toLowerCase();
-      };
-      let name = part();
-      while (name !== undefined && self.sign('.')) name = `${name}.${part()}`;
-      return name?.replace(/^public\./, '');
+        parts.push(nameOf(token));
+      } while (self.sign('.'));
+      if (parts.length === 2 && parts[0] === 'public') parts.shift();
+      return parts.join('.');
     },
     /** Skips a bracketed group and returns its tokens, or undefined when no bracket comes next. */
     group() {
@@ -139,21 +183,21 @@ function splitList(tokens) {
   const parts = [[]];
   let level = 0;
   for (const token of tokens) {
-    if (token.type === 'sign' && token.text === '(') level += 1;
-    if (token.type === 'sign' && token.text === ')') level -= 1;
-    if (token.type === 'sign' && token.text === ',' && level === 0) parts.push([]);
+    if (isSign(token, '(', '[')) level += 1;
+    if (isSign(token, ')', ']')) level -= 1;
+    if (isSign(token, ',') && level === 0) parts.push([]);
     else parts.at(-1).push(token);
   }
   return parts;
 }
 
-/** The tokens outside every bracket. */
+/** The tokens outside every bracket, with the outermost brackets themselves. */
 function outside(tokens) {
   let level = 0;
   return tokens.filter((token) => {
-    if (token.type === 'sign' && token.text === ')') level -= 1;
+    if (isSign(token, ')', ']')) level -= 1;
     const keep = level === 0;
-    if (token.type === 'sign' && token.text === '(') level += 1;
+    if (isSign(token, '(', '[')) level += 1;
     return keep;
   });
 }
@@ -165,15 +209,49 @@ const PLAIN_FUNCTIONS = new Set(
 /** Words that may stand before a bracket without being a function. */
 const NOT_A_CALL = new Set(['IN', 'AND', 'OR', 'NOT', 'AS', 'IS', 'CASE', 'WHEN', 'THEN', 'ELSE', 'ON', 'WHERE', 'SET', 'DEFAULT', 'ANY', 'ALL', 'EXISTS', 'VARCHAR', 'CHAR', 'CHARACTER', 'NUMERIC', 'DECIMAL', 'TIMESTAMP', 'TIMESTAMPTZ', 'BIT', 'VARYING', 'VALUES', 'SELECT', 'FROM', 'JOIN']);
 
-// A name with a schema is another function than the built-in one of the same name.
-const unknownCall = (tokens) =>
+/** What a function of a migration may call too: counting, building a value, and the depth of triggers. */
+const BODY_FUNCTIONS = new Set([...PLAIN_FUNCTIONS, 'PG_TRIGGER_DEPTH', 'COUNT', 'SUM', 'MIN', 'MAX', 'ABS', 'FORMAT', 'TO_JSONB', 'JSONB_BUILD_OBJECT']);
+/** Words of a function body that may stand before a bracket. */
+const BODY_WORDS = new Set(['IF', 'ELSIF', 'WHILE', 'RETURN', 'PERFORM', 'BY', 'USING', 'LIMIT', 'CHECK']);
+
+const isCall = (tokens, i) => (tokens[i].type === 'word' || tokens[i].type === 'name') && isSign(tokens[i + 1], '(');
+
+/** The first function that is called and not known. One with a schema is not the built-in one of that name. */
+const unknownCall = (tokens, functions = PLAIN_FUNCTIONS, except = () => false) =>
   tokens.find(
     (token, i) =>
-      (token.type === 'word' || token.type === 'name') &&
-      tokens[i + 1]?.text === '(' &&
+      isCall(tokens, i) &&
+      !except(i) &&
       !NOT_A_CALL.has(token.up) &&
-      (tokens[i - 1]?.text === '.' || !PLAIN_FUNCTIONS.has(token.up)),
+      !(token.up === 'CONFLICT' && tokens[i - 1]?.up === 'ON') &&
+      (isSign(tokens[i - 1], '.') || !functions.has(token.up)),
   );
+
+/** A call of a system function that reaches files, other sessions, settings or other databases. */
+const systemCall = (tokens) => tokens.find((token, i) => isCall(tokens, i) && /^(DBLINK|PG_(?!TRIGGER_DEPTH$)|LO_|SET_CONFIG$|QUERY_TO_XML)/.test(token.value.toUpperCase()));
+
+/** Functions and words that give a value whatever they are given, for the default of a required column. */
+const FILLED_CALLS = new Set(['NOW', 'CLOCK_TIMESTAMP', 'GEN_RANDOM_UUID', 'UUIDV7', 'MAKE_INTERVAL', 'CAST']);
+const FILLED_WORDS = new Set(['TRUE', 'FALSE', 'ARRAY', 'CURRENT_TIMESTAMP', 'CURRENT_DATE', 'CURRENT_USER', 'AS', 'PRECISION', 'VARYING', 'WITH', 'WITHOUT', 'TIME', 'ZONE']);
+
+/** Whether a default is one of the forms that are never NULL: a literal, a cast, a list, now() and the like. */
+function alwaysFilled(tokens) {
+  return (
+    tokens.length > 0 &&
+    tokens.every((token, i) => {
+      const before = tokens[i - 1];
+      if (token.type === 'string' || token.type === 'number') return true;
+      if (token.type === 'word') {
+        if (isSign(tokens[i + 1], '(') && !isSign(before, ':') && before?.up !== 'AS') return FILLED_CALLS.has(token.up);
+        // A type stands after `::` or AS, or before its own text: interval '1 day'.
+        return FILLED_WORDS.has(token.up) || (token.up !== 'NULL' && (isSign(before, ':') || before?.up === 'AS' || tokens[i + 1]?.type === 'string'));
+      }
+      // `[` starts a list or belongs to a type, as in text[]; anywhere else it picks an element, or none.
+      if (isSign(token, '[')) return before?.up === 'ARRAY' || isSign(before, '[', ',') || isSign(tokens[i + 1], ']');
+      return isSign(token, '(', ')', ']', ',', ':', '+', '-');
+    })
+  );
+}
 
 /**
  * Judges one column that ALTER TABLE adds: it must not fail on the rows that are there, nor put a rule on
@@ -181,8 +259,12 @@ const unknownCall = (tokens) =>
  */
 function addedColumn(read, statement, found) {
   read.take('IF', 'NOT', 'EXISTS');
+  // A rule word that is not quoted is a rule, not a column of that name.
+  if (['NOT', 'NULL', 'LIKE', 'CONSTRAINT', 'PRIMARY', 'UNIQUE', 'CHECK', 'FOREIGN', 'EXCLUDE'].includes(read.peek()?.up)) {
+    return found.push(refuse('a new rule on filled data: ADD CONSTRAINT <name> CHECK (<column> IS NOT NULL) NOT VALID, and VALIDATE CONSTRAINT in a later migration', statement));
+  }
   const column = read.name();
-  if (column === undefined) return found.push(refuse('cannot read the added column', statement));
+  if (column === undefined || read.done) return found.push(refuse('cannot read the added column', statement));
   const tokens = read.rest();
   const top = outside(tokens);
   const has = (word) => top.some((t) => t.up === word);
@@ -196,8 +278,8 @@ function addedColumn(read, statement, found) {
   const value = at < 0 ? [] : tokens.slice(at + 1);
   const end = value.findIndex((t, i) => (t.up === 'NOT' && value[i + 1]?.up === 'NULL') || t.up === 'COLLATE');
   const expression = end < 0 ? value : value.slice(0, end);
-  if (notNull && (expression.length === 0 || expression.some((t) => t.up === 'NULL'))) {
-    found.push(refuse('a new required column needs a default: old rows and the old release have no value for it', statement));
+  if (notNull && !alwaysFilled(expression)) {
+    found.push(refuse('a new required column needs a default that is never NULL (a literal, a list, now(), gen_random_uuid()): old rows and the old release have no value for it', statement));
   }
   const call = unknownCall(expression);
   if (call) found.push(refuse(`the default calls ${call.text}, which the guard does not know`, statement));
@@ -208,6 +290,9 @@ function alterAction(tokens, table, statement, found, known, migration) {
   const read = reader(tokens);
   const constraint = () => {
     const name = read.take('CONSTRAINT') ? read.name() : undefined;
+    const rule = [['CHECK'], ['FOREIGN', 'KEY'], ['UNIQUE'], ['PRIMARY', 'KEY'], ['EXCLUDE']].some((words) => words.every((word, i) => read.peek(i)?.up === word));
+    // A table of the same migration holds no row that the rule could refuse.
+    if (rule && known.created.get(table) === migration) return true;
     if (read.take('CHECK') || read.take('FOREIGN', 'KEY')) {
       const top = outside(read.rest());
       const notValid = top.some((t, i) => t.up === 'NOT' && top[i + 1]?.up === 'VALID');
@@ -246,7 +331,7 @@ function alterAction(tokens, table, statement, found, known, migration) {
     if (read.take('DROP', 'NOT', 'NULL')) return read.done ? undefined : found.push(refuse('cannot read what follows', statement));
     if (read.take('SET', 'DEFAULT')) {
       const value = read.rest();
-      if (value.some((t) => t.up === 'NULL') || unknownCall(value)) found.push(removal('this default stops new rows from getting a value', statement));
+      if (!alwaysFilled(value)) found.push(removal('this default stops new rows from getting a value', statement));
       return;
     }
     if (read.take('DROP', 'DEFAULT')) return found.push(removal('the running release may rely on this default', statement));
@@ -264,29 +349,50 @@ function alterAction(tokens, table, statement, found, known, migration) {
 /** The words that a function body may not contain, whatever follows. */
 const BANNED_IN_BODY = new Set(['DELETE', 'TRUNCATE', 'DROP', 'ALTER', 'RENAME', 'EXECUTE', 'GRANT', 'REVOKE', 'COPY', 'MERGE', 'CALL', 'CREATE', 'DO', 'IMPORT']);
 
+/** What may stand around the body of a function. SET is not here: it would change a setting while it runs. */
+const FUNCTION_OPTIONS = new Set(['LANGUAGE', 'AS', 'IMMUTABLE', 'STABLE', 'VOLATILE', 'STRICT', 'CALLED', 'ON', 'NULL', 'INPUT', 'RETURNS', 'SECURITY', 'INVOKER', 'DEFINER', 'PARALLEL', 'SAFE', 'RESTRICTED', 'UNSAFE', 'COST', 'ROWS']);
+
 /** A function or procedure: its body runs later, so it may not remove data or build SQL from text. */
 function functionBody(read, statement, found, known) {
+  const no = (message) => found.push(refuse(message, statement));
   const name = read.name();
-  if (name === undefined || read.group() === undefined) return found.push(refuse('cannot read the function', statement));
-  const rest = read.rest();
-  const at = rest.findIndex((t) => t.up === 'LANGUAGE');
-  const language = at < 0 ? '' : String(rest[at + 1]?.value ?? '').toLowerCase();
-  if (language !== 'plpgsql' && language !== 'sql') return found.push(refuse('only plpgsql and sql functions can be read', statement));
-  const as = rest.findIndex((t) => t.up === 'AS');
-  const body = rest[as + 1];
-  if (as < 0 || (body?.type !== 'body' && body?.type !== 'string')) return found.push(refuse('cannot read the body of the function', statement));
-  const statements = tokenize(body.value);
-  if (statements === null) return found.push(refuse('cannot read the body of the function', statement));
+  if (name === undefined || read.group() === undefined) return no('cannot read the function');
+  const rest = outside(read.rest());
+  // RETURNS and the type it gives come first; everything after the type is an option.
+  const options = rest.findIndex((t) => FUNCTION_OPTIONS.has(t.up) && t.up !== 'RETURNS');
+  const isOption = (t, i) => FUNCTION_OPTIONS.has(t.up) || t.type === 'body' || t.type === 'number' || rest[i - 1]?.up === 'LANGUAGE';
+  if (rest.some((t, i) => (t.up === 'SET' || i >= options) && !isOption(t, i))) return no('the guard does not know an option of this function');
+  const after = (word) => {
+    const places = rest.flatMap((t, i) => (t.up === word ? [i] : []));
+    return places.length === 1 ? rest[places[0] + 1] : undefined;
+  };
+  const language = String(after('LANGUAGE')?.value ?? '').toLowerCase();
+  if (language !== 'plpgsql' && language !== 'sql') return no('only plpgsql and sql functions can be read');
+  const body = after('AS');
+  if (body?.type !== 'body') return no('write the body of the function between $$ and $$');
+  const { statements, why } = readSql(body.value);
+  if (why) return no(`in the body of the function: ${why}`);
   for (const tokens of statements) {
     tokens.forEach((token, i) => {
-      if (BANNED_IN_BODY.has(token.up)) found.push(refuse(`a function of a migration may not use ${token.up}`, statement));
+      if (BANNED_IN_BODY.has(token.up)) no(`a function of a migration may not use ${token.up}`);
       if (token.up === 'UPDATE') {
         // Only a table made in the same migration: nothing in it can be older than this code.
         const target = reader(tokens.slice(i + 1)).name();
-        if (known.created.get(target) !== known.now) found.push(refuse(`the function changes rows of ${target}, which this migration did not create`, statement));
+        if (known.created.get(target) !== known.now) no(`the function changes rows of ${target}, which this migration did not create`);
       }
-      if (/^DBLINK|^PG_(?!TRIGGER_DEPTH$)|^LO_|^SET_CONFIG$|^QUERY_TO_XML/.test(token.up)) found.push(refuse(`a function of a migration may not use ${token.text}`, statement));
+      // SET belongs to an UPDATE; on its own it changes a setting of the connection.
+      let start = i - 1;
+      while (isSign(tokens[start - 1], '.')) start -= 2;
+      if (token.up === 'SET' && tokens[start - 1]?.up !== 'UPDATE') no('a function of a migration may not change a setting');
     });
+    // INSERT INTO table (columns): the table stands before a bracket and is not called.
+    const noCall = (i) => {
+      let start = i;
+      while (isSign(tokens[start - 1], '.')) start -= 2;
+      return BODY_WORDS.has(tokens[i].up) || (tokens[start - 1]?.up === 'INTO' && tokens[start - 2]?.up === 'INSERT');
+    };
+    const call = systemCall(tokens) ?? unknownCall(tokens, BODY_FUNCTIONS, noCall);
+    if (call) no(`a function of a migration may not call ${call.text}, which the guard does not know`);
   }
 }
 
@@ -301,14 +407,13 @@ function backfill(read, statement, found) {
   const whereAt = rest.indexOf(where);
   const set = splitList(whereAt < 0 ? rest : rest.slice(0, whereAt));
   const condition = whereAt < 0 ? [] : outside(rest.slice(whereAt + 1));
-  const readName = (token) => (token?.type === 'name' ? token.value : token?.type === 'word' ? token.text.toLowerCase() : undefined);
   // `column IS NULL`, joined to the rest by AND only.
   const empty = new Set(
-    condition.filter((t, i) => condition[i + 1]?.up === 'IS' && condition[i + 2]?.up === 'NULL' && (i === 0 || condition[i - 1].up === 'AND') && (!condition[i + 3] || condition[i + 3].up === 'AND')).map(readName),
+    condition.filter((t, i) => condition[i + 1]?.up === 'IS' && condition[i + 2]?.up === 'NULL' && (i === 0 || condition[i - 1].up === 'AND') && (!condition[i + 3] || condition[i + 3].up === 'AND')).map(nameOf),
   );
   // With OR the condition can reach filled rows; BETWEEN and CASE hold an AND that does not join conditions.
   const or = condition.some((t) => ['OR', 'BETWEEN', 'CASE'].includes(t.up));
-  const columns = set.map((part) => (part[1]?.text === '=' ? readName(part[0]) : undefined));
+  const columns = set.map((part) => (isSign(part[1], '=') ? nameOf(part[0]) : undefined));
   if (top.some((t) => t.up === 'RETURNING') || columns.some((column) => column === undefined)) return found.push(refuse('cannot read this UPDATE', statement));
   if (or || !columns.every((column) => empty.has(column))) {
     found.push(removal('UPDATE overwrites data: a backfill says `WHERE <column> IS NULL` for every column it sets, without OR', statement));
@@ -323,6 +428,8 @@ function judge(tokens, found, known, migration) {
   const read = reader(tokens);
   const no = (message = 'the guard does not know this statement, so it cannot pass it') => found.push(refuse(message, statement));
   const ifNotExists = () => read.take('IF', 'NOT', 'EXISTS');
+  const call = systemCall(tokens);
+  if (call) return no(`calls ${call.text}, which a migration may not`);
 
   if (read.take('CREATE', 'TABLE')) {
     const mayExist = ifNotExists();
@@ -343,8 +450,13 @@ function judge(tokens, found, known, migration) {
     read.take('ONLY');
     const table = read.name();
     if (table === undefined) return no('cannot read this index');
+    if (concurrently) {
+      if (!known.apart) return no('CONCURRENTLY cannot run inside a transaction: give this migration the line `transaction = false`, with this statement alone in it');
+      // A build that failed leaves a broken index: IF NOT EXISTS would skip it and call the migration done.
+      if (mayExist || index === undefined) return no('CREATE INDEX CONCURRENTLY has a name and no IF NOT EXISTS, so that a build that failed is seen');
+    }
     if (!unique || known.created.get(table) === migration) return;
-    if (concurrently && !mayExist && index !== undefined) return void known.concurrent.set(index, migration);
+    if (concurrently) return void known.concurrent.set(index, migration);
     return found.push(refuse('a new unique rule on filled data: CREATE UNIQUE INDEX CONCURRENTLY, then ADD CONSTRAINT ... USING INDEX in a later migration', statement));
   }
   if (read.take('ALTER', 'TABLE')) {
@@ -371,14 +483,64 @@ function judge(tokens, found, known, migration) {
     return;
   }
   if (read.take('UPDATE')) return backfill(read, statement, found);
-  if (read.take('CREATE', 'TYPE') || read.take('CREATE', 'SEQUENCE') || read.take('CREATE', 'EXTENSION') || read.take('COMMENT', 'ON') || read.take('CREATE', 'VIEW')) return;
-  if (read.take('ALTER', 'TYPE') && read.name() !== undefined && read.take('ADD', 'VALUE')) return;
+  // The harmless ones, each in its whole form: nothing may follow that was not read.
+  const plain = (...types) => read.rest().every((t) => types.includes(t.type));
+  if (read.take('CREATE', 'TYPE')) {
+    const whole = read.name() !== undefined && read.take('AS') && (read.take('ENUM'), read.group() !== undefined) && read.done;
+    return whole ? undefined : no('cannot read this type: CREATE TYPE name AS ENUM (...) or AS (...)');
+  }
+  if (read.take('CREATE', 'SEQUENCE') || read.take('CREATE', 'EXTENSION')) {
+    ifNotExists();
+    return read.name() !== undefined && plain('word', 'name', 'number') ? undefined : no();
+  }
+  if (read.take('CREATE', 'VIEW')) {
+    const whole = read.name() !== undefined && (read.group(), read.take('AS', 'SELECT'));
+    if (!whole || tokens.some((t) => ['INSERT', 'UPDATE', 'DELETE', 'MERGE', 'INTO'].includes(t.up))) return no('cannot read this view: CREATE VIEW name AS SELECT ...');
+    return;
+  }
+  if (read.take('COMMENT', 'ON')) {
+    const [is, text] = tokens.slice(-2);
+    const target = tokens.slice(2, -2).every((t) => t.type === 'word' || t.type === 'name' || isSign(t, '.', ',', '(', ')'));
+    return is?.up === 'IS' && (text.type === 'string' || text.up === 'NULL') && target ? undefined : no("cannot read this comment: COMMENT ON ... IS 'one plain text'");
+  }
+  if (read.take('ALTER', 'TYPE') && read.name() !== undefined && read.take('ADD', 'VALUE')) {
+    ifNotExists();
+    return plain('word', 'string') ? undefined : no();
+  }
   if (['DROP', 'TRUNCATE', 'DELETE'].includes(tokens[0].up)) return found.push(removal('removes data or a part of the schema', statement));
   if (tokens[0].up === 'ALTER' && tokens.some((t) => t.up === 'RENAME')) return found.push(removal('renames: the running release still uses the old name', statement));
   return no();
 }
 
 // ------------------------------------------------------------------------------------------------ TypeScript
+
+/**
+ * A file with a migration only declares. Code that runs on its own, or the tools that change an object from
+ * the outside, could put another `up` in the place of the one that was read.
+ */
+function declaresOnly(ts, file, helpers, keyOf, problem) {
+  const DECLARES = ['ImportDeclaration', 'ExportDeclaration', 'FunctionDeclaration', 'ClassDeclaration', 'InterfaceDeclaration', 'TypeAliasDeclaration', 'EnumDeclaration', 'VariableStatement'];
+  for (const statement of file.statements) {
+    if (!DECLARES.some((kind) => statement.kind === ts.SyntaxKind[kind])) problem(statement, 'a file with a migration only declares: imports, types, functions, classes and constants');
+  }
+  const CHANGES = ['assign', 'defineProperty', 'defineProperties', 'setPrototypeOf', 'getPrototypeOf'];
+  const walk = (node) => {
+    const key = ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node) || (ts.isMethodDeclaration(node) && ts.isObjectLiteralExpression(node.parent)) ? keyOf(node.name) : undefined;
+    if (key === 'up' || key === 'down') problem(node, 'only the class of a migration has `up` and `down`');
+    if (ts.isIdentifier(node)) {
+      const { parent } = node;
+      const own = !(ts.isPropertyAccessExpression(parent) && parent.name === node);
+      if (own && ['Reflect', 'Proxy', 'eval', 'globalThis'].includes(node.text)) problem(parent, `${node.text} can replace what was read: keep it out of a file with a migration`);
+      if (own && node.text === 'Function' && (ts.isNewExpression(parent) || ts.isCallExpression(parent))) problem(parent, 'code from text cannot be read');
+      if (own && node.text === 'Object' && !(ts.isPropertyAccessExpression(parent) && !CHANGES.includes(parent.name.text)) && !ts.isTypeReferenceNode(parent)) problem(parent, 'this use of Object can replace what was read: keep it out of a file with a migration');
+      // A helper of a migration is declared, called and exported. Any other use could give it another body.
+      const plain = (ts.isFunctionDeclaration(parent) && parent.name === node) || (ts.isCallExpression(parent) && parent.expression === node) || ts.isExportSpecifier(parent);
+      if (own && !plain && helpers.has(node.text)) problem(parent, `${node.text} is used by a migration: a file only declares, calls and exports it`);
+    }
+    ts.forEachChild(node, walk);
+  };
+  walk(file);
+}
 
 /**
  * Reads the migrations of the given sources. Returns what it refused, each with its file and line, and the
@@ -389,9 +551,12 @@ export function checkSources(ts, sources) {
   const migrations = [];
   const scripts = [];
   const registered = [];
+  // Migrations that run without a transaction.
+  const apart = new Map();
+  const mentions = [];
 
   for (const { path, text } of sources) {
-    const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, /\.[jt]sx$/.test(path) ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
     const at = (node) => `${path}:${file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1}`;
     const problem = (node, message) => problems.push({ where: at(node), ...refuse(message, node.getText(file).split('\n')[0].slice(0, 120)) });
     if (file.parseDiagnostics?.length) {
@@ -411,20 +576,40 @@ export function checkSources(ts, sources) {
       }
     }
 
+    // The name of a member as the program sees it, whatever its spelling. Undefined when it is worked out.
+    const keyOf = (node) => {
+      if (node === undefined) return undefined;
+      if (ts.isIdentifier(node)) return node.text;
+      if (ts.isComputedPropertyName(node)) return written(node.expression);
+      return written(node);
+    };
+    const written = (node) => {
+      if (ts.isStringLiteralLike(node) || ts.isNumericLiteral(node)) return node.text;
+      if (ts.isIdentifier(node)) return constants.get(node.text);
+      if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node)) return written(node.expression);
+      if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) {
+        const [left, right] = [written(node.left), written(node.right)];
+        return left === undefined || right === undefined ? undefined : left + right;
+      }
+      return undefined;
+    };
+
     const classesHere = new Set();
+    // The functions of this file that its migrations call.
+    const helpers = new Set();
+    let holdsMigration = false;
     const visitClass = (node) => {
       const members = node.members;
       const isMigration =
         node.heritageClauses?.some((c) => c.types.some((t) => /(^|\.)MigrationInterface$/.test(t.expression.getText(file)))) ||
-        members.some((m) => m.name && ['up', 'down'].includes(m.name.getText(file).replace(/^['"[]+|['"\]]+$/g, '')));
+        members.some((m) => ['up', 'down'].includes(keyOf(m.name)));
       if (!isMigration) return;
+      holdsMigration = true;
       const name = node.name?.text ?? '';
       if (!name) return problem(node, 'a migration class needs a name');
       // A decorator, or code beside the class, can put another `up` in the place of the one that is read.
       if (ts.canHaveDecorators(node) && ts.getDecorators(node)?.length) return problem(node, 'a migration has no decorator');
       if (members.some((m) => ts.canHaveDecorators(m) && ts.getDecorators(m)?.length)) return problem(node, 'a migration has no decorator');
-      const loose = file.statements.find((s) => ts.isExpressionStatement(s) || ts.isBlock(s) || ts.isIfStatement(s));
-      if (loose) problem(loose, 'a file with a migration only declares; code that runs on its own could change the migration');
       // Only a class at the top of the file can be the one that the list names.
       if (ts.isSourceFile(node.parent)) classesHere.add(name);
       // TypeORM orders migrations by this number, and so does the guard.
@@ -433,12 +618,19 @@ export function checkSources(ts, sources) {
       migrations.push(name);
       if (node.heritageClauses?.some((c) => c.token === ts.SyntaxKind.ExtendsKeyword)) return problem(node, 'a migration may not extend a class: the guard cannot see what it inherits');
       for (const member of members) {
-        if (ts.isConstructorDeclaration(member) || ts.isClassStaticBlockDeclaration?.(member)) problem(member, 'a migration has no constructor or static block');
-        else if (member.name && ts.isComputedPropertyName(member.name)) problem(member, 'a migration has no computed member names');
+        const key = member.name && ts.isIdentifier(member.name) ? member.name.text : undefined;
+        const plain = (member.modifiers ?? []).every((m) => [ts.SyntaxKind.AsyncKeyword, ts.SyntaxKind.PublicKeyword, ts.SyntaxKind.PrivateKeyword, ts.SyntaxKind.ReadonlyKeyword].includes(m.kind));
+        const value = ts.isPropertyDeclaration(member) && member.initializer && ts.isAsExpression(member.initializer) ? member.initializer.expression : member.initializer;
+        const field =
+          (key === 'name' && value && ts.isStringLiteralLike(value) && value.text === name) ||
+          (key === 'transaction' && [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(value?.kind));
+        const known = ts.isMethodDeclaration(member) ? key !== undefined && member.body && !member.asteriskToken : ts.isPropertyDeclaration(member) && field;
+        if (!known || !plain) problem(member, 'a migration holds methods and nothing else, except `name` (the name of the class) and `transaction = false`');
+        else if (key === 'transaction' && value.kind === ts.SyntaxKind.FalseKeyword) apart.set(name, at(member));
       }
-      const up = members.filter((m) => ts.isMethodDeclaration(m) && m.name.getText(file) === 'up' && m.body);
+      const up = members.filter((m) => ts.isMethodDeclaration(m) && keyOf(m.name) === 'up' && m.body);
       if (up.length !== 1) return problem(node, 'a migration has exactly one method `up`, written as a method');
-      const methods = new Map(members.filter((m) => ts.isMethodDeclaration(m) && m.body).map((m) => [m.name.getText(file), m]));
+      const methods = new Map(members.filter((m) => ts.isMethodDeclaration(m) && m.body).map((m) => [keyOf(m.name), m]));
 
       // Runs a function body by reading it: every statement must be one the guard understands.
       const run = (declaration, args, stack) => {
@@ -478,8 +670,8 @@ export function checkSources(ts, sources) {
             if (more.length || (params && !(ts.isArrayLiteralExpression(params) && params.elements.every(literal)))) {
               return problem(expression, 'query parameters must be written out as literals');
             }
-            const statements = tokenize(sql);
-            if (statements === null) return problem(expression, 'the SQL text does not end properly');
+            const { statements, why } = readSql(sql);
+            if (why) return problem(expression, why);
             scripts.push({ where: at(expression), migration: name, statements });
             return;
           }
@@ -487,6 +679,7 @@ export function checkSources(ts, sources) {
           let helper;
           if (ts.isIdentifier(target) && !env.has(target.text)) helper = functions.get(target.text);
           if (ts.isPropertyAccessExpression(target) && target.expression.kind === ts.SyntaxKind.ThisKeyword) helper = methods.get(target.name.text);
+          if (helper && ts.isIdentifier(target)) helpers.add(target.text);
           if (!helper) return problem(expression, 'only runner.query and functions written in this file can be read; write the SQL out');
           if (stack.includes(helper)) return problem(expression, 'a function that calls itself cannot be read');
           const passed = expression.arguments.map((argument) => {
@@ -516,46 +709,77 @@ export function checkSources(ts, sources) {
       run(up[0], [{ runner: true }], [up[0]]);
     };
 
+    // Settings that change the schema without a migration, or bring migrations that nobody read.
+    const setting = (node, key, value) => {
+      if (key === 'synchronize' && value?.kind !== ts.SyntaxKind.FalseKeyword) problem(node, '`synchronize` changes the schema without a migration: it must be false');
+      if (key === 'dropSchema' && value?.kind !== ts.SyntaxKind.FalseKeyword) problem(node, '`dropSchema` deletes the database');
+      if (key === 'migrationsTransactionMode' && !(value && written(value) === 'each')) problem(node, "`migrationsTransactionMode` is 'each': a migration that fails half way must leave nothing behind");
+      if (key !== 'migrations') return;
+      if (value && ts.isArrayLiteralExpression(value)) {
+        for (const element of value.elements) registered.push({ classesHere, where: at(element), text: element.getText(file) });
+      } else if (!/^\w+\.flatMap\(\((\w+)\) => \1\.migrations\)$/.test(value?.getText(file) ?? '')) {
+        problem(node, 'list the migration classes of this file by name, so that each one is read');
+      }
+    };
+    const SETTINGS = ['synchronize', 'dropSchema', 'migrationsTransactionMode', 'migrations'];
+    // A key that is worked out cannot be read; it matters only where a connection could be set up.
+    const connects = /\b(DataSource|DatabaseParts|MigrationInterface)\b/.test(file.text);
+
     const walk = (node) => {
       if (ts.isClassDeclaration(node) || ts.isClassExpression(node)) visitClass(node);
-      if (ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node)) {
-        const key = node.name.getText(file).replace(/^['"]|['"]$/g, '');
-        const value = ts.isPropertyAssignment(node) ? node.initializer : undefined;
-        if (key === 'synchronize' && value?.kind !== ts.SyntaxKind.FalseKeyword) problem(node, '`synchronize` changes the schema without a migration: it must be false');
-        if (key === 'dropSchema' && value?.kind !== ts.SyntaxKind.FalseKeyword) problem(node, '`dropSchema` deletes the database');
-        if (key === 'migrations') {
-          if (value && ts.isArrayLiteralExpression(value)) {
-            for (const element of value.elements) registered.push({ node: element, classesHere, where: at(element), text: element.getText(file) });
-          } else if (!/^\w+\.flatMap\(\((\w+)\) => \1\.migrations\)$/.test(value?.getText(file) ?? '')) {
-            problem(node, 'list the migration classes of this file by name, so that each one is read');
-          }
-        }
+      if (ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node) || ts.isPropertyDeclaration(node) || ts.isAccessor(node) || ts.isMethodDeclaration(node)) {
+        const key = keyOf(node.name);
+        if (key === undefined && connects && !ts.isPrivateIdentifier(node.name)) problem(node, 'this key is worked out, so the guard cannot tell which setting it is: write its name');
+        setting(node, key, ts.isPropertyAssignment(node) || ts.isPropertyDeclaration(node) ? node.initializer : undefined);
       }
+      if (ts.isBindingElement(node) && SETTINGS.includes(keyOf(node.propertyName ?? node.name))) problem(node, 'the list of migrations is written once, where the module declares it');
+      // The title of a test may be any word.
+      const title = ts.isCallExpression(node.parent ?? file) && /^(describe|it|test)$/.test(node.parent.expression.getText(file));
+      if (ts.isStringLiteralLike(node) && ts.isCallExpression(node.parent) && !title && SETTINGS.includes(node.text)) problem(node, 'write this setting where the connection is made');
       // Other ways to the same settings, which the reading above would not see.
-      const member = ts.isPropertyAccessExpression(node)
-        ? node.name.text
-        : ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)
-          ? node.argumentExpression.text
-          : undefined;
+      const member = ts.isPropertyAccessExpression(node) ? node.name.text : ts.isElementAccessExpression(node) ? written(node.argumentExpression) : undefined;
       const gathered = ts.isArrowFunction(node.parent ?? file) && node.parent.body === node && node.parent.parent?.expression?.name?.text === 'flatMap';
-      if (member === 'prototype') problem(node, 'changing a prototype can replace what was read');
+      if (member === 'prototype' || member === '__proto__') problem(node, 'changing a prototype can replace what was read');
       if (member === 'migrations' && !gathered) problem(node, 'the list of migrations is written once, where the module declares it');
-      const written = node.parent && (ts.isCallExpression(node.parent) ? node.parent.expression === node : ts.isBinaryExpression(node.parent) && node.parent.left === node);
-      if ((member === 'synchronize' || member === 'dropSchema') && written) problem(node, 'the schema changes through migrations only');
+      const assigned = ts.isBinaryExpression(node.parent ?? file) && node.parent.left === node && node.parent.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && node.parent.operatorToken.kind <= ts.SyntaxKind.LastAssignment;
+      const used = assigned || (ts.isCallExpression(node.parent ?? file) && node.parent.expression === node);
+      if (['synchronize', 'dropSchema', 'migrationsTransactionMode'].includes(member) && used) problem(node, 'the schema changes through migrations only');
+      if (member === 'up' && assigned) problem(node, 'this can replace the method `up` that was read');
+      if (ts.isIdentifier(node)) mentions.push({ node, name: node.text, problem });
       ts.forEachChild(node, walk);
     };
     walk(file);
+    if (holdsMigration) declaresOnly(ts, file, helpers, keyOf, problem);
+  }
+
+  // A migration is named where it is declared and in its list. Any other use, in any file, could change it or
+  // put another class under its name.
+  for (const { node, name, problem } of mentions) {
+    if (!migrations.includes(name)) continue;
+    const { parent } = node;
+    const declared = ts.isClassDeclaration(parent) && parent.name === node;
+    const listed = ts.isArrayLiteralExpression(parent) && ts.isPropertyAssignment(parent.parent) && parent.parent.name.getText() === 'migrations';
+    if (!declared && !listed) problem(parent, `${name} is a migration: its name stands at its class and in the list \`migrations\` only`);
   }
 
   // In the order in which they run, so that "a later migration" means what it says. `created` holds each new
   // table with the migration that made it: for every later one the table may be full.
-  const known = { created: new Map(), notValid: new Map(), concurrent: new Map(), now: '' };
+  const known = { created: new Map(), notValid: new Map(), concurrent: new Map(), now: '', apart: false };
   const stamp = (name) => name.slice(-13);
   for (const { where, migration, statements } of [...scripts].sort((a, b) => stamp(a.migration).localeCompare(stamp(b.migration)))) {
     known.now = migration;
+    known.apart = apart.has(migration);
     const found = [];
     for (const tokens of statements) judge(tokens, found, known, migration);
     for (const one of found) problems.push({ where, migration, ...one });
+  }
+
+  // Without a transaction a failure in the middle would leave half a migration, so there is no middle.
+  for (const [migration, where] of apart) {
+    const all = scripts.filter((script) => script.migration === migration).flatMap((script) => script.statements);
+    if (all.length !== 1 || !all[0].some((t) => t.up === 'CONCURRENTLY')) {
+      problems.push({ where, migration, ...refuse('a migration with `transaction = false` holds one CREATE INDEX CONCURRENTLY and nothing else', 'transaction = false') });
+    }
   }
 
   // A migration that runs but was not read would pass unseen.
@@ -606,10 +830,7 @@ function sourcesOf(root) {
       const path = join(folder, name);
       if (statSync(path).isDirectory()) walk(path);
       // Tests too: a list of migrations can be brought from any file.
-      else if (/\.(ts|mts|cts|js|mjs|cjs)$/.test(name) && !/\.d\.ts$/.test(name)) {
-        const text = readFileSync(path, 'utf8');
-        if (/MigrationInterface|QueryRunner|migrations|synchronize|dropSchema|prototype|\bup\b/.test(text)) found.push({ path: relative(root, path), text });
-      }
+      else if (/\.([cm]?[jt]s|[jt]sx)$/.test(name) && !/\.d\.[cm]?ts$/.test(name)) found.push({ path: relative(root, path), text: readFileSync(path, 'utf8') });
     }
   };
   for (const folder of ['libs', 'apps']) if (existsSync(join(root, folder))) walk(join(root, folder));
