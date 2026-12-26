@@ -1,36 +1,39 @@
 - region "العربية":
   - paragraph: تذييل الصفحة
-  - heading "المشاريع" [level=2]
-  - list:
-    - listitem:
-      - link "المشاريع النشطة":
-        - /url: "#"
-    - listitem:
-      - link "التقارير":
-        - /url: "#"
-    - listitem:
-      - link "الأرشيف":
-        - /url: "#"
-  - heading "المساعدة" [level=2]
-  - list:
-    - listitem:
-      - link "الأسئلة الشائعة":
-        - /url: "#"
-    - listitem:
-      - link "إمكانية الوصول":
-        - /url: "#"
-    - listitem:
-      - link "تواصل معنا":
-        - /url: "#"
-  - heading "تواصل" [level=2]
-  - list:
-    - listitem:
-      - link "+00 000 000 0000":
-        - /url: "#"
-    - listitem:
-      - link "hello@example.com":
-        - /url: "#"
-    - listitem: السبت–الخميس، 10 ص – 8 م
+  - paragraph: اسم العلامة
+  - paragraph: نتابع كل طلب حتى يصل ردّه، ويبقى تاريخه محفوظًا.
+  - navigation "روابط التذييل":
+    - heading "المشاريع" [level=2]
+    - list:
+      - listitem:
+        - link "المشاريع النشطة":
+          - /url: "#"
+      - listitem:
+        - link "التقارير":
+          - /url: "#"
+      - listitem:
+        - link "الأرشيف":
+          - /url: "#"
+    - heading "المساعدة" [level=2]
+    - list:
+      - listitem:
+        - link "الأسئلة الشائعة":
+          - /url: "#"
+      - listitem:
+        - link "إمكانية الوصول":
+          - /url: "#"
+      - listitem:
+        - link "تواصل معنا":
+          - /url: "#"
+    - heading "تواصل" [level=2]
+    - list:
+      - listitem:
+        - link "+00 000 000 0000":
+          - /url: "#"
+      - listitem:
+        - link "hello@example.com":
+          - /url: "#"
+      - listitem: السبت–الخميس، 10 ص – 8 م
   - text: © 2027 اسم العلامة. جميع الحقوق محفوظة.
   - link "الخصوصية":
     - /url: "#"
@@ -42,37 +45,40 @@
     - /url: "#"
 - region "English":
   - paragraph: Footer
-  - heading "Projects" [level=2]
-  - list:
-    - listitem:
-      - link "Active projects":
-        - /url: "#"
-    - listitem:
-      - link "Reports":
-        - /url: "#"
-    - listitem:
-      - link "Archive":
-        - /url: "#"
-  - heading "Help" [level=2]
-  - list:
-    - listitem:
-      - link "FAQ":
-        - /url: "#"
-    - listitem:
-      - link "Accessibility":
-        - /url: "#"
-    - listitem:
-      - link "Contact us":
-        - /url: "#"
-  - heading "Contact" [level=2]
-  - list:
-    - listitem:
-      - link "+00 000 000 0000":
-        - /url: "#"
-    - listitem:
-      - link "hello@example.com":
-        - /url: "#"
-    - listitem: Sat–Thu, 10 AM – 8 PM
+  - paragraph: Brand name
+  - paragraph: We follow every request to its answer and keep its history.
+  - navigation "Footer links":
+    - heading "Projects" [level=2]
+    - list:
+      - listitem:
+        - link "Active projects":
+          - /url: "#"
+      - listitem:
+        - link "Reports":
+          - /url: "#"
+      - listitem:
+        - link "Archive":
+          - /url: "#"
+    - heading "Help" [level=2]
+    - list:
+      - listitem:
+        - link "FAQ":
+          - /url: "#"
+      - listitem:
+        - link "Accessibility":
+          - /url: "#"
+      - listitem:
+        - link "Contact us":
+          - /url: "#"
+    - heading "Contact" [level=2]
+    - list:
+      - listitem:
+        - link "+00 000 000 0000":
+          - /url: "#"
+      - listitem:
+        - link "hello@example.com":
+          - /url: "#"
+      - listitem: Sat–Thu, 10 AM – 8 PM
   - text: © 2027 Brand name. All rights reserved.
   - link "Privacy":
     - /url: "#"

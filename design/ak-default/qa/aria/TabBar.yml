@@ -5,6 +5,14 @@
     - button "بحث"
     - button "طلباتي، طلبان جديدان": طلباتي
     - button "حسابي"
+  - paragraph: "على الويب: روابط"
+  - navigation "أقسام الموقع":
+    - link "الرئيسية":
+      - /url: "#"
+    - link "طلباتي":
+      - /url: "#"
+    - link "حسابي":
+      - /url: "#"
 - region "English":
   - paragraph: Tab bar
   - navigation "Sections":
@@ -12,6 +20,14 @@
     - button "Search"
     - button "Requests, 2 new": Requests
     - button "Account"
+  - paragraph: "On the web: links"
+  - navigation "Site sections":
+    - link "Home":
+      - /url: "#"
+    - link "Requests":
+      - /url: "#"
+    - link "Account":
+      - /url: "#"
 - text: light
 - navigation "Sections":
   - button "Home"
