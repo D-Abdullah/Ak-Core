@@ -29,12 +29,12 @@ Today's state, and what waits for the owner: [STATUS.md](STATUS.md).
 
 ## Start in five minutes
 
-You need Git and Node 24. Docker with Compose v2 is needed to run the sample application, and `jq` for the guards.
+You need Git and Node 24. Docker with Compose v2 is needed to run the sample application, and `jq` for the guards. The `git switch` line below is temporary: it goes once version 2.0 is merged into `main`.
 
 ```bash
 git clone https://github.com/D-Abdullah/Ak-Core.git
 cd Ak-Core
-git switch agent/claude/ak-default-2.0   # temporary: drop this line once version 2.0 is merged into main
+git switch agent/claude/ak-default-2.0
 node tooling/validators/check-references.mjs
 ```
 
