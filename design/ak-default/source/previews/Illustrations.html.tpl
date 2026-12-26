@@ -11,6 +11,14 @@
   <p class="body-sm">{{t:يظهر أول طلب هنا فور وصوله، مع حالته وموعد الرد عليه.|The first request shows here as soon as it arrives, with its status and reply date.}}</p>
   <div class="ak-state__actions"><button class="ak-btn" data-variant="primary">{{icon:plus}}<span>{{t:إضافة طلب|Add a request}}</span></button></div>
 </section>
+<div class="pv-cards" data-ak-component="Illustration" data-ak-variant="set">
+  <figure class="pv-figure">{{illustration:error-load}}<figcaption class="body-sm">{{t:تعذّر تحميل الصفحة|The page did not load}}</figcaption></figure>
+  <figure class="pv-figure">{{illustration:offline}}<figcaption class="body-sm">{{t:لا يوجد اتصال|No connection}}</figcaption></figure>
+  <figure class="pv-figure">{{illustration:no-access}}<figcaption class="body-sm">{{t:لا تملك الصلاحية|No access}}</figcaption></figure>
+  <figure class="pv-figure">{{illustration:onboarding-send}}<figcaption class="body-sm">{{t:أرسل طلبك|Send your request}}</figcaption></figure>
+  <figure class="pv-figure">{{illustration:onboarding-follow}}<figcaption class="body-sm">{{t:تابِع مساره|Follow its way}}</figcaption></figure>
+  <figure class="pv-figure">{{illustration:onboarding-answer}}<figcaption class="body-sm">{{t:استلم الرد|Get the reply}}</figcaption></figure>
+</div>
 <figure class="pv-figure" data-ak-brand="demo-aubergine" data-ak-component="Illustration" data-ak-variant="brand">
   {{illustration:landing-hero}}
   <figcaption class="body-sm">{{t:الرسم نفسه بألوان علامة أخرى.|The same drawing in another brand.}}</figcaption>
@@ -19,4 +27,10 @@
 <!--MODES-->
 {{illustration:landing-hero}}
 {{illustration:empty-requests}}
+{{illustration:error-load}}
+{{illustration:offline}}
+{{illustration:no-access}}
+{{illustration:onboarding-send}}
+{{illustration:onboarding-follow}}
+{{illustration:onboarding-answer}}
 <!--/MODES-->

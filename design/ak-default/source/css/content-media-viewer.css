@@ -1,0 +1,25 @@
+/* ── MediaViewer: a large view of pictures and video over the page, built on the dialog (focus stays inside, Escape closes).
+   It adds the counter, zoom, previous and next, and the loading and error state of one item. It does not load or play anything itself. ── */
+dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, which would show a closed dialog */
+.ak-dialog.ak-viewer { inline-size: min(100% - var(--space-16), var(--container-content)); max-block-size: calc(100% - var(--space-16)); }
+.ak-viewer__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm) var(--space-inline-md); padding: var(--space-inset-sm) var(--space-inset-md); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); }
+.ak-viewer__bar > h2 { flex: 1 1 var(--space-128); margin: 0; min-inline-size: 0; overflow-wrap: anywhere; }
+.ak-viewer__count { margin: 0; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.ak-viewer__tools { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); }
+.ak-viewer__stage { display: grid; grid-template-columns: minmax(0, 1fr); min-block-size: var(--space-128); overflow: auto; overscroll-behavior: contain; background: var(--color-bg-surface-sunken); touch-action: pan-y pinch-zoom; }
+.ak-viewer__stage:focus-visible { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: calc(var(--border-width-focus) * -1); box-shadow: none; }
+.ak-viewer__slide { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: var(--space-stack-sm); margin: 0; padding: var(--space-inset-md); }
+.ak-viewer__slide[hidden] { display: none; }
+.ak-viewer__media { display: grid; grid-template-columns: minmax(0, 1fr); inline-size: min(100%, var(--size-dialog-md)); }
+.ak-viewer__media > :is(img, video, .ak-illustration) { inline-size: 100%; block-size: auto; }
+.ak-viewer__slide > figcaption { color: var(--color-text-secondary); text-align: center; overflow-wrap: anywhere; }
+/* zoomed: the picture is twice as large and the stage scrolls; a finger moves the picture instead of changing it */
+.ak-viewer[data-zoom="2"] .ak-viewer__stage { touch-action: auto; cursor: grab; }
+.ak-viewer[data-zoom="2"] .ak-viewer__slide { justify-content: start; }
+.ak-viewer[data-zoom="2"] .ak-viewer__media { zoom: 2; }
+.ak-viewer__state { display: none; justify-items: center; gap: var(--space-stack-sm); text-align: center; }
+.ak-viewer__state > p { margin: 0; }
+.ak-viewer__slide[data-state="loading"] > .ak-viewer__state[data-for="loading"], .ak-viewer__slide[data-state="error"] > .ak-viewer__state[data-for="error"] { display: grid; }
+.ak-viewer__slide[data-state] > .ak-viewer__media { display: none; }
+.ak-viewer__nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-inline-md); padding: var(--space-inset-sm) var(--space-inset-md); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
+@media print { dialog.ak-viewer { display: none; } }

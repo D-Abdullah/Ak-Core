@@ -14,6 +14,12 @@ The files are decoration and hidden from screen readers. If a drawing tells some
 | --- | --- | --- | --- |
 | `empty-requests.svg` | 240 × 180 | The tube, an empty tray, a stamp that waits | Empty state |
 | `landing-hero.svg` | 640 × 480 | A request goes in, travels, has its place on the shelf; the answer arrives | Top of a landing page |
+| `error-load.svg` | 240 × 180 | The tube broken in the middle, the capsule beside it | Error state: a page or a list that could not load |
+| `offline.svg` | 240 × 180 | The tube taken apart, the capsule waiting | Offline state |
+| `no-access.svg` | 240 × 180 | A closed cabinet with its lock | Permission state |
+| `onboarding-send.svg` | 240 × 180 | A sheet going into the counter | First step: send a request |
+| `onboarding-follow.svg` | 240 × 180 | The capsule on its way past three places | Second step: follow it |
+| `onboarding-answer.svg` | 240 × 180 | The reply arrives in a tray | Third step: get the reply |
 
 ## Rules for a new drawing
 

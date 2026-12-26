@@ -3,6 +3,7 @@
   border: var(--border-width-default) solid var(--card-border); border-radius: var(--radius-card); min-inline-size: 0; }
 .ak-card > * { margin: 0; }
 .ak-card__media { margin: calc(var(--space-inset-md) * -1) calc(var(--space-inset-md) * -1) 0; aspect-ratio: 16 / 9; border-start-start-radius: inherit; border-start-end-radius: inherit; background: var(--color-bg-surface-sunken); display: grid; place-items: center; color: var(--color-text-muted); overflow: hidden; }
+.ak-card__media > .ak-illustration { inline-size: 100%; block-size: 100%; }
 .ak-card__meta { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); align-items: center; color: var(--color-text-secondary); }
 .ak-card__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-inline-sm); padding-block-start: var(--space-stack-sm); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
 .ak-card__link { color: inherit; text-decoration: none; }
@@ -19,6 +20,7 @@
 .ak-list { margin: 0; padding: 0; list-style: none; background: var(--color-bg-surface); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); overflow: hidden; }
 .ak-list__item { display: flex; align-items: center; gap: var(--space-inline-md); min-block-size: var(--density-row-height); padding: var(--space-inset-sm) var(--density-inset); }
 .ak-list__item + .ak-list__item { border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
+a.ak-list__text { min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); align-content: center; } /* a row link is a full touch target */
 .ak-list__text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); flex: 1; min-inline-size: 0; }
 .ak-list__text > * { margin: 0; min-inline-size: 0; overflow-wrap: anywhere; } /* list text wraps; nothing is cut off */
 .ak-list__text > :last-child:not(:first-child) { color: var(--color-text-secondary); }
@@ -36,6 +38,10 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 /* 1.0.1 (DA2-1): the high-contrast modes have no neutral fill, so the neutral tone gets an edge there (--ak-hc-edge), alone and in a group */
 .ak-avatar[data-tone="neutral"] { background: var(--color-bg-active); box-shadow: inset 0 0 0 var(--ak-hc-edge, 0px) var(--color-border-strong); }
 .ak-avatar__status { position: absolute; inset-block-end: 0; inset-inline-end: 0; inline-size: calc(var(--avatar) * 0.3); block-size: calc(var(--avatar) * 0.3); border-radius: var(--radius-full); background: var(--color-feedback-success-icon); box-shadow: 0 0 0 var(--border-width-control) var(--color-bg-surface); }
+/* the photo slot: an uploaded picture lies over the initials. The component takes a picture that does not load out again (see the script of the card) */
+.ak-avatar__photo { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border-radius: inherit; object-fit: cover; }
+.ak-avatar__photo ~ .ak-avatar__status, .ak-avatar__status { z-index: var(--z-raised); }
+.ak-photo__sky { fill: var(--color-accent-subtle); } .ak-photo__sun { fill: var(--color-signature-fill); } .ak-photo__far { fill: var(--color-dataviz-cat-1); } .ak-photo__near { fill: var(--color-text-secondary); }
 .ak-avatars { display: inline-flex; }
 /* 1.0.1 (DA2-1): an avatar in a group keeps the ring of a single one, inside the separator; the overlap was 25 % and cut two-letter initials in every mode */
 .ak-avatars > .ak-avatar { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-accent-subtle-border), 0 0 0 var(--border-width-control) var(--color-bg-surface); }

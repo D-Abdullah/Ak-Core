@@ -763,6 +763,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
   border: var(--border-width-default) solid var(--card-border); border-radius: var(--radius-card); min-inline-size: 0; }
 .ak-card > * { margin: 0; }
 .ak-card__media { margin: calc(var(--space-inset-md) * -1) calc(var(--space-inset-md) * -1) 0; aspect-ratio: 16 / 9; border-start-start-radius: inherit; border-start-end-radius: inherit; background: var(--color-bg-surface-sunken); display: grid; place-items: center; color: var(--color-text-muted); overflow: hidden; }
+.ak-card__media > .ak-illustration { inline-size: 100%; block-size: 100%; }
 .ak-card__meta { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); align-items: center; color: var(--color-text-secondary); }
 .ak-card__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-inline-sm); padding-block-start: var(--space-stack-sm); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
 .ak-card__link { color: inherit; text-decoration: none; }
@@ -779,6 +780,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-list { margin: 0; padding: 0; list-style: none; background: var(--color-bg-surface); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); overflow: hidden; }
 .ak-list__item { display: flex; align-items: center; gap: var(--space-inline-md); min-block-size: var(--density-row-height); padding: var(--space-inset-sm) var(--density-inset); }
 .ak-list__item + .ak-list__item { border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
+a.ak-list__text { min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); align-content: center; } /* a row link is a full touch target */
 .ak-list__text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); flex: 1; min-inline-size: 0; }
 .ak-list__text > * { margin: 0; min-inline-size: 0; overflow-wrap: anywhere; } /* list text wraps; nothing is cut off */
 .ak-list__text > :last-child:not(:first-child) { color: var(--color-text-secondary); }
@@ -796,6 +798,10 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 /* 1.0.1 (DA2-1): the high-contrast modes have no neutral fill, so the neutral tone gets an edge there (--ak-hc-edge), alone and in a group */
 .ak-avatar[data-tone="neutral"] { background: var(--color-bg-active); box-shadow: inset 0 0 0 var(--ak-hc-edge, 0px) var(--color-border-strong); }
 .ak-avatar__status { position: absolute; inset-block-end: 0; inset-inline-end: 0; inline-size: calc(var(--avatar) * 0.3); block-size: calc(var(--avatar) * 0.3); border-radius: var(--radius-full); background: var(--color-feedback-success-icon); box-shadow: 0 0 0 var(--border-width-control) var(--color-bg-surface); }
+/* the photo slot: an uploaded picture lies over the initials. The component takes a picture that does not load out again (see the script of the card) */
+.ak-avatar__photo { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border-radius: inherit; object-fit: cover; }
+.ak-avatar__photo ~ .ak-avatar__status, .ak-avatar__status { z-index: var(--z-raised); }
+.ak-photo__sky { fill: var(--color-accent-subtle); } .ak-photo__sun { fill: var(--color-signature-fill); } .ak-photo__far { fill: var(--color-dataviz-cat-1); } .ak-photo__near { fill: var(--color-text-secondary); }
 .ak-avatars { display: inline-flex; }
 /* 1.0.1 (DA2-1): an avatar in a group keeps the ring of a single one, inside the separator; the overlap was 25 % and cut two-letter initials in every mode */
 .ak-avatars > .ak-avatar { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-accent-subtle-border), 0 0 0 var(--border-width-control) var(--color-bg-surface); }
@@ -920,6 +926,43 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-treeitem[data-active] > .ak-treeitem__row { box-shadow: 0 0 0 var(--border-width-focus) var(--color-focus-ring); }
 .ak-treeitem__count { margin-inline-start: auto; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 
+
+/* ── Long text (articles, legal pages): .ak-byline, .ak-prose, .ak-toc and the .ak-article that puts the contents beside the text ── */
+.ak-byline { display: flex; align-items: center; gap: var(--space-inline-sm); min-inline-size: 0; }
+.ak-byline > p { display: grid; margin: 0; min-inline-size: 0; overflow-wrap: anywhere; }
+.ak-byline__name { font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
+.ak-byline__meta { color: var(--color-text-secondary); }
+.ak-article { container: ak-article / inline-size; }
+.ak-article__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-lg) var(--space-inline-lg); align-items: start; }
+.ak-toc { padding: var(--space-inset-sm) var(--space-inset-md); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-card); overflow-wrap: anywhere; }
+.ak-toc__title { margin: 0; }
+.ak-toc ol { margin: 0; padding: 0; list-style: none; }
+.ak-toc a { display: flex; align-items: center; min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); padding-inline-start: var(--space-inset-sm); border-inline-start: var(--border-width-strong) solid transparent; }
+.ak-toc a[aria-current] { border-inline-start-color: var(--color-action-primary-bg); font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
+@container ak-article (min-width: 768px) {
+  .ak-article__grid { grid-template-columns: calc(var(--space-160) + var(--space-64)) minmax(0, 1fr); }
+  .ak-toc { position: sticky; inset-block-start: var(--space-16); } /* follows the reader, without script */
+}
+.ak-prose { min-inline-size: 0; max-inline-size: var(--container-prose); color: var(--color-text-primary); overflow-wrap: anywhere; }
+.ak-prose:lang(ar) { max-inline-size: var(--container-prose-ar); }
+.ak-prose > * { margin-block: 0 var(--space-stack-md); margin-inline: 0; }
+.ak-prose > :is(h2, h3, h4) { margin-block: var(--space-stack-lg) var(--space-stack-sm); scroll-margin-block-start: var(--space-16); }
+.ak-prose > :first-child { margin-block-start: 0; }
+.ak-prose > :is(ul, ol) { padding-inline-start: var(--space-24); }
+.ak-prose li + li { margin-block-start: var(--space-4); }
+.ak-prose > blockquote { padding-inline-start: var(--space-inset-md); border-inline-start: var(--border-width-strong) solid var(--color-border-strong); color: var(--color-text-secondary); }
+.ak-prose blockquote > p { margin: 0; }
+.ak-prose__note { padding: var(--space-inset-sm) var(--space-inset-md); border: var(--border-width-hairline) solid var(--color-feedback-info-border); border-radius: var(--radius-card); background: var(--color-feedback-info-bg); }
+.ak-prose > figure { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-stack-xs); }
+.ak-prose figcaption { color: var(--color-text-secondary); text-align: center; }
+.ak-prose__footnotes { padding-block-start: var(--space-stack-sm); border-block-start: var(--border-width-hairline) solid var(--color-border-default); color: var(--color-text-secondary); }
+.ak-prose__footnotes ol { margin: 0; padding-inline-start: var(--space-24); }
+.ak-prose__footnotes a { display: inline-block; min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); }
+@media print {
+  .ak-article__grid { grid-template-columns: minmax(0, 1fr); } .ak-toc { position: static; break-inside: avoid; }
+  .ak-prose > :is(h2, h3, h4) { break-after: avoid; } .ak-prose > :is(figure, blockquote), .ak-prose__note, .ak-prose tr { break-inside: avoid; }
+}
+.ak-prose sup > a { display: inline-block; min-inline-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); text-align: center; }
 /* ── KPI stat ── */
 .ak-kpi { display: grid; gap: var(--space-stack-xs); align-content: start; padding: var(--space-inset-md); background: var(--color-bg-surface-raised); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); min-inline-size: 0; }
 .ak-kpi > * { margin: 0; }
@@ -1024,7 +1067,8 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-code { position: relative; margin: 0; background: var(--color-bg-surface-sunken); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); direction: ltr; text-align: start; overflow: hidden; }
 .ak-code__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-inline-sm); padding-block: var(--space-4); padding-inline: var(--space-inset-sm) var(--space-4); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); color: var(--color-text-secondary); }
 .ak-code pre { margin: 0; padding: var(--space-inset-sm); overflow: auto; font-family: var(--font-mono); font-size: var(--font-size-mono-md); line-height: var(--line-height-relaxed); color: var(--color-text-primary); tab-size: 2; }
-.ak-code pre:focus-visible { outline-offset: calc(var(--border-width-focus) * -1); }
+/* the card clips what is outside it, so the ring of the scroll area is an outline inside */
+.ak-code pre:focus-visible { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: calc(var(--border-width-focus) * -1); box-shadow: none; }
 .ak-code .tk-key { color: var(--color-dataviz-cat-1); } .ak-code .tk-str { color: var(--color-feedback-success-text); } .ak-code .tk-com { color: var(--color-text-muted); font-style: italic; }
 .ak-option[aria-disabled="true"] { color: var(--color-text-disabled); cursor: not-allowed; }
 
@@ -1219,16 +1263,16 @@ dialog.ak-consent:not([open]) { display: none; }
   .ak-sidepanel__footer > .ak-btn { flex: 1 1 auto; inline-size: auto; }
   .ak-consent { box-sizing: border-box; max-block-size: calc(100% - var(--space-16)); overflow: auto; overscroll-behavior: contain; }
 }
-/* ── Assistant chat ── */
+/* ── Chat: one message style for two cards. AssistantChat is a person and an AI (data-from "user" and "assistant"), ChatThread is people (data-from "me" and "them"). ── */
 .ak-chat { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-stack-sm); max-inline-size: var(--size-chat); background: var(--color-bg-surface); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); overflow: hidden; }
-.ak-chat__log { display: grid; gap: var(--space-stack-md); padding: var(--space-inset-md); overflow: auto; align-content: start; }
-.ak-msg { display: grid; gap: var(--space-4); max-inline-size: 85%; }
+.ak-chat__log { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-md); padding: var(--space-inset-md); overflow: auto; align-content: start; }
+.ak-msg { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); max-inline-size: 85%; min-inline-size: 0; overflow-wrap: anywhere; }
 .ak-msg > * { margin: 0; }
 .ak-msg__bubble { padding: var(--space-inset-sm) var(--space-inset-md); border-radius: var(--radius-card); background: var(--color-bg-surface-sunken); color: var(--color-text-primary); display: grid; gap: var(--space-stack-xs); }
 .ak-msg__bubble > * { margin: 0; }
-.ak-msg[data-from="user"] { justify-self: end; }
-.ak-msg[data-from="user"] .ak-msg__bubble { background: var(--color-accent-subtle); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-accent-subtle-border); border-end-end-radius: var(--radius-xs); }
-.ak-msg[data-from="assistant"] .ak-msg__bubble { border-end-start-radius: var(--radius-xs); }
+.ak-msg:is([data-from="user"], [data-from="me"]) { justify-self: end; }
+.ak-msg:is([data-from="user"], [data-from="me"]) .ak-msg__bubble { background: var(--color-accent-subtle); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-accent-subtle-border); border-end-end-radius: var(--radius-xs); }
+.ak-msg:is([data-from="assistant"], [data-from="them"]) .ak-msg__bubble { border-end-start-radius: var(--radius-xs); }
 .ak-msg__who { display: flex; align-items: center; gap: var(--space-inline-xs); color: var(--color-text-muted); }
 .ak-msg__who > .ak-icon { --density-icon-size: var(--size-icon-sm); color: var(--color-signature-text); }
 .ak-msg__sources { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); margin: 0; padding: 0; list-style: none; }
@@ -1248,6 +1292,34 @@ dialog.ak-consent:not([open]) { display: none; }
 .ak-chat__suggest > button:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
 .ak-chat__suggest > button:focus-visible { box-shadow: 0 0 0 var(--border-width-focus) var(--color-focus-ring); }
 
+
+/* ── ChatThread: what a conversation between people adds ── */
+.ak-thread { grid-template-rows: none; grid-template-columns: minmax(0, 1fr); }
+.ak-thread__head { display: flex; align-items: center; gap: var(--space-inline-md); padding: var(--space-inset-sm) var(--space-inset-md); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); }
+.ak-thread__head > div { min-inline-size: 0; overflow-wrap: anywhere; }
+.ak-thread__head :is(h3, p) { margin: 0; }
+.ak-thread__head p { color: var(--color-text-secondary); }
+.ak-thread .ak-chat__log { max-block-size: calc(var(--size-chart) * 2); overscroll-behavior: contain; }
+.ak-thread .ak-chat__log:focus-visible { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: calc(var(--border-width-focus) * -1); box-shadow: none; }
+.ak-thread__day { display: flex; align-items: center; gap: var(--space-inline-sm); margin: 0; color: var(--color-text-muted); text-align: center; }
+.ak-thread__day::before, .ak-thread__day::after { content: ""; flex: 1; border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
+.ak-thread__system { justify-self: center; margin: 0; color: var(--color-text-secondary); text-align: center; overflow-wrap: anywhere; }
+.ak-msg__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-xs) var(--space-inline-sm); color: var(--color-text-muted); }
+.ak-msg[data-from="me"] .ak-msg__meta { justify-content: flex-end; }
+.ak-msg__failed { display: inline-flex; align-items: center; gap: var(--space-inline-xs); color: var(--color-feedback-danger-text); }
+.ak-msg__failed > .ak-icon { --density-icon-size: var(--size-icon-sm); color: var(--color-feedback-danger-icon); }
+.ak-msg[data-state="failed"] .ak-msg__bubble { box-shadow: inset 0 0 0 var(--border-width-control) var(--color-feedback-danger-border); }
+.ak-msg__quote { margin: 0; padding-inline-start: var(--space-inset-sm); border-inline-start: var(--border-width-strong) solid var(--color-border-strong); color: var(--color-text-secondary); }
+.ak-msg__file { display: flex; align-items: center; gap: var(--space-inline-sm); min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); padding: var(--space-4) var(--space-inset-sm); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-control); background: var(--color-bg-surface); color: var(--color-text-primary); }
+.ak-msg__file > .ak-icon { flex: none; }
+.ak-msg__file > span { min-inline-size: 0; }
+.ak-msg__text { white-space: pre-line; }
+.ak-msg[data-from="them"] { justify-self: start; }
+.ak-thread__new { justify-self: center; }
+.ak-thread__new[hidden], .ak-thread__replying[hidden] { display: none; }
+.ak-thread__replying { display: flex; align-items: center; justify-content: space-between; gap: var(--space-inline-sm); color: var(--color-text-secondary); }
+.ak-thread__replying > p { margin: 0; min-inline-size: 0; overflow-wrap: anywhere; }
+@media print { .ak-thread .ak-chat__log { max-block-size: none; overflow: visible; } .ak-thread .ak-chat__composer { display: none; } .ak-msg { break-inside: avoid; } }
 /* ═════════════ Batch 5 — Web marketing blocks ═════════════ */
 
 /* ── Section header ── */
@@ -1441,11 +1513,28 @@ dialog.ak-consent:not([open]) { display: none; }
   .ak-ledger, .ak-close, .ak-ledger li { grid-template-columns: minmax(0, 1fr); }
   .ak-ledger li > * { grid-area: auto; }
 }
-/* ── Media placeholder (never stock photos in the system) ── */
+/* ── Media frame for a picture, a drawing or a scene (never a grey box, never a stock photo) ── */
 .ak-media { display: grid; place-items: center; background: var(--color-bg-surface-sunken); color: var(--color-text-muted); border-radius: var(--radius-card); aspect-ratio: 4 / 3; box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-subtle); overflow: hidden; }
 .ak-media[data-ratio="wide"] { aspect-ratio: 16 / 9; }
 .ak-media[data-ratio="square"] { aspect-ratio: 1; }
 
+.ak-media:has(> .ak-scene) { aspect-ratio: auto; place-items: stretch; align-content: center; padding: var(--space-inset-sm); }
+.ak-media > .ak-illustration { inline-size: 100%; block-size: 100%; }
+/* A scene: a small piece of a product, built from real words, statuses and bars. It is a picture: the element around it gives it its name */
+.ak-scene { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-stack-xs); box-sizing: border-box; min-inline-size: 0; padding: var(--space-inset-sm);
+  background: var(--color-bg-surface); color: var(--color-text-primary); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-control); text-align: start; overflow-wrap: anywhere; }
+.ak-scene__title { font-weight: var(--font-weight-semibold); }
+.ak-scene__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4) var(--space-inline-sm); padding-block-start: var(--space-4); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
+.ak-scene__stat { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-inline-xs); color: var(--color-text-secondary); }
+.ak-scene__num { font-size: var(--font-size-heading-lg); color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+.ak-scene__bars { display: flex; align-items: flex-end; gap: var(--space-4); block-size: var(--space-64); }
+.ak-scene__bars > i { flex: 1; block-size: 25%; border-start-start-radius: var(--radius-xs); border-start-end-radius: var(--radius-xs); background: var(--color-dataviz-cat-1); }
+.ak-scene__bars > i[data-h="2"] { block-size: 45%; }
+.ak-scene__bars > i[data-h="3"] { block-size: 60%; }
+.ak-scene__bars > i[data-h="4"] { block-size: 80%; }
+.ak-scene__bars > i[data-h="5"] { block-size: 100%; }
+.ak-scene__bars > i[data-mark] { background: var(--color-signature-fill); }
+@media (forced-colors: active) { .ak-scene__bars > i, .ak-scene__bars > i[data-mark] { background: CanvasText; } }
 /* ── Feature grid: one lead feature + supporting list (avoids identical card rows) ── */
 .ak-features { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-inline-xl); align-items: start; }
 .ak-features__lead { display: grid; gap: var(--space-stack-sm); padding: var(--space-inset-lg); border-radius: var(--radius-card); background: var(--color-bg-surface-raised); border: var(--border-width-default) solid var(--color-border-default); }
@@ -1564,27 +1653,52 @@ dialog.ak-consent:not([open]) { display: none; }
 .ak-gallery figcaption { color: var(--color-text-muted); }
 @media (max-width: 767px) { .ak-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+/* tiles of one row are equally tall when a scene, not a fixed ratio, gives the height */
+.ak-gallery:has(.ak-scene) { align-items: stretch; }
+.ak-gallery figure:has(.ak-scene) { grid-template-rows: minmax(0, 1fr) auto; block-size: 100%; }
+.ak-gallery button:has(.ak-scene) { display: grid; }
+.ak-gallery > li button > .ak-media:has(> .ak-scene) { aspect-ratio: auto; }
+.ak-gallery figcaption { overflow-wrap: anywhere; }
+/* a set of pictures of equal weight: no lead picture */
+.ak-gallery[data-ak-variant="openers"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ak-gallery[data-ak-variant="openers"] > li:first-child { grid-column: auto; }
+.ak-gallery[data-ak-variant="openers"] > li button > .ak-media { aspect-ratio: 4 / 3; }
+@media (max-width: 767px) { .ak-gallery[data-ak-variant="openers"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* ── Video shell ── */
-.ak-video { display: grid; gap: var(--space-stack-xs); }
+.ak-video { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-xs); margin: 0; }
 .ak-video > * { margin: 0; }
 .ak-video__frame { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-card); background: var(--color-bg-surface-sunken); overflow: hidden; display: grid; place-items: center; box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-subtle); }
 .ak-video__play { all: unset; display: inline-flex; align-items: center; box-sizing: border-box; min-block-size: max(var(--size-target-pointer), var(--ak-hit, 0px)); gap: var(--space-inline-sm); padding: var(--space-inset-sm) var(--space-inset-md); border-radius: var(--radius-pill); background: var(--color-bg-inverse); color: var(--color-text-inverse); cursor: pointer; font-family: var(--font-text); }
 .ak-video__play:focus-visible { box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
 .ak-video__play > .ak-icon { fill: currentColor; }
+/* a drawing or a picture as the poster: the play button stays in the lower start corner and leaves the subject free */
+.ak-video__frame[data-ak-poster] { place-items: end start; }
+.ak-video__frame[data-ak-poster] > :is(img, .ak-illustration) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.ak-video__frame[data-ak-poster] > .ak-illustration { block-size: calc(100% - var(--space-64)); } /* a drawing ends above the button */
+.ak-video__frame[data-ak-poster] > .ak-video__play { position: relative; margin: var(--space-inset-sm); }
 .ak-video__meta { display: flex; flex-wrap: wrap; gap: var(--space-inline-md); color: var(--color-text-secondary); }
 
 /* ── Map card (static preview, no embed until consent) ── */
 .ak-mapcard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); overflow: hidden; background: var(--color-bg-surface-raised); }
-.ak-mapcard__map { position: relative; min-block-size: calc(var(--size-chart) - var(--space-16)); background-color: var(--color-bg-surface-sunken);
-  background-image: linear-gradient(var(--color-border-subtle) var(--border-width-hairline), transparent var(--border-width-hairline)), linear-gradient(90deg, var(--color-border-subtle) var(--border-width-hairline), transparent var(--border-width-hairline)); /* ak-lint: physical a repeating map grid looks the same in both directions */
-  background-size: var(--space-24) var(--space-24); display: grid; place-items: center; }
-.ak-mapcard__pin { display: grid; place-items: center; inline-size: var(--space-40); block-size: var(--space-40); border-radius: var(--radius-full); background: var(--color-action-primary-bg); color: var(--color-text-on-accent); box-shadow: var(--elevation-overlay); }
+.ak-mapcard__map { position: relative; min-block-size: calc(var(--size-chart) - var(--space-16)); background: var(--color-bg-surface-sunken); display: grid; place-items: center; overflow: hidden; }
+/* a drawn, neutral place. It is not mirrored right to left: a map keeps its directions */
+.ak-map { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.ak-map__water { fill: var(--color-accent-subtle); }
+.ak-map__park { fill: var(--color-feedback-success-bg); stroke: var(--color-feedback-success-border); }
+.ak-map__block { fill: var(--color-bg-surface); stroke: var(--color-border-default); }
+.ak-map__road { fill: none; stroke: var(--color-bg-surface-raised); stroke-width: var(--space-12); }
+.ak-map__lane { fill: none; stroke: var(--color-border-strong); stroke-width: var(--border-width-strong); }
+.ak-map__tree { fill: none; stroke: var(--color-feedback-success-icon); stroke-width: var(--space-8); stroke-linecap: round; }
+@media (forced-colors: active) { .ak-map path { fill: Canvas; stroke: CanvasText; } .ak-map .ak-map__road, .ak-map .ak-map__lane, .ak-map .ak-map__tree { fill: none; } }
+.ak-mapcard__sample { position: absolute; inset-block-end: var(--space-8); inset-inline-start: var(--space-8); max-inline-size: calc(100% - var(--space-16)); padding: var(--space-2) var(--space-8); border-radius: var(--radius-pill); background: var(--color-bg-surface); border: var(--border-width-hairline) solid var(--color-border-default); color: var(--color-text-secondary); }
+.ak-mapcard__pin { position: relative; display: grid; place-items: center; inline-size: var(--space-40); block-size: var(--space-40); border-radius: var(--radius-full); background: var(--color-action-primary-bg); color: var(--color-text-on-accent); box-shadow: var(--elevation-overlay); }
 .ak-mapcard__body { display: grid; gap: var(--space-stack-sm); padding: var(--space-inset-md); align-content: start; }
 .ak-mapcard__body > * { margin: 0; }
 .ak-mapcard__body address { font-style: normal; color: var(--color-text-secondary); }
 .ak-mapcard__note { color: var(--color-text-muted); }
 @media (max-width: 767px) { .ak-mapcard { grid-template-columns: minmax(0, 1fr); } }
-
+.ak-gallery button > .ak-gallery__label { display: block; padding-block-start: var(--space-4); color: var(--color-text-muted); overflow-wrap: anywhere; }
 /* ═════════════ Batch 6 — APP patterns (Expo / React Native reference) ═════════════ */
 
 /* ── Scaffold with safe areas ── */
@@ -1824,6 +1938,56 @@ dialog.ak-consent:not([open]) { display: none; }
 /* Forced colours: the same drawing in system colours, without shade */
 @media (forced-colors: active) { .ak-illustration { --color-text-primary: CanvasText; --color-border-strong: CanvasText; --color-bg-surface-raised: Canvas; --color-bg-surface-sunken: Canvas; --color-accent-subtle: Canvas;
   --color-action-primary-bg: Highlight; --color-text-on-accent: HighlightText; --color-signature-fill: CanvasText; --color-scrim: transparent; } }
+/* ── CardRail: a row of cards that scrolls sideways and snaps to a card. It never moves by itself. Without script it is a plain scroll
+   area that the keyboard and a finger can move; the script adds the two buttons and the position. It holds any card and styles none. ── */
+.ak-rail { container: ak-rail / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-xs); min-inline-size: 0; }
+.ak-rail > * { margin: 0; }
+.ak-rail__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-inline-md); }
+.ak-rail__head > * { margin: 0; min-inline-size: 0; overflow-wrap: anywhere; }
+.ak-rail__controls { display: none; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); }
+.ak-rail[data-ready] .ak-rail__controls { display: flex; }
+.ak-rail__count { margin: 0; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+/* the next card peeks in at the end side: that is the visible sign that there is more. The padding keeps a focus ring inside the scroll area */
+.ak-rail__track { display: grid; grid-auto-flow: column; grid-auto-columns: min(85%, calc(var(--space-160) + var(--space-96))); gap: var(--space-inline-md); margin: 0;
+  padding: var(--space-4) var(--space-4) var(--space-inset-sm); list-style: none; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline mandatory; scroll-padding-inline: var(--space-4); }
+.ak-rail__track > li { display: grid; min-inline-size: 0; scroll-snap-align: start; }
+.ak-rail__track > li > * { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) { .ak-rail__track { scroll-behavior: smooth; } }
+/* a wide place shows all cards as a grid: nothing scrolls, so the buttons and the position go away */
+@container ak-rail (min-width: 768px) {
+  .ak-rail[data-ak-variant="grid"] .ak-rail__track { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-160) + var(--space-64)), 1fr)); grid-auto-columns: auto; overflow: visible; }
+  .ak-rail[data-ak-variant="grid"] .ak-rail__controls { display: none; }
+}
+@media print {
+  .ak-rail__track { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+  .ak-rail .ak-rail__controls { display: none; }
+  .ak-rail__track > li { break-inside: avoid; }
+}
+/* ── MediaViewer: a large view of pictures and video over the page, built on the dialog (focus stays inside, Escape closes).
+   It adds the counter, zoom, previous and next, and the loading and error state of one item. It does not load or play anything itself. ── */
+dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, which would show a closed dialog */
+.ak-dialog.ak-viewer { inline-size: min(100% - var(--space-16), var(--container-content)); max-block-size: calc(100% - var(--space-16)); }
+.ak-viewer__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm) var(--space-inline-md); padding: var(--space-inset-sm) var(--space-inset-md); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); }
+.ak-viewer__bar > h2 { flex: 1 1 var(--space-128); margin: 0; min-inline-size: 0; overflow-wrap: anywhere; }
+.ak-viewer__count { margin: 0; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.ak-viewer__tools { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); }
+.ak-viewer__stage { display: grid; grid-template-columns: minmax(0, 1fr); min-block-size: var(--space-128); overflow: auto; overscroll-behavior: contain; background: var(--color-bg-surface-sunken); touch-action: pan-y pinch-zoom; }
+.ak-viewer__stage:focus-visible { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: calc(var(--border-width-focus) * -1); box-shadow: none; }
+.ak-viewer__slide { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: var(--space-stack-sm); margin: 0; padding: var(--space-inset-md); }
+.ak-viewer__slide[hidden] { display: none; }
+.ak-viewer__media { display: grid; grid-template-columns: minmax(0, 1fr); inline-size: min(100%, var(--size-dialog-md)); }
+.ak-viewer__media > :is(img, video, .ak-illustration) { inline-size: 100%; block-size: auto; }
+.ak-viewer__slide > figcaption { color: var(--color-text-secondary); text-align: center; overflow-wrap: anywhere; }
+/* zoomed: the picture is twice as large and the stage scrolls; a finger moves the picture instead of changing it */
+.ak-viewer[data-zoom="2"] .ak-viewer__stage { touch-action: auto; cursor: grab; }
+.ak-viewer[data-zoom="2"] .ak-viewer__slide { justify-content: start; }
+.ak-viewer[data-zoom="2"] .ak-viewer__media { zoom: 2; }
+.ak-viewer__state { display: none; justify-items: center; gap: var(--space-stack-sm); text-align: center; }
+.ak-viewer__state > p { margin: 0; }
+.ak-viewer__slide[data-state="loading"] > .ak-viewer__state[data-for="loading"], .ak-viewer__slide[data-state="error"] > .ak-viewer__state[data-for="error"] { display: grid; }
+.ak-viewer__slide[data-state] > .ak-viewer__media { display: none; }
+.ak-viewer__nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-inline-md); padding: var(--space-inset-sm) var(--space-inset-md); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
+@media print { dialog.ak-viewer { display: none; } }
 /* ── skip link and visitor preferences (component layer) ── */
 /* The first stop of a page: <a class="ak-skip-link ak-sr-only">. It is visually hidden until it has the focus, then it lies over the start corner.
    The target is <main id="…" tabindex="-1">. */

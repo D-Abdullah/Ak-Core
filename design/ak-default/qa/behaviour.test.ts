@@ -627,4 +627,85 @@ for (const lang of ['en', 'ar']) for (const width of [360, 320]) {
 // ── T2.3: the chart adapter
 await chartCases(browser, check, DS);
 
+// ── T2.4: card rail — the buttons and the keys move one card in both directions and say the position; without the script the row still scrolls
+for (const [lang, forward, words] of [['en', 'ArrowRight', 'Card 2 of 8'], ['ar', 'ArrowLeft', 'البطاقة 2 من 8']]) {
+  const p = await browser.newPage({ viewport: { width: 360, height: 800 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'CardRail', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const rail = p.locator(`.pv-panel[lang="${lang}"] [data-ak-variant="scroll"]`), track = rail.locator('.ak-rail__track'), [back, on] = [rail.locator('[data-ak-rail-step="-1"]'), rail.locator('[data-ak-rail-step="1"]')], said = rail.locator('[role="status"]');
+  const state = async () => ({ at: await track.evaluate((t: Element) => Math.round(Math.abs(t.scrollLeft))), said: await said.textContent(), back: await back.getAttribute('aria-disabled'), on: await on.getAttribute('aria-disabled') });
+  const first = await state(); await on.click(); await p.waitForTimeout(150); const second = await state(); await back.click(); await p.waitForTimeout(150); const again = await state();
+  await track.focus(); await p.keyboard.press(forward); await p.waitForTimeout(150); const key = await state(); await p.keyboard.press('End'); await p.waitForTimeout(150); const end = await state(); await p.keyboard.press('Home'); await p.waitForTimeout(150); const home = await state();
+  check('T2.4', `card rail ${lang}: the buttons move one card and back, and the position is said`, first.at === 0 && first.back === 'true' && first.on === 'false' && second.at > 100 && second.said === words && second.back === 'false' && again.at === 0, { first, second, again });
+  check('T2.4', `card rail ${lang}: the arrow of the reading direction moves one card, End goes to the last card and Home to the first`, key.said === words && key.at === second.at && end.on === 'true' && !!end.said?.includes('8') && end.at > key.at && home.at === 0, { key, end, home }); await p.close(); }
+{ const c = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 800 }, reducedMotion: 'reduce' }), p = await c.newPage(); await p.setContent(read('components/CardRail/preview.html').replace('<head>', () => `<head><style>${read('tokens.css') + read('components/bundle.css')}</style>`));
+  const rail = p.locator('.pv-panel[lang="en"] [data-ak-variant="scroll"]'), track = rail.locator('.ak-rail__track');
+  const buttons = await rail.locator('[data-ak-rail-step]').evaluateAll((b: Element[]) => b.filter((e) => (e as HTMLElement).offsetParent !== null).length);
+  await track.focus(); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(300); const moved = await track.evaluate((t: Element) => ({ at: t.scrollLeft, wide: t.scrollWidth - t.clientWidth }));
+  check('T2.4', 'card rail without script: no buttons that do nothing, and the keyboard still scrolls the row', buttons === 0 && moved.wide > 500 && moved.at > 0, { buttons, ...moved }); await c.close(); }
+
+// ── T2.4: media viewer — opens at the pressed picture, moves in the reading direction by key and swipe, zooms, keeps a zoomed picture, and gives the focus back
+for (const [lang, forward, back, way] of [['en', 'ArrowRight', 'ArrowLeft', 1], ['ar', 'ArrowLeft', 'ArrowRight', -1]] as const) {
+  const p = await browser.newPage({ viewport: { width: 800, height: 700 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'MediaViewer', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const panel = p.locator(`.pv-panel[lang="${lang}"]`), opener = panel.locator('[data-ak-view]').nth(1), dialog = panel.locator('dialog[id]');
+  const state = () => dialog.evaluate((d: HTMLDialogElement) => ({ open: d.open, shown: getComputedStyle(d).display !== 'none', at: [...d.querySelectorAll('.ak-viewer__slide')].findIndex((s) => !(s as HTMLElement).hidden), count: d.querySelector('[data-ak-count]')!.textContent!.replace(/\D+/g, ' ').trim(), zoom: d.getAttribute('data-zoom'), inside: d.contains(document.activeElement) }));
+  const closed = await state(); await opener.click(); const opened = await state();
+  await p.keyboard.press(forward); const next = await state(); await p.keyboard.press(back); const before = await state(); await p.keyboard.press('End'); await p.keyboard.press(forward); const last = await state();
+  await p.keyboard.press('Home'); const stage = (await dialog.locator('.ak-viewer__stage').boundingBox())!, y = stage.y + stage.height / 2, mid = stage.x + stage.width / 2;
+  const swipe = async (by: number) => { await p.mouse.move(mid, y); await p.mouse.down(); await p.mouse.move(mid + by, y + 4, { steps: 4 }); await p.mouse.up(); };
+  await swipe(-200 * way); const swiped = await state(); await swipe(200 * way); const swipedBack = await state();
+  await p.keyboard.press('+'); const zoomed = await state(); await p.keyboard.press(forward); await swipe(-200 * way); const held = await state(); await p.keyboard.press('-'); const unzoomed = await state();
+  await p.keyboard.press(forward); await p.keyboard.press('Escape'); const done = await state(); const returned = await opener.evaluate((b: Element) => document.activeElement === b);
+  check('T2.4', `media viewer ${lang}: a closed viewer is not on the page; a picture opens it at that picture with the focus inside`, !closed.open && !closed.shown && opened.open && opened.at === 1 && opened.count === '2 4' && opened.inside, { closed, opened });
+  check('T2.4', `media viewer ${lang}: arrows follow the reading direction and stop at the ends; a swipe does the same`, next.at === 2 && next.count === '3 4' && before.at === 1 && last.at === 3 && swiped.at === 1 && swipedBack.at === 0, { next, before, last, swiped, swipedBack });
+  check('T2.4', `media viewer ${lang}: a zoomed picture is not changed by arrows or a swipe; Escape closes and the focus is on the opening picture again`, zoomed.zoom === '2' && held.at === 0 && held.zoom === '2' && unzoomed.zoom === '1' && !done.open && returned, { zoomed, held, unzoomed, done, returned }); await p.close(); }
+{ const p = await browser.newPage({ viewport: { width: 320, height: 256 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'MediaViewer', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const panel = p.locator('.pv-panel[lang="en"]'); await panel.locator('[data-ak-view]').first().click(); const dialog = panel.locator('dialog[id]'), reach: boolean[] = [];
+  for (const part of ['close', 'zoom-in', 'next']) { const b = dialog.locator(`[data-ak-viewer="${part}"]`); await b.scrollIntoViewIfNeeded(); const box = (await b.boundingBox())!; reach.push(box.y >= 0 && box.y + box.height <= 256 && box.x >= 0 && box.x + box.width <= 320); }
+  check('T2.4', 'media viewer at 400% zoom (320 × 256): close, zoom and next can be scrolled into view', reach.every(Boolean), reach); await p.close(); }
+
+// ── T2.4: media viewer — a picture that fails says so and offers a retry that is announced; a loaded one carries no state
+{ const p = await browser.newPage({ viewport: { width: 800, height: 700 }, reducedMotion: 'reduce' }); const open = '<div class="ak-viewer__media">', good = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+  let n = 0; await p.setContent(read('components/MediaViewer/preview.html').split(open).map((part, i) => i === 0 ? part : `${open}<img alt="x" src="${n++ % 4 === 1 ? good : 'data:image/png;base64,AAAA'}">${part}`).join(''));
+  await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const panel = p.locator('.pv-panel[lang="en"]'), dialog = panel.locator('dialog[id]');
+  await dialog.evaluate((d: HTMLDialogElement) => { (window as any).said = []; d.addEventListener('ak-retry', (e: any) => (window as any).said.push(e.detail.index)); });
+  await panel.locator('[data-ak-view]').first().click(); await p.waitForTimeout(200);
+  const failedOne: (string | null)[] = await dialog.evaluate((d: HTMLDialogElement) => [...d.querySelectorAll('.ak-viewer__slide')].map((s) => s.getAttribute('data-state')));
+  await dialog.locator('.ak-viewer__slide').first().locator('[data-ak-viewer="retry"]').click(); await p.waitForTimeout(200);
+  const said: number[] = await p.evaluate(() => (window as any).said);
+  check('T2.4', 'media viewer: a picture that fails shows the error with a retry that is announced; a loaded one has no state', failedOne[0] === 'error' && failedOne[1] === null && said.length === 1 && said[0] === 0, { failedOne, said }); await p.close(); }
+
+// ── T2.4: chat thread — the reader of older messages is not moved, new ones are counted, reply and send say what was done, the box sends nothing by itself
+for (const lang of ['en', 'ar']) {
+  const p = await browser.newPage({ viewport: { width: 800, height: 900 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'ChatThread', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const thread = p.locator(`.pv-panel[lang="${lang}"] [data-ak-component="ChatThread"]`), log = thread.locator('.ak-chat__log'), more = thread.locator('[data-ak-new]'), box = thread.locator('textarea');
+  await thread.evaluate((t: Element) => { (window as any).said = []; for (const n of ['ak-send', 'ak-retry']) t.addEventListener(n, (e: any) => (window as any).said.push([n, e.detail])); });
+  const gap = () => log.evaluate((l: HTMLElement) => Math.round(l.scrollHeight - l.scrollTop - l.clientHeight));
+  const add = () => log.evaluate((l: HTMLElement) => { const m = document.createElement('div'); m.className = 'ak-msg'; m.setAttribute('data-from', 'them'); m.innerHTML = '<div class="ak-msg__bubble"><p class="ak-msg__text">x<br>x<br>x</p></div>'; l.append(m); });
+  await log.evaluate((l: HTMLElement) => { l.style.maxBlockSize = '300px'; l.scrollTop = l.scrollHeight; }); await p.waitForTimeout(100); await add(); await p.waitForTimeout(100); const followed = { gap: await gap(), button: await more.isVisible() };
+  await log.evaluate((l: HTMLElement) => { l.scrollTop = 0; }); await p.waitForTimeout(100); await add(); await add(); await p.waitForTimeout(100);
+  const kept = { top: await log.evaluate((l: HTMLElement) => l.scrollTop), button: await more.isVisible(), words: await more.textContent() }; await more.click(); await p.waitForTimeout(100); const jumped = { gap: await gap(), button: await more.isVisible() };
+  check('T2.4', `chat thread ${lang}: at the end a new message scrolls into view; while older ones are read nothing moves and they are counted`, followed.gap < 8 && !followed.button && kept.top === 0 && kept.button && !!kept.words?.endsWith(': 2') && jumped.gap < 8 && !jumped.button, { followed, kept, jumped });
+  await thread.locator('[data-ak-reply]').last().click(); const quoted = await thread.locator('[data-ak-replying]').isVisible(), focused = await box.evaluate((b: Element) => b === document.activeElement);
+  await box.press('Enter'); await box.pressSequentially('one'); await box.press('Shift+Enter'); await box.pressSequentially('two'); await box.press('Enter');
+  await thread.locator('[data-ak-retry]').click(); const said: any[] = await p.evaluate(() => (window as any).said), after = { text: await box.inputValue(), replying: await thread.locator('[data-ak-replying]').isVisible(), url: p.url().includes('?') };
+  check('T2.4', `chat thread ${lang}: reply quotes and focuses the box; Enter sends the text once, Shift+Enter is a new line; send again names its message`, quoted && focused && said.length === 2 && said[0][0] === 'ak-send' && said[0][1].text === 'one\ntwo' && !!said[0][1].replyTo?.endsWith('m3') && said[1][0] === 'ak-retry' && said[1][1].id.endsWith('m5') && !after.text && !after.replying && !after.url, { quoted, focused, said, after }); await p.close(); }
+
+// ── T2.4: the photo slot of an avatar — a loaded picture covers the initials, a picture that does not load leaves them as if there were none
+{ const p = await browser.newPage(); await p.goto(`file://${join(DS, 'components', 'Avatar', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const avatar = p.locator('.pv-panel[lang="en"] .ak-avatar[data-size="lg"]').first();
+  const shot = async (src: string | null) => { await avatar.evaluate(async (a: Element, s: string | null) => { a.querySelector('.ak-avatar__photo')?.remove(); if (s === null) return; const i = document.createElement('img'); i.className = 'ak-avatar__photo'; i.alt = ''; i.src = s; a.append(i); await i.decode().catch(() => {}); await new Promise((r) => setTimeout(r, 50)); }, src); return (await avatar.screenshot()).toString('base64'); };
+  const bare = await shot(null), broken = await shot('data:image/png;base64,AAAA'), loaded = await shot('data:image/gif;base64,R0lGODlhAQABAIAAAHd3dwAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==');
+  check('T2.4', 'avatar photo slot: a picture that fails shows the initials unchanged, a loaded one covers them', broken === bare && loaded !== bare, { broken: broken === bare, loaded: loaded !== bare }); await p.close(); }
+
+// ── T2.4: table of contents — its links work without the script; with it the section being read is marked, and on a wide page the contents stay in view
+for (const lang of ['en', 'ar']) {
+  const p = await browser.newPage({ viewport: { width: 1280, height: 600 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'Card', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const article = p.locator(`.pv-panel[lang="${lang}"] .ak-article`), links = article.locator('.ak-toc a'), now = () => article.evaluate((a: Element) => [...a.querySelectorAll('.ak-toc a')].findIndex((l: Element) => l.getAttribute('aria-current') === 'location'));
+  await links.nth(2).click(); await p.waitForTimeout(150); const third = await now(); const top = await article.locator('.ak-toc').evaluate((t: Element) => Math.round(t.getBoundingClientRect().top));
+  await links.nth(0).click(); await p.waitForTimeout(150); const first = await now();
+  check('T2.4', `contents ${lang}: the section being read is marked, and the list is still in view at the last section`, third === 2 && first === 0 && top >= 0 && top < 100, { third, first, top }); await p.close(); }
+{ const c = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 600 }, reducedMotion: 'reduce' }), p = await c.newPage(); await p.setContent(read('components/Card/preview.html').replace('<head>', () => `<head><style>${read('tokens.css') + read('components/bundle.css')}</style>`));
+  const article = p.locator('.pv-panel[lang="en"] .ak-article'), heading = article.locator('.ak-prose h4').nth(2); await article.locator('.ak-toc a').nth(2).click(); await p.waitForTimeout(150); const at = await heading.evaluate((h: Element) => Math.round(h.getBoundingClientRect().top));
+  check('T2.4', 'contents without script: a link brings its section to the top of the screen', at >= 0 && at < 200, { at }); await c.close(); }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

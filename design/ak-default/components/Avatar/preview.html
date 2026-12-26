@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=270 subtitle="Initials or icon fallback (no stock photos), four sizes, presence dot with text alternative, stacked group with overflow count" -->
+<!-- @dsCard group="Data" height=270 subtitle="Initials or icon fallback (no stock photos), four sizes, a photo slot that covers the initials and falls back to them, presence dot with text alternative, stacked group with overflow count" -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -14,6 +14,7 @@
   <span class="ak-avatar" data-size="xs" role="img" aria-label="ليلى حسن">ل</span>
   <span class="ak-avatar" role="img" aria-label="ليلى حسن">ل</span>
   <span class="ak-avatar" data-size="md" role="img" aria-label="ليلى حسن، متصلة">ل<span class="ak-avatar__status"></span></span>
+  <span class="ak-avatar" data-size="lg" role="img" aria-label="ليلى حسن">ل<svg class="ak-avatar__photo" viewBox="0 0 64 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path class="ak-photo__sky" d="M0 0h64v64H0z"/><circle class="ak-photo__sun" cx="44" cy="20" r="8"/><path class="ak-photo__far" d="M0 44l18-16 16 14 10-8 20 16v14H0z"/><path class="ak-photo__near" d="M0 52c16-8 34 6 64-4v16H0z"/></svg></span>
   <span class="ak-avatar" data-size="lg" data-tone="neutral" role="img" aria-label="عضو بدون صورة"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="user" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>
 </div>
 <div class="ak-avatars" role="group" aria-label="6 مراجعين" data-ak-component="Avatar" data-ak-variant="group">
@@ -26,6 +27,7 @@
   <span class="ak-avatar" data-size="xs" role="img" aria-label="Layla Hassan">L</span>
   <span class="ak-avatar" role="img" aria-label="Layla Hassan">LH</span>
   <span class="ak-avatar" data-size="md" role="img" aria-label="Layla Hassan, online">LH<span class="ak-avatar__status"></span></span>
+  <span class="ak-avatar" data-size="lg" role="img" aria-label="Layla Hassan">LH<svg class="ak-avatar__photo" viewBox="0 0 64 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path class="ak-photo__sky" d="M0 0h64v64H0z"/><circle class="ak-photo__sun" cx="44" cy="20" r="8"/><path class="ak-photo__far" d="M0 44l18-16 16 14 10-8 20 16v14H0z"/><path class="ak-photo__near" d="M0 52c16-8 34 6 64-4v16H0z"/></svg></span>
   <span class="ak-avatar" data-size="lg" data-tone="neutral" role="img" aria-label="Member without photo"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="user" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>
 </div>
 <div class="ak-avatars" role="group" aria-label="6 reviewers" data-ak-component="Avatar" data-ak-variant="group">
@@ -33,6 +35,13 @@
 </div>
 </section>
 </div>
-
+<script>
+/* Avatar behaviour: a photo that does not load is taken out, so the initials under it show again. The browser would otherwise draw its broken-picture mark over them. */
+(function () {
+  var drop = function (img) { if (img.matches && img.matches('img.ak-avatar__photo')) img.remove(); };
+  document.addEventListener('error', function (e) { drop(e.target); }, true);
+  document.querySelectorAll('img.ak-avatar__photo').forEach(function (img) { if (img.complete && !img.naturalWidth) drop(img); });
+})();
+</script>
 </body>
 </html>

@@ -119,6 +119,9 @@ Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batc
 | MoneyField | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | textbox + currency | native `<input inputmode=decimal>` | TextInput keyboardType=decimal-pad |
 | PriceBreakdown | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | region + list + status (total) | native list and `<details>` | View + Text |
 | MonthCalendar | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | grid (arrow keys) + status (chosen day) | @angular/aria grid | platform calendar list |
+| CardRail | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | region with a scrollable list and two buttons | native scroll snap | FlatList horizontal |
+| MediaViewer | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | dialog (modal) with a picture region | CDK Dialog | Modal + zoomable view |
+| ChatThread | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | log with a message form | native + LiveAnnouncer | FlatList (inverted) + TextInput |
 
 ## State attributes (DS-26, DS-27)
 

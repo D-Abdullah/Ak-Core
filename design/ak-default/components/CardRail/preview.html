@@ -1,0 +1,223 @@
+<!-- @dsCard group="Data" height=760 subtitle="A row of cards that scrolls sideways and snaps: the next card peeks in, buttons and keys move one card, the position is announced; on wide screens it can be a grid; it never moves by itself" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CardRail — AK Default 2.0.0-dev</title>
+</head>
+<body class="pv">
+<div class="pv-dirs pv-dirs--stack">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">شريط البطاقات</p>
+<section class="ak-rail" data-ak-component="CardRail" data-ak-variant="scroll" aria-labelledby="cardrail-ar-r">
+  <div class="ak-rail__head">
+    <h3 class="heading-sm" id="cardrail-ar-r">المستندات الأخيرة</h3>
+    <div class="ak-rail__controls">
+      <p class="ak-rail__count caption" role="status" data-ak-count="البطاقة #n من #total">البطاقة 1 من 8</p>
+      <button type="button" class="ak-iconbtn" data-variant="secondary" data-ak-rail-step="-1" aria-controls="cardrail-ar-rt" aria-disabled="true" aria-label="البطاقة السابقة"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-left" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+      <button type="button" class="ak-iconbtn" data-variant="secondary" data-ak-rail-step="1" aria-controls="cardrail-ar-rt" aria-label="البطاقة التالية"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-right" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+  <ul class="ak-rail__track" id="cardrail-ar-rt" tabindex="0" aria-labelledby="cardrail-ar-r">
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">التقرير السنوي 2026</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>مشروع أطلس</span></p>
+      <div class="ak-card__foot"><span class="body-sm">3 طلبات مفتوحة</span><span class="ak-status caption" data-tone="success">نشط</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">قائمة فحص الجودة</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>مشروع الأرز</span></p>
+      <div class="ak-card__foot"><span class="body-sm">طلب واحد مفتوح</span><span class="ak-status caption" data-tone="success">نشط</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">تحديث سياسة المشتريات</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>مشروع الأرز</span></p>
+      <div class="ak-card__foot"><span class="body-sm">ينتظر المراجعة</span><span class="ak-status caption" data-tone="warning">قيد المراجعة</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">دليل استقبال الزوار</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>مشروع دلتا</span></p>
+      <div class="ak-card__foot"><span class="body-sm">لا طلبات مفتوحة</span><span class="ak-status caption" data-tone="info">مسودة</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">خطة الصيانة الربعية</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>مشروع أطلس</span></p>
+      <div class="ak-card__foot"><span class="body-sm">طلبان مفتوحان</span><span class="ak-status caption" data-tone="success">نشط</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">محضر اجتماع مارس</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>مشروع دلتا</span></p>
+      <div class="ak-card__foot"><span class="body-sm">وُقّع في 9 مارس</span><span class="ak-status caption" data-tone="success">نهائي</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">استمارة طلب زيارة</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>مشروع أطلس</span></p>
+      <div class="ak-card__foot"><span class="body-sm">14 ردًا هذا الشهر</span><span class="ak-status caption" data-tone="success">نشط</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">أرشيف عقود 2025</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>مشروع الأرز</span></p>
+      <div class="ak-card__foot"><span class="body-sm">للقراءة فقط</span><span class="ak-status caption" data-tone="info">مؤرشف</span></div>
+    </article></li>
+  </ul>
+</section>
+<section class="ak-rail" data-ak-component="CardRail" data-ak-variant="grid" aria-labelledby="cardrail-ar-g">
+  <div class="ak-rail__head">
+    <h3 class="heading-sm" id="cardrail-ar-g">مثبّتة على صفحتك</h3>
+    <div class="ak-rail__controls">
+      <p class="ak-rail__count caption" role="status" data-ak-count="البطاقة #n من #total">البطاقة 1 من 4</p>
+      <button type="button" class="ak-iconbtn" data-variant="secondary" data-ak-rail-step="-1" aria-controls="cardrail-ar-gt" aria-disabled="true" aria-label="البطاقة السابقة"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-left" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+      <button type="button" class="ak-iconbtn" data-variant="secondary" data-ak-rail-step="1" aria-controls="cardrail-ar-gt" aria-label="البطاقة التالية"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-right" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+  <ul class="ak-rail__track" id="cardrail-ar-gt" tabindex="0" aria-labelledby="cardrail-ar-g">
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">التقرير السنوي 2026</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>مشروع أطلس</span></p>
+      <div class="ak-card__foot"><span class="body-sm">3 طلبات مفتوحة</span><span class="ak-status caption" data-tone="success">نشط</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">تحديث سياسة المشتريات</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>مشروع الأرز</span></p>
+      <div class="ak-card__foot"><span class="body-sm">ينتظر المراجعة</span><span class="ak-status caption" data-tone="warning">قيد المراجعة</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">خطة الصيانة الربعية</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>مشروع أطلس</span></p>
+      <div class="ak-card__foot"><span class="body-sm">طلبان مفتوحان</span><span class="ak-status caption" data-tone="success">نشط</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">استمارة طلب زيارة</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>مشروع أطلس</span></p>
+      <div class="ak-card__foot"><span class="body-sm">14 ردًا هذا الشهر</span><span class="ak-status caption" data-tone="success">نشط</span></div>
+    </article></li>
+  </ul>
+</section>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Card rail</p>
+<section class="ak-rail" data-ak-component="CardRail" data-ak-variant="scroll" aria-labelledby="cardrail-en-r">
+  <div class="ak-rail__head">
+    <h3 class="heading-sm" id="cardrail-en-r">Recent documents</h3>
+    <div class="ak-rail__controls">
+      <p class="ak-rail__count caption" role="status" data-ak-count="Card #n of #total">Card 1 of 8</p>
+      <button type="button" class="ak-iconbtn" data-variant="secondary" data-ak-rail-step="-1" aria-controls="cardrail-en-rt" aria-disabled="true" aria-label="Previous card"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-left" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+      <button type="button" class="ak-iconbtn" data-variant="secondary" data-ak-rail-step="1" aria-controls="cardrail-en-rt" aria-label="Next card"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-right" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+  <ul class="ak-rail__track" id="cardrail-en-rt" tabindex="0" aria-labelledby="cardrail-en-r">
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">Annual report 2026</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>Project Atlas</span></p>
+      <div class="ak-card__foot"><span class="body-sm">3 open requests</span><span class="ak-status caption" data-tone="success">Active</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">Quality checklist</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>Project Cedar</span></p>
+      <div class="ak-card__foot"><span class="body-sm">1 open request</span><span class="ak-status caption" data-tone="success">Active</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">Purchasing policy update</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>Project Cedar</span></p>
+      <div class="ak-card__foot"><span class="body-sm">Waiting for review</span><span class="ak-status caption" data-tone="warning">In review</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">Visitor reception guide</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>Project Delta</span></p>
+      <div class="ak-card__foot"><span class="body-sm">No open requests</span><span class="ak-status caption" data-tone="info">Draft</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">Quarterly maintenance plan</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>Project Atlas</span></p>
+      <div class="ak-card__foot"><span class="body-sm">2 open requests</span><span class="ak-status caption" data-tone="success">Active</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">March meeting notes</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>Project Delta</span></p>
+      <div class="ak-card__foot"><span class="body-sm">Signed 9 March</span><span class="ak-status caption" data-tone="success">Final</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">Visit request form</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>Project Atlas</span></p>
+      <div class="ak-card__foot"><span class="body-sm">14 replies this month</span><span class="ak-status caption" data-tone="success">Active</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">2025 contracts archive</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>Project Cedar</span></p>
+      <div class="ak-card__foot"><span class="body-sm">Read only</span><span class="ak-status caption" data-tone="info">Archived</span></div>
+    </article></li>
+  </ul>
+</section>
+<section class="ak-rail" data-ak-component="CardRail" data-ak-variant="grid" aria-labelledby="cardrail-en-g">
+  <div class="ak-rail__head">
+    <h3 class="heading-sm" id="cardrail-en-g">Pinned to your page</h3>
+    <div class="ak-rail__controls">
+      <p class="ak-rail__count caption" role="status" data-ak-count="Card #n of #total">Card 1 of 4</p>
+      <button type="button" class="ak-iconbtn" data-variant="secondary" data-ak-rail-step="-1" aria-controls="cardrail-en-gt" aria-disabled="true" aria-label="Previous card"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-left" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+      <button type="button" class="ak-iconbtn" data-variant="secondary" data-ak-rail-step="1" aria-controls="cardrail-en-gt" aria-label="Next card"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="chevron-right" data-ak-mirror fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+  <ul class="ak-rail__track" id="cardrail-en-gt" tabindex="0" aria-labelledby="cardrail-en-g">
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">Annual report 2026</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>Project Atlas</span></p>
+      <div class="ak-card__foot"><span class="body-sm">3 open requests</span><span class="ak-status caption" data-tone="success">Active</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">Purchasing policy update</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>Project Cedar</span></p>
+      <div class="ak-card__foot"><span class="body-sm">Waiting for review</span><span class="ak-status caption" data-tone="warning">In review</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">Quarterly maintenance plan</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>Project Atlas</span></p>
+      <div class="ak-card__foot"><span class="body-sm">2 open requests</span><span class="ak-status caption" data-tone="success">Active</span></div>
+    </article></li>
+    <li><article class="ak-card">
+      <h4 class="heading-sm"><a class="ak-card__link" href="#">Visit request form</a></h4>
+      <p class="ak-card__meta caption"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="file" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5z"/><path d="M13.5 3.5v5h5"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg><span>Project Atlas</span></p>
+      <div class="ak-card__foot"><span class="body-sm">14 replies this month</span><span class="ak-status caption" data-tone="success">Active</span></div>
+    </article></li>
+  </ul>
+</section>
+</section>
+</div>
+<script>
+/* Card rail behaviour: the two buttons, the Left, Right, Home and End keys, and the position "Card n of total". The row scrolls and snaps without any of it. */
+document.querySelectorAll('[data-ak-component="CardRail"]:not([data-ready])').forEach(function (root) {
+  root.setAttribute('data-ready', '');
+  var track = root.querySelector('.ak-rail__track'), items = [].slice.call(track.children), count = root.querySelector('[data-ak-count]');
+  var back = root.querySelector('[data-ak-rail-step="-1"]'), on = root.querySelector('[data-ak-rail-step="1"]');
+  var rtl = function () { return getComputedStyle(track).direction === 'rtl'; };
+  /* how far a card's start edge is from the start of the visible row: a negative number has been scrolled past */
+  var offset = function (item) {
+    var t = track.getBoundingClientRect(), i = item.getBoundingClientRect(), pad = parseFloat(getComputedStyle(track).scrollPaddingInlineStart) || 0;
+    return (rtl() ? t.right - i.right : i.left - t.left) - pad;
+  };
+  var go = function (item) { if (item) track.scrollBy({ left: (rtl() ? -1 : 1) * offset(item) }); };
+  var step = function (by) {
+    go(by > 0 ? items.find(function (i) { return offset(i) > 2; }) : items.slice().reverse().find(function (i) { return offset(i) < -2; }));
+  };
+  var update = function () {
+    var start = Math.abs(track.scrollLeft) <= 2, end = Math.abs(track.scrollLeft) >= track.scrollWidth - track.clientWidth - 2;
+    /* at the end the last cards cannot reach the start edge, so the position is the last card */
+    var n = end && !start ? items.length : items.findIndex(function (i) { return offset(i) > -i.offsetWidth / 2; }) + 1;
+    var text = count.getAttribute('data-ak-count').replace('#n', n).replace('#total', items.length);
+    if (count.textContent !== text) count.textContent = text;
+    back.setAttribute('aria-disabled', String(start)); on.setAttribute('aria-disabled', String(end));
+  };
+  back.addEventListener('click', function () { step(-1); });
+  on.addEventListener('click', function () { step(1); });
+  track.addEventListener('keydown', function (e) {
+    if (e.target !== track || e.altKey || e.ctrlKey || e.metaKey) return;
+    var by = { ArrowLeft: rtl() ? 1 : -1, ArrowRight: rtl() ? -1 : 1 }[e.key];
+    if (by) step(by); else if (e.key === 'Home') go(items[0]); else if (e.key === 'End') go(items[items.length - 1]); else return;
+    e.preventDefault();
+  });
+  track.addEventListener('scroll', update, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(update).observe(track); else update();
+});
+</script>
+</body>
+</html>
