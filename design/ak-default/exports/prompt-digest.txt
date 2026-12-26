@@ -269,3 +269,12 @@ Motion: `--motion-duration-exit` var(--duration-fast) · `--motion-duration-feed
 - TemplateSettings — IMPLEMENTED — Web
 - TemplateProfile — IMPLEMENTED — Web
 - TemplateNotifications — IMPLEMENTED — Web
+- TemplateCheckout — IMPLEMENTED — Web
+- TemplateConfirmation — IMPLEMENTED — Web
+- TemplateReview — IMPLEMENTED — Web
+- TemplateChooseTime — IMPLEMENTED — Web
+- TemplateStates — IMPLEMENTED — Web
+- TemplateNotFound — IMPLEMENTED — Web
+- TemplateServerError — IMPLEMENTED — Web
+- TemplateSessionExpired — IMPLEMENTED — Web
+- TemplateMaintenance — IMPLEMENTED — Web
