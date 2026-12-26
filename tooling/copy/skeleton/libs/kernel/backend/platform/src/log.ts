@@ -83,6 +83,21 @@ type Write = (fields: Record<string, unknown>, event: string) => void;
 const EVENT = /^(?=.{1,60}$)[a-z_]+(\.[a-z_]+)+$/;
 
 /**
+ * A write can also fail later, as an event on the stream and not as a throw: the reader of a pipe is gone, or
+ * the disk is full. Node ends a process that does not listen, in the middle of whatever it does. The mark is on
+ * the stream, so that there is one listener however often this module is loaded.
+ */
+function hearOutputErrors(stream: NodeJS.WriteStream & { [HEARD]?: boolean }, heard: () => void): void {
+  if (stream[HEARD]) return;
+  stream[HEARD] = true;
+  stream.on('error', heard);
+}
+const HEARD = Symbol.for('app.platform.output-errors');
+hearOutputErrors(process.stdout, reportingFailed);
+// Nothing is written here: the note of a failure goes to this stream, so it would call itself again.
+hearOutputErrors(process.stderr, () => {});
+
+/**
  * A log call stands between a piece of work and its caller, so it never throws into either: a result would be
  * lost, or an error replaced by another.
  */

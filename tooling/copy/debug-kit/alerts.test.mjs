@@ -76,8 +76,20 @@ test('a failed request does not hide an event that was published and never taken
   assert.deepEqual(names([...published, at(118, 'request.failed', { status: 500 })]), ['backlog']);
   // A failure that came before the event cannot have rolled it back.
   assert.deepEqual(names([at(121, 'request.failed', { status: 400 }), at(120, 'outbox.added', { eventId: 'e6' })]), ['backlog']);
-  // A job that failed rolls back its own event too.
-  assert.deepEqual(names([at(120, 'outbox.added', { eventId: 'e7' }), at(119, 'job.failed', { jobId: 'e0', code: 'JOB_FAILED' })]), []);
+});
+
+test('a failed job takes back only the event that it wrote itself', () => {
+  const job = (event, secondsAgo, jobId) => at(secondsAgo, event, { service: 'worker', jobId, attempt: 1 });
+  const added = at(120, 'outbox.added', { service: 'worker', eventId: 'e7' });
+  // The one job that ran when the event was written failed: the event never existed.
+  assert.deepEqual(names([job('job.started', 121, 'a'), added, job('job.failed', 119, 'a')]), []);
+  // Another job of the same trace, which ran later, says nothing about it.
+  assert.deepEqual(names([added, job('job.started', 62, 'b'), job('job.failed', 61, 'b')]), ['backlog']);
+  assert.deepEqual(names([job('job.started', 121, 'a'), added, job('job.done', 119, 'a'), job('job.started', 62, 'b'), job('job.failed', 61, 'b')]), ['backlog']);
+  // Neither does the job of another process, nor one of two that ran at once: the lines cannot tell, so it alerts.
+  assert.deepEqual(names([job('job.started', 121, 'a'), { ...added, service: 'api' }, job('job.failed', 119, 'a')]), ['backlog']);
+  assert.deepEqual(names([job('job.started', 122, 'a'), job('job.started', 121, 'b'), added, job('job.failed', 119, 'a')]), ['backlog']);
+  assert.deepEqual(names([added, job('job.failed', 119, 'a')]), ['backlog']);
 });
 
 test('lines after the time asked about change nothing, for any of the four alerts', () => {

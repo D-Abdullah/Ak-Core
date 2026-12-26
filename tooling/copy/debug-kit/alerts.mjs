@@ -21,6 +21,25 @@ const RATE_SHARE = 0.05;
 const BROKEN_PAGES = new Set(['CLIENT_UNCAUGHT', 'CLIENT_REJECTION', 'CLIENT_BLANK_SCREEN']);
 const BROKEN_PAGES_MIN = 5;
 
+/**
+ * Says of a line of a new event whether a failed job took it back. That line names no job, so it is the job that
+ * ran on its trace, in its process, when it was written. With none or several the lines cannot tell, and then the
+ * answer is no: an alert that was not needed costs less than a stuck event that nobody hears of.
+ */
+function takenBackByJob(lines) {
+  const attempt = (l) => `${l.service} ${l.jobId} ${l.attempt}`;
+  const ends = new Map();
+  for (const l of lines.filter((l) => l.event === 'job.done' || l.event === 'job.failed')) ends.set(attempt(l), l);
+  const runs = Map.groupBy(lines.filter((l) => l.event === 'job.started'), (l) => `${l.traceId} ${l.service}`);
+  return (added) => {
+    const then = (runs.get(`${added.traceId} ${added.service}`) ?? []).filter((start) => {
+      const end = ends.get(attempt(start));
+      return when(start) <= when(added) && (!end || when(added) <= when(end));
+    });
+    return then.length === 1 && ends.get(attempt(then[0]))?.event === 'job.failed';
+  };
+}
+
 const RULES = {
   'payment-failed': (lines, now) => lines.filter((l) => CRITICAL.has(l.code) && now - when(l) <= CRITICAL_MS),
   backlog: (lines, now) => {
@@ -29,14 +48,13 @@ const RULES = {
     const started = ids('job.started', 'jobId');
     // The line of a new event is written before the commit: after a failure it may never have existed.
     const lastFailure = new Map();
-    for (const l of lines.filter((l) => l.event === 'request.failed' || l.event === 'job.failed')) {
-      lastFailure.set(l.traceId, Math.max(when(l), lastFailure.get(l.traceId) ?? 0));
-    }
+    for (const l of lines.filter((l) => l.event === 'request.failed')) lastFailure.set(l.traceId, Math.max(when(l), lastFailure.get(l.traceId) ?? 0));
+    const byJob = takenBackByJob(lines);
     return lines.filter((l) => {
       if (l.event !== 'outbox.added' || now - when(l) <= WAITING_MS) return false;
       // A published event was committed, whatever else failed on its trace.
       if (published.has(l.eventId)) return !started.has(l.eventId);
-      return !(lastFailure.get(l.traceId) >= when(l));
+      return !(lastFailure.get(l.traceId) >= when(l)) && !byJob(l);
     });
   },
   'silent-device': (lines) => {
