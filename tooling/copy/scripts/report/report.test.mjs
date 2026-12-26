@@ -837,5 +837,10 @@ describe('lessons and what waits for the owner', () => {
     assert.equal(owner(), '- Approve the database design (The API waits)\n- Buy the domain');
     write(root, 'STATUS.md', status.replace(`${row}\n`, ''));
     assert.equal(owner(), '- nothing');
+    // A table without outer pipes is a table too, and text that is no table is never taken for an empty one.
+    write(root, 'STATUS.md', '# Status\n\n## Waiting for the owner\n\n# | Step | Why it waits\n---|---|---\n  1 | Buy the domain |\n');
+    assert.equal(owner(), '- Buy the domain');
+    write(root, 'STATUS.md', '# Status\n\n## Waiting for the owner\n\nBuy the domain.\n');
+    assert.match(owner(), /^- unknown: .*no table/);
   });
 });
