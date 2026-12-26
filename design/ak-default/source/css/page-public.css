@@ -79,3 +79,20 @@
 .ak-pub-search[data-state="typing"] .ak-pub-results, .ak-pub-search[data-state="none"] .ak-pub-results { display: none; }
 .ak-pub-search[data-state="none"] .ak-pub-search__none { display: grid; }
 @media (forced-colors: active) { .ak-pub-result mark { background: Mark; color: MarkText; forced-color-adjust: none; } }
+
+/* ── About: a statement, a numbered list, the people ── */
+.ak-pub-statement { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-64); align-items: end; padding-block: var(--space-section-md); }
+.ak-pub-statement__side { display: grid; justify-items: start; gap: var(--space-stack-md); }
+.ak-pub-principles ol { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; counter-reset: principle; }
+.ak-pub-principles li { counter-increment: principle; display: grid; grid-template-columns: var(--space-64) minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-4) var(--space-inline-lg); align-items: baseline; padding-block: var(--space-stack-lg); border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-pub-principles li::before { content: counter(principle); color: var(--color-signature-text); font-family: var(--font-display); font-size: var(--font-size-body-lg); font-variant-numeric: tabular-nums; }
+.ak-pub-people { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-64); }
+.ak-pub-people__head { display: grid; gap: var(--space-stack-xs); align-content: start; }
+.ak-pub-people ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-md); margin: 0; padding: 0; list-style: none; }
+.ak-pub-people li { display: flex; align-items: center; gap: var(--space-inline-md); }
+@media (max-width: {bp-md-down}) {
+  .ak-pub-statement, .ak-pub-people { grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-lg); }
+  .ak-pub-statement { padding-block: var(--space-section-sm); }
+  .ak-pub-principles li { grid-template-columns: var(--space-32) minmax(0, 1fr); }
+  .ak-pub-principles li > p { grid-column: 2; }
+}
