@@ -74,3 +74,11 @@
   .ak-txn-work, .ak-txn-kept { padding-inline: var(--space-inset-md); }
 }
 .ak-txn-form { max-inline-size: none; }
+
+/* ── Paper: a receipt and a document carry their content only, no button, no footer and no demo state. The receipt fits one A4 page. ── */
+@media print {
+  [data-ak-component="TemplateDocument"][data-ak-variant="states"], [data-ak-component="TemplateDocument"] .ak-footer,
+  [data-ak-component="TemplateConfirmation"] .ak-footer, .ak-txn-done .ak-txn-row { display: none !important; } /* the card page lays its states out in a later layer */
+  .ak-txn-main:has(.ak-txn-done) { gap: var(--space-stack-md); padding-block: 0; }
+  .ak-txn-next { gap: var(--space-stack-sm); padding-block-start: var(--space-stack-md); }
+}

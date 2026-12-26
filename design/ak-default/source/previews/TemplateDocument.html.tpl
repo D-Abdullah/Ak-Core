@@ -118,8 +118,8 @@
   </main>
   <footer class="ak-footer ak-night body-sm" data-theme="dark"><div class="ak-footer__legal caption"><span>{{t:© 2027 اسم العلامة|© 2027 Brand name}}</span><span class="ak-cluster"><a href="#">{{t:الخصوصية|Privacy}}</a><a href="#">{{t:إعدادات الخصوصية|Privacy settings}}</a></span></div></footer>
 </div>
-<p class="pv-title overline">{{t:حالات المستند|Document states}}</p>
 <div class="pv-stack" data-ak-platform="web" data-ak-component="TemplateDocument" data-ak-variant="states">
+  <p class="pv-title overline">{{t:حالات المستند|Document states}}</p>
   <section class="ak-shell body-md" aria-labelledby="{{id:s1}}"><div class="ak-shell__main">
     <p class="pv-title overline" id="{{id:s1}}">{{t:جارٍ التحميل|Loading}}</p>
     <p class="ak-sr-only" role="status">{{t:جارٍ تحميل المستند|Loading document}}</p>
