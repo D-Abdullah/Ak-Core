@@ -96,8 +96,8 @@ CODEX_BIN=false tooling/agents/run-codex-review.sh pack ai/runs/selftest-ignored
 rm -rf -- ai/runs/selftest-ignored
 # A renamed secret file: no pack can be built from such a change.
 r="$t/rename"
-if newrepo "$r" && printf 'k\n' > "$r/server.pem" && tgit -C "$r" add -f server.pem && tgit -C "$r" commit -qm pem \
-  && tgit -C "$r" mv server.pem notes.txt && printf 'k2\n' >> "$r/notes.txt" && tgit -C "$r" commit -qam rename; then
+if newrepo "$r" && printf 'k1\nk2\nk3\nk4\n' > "$r/server.pem" && tgit -C "$r" add -f server.pem && tgit -C "$r" commit -qm pem \
+  && tgit -C "$r" mv server.pem notes.txt && printf 'k5\n' >> "$r/notes.txt" && tgit -C "$r" commit -qam rename; then
   build "$r" "renamed file" >/dev/null 2>"$OUT/e3.stderr"; rc=$?
   [[ $rc -eq 1 ]] && grep -q 'may hold a secret' "$OUT/e3.stderr" || { ok_e=fail; why+=" rename"; }
 else ok_e=fail; why+=" rename-setup"; fi
