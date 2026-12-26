@@ -608,6 +608,9 @@ const readFindings = (dir, file, info) => {
   return data;
 };
 
+// The standards that a reviewer of high-risk work answers for. Any other name than A or B answers for all ten.
+const ownOf = (reviewer) => ({ A: SUBJECTS.a, B: SUBJECTS.b })[reviewer]?.split(', ').map(Number);
+
 const packOf = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'pack.json'), 'utf8'));
 
 // A report on its own, which an adapter stores. A stored pass with a gap would read as a review of the whole change.
@@ -618,8 +621,8 @@ const verify = ([dir, file]) => {
   // In high-risk work A and B are told to mark the subjects of the other one as not checked, so each answers for its own
   // subjects, and anybody else for all ten. Elsewhere a pass needs what was asked, correctness and security.
   const high = info.lane === 'high';
-  const own = high ? { A: SUBJECTS.a, B: SUBJECTS.b }[data.reviewer] : undefined;
-  const must = own ? own.split(', ').map(Number) : high ? data.coverage.map((c) => c.standard) : [1, 2, 3];
+  const own = high ? ownOf(data.reviewer) : undefined;
+  const must = own ?? (high ? data.coverage.map((c) => c.standard) : [1, 2, 3]);
   const gaps = data.coverage.filter((c) => must.includes(c.standard) && c.state === 'not-checked').map((c) => c.standard);
   const how = high && !own ? '. Only reviewer A or B may leave the other one\'s subjects open: "reviewer" is exactly A or B' : '';
   if (data.result === 'pass' && gaps.length) refuse(`${file}: a pass cannot leave standard ${gaps.join(', ')} not checked${how}`);
@@ -660,10 +663,13 @@ const page = (args) => {
   if (info.lane === 'high' && (all.length !== 2 || same(who[0]) === same(who[1]))) refuse('high-risk work needs two different reviewers');
   const findings = all.flatMap((r) => r.findings);
   const notes = (n) => all.map((r) => r.coverage.find((c) => c.standard === n));
-  // A standard is covered when somebody checked it, or when all say that it was not needed. What was asked and whether
-  // it is correct are always needed.
+  // Between A and B the owner of a standard decides: the other one was told to mark it as not checked.
+  const split = info.lane === 'high' && all.every((r) => ownOf(r.reviewer));
+  const notNeeded = (n) => all.every((r, i) => notes(n)[i].state === 'not-needed' || (split && !ownOf(r.reviewer).includes(n)));
+  // A standard is covered when somebody checked it, or when all who answer for it say that it was not needed. What was
+  // asked and whether it is correct are always needed.
   const open = Array.from({ length: 10 }, (_, i) => i + 1).filter((n) => !notes(n).some((c) => c.state === 'checked')
-    && (n <= 2 || !notes(n).every((c) => c.state === 'not-needed')));
+    && (n <= 2 || !notNeeded(n)));
   const serious = findings.filter((f) => f.severity !== 'minor').sort((a, b) => a.severity.localeCompare(b.severity));
   // High-risk work passes with nothing open; other work needs at least what was asked, correctness and security.
   const unjudged = info.lane === 'high' ? open.length : open.some((n) => n <= 3);

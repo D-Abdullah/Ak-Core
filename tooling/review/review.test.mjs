@@ -240,6 +240,28 @@ test('a standard that nobody checked is never a pass', () => {
   assert.ok(!passed(pageOf(f, null, findings(f.head, { coverage: noSecurity }))));
   refused(pageOf(f, null, findings(f.head, { coverage: all('checked').map((c) => ({ ...c, note: 'ok' })) })), /needs a note/);
 });
+test('high risk: "not needed" from the reviewer who owns a standard counts, from anybody else it does not', () => {
+  const f = fixture();
+  const own = { A: [1, 2, 5, 7, 8, 10], B: [3, 4, 6, 9] };
+  // Each checks its own subjects and leaves the others open, as the prompt says; "given" replaces single answers.
+  const by = (name, given = {}) => findings(f.head, { reviewer: name, coverage: findings('').coverage.map((c) => ({ ...c,
+    state: given[c.standard] ?? (own[name[0]].includes(c.standard) ? 'checked' : 'not-checked') })) });
+  const page = (a, b) => pageOf(f, 'high', a, b);
+  assert.ok(passed(page(by('A'), by('B'))));
+  assert.ok(passed(page(by('A', { 8: 'not-needed' }), by('B', { 9: 'not-needed' }))));
+  assert.ok(passed(page(by('B', { 9: 'not-needed' }), by('A', { 8: 'not-needed' }))));
+  for (const [a, b, open] of [
+    [by('A'), by('B', { 9: 'not-checked' }), 9],
+    [by('A', { 8: 'not-checked' }), by('B', { 8: 'not-needed' }), 8],
+    [by('A', { 2: 'not-needed' }), by('B'), 2],
+    // Another name answers for all ten, so what it leaves open stays open.
+    [by('A', { 8: 'not-needed' }), by('B2'), 8],
+  ]) {
+    const r = page(a, b);
+    assert.equal(r.status, 3, r.stdout);
+    assert.match(r.stdout, new RegExp(`could not judge[\\s\\S]*standard ${open}: `));
+  }
+});
 test('a review of a narrower pack does not count for a wider one, and a filled form is kept', () => {
   const f = fixture({ 'src/login.js': 'export {};\n' });
   commit(f.dir, { 'src/total.js': 'export const total = 3;\n' });
