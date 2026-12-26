@@ -2130,7 +2130,73 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 @media (max-height: 479px) { .ak-notices__head { position: static; } .ak-notices[popover] { scroll-padding-block-start: 0; } }
 @media print { .ak-bell { display: none; } .ak-notices { overflow: visible; } .ak-notice { break-inside: avoid; } }
 /* Composition of the public pages: pricing, about, contact, article, blog, legal, search. */
-/* Composition of the account pages: sign-in, onboarding, profile, settings, notifications. */
+/* ── Account pages ── sign-in, onboarding, profile, settings, notifications: order and space only; every control is a component. */
+.ak-shell.ak-acc { overflow: clip; } /* hidden would make a scroll container */
+.ak-acc > .ak-shell__main { gap: 0; padding: 0; grid-template-columns: minmax(0, 1fr); }
+.ak-acc > :is(.ak-topnav, .ak-footer) { padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
+.ak-acc:lang(ar) { --font-display: var(--font-text); }
+.ak-acc :is(h1, h2, h3) { margin: 0; overflow-wrap: break-word; }
+.ak-acc__lead { margin: 0; color: var(--color-text-secondary); }
+.ak-acc__sample { margin: 0; color: var(--color-text-muted); }
+.ak-acc__start { justify-self: start; }
+
+/* sign-in: the form first, what waits behind it beside it */
+.ak-acc__sign { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--color-bg-surface); }
+.ak-acc__signform { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: var(--space-stack-md); inline-size: min(100%, var(--size-dialog-sm)); box-sizing: border-box; justify-self: center; padding: var(--space-48) var(--space-inset-lg); }
+.ak-acc__step { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-md); }
+.ak-acc__step > p { margin: 0; }
+.ak-acc__step .ak-field { max-inline-size: none; }
+.ak-acc__signside { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: start; gap: var(--space-stack-xl); padding: var(--space-48) var(--space-inset-xl); }
+.ak-acc__claim { margin: 0; font-weight: var(--font-weight-regular); }
+.ak-acc__claim > strong { display: block; font-weight: var(--font-weight-bold); }
+.ak-acc__claim > :lang(ar) { line-height: inherit; }
+
+/* onboarding: the step, and beside it the profile it fills */
+.ak-acc__flow { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; gap: var(--space-inline-xl); inline-size: min(100%, var(--container-wide)); box-sizing: border-box; justify-self: center; padding: var(--space-48) var(--space-inset-lg); }
+.ak-acc__task { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-stack-lg); max-inline-size: var(--size-dialog-md); }
+.ak-acc__task .ak-field { max-inline-size: none; }
+.ak-acc__finish { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-stack-md); }
+.ak-acc__finish > p { margin: 0; }
+@media (max-width: 767px) { .ak-acc__flow { grid-template-columns: minmax(0, 1fr); padding: var(--space-32) var(--space-inset-md); gap: var(--space-stack-xl); } }
+
+/* signed-in pages: the account menu beside the page */
+.ak-acc__page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 4fr); align-items: start; gap: var(--space-inline-xl); inline-size: min(100%, var(--container-wide)); box-sizing: border-box; justify-self: center; padding: var(--space-48) var(--space-inset-lg); }
+.ak-acc__body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-stack-xl); min-inline-size: 0; }
+
+/* settings: what a group is for beside its fields, a line between groups */
+.ak-acc__group { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: var(--space-stack-md) var(--space-inline-xl); padding-block-start: var(--space-stack-xl); border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-acc__about { display: grid; gap: var(--space-stack-xs); }
+.ak-acc__about > p { margin: 0; color: var(--color-text-secondary); }
+.ak-acc__switches { display: grid; justify-items: start; gap: var(--space-stack-md); }
+.ak-acc__leave { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-lg); max-inline-size: var(--size-dialog-md); }
+.ak-acc__leave > p { margin: 0; }
+.ak-acc__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-stack-sm) var(--space-inline-md); }
+.ak-acc__row > p { margin: 0; flex: 1 1 var(--space-160); }
+/* profile: the person first, then what the team sees beside the open work */
+.ak-acc__id { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-stack-md) var(--space-inline-lg); padding-block-end: var(--space-stack-xl); border-block-end: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-acc__who { flex: 1 1 var(--space-160); min-inline-size: 0; }
+.ak-acc__who > p { margin: 0; color: var(--color-text-secondary); }
+.ak-acc__columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: var(--space-stack-xl) var(--space-inline-xl); }
+.ak-acc__block { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-stack-md); }
+.ak-acc__block > :is(.ak-list, .ak-dl, .ak-form) { justify-self: stretch; }
+/* notifications: the list keeps a reading width */
+.ak-acc__feed { max-inline-size: var(--size-dialog-lg); }
+
+@media (max-width: 1023px) {
+  .ak-acc__group,.ak-acc__columns { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .ak-acc__page { grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-lg); padding: var(--space-24) var(--space-inset-md) var(--space-32); }
+  .ak-acc__nav > ul { display: flex; flex-wrap: wrap; }
+  .ak-acc__nav .ak-navitem { inline-size: auto; }
+}
+
+@media (max-width: 767px) {
+  .ak-acc > :is(.ak-topnav, .ak-footer) { padding-inline: var(--space-inset-md); }
+  .ak-acc__sign { grid-template-columns: minmax(0, 1fr); }
+  .ak-acc__signform { padding: var(--space-32) var(--space-inset-md); }
+  .ak-acc__signside { padding: var(--space-32) var(--space-inset-md); }
+}
 /* Composition of the work pages: dashboard, lists, detail, form flow, assistant, document, app home. */
 /* Composition of the checkout, slot picker, review, confirmation, system pages, states page. */
 /* ── QA fixes (Batch 8): controls reset with `all: unset` re-state the shared two-tone focus ring ── */
