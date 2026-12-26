@@ -1,6 +1,6 @@
 AK Default is the brand-neutral base design system of AK-Core. Every AK-Core product (public website, mobile app, admin dashboard) starts here and gets its own look by replacing **one brand layer**. Components are never edited to re-brand. It is Arabic (right to left) and English, in four modes, with tokens only.
 
-Release: `1.0.1` is the last released version. The version in this folder and its status are in `source/tokens/release.ts`; a `-dev` version is in the making and is not released.
+Release: `1.0.1` is the last released version. This folder holds 2.0.0, which is not released yet: the owner has not approved it. The version and its status are in `source/tokens/release.ts`.
 
 ## Start: use it in a project
 1. Copy `exports/` and serve the fonts as `exports/fonts/README.md` says. In this order, load `exports/fonts/font-face.css`, `exports/ak-default.css` (tokens and base) and `exports/ak-components.css`.
