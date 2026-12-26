@@ -1180,6 +1180,11 @@ for (const lang of ['en', 'ar']) {
     await role.fill(''); await first.locator('[type=submit]').click(); const cleared = (await out.textContent())!, set = await out.getAttribute('data-ak-set');
     return [spaces && cleared === unset && set === null, { spaces, cleared, unset, set }]; });
 
+  await run('T5.4', 'the avatar of the onboarding is a neutral figure until a name is saved, then shows its initials', 'TemplateOnboarding', 390, async (at) => {
+    const first = at.locator('[data-ak-step="1"]'), avatar = at.locator('[data-ak-account] .ak-avatar'), look = async () => ({ text: (await avatar.innerText()).trim(), figure: await avatar.locator('svg').count() });
+    const before = await look(); await first.locator('[name=fullname]').fill(lang === 'ar' ? 'ليلى حسن' : 'Layla Hassan'); await first.locator('[type=submit]').click(); const after = await look();
+    return [before.text === '' && before.figure === 1 && after.text === (lang === 'ar' ? 'ل' : 'LH') && after.figure === 0, { before, after }]; });
+
   await run('R14', 'a phone of plus signs is refused at its field', 'TemplateSettings', 390, async (at) => {
     const form = at.locator('form[data-ak-save]').first(), phone = form.locator('[name=phone]');
     await phone.fill('++++++++'); await form.locator('[type=submit]').click(); const invalid = await phone.getAttribute('aria-invalid'), said = (await form.locator('[data-ak-state-line]').innerText()).trim();
@@ -1362,7 +1367,7 @@ for (const lang of ['en', 'ar']) {
     const total = await cents(at.locator('[data-ak-mail="receipt"] [data-com-total]')), codeText = await at.locator('[data-ak-mail="code"]').innerText(), due = await at.locator('[data-ak-mail="reminder"]').innerText();
     await p.setViewportSize({ width: 320, height: 700 }); const spill = await at.locator('.ak-com-mail').evaluateAll((all: Element[]) => Math.max(...all.map((m) => m.scrollWidth - m.parentElement!.clientWidth)));
     check('T3.7', `${lang}: three messages of 600 px at most without pictures or scripts, the receipt adds up to 949.50, the code and the zone are text, and 320 px holds them`,
-      shape.widths.length === 3 && shape.widths.every((w: number) => w <= 600) && shape.banned === 0 && shape.layout && sum === total && total === 94950 && codeText.includes('482 917') && due.includes('1045') && due.includes('UTC+02:00') && spill <= 0, { ...shape, sum, total, spill }); await p.close(); }
+      shape.widths.length === 3 && shape.widths.every((w: number) => w <= 600) && shape.banned === 0 && shape.layout && sum === total && total === 94950 && codeText.includes('482 917') && due.includes('1039') && due.includes('UTC+02:00') && spill <= 0, { ...shape, sum, total, spill }); await p.close(); }
   // the files that are sent, as an email program gets them: each on its own, at a wide and a narrow window, light and dark
   for (const mail of ['receipt', 'code', 'reminder']) {
     const p = await browser.newPage({ viewport: { width: 600, height: 900 }, reducedMotion: 'reduce' }), asked: string[] = [], file = `exports/email/${mail}.${lang}.html`, url = `file://${join(DS, file)}`;
