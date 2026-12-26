@@ -7,7 +7,7 @@
 import { pino } from 'pino';
 import { newTraceId, redact } from '@app/contracts-platform';
 import { peekContext } from './context.js';
-import { sendError } from './error-reports.js';
+import { reportingFailed, sendError } from './error-reports.js';
 
 let serviceName = 'app';
 
@@ -83,20 +83,34 @@ type Write = (fields: Record<string, unknown>, event: string) => void;
 const EVENT = /^(?=.{1,60}$)[a-z_]+(\.[a-z_]+)+$/;
 
 /**
+ * A log call stands between a piece of work and its caller, so it never throws into either: a result would be
+ * lost, or an error replaced by another.
+ */
+function safely(work: () => void): void {
+  try {
+    work();
+  } catch {
+    reportingFailed();
+  }
+}
+
+/**
  * Whatever the caller hands over, only checked fields and a real event name go on: plain JavaScript or a cast
  * can pass an error or a sentence, and further arguments would be put into the line as they are.
  */
 const writer =
   (level: 'debug' | 'info' | 'warn' | 'error' | 'fatal'): Write =>
-  (first: unknown, second: unknown) => {
-    const fields = first instanceof Error ? { error: first } : typeof first === 'object' && first ? (first as Record<string, unknown>) : {};
-    const event = typeof first === 'string' ? first : second;
-    const named = typeof event === 'string' && EVENT.test(event);
-    const name = named ? event : 'log.event_refused';
-    const written = named ? { ...fields } : { ...fields, detail: fields.detail ?? String(event) };
-    lines[level](written, name);
-    if (level === 'error' || level === 'fatal') sendError({ ...shape({ ...origin(), ...written }), level, event: name });
-  };
+  (first: unknown, second: unknown) =>
+    safely(() => {
+      const fields = first instanceof Error ? { error: first } : typeof first === 'object' && first ? (first as Record<string, unknown>) : {};
+      const event = typeof first === 'string' ? first : second;
+      const named = typeof event === 'string' && EVENT.test(event);
+      const name = named ? event : 'log.event_refused';
+      const written = named ? { ...fields } : { ...fields, detail: fields.detail ?? String(event) };
+      // On its own, so that an error still reaches the tool when the output cannot be written.
+      safely(() => lines[level](written, name));
+      if (level === 'error' || level === 'fatal') sendError({ ...shape({ ...origin(), ...written }), level, event: name });
+    });
 
 /**
  * Write with `log.info({ fields }, 'module.event')`. Never pass secrets, personal data or whole objects from
