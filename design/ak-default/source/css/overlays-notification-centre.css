@@ -1,0 +1,45 @@
+/* ── Notification centre ── a bell with the number of unread notifications, and their list by day.
+   As a popover it is a panel beside the bell on a wide screen and the whole screen on a phone; without the popover attribute it is a part of a page.
+   It does not do: toasts, banners for a new message, or the settings themselves (it links to them). */
+.ak-bell { position: relative; }
+.ak-bell__count { position: absolute; inset-block-start: calc(var(--space-8) * -1); inset-inline-end: calc(var(--space-8) * -1); pointer-events: none; }
+.ak-bell__count[hidden] { display: none; }
+
+.ak-notices { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; box-sizing: border-box; margin: 0; padding: 0; background: var(--color-bg-overlay); color: var(--color-text-primary);
+  border: var(--border-width-default) solid var(--color-border-overlay); border-radius: var(--radius-card); overflow: auto; overscroll-behavior: contain; }
+.ak-notices > * { margin: 0; }
+/* as a part of a page it is a surface like any card, not a layer over the page */
+.ak-notices:not([popover]), .ak-notices:not([popover]) .ak-notices__head { background: var(--color-bg-surface); }
+.ak-notices[popover] { inline-size: min(var(--size-side-panel), 100% - var(--space-16)); max-block-size: calc(100% - var(--space-16)); box-shadow: var(--elevation-overlay); scroll-padding-block-start: var(--space-64); }
+.ak-notices[popover]:not(:popover-open) { display: none; }
+.ak-notices__head { display: flex; align-items: center; gap: var(--space-inline-xs); padding: var(--space-inset-sm) var(--space-inset-md); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+  position: sticky; inset-block-start: 0; z-index: var(--z-sticky); background: var(--color-bg-overlay); }
+.ak-notices__head > :first-child { margin: 0; margin-inline-end: auto; min-inline-size: 0; overflow-wrap: anywhere; }
+.ak-notices__body { min-inline-size: 0; }
+.ak-notices__tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-stack-xs) var(--space-inline-sm); padding: var(--space-inset-sm) var(--space-inset-md); }
+.ak-notices__day > :first-child { margin: 0; padding: var(--space-8) var(--space-inset-md); background: var(--color-bg-surface-sunken); color: var(--color-text-secondary); }
+.ak-notices__day ul { margin: 0; padding: 0; list-style: none; }
+.ak-notice { display: grid; grid-template-columns: var(--space-8) minmax(0, 1fr) auto; align-items: start; gap: var(--space-inline-sm); padding: var(--space-inset-sm) var(--space-inset-md);
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); }
+/* drawn with a border, so it is still there in forced colours */
+.ak-notice__dot { inline-size: 0; block-size: 0; border: var(--space-4) solid var(--color-action-primary-bg); border-radius: var(--radius-pill); margin-block-start: var(--space-8); }
+.ak-notice__text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); justify-items: start; }
+.ak-notice__text > * { margin: 0; overflow-wrap: anywhere; }
+.ak-notice__title { font-weight: var(--font-weight-semibold); }
+.ak-notice__text > :not(.ak-notice__title) { color: var(--color-text-secondary); }
+.ak-notice:not([data-unread]) .ak-notice__title { font-weight: var(--font-weight-regular); }
+.ak-notice:not([data-unread]) :is(.ak-notice__dot, .ak-notice__state, [data-ak-notice-read]) { visibility: hidden; }
+.ak-notices__none { display: none; padding: var(--space-inset-lg) var(--space-inset-md); text-align: center; color: var(--color-text-secondary); }
+/* the filter works without script */
+.ak-notices:has(input[value="unread"]:checked) :is(.ak-notice:not([data-unread]), .ak-notices__day:not(:has([data-unread]))) { display: none; }
+.ak-notices:has(input[value="unread"]:checked):not(:has([data-unread])) .ak-notices__none { display: block; }
+
+@supports (anchor-name: --a) {
+  @media (min-width: {bp-md}) { .ak-notices[popover] { inline-size: var(--size-side-panel); position-area: block-end span-inline-start; margin-block-start: var(--space-8); position-try-fallbacks: flip-block, flip-inline; } }
+}
+/* on a phone, and on a low screen (also 400% zoom), the panel is the whole screen */
+@media (max-width: {bp-md-down}), (max-height: {bp-sm-down}) {
+  .ak-notices[popover] { position-area: none; inset: 0; margin: 0; inline-size: 100%; max-inline-size: 100%; block-size: 100%; max-block-size: 100%; border: 0; border-radius: 0; padding-block-end: env(safe-area-inset-bottom); }
+}
+@media (max-height: {bp-sm-down}) { .ak-notices__head { position: static; } .ak-notices[popover] { scroll-padding-block-start: 0; } }
+@media print { .ak-bell { display: none; } .ak-notices { overflow: visible; } .ak-notice { break-inside: avoid; } }

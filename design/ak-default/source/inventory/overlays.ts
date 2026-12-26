@@ -11,4 +11,5 @@ export const ROWS: Inv[] = [
   I('ActionSheet', 6, 'APP', 'menu', '—', 'ActionSheetIOS / sheet'),
   I('ConsentBanner', 4, 'Web', 'region + dialog (settings)', 'CDK Dialog', '—'),
   I('StickyActionBar', 9, 'Web · APP', 'group (amount + main action)', 'native; position: sticky', 'View pinned above the safe area'),
+  I('NotificationCentre', 9, 'Web · Admin · APP', 'button + dialog (non-modal) / list; status for new ones', 'popover + CDK LiveAnnouncer', 'screen with a section list'),
 ];

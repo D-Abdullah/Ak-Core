@@ -561,4 +561,37 @@ for (const dir of ['ltr', 'rtl']) {
   { const { c, p } = await open(1280, 800); await p.mouse.wheel(0, 500); await p.waitForTimeout(200); const got = await bar(p); const main = await p.evaluate(() => { const r = document.querySelector('.ak-actionlayout__main')!.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right) }; });
     check('T2.2', `${dir}, 1280 px: the bar is a side column after the content and stays in view while the page scrolls`, got.width === 320 && (dir === 'rtl' ? got.left < main.left : got.left >= main.right) && got.top >= 0 && got.top < 40, { got, main }); await c.close(); } }
 
+// ── T2.2: the notification centre. Reading lowers the number on the bell and keeps the focus, the Unread filter needs no script, a new row is announced once,
+//    and at 400% zoom the panel is the whole screen with everything in reach
+for (const lang of ['en', 'ar']) {
+  const open = async (width: number, height: number) => { const p = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'NotificationCentre', 'preview.html')}`);
+    await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') }); return { p, root: p.locator(`.pv-panel[lang="${lang}"] [data-ak-variant="bell"]`) }; };
+  { const { p, root } = await open(1280, 800); const bell = root.locator('.ak-bell'), name = () => bell.getAttribute('aria-label'), said = () => root.locator('[data-ak-notices-live]').textContent();
+    const rows = () => root.locator('.ak-notice').evaluateAll((all: HTMLElement[]) => all.filter((r) => r.checkVisibility()).map((r) => r.dataset.id).join());
+    await p.evaluate(() => { (window as any).readIds = []; document.addEventListener('ak-notices-read', (e: any) => (window as any).readIds.push(...e.detail.ids)); });
+    await bell.click(); const box = await root.locator('.ak-notices').boundingBox(), at = await bell.boundingBox();
+    check('T2.2', `${lang}, 1280 px: the bell opens a panel beside it, on the screen`, !!box && !!at && box.width === 480 && box.y >= at.y + at.height && box.x >= 0 && box.x + box.width <= 1280, { box, at });
+    const before = await name(); await root.locator('[data-ak-notice-read]').first().click(); const one = await name();
+    const next = await p.evaluate(() => (document.activeElement as HTMLElement)?.closest('.ak-notice')?.getAttribute('data-id'));
+    check('T2.2', `${lang}: one marked as read lowers the number on the bell, and the focus moves to the next unread row`, before !== one && /2/.test(before!) && /1/.test(one!) && next === 'n3', { before, one, next });
+    await root.locator('input[value="unread"]').check(); const filtered = await rows();
+    check('T2.2', `${lang}: the Unread filter shows only unread rows`, filtered === 'n3', filtered);
+    await root.locator('[data-ak-notices-read]').click(); const none = await root.locator('.ak-notices__none').isVisible(), bare = await name(), badge = await root.locator('.ak-bell__count').isHidden(), words = await said(), ids = await p.evaluate(() => (window as any).readIds.join());
+    check('T2.2', `${lang}: all marked as read empties the filtered list, takes the number off the bell, says so and tells the product`, none && !/[0-9]/.test(bare!) && badge && !!words && ids === 'n1,n3' && (await rows()) === '', { none, bare, badge, words, ids });
+    await root.locator('input[value="all"]').check();
+    const add = (id: string) => root.evaluate((el: HTMLElement, id: string) => { const list = el.querySelector('.ak-notices__day ul')!, row = list.querySelector(`[data-id="${id}"]`) ?? Object.assign(list.querySelector('.ak-notice')!.cloneNode(true) as HTMLElement, {}); (row as HTMLElement).dataset.id = id; row.setAttribute('data-unread', ''); list.prepend(row); }, id);
+    await add('n9'); const first = await said(), counted = await name(); await root.evaluate((el: HTMLElement) => { el.querySelector('[data-ak-notices-live]')!.textContent = ''; }); await add('n9'); const again = await said();
+    check('T2.2', `${lang}: a new notification is counted and announced once, not again when its row is drawn again`, !!first && first !== words && /1/.test(counted!) && again === '', { first, counted, again });
+    await p.close(); }
+  { const { p, root } = await open(320, 256); await root.locator('.ak-bell').focus(); await p.keyboard.press('Enter');
+    const box = await root.locator('.ak-notices').boundingBox(); const reached = new Set<string>(), hidden: string[] = [];
+    for (let i = 0; i < 12; i++) { await p.keyboard.press('Tab'); const got = await p.evaluate(() => { const a = document.activeElement as HTMLElement, panel = a.closest('.ak-notices'); if (!panel) return null; const r = a.getBoundingClientRect();
+        return { key: a.getAttribute('aria-label') ?? a.getAttribute('value') ?? a.textContent!.trim(), seen: r.top >= -0.5 && r.bottom <= innerHeight + 0.5 && r.left >= -0.5 && r.right <= innerWidth + 0.5 }; });
+      if (!got) break; reached.add(got.key); if (!got.seen) hidden.push(got.key); }
+    const left = await p.evaluate(() => !document.querySelector('.ak-notices:popover-open'));
+    check('T2.2', `${lang}, 320 × 256: tabbing past the last control closes the panel, so the focus is never behind it`, left);
+    await root.locator('.ak-bell').focus(); await p.keyboard.press('Enter'); await p.keyboard.press('Tab');
+    await p.keyboard.press('Escape'); const back = await p.evaluate(() => (document.activeElement as HTMLElement).classList.contains('ak-bell') && !document.querySelector('.ak-notices:popover-open'));
+    check('T2.2', `${lang}, 320 × 256: the panel is the whole screen, the keyboard reaches every control in view, and Escape returns to the bell`, !!box && box.width === 320 && box.height === 256 && reached.size >= 9 && !hidden.length && back, { box, reached: [...reached], hidden, back }); await p.close(); } }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);
