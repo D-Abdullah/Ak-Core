@@ -847,12 +847,26 @@
       "needs": ["T4.1"],
       "after": ["T4.2"],
       "owns": [],
-      "ownsNote": "the moved paths; a second owner patch if a protected file names one",
+      "ownsNote": "the moved paths",
       "by": ["I"],
       "risk": "N",
       "effort": "M",
       "check": "Links; search for each old path; CSS hash",
       "done": "No old path in active files",
+      "status": "joined"
+    },
+    {
+      "id": "T4.24",
+      "wave": 4,
+      "title": "Second owner patch: working rules 11 to 13, skill rows, session hooks, two refusals in the Bash guard",
+      "needs": ["T4.3"],
+      "after": [],
+      "owns": ["docs/change-requests/CR-046-owner-2.patch"],
+      "by": ["I"],
+      "risk": "H",
+      "effort": "H",
+      "check": "Hook tests in a clone with the patch; two reviewers",
+      "done": "The owner has applied the patch and the hook tests pass on the 2.0 branch",
       "status": "running"
     },
     {
@@ -910,7 +924,7 @@
       "id": "T4.7",
       "wave": 4,
       "title": "Copy guide, manifest, copy check, rehearsal with a page and two documents by fresh agents (point 10)",
-      "needs": ["T4.4", "T4.6", "T4.9", "T4.10", "T4.11", "T4.12", "T4.23", "S5", "T4.13", "T4.14", "T4.15", "T4.16", "T4.17", "T4.18", "T4.19", "T4.20"],
+      "needs": ["T4.4", "T4.6", "T4.9", "T4.10", "T4.11", "T4.12", "T4.23", "S5", "T4.13", "T4.14", "T4.15", "T4.16", "T4.17", "T4.18", "T4.19", "T4.20", "T4.24"],
       "after": ["T4.22"],
       "owns": [
         "docs/copy-guide/",
@@ -1166,7 +1180,7 @@
       "id": "T5.1",
       "wave": 5,
       "title": "Version 2.0.0, changelog, phone-test script",
-      "needs": ["T4.1", "T4.2", "T4.3", "T4.4", "T4.5", "T4.6", "T4.7", "T4.8", "T4.9", "T4.10", "T4.11", "T4.12", "T4.23", "S5", "T4.13", "T4.14", "T4.15", "T4.16", "T4.17", "T4.18", "T4.19", "T4.20", "T4.21", "T4.22"],
+      "needs": ["T4.1", "T4.2", "T4.3", "T4.4", "T4.5", "T4.6", "T4.7", "T4.8", "T4.9", "T4.10", "T4.11", "T4.12", "T4.23", "S5", "T4.13", "T4.14", "T4.15", "T4.16", "T4.17", "T4.18", "T4.19", "T4.20", "T4.21", "T4.22", "T4.24"],
       "after": [],
       "owns": [
         "CHANGELOG.md"
