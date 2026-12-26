@@ -131,4 +131,13 @@ export const DOCS: Record<string, Doc> = {
     role: 'region with a list', keyboard: 'Tab to the row: Left and Right move one card (swapped in right-to-left), Home and End go to the first and last card. Tab into a card brings it into view.', sr: 'The list is named and says its count; the position is announced after a move.',
     dos: ['Keep cards alike and short enough to compare.'], donts: ['Autoplay.', 'More than about a dozen cards: give a list page instead.'], cls: ['.ak-rail'],
   },
+  MediaViewer: {
+    what: 'A large view of pictures and video over the page, built on the dialog, with previous and next, zoom, a counter and a caption.', use: 'Looking closely at pictures or video that belong to a page: a gallery, attachments, a document scan.', avoid: 'One picture that is already large enough, or content that needs other controls of the page at the same time.',
+    variants: [['pictures', 'Drawings, images or video, one at a time.'], ['loading / error', 'data-state on the item; an <img> sets it by itself.']],
+    props: [['<dialog id>', 'opened with showModal()', 'Closing returns the focus to the element that opened it.'], ['data-ak-view / data-ak-view-at', 'id, index', 'On any button that opens the viewer at an item.'], ['data-zoom', '1 | 2', 'Set by the script.'], ['data-ak-count', '"#n of #total"', 'The words of the counter, per language.']],
+    states: [['first / last', 'The button that cannot move is aria-disabled.'], ['zoomed', 'The stage scrolls; arrows and swipe move the picture, they do not change it.'], ['loading', 'Spinner and words.'], ['error', 'Reason and a retry button; the others still work. The viewer sends "ak-retry".']],
+    role: 'dialog (modal)', keyboard: 'Escape closes. Left and Right change the picture (swapped in right-to-left), Home and End go to the first and last, + and - zoom. Tab stays inside.', sr: 'The dialog is named; the counter is announced after a change; every picture has a text alternative.',
+    dos: ['Give every picture an alternative and a caption.', 'Give video captions.'], donts: ['Autoplay with sound.', 'A swipe as the only way to the next picture.'], cls: ['.ak-viewer'],
+    fc: 'The dialog keeps its border; buttons keep their borders and icons; a disabled button is GrayText.',
+  },
 };

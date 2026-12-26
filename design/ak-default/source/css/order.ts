@@ -53,6 +53,7 @@ export const CSS_ORDER: readonly (readonly [file: string, family: Family])[] = [
   ['data-month.css', 'data'],
   ['illustration.css', 'content'],
   ['content-card-rail.css', 'content'],
+  ['content-media-viewer.css', 'content'],
   ['preferences.css', 'preferences'],
   ['base-fixes.css', 'base'],
   ['overlays-stacking.css', 'overlays'],

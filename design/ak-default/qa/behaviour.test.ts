@@ -552,4 +552,24 @@ for (const [lang, forward, words] of [['en', 'ArrowRight', 'Card 2 of 8'], ['ar'
   await track.focus(); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(300); const moved = await track.evaluate((t) => ({ at: t.scrollLeft, wide: t.scrollWidth - t.clientWidth }));
   check('T2.4', 'card rail without script: no buttons that do nothing, and the keyboard still scrolls the row', buttons === 0 && moved.wide > 500 && moved.at > 0, { buttons, ...moved }); await c.close(); }
 
+// ── T2.4: media viewer — opens at the pressed picture, moves in the reading direction by key and swipe, zooms, keeps a zoomed picture, and gives the focus back
+for (const [lang, forward, back, way] of [['en', 'ArrowRight', 'ArrowLeft', 1], ['ar', 'ArrowLeft', 'ArrowRight', -1]] as const) {
+  const p = await browser.newPage({ viewport: { width: 800, height: 700 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'MediaViewer', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const panel = p.locator(`.pv-panel[lang="${lang}"]`), opener = panel.locator('[data-ak-view]').nth(1), dialog = panel.locator('dialog[id]');
+  const state = () => dialog.evaluate((d: HTMLDialogElement) => ({ open: d.open, shown: getComputedStyle(d).display !== 'none', at: [...d.querySelectorAll('.ak-viewer__slide')].findIndex((s) => !(s as HTMLElement).hidden), count: d.querySelector('[data-ak-count]')!.textContent!.replace(/\D+/g, ' ').trim(), zoom: d.getAttribute('data-zoom'), inside: d.contains(document.activeElement) }));
+  const closed = await state(); await opener.click(); const opened = await state();
+  await p.keyboard.press(forward); const next = await state(); await p.keyboard.press(back); const before = await state(); await p.keyboard.press('End'); await p.keyboard.press(forward); const last = await state();
+  await p.keyboard.press('Home'); const stage = (await dialog.locator('.ak-viewer__stage').boundingBox())!, y = stage.y + stage.height / 2, mid = stage.x + stage.width / 2;
+  const swipe = async (by: number) => { await p.mouse.move(mid, y); await p.mouse.down(); await p.mouse.move(mid + by, y + 4, { steps: 4 }); await p.mouse.up(); };
+  await swipe(-200 * way); const swiped = await state(); await swipe(200 * way); const swipedBack = await state();
+  await p.keyboard.press('+'); const zoomed = await state(); await p.keyboard.press(forward); await swipe(-200 * way); const held = await state(); await p.keyboard.press('-'); const unzoomed = await state();
+  await p.keyboard.press(forward); await p.keyboard.press('Escape'); const done = await state(); const returned = await opener.evaluate((b) => document.activeElement === b);
+  check('T2.4', `media viewer ${lang}: a closed viewer is not on the page; a picture opens it at that picture with the focus inside`, !closed.open && !closed.shown && opened.open && opened.at === 1 && opened.count === '2 4' && opened.inside, { closed, opened });
+  check('T2.4', `media viewer ${lang}: arrows follow the reading direction and stop at the ends; a swipe does the same`, next.at === 2 && next.count === '3 4' && before.at === 1 && last.at === 3 && swiped.at === 1 && swipedBack.at === 0, { next, before, last, swiped, swipedBack });
+  check('T2.4', `media viewer ${lang}: a zoomed picture is not changed by arrows or a swipe; Escape closes and the focus is on the opening picture again`, zoomed.zoom === '2' && held.at === 0 && held.zoom === '2' && unzoomed.zoom === '1' && !done.open && returned, { zoomed, held, unzoomed, done, returned }); await p.close(); }
+{ const p = await browser.newPage({ viewport: { width: 320, height: 256 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'MediaViewer', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const panel = p.locator('.pv-panel[lang="en"]'); await panel.locator('[data-ak-view]').first().click(); const dialog = panel.locator('dialog[id]'), reach: boolean[] = [];
+  for (const part of ['close', 'zoom-in', 'next']) { const b = dialog.locator(`[data-ak-viewer="${part}"]`); await b.scrollIntoViewIfNeeded(); const box = (await b.boundingBox())!; reach.push(box.y >= 0 && box.y + box.height <= 256 && box.x >= 0 && box.x + box.width <= 320); }
+  check('T2.4', 'media viewer at 400% zoom (320 × 256): close, zoom and next can be scrolled into view', reach.every(Boolean), reach); await p.close(); }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);
