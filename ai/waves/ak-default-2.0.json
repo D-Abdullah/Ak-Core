@@ -955,7 +955,7 @@
       "effort": "H",
       "check": "Tests of the tool; rehearsal in a new folder outside the repository; a fault placed only in the copy is refused",
       "done": "The copy is made, built and checked with one command each",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.7",
