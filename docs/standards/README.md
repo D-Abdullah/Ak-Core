@@ -22,6 +22,7 @@ One standard and one filled sample for each document that a project starts from.
 | 9 | Implementation plan | What is built in which order, and how is each step checked? | [09-implementation-plan.md](09-implementation-plan.md) | inside the standard |
 | 10 | Plan | What does a person or agent who was not in the conversation do next, and how is it checked? | [10-plan.md](10-plan.md) | [sample](../../tooling/claude/project/skills/ak-plan/sample-plan.md) |
 | 11 | Logs and traces | How is a fault found from the logs? | [11-logs-and-traces.md](11-logs-and-traces.md) | inside the standard |
+| 12 | System patterns | What must hold in a large and sensitive system, before and after its first real data? | [12-system-patterns.md](12-system-patterns.md) | the sample application of the copy |
 
 The Page Map standard (task B4.2) is a separate piece of work under `docs/standards/page-map/`.
 

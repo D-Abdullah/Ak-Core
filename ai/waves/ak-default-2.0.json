@@ -616,7 +616,7 @@
       "effort": "H",
       "check": "Related checks; licence record",
       "done": "No grey placeholder left",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T3.1",
@@ -766,7 +766,7 @@
       "effort": "M",
       "check": "Six runs per skill",
       "done": "Better with than without, or rewritten once",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "S3",
@@ -785,7 +785,7 @@
       "effort": "H",
       "check": "Six runs per skill",
       "done": "Better with than without, or rewritten once",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "S4",
@@ -1104,7 +1104,7 @@
       "effort": "H",
       "check": "A switch, a refused migration, the race test, the load limits",
       "done": "Only what the specification does not say yet is written",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4.19",
@@ -1118,7 +1118,7 @@
       "effort": "M",
       "check": "Must-fail tests for a crossed border and a file that is too long",
       "done": "The skeleton passes its own rules",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T4.20",

@@ -40,9 +40,9 @@ One JSON object per line: `time`, `level`, `event` (`module.thing`), `service`, 
 | Database | statements over 500 ms (no values), lock waits, errors | `docker compose logs postgres` | 3 files of 10 MB | developers, database owner |
 | Queue | start, stop, errors of Valkey; job lines in the worker | `docker compose logs valkey` | 3 files of 10 MB | developers |
 | Scheduled jobs | none exists yet; a scheduler logs start, end and count of each run | worker log | as worker | developers |
-| Outside providers | each call: provider, outcome, time, their request ID; never payloads | log of the caller | as caller | developers |
+| Outside providers | each call: provider, outcome, time, their request ID; never payloads. The sample does not log each call yet, only the events of a payment | log of the caller | as caller | developers |
 | Deployments | who, what, from which version | the CI and host of the project | not set up | owners |
-| Changed settings | name of the setting, who, when; never a secret value | business record (K13, K9) | not set up | owners |
+| Changed settings | key, old and new value, who, when, why; never a secret value; the log has event `settings.changed` with the field `setting` | table `setting_changes` | as long as the database | owners |
 | Devices | sent and received messages | device and gateway logs | with the simulator run | developers |
 
 ## 5. Using it
