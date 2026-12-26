@@ -1,0 +1,104 @@
+<!-- @dsCard group="Templates" height=2000 subtitle="One email frame for a receipt, a code and a reminder: tables, 600 px at most, no picture, no script. A preview: the inline values for email programs are not written by the build yet" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TemplateEmail — AK Default 2.0.0-dev</title>
+</head>
+<body class="pv">
+<div class="pv-dirs pv-dirs--stack">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">قالب البريد</p>
+  <main class="ak-com-mails">
+    <h1 class="ak-sr-only">رسائل البريد</h1>
+    <section class="ak-com-mailbox" aria-labelledby="templateemail-ar-receipt">
+      <h2 class="label" id="templateemail-ar-receipt">إيصال دفع</h2>
+      <table class="ak-com-mail body-md" role="presentation" data-ak-mail="receipt" data-ak-component="TemplateEmail" data-ak-variant="receipt">
+          <tbody>
+            <tr><td class="ak-com-mail__cell ak-com-mail__top"><strong class="ak-com-mail__brand">اسم العلامة</strong></td></tr>
+            <tr><td class="ak-com-mail__cell"><h3 class="heading-md">وصلتنا دفعتك للطلب 1051</h3></td></tr>
+            <tr><td class="ak-com-mail__cell"><p>مرحبًا ليلى، هذا إيصال «مراجعة التقرير السنوي»، بتاريخ 15 أبريل 2027.</p></td></tr>
+            <tr><td class="ak-com-mail__cell"><table class="ak-com-mail__lines body-sm"><tbody><tr><th scope="row">مراجعة التقرير السنوي</th><td data-com-row><bdi>‏450 ¤</bdi></td></tr><tr><th scope="row">مراجعة ثانية</th><td data-com-row><bdi>‏300 ¤</bdi></td></tr><tr><th scope="row">تصدير البيانات</th><td data-com-row><bdi>‏150 ¤</bdi></td></tr><tr><th scope="row">خصم العضوية</th><td data-com-row><bdi>‏‎-90 ¤</bdi></td></tr><tr><th scope="row">الضريبة</th><td data-com-row><bdi>‏121.50 ¤</bdi></td></tr><tr><th scope="row">رسوم المعالجة</th><td data-com-row><bdi>‏18 ¤</bdi></td></tr><tr class="ak-com-mail__sum"><th scope="row">المدفوع</th><td data-com-total><bdi>‏949.50 ¤</bdi></td></tr></tbody></table></td></tr>
+            <tr><td class="ak-com-mail__cell"><table class="ak-com-mail__action" role="presentation"><tbody><tr><td class="label"><a href="#">عرض الفاتورة</a></td></tr></tbody></table></td></tr>
+            <tr><td class="ak-com-mail__cell ak-com-mail__foot"><p class="caption">وصلتك هذه الرسالة لأنك دفعت من حسابك. الأسعار للعرض.</p><p class="caption">اسم العلامة، عنوان تجريبي، المدينة</p></td></tr>
+          </tbody>
+      </table>
+    </section>
+    <section class="ak-com-mailbox" aria-labelledby="templateemail-ar-code">
+      <h2 class="label" id="templateemail-ar-code">رمز الدخول</h2>
+      <table class="ak-com-mail body-md" role="presentation" data-ak-mail="code" data-ak-component="TemplateEmail" data-ak-variant="code">
+          <tbody>
+            <tr><td class="ak-com-mail__cell ak-com-mail__top"><strong class="ak-com-mail__brand">اسم العلامة</strong></td></tr>
+            <tr><td class="ak-com-mail__cell"><h3 class="heading-md">رمز الدخول إلى حسابك</h3></td></tr>
+            <tr><td class="ak-com-mail__cell"><p>أدخل هذا الرمز في صفحة الدخول خلال 10 دقائق.</p></td></tr>
+            <tr><td class="ak-com-mail__cell"><p class="ak-com-mail__code heading-xl"><bdi dir="ltr">482 917</bdi></p></td></tr>
+            <tr><td class="ak-com-mail__cell"><p>لم تطلب الرمز؟ تجاهل الرسالة، فلا يدخل أحد إلى حسابك من دونه. ولن نطلبه منك أبدًا.</p></td></tr>
+            <tr><td class="ak-com-mail__cell ak-com-mail__foot"><p class="caption">رمز تجريبي لمرة واحدة.</p><p class="caption">اسم العلامة، عنوان تجريبي، المدينة</p></td></tr>
+          </tbody>
+      </table>
+    </section>
+    <section class="ak-com-mailbox" aria-labelledby="templateemail-ar-reminder">
+      <h2 class="label" id="templateemail-ar-reminder">تذكير بموعد</h2>
+      <table class="ak-com-mail body-md" role="presentation" data-ak-mail="reminder" data-ak-component="TemplateEmail" data-ak-variant="reminder">
+          <tbody>
+            <tr><td class="ak-com-mail__cell ak-com-mail__top"><strong class="ak-com-mail__brand">اسم العلامة</strong></td></tr>
+            <tr><td class="ak-com-mail__cell"><h3 class="heading-md">الطلب 1045 مستحق يوم 5 مارس 2027</h3></td></tr>
+            <tr><td class="ak-com-mail__cell"><p>«تحديث سياسة السجلات» ينتظر ردّك. الموعد آخر يوم 5 مارس 2027 بتوقيت <bdi dir="ltr">UTC+02:00</bdi>.</p></td></tr>
+            <tr><td class="ak-com-mail__cell"><table class="ak-com-mail__action" role="presentation"><tbody><tr><td class="label"><a href="#">فتح الطلب</a></td></tr></tbody></table></td></tr>
+            <tr><td class="ak-com-mail__cell"><p class="body-sm">إن لم يعمل الزر، انسخ هذا العنوان: <bdi dir="ltr">https://example.com/requests/1045</bdi></p></td></tr>
+            <tr><td class="ak-com-mail__cell ak-com-mail__foot"><p class="caption">تصلك التذكيرات لأنك مسؤول عن الطلب. يمكنك إيقافها من الإعدادات.</p><p class="caption">اسم العلامة، عنوان تجريبي، المدينة</p></td></tr>
+          </tbody>
+      </table>
+    </section>
+  </main>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Email template</p>
+  <main class="ak-com-mails">
+    <h1 class="ak-sr-only">Email messages</h1>
+    <section class="ak-com-mailbox" aria-labelledby="templateemail-en-receipt">
+      <h2 class="label" id="templateemail-en-receipt">Payment receipt</h2>
+      <table class="ak-com-mail body-md" role="presentation" data-ak-mail="receipt" data-ak-component="TemplateEmail" data-ak-variant="receipt">
+          <tbody>
+            <tr><td class="ak-com-mail__cell ak-com-mail__top"><strong class="ak-com-mail__brand">Brand name</strong></td></tr>
+            <tr><td class="ak-com-mail__cell"><h3 class="heading-md">We received your payment for request 1051</h3></td></tr>
+            <tr><td class="ak-com-mail__cell"><p>Hello Layla, this is your receipt for “Annual report review”, dated 15 Apr 2027.</p></td></tr>
+            <tr><td class="ak-com-mail__cell"><table class="ak-com-mail__lines body-sm"><tbody><tr><th scope="row">Annual report review</th><td data-com-row><bdi>¤450</bdi></td></tr><tr><th scope="row">Second review</th><td data-com-row><bdi>¤300</bdi></td></tr><tr><th scope="row">Data export</th><td data-com-row><bdi>¤150</bdi></td></tr><tr><th scope="row">Member discount</th><td data-com-row><bdi>-¤90</bdi></td></tr><tr><th scope="row">Tax</th><td data-com-row><bdi>¤121.50</bdi></td></tr><tr><th scope="row">Processing fee</th><td data-com-row><bdi>¤18</bdi></td></tr><tr class="ak-com-mail__sum"><th scope="row">Paid</th><td data-com-total><bdi>¤949.50</bdi></td></tr></tbody></table></td></tr>
+            <tr><td class="ak-com-mail__cell"><table class="ak-com-mail__action" role="presentation"><tbody><tr><td class="label"><a href="#">View the invoice</a></td></tr></tbody></table></td></tr>
+            <tr><td class="ak-com-mail__cell ak-com-mail__foot"><p class="caption">You get this message because you paid from your account. Sample prices.</p><p class="caption">Brand name, sample address, City</p></td></tr>
+          </tbody>
+      </table>
+    </section>
+    <section class="ak-com-mailbox" aria-labelledby="templateemail-en-code">
+      <h2 class="label" id="templateemail-en-code">Sign-in code</h2>
+      <table class="ak-com-mail body-md" role="presentation" data-ak-mail="code" data-ak-component="TemplateEmail" data-ak-variant="code">
+          <tbody>
+            <tr><td class="ak-com-mail__cell ak-com-mail__top"><strong class="ak-com-mail__brand">Brand name</strong></td></tr>
+            <tr><td class="ak-com-mail__cell"><h3 class="heading-md">Your sign-in code</h3></td></tr>
+            <tr><td class="ak-com-mail__cell"><p>Type this code on the sign-in page within 10 minutes.</p></td></tr>
+            <tr><td class="ak-com-mail__cell"><p class="ak-com-mail__code heading-xl"><bdi dir="ltr">482 917</bdi></p></td></tr>
+            <tr><td class="ak-com-mail__cell"><p>Did not ask for it? Ignore this message: nobody gets into your account without the code. We never ask you for it.</p></td></tr>
+            <tr><td class="ak-com-mail__cell ak-com-mail__foot"><p class="caption">A sample one-time code.</p><p class="caption">Brand name, sample address, City</p></td></tr>
+          </tbody>
+      </table>
+    </section>
+    <section class="ak-com-mailbox" aria-labelledby="templateemail-en-reminder">
+      <h2 class="label" id="templateemail-en-reminder">Due date reminder</h2>
+      <table class="ak-com-mail body-md" role="presentation" data-ak-mail="reminder" data-ak-component="TemplateEmail" data-ak-variant="reminder">
+          <tbody>
+            <tr><td class="ak-com-mail__cell ak-com-mail__top"><strong class="ak-com-mail__brand">Brand name</strong></td></tr>
+            <tr><td class="ak-com-mail__cell"><h3 class="heading-md">Request 1045 is due on 5 Mar 2027</h3></td></tr>
+            <tr><td class="ak-com-mail__cell"><p>“Update the records policy” is waiting for your reply. It is due by the end of 5 Mar 2027, <bdi dir="ltr">UTC+02:00</bdi>.</p></td></tr>
+            <tr><td class="ak-com-mail__cell"><table class="ak-com-mail__action" role="presentation"><tbody><tr><td class="label"><a href="#">Open the request</a></td></tr></tbody></table></td></tr>
+            <tr><td class="ak-com-mail__cell"><p class="body-sm">If the button does not work, copy this address: <bdi dir="ltr">https://example.com/requests/1045</bdi></p></td></tr>
+            <tr><td class="ak-com-mail__cell ak-com-mail__foot"><p class="caption">You get reminders because the request is assigned to you. You can turn them off in settings.</p><p class="caption">Brand name, sample address, City</p></td></tr>
+          </tbody>
+      </table>
+    </section>
+  </main>
+</section>
+</div>
+
+</body>
+</html>

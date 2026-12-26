@@ -2303,6 +2303,89 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
   .ak-txn-work, .ak-txn-kept { padding-inline: var(--space-inset-md); }
 }
 .ak-txn-form { max-inline-size: none; }
+/* Composition of the product, cart and invoice pages and of the email frame. Only grid, order, space and bands; the parts come from the components.
+   It does not style the components themselves. */
+.ak-com-main { grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-xl); padding-block: var(--space-section-sm); padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
+.ak-com-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-sm); max-inline-size: var(--container-prose); }
+.ak-com-head > * { margin: 0; min-inline-size: 0; }
+/* at 200% text on a narrow phone a long word breaks instead of leaving the page */
+.ak-com-head, .ak-com-column { overflow-wrap: anywhere; min-inline-size: 0; }
+.ak-com-head h1 { text-wrap: balance; }
+
+/* ── What is chosen or listed on one side, the money and its meaning on the other ── */
+.ak-com-split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-inline-xl); align-items: start; }
+.ak-com-column { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-stack-lg); }
+.ak-com-column > * { margin: 0; }
+.ak-com-list { grid-template-columns: minmax(0, 1fr); }
+.ak-com-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-sm); }
+.ak-com-section > * { margin: 0; }
+.ak-com-included { display: grid; gap: var(--space-stack-xs); padding: 0; list-style: none; }
+.ak-com-included > li { display: flex; align-items: flex-start; gap: var(--space-inline-sm); }
+.ak-com-included .ak-icon { flex: none; color: var(--color-text-secondary); }
+.ak-com-note { padding-inline-start: var(--space-inset-md); border-inline-start: var(--border-width-strong) solid var(--color-signature-fill); }
+.ak-com-note > * { margin: 0; }
+
+/* ── Cart lines: what it is and its amount, then the number and the way out ── */
+.ak-com-lines { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
+.ak-com-line { padding-block: var(--space-stack-lg); border-block-end: var(--border-width-hairline) solid var(--color-border-default); min-inline-size: 0; }
+.ak-com-line__item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-stack-sm) var(--space-inline-md); }
+.ak-com-line__item[hidden], .ak-com-line__undo[hidden] { display: none; }
+.ak-com-line__text, .ak-com-line__sum { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-stack-xs); }
+.ak-com-line__sum { justify-items: end; text-align: end; }
+.ak-com-line__text > *, .ak-com-line__sum > * { margin: 0; }
+.ak-com-line__price { font-variant-numeric: tabular-nums; }
+.ak-com-line__tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-inline-md); }
+.ak-com-line__undo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-inline-md); margin: 0; color: var(--color-text-secondary); }
+
+/* ── Invoice: who and what, the lines, then the totals at the end of the reading direction ── */
+.ak-com-parties { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-inline-xl); margin: 0; }
+.ak-com-parties > div { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-stack-xs); overflow-wrap: anywhere; }
+.ak-com-parties dt { color: var(--color-text-secondary); }
+.ak-com-parties dd { margin: 0; }
+.ak-com-totals { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-sm); inline-size: 100%; max-inline-size: var(--container-prose); margin-inline-start: auto; }
+.ak-com-totals > * { margin: 0; }
+
+/* A4 by a named page, so that no other page of a product changes its paper */
+@page ak-invoice { size: A4; }
+@media print {
+  .ak-com-main:has(> .ak-com-parties) { page: ak-invoice; display: block; padding: 0; }
+  .ak-com-main:has(> .ak-com-parties) > * { margin-block-end: var(--space-stack-lg); }
+  .ak-com-head > .ak-com-noprint, .ak-shell:has(.ak-com-parties) > .ak-footer { display: none; }
+  .ak-com-parties { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ak-com-table thead { display: table-header-group; }
+  .ak-com-table thead th { position: static; }
+  .ak-com-totals { break-inside: avoid; }
+}
+
+/* ── Email: one column of tables. Email programs know no grid and no variables, so this is table layout; the values still come from tokens here ── */
+.ak-com-mails { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-section-sm); padding: var(--space-inset-md); }
+.ak-com-mailbox { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-stack-sm); min-inline-size: 0; }
+.ak-com-mailbox > h2 { margin: 0; color: var(--color-text-secondary); }
+/* 20 px times 30 is the 600 px that email programs show without a sideways scroll */
+.ak-com-mail { inline-size: 100%; max-inline-size: calc(var(--space-20) * 30); table-layout: fixed; border-collapse: separate; border-spacing: 0; background: var(--color-bg-surface); color: var(--color-text-primary); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); overflow-wrap: anywhere; text-align: start; }
+.ak-com-mail__cell { padding: var(--space-inset-sm) var(--space-inset-lg); }
+.ak-com-mail__cell > * { margin: 0; }
+.ak-com-mail__cell > * + * { margin-block-start: var(--space-stack-xs); }
+.ak-com-mail__brand { font-weight: var(--font-weight-semibold); }
+.ak-com-mail__top { padding-block: var(--space-inset-md); border-block-end: var(--border-width-strong) solid var(--color-signature-fill); }
+.ak-com-mail__foot { border-block-start: var(--border-width-hairline) solid var(--color-border-default); color: var(--color-text-secondary); padding-block: var(--space-inset-md); }
+.ak-com-mail__lines { inline-size: 100%; border-collapse: collapse; }
+.ak-com-mail__lines th, .ak-com-mail__lines td { padding-block: var(--space-4); text-align: start; font-weight: var(--font-weight-regular); vertical-align: top; }
+.ak-com-mail__lines td { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ak-com-mail__sum > * { border-block-start: var(--border-width-strong) solid var(--color-border-default); }
+.ak-com-mail__lines .ak-com-mail__sum > * { font-weight: var(--font-weight-semibold); }
+.ak-com-mail__action { border-collapse: separate; }
+.ak-com-mail__action td { border: var(--border-width-hairline) solid transparent; background: var(--color-action-primary-bg); border-radius: var(--radius-control); }
+.ak-com-mail__action a { display: inline-flex; align-items: center; min-block-size: var(--size-target-touch); box-sizing: border-box; padding: var(--space-inset-sm) var(--space-inset-lg); color: var(--color-text-on-accent); text-decoration: none; }
+.ak-com-mail__code { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: center; padding: var(--space-inset-md); background: var(--color-bg-surface-sunken); border-radius: var(--radius-card); }
+
+@media (max-width: 1023px) {
+  .ak-com-split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .ak-com-parties { grid-template-columns: minmax(0, 1fr); }
+  .ak-com-main { padding-inline: var(--space-inset-md); }
+}
 /* ── QA fixes (Batch 8): controls reset with `all: unset` re-state the shared two-tone focus ring ── */
 :is(.ak-table__sort, .ak-presets button, .ak-swipe__action, .ak-grid__group button):focus-visible { outline: var(--border-width-focus) solid transparent; outline-offset: var(--focus-ring-offset); border-radius: var(--radius-xs);
   box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }

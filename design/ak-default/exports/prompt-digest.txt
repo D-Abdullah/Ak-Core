@@ -278,3 +278,7 @@ Motion: `--motion-duration-exit` var(--duration-fast) · `--motion-duration-feed
 - TemplateServerError — IMPLEMENTED — Web
 - TemplateSessionExpired — IMPLEMENTED — Web
 - TemplateMaintenance — IMPLEMENTED — Web
+- TemplateProduct — IMPLEMENTED — Web
+- TemplateCart — IMPLEMENTED — Web
+- TemplateInvoice — IMPLEMENTED — Web
+- TemplateEmail — IMPLEMENTED — Web

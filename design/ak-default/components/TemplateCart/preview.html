@@ -1,0 +1,233 @@
+<!-- @dsCard group="Templates" height=2400 subtitle="Cart lines with a changeable number, removal with undo, a changed price and an item that is gone, the empty cart and the full amount before the checkout" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TemplateCart — AK Default 2.0.0-dev</title>
+</head>
+<body class="pv">
+<div class="pv-dirs pv-dirs--stack">
+<section class="pv-panel" dir="rtl" lang="ar" aria-label="العربية">
+<p class="pv-title overline">قالب السلة</p>
+<div class="ak-shell" data-ak-platform="web" data-ak-component="TemplateCart" data-ak-variant="default">
+  <a class="ak-skip-link ak-sr-only label" href="#templatecart-ar-main">انتقل إلى المحتوى</a>
+  <header class="ak-topnav ak-night body-md" data-theme="dark"><a class="ak-topnav__brand" href="#" title="اسم العلامة">اسم العلامة</a><nav aria-label="التنقل الرئيسي"><ul class="ak-topnav__list"><li><a class="ak-topnav__link" href="#">الرئيسية</a></li><li><a class="ak-topnav__link" href="#" aria-current="true">المشاريع</a></li><li><a class="ak-topnav__link" href="#">المساعدة</a></li></ul></nav><div class="ak-topnav__actions"><a class="ak-btn" data-variant="ghost" href="#" hreflang="en" lang="en"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="globe" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.5 5.2 3.5 8.5s-1.1 6.2-3.5 8.5c-2.4-2.3-3.5-5.2-3.5-8.5S9.6 5.8 12 3.5z"/></svg><span>English</span></a><a class="ak-btn ak-topnav__keep" data-variant="secondary" href="#">تواصل معنا</a><button type="button" class="ak-iconbtn ak-topnav__menu ak-topnav__keep" data-variant="ghost" aria-label="القائمة" popovertarget="templatecart-ar-m" commandfor="templatecart-ar-m" command="show-modal"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="menu" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg></button></div></header>
+  <dialog class="ak-drawer body-md" popover id="templatecart-ar-m" closedby="any" aria-label="القائمة">
+    <div class="ak-drawer__header"><span class="ak-topnav__brand" title="اسم العلامة">اسم العلامة</span><button type="button" class="ak-iconbtn" data-variant="ghost" aria-label="إغلاق القائمة" popovertarget="templatecart-ar-m" popovertargetaction="hide" commandfor="templatecart-ar-m" command="close" autofocus><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
+    <nav class="ak-drawer__body" aria-label="قائمة الموقع"><ul class="ak-navlist">
+      <li><a class="ak-navitem" href="#"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="home" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5"/><path d="M6 9v10.5h4.5V14h3v5.5H18V9"/></svg><span>الرئيسية</span></a></li>
+      <li><a class="ak-navitem" href="#" aria-current="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="list" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11"/><path d="M9 12h11"/><path d="M9 17h11"/><path d="M4.5 7h.01"/><path d="M4.5 12h.01"/><path d="M4.5 17h.01"/></svg><span>المشاريع</span></a></li>
+      <li><a class="ak-navitem" href="#"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="help" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 16.5h.01"/></svg><span>المساعدة</span></a></li>
+    </ul></nav>
+    <div class="ak-drawer__footer"><a class="ak-btn" data-variant="primary" data-full href="#">تواصل معنا</a><a class="ak-btn" data-variant="ghost" data-full href="#" lang="en" hreflang="en"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="globe" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.5 5.2 3.5 8.5s-1.1 6.2-3.5 8.5c-2.4-2.3-3.5-5.2-3.5-8.5S9.6 5.8 12 3.5z"/></svg><span>English</span></a></div>
+  </dialog>
+  <main class="ak-shell__main ak-com-main" id="templatecart-ar-main" tabindex="-1">
+    <header class="ak-com-head">
+      <h1 class="heading-xl">سلتك</h1>
+      <div class="ak-alert body-sm" data-tone="info" role="status"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="info" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg><div class="ak-alert__body"><strong>تغيّر شيئان منذ زيارتك</strong><p>ارتفع سعر النسخة المطبوعة، ولم تعد ترجمة الملخص متاحة.</p></div><span></span></div>
+    </header>
+    <div class="ak-actionlayout" data-com-cart><div class="ak-actionlayout__grid">
+      <div class="ak-actionlayout__main">
+        <div class="ak-com-column">
+          <ul class="ak-com-lines" aria-label="ما في السلة">
+          <li class="ak-com-line" data-com-line data-unit="450" data-title="مراجعة التقرير السنوي">
+            <div class="ak-com-line__item">
+              <div class="ak-com-line__text"><h2 class="heading-sm">مراجعة التقرير السنوي</h2><p class="body-sm ak-field__hint">مراجعة واحدة، تبدأ 7 أبريل 2027</p></div>
+              <div class="ak-com-line__sum"><p class="ak-com-line__price heading-sm" data-com-amount><bdi>‏450 ¤</bdi></p><p class="caption ak-field__hint">سعر الواحدة <bdi>‏450 ¤</bdi></p></div>
+              <div class="ak-com-line__tools"><div class="ak-field"><label class="ak-field__label label" for="templatecart-ar-a">العدد<span class="ak-sr-only"> مراجعة التقرير السنوي</span></label><div class="ak-control ak-numstep"><button type="button" tabindex="-1" data-com-step="-1" aria-disabled="true" aria-label="تقليل العدد"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="minus" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><input id="templatecart-ar-a" type="text" inputmode="numeric" role="spinbutton" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1" value="1" aria-describedby="templatecart-ar-ah"><button type="button" tabindex="-1" data-com-step="1" aria-label="زيادة العدد"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="plus" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button></div><span class="caption ak-field__hint" id="templatecart-ar-ah">من 1 إلى 10</span></div><button type="button" class="ak-btn" data-variant="ghost" data-com-remove><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg><span>حذف<span class="ak-sr-only"> مراجعة التقرير السنوي</span></span></button></div>
+            </div>
+            <p class="ak-com-line__undo body-sm" data-com-undone hidden><span>حُذف من السلة: مراجعة التقرير السنوي</span><button type="button" class="ak-btn" data-size="sm" data-variant="secondary" data-com-undo>تراجع<span class="ak-sr-only"> مراجعة التقرير السنوي</span></button></p>
+          </li>
+          <li class="ak-com-line" data-com-line data-unit="150" data-title="تصدير البيانات">
+            <div class="ak-com-line__item">
+              <div class="ak-com-line__text"><h2 class="heading-sm">تصدير البيانات</h2><p class="body-sm ak-field__hint">الأرقام المراجَعة في جدول واحد</p></div>
+              <div class="ak-com-line__sum"><p class="ak-com-line__price heading-sm" data-com-amount><bdi>‏150 ¤</bdi></p><p class="caption ak-field__hint">سعر الواحدة <bdi>‏150 ¤</bdi></p></div>
+              <div class="ak-com-line__tools"><div class="ak-field"><label class="ak-field__label label" for="templatecart-ar-b">العدد<span class="ak-sr-only"> تصدير البيانات</span></label><div class="ak-control ak-numstep"><button type="button" tabindex="-1" data-com-step="-1" aria-disabled="true" aria-label="تقليل العدد"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="minus" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><input id="templatecart-ar-b" type="text" inputmode="numeric" role="spinbutton" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1" value="1" aria-describedby="templatecart-ar-bh"><button type="button" tabindex="-1" data-com-step="1" aria-label="زيادة العدد"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="plus" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button></div><span class="caption ak-field__hint" id="templatecart-ar-bh">من 1 إلى 10</span></div><button type="button" class="ak-btn" data-variant="ghost" data-com-remove><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg><span>حذف<span class="ak-sr-only"> تصدير البيانات</span></span></button></div>
+            </div>
+            <p class="ak-com-line__undo body-sm" data-com-undone hidden><span>حُذف من السلة: تصدير البيانات</span><button type="button" class="ak-btn" data-size="sm" data-variant="secondary" data-com-undo>تراجع<span class="ak-sr-only"> تصدير البيانات</span></button></p>
+          </li>
+          <li class="ak-com-line" data-com-line data-unit="45" data-title="نسخة مطبوعة مجلّدة">
+            <div class="ak-com-line__item">
+              <div class="ak-com-line__text"><h2 class="heading-sm">نسخة مطبوعة مجلّدة</h2><p class="body-sm ak-field__hint">تصلك بالبريد بعد المراجعة</p><p class="ak-inline caption" data-tone="info"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="info" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg><span>تغيّر السعر منذ زيارتك: كان ‏40 ¤ للواحدة.</span></p></div>
+              <div class="ak-com-line__sum"><p class="ak-com-line__price heading-sm" data-com-amount><bdi>‏90 ¤</bdi></p><p class="caption ak-field__hint">سعر الواحدة <bdi>‏45 ¤</bdi></p></div>
+              <div class="ak-com-line__tools"><div class="ak-field"><label class="ak-field__label label" for="templatecart-ar-c">العدد<span class="ak-sr-only"> نسخة مطبوعة مجلّدة</span></label><div class="ak-control ak-numstep"><button type="button" tabindex="-1" data-com-step="-1" aria-label="تقليل العدد"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="minus" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><input id="templatecart-ar-c" type="text" inputmode="numeric" role="spinbutton" aria-valuemin="1" aria-valuemax="10" aria-valuenow="2" value="2" aria-describedby="templatecart-ar-ch"><button type="button" tabindex="-1" data-com-step="1" aria-label="زيادة العدد"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="plus" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button></div><span class="caption ak-field__hint" id="templatecart-ar-ch">من 1 إلى 10</span></div><button type="button" class="ak-btn" data-variant="ghost" data-com-remove><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg><span>حذف<span class="ak-sr-only"> نسخة مطبوعة مجلّدة</span></span></button></div>
+            </div>
+            <p class="ak-com-line__undo body-sm" data-com-undone hidden><span>حُذف من السلة: نسخة مطبوعة مجلّدة</span><button type="button" class="ak-btn" data-size="sm" data-variant="secondary" data-com-undo>تراجع<span class="ak-sr-only"> نسخة مطبوعة مجلّدة</span></button></p>
+          </li>
+          <li class="ak-com-line" data-com-line data-com-gone data-unit="0" data-title="ترجمة الملخص">
+            <div class="ak-com-line__item">
+              <div class="ak-com-line__text"><h2 class="heading-sm">ترجمة الملخص</h2><p class="body-sm ak-field__hint">توقفنا عن تقديمها، ولم تُحسب في الإجمالي.</p></div>
+              <div class="ak-com-line__sum"><span class="ak-status caption" data-tone="warning">لم تعد متاحة</span></div>
+              <div class="ak-com-line__tools"><button type="button" class="ak-btn" data-variant="ghost" data-com-remove><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg><span>حذف<span class="ak-sr-only"> ترجمة الملخص</span></span></button></div>
+            </div>
+            <p class="ak-com-line__undo body-sm" data-com-undone hidden><span>حُذف من السلة: ترجمة الملخص</span><button type="button" class="ak-btn" data-size="sm" data-variant="secondary" data-com-undo>تراجع<span class="ak-sr-only"> ترجمة الملخص</span></button></p>
+          </li>
+          </ul>
+          <div class="ak-state" data-com-empty hidden><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="list" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11"/><path d="M9 12h11"/><path d="M9 17h11"/><path d="M4.5 7h.01"/><path d="M4.5 12h.01"/><path d="M4.5 17h.01"/></svg></span><h2 class="heading-md">سلتك فارغة</h2><p class="body-sm">اختر خدمة لتظهر هنا مع سعرها الكامل.</p><div class="ak-state__actions"><a class="ak-btn" data-variant="primary" href="#">عرض الخدمات</a></div></div>
+          <p class="ak-sr-only" role="status" data-com-said data-removed="حُذف: #title" data-total="الإجمالي الآن #n"></p>
+        </div>
+        <section class="ak-breakdown body-sm" aria-labelledby="templatecart-ar-sum" data-com-summary>
+          <h2 class="heading-sm" id="templatecart-ar-sum">ملخص المبلغ</h2>
+          <ul class="ak-breakdown__lines">
+            <li class="ak-breakdown__line"><span>المجموع قبل الضريبة</span><span class="ak-breakdown__amount" data-com-sub><bdi>‏690 ¤</bdi></span></li>
+            <li class="ak-breakdown__line"><span>الضريبة (نسبة تجريبية 15%)</span><span class="ak-breakdown__amount" data-com-tax><bdi>‏103.50 ¤</bdi></span></li>
+          </ul>
+          <p class="ak-breakdown__total heading-sm"><span>الإجمالي</span><span class="ak-breakdown__amount" data-com-total><bdi>‏793.50 ¤</bdi></span></p>
+          <p class="caption ak-field__hint">لا رسوم أخرى عند الدفع. أسعار للعرض.</p>
+        </section>
+      </div>
+      <div class="ak-actionbar" role="group" aria-label="المبلغ والمتابعة" data-com-bar>
+        <div class="ak-actionbar__info"><p class="ak-actionbar__label caption">الإجمالي مع الضريبة</p><p class="ak-actionbar__value heading-sm" data-com-total><bdi>‏793.50 ¤</bdi></p></div>
+        <div class="ak-actionbar__actions"><a class="ak-btn" data-variant="primary" href="#">متابعة للدفع</a></div>
+      </div>
+    </div></div>
+  </main>
+  <footer class="ak-footer ak-night body-sm" data-theme="dark"><div class="ak-footer__legal caption"><span>© 2027 اسم العلامة</span><span class="ak-cluster"><a href="#">الخصوصية</a><a href="#">إعدادات الخصوصية</a></span></div></footer>
+</div>
+</section>
+<section class="pv-panel" dir="ltr" lang="en" aria-label="English">
+<p class="pv-title overline">Cart template</p>
+<div class="ak-shell" data-ak-platform="web" data-ak-component="TemplateCart" data-ak-variant="default">
+  <a class="ak-skip-link ak-sr-only label" href="#templatecart-en-main">Skip to content</a>
+  <header class="ak-topnav ak-night body-md" data-theme="dark"><a class="ak-topnav__brand" href="#" title="Brand name">Brand name</a><nav aria-label="Main"><ul class="ak-topnav__list"><li><a class="ak-topnav__link" href="#">Home</a></li><li><a class="ak-topnav__link" href="#" aria-current="true">Projects</a></li><li><a class="ak-topnav__link" href="#">Help</a></li></ul></nav><div class="ak-topnav__actions"><a class="ak-btn" data-variant="ghost" href="#" hreflang="ar" lang="ar"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="globe" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.5 5.2 3.5 8.5s-1.1 6.2-3.5 8.5c-2.4-2.3-3.5-5.2-3.5-8.5S9.6 5.8 12 3.5z"/></svg><span>العربية</span></a><a class="ak-btn ak-topnav__keep" data-variant="secondary" href="#">Contact us</a><button type="button" class="ak-iconbtn ak-topnav__menu ak-topnav__keep" data-variant="ghost" aria-label="Menu" popovertarget="templatecart-en-m" commandfor="templatecart-en-m" command="show-modal"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="menu" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg></button></div></header>
+  <dialog class="ak-drawer body-md" popover id="templatecart-en-m" closedby="any" aria-label="Menu">
+    <div class="ak-drawer__header"><span class="ak-topnav__brand" title="Brand name">Brand name</span><button type="button" class="ak-iconbtn" data-variant="ghost" aria-label="Close menu" popovertarget="templatecart-en-m" popovertargetaction="hide" commandfor="templatecart-en-m" command="close" autofocus><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
+    <nav class="ak-drawer__body" aria-label="Site menu"><ul class="ak-navlist">
+      <li><a class="ak-navitem" href="#"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="home" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5"/><path d="M6 9v10.5h4.5V14h3v5.5H18V9"/></svg><span>Home</span></a></li>
+      <li><a class="ak-navitem" href="#" aria-current="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="list" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11"/><path d="M9 12h11"/><path d="M9 17h11"/><path d="M4.5 7h.01"/><path d="M4.5 12h.01"/><path d="M4.5 17h.01"/></svg><span>Projects</span></a></li>
+      <li><a class="ak-navitem" href="#"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="help" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 16.5h.01"/></svg><span>Help</span></a></li>
+    </ul></nav>
+    <div class="ak-drawer__footer"><a class="ak-btn" data-variant="primary" data-full href="#">Contact us</a><a class="ak-btn" data-variant="ghost" data-full href="#" lang="ar" hreflang="ar"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="globe" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.5 5.2 3.5 8.5s-1.1 6.2-3.5 8.5c-2.4-2.3-3.5-5.2-3.5-8.5S9.6 5.8 12 3.5z"/></svg><span>العربية</span></a></div>
+  </dialog>
+  <main class="ak-shell__main ak-com-main" id="templatecart-en-main" tabindex="-1">
+    <header class="ak-com-head">
+      <h1 class="heading-xl">Your cart</h1>
+      <div class="ak-alert body-sm" data-tone="info" role="status"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="info" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg><div class="ak-alert__body"><strong>Two things changed since your last visit</strong><p>The printed copy costs more now, and the summary translation is no longer offered.</p></div><span></span></div>
+    </header>
+    <div class="ak-actionlayout" data-com-cart><div class="ak-actionlayout__grid">
+      <div class="ak-actionlayout__main">
+        <div class="ak-com-column">
+          <ul class="ak-com-lines" aria-label="Items in your cart">
+          <li class="ak-com-line" data-com-line data-unit="450" data-title="Annual report review">
+            <div class="ak-com-line__item">
+              <div class="ak-com-line__text"><h2 class="heading-sm">Annual report review</h2><p class="body-sm ak-field__hint">One review, starting 7 Apr 2027</p></div>
+              <div class="ak-com-line__sum"><p class="ak-com-line__price heading-sm" data-com-amount><bdi>¤450</bdi></p><p class="caption ak-field__hint">Each <bdi>¤450</bdi></p></div>
+              <div class="ak-com-line__tools"><div class="ak-field"><label class="ak-field__label label" for="templatecart-en-a">Quantity<span class="ak-sr-only"> Annual report review</span></label><div class="ak-control ak-numstep"><button type="button" tabindex="-1" data-com-step="-1" aria-disabled="true" aria-label="Decrease quantity"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="minus" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><input id="templatecart-en-a" type="text" inputmode="numeric" role="spinbutton" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1" value="1" aria-describedby="templatecart-en-ah"><button type="button" tabindex="-1" data-com-step="1" aria-label="Increase quantity"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="plus" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button></div><span class="caption ak-field__hint" id="templatecart-en-ah">1 to 10</span></div><button type="button" class="ak-btn" data-variant="ghost" data-com-remove><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg><span>Remove<span class="ak-sr-only"> Annual report review</span></span></button></div>
+            </div>
+            <p class="ak-com-line__undo body-sm" data-com-undone hidden><span>Removed from your cart: Annual report review</span><button type="button" class="ak-btn" data-size="sm" data-variant="secondary" data-com-undo>Undo<span class="ak-sr-only"> Annual report review</span></button></p>
+          </li>
+          <li class="ak-com-line" data-com-line data-unit="150" data-title="Data export">
+            <div class="ak-com-line__item">
+              <div class="ak-com-line__text"><h2 class="heading-sm">Data export</h2><p class="body-sm ak-field__hint">Checked figures in one spreadsheet</p></div>
+              <div class="ak-com-line__sum"><p class="ak-com-line__price heading-sm" data-com-amount><bdi>¤150</bdi></p><p class="caption ak-field__hint">Each <bdi>¤150</bdi></p></div>
+              <div class="ak-com-line__tools"><div class="ak-field"><label class="ak-field__label label" for="templatecart-en-b">Quantity<span class="ak-sr-only"> Data export</span></label><div class="ak-control ak-numstep"><button type="button" tabindex="-1" data-com-step="-1" aria-disabled="true" aria-label="Decrease quantity"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="minus" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><input id="templatecart-en-b" type="text" inputmode="numeric" role="spinbutton" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1" value="1" aria-describedby="templatecart-en-bh"><button type="button" tabindex="-1" data-com-step="1" aria-label="Increase quantity"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="plus" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button></div><span class="caption ak-field__hint" id="templatecart-en-bh">1 to 10</span></div><button type="button" class="ak-btn" data-variant="ghost" data-com-remove><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg><span>Remove<span class="ak-sr-only"> Data export</span></span></button></div>
+            </div>
+            <p class="ak-com-line__undo body-sm" data-com-undone hidden><span>Removed from your cart: Data export</span><button type="button" class="ak-btn" data-size="sm" data-variant="secondary" data-com-undo>Undo<span class="ak-sr-only"> Data export</span></button></p>
+          </li>
+          <li class="ak-com-line" data-com-line data-unit="45" data-title="Printed bound copy">
+            <div class="ak-com-line__item">
+              <div class="ak-com-line__text"><h2 class="heading-sm">Printed bound copy</h2><p class="body-sm ak-field__hint">Sent by post after the review</p><p class="ak-inline caption" data-tone="info"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="info" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg><span>The price changed since your last visit: it was ¤40 each.</span></p></div>
+              <div class="ak-com-line__sum"><p class="ak-com-line__price heading-sm" data-com-amount><bdi>¤90</bdi></p><p class="caption ak-field__hint">Each <bdi>¤45</bdi></p></div>
+              <div class="ak-com-line__tools"><div class="ak-field"><label class="ak-field__label label" for="templatecart-en-c">Quantity<span class="ak-sr-only"> Printed bound copy</span></label><div class="ak-control ak-numstep"><button type="button" tabindex="-1" data-com-step="-1" aria-label="Decrease quantity"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="minus" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><input id="templatecart-en-c" type="text" inputmode="numeric" role="spinbutton" aria-valuemin="1" aria-valuemax="10" aria-valuenow="2" value="2" aria-describedby="templatecart-en-ch"><button type="button" tabindex="-1" data-com-step="1" aria-label="Increase quantity"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="plus" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button></div><span class="caption ak-field__hint" id="templatecart-en-ch">1 to 10</span></div><button type="button" class="ak-btn" data-variant="ghost" data-com-remove><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg><span>Remove<span class="ak-sr-only"> Printed bound copy</span></span></button></div>
+            </div>
+            <p class="ak-com-line__undo body-sm" data-com-undone hidden><span>Removed from your cart: Printed bound copy</span><button type="button" class="ak-btn" data-size="sm" data-variant="secondary" data-com-undo>Undo<span class="ak-sr-only"> Printed bound copy</span></button></p>
+          </li>
+          <li class="ak-com-line" data-com-line data-com-gone data-unit="0" data-title="Summary translation">
+            <div class="ak-com-line__item">
+              <div class="ak-com-line__text"><h2 class="heading-sm">Summary translation</h2><p class="body-sm ak-field__hint">We stopped offering it. It is not part of your total.</p></div>
+              <div class="ak-com-line__sum"><span class="ak-status caption" data-tone="warning">No longer offered</span></div>
+              <div class="ak-com-line__tools"><button type="button" class="ak-btn" data-variant="ghost" data-com-remove><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="close" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg><span>Remove<span class="ak-sr-only"> Summary translation</span></span></button></div>
+            </div>
+            <p class="ak-com-line__undo body-sm" data-com-undone hidden><span>Removed from your cart: Summary translation</span><button type="button" class="ak-btn" data-size="sm" data-variant="secondary" data-com-undo>Undo<span class="ak-sr-only"> Summary translation</span></button></p>
+          </li>
+          </ul>
+          <div class="ak-state" data-com-empty hidden><span class="ak-state__art" aria-hidden="true"><svg class="ak-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ak-icon="list" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h11"/><path d="M9 12h11"/><path d="M9 17h11"/><path d="M4.5 7h.01"/><path d="M4.5 12h.01"/><path d="M4.5 17h.01"/></svg></span><h2 class="heading-md">Your cart is empty</h2><p class="body-sm">Pick a service and it shows here with its full price.</p><div class="ak-state__actions"><a class="ak-btn" data-variant="primary" href="#">Browse services</a></div></div>
+          <p class="ak-sr-only" role="status" data-com-said data-removed="Removed: #title" data-total="The total is now #n"></p>
+        </div>
+        <section class="ak-breakdown body-sm" aria-labelledby="templatecart-en-sum" data-com-summary>
+          <h2 class="heading-sm" id="templatecart-en-sum">Order summary</h2>
+          <ul class="ak-breakdown__lines">
+            <li class="ak-breakdown__line"><span>Subtotal</span><span class="ak-breakdown__amount" data-com-sub><bdi>¤690</bdi></span></li>
+            <li class="ak-breakdown__line"><span>Tax (sample rate 15%)</span><span class="ak-breakdown__amount" data-com-tax><bdi>¤103.50</bdi></span></li>
+          </ul>
+          <p class="ak-breakdown__total heading-sm"><span>Total</span><span class="ak-breakdown__amount" data-com-total><bdi>¤793.50</bdi></span></p>
+          <p class="caption ak-field__hint">Nothing else is added at checkout. Sample prices.</p>
+        </section>
+      </div>
+      <div class="ak-actionbar" role="group" aria-label="Amount and next step" data-com-bar>
+        <div class="ak-actionbar__info"><p class="ak-actionbar__label caption">Total with tax</p><p class="ak-actionbar__value heading-sm" data-com-total><bdi>¤793.50</bdi></p></div>
+        <div class="ak-actionbar__actions"><a class="ak-btn" data-variant="primary" href="#">Go to checkout</a></div>
+      </div>
+    </div></div>
+  </main>
+  <footer class="ak-footer ak-night body-sm" data-theme="dark"><div class="ak-footer__legal caption"><span>© 2027 Brand name</span><span class="ak-cluster"><a href="#">Privacy</a><a href="#">Privacy settings</a></span></div></footer>
+</div>
+</section>
+</div>
+<script>
+/* Sample cart: numbers change the amounts, a removed line can be brought back, and the empty cart says so. It sends nothing. */
+document.querySelectorAll('[data-com-cart]').forEach(function (cart) {
+  var root = cart.closest('.ak-com-main'), said = cart.querySelector('[data-com-said]');
+  // the same sample currency and locales as the build uses for the figures already on the page
+  function money(value) {
+    var digits = Number.isInteger(value) ? 0 : 2, lang = root.closest('[lang]').lang;
+    return new Intl.NumberFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { style: 'currency', currency: 'XXX', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+  }
+  function show(selector, value) {
+    root.querySelectorAll(selector).forEach(function (el) { el.querySelector('bdi').textContent = money(value); });
+  }
+  function update() {
+    var sum = 0, live = 0;
+    cart.querySelectorAll('[data-com-line]').forEach(function (line) {
+      if (line.hasAttribute('data-com-removed') || line.hasAttribute('data-com-gone')) return;
+      var amount = Number(line.dataset.unit) * Number(line.querySelector('[role="spinbutton"]').value);
+      line.querySelector('[data-com-amount] bdi').textContent = money(amount);
+      sum += amount; live++;
+    });
+    var tax = Math.round(sum * 15) / 100;
+    show('[data-com-sub]', sum); show('[data-com-tax]', tax); show('[data-com-total]', sum + tax);
+    // nothing left to pay for: the sum and the way to the checkout go, the empty state comes
+    cart.querySelector('[data-com-empty]').hidden = live > 0;
+    cart.querySelector('[data-com-summary]').hidden = live === 0;
+    cart.querySelector('[data-com-bar]').hidden = live === 0;
+    return money(sum + tax);
+  }
+  function step(input, value) {
+    var low = Number(input.getAttribute('aria-valuemin')), high = Number(input.getAttribute('aria-valuemax'));
+    value = Math.min(high, Math.max(low, value || low));
+    input.value = value; input.setAttribute('aria-valuenow', value);
+    var buttons = input.closest('.ak-numstep').querySelectorAll('[data-com-step]');
+    buttons[0].setAttribute('aria-disabled', String(value === low));
+    buttons[1].setAttribute('aria-disabled', String(value === high));
+    said.textContent = said.dataset.total.replace('#n', update());
+  }
+  cart.addEventListener('click', function (e) {
+    var button = e.target.closest('button');
+    if (!button) return;
+    var line = button.closest('[data-com-line]');
+    if (button.hasAttribute('data-com-step')) {
+      var input = button.closest('.ak-numstep').querySelector('input');
+      step(input, Number(input.value) + Number(button.dataset.comStep));
+      return;
+    }
+    var removing = button.hasAttribute('data-com-remove');
+    line.toggleAttribute('data-com-removed', removing);
+    line.querySelector('.ak-com-line__item').hidden = removing;
+    line.querySelector('[data-com-undone]').hidden = !removing;
+    update();
+    if (removing) said.textContent = said.dataset.removed.replace('#title', line.dataset.title);
+    line.querySelector(removing ? '[data-com-undo]' : '[data-com-remove]').focus();
+  });
+  cart.addEventListener('keydown', function (e) {
+    var by = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+    if (!by || e.target.getAttribute('role') !== 'spinbutton') return;
+    e.preventDefault(); step(e.target, Number(e.target.value) + by);
+  });
+  cart.addEventListener('change', function (e) {
+    if (e.target.getAttribute('role') === 'spinbutton') step(e.target, parseInt(e.target.value, 10));
+  });
+});
+</script>
+</body>
+</html>
