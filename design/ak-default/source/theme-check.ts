@@ -59,7 +59,7 @@ const declarations = (body: string) => body.split(';').map((d) => d.trim()).filt
 export function themeCssProblems(file: string, css: string, bound: Bound): string[] {
   if (!file.endsWith('.css')) return [`exports/brands/${file}: only style sheets of themes belong here`];
   const fails: string[] = [], name = file.slice(0, -4), bad = (m: string) => fails.push(`exports/brands/${file}: ${m}`);
-  const own = `[data-ak-brand="${name}"]`, slots = new Set<string>([...RADIUS_SLOTS, ...TYPE_SLOTS]), palette: Record<string, { hex: string }> = {};
+  const own = `[data-ak-brand="${name}"]`, slots = new Set<string>([...RADIUS_SLOTS, ...TYPE_SLOTS, 'font-display-ar']), palette: Record<string, { hex: string }> = {};
   for (const { condition, selector, body } of rulesOf(css, bad)) {
     const list = selectorsOf(selector);
     const decl = declarations(body), switchesOnly = decl.every(([k]) => k.startsWith('--ak-in-'));

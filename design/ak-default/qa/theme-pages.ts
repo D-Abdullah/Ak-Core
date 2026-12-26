@@ -72,6 +72,9 @@ const check = async (card: string, name: string, lang: string) => {
   // a brand file that did not load would let every check pass on AK Default itself
   const radius = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--radius-card').trim());
   if (theme.radius['radius-card'] && radius !== theme.radius['radius-card']) found(`${card}: the theme ${name} is not applied (--radius-card is "${radius}")`, at);
+  // the pages set Arabic headlines in the text face; the headline face of a theme must win over that
+  const face = await page.evaluate(() => [...document.querySelectorAll('.ak-home, .ak-hero, .ak-pub, .ak-acc')].map((e) => getComputedStyle(e).getPropertyValue('--font-display').trim()));
+  if (theme.type['font-display'] && face.some((f: string) => f !== theme.type['font-display'])) found(`${card}: the headline face of the theme ${name} is overridden`, at);
   await page.addScriptTag({ content: AXE });
   await page.evaluate(() => document.fonts.ready);
   for (const width of WIDTHS) {

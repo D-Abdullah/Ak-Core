@@ -89,7 +89,7 @@
 .ak-home > :is(.ak-topnav, .ak-footer), .ak-answer, .ak-follow, .ak-ledger, .ak-close { padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
 
 /* Arabic headlines are set in the sans from end to end. The Latin display face would only draw their digits, full stops and spaces, and a phone would load it for that */
-:is(.ak-home, .ak-hero):lang(ar) { --font-display: var(--font-text); }
+:is(.ak-home, .ak-hero):lang(ar) { --font-display: var(--font-display-ar, var(--font-text)); }
 
 /* Answer times: a large claim and the chart that proves it */
 .ak-answer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-section-sm) var(--space-64); align-items: end; padding-block: var(--space-section-md); background: var(--color-bg-surface-raised); }

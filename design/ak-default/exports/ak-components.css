@@ -1326,7 +1326,7 @@ dialog.ak-consent:not([open]) { display: none; }
 .ak-home > :is(.ak-topnav, .ak-footer), .ak-answer, .ak-follow, .ak-ledger, .ak-close { padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
 
 /* Arabic headlines are set in the sans from end to end. The Latin display face would only draw their digits, full stops and spaces, and a phone would load it for that */
-:is(.ak-home, .ak-hero):lang(ar) { --font-display: var(--font-text); }
+:is(.ak-home, .ak-hero):lang(ar) { --font-display: var(--font-display-ar, var(--font-text)); }
 
 /* Answer times: a large claim and the chart that proves it */
 .ak-answer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-section-sm) var(--space-64); align-items: end; padding-block: var(--space-section-md); background: var(--color-bg-surface-raised); }
@@ -2029,7 +2029,7 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 .ak-pub-band--raised { background: var(--color-bg-surface-raised); }
 .ak-pub :is(h1, h2, h3) { overflow-wrap: break-word; }
 .ak-pub-band :is(h1, h2, h3, p, ol, dl, dd, figure) { margin-block: 0; }
-.ak-pub:lang(ar) { --font-display: var(--font-text); } /* Arabic headlines in the sans from end to end, as on the home page */
+.ak-pub:lang(ar) { --font-display: var(--font-display-ar, var(--font-text)); } /* Arabic headlines in the sans from end to end, as on the home page */
 .ak-pub-title { font-weight: var(--font-weight-bold); }
 .ak-pub-h2 { font-weight: var(--font-weight-semibold); }
 .ak-pub-lead { color: var(--color-text-secondary); max-inline-size: var(--container-prose); }
@@ -2166,7 +2166,7 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 /* ── Account pages ── sign-in, onboarding, profile, settings, notifications: order and space only; every control is a component. */
 .ak-acc > .ak-shell__main { gap: 0; padding: 0; grid-template-columns: minmax(0, 1fr); }
 .ak-acc > :is(.ak-topnav, .ak-footer) { padding-inline: max(var(--space-inset-lg), calc((100% - var(--container-wide)) / 2)); }
-.ak-acc:lang(ar) { --font-display: var(--font-text); }
+.ak-acc:lang(ar) { --font-display: var(--font-display-ar, var(--font-text)); }
 .ak-acc :is(h1, h2, h3) { margin: 0; overflow-wrap: break-word; }
 .ak-acc__lead { margin: 0; color: var(--color-text-secondary); }
 .ak-acc__sample { margin: 0; color: var(--color-text-muted); }
