@@ -99,7 +99,7 @@
    }
   ]
  },
- "unusedProductScaleTokens": 125,
+ "unusedProductScaleTokens": 124,
  "unusedTokens": [
   {
    "name": "blur-md",
@@ -195,10 +195,6 @@
   },
   {
    "name": "container-full",
-   "reason": "page grid for product layouts"
-  },
-  {
-   "name": "container-prose-ar",
    "reason": "page grid for product layouts"
   },
   {

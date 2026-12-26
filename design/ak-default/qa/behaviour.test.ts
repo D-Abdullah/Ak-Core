@@ -595,4 +595,15 @@ for (const lang of ['en', 'ar']) {
   const bare = await shot(null), broken = await shot('data:image/png;base64,AAAA'), loaded = await shot('data:image/gif;base64,R0lGODlhAQABAIAAAHd3dwAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==');
   check('T2.4', 'avatar photo slot: a picture that fails shows the initials unchanged, a loaded one covers them', broken === bare && loaded !== bare, { broken: broken === bare, loaded: loaded !== bare }); await p.close(); }
 
+// ── T2.4: table of contents — its links work without the script; with it the section being read is marked, and on a wide page the contents stay in view
+for (const lang of ['en', 'ar']) {
+  const p = await browser.newPage({ viewport: { width: 1280, height: 600 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'Card', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const article = p.locator(`.pv-panel[lang="${lang}"] .ak-article`), links = article.locator('.ak-toc a'), now = () => article.evaluate((a) => [...a.querySelectorAll('.ak-toc a')].findIndex((l) => l.getAttribute('aria-current') === 'location'));
+  await links.nth(2).click(); await p.waitForTimeout(150); const third = await now(); const top = await article.locator('.ak-toc').evaluate((t) => Math.round(t.getBoundingClientRect().top));
+  await links.nth(0).click(); await p.waitForTimeout(150); const first = await now();
+  check('T2.4', `contents ${lang}: the section being read is marked, and the list is still in view at the last section`, third === 2 && first === 0 && top >= 0 && top < 100, { third, first, top }); await p.close(); }
+{ const c = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 600 }, reducedMotion: 'reduce' }), p = await c.newPage(); await p.setContent(read('components/Card/preview.html').replace('<head>', () => `<head><style>${read('tokens.css') + read('components/bundle.css')}</style>`));
+  const article = p.locator('.pv-panel[lang="en"] .ak-article'), heading = article.locator('.ak-prose h4').nth(2); await article.locator('.ak-toc a').nth(2).click(); await p.waitForTimeout(150); const at = await heading.evaluate((h) => Math.round(h.getBoundingClientRect().top));
+  check('T2.4', 'contents without script: a link brings its section to the top of the screen', at >= 0 && at < 200, { at }); await c.close(); }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

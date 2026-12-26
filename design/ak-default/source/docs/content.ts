@@ -8,11 +8,11 @@ export const FC: Record<string, string> = {
 export const DOCS: Record<string, Doc> = {
   Card: {
     what: 'A self-contained summary of one object, optionally a single link or selectable.', use: 'Project, plan and item grids.', avoid: 'Comparing many fields across items (Table).',
-    variants: [['link', 'Title link stretched over the card; hover raises.'], ['selectable', 'Checkbox in the corner; selected border + fill.'], ['media', 'Image slot 16:9 with neutral fallback.']],
+    variants: [['link', 'Title link stretched over the card; hover raises.'], ['post', 'Drawing or picture, title link, one sentence and a byline (.ak-byline).'], ['article', 'Long text (.ak-prose) with a table of contents (.ak-toc) that stays in view beside it and works without script.'], ['selectable', 'Checkbox in the corner; selected border + fill.'], ['media', 'Image slot 16:9 with neutral fallback.']],
     props: [['<article>', '', 'Heading inside.'], ['.ak-card__link', 'one per card', 'Other controls sit above it (no nested links).']],
     states: [['hover', 'Strong border + raised elevation.'], ['focus', 'Ring around the whole card: the demo state, real keyboard focus and forced colours draw it in the same place (the link itself draws none).'], ['selected', 'Selected border, fill; the checkbox is checked.'], ['unavailable', 'Still a link; a status tag says why (Full on 14 Mar), never colour or opacity alone.'], ['loading', 'Skeleton in the card shape (aria-hidden) with a polite status message.'], ['long title', 'Wraps; never clamped or cut off.']],
     role: 'article', keyboard: 'One tab stop for the link; extra buttons each one more.', sr: 'Heading level fits the page outline.',
-    dos: ['Same height rows (the grid stretches cards); let long titles wrap — no line clamp, so the full name stays readable.'], donts: ['Whole-card onclick without a real link.'], cls: ['.ak-card'],
+    dos: ['Same height rows (the grid stretches cards); let long titles wrap — no line clamp, so the full name stays readable.'], donts: ['Whole-card onclick without a real link.'], cls: ['.ak-card', '.ak-byline', '.ak-prose', '.ak-toc', '.ak-article'],
   },
   List: {
     what: 'Vertical rows for people, messages or records with one primary line and one secondary line.', use: 'Members, notifications, recent items.', avoid: 'Many columns (Table).',
