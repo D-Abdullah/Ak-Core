@@ -619,7 +619,7 @@ const run = async (c: Case): Promise<{ ok: boolean; got: string }> => {
   try {
     for (const f of FILES) { mkdirSync(dirname(join(d, f)), { recursive: true }); copyFileSync(join(ROOT, f), join(d, f)); }
     symlinkSync(join(HERE, 'node_modules'), join(d, 'qa', 'node_modules'));
-    if (OLD) for (const f of ['run.ts', 'accepted.json', 'known-findings.json']) if (f !== 'known-findings.json' || existsSync(join(OLD, f))) cpSync(join(OLD, f), join(d, 'qa', f)); // the list has the form that its runner reads
+    if (OLD) for (const f of ['run.ts', 'gate-text.ts', 'accepted.json', 'known-findings.json']) if (!['gate-text.ts', 'known-findings.json'].includes(f) || existsSync(join(OLD, f))) cpSync(join(OLD, f), join(d, 'qa', f)); // the list has the form that its runner reads
     await c.setup(d);
     // the result must come from this run: whatever the setup left is deleted first, and a result counts only with a page count and a list of findings (DS102B-10)
     const results = join(d, 'qa', 'results'); rmSync(results, { recursive: true, force: true });
