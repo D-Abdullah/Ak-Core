@@ -38,7 +38,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 /* 1.0.1 (DA2-1): the high-contrast modes have no neutral fill, so the neutral tone gets an edge there (--ak-hc-edge), alone and in a group */
 .ak-avatar[data-tone="neutral"] { background: var(--color-bg-active); box-shadow: inset 0 0 0 var(--ak-hc-edge, 0px) var(--color-border-strong); }
 .ak-avatar__status { position: absolute; inset-block-end: 0; inset-inline-end: 0; inline-size: calc(var(--avatar) * 0.3); block-size: calc(var(--avatar) * 0.3); border-radius: var(--radius-full); background: var(--color-feedback-success-icon); box-shadow: 0 0 0 var(--border-width-control) var(--color-bg-surface); }
-/* the photo slot: an uploaded picture lies over the initials. A picture that does not load draws nothing (alt=""), so the initials show again */
+/* the photo slot: an uploaded picture lies over the initials. The component takes a picture that does not load out again (see the script of the card) */
 .ak-avatar__photo { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border-radius: inherit; object-fit: cover; }
 .ak-avatar__photo ~ .ak-avatar__status, .ak-avatar__status { z-index: var(--z-raised); }
 .ak-photo__sky { fill: var(--color-accent-subtle); } .ak-photo__sun { fill: var(--color-signature-fill); } .ak-photo__far { fill: var(--color-dataviz-cat-1); } .ak-photo__near { fill: var(--color-text-secondary); }

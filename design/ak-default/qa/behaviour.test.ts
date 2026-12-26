@@ -591,7 +591,7 @@ for (const lang of ['en', 'ar']) {
 // ── T2.4: the photo slot of an avatar — a loaded picture covers the initials, a picture that does not load leaves them as if there were none
 { const p = await browser.newPage(); await p.goto(`file://${join(DS, 'components', 'Avatar', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
   const avatar = p.locator('.pv-panel[lang="en"] .ak-avatar[data-size="lg"]').first();
-  const shot = async (src: string | null) => { await avatar.evaluate(async (a, s) => { a.querySelector('.ak-avatar__photo')?.remove(); if (s === null) return; const i = document.createElement('img'); i.className = 'ak-avatar__photo'; i.alt = ''; i.src = s; a.append(i); await i.decode().catch(() => {}); }, src); return (await avatar.screenshot()).toString('base64'); };
+  const shot = async (src: string | null) => { await avatar.evaluate(async (a, s) => { a.querySelector('.ak-avatar__photo')?.remove(); if (s === null) return; const i = document.createElement('img'); i.className = 'ak-avatar__photo'; i.alt = ''; i.src = s; a.append(i); await i.decode().catch(() => {}); await new Promise((r) => setTimeout(r, 50)); }, src); return (await avatar.screenshot()).toString('base64'); };
   const bare = await shot(null), broken = await shot('data:image/png;base64,AAAA'), loaded = await shot('data:image/gif;base64,R0lGODlhAQABAIAAAHd3dwAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==');
   check('T2.4', 'avatar photo slot: a picture that fails shows the initials unchanged, a loaded one covers them', broken === bare && loaded !== bare, { broken: broken === bare, loaded: loaded !== bare }); await p.close(); }
 

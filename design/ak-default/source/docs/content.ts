@@ -33,7 +33,7 @@ export const DOCS: Record<string, Doc> = {
     what: 'Represents a person or organisation with initials or an icon; photos only when the user uploaded one.', use: 'Lists, comments, assignees.', avoid: 'Decoration.',
     variants: [['xs / sm / md / lg', '24 / 32 / 40 / 64 px.'], ['initials', 'Latin: two initials. Arabic: first letter of the first name only (Arabic letters join, so two-letter initials read as a word).'], ['icon', 'No name known.'], ['group', 'Small overlap that leaves the initials free + "+3".']],
     props: [['role="img" aria-label', 'name (+ status)', 'When alone; aria-hidden when the name is next to it.']],
-    states: [['presence', 'Dot + text in the label ("online").']], role: 'img or presentational', keyboard: 'n/a', sr: 'Name, never "avatar".',
+    states: [['photo', 'img.ak-avatar__photo with alt="" over the initials; a picture that does not load is removed, so the initials show.'], ['presence', 'Dot + text in the label ("online").']], role: 'img or presentational', keyboard: 'n/a', sr: 'Name, never "avatar".',
     dos: ['Same tone for the same person.'], donts: ['Stock photos.', 'Status by color only.'], cls: ['.ak-avatar'],
   },
   Timeline: {

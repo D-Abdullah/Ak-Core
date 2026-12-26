@@ -12,3 +12,11 @@
   <span class="ak-avatar" aria-hidden="true">{{t:أ|AM}}</span><span class="ak-avatar" data-tone="neutral" aria-hidden="true">{{t:ل|LH}}</span><span class="ak-avatar" aria-hidden="true">{{t:ع|ON}}</span><span class="ak-avatar caption" data-tone="neutral" aria-hidden="true"><bdi dir="ltr">+3</bdi></span>
 </div>
 <!--/PANEL-->
+<script>
+/* Avatar behaviour: a photo that does not load is taken out, so the initials under it show again. The browser would otherwise draw its broken-picture mark over them. */
+(function () {
+  var drop = function (img) { if (img.matches && img.matches('img.ak-avatar__photo')) img.remove(); };
+  document.addEventListener('error', function (e) { drop(e.target); }, true);
+  document.querySelectorAll('img.ak-avatar__photo').forEach(function (img) { if (img.complete && !img.naturalWidth) drop(img); });
+})();
+</script>
