@@ -256,7 +256,8 @@ Approved on 2026-12-25. Each task starts as soon as its needs are done, beside w
 | id | Task | Needs | Owns | By | Risk/Effort | Check | Done when |
 |---|---|---|---|---|---|---|---|
 | T5.1 | Version 2.0.0, changelog, phone-test script | wave 4 | version strings, `CHANGELOG.md` | I | S/L | Build | Text says "not released yet" |
-| T5.2 | Full gate on the final tree | T5.1 | – | I | N/M | `ds-qa-round.sh`, `negative.test.ts` | All pass on Node 24.23.0 |
+| T5.7 | Close PRB-DS-266 and the six minor findings that 1.0.1 promised to close before 2.0 (added 2026-12-26) | T5.1 | overlay styles, build gates, their checks | C | N/H | Behaviour and negative suites | Each finding has a check that failed before, or evidence that it was closed already |
+| T5.2 | Full gate on the final tree | T5.1, T5.7 | – | I | N/M | `ds-qa-round.sh`, `negative.test.ts` | All pass on Node 24.23.0 |
 | T5.3 | One Codex round in four parallel parts: components, pages, skills and docs, changes to wave 1 files since T1.9. One independent design audit | T5.2, T4.26 | – | X, auditor | N/H | Reproduced findings | What T1.9 reviewed and nobody changed is not reviewed again |
 | T5.4 | One fix pass; re-check blockers; rerun the gate if product files changed | T5.3 | the affected files | I | N/H | Same gate | No blocker open. For the release the stricter bar holds (PD-080, PD-156): no major or high finding open either, and each open minor has a task and a target release |
 | T5.5 | Pull request B and your phone test | T5.4 | – | I, you | N/M | Your record: iOS and Android, one form, one dialog, one grid | You decide |
