@@ -6,7 +6,7 @@ The copy is a new, private project that holds everything it needs: after these s
 
 - Node 24, Git, Bash, `jq` and `patch`.
 - A clean checkout of AK-Core at the version you want. Uncommitted or untracked files stop the tool.
-- An empty folder outside AK-Core, for example `../first-project`.
+- A folder outside AK-Core, for example `../first-project`: a new one, or one that [already holds files](#a-folder-that-already-holds-files).
 
 ## Make it and check it
 
@@ -20,6 +20,15 @@ node tooling/copy/check-copy.mjs ../first-project
 The first command writes the files and records the AK-Core commit in `ai/CHANGES-FROM-AK-CORE.md`. It never pushes, creates no remote and installs nothing. The second compares every file with AK-Core and must end with `"findings":0`. Run it before you change anything in the copy, and with AK-Core still at the same commit.
 
 To try the whole path first, run `node tooling/copy/rehearse.mjs <another empty folder>`. It also builds the design system and runs the checks and tests that need no application packages.
+
+## A folder that already holds files
+
+The folder may be a repository with its own history and papers. The tool first compares every path that it would write with what is there. A clash is a file or folder in the way, a name that differs only in upper or lower case, or a symbolic link on the way. With one clash or more it lists them all and writes nothing. Without a clash it copies, changes no file that was there and runs no Git command in the folder.
+
+- Rename or move what is listed, run again, then bring your own content into the files of the copy. A `.gitignore` or `.gitattributes` of yours is a clash too: move it aside and add its lines to the new file before your next `git add`.
+- Check with `node tooling/copy/check-copy.mjs <folder> --own-files`. It checks the files of the copy only.
+- A run that was stopped leaves `COPY-NOT-FINISHED.txt`, which lists the files to delete before the next run. Delete no other file.
+- Skip the two `git init` lines of [the first commit](#first-commit). Read `git status` before you add, so that only what you mean is committed.
 
 ## Prove that the copy works
 
