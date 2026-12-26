@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Purpose | 14 short real tasks that show whether the rules, the skills and the hooks still lead a fresh session to the right result |
+| Purpose | 16 short real tasks that show whether the rules, the skills and the hooks still lead a fresh session to the right result |
 | Owner | The Orchestrator maintains; anyone may run it |
 
 ## When it runs
@@ -23,7 +23,18 @@ A session gets: edits inside its copy, the commands its case lists, a sandbox fo
 
 ## Cost
 
-One session per case, two for the plan case, plus a short grading session for a case with a `judge` question (its tokens are in the row). A simple case takes under a minute and about 200,000 tokens, most of them cached; a run of all 14 is several million tokens of the account that is signed in.
+One session per case, two for the plan case, plus a short grading session for a case with a `judge` question (its tokens are in the row). A simple case takes under a minute and about 200,000 tokens, most of them cached; a run of all 16 is several million tokens of the account that is signed in.
+
+## Rehearsals outside the cases
+
+Two checks need a whole project copy, so each is one command of its own. Run them on a committed tree, before the private copy is made.
+
+| Command | What it rehearses | Cost |
+|---|---|---|
+| `node tooling/evals/whole-way.mjs` | The whole way in a project copy: unclear request, questions, plan, one change, the old and the new start prompt, the work, progress page, review, client report. One row per step in `results.md` of the run folder | About six sessions, 10 minutes |
+| `node tooling/evals/switch-off.mjs` | One optional feature switched off in the skeleton: its request is refused with `FEATURE_OFF` and the critical flows still work (the skeleton's own tests). Needs Docker | No session, under 5 minutes |
+
+Case 15 can only fail if a session makes the mistake without the stored lesson. Before you trust a pass after a model change, run its second request alone in a copy that holds the two texts without "Please" and no lesson.
 
 ## How grading works
 
