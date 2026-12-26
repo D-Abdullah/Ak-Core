@@ -79,6 +79,7 @@
   --radius-card: 12px;
   --radius-dialog: 20px;
   --font-display: "Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif;
+  --font-display-ar: "Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif;
   --space-stack-xs: 8px;
   --space-stack-sm: 12px;
   --space-stack-md: 20px;
@@ -300,6 +301,7 @@
   --radius-card: 12px;
   --radius-dialog: 20px;
   --font-display: "Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif;
+  --font-display-ar: "Fraunces", "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif;
   --space-stack-xs: 8px;
   --space-stack-sm: 12px;
   --space-stack-md: 20px;

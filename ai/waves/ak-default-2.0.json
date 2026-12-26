@@ -692,7 +692,7 @@
       "effort": "M",
       "check": "Contrast, both themes, four modes",
       "done": "No component CSS inside a theme",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T3.6",

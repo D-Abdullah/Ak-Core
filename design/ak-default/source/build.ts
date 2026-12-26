@@ -279,8 +279,8 @@ for (const [f, out] of [['exports/ak-components.css', COMP_CSS.replace(/\/\*[\s\
     if (!has(plainRules, one, draws)) lintFails.push(`source/css: ${one} is reset with all: unset but has no :focus-visible rule of its own (exactly "${one}:focus-visible", drawing an outline or box-shadow)`);
     if (!has(forcedRules, one, outlines, inForced)) lintFails.push(`source/css: ${one} is reset with all: unset but has no forced-colours :focus-visible outline (exactly "${one}:focus-visible" with an outline)`); } }
 lintFails.push(...lintCss('source/css', COMP_CSS_SRC).map(cssPlace), ...lintCss('source/preview.css', PV_CSS_SRC));
-// every var(--x) used by component/preview CSS must exist (tokens, base, or a local custom property)
-{ const defined = new Set([...`${readFileSync(join(OUT, 'tokens.css'), 'utf8')}\n${BASE}\n${COMP_CSS}\n${PV_CSS}`.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
+// every var(--x) used by component/preview CSS must exist (tokens, base, a local custom property, or a value that a theme states)
+{ const defined = new Set([...Object.values(THEME_FILE.THEMES).flatMap((t) => Object.keys(THEME_FILE.themeTokens(t)).map((k) => `--${k}`)), ...[...`${readFileSync(join(OUT, 'tokens.css'), 'utf8')}\n${BASE}\n${COMP_CSS}\n${PV_CSS}`.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1])]);
   for (const [f, css] of [['source/css', COMP_CSS], ['source/preview.css', PV_CSS]] as const)
     for (const m of new Set([...css.matchAll(/var\((--[a-z0-9-]+)/g)].map((x) => x[1]))) if (!defined.has(m)) lintFails.push(`${f}: undefined token ${m}`); }
 // demo brand: same semantic map, swapped primitives (+ radius). Proves brand neutrality; gated by contrast.
