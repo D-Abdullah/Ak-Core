@@ -706,7 +706,13 @@ const desktop = async (pg: any, c: string, d: string, dir = 'ltr') => { for (con
 // node and a changed or replaced one fails even when the count stays the same (1.0.1 audit, P2-12)
 const axe = async (pg: any, c: string, mode: string, dir = 'ltr') => { await pg.addScriptTag({ content: AXE });
   // the state of a contrast node is read from the page, not from its class or text (R2-P2-QA-10): an enabled control, also around the text, never counts as a disabled sample
-  const { res, open: undecided, rest, onImage }: { res: { id: string; nodes: string[] }[]; open: number; rest: string[]; onImage: { who: string; fg: number[] | null; min: number }[] } = await pg.evaluate(`(async () => { const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice'] } });
+  const { res, open: undecided, rest, onImage }: { res: { id: string; nodes: string[] }[]; open: number; rest: string[]; onImage: { who: string; fg: number[] | null; min: number }[] } = await pg.evaluate(`(async () => {
+    // a bar that is pinned while the page scrolls stands at its own place during the scan: which row it half covers is an accident of the window height, and target-size would report that row.
+    // Whether a target can be scrolled clear of the bar is decided by the overlap check (W3-1, W3-2)
+    const bars = [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'sticky').map((e) => [e, e.getAttribute('style')]);
+    for (const [e] of bars) { e.style.setProperty('position', 'relative', 'important'); e.style.setProperty('inset', 'auto', 'important'); }
+    const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice'] } });
+    for (const [e, s] of bars) { if (s === null) e.removeAttribute('style'); else e.setAttribute('style', s); }
     const state = (e) => { const c = e && e.closest('${TARGET_SEL}, [tabindex], [onclick], [contenteditable], label'); return !c ? 'not a control' : c.matches(':disabled') || c.closest('[aria-disabled="true"]') ? 'inactive control' : 'enabled control'; };
     // Round 2 (same class as R2-P2-QA-05 and 08): axe reports text that it cannot judge (short text, a symbol, an overlap, an SVG behind it) as incomplete, not as a violation. Those
     // nodes are measured here from the computed colours, and a text over a background image on the pixels behind it (below)
