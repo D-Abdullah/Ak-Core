@@ -3,8 +3,8 @@
 **Purpose:** the rules of `docs/standards/13-code.md` that a compiler and lint do not check. Node and the installed TypeScript, nothing else. In a project this folder is `tooling/code-rules/`.
 
 ```
-node tooling/code-rules/check.mjs
-node --test "tooling/code-rules/*.test.mjs"
+docker compose run --rm --build tools node tooling/code-rules/check.mjs
+docker compose run --rm --build tools node --test "tooling/code-rules/*.test.mjs"
 ```
 
 Run both from the project root. The first prints file, line and repair and ends with code 1 on a fault; an unreadable folder or zero files is a fault. Limits, folders and their reasons are in `settings.json`; an exception to a size is `{ "path", "warn", "fail", "reason" }`.

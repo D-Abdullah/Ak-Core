@@ -49,6 +49,8 @@ No feature code before the owner has approved the database design. The skeleton 
 9. After two failed corrections of the same problem, start clean with a better prompt.
 10. Report in five lines: result, check, what is left.
 
+Before writing code, read `docs/standards/13-code.md`; run `docker compose run --rm --build tools node tooling/code-rules/check.mjs` once per join.
+
 ## Reviews
 
 - Every change is in one review per batch, by a reviewer that did not write it: another model when one is available, otherwise a fresh reviewer with its own context, who gets the task, the diff and the checks, not the reasoning of the writer. High risk gets two separate reviewers. The pull request names its reviewer.

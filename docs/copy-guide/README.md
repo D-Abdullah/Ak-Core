@@ -1,0 +1,70 @@
+# Make the project copy
+
+The copy is a new, private project that holds everything it needs: after these steps nobody has to open AK-Core again. It takes no Git history of AK-Core with it.
+
+## Before you start
+
+- Node 24, Git, Bash, `jq` and `patch`.
+- A clean checkout of AK-Core at the version you want. Uncommitted or untracked files stop the tool.
+- An empty folder outside AK-Core, for example `../first-project`.
+
+## Make it and check it
+
+Run both from the root of AK-Core.
+
+```bash
+node tooling/copy/make-copy.mjs ../first-project
+node tooling/copy/check-copy.mjs ../first-project
+```
+
+The first command writes the files and records the AK-Core commit in `ai/CHANGES-FROM-AK-CORE.md`. It never pushes, creates no remote and installs nothing. The second compares every file with AK-Core and must end with `"findings":0`. Run it before you change anything in the copy, and with AK-Core still at the same commit.
+
+To try the whole path first, run `node tooling/copy/rehearse.mjs <another empty folder>`. It also builds the design system and runs the checks and tests that need no application packages.
+
+## First commit
+
+In the new folder:
+
+```bash
+git init -b main
+git commit --allow-empty -m "chore: start the repository"
+git add -A
+git commit -m "chore: copy the foundation from AK-Core"
+```
+
+## Make the design system the project's own
+
+The build still refuses the words that AK-Core refuses, until the project says otherwise. All paths are below `design/ak-default/`.
+
+1. `source/project-settings.json`:
+
+| Key | Write |
+| --- | --- |
+| `project` | The name of the project. Only `AK-Core` is held to the full word lists. |
+| `productName` | The name of the design system in the titles of generated files. |
+| `currency` | The ISO 4217 code of the money in the samples. |
+| `locales` | `arabic`, `english` and the `table` of the locale reference. |
+| `bannedWords` | The brand, payment and phrasing words that no page may show. |
+| `domainWords` | Your own lists plus a `reason`, or `{ "off": "the reason" }`. A reason has 15 characters or more. With lists, `english` and `arabicNouns` hold at least one word each. |
+| `pendingReleaseStatus` | Keep it equal to `RELEASE_STATUS` in `source/tokens/release.ts`. |
+
+2. `source/templates/content.md.tpl` holds the glossary. The last column of a row is the word that the build refuses: put `—` there when your interface needs that word (for example `Approved` or `Pending`).
+3. `source/copy-exceptions.json` lists the allowed uses of refused words. Keep it in step with the glossary: the build fails on an entry that matches nothing.
+4. Brand: add your theme as [the brand layer](../../design/ak-default/foundations/01-brand-layer.md) describes. Components and token names stay as they are.
+5. Build, update the checksum list, and commit:
+
+```bash
+(cd design/ak-default/qa && npm ci && npm run build && npm run typecheck)
+git add -A
+bash tooling/validators/ds-checksums.sh
+git add -A
+git commit -m "chore(design): set the facts of the project"
+```
+
+The negative tests of the design system (`npm run negative`) put faults in and expect the gates to refuse them. Fifteen of them test the words of AK-Core: once `project` holds your own name they are left out, and the first line of the output lists them.
+
+## The first day
+
+Follow the list "First day" in the `README.md` of the new project ([its source](../../tooling/copy/edition/files/README.md.tpl)). It covers the private repository, the push hook, the guards and the first questions.
+
+When you add your own files with Arabic text (requirements, sample data), name them in `tooling/validators/check-language.allow.json`, or the language check refuses them.

@@ -19,6 +19,7 @@ ai/CHECKPOINT.md
 node_modules/
 .nx/
 # Adapter run logs (may contain reviewed material)
-ai/runs/
+ai/runs/*
+!ai/runs/README.md
 # Release build archives of the design system: never committed
 /ak-default-*.tar.gz

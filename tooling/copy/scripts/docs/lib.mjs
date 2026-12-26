@@ -139,7 +139,12 @@ export const slugOf = (title) => title.normalize('NFKD').replace(/[̀-ͯ]/g, '')
 /** Escapes text for use inside a regular expression. */
 export const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Matches an ID as a whole word: FR-001 is not found inside FR-0012 or FR-001.2. */
+/** The ID that a line of a requirement document defines: a table row, a heading or a list item that starts with one. */
+export function definedIn(line, pattern) {
+  return line.match(new RegExp(`^\\s*(?:\\|\\s*|#{1,6}\\s+|[-*+]\\s+|\\d+\\.\\s+)[*\`_]*(${pattern})[*\`_]*(?=\\s*(\\||:|\\s|$|\\.\\s|\\)))`))?.[1];
+}
+
+/** Matches an ID as a whole word, so that it is not found inside a longer number or a numbered part of itself. */
 export const idRe = (id) => new RegExp(`(?<![A-Za-z0-9_-])${escapeRe(id)}(?![A-Za-z0-9_]|[-.]\\d)`);
 
 /** Why `rel` cannot be created in `root`, or null. Names that differ only in case count as the same file. */

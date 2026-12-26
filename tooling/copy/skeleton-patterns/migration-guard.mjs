@@ -943,7 +943,15 @@ function sourcesOf(root) {
 function main(args) {
   const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
   const root = resolve(option('--root') ?? '.');
-  const ts = createRequire(join(root, 'package.json'))('typescript');
+  let ts;
+  try {
+    ts = createRequire(join(root, 'package.json'))('typescript');
+  } catch (error) {
+    if (error.code !== 'MODULE_NOT_FOUND') throw error;
+    process.stderr.write('Nothing was checked: TypeScript is not installed here. Run: docker compose run --rm --build tools node tooling/patterns/migration-guard.mjs\n');
+    process.exitCode = 2;
+    return;
+  }
   const { problems, migrations } = checkSources(ts, sourcesOf(root));
   const file = resolve(root, option('--records') ?? 'libs/migration-cleanups.json');
   let records = [];

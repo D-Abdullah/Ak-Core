@@ -43,8 +43,10 @@ All are fixed; the register has the evidence.
 | --- | --- |
 | DS-221 | The build accepted a right-to-left rule on an ancestor as the mirrored twin of a rule |
 | DS-225 | The approval check did not ask for the recorded approval |
+| DS-227 | A tiny or shared change of paint passed as the mark of keyboard focus |
 | DS-228 | A hidden row could satisfy the check of frozen columns |
 | DS-231 | Visible text hidden from screen readers was not measured for hover and pressed contrast |
+| DS-232 | A touch target a little under its minimum size passed |
 | DS-245 | A scroll in one direction hid clipping in the other |
 | DS-248 | An accepted contrast entry could hold a wildcard |
 | DS-249 | A sticky cell that scrolls away counted as a frozen column |

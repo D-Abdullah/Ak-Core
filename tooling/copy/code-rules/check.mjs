@@ -1,7 +1,7 @@
 // The code rules of this project that no compiler or lint checks: the size of a file, repeated code, doc
 // comments, comments that should not be there, and the README of each library. It reads files and changes
 // nothing. Module borders are checked by lint, unused names by tsc and lint. Run it from the project root:
-// node tooling/code-rules/check.mjs
+// node tooling/code-rules/check.mjs   (exit codes: 0 = clean, 1 = faults, 2 = TypeScript is not installed)
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, join, relative } from 'node:path';
@@ -219,8 +219,19 @@ export function check(root, settings = defaults()) {
   return { faults, warnings, files: paths.length };
 }
 
+/** Without the packages of the project there is no TypeScript to read with: one line instead of a stack trace. */
+function run() {
+  try {
+    return check(process.cwd());
+  } catch (error) {
+    if (error.code !== 'MODULE_NOT_FOUND') throw error;
+    process.stderr.write('Nothing was checked: TypeScript is not installed here. Run: docker compose run --rm --build tools node tooling/code-rules/check.mjs\n');
+    process.exit(2);
+  }
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { faults, warnings, files } = check(process.cwd());
+  const { faults, warnings, files } = run();
   const show = (kind) => (f) => process.stdout.write(`${kind} ${f.path}:${f.line} ${f.what}. Repair: ${f.repair}.\n`);
   warnings.forEach(show('warning'));
   faults.forEach(show('fault'));

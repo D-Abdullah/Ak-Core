@@ -83,7 +83,7 @@ The target layout is defined in `AK-CORE.md` Part 3.1:
 - `tooling/`: ak-cli, nx-ak, validators, agents, claude, codex, `install-agent-setup.sh`, doc-builder, design-qa, page-map-builder, metrics, context
 - `design/`: `ak-default/` (AK Default design system, the single source of truth; its Claude artifact is a copy synced from the signed release tag), `claude-design/` (exports), `approved/` (approved snapshots)
 - `agent-kit/`: skills, prompts, catalogs, schemas, templates, markets, evals
-- `docs/`: `spec/` (the specification), `change-requests/`, `research/`, `handoffs/` (history)
+- `docs/`: `spec/` (the specification), [`copy-guide/`](docs/copy-guide/README.md) (make the private project copy), `change-requests/`, `research/`, `handoffs/` (history)
 - `governance/`, `infra/`, `ai/`
 - `AGENTS.md` and `CLAUDE.md` (imports `@AGENTS.md`)
 

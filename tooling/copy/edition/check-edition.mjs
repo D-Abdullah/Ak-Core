@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PROCESS_TEXT } from './process-text.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 let dir = here;
@@ -37,6 +38,7 @@ const DELIVERED = {
   'scripts/report/': 'T4.14',
   'docs/README.md': 'T4.11', 'docs/15-plan/': 'T4.11', 'scripts/docs/': 'T4.11', 'apps/': 'T4.11', 'libs/': 'T4.11',
   'design/ak-default/': 'T4.7', 'tooling/agents/': 'T4.7', 'tooling/validators/': 'T4.7', '.claude/hooks/tests/test-hooks.sh': 'T4.7',
+  'docs/standards/13-code.md': 'T4.7', 'tooling/code-rules/check.mjs': 'T4.7', 'scripts/plan/person.mjs': 'T4.14',
 };
 // Words in backticks that name no file of the repository: branch names, labels, tool words, paths inside a folder
 // that the same line names, and commands of common tools.
@@ -53,14 +55,12 @@ const OUTSIDE_EDITION = ['apps/README.md', 'docs/README.md', 'docs/15-plan/READM
 const ALLOWED_HOSTS = ['docs.github.com'];
 
 const AK_CORE_ONLY = [
-  ['AK stage', /\bAK[0-9]\b/],
-  ['ak command', /\bak (approve|gate|evidence)\b/],
-  ['gate name', /\bAK-(SPEC|1\.0)\b|\b(DATA_FROZEN|BACKEND_REVIEWED|DESIGN_APPROVED)\b/],
+  ...PROCESS_TEXT,
   ['public repository', /repository is public|public repository/i],
   ['ban on project names', /no client (names?|data)|project-agnostic|market-neutral/i],
   ['backend before design', /backend and data first|design (track )?starts (only )?after/i],
   ['AK-Core approvals', /ai\/approvals/],
-  ['AK-Core record', /\b(CR|PD)-\d{2,}\b|\bMP-ORCH\b|(?<![\w-])AK-CORE\.md|docs\/(spec|change-requests)\/|ai\/(prep|waves)\//],
+  ['AK-Core plan folder', /ai\/waves\//],
 ];
 // Each of these must stay in the named file of the copy.
 const ORDER = /approved page with mock data, then the contract of the feature from that page, then its backend/i;
@@ -197,7 +197,9 @@ for (const r of base) if (!own.has(r)) bad(CONF, `protected path dropped: ${r}`)
 // The ignore rules are AK-Core's with one change: personal plans are kept in Git, only the temporary folder is not.
 const ignores = new Set(rules(targets.get('.gitignore') ?? ''));
 for (const r of rules(read(baseIgnore))) {
-  if (!ignores.has(r === '.scratch/' ? '.scratch/_tmp/' : r)) bad('.gitignore', `ignore rule dropped: ${r}`);
+  // ai/runs/ keeps its README, which a rule for the whole folder would hide.
+  const kept = { '.scratch/': '.scratch/_tmp/', 'ai/runs/': 'ai/runs/*' }[r] ?? r;
+  if (!ignores.has(kept)) bad('.gitignore', `ignore rule dropped: ${r}`);
 }
 if (ignores.has('.scratch/')) bad('.gitignore', 'ignores all of .scratch/, so personal plans are lost');
 
