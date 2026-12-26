@@ -895,4 +895,28 @@ for (const lang of ['en', 'ar']) {
     check('T3.2', `${lang}, notifications: mark all as read leaves no unread row`, before > 0 && (await unread.count()) === 0, { before }); await p.close(); }
 }
 
+// ── T3.1: the public pages. The price follows the two questions, the search has its three states, the contact form keeps what was typed, the blog filters by topic
+for (const lang of ['en', 'ar']) {
+  const open = async (card: string) => { const p = await browser.newPage({ viewport: { width: 390, height: 844 } }); await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+    return { p, root: p.locator(`.pv-panel[lang="${lang}"]`) }; };
+  { const { p, root } = await open('TemplatePricing'); const shown = () => root.locator('.ak-pub-answer').evaluateAll((all: HTMLElement[]) => all.filter((a) => a.offsetParent !== null).map((a) => a.dataset.answer));
+    const first = await shown(); await root.locator('input[value="l"]').check({ force: true }); await root.locator('input[value="year"]').check({ force: true }); const then = await shown();
+    check('T3.1', `${lang}: one plan is shown, and it follows the number of requests and the way of paying`, first.join() === 'm-month' && then.join() === 'l-year', { first, then }); await p.close(); }
+  { const { p, root } = await open('TemplateSearch'); const box = root.locator('input[type="search"]'), state = () => root.locator('[data-pub-search]').getAttribute('data-state');
+    await box.fill('zzzz'); const typing = await state(); await box.press('Enter'); const none = await state(), way = await root.locator('.ak-pub-search__none [data-clear]').isVisible();
+    await box.fill(lang === 'ar' ? 'مخطط' : 'plan'); await box.press('Enter'); const results = await state(), marks = await root.locator('.ak-pub-result:not([hidden]) mark').count();
+    await root.locator('input[value="project"]').check({ force: true }); const projects = await root.locator('.ak-pub-result:not([hidden])').count(), said = await root.locator('[data-count]').textContent();
+    check('T3.1', `${lang}: search shows typing, no result with a way out, then marked results that the kind filter narrows`, typing === 'typing' && none === 'none' && way && results === 'results' && marks > 0 && projects === 1 && said === (lang === 'ar' ? 'نتيجة واحدة' : '1 result'), { typing, none, way, results, marks, projects, said }); await p.close(); }
+  { const { p, root } = await open('TemplateContact'); const send = root.locator('.ak-pub-contact__form form button'), name = root.locator('input[name="name"]');
+    await name.fill('Layla'); await send.click(); const summary = root.locator('[data-summary]'), focused = await summary.evaluate((e: Element) => e === document.activeElement);
+    const links = await summary.locator('a:visible').count(), kept = await name.inputValue(), invalid = await root.locator('[aria-invalid="true"]').count();
+    check('T3.1', `${lang}: a form with two gaps says which, takes the focus to the summary and keeps what was typed`, focused && links === 2 && invalid === 2 && kept === 'Layla', { focused, links, invalid, kept });
+    await root.locator('input[name="email"]').fill('layla@example.com'); await root.locator('textarea').fill('Hello'); await send.click();
+    const sent = await root.locator('[data-sent]').isVisible(), gone = await send.isHidden(), address = await root.locator('[data-address]').textContent();
+    check('T3.1', `${lang}: a complete form shows the sent state with the address`, sent && gone && address === 'layla@example.com', { sent, gone, address }); await p.close(); }
+  { const { p, root } = await open('TemplateBlog'); const rows = root.locator('.ak-pub-posts__list > li:visible');
+    const all = await rows.count(); await root.locator('input[value="docs"]').check({ force: true }); const docs = await rows.count();
+    check('T3.1', `${lang}: the topic filter leaves only the stories of that topic`, all === 4 && docs === 1, { all, docs }); await p.close(); }
+}
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

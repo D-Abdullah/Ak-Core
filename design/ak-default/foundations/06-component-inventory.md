@@ -124,6 +124,13 @@ Contract for Batches 1–9 (Batch 8 = state templates, Divider and Spinner; Batc
 | CardRail | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | region with a scrollable list and two buttons | native scroll snap | FlatList horizontal |
 | MediaViewer | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | dialog (modal) with a picture region | CDK Dialog | Modal + zoomable view |
 | ChatThread | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | all | log with a message form | native + LiveAnnouncer | FlatList (inverted) + TextInput |
+| TemplateLegal | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
+| TemplateBlog | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
+| TemplateContact | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
+| TemplateAbout | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
+| TemplateSearch | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
+| TemplateArticle | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
+| TemplatePricing | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
 | TemplateSignIn | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
 | TemplateOnboarding | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |
 | TemplateSettings | IMPLEMENTED (2.0.0-dev), pending owner approval (D-07) | Web | banner + main + contentinfo | route + standalone components | — |

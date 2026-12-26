@@ -257,6 +257,13 @@ Motion: `--motion-duration-exit` var(--duration-fast) · `--motion-duration-feed
 - CardRail — IMPLEMENTED — all
 - MediaViewer — IMPLEMENTED — all
 - ChatThread — IMPLEMENTED — all
+- TemplateLegal — IMPLEMENTED — Web
+- TemplateBlog — IMPLEMENTED — Web
+- TemplateContact — IMPLEMENTED — Web
+- TemplateAbout — IMPLEMENTED — Web
+- TemplateSearch — IMPLEMENTED — Web
+- TemplateArticle — IMPLEMENTED — Web
+- TemplatePricing — IMPLEMENTED — Web
 - TemplateSignIn — IMPLEMENTED — Web
 - TemplateOnboarding — IMPLEMENTED — Web
 - TemplateSettings — IMPLEMENTED — Web
