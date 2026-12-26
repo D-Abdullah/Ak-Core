@@ -1,14 +1,25 @@
-# `agent-kit/` — assets that agents and tools read
+# `agent-kit/`: files that scripts send to agents
 
 | | |
 |---|---|
-| Purpose | One place for the assets that agents and tools read: prompts, schemas and, later, skills, catalogs, templates, markets and evals |
+| Purpose | Prompts and schemas that a script reads and hands to an agent |
 | Owner | The Orchestrator. The source of the rules is the specification (`AK-CORE.md` 3.1) |
 
-| Path | Content | Status |
-|---|---|---|
-| [prompts/](prompts/README.md) | Prompts that a script sends to an agent | In use |
-| [schemas/](schemas/README.md) | JSON Schemas | In use |
-| skills/, catalogs/, templates/, markets/, evals/ | See `AK-CORE.md` 3.1 | `PLANNED`, stages AK2 to AK8 |
+| Path | Content |
+|---|---|
+| [prompts/](prompts/README.md) | `21-INDEPENDENT-REVIEW.md` (generated, never edited) and `ds-audit-ak-default.md` (written by hand) |
+| [schemas/](schemas/README.md) | `review-findings.schema.json`, the result of an independent review |
+
+Skills, catalogs, templates, markets and evals of `AK-CORE.md` 3.1 are `PLANNED` here (stages AK2 to AK8). The evaluation
+set of the way of working already exists in [`tooling/evals/`](../tooling/evals/README.md).
+
+## Run
+
+After a change of `docs/spec/AK-Core-Master-Prompt.md`, generate the review prompt again. It overwrites the file in
+`prompts/`:
+
+```sh
+tooling/agents/build-prompts.sh
+```
 
 **Does not belong here:** gate definitions (later under governance/), scripts (`tooling/`), the design system (`design/`).
