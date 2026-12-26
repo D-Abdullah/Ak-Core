@@ -612,9 +612,9 @@ const { port } = await serve('127.0.0.1', 0), ORIGIN = `http://127.0.0.1:${port}
 const again = (reloads: number) => { if (reloads) bump(AGAIN, reloads); };
 const open = async (c: string, mode: string, width: number, opts: Record<string, unknown> = {}, density = 'default', raw = false, dir = 'ltr', first = '') => {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', ...opts });
-  const pg = await ctx.newPage(), where = { page: c, mode: opts.forcedColors ? 'forced-colors' : `${mode} ${width}px`, density, dir }, url = `${ORIGIN}/components/${c}/preview.html`;
+  const pg = await ctx.newPage(), url = `${ORIGIN}/components/${c}/preview.html`;
   // One fault is one finding: the same error on a later page of the card depends on how long that page stays open (2.0, T0.6: "late failure" gave 1 or 2 findings)
-  const once = (rule: string, text: string) => { const detail = text.replaceAll(ORIGIN, ''); if (!now.findings.some((f) => f.rule === rule && f.detail === detail)) add({ check: 'page', rule, ...where, detail }); };
+  const once = (rule: string, text: string) => { const detail = text.replaceAll(ORIGIN, ''); if (!now.findings.some((f) => f.rule === rule && f.detail === detail)) add({ check: 'page', rule, page: c, mode: opts.forcedColors ? 'forced-colors' : `${mode} ${pg.viewportSize()!.width}px`, density, dir, detail }); }; // the width now: later checks resize this page
   const local = (u: string) => u.startsWith(`${ORIGIN}/`), outside = (u: string) => !/^(data|blob|about):/.test(u) && !local(u);
   pg.on('pageerror', (e: Error) => once('page-error', String(e))); // for the whole life of the page, not only the first 600 ms (1.0.1 audit, P2-23)
   pg.on('request', (r: any) => { if (outside(r.url())) once('outside-request', r.url()); });
