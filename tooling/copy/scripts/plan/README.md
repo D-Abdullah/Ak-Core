@@ -29,6 +29,7 @@ A second plan is a file such as `plan.md`, `todo.md` or `tasks.json` in the root
 # Plan: Tool shelf
 
 roles: backend, web
+languages: ar, en
 
 ## 1. Goal and scope
 
@@ -111,6 +112,8 @@ A member can reserve a tool.
 4. A phase starts when the first lines of its `PROMPT.md` say `READY`. That needs the approval of `MASTER-PLAN` from step 2. Otherwise the page lists what is missing.
 
 A draft that changes before it is approved: raise the line `Version: 0.2` under its title (the first draft is 0.1 without that line) and print the prompt again. The old prompt no longer fits and is refused.
+
+The line `languages:` names the languages of the client report. A project without a client writes `client: none` in its place.
 
 Later additions: `node scripts/docs/new.mjs feature "<title>"` and `node scripts/docs/new.mjs task "<title>" --phase P01`. A feature lists what it covers on its `requirements:` line, such as `requirements: FR-001, FR-002`.
 

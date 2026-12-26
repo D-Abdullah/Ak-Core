@@ -833,6 +833,17 @@ describe('an open question in a draft', () => {
       assert.equal(h.status, 0, h.stderr);
     });
   }
+  it('says while it is a draft that the client report needs its languages', () => {
+    const root = project();
+    const prompt = (line) => {
+      write(root, '.scratch/draft.md', SAMPLE.replace('# Plan: Tool shelf\n', `# Plan: Tool shelf\n\n${line}\n`));
+      const r = run(root, 'plan/from-draft.mjs', '.scratch/draft.md', '--prompt');
+      assert.equal(r.status, 0, r.stderr);
+      return r.stderr;
+    };
+    for (const line of ['', 'languages:', 'client: yes']) assert.match(prompt(line), /in which languages the client gets reports/, line);
+    for (const line of ['languages: ar, en', 'client: none']) assert.doesNotMatch(prompt(line), /in which languages/, line);
+  });
   it('is found inside an item too', () => {
     const root = project();
     const text = SAMPLE.replace('Store reservations for the tool shelf.', 'Store reservations. Fee: TBD');

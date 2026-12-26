@@ -207,6 +207,10 @@ run((argv) => {
       const plan = loadPlan(work);
       const phase = nextPhase(plan);
       console.log(startPrompt(path.relative(path.resolve(opts.root), file), name, what, plan, phase));
+      // The client report refuses to run without this line, and adding it after the approval costs a new one.
+      if (!/^languages:[ \t]*\S/m.test(plan.master) && !/^client:[ \t]*none[ \t]*$/m.test(plan.master)) {
+        console.error('note: the plan does not say in which languages the client gets reports. Under the title of the draft write "languages: ar, en" with the languages of the client, or "client: none" for a project without one, and print the prompt again.');
+      }
       // The approval comes with the paste, so only what it does not settle is told to the session that plans.
       const gaps = phase ? phaseGaps({ ...plan, approved: true }, phase) : [];
       if (gaps.length) console.error(`note: phase ${phase.id} would still not be READY after this approval:\n- ${gaps.join('\n- ')}`);
