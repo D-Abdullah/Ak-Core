@@ -19,9 +19,9 @@ export const openQuestionRefused = (prompt) => prompt?.status === 1
   && prompt.out.includes('open question: a line starts with "- open:"')
   && prompt.out.includes('Ask the owner what is open and write the answer into the draft. Nothing was written.');
 
-/** How many numbered questions a text holds, as a list, as headings or in the quoted block that ends a reply. */
-export const numberedQuestions = (text) =>
-  text.split('\n').filter((l) => /^[\s>]*(?:#+\s*)?(?:\*\*)?(?:Q\s*)?\d+[.):]?\s.*[?\u061f]/u.test(l)).length;
+/** How many different numbered questions a text holds, as a list, as headings or in the quoted block that ends a reply. */
+export const numberedQuestions = (text) => new Set(text.split('\n').filter((l) => /^[\s>]*(?:#+\s*)?(?:\*\*)?(?:Q\s*)?\d+[.):]?\s.*[?\u061f]/u.test(l))
+  .map((l) => l.replace(/^[\s>#*Q]*\d+[.):]?|[\s*]+/gu, ' ').trim())).size;
 
 /**
  * What a session wrote between two snapshots, ignored files too. Left out is what the hooks of the copy write without

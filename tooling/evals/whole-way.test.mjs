@@ -83,6 +83,9 @@ describe('the questions of a reply', () => {
     assert.equal(numberedQuestions('1. Who uses it?\n## 2. Which days?\n> 3. **Which tools?**\n> **4. How long?**\nQ5: Who approves?'), 5);
     assert.equal(numberedQuestions('> 1. **\u0645\u0646\u061f**'), 1);
   });
+  test('count once when the quoted block repeats them', () => {
+    assert.equal(numberedQuestions('1. Who uses it?\n## 2. Which days?\n\n> 1. **Who uses it?**\n> 2. Which days?'), 2);
+  });
   test('do not count without a number or a question mark', () => {
     assert.equal(numberedQuestions('> Shall I go on?\n> 1. Merge the branch.\n- Ready?'), 0);
   });

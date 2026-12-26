@@ -722,6 +722,17 @@ describe('the headings below a section of a draft', () => {
     assert.match(last ?? '', /^## For the client\n\nlink: [^\n]+\n\n### en\nname: Reserve a tool$/m);
     assert.match(read(root, `${P01}/README.md`), /^## Goal\n\n### Why$/m);
   });
+  it('leave a code block as it stands in the draft', () => {
+    const root = project();
+    const block = '```sh\n### a\n#### b\n##### c\n###### d\n```';
+    const draft = `${SAMPLE.trimEnd()}\n\n### Example\n\n${block}\n\n#### After\n`.replace('##### Purpose\n', `##### Purpose\n\n${block}\n\n`);
+    write(root, '.scratch/draft.md', draft);
+    approve(root, `draft draft ${hash(draft)}`);
+    ok(root, 'plan/from-draft.mjs', '.scratch/draft.md');
+    const texts = all(root, 'docs/15-plan/').filter((f) => f.endsWith('.md')).map((f) => read(root, f));
+    assert.ok(texts.some((t) => t.includes(`## Purpose\n\n${block}`)), 'the task');
+    assert.ok(texts.some((t) => t.includes(`## Example\n\n${block}\n\n### After`)), 'the feature');
+  });
 });
 
 describe('the start prompt of a draft', () => {

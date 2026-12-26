@@ -73,13 +73,15 @@ function parse(draft) {
 
 /**
  * Draft headings inside an item become the `##` headings of its own file, and the headings below them move up with
- * them. A language of the client text, such as `### ar`, may also stand as the file will hold it.
+ * them. A language of the client text, such as `### ar`, may also stand as the file will hold it. A line in a code
+ * block is no heading and stays as the owner approved it.
  */
 const own = (item) => {
   const up = LEVEL[item.kind] - 1;
   const deeper = new RegExp(`^#{${LEVEL[item.kind] + 1},6} `);
   const language = (l) => item.kind === 'feature' && /^### [a-z]{2}\s*$/.test(l);
-  return item.body.map((l) => (deeper.test(l) && !language(l) ? l.slice(up) : l)).join('\n').trim();
+  const plain = withoutFences(item.body);
+  return item.body.map((l, i) => (deeper.test(plain[i]) && !language(l) ? l.slice(up) : l)).join('\n').trim();
 };
 
 /** The file of an item that already exists, relative to the root. */

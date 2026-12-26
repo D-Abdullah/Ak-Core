@@ -23,7 +23,7 @@ A second plan is a file such as `plan.md`, `todo.md` or `tasks.json` in the root
 
 ## First plan
 
-1. Write the draft in your folder under `.scratch/`. It has this shape; the parts under an item become the parts of its file.
+1. Write the draft in `.scratch/<person>/plans/`; only there may it hold Arabic. It has this shape; the parts under an item become the parts of its file.
 
 ````markdown
 # Plan: Tool shelf
