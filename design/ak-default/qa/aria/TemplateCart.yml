@@ -71,7 +71,7 @@
         - listitem: المجموع قبل الضريبة ‏690 ¤
         - listitem: الضريبة (نسبة تجريبية 15%) ‏103.50 ¤
       - paragraph: الإجمالي ‏793.50 ¤
-      - paragraph: لا رسوم أخرى عند الدفع. أسعار للعرض.
+      - paragraph: تُضاف عند الدفع رسوم معالجة قدرها ‏18 ¤. أسعار للعرض.
     - group "المبلغ والمتابعة":
       - paragraph: الإجمالي مع الضريبة
       - paragraph: ‏793.50 ¤
@@ -155,7 +155,7 @@
         - listitem: Subtotal ¤690
         - listitem: Tax (sample rate 15%) ¤103.50
       - paragraph: Total ¤793.50
-      - paragraph: Nothing else is added at checkout. Sample prices.
+      - paragraph: A processing fee of ¤18 is added at checkout. Sample prices.
     - group "Amount and next step":
       - paragraph: Total with tax
       - paragraph: ¤793.50
