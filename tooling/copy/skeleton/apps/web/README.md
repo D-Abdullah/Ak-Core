@@ -21,7 +21,7 @@ Use the classes and tokens of the design system; `src/styles.css` holds layout o
 ## A new page
 
 1. Choose the app. Customers and visitors: here. Staff: `apps/admin/`; while that app has no code, the page goes here, and the hand over says so.
-2. Before you build, two things exist: the requirement in `docs/04-requirements/SRS.md`, and the record of the page: `node scripts/docs/new.mjs page "Suppliers" --app web --req FR-001` (`--app admin` for the admin app). It lands in `docs/09-design/pages/`.
+2. Before you build, two things exist: the requirement in the SRS (`docs/04-requirements/`), and the record of the page: `node scripts/docs/new.mjs page "Suppliers" --app web --req FR-001` (`--app admin` for the admin app). It lands in `docs/09-design/pages/`.
 3. The page gets a folder of its own, for example `src/app/suppliers/`, with its markup, texts and data. It starts on sample data. In a project, `docs/00-ak-core/page-example/` shows one finished page and the router it needs.
 
 A new route goes into `ROUTES` of the recorder; an unlisted address is recorded as `/other`. A call whose path holds a name must pass a fixed pattern instead.
