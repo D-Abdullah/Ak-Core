@@ -9,8 +9,10 @@ import type { ProviderMessage } from '@app/contracts-ping';
 import { PaymentProvider, ProviderMessageRefused } from '../payment-provider.js';
 import type { ChargeRequest, ChargeResult } from '../payment-provider.js';
 
+/** How the fake provider answers the next charge. */
 export type FakeBehaviour = 'succeed' | 'refuse' | 'slow' | 'down' | 'other_amount' | 'repeat';
 
+/** The provider of local work and tests; see the head of this file. */
 export class FakePaymentProvider extends PaymentProvider {
   behaviour: FakeBehaviour = 'succeed';
   readonly sent: { body: string; signature: string }[] = [];

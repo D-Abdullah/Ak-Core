@@ -12,6 +12,7 @@ const TIMEOUT_MS = 10_000;
 /** Told about every call: the recorder of the page listens here. */
 export type CallListener = (method: 'GET' | 'POST', path: string, status: number, ms: number, traceId: string, usable: boolean) => void;
 let listener: CallListener = () => undefined;
+/** Sets the one listener that is told about every call; a second call replaces the first. */
 export function onCall(next: CallListener): void {
   listener = next;
 }
@@ -62,10 +63,12 @@ async function call<Answer>(schema: { parse(body: unknown): Answer }, path: stri
   return answer;
 }
 
+/** The latest checks of the tenant. */
 export function listPings(): Promise<PingList> {
   return call(pingListSchema, 'pings');
 }
 
+/** Asks for a new check; the worker finishes it later. */
 export function createPing(label: string): Promise<Ping> {
   return call(pingSchema, 'pings', { method: 'POST', body: JSON.stringify({ label }) });
 }

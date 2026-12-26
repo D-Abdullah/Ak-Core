@@ -40,10 +40,13 @@ export interface IntegerDefinition {
   readonly what: string;
 }
 
+/** A switch or a number. */
 export type SettingDefinition = SwitchDefinition | IntegerDefinition;
 
+/** Defines an on or off setting; the registry checks it. */
 export const switchSetting = (definition: Omit<SwitchDefinition, 'kind'>): SwitchDefinition =>
   Object.freeze({ kind: 'switch', ...definition });
+/** Defines a number with its limits; the registry checks it. */
 export const integerSetting = (definition: Omit<IntegerDefinition, 'kind'>): IntegerDefinition =>
   Object.freeze({ kind: 'integer', ...definition });
 
@@ -81,6 +84,7 @@ export class SettingRefused extends Error {
   override name = 'SettingRefused';
 }
 
+/** Reads and changes the values of the current tenant. */
 export class RuntimeSettings {
   constructor(
     private readonly dataSource: DataSource,

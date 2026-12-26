@@ -602,7 +602,13 @@ export function checkSources(ts, sources) {
       const members = node.members;
       const isMigration =
         node.heritageClauses?.some((c) => c.types.some((t) => /(^|\.)MigrationInterface$/.test(t.expression.getText(file)))) ||
-        members.some((m) => ['up', 'down'].includes(keyOf(m.name)));
+        // An ordinary class may count `up` and `down`. It is a migration when its name, or what these methods
+        // take or do, says so. A class in a list of migrations that is not seen here is refused at the list.
+        members.some(
+          (m) =>
+            ['up', 'down'].includes(keyOf(m.name)) &&
+            (/\d{13}$/.test(node.name?.text ?? '') || /\bQueryRunner\b|\.query\b/.test(m.getText(file))),
+        );
       if (!isMigration) return;
       holdsMigration = true;
       const name = node.name?.text ?? '';
@@ -722,15 +728,100 @@ export function checkSources(ts, sources) {
       }
     };
     const SETTINGS = ['synchronize', 'dropSchema', 'migrationsTransactionMode', 'migrations'];
-    // A key that is worked out cannot be read; it matters only where a connection could be set up.
-    const connects = /\b(DataSource|DatabaseParts|MigrationInterface)\b/.test(file.text);
-
+    // A key that is worked out cannot be read. It matters in an object that sets up a connection: one that is
+    // passed to `new DataSource` or to `super` of a class that extends it, typed `DatabaseParts` or
+    // `DataSourceOptions`, or in a class that implements one of them. Names, fields, assignments, spreads,
+    // `Object.assign` and `Object.freeze` are followed within this file. An object that comes from another
+    // file, out of any other function call, or in through a parameter of a function is not followed.
+    const PARTS = /\b(DatabaseParts|DataSourceOptions)\b/;
+    const flows = new Map(); // name in this file -> every expression that can put something into it
+    const roots = new Set(); // expressions, and classes, that are a connection or part of one
+    const names = new Set();
+    const queue = [];
+    const flow = (name, value) => flows.set(name, [...(flows.get(name) ?? []), value]);
+    const nameOf = (target) => {
+      if (ts.isIdentifier(target)) return target.text;
+      if (ts.isPropertyAccessExpression(target) && target.expression.kind === ts.SyntaxKind.ThisKeyword) return target.name.text;
+      if (ts.isPropertyAccessExpression(target) || ts.isElementAccessExpression(target)) return nameOf(target.expression);
+      return undefined;
+    };
+    const merges = (call) => ['Object.assign', 'Object.freeze'].includes(call.expression.getText(file));
+    const follow = (name) => {
+      if (name === undefined || names.has(name)) return; // each name once, so a cycle ends
+      names.add(name);
+      queue.push(name);
+    };
+    // Which names of this file stand inside an expression. A property name is not one.
+    const handed = (node) => {
+      if (ts.isIdentifier(node)) follow(node.text);
+      else if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) follow(nameOf(node));
+      else if (ts.isObjectLiteralExpression(node)) {
+        for (const one of node.properties) {
+          if (ts.isPropertyAssignment(one)) handed(one.initializer);
+          else if (ts.isShorthandPropertyAssignment(one)) follow(one.name.text);
+          else if (ts.isSpreadAssignment(one)) handed(one.expression);
+        }
+      } else if (ts.isCallExpression(node)) {
+        if (merges(node)) node.arguments.forEach(handed);
+      } else if (!ts.isFunctionLike(node)) ts.forEachChild(node, handed);
+    };
+    const connection = (node) => {
+      roots.add(node);
+      handed(node);
+    };
+    const parentOf = (node) => {
+      let owner = node;
+      while (owner && !ts.isClassLike(owner)) owner = owner.parent;
+      return owner?.heritageClauses?.find((c) => c.token === ts.SyntaxKind.ExtendsKeyword)?.types[0].expression.getText(file);
+    };
+    const returned = (node) => {
+      if (ts.isReturnStatement(node) && node.expression) connection(node.expression);
+      else if (!ts.isFunctionLike(node)) ts.forEachChild(node, returned);
+    };
+    const collect = (node) => {
+      if ((ts.isVariableDeclaration(node) || ts.isPropertyDeclaration(node)) && (ts.isIdentifier(node.name) || ts.isPrivateIdentifier(node.name))) {
+        if (node.initializer) flow(node.name.text, node.initializer);
+        if (node.type && PARTS.test(node.type.getText(file))) follow(node.name.text);
+      }
+      if (ts.isBinaryExpression(node) && node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && node.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
+        const name = nameOf(node.left);
+        if (name !== undefined) flow(name, node.right);
+      }
+      if (ts.isCallExpression(node) && node.expression.getText(file) === 'Object.assign' && node.arguments.length) {
+        const name = nameOf(node.arguments[0]);
+        if (name !== undefined) node.arguments.slice(1).forEach((value) => flow(name, value));
+      }
+      if (ts.isNewExpression(node) && /(^|\.)DataSource$/.test(node.expression.getText(file))) node.arguments?.forEach(connection);
+      if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.SuperKeyword && /(^|\.)DataSource$/.test(parentOf(node) ?? '')) node.arguments.forEach(connection);
+      if ((ts.isAsExpression(node) || ts.isSatisfiesExpression(node)) && PARTS.test(node.type.getText(file))) connection(node.expression);
+      if (ts.isFunctionLike(node) && node.type && node.body && PARTS.test(node.type.getText(file))) {
+        if (ts.isBlock(node.body)) returned(node.body);
+        else connection(node.body);
+      }
+      if (ts.isClassLike(node) && node.heritageClauses?.some((c) => c.token === ts.SyntaxKind.ImplementsKeyword && PARTS.test(c.getText(file)))) roots.add(node);
+      ts.forEachChild(node, collect);
+    };
+    collect(file);
+    while (queue.length) for (const value of flows.get(queue.pop()) ?? []) connection(value);
+    const configures = (node) => {
+      // In such a class only its own members count, not the objects inside its methods.
+      if (roots.has(node.parent) && ts.isClassLike(node.parent)) return true;
+      for (let at = node; at.parent; at = at.parent) {
+        if (roots.has(at) && !ts.isClassLike(at)) return true;
+        const { parent } = at;
+        if (ts.isCallExpression(parent) && parent.expression !== at && !merges(parent) && !roots.has(at)) return false;
+      }
+      return false;
+    };
     const walk = (node) => {
       if (ts.isClassDeclaration(node) || ts.isClassExpression(node)) visitClass(node);
       if (ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node) || ts.isPropertyDeclaration(node) || ts.isAccessor(node) || ts.isMethodDeclaration(node)) {
         const key = keyOf(node.name);
-        if (key === undefined && connects && !ts.isPrivateIdentifier(node.name)) problem(node, 'this key is worked out, so the guard cannot tell which setting it is: write its name');
-        setting(node, key, ts.isPropertyAssignment(node) || ts.isPropertyDeclaration(node) ? node.initializer : undefined);
+        if (key === undefined && !ts.isPrivateIdentifier(node.name) && configures(node)) problem(node, 'this key is worked out, so the guard cannot tell which setting it is: write its name');
+        // A method of a class is behaviour of that class, not a setting of a connection.
+        if (!(ts.isMethodDeclaration(node) && ts.isClassLike(node.parent))) {
+          setting(node, key, ts.isPropertyAssignment(node) || ts.isPropertyDeclaration(node) ? node.initializer : undefined);
+        }
       }
       if (ts.isBindingElement(node) && SETTINGS.includes(keyOf(node.propertyName ?? node.name))) problem(node, 'the list of migrations is written once, where the module declares it');
       // The title of a test may be any word.
@@ -739,11 +830,23 @@ export function checkSources(ts, sources) {
       // Other ways to the same settings, which the reading above would not see.
       const member = ts.isPropertyAccessExpression(node) ? node.name.text : ts.isElementAccessExpression(node) ? written(node.argumentExpression) : undefined;
       const gathered = ts.isArrowFunction(node.parent ?? file) && node.parent.body === node && node.parent.parent?.expression?.name?.text === 'flatMap';
-      if (member === 'prototype' || member === '__proto__') problem(node, 'changing a prototype can replace what was read');
+      // `Object.prototype.hasOwnProperty.call(...)` only reads.
+      const reads =
+        ts.isPropertyAccessExpression(node) && node.expression.getText(file) === 'Object' &&
+        ts.isPropertyAccessExpression(node.parent) && ['hasOwnProperty', 'toString'].includes(node.parent.name.text) &&
+        ts.isPropertyAccessExpression(node.parent.parent) && node.parent.parent.name.text === 'call' &&
+        ts.isCallExpression(node.parent.parent.parent) && node.parent.parent.parent.expression === node.parent.parent;
+      if ((member === 'prototype' || member === '__proto__') && !reads) problem(node, 'changing a prototype can replace what was read');
       if (member === 'migrations' && !gathered) problem(node, 'the list of migrations is written once, where the module declares it');
       const assigned = ts.isBinaryExpression(node.parent ?? file) && node.parent.left === node && node.parent.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && node.parent.operatorToken.kind <= ts.SyntaxKind.LastAssignment;
       const used = assigned || (ts.isCallExpression(node.parent ?? file) && node.parent.expression === node);
-      if (['synchronize', 'dropSchema', 'migrationsTransactionMode'].includes(member) && used) problem(node, 'the schema changes through migrations only');
+      // A class with no parent that calls its own method of this name does not reach a connection.
+      let owner = node;
+      while (owner && !ts.isClassLike(owner)) owner = owner.parent;
+      const ownMethod =
+        node.expression?.kind === ts.SyntaxKind.ThisKeyword && !assigned && owner && !owner.heritageClauses?.length &&
+        owner.members.some((m) => ts.isMethodDeclaration(m) && keyOf(m.name) === member);
+      if (['synchronize', 'dropSchema', 'migrationsTransactionMode'].includes(member) && used && !ownMethod) problem(node, 'the schema changes through migrations only');
       if (member === 'up' && assigned) problem(node, 'this can replace the method `up` that was read');
       if (ts.isIdentifier(node)) mentions.push({ node, name: node.text, problem });
       ts.forEachChild(node, walk);

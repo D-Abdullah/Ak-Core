@@ -11,6 +11,7 @@ import { JobRegistry, JobRunner, JobSettings } from './jobs.js';
 import { buildRegistry, RuntimeSettings } from './runtime-settings.js';
 import type { SettingDefinition } from './runtime-settings.js';
 
+/** The shared parts of an API or a worker. */
 @Module({})
 export class PlatformModule implements OnApplicationShutdown {
   constructor(private readonly dataSource: DataSource) {}
@@ -39,6 +40,7 @@ export class PlatformModule implements OnApplicationShutdown {
   }
 }
 
+/** The job runner and its registry. */
 @Module({})
 export class JobsModule {
   static forRoot(settings: JobSettings): DynamicModule {

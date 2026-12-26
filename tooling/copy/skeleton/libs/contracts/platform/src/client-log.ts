@@ -38,6 +38,7 @@ export const CLIENT_CODES = {
   CLIENT_SLOW_PAGE: 'warn',
   CLIENT_LINES_DROPPED: 'warn',
 } as const;
+/** A code that a page or another client may send. */
 export type ClientCode = keyof typeof CLIENT_CODES;
 
 const ERROR_NAMES = [
@@ -99,6 +100,7 @@ const path = z.string().regex(/^[a-z0-9/:_-]{1,80}$/i);
 const step = z.string().regex(/^(click|submit|api|online|offline|shown|hidden)( [A-Za-z0-9./:_-]{1,40}){0,3}$/);
 const time = z.number().int().min(0).max(8_640_000_000_000);
 
+/** One line of a client. Every field is limited and listed, so that no free text or personal data gets in. */
 export const clientEventSchema = z.strictObject({
   code: z.enum(Object.keys(CLIENT_CODES) as [ClientCode, ...ClientCode[]]),
   traceId: z.string().regex(/^(?!0{32})[0-9a-f]{32}$/),
@@ -119,8 +121,10 @@ export const clientEventSchema = z.strictObject({
   count: z.number().int().min(1).max(100_000).optional(),
   steps: z.array(step).max(10).optional(),
 });
+/** A checked line of a client. */
 export type ClientEvent = z.infer<typeof clientEventSchema>;
 
+/** One request to the log address. */
 export const clientBatchSchema = z.strictObject({
   /** The clock of the client when it sends, so that the server can correct the times of the events. */
   sentAt: time,
@@ -130,7 +134,9 @@ export const clientBatchSchema = z.strictObject({
   language: z.string().regex(/^[a-z]{2,3}(-[A-Z]{2})?$/),
   events: z.array(clientEventSchema).min(1).max(CLIENT_BATCH_MAX),
 });
+/** A checked batch of lines. */
 export type ClientBatch = z.infer<typeof clientBatchSchema>;
+/** What is true for every line of one page: release, kind of device, browser and language. */
 export type ClientInfo = Omit<ClientBatch, 'events' | 'sentAt'>;
 
 /** What a caller reports. Only the listed fields are read; an error is taken apart, never copied. */
@@ -165,6 +171,7 @@ export function toClientEvent(report: Report, at: number): ClientEvent | undefin
   return result.success ? result.data : undefined;
 }
 
+/** What the queue needs from the place it runs in, so that it can be tested without a browser. */
 export interface QueueParts {
   info: ClientInfo;
   /** Where waiting events survive a reload. Both may throw; the queue then works in memory. */

@@ -18,6 +18,7 @@ const RETRY_MS = 3000;
 /** Where the chosen language is remembered. */
 const LANGUAGE_KEY = 'language';
 
+/** The root component: the form, the list and the language switch. */
 @Component({
   selector: 'app-root',
   templateUrl: './app.html',

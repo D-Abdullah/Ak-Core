@@ -7,11 +7,14 @@ import type { TenantId } from '@app/contracts-platform';
 import type { Ping, PingId } from '@app/contracts-ping';
 import type { DatabaseParts } from '@app/platform';
 
+/** One ping of one tenant. */
 @Entity('pings')
 export class PingRow {
+  /** Set by the service, so that the event can name the row in the same transaction. */
   @PrimaryColumn('uuid')
   id!: PingId;
 
+  /** Owner of the row; every query starts with it. */
   @Column('uuid', { name: 'tenant_id' })
   tenantId!: TenantId;
 
@@ -27,9 +30,11 @@ export class PingRow {
   @Column('char', { name: 'trace_id', length: 32 })
   traceId!: string;
 
+  /** When the request was accepted. */
   @Column('timestamptz', { name: 'created_at' })
   createdAt!: Date;
 
+  /** When the worker finished it; null until then. */
   @Column('timestamptz', { name: 'processed_at', nullable: true })
   processedAt!: Date | null;
 }
@@ -56,4 +61,5 @@ class CreatePings1798156800001 implements MigrationInterface {
   }
 }
 
+/** What this module brings to the database. */
 export const pingDatabase: DatabaseParts = { entities: [PingRow], migrations: [CreatePings1798156800001] };

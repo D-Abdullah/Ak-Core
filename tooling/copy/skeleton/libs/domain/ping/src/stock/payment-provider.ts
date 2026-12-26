@@ -4,6 +4,7 @@
  */
 import type { ProviderMessage } from '@app/contracts-ping';
 
+/** What is asked of the provider for one payment. */
 export interface ChargeRequest {
   /** Our payment ID, which the provider puts into its messages. */
   reference: string;
@@ -13,6 +14,7 @@ export interface ChargeRequest {
   currency: string;
 }
 
+/** The direct answer of the provider. */
 export interface ChargeResult {
   status: 'captured' | 'refused' | 'pending';
   /**
@@ -23,6 +25,7 @@ export interface ChargeResult {
   currency: string;
 }
 
+/** What every adapter of a payment provider does. */
 export abstract class PaymentProvider {
   /** Takes the money. An error or no answer means "not known", never "not charged". */
   abstract charge(request: ChargeRequest, signal: AbortSignal): Promise<ChargeResult>;
@@ -30,10 +33,12 @@ export abstract class PaymentProvider {
   abstract readMessage(body: string, signature: string): ProviderMessage;
 }
 
+/** A message with a wrong signature or a wrong form; nothing of it is used. */
 export class ProviderMessageRefused extends Error {
   override name = 'ProviderMessageRefused';
 }
 
+/** The provider did not answer in time, so it is not known whether money was taken. */
 export class ProviderTimeout extends Error {
   override name = 'ProviderTimeout';
 }

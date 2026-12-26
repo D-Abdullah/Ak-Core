@@ -13,6 +13,7 @@ import { PingRow } from './ping.entity.js';
 /** Pings returned by the list. */
 const LIST_SIZE = 10;
 
+/** The rules of a ping, for the API and the worker. */
 @Injectable()
 export class PingService {
   constructor(private readonly dataSource: DataSource) {}

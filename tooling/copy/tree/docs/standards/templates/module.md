@@ -6,8 +6,14 @@ Created {{DATE}}. Layers: `domain/`, `application/`, `infrastructure/`, `interfa
 
 ## What it owns
 
-## Public interface
+## Public entry
 
 Other modules use only this; they never read its tables.
 
-## Settings, events and permissions
+## Settings and permissions
+
+## Events
+
+## Run and test alone
+
+## Common faults

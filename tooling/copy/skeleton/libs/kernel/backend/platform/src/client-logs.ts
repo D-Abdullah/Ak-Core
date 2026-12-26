@@ -16,6 +16,7 @@ export interface Rate {
   burst: number;
   perMinute: number;
 }
+/** How much the public log address accepts. */
 export interface ClientLogLimits {
   /** For one address. */
   source: Rate;
@@ -45,6 +46,7 @@ const LOG_BYTES: Rate = { burst: 50_000, perMinute: 50_000 };
  * for ever. Three or more addresses that all use up their share can still fill the common budget.
  */
 const SOURCE_LOG_BYTES: Rate = { burst: FULL_BATCH, perMinute: FULL_BATCH };
+/** The limits in use; a test passes smaller ones. */
 export const CLIENT_LOG_LIMITS: ClientLogLimits = {
   source: { burst: 10, perMinute: 30 },
   all: { burst: 100, perMinute: 600 },
@@ -101,6 +103,7 @@ function networkOf(address: string): string {
     .join(':');
 }
 
+/** The handler of the public log address: limits first, then the format, then one log line per event. */
 export function clientLogs(
   tenantOf: (request: Request) => TenantId,
   limits: ClientLogLimits = CLIENT_LOG_LIMITS,

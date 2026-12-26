@@ -12,6 +12,7 @@ const CHECK_TIMEOUT_MS = 2000;
 /** Each entry fails when its dependency cannot be reached. */
 export type Checks = Record<string, () => Promise<unknown>>;
 
+/** Answer of the health address. */
 export interface Health {
   status: 'ok' | 'down';
   checks: Record<string, 'ok' | 'down'>;
@@ -41,6 +42,7 @@ export class HealthChecks {
   constructor(readonly checks: Checks) {}
 }
 
+/** The addresses `health/live` and `health/ready`. */
 @Controller('health')
 export class HealthController {
   constructor(private readonly health: HealthChecks) {}

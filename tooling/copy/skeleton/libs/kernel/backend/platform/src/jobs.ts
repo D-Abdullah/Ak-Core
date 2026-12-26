@@ -87,6 +87,7 @@ export abstract class JobSettings {
   sweepMs?: number;
 }
 
+/** Runs in the worker only: relays the outbox and handles the jobs of the queue. */
 @Injectable()
 export class JobRunner implements OnApplicationBootstrap, OnApplicationShutdown {
   private queue?: Queue;

@@ -5,6 +5,7 @@
 import { HttpException } from '@nestjs/common';
 import type { ErrorCode } from '@app/contracts-platform';
 
+/** Thrown by a rule; the HTTP layer turns it into the error answer. */
 export class Refused extends HttpException {
   constructor(
     readonly code: ErrorCode,
