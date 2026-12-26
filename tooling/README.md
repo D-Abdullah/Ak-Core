@@ -22,23 +22,16 @@
 
 ## Run
 
-Before a pull request:
+The checks before a pull request, then the tests of the Node scripts. Each script explains its options in its first lines.
 
 ```sh
 node tooling/validators/check-references.mjs
 node tooling/validators/scan-secrets.mjs
 node tooling/validators/check-language.mjs
 node tooling/validators/check-root.mjs
-```
-
-Tests of the Node scripts:
-
-```sh
 node --test 'tooling/validators/tests/*.test.mjs'
 node --test 'tooling/{waves,review,session}/*.test.mjs' 'tooling/{evals,global-settings}/*.test.mjs'
 ```
-
-Each script explains its options in its first lines.
 
 **Belongs here:** tools for building AK-Core. **Does not belong here:** product code (later under libs/ and apps/), test
 output (it goes below `.scratch/`), secrets.
