@@ -661,7 +661,7 @@ for (const [k, p] of Object.entries(M.PRIMS)) set(base, dpath(k), { $type: 'colo
 for (const [k, v] of Object.entries(M.ALPHA)) set(base, dpath(k), { $type: 'color', $value: rgbaObj(v), $description: 'Primitive alpha.' });
 for (const v of M.SPACE_SCALE) set(base, ['space', String(v)], { $type: 'dimension', $value: { value: v, unit: 'px' }, $description: `Primitive space step ${v}px.` });
 for (const [n, [v, u]] of Object.entries(M.SPACE_SEM)) set(base, dpath(n), { $type: 'dimension', $value: `{space.${v}}`, $description: u });
-for (const [n, v, u, al] of [...M.RADIUS, ...M.SIZE, ...M.BORDER, ...M.BLUR]) { const rel = v.match(/^([\d.]+)(em|ch)$/); set(base, dpath(n), rel ? { $type: 'number', $value: +rel[1], $description: u, $extensions: { 'com.ak-core': { css: v, unit: rel[2] } } } : { $type: 'dimension', $value: al ? ref(al) : dim(v), $description: u }); } // em/ch are font-relative: number + unit extension
+for (const [n, v, u, al] of [...M.RADIUS, ...M.SIZE, ...M.BORDER, ...M.BLUR]) { const rel = v.match(/^([\d.]+)(em|ch|dvh)$/); set(base, dpath(n), rel ? { $type: 'number', $value: +rel[1], $description: u, $extensions: { 'com.ak-core': { css: v, unit: rel[2] } } } : { $type: 'dimension', $value: al ? ref(al) : dim(v), $description: u }); } // em, ch and dvh depend on the font or the screen: number + unit extension
 for (const [n, v, u] of [...M.OPACITY, ...M.ZINDEX]) set(base, dpath(n), { $type: 'number', $value: +v, $description: u });
 for (const [n, v, u, al] of M.CHART) set(base, dpath(n), /px$/.test(v) ? { $type: 'dimension', $value: al ? ref(al) : dim(v), $description: u } : { $type: 'number', $value: +v, $description: u });
 for (const [n, v, u] of M.TEXT) set(base, dpath(n), n.startsWith('font-weight') ? { $type: 'fontWeight', $value: +v, $description: u } : { $type: 'number', $value: +v, $description: u });
@@ -727,7 +727,7 @@ const nest = (entries: [string, unknown][], strip = 0) => { const o: any = {}; f
 const colorsFor = (m: M.Mode, prims?: Record<string, { hex: string }>) => nest(Object.keys(M.SEM).map((k) => [k, resolve(k, m, 0, prims)] as [string, string]), 1);
 // round 1 (D-10, Codex P1-01): only px/ms (or unitless) values become numbers; anything else fails the build instead of exporting null
 const px = (v: string) => { const m = v.match(/^(-?[\d.]+)(px|ms)?$/); if (!m) throw new Error(`Expo export: ${v} is not a px/ms value`); return +m[1]; };
-const REL = /^([\d.]+)(em|ch)$/; // font-relative sizes: exported apart, as { value, unit }, because React Native has no em/ch
+const REL = /^([\d.]+)(em|ch|dvh)$/; // sizes relative to the font or the screen: exported apart, as { value, unit }, because React Native has no em, ch or dvh
 const rnType = Object.fromEntries(M.TYPE.flatMap(([nm, fam, , mx, wt, lh, tr, ar]) => [
   [camel(nm), { fontFamily: fam, fontSize: mx > 40 ? Math.round(mx * 0.6) : mx, lineHeight: Math.round((mx > 40 ? Math.round(mx * 0.6) : mx) * lh), fontWeight: String(wt), letterSpacing: +(tr * (mx > 40 ? mx * 0.6 : mx)).toFixed(2) }],
   [camel(nm) + 'Ar', { fontFamily: fam, fontSize: ar[1] > 40 ? Math.round(ar[1] * 0.6) : ar[1], lineHeight: Math.round((ar[1] > 40 ? Math.round(ar[1] * 0.6) : ar[1]) * ar[3]), fontWeight: String(ar[2]), letterSpacing: 0 }],
@@ -776,7 +776,7 @@ export const colors = ${J(THEME.colors)} as const; // keyed by Mode so colors[mo
 export const space = ${J(X.space)} as const;
 export const radius = ${J(X.radius)} as const;
 export const size = ${J(X.size)} as const;
-/** Font-relative sizes (CSS em/ch). React Native has no relative units: multiply value by the fontSize of the text it applies to (em), or by the digit advance of the face (ch). */
+/** Sizes relative to the font or the screen (CSS em, ch, dvh). React Native has no relative units: multiply value by the fontSize of the text it applies to (em), by the digit advance of the face (ch), or by one hundredth of the window height (dvh). */
 export const sizeRelative = ${J(X.sizeRelative)} as const;
 export const density = ${J(X.density)} as const;
 export const duration = ${J(X.duration)} as const;

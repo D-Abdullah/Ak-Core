@@ -481,6 +481,14 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
         if (!(await seen(p, 'main'))) lost.push(`${id}: the last item by ${by}`); } }
     await c.close();
     check('MENU-5', `${view.width} x ${view.height}, ${dir}, ${name}: all of 14 and 30 items by keyboard, wheel and touch`, !lost.length, { lost: lost.length, first: lost.slice(0, 4) }); }
+  // a long surface keeps its place while the page around it, its own text or the window changes, and a focus set at once after opening stays in view
+  for (const name of ['menu beside its control', 'split button menu', 'context menu at a point', 'popover']) for (const dir of ['ltr', 'rtl']) { const { c, p } = await windowFor({ width: 1280, height: 500 });
+    const place = () => p.evaluate(() => Math.round(document.getElementById('o')!.scrollTop)), jumps: string[] = [];
+    await shown(p, SURFACES[name](30, 'middle') + '<p id="note">0 results</p>', dir); await p.evaluate(() => { document.getElementById('o')!.scrollTop = 300; }); await settle(p);
+    const start = await place(); if (start !== 300) jumps.push(`could not scroll: ${start}`);
+    for (const [what, act] of [['text of the page', () => p.evaluate(() => { document.getElementById('note')!.textContent = '12 results found'; })], ['text inside', () => p.evaluate(() => { document.querySelector('#o [role=menuitem]')!.textContent = 'Changed action'; })], ['height of the window', () => p.setViewportSize({ width: 1280, height: 460 })]] as [string, () => Promise<unknown>][]) { await act(); await settle(p); const now = await place(); if (now !== 300) jumps.push(`${what}: 300 to ${now}`); }
+    const last: boolean = await p.evaluate(async () => { const o = document.getElementById('o')!; o.hidePopover(); document.getElementById('t')!.click(); const e = document.querySelector<HTMLElement>('#o [data-t=main]')!; e.focus(); await Promise.all(o.getAnimations().map((a) => a.finished)); document.getElementById('note')!.textContent = 'again'; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1; }); if (!last) jumps.push('the last item, focused at once after opening, is out of view');
+    await c.close(); check('MENU-6', `1280 x 500, ${dir}, ${name}: 30 items keep their place`, !jumps.length, jumps); }
   // with room it stays beside its control, and flips
   { const { c, p } = await windowFor({ width: 1280, height: 800 });
     for (const name of ['menu beside its control', 'split button menu', 'popover']) for (const dir of ['ltr', 'rtl']) for (const [w, above] of [['top', false], ['middle', false], ['bottom', true]] as const) { await shown(p, SURFACES[name](4, w), dir);
