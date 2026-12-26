@@ -9,6 +9,9 @@
 .pv-figure > figcaption { color: var(--color-text-secondary); text-align: center; }
 .pv-cell { display: grid; gap: var(--space-stack-xs); justify-items: start; }
 .pv-label { color: var(--color-text-muted); font-family: var(--font-mono); font-size: var(--font-size-caption); direction: ltr; unicode-bidi: isolate; }
+/* a label that stands as a paragraph of its own is a translated caption: it reads with its language. A span is a code word and stays as it is */
+p.pv-label { font-family: var(--font-text); direction: inherit; }
+p.pv-label:lang(ar) { font-size: var(--type-caption-size-ar); }
 .pv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--space-160), 1fr)); gap: var(--space-stack-lg) var(--space-inline-lg); }
 .pv-stage { position: relative; background: var(--color-bg-canvas); border-radius: var(--radius-card); padding: var(--space-inset-xl); display: grid; place-items: center; overflow: hidden; }
 .pv-scrim { position: absolute; inset: 0; background: var(--color-scrim); }

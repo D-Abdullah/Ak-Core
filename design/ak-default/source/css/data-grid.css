@@ -14,7 +14,10 @@
   :where(.ak-table-wrap[data-stack] td > :not(button)) { text-align: -webkit-match-parent; text-align: match-parent; } /* a wrapped name in the other script keeps the side of the table; :where, so that a part with its own alignment keeps it */
   .ak-table-wrap[data-stack] td > .ak-skeleton { flex: 1 1 var(--space-64); } /* a placeholder bar has no text of its own, so it takes the room beside the column name */
   .ak-table-wrap[data-stack] tbody tr > :first-child { box-shadow: none; }
-  .ak-table-wrap[data-stack] tbody tr[data-selected] { background: var(--color-bg-selected); box-shadow: inset 0 0 0 var(--border-width-strong) var(--color-border-selected); }
+  /* a card is one surface: the row has the fill and the frame, and cells with a fill of their own would cover the sides of the frame */
+  .ak-table-wrap[data-stack] .ak-table tbody tr > :is(th, td) { background: transparent; }
+  .ak-table-wrap[data-stack] tbody tr:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
+  .ak-table-wrap[data-stack] tbody tr:is([aria-selected="true"], [data-selected]) { background: var(--color-bg-selected); box-shadow: inset 0 0 0 var(--border-width-strong) var(--color-border-selected); }
 }
 @media print { .ak-table-wrap { overflow: visible; } .ak-table thead th { position: static; } .ak-table tr { break-inside: avoid; } .ak-table :is(thead, tbody) :is(th, td) { white-space: normal; overflow-wrap: break-word; padding-inline: var(--space-4); } .ak-table .ak-status { white-space: normal; max-inline-size: 100%; } }
 /* A table with more columns than paper can hold says so with data-print="rows": each row prints as a block, and each value carries the name of its column. */
