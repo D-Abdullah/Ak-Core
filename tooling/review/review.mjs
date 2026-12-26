@@ -333,18 +333,41 @@ const readPictures = (dir, head) => {
 
 // The paths that limit a pack, and the changed files under them. Each line is compared as text, so no glob and no
 // pathspec magic of Git can widen or narrow the list. A path that covers nothing is refused: it is mostly a typing
-// error, and the pack would silently lack what was meant.
+// error, and the pack would silently lack what was meant. A refusal names the line and never its text, because the
+// file that was given may be any file of the machine.
 const readPaths = (file, names) => {
-  if (!fs.existsSync(file)) refuse(`the path list is missing: ${flat(file)} (--paths)`);
-  const paths = [...new Set(fs.readFileSync(file, 'utf8').split('\n').map((l) => l.replace(/\r$/, '')).filter((l) => l.trim()))].sort();
+  let text;
+  try {
+    if (!fs.statSync(file).isFile()) refuse(`the path list is not a regular file: ${flat(file)} (--paths)`);
+    text = fs.readFileSync(file, 'utf8');
+  } catch (e) {
+    if (e instanceof Refusal) throw e;
+    refuse(`the path list is missing or cannot be read: ${flat(file)} (--paths)`);
+  }
+  const lineOf = new Map();
+  text.split('\n').forEach((l, i) => {
+    const p = l.replace(/\r$/, '');
+    if (p.trim() && !lineOf.has(p)) lineOf.set(p, i + 1);
+  });
+  const paths = [...lineOf.keys()].sort();
   if (!paths.length) refuse('the path list is empty (--paths)');
   const under = (f, p) => f === p || f.startsWith(p.endsWith('/') ? p : `${p}/`);
   for (const p of paths) {
-    if (path.isAbsolute(p) || p.split('/').includes('..')) refuse(`a path list takes paths inside the repository, without "..": ${flat(p)}`);
-    if (!names.some((f) => under(f, p))) refuse(`no changed file is under this path: ${flat(p)}`);
+    if (path.isAbsolute(p) || p.split('/').includes('..')) refuse(`line ${lineOf.get(p)} of the path list: a path lies inside the repository and has no ".."`);
+    if (!names.some((f) => under(f, p))) refuse(`line ${lineOf.get(p)} of the path list: no changed file is under this path`);
   }
   return { paths, inside: names.filter((f) => paths.some((p) => under(f, p))) };
 };
+
+// A .gitattributes anywhere, also one outside a limited pack, can turn a text file into "Binary files differ", which
+// shows the reviewer nothing. Git itself calls a file binary only for a NUL byte, so a file without one that still
+// has no line counts was made so by an attribute.
+const hiddenByAttributes = (root, diffArgs, base, head, pathspecs) => git([...diffArgs, '--numstat', '-z', base, head, '--', ...pathspecs], root)
+  .split('\0').filter((l) => l.startsWith('-\t-\t')).map((l) => l.slice(4)).filter((f) => {
+    const sides = [base, head].map((c) => spawnSync('git', ['cat-file', 'blob', `${c}:${f}`], { cwd: root, maxBuffer: 2 ** 28 }))
+      .filter((r) => r.status === 0);
+    return sides.length > 0 && sides.every((r) => !r.stdout.includes(0));
+  });
 
 // Lines that use a changed file by its name. A lead for the reviewer, not a complete call graph.
 const callers = (root, files) => files.filter((f) => !DOC.test(f) && !TEST.test(f)).flatMap((file) => {
@@ -469,9 +492,13 @@ const pack = (args) => {
   const left = covered.filter((f) => TRANSCRIPTS.some((dir) => f.startsWith(`${dir}/`)));
   // This also keeps the list of pathspecs below from being empty, which would give the diff of the whole change.
   if (left.length === covered.length) refuse('every changed file is a raw self-test transcript, which the diff leaves out: there is nothing to review');
+  const pathspecs = part ? covered.filter((f) => !left.includes(f)).map((f) => `:(literal)${f}`)
+    : ['.', ...TRANSCRIPTS.map((dir) => `:(exclude)${dir}`)];
+  // Only a limited pack: a whole one holds the change of the attributes too, and lock files are marked so on purpose.
+  const unseen = part ? hiddenByAttributes(root, diffArgs, base, head, pathspecs) : [];
+  if (unseen.length) refuse(`a .gitattributes marks these text files as binary or "-diff", so the pack would not show their change: ${unseen.map(flat).join(', ')}`);
   const diff = hide.diff(git(['-c', 'core.quotePath=false', ...diffArgs, '--src-prefix=a/', '--dst-prefix=b/', base, head,
-    '--', ...(part ? covered.filter((f) => !left.includes(f)).map((f) => `:(literal)${f}`)
-      : ['.', ...TRANSCRIPTS.map((dir) => `:(exclude)${dir}`)])], root));
+    '--', ...pathspecs], root));
   const asked = Object.fromEntries(Object.entries(request).map(([s, body]) => [s, hide.text(body.trim(), `request, ${s}`)]));
   const ran = results.map((c) => ({ ...c, command: hide.text(c.command, `command of check ${c.name}`), output: hide.text(c.output, `output of check ${c.name}`) }));
   judgeStops(hide, o['not-secret']);

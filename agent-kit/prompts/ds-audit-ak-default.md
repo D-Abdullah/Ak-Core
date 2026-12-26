@@ -5,7 +5,7 @@ numbered 0.1.0…0.15.0), is a bilingual (Arabic RTL primary, English LTR) brand
 libs/kernel/web on Angular CDK; libs/kernel/mobile on Expo). Claude built it and Claude agents reviewed it, so assume
 same-model blind spots.
 
-What to look at (the changed files of this part decide which areas apply):
+What to look at (the line above names the areas of this part):
 
 1. Claims vs reality: governance/qa-report.md and governance/governance.md status rows, counts, "0 findings", contrast
    numbers, "typechecked in strict mode", pinned versions, the 0.x renumbering note and mapping table.

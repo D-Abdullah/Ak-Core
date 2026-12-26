@@ -644,10 +644,10 @@ test('refuses a bad path list', () => {
   refused(pack(f, '--paths', list()), /path list is empty/);
   refused(pack(f, '--paths', list('', '  ')), /path list is empty/);
   refused(pack(f, '--paths', path.join(temp(), 'no-such-list')), /path list is missing/);
-  refused(pack(f, '--paths', list('/etc/hostname')), /without "\.\."/);
-  refused(pack(f, '--paths', list(path.join(f.dir, 'src/total.js'))), /without "\.\."/);
-  refused(pack(f, '--paths', list('src/../lib/more.js')), /without "\.\."/);
-  refused(pack(f, '--paths', list('src/cart.js')), /no changed file is under this path: src\/cart\.js/);
+  refused(pack(f, '--paths', list('/etc/hostname')), /line 1 of the path list: a path lies inside the repository and has no "\.\."/);
+  refused(pack(f, '--paths', list(path.join(f.dir, 'src/total.js'))), /line 1 of the path list: a path lies inside the repository and has no "\.\."/);
+  refused(pack(f, '--paths', list('src/../lib/more.js')), /line 1 of the path list: a path lies inside the repository and has no "\.\."/);
+  refused(pack(f, '--paths', list('src/total.js', '', 'src/cart.js')), /line 3 of the path list: no changed file is under this path/);
   const transcript = 'ai/evidence/codex-selftest/runs/a.log';
   refused(pack(fixture({ [transcript]: 'x\n', 'src/total.js': '2\n' }), '--paths', list(transcript)), /nothing to review/);
 });
@@ -702,4 +702,35 @@ test('the page of a limited pack is never a pass of the whole change', () => {
   assert.equal(all2.status, 0, all2.stderr);
   assert.match(all2.stdout, /limited to listed paths, and every changed file is under them/);
   assert.doesNotMatch(pageOf(f, null, findings(f.head)).stdout, /Limited/);
+});
+
+test('what is outside a limited pack brings no standards, needs no pictures and has no callers in it', () => {
+  const f = fixture({ 'src/total.js': 'export const total = 2;\n', 'src/Basket.tsx': 'export {};\n', 'db/migrations/add_stock.sql': 'select 1;\n' },
+    { base: { 'src/app.js': "import './Basket';\nrun('add_stock');\n" } });
+  const { read, info } = limited(f, 'src/total.js');
+  assert.deepEqual(info.kinds, []);
+  assert.doesNotMatch(read('pack.md'), /## Kind: (web|database)/);
+  assert.doesNotMatch(read('pack.md'), /<- src\/app\.js/);
+  // The whole change asks for all three, so the fixture can tell the two apart.
+  refused(pack(f), /give --pictures/);
+});
+
+test('a text file that a .gitattributes hides from the diff stops a limited pack', () => {
+  const f = fixture({ '.gitattributes': 'src/total.js -diff\n', 'src/total.js': 'export const total = 2;\n' });
+  refused(pack(f, '--paths', list('src/total.js')), /would not show their change: src\/total\.js/);
+  const g = fixture({ 'lib/.gitattributes': '*.js binary\n', 'lib/a.js': '1\n' });
+  refused(pack(g, '--paths', list('lib/a.js')), /would not show their change: lib\/a\.js/);
+  // A file that really is binary shows no lines and is taken as it is.
+  assert.equal(pack(fixture({ 'lib/a.bin': '\0\x01', 'src/total.js': '2\n' }), '--paths', list('lib', 'src')).status, 0);
+});
+
+test('a refused path list shows no text of the file, and only a plain file is read', () => {
+  const f = fixture(TWO);
+  const r = pack(f, '--paths', list('PRIVATE-LINE-OF-A-FILE'));
+  refused(r, /line 1 of the path list/);
+  assert.doesNotMatch(r.stderr, /PRIVATE-LINE/);
+  assert.doesNotMatch(pack(f, '--paths', list('/PRIVATE/x')).stderr, /PRIVATE/);
+  const folder = pack(f, '--paths', temp());
+  refused(folder, /not a regular file/);
+  assert.doesNotMatch(folder.stderr, /at .*review\.mjs/);
 });
