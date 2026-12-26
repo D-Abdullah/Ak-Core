@@ -2031,6 +2031,10 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 .ak-pub-band :is(h1, h2, h3, p, ol, dl, dd, figure) { margin-block: 0; }
 .ak-pub:lang(ar) { --font-display: var(--font-display-ar, var(--font-text)); } /* Arabic headlines in the sans from end to end, as on the home page */
 .ak-pub-title { font-weight: var(--font-weight-bold); }
+/* Large text on a narrow phone: the longest word of the pricing headline still fits, and the answer may break where it must */
+.ak-pub-finder h1 { justify-self: stretch; }
+@media (max-width: 399px) { .ak-pub-finder h1 { font-size: min(var(--font-size-display-lg), var(--space-48)); } .ak-pub-finder:lang(ar) h1 { font-size: min(var(--font-size-display-lg-ar), var(--space-48)); } .ak-pub-answer h2 { font-size: min(var(--font-size-heading-xl), var(--space-40)); } }
+.ak-pub-answer, .ak-pub-totals { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
 .ak-pub-h2 { font-weight: var(--font-weight-semibold); }
 .ak-pub-lead { color: var(--color-text-secondary); max-inline-size: var(--container-prose); }
 
@@ -2089,15 +2093,18 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 /* ── Search: one large question, then the answers in a single column ── */
 .ak-pub-search { display: grid; grid-template-columns: minmax(0, 1fr); }
 .ak-pub-search__field { display: block; max-inline-size: var(--container-prose); }
-.ak-pub-search__row { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); }
-.ak-pub-search__row > .ak-control { flex: 1 1 calc(var(--space-160) + var(--space-24)); min-inline-size: 0; }
+.ak-pub-search__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-inline-sm); }
+.ak-pub-search__row > .ak-combobox { max-inline-size: none; flex: 1 1 calc(var(--space-160) + var(--space-24)); min-inline-size: 0; }
+/* The list of common searches lies over what follows, so that nothing moves when it closes */
+.ak-pub-search__row .ak-listbox { position: absolute; inset-block-start: 100%; inset-inline: 0; z-index: var(--z-popover); }
+.ak-pub-search__row .ak-listbox[hidden] { display: none; }
 .ak-pub-results { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; max-inline-size: var(--container-prose); }
 .ak-pub-result { display: grid; gap: var(--space-4); padding-block: var(--space-stack-md); border-block-start: var(--border-width-hairline) solid var(--color-border-default); }
 .ak-pub-result[hidden] { display: none; }
 .ak-pub-result mark { background: var(--color-accent-subtle); color: inherit; }
 .ak-pub-search__typing, .ak-pub-search__none { display: none; }
 .ak-pub-search[data-state="typing"] .ak-pub-search__typing { display: grid; gap: var(--space-stack-sm); }
-.ak-pub-search[data-state="typing"] .ak-pub-results, .ak-pub-search[data-state="none"] .ak-pub-results { display: none; }
+.ak-pub-search:is([data-state="typing"], [data-state="none"], [data-state="empty"]) .ak-pub-results { display: none; }
 .ak-pub-search[data-state="none"] .ak-pub-search__none { display: grid; }
 @media (forced-colors: active) { .ak-pub-result mark { background: Mark; color: MarkText; forced-color-adjust: none; } }
 

@@ -1005,6 +1005,105 @@ for (const lang of ['en', 'ar']) {
     check('T3.1', `${lang}: the topic filter leaves only the stories of that topic`, all === 4 && docs === 1, { all, docs }); await p.close(); }
 }
 
+// ── W3 review, account, public and work pages: what a person does, and what must then be true
+for (const lang of ['en', 'ar']) {
+  const run = async (id: string, what: string, card: string, width: number, body: (at: any, p: any) => Promise<[boolean, unknown]>) => {
+    const p = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' }); p.setDefaultTimeout(4000);
+    try { await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+      const [ok, got] = await body(p.locator(`.pv-panel[lang="${lang}"]`), p); check(id, `${lang}: ${what}`, ok, got);
+    } catch (e) { check(id, `${lang}: ${what}`, false, String(e).split('\n')[0]); }
+    await p.close(); };
+  const digits = (t: string) => (t.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[,٬]/g, '').match(/\d+/g) ?? []).map(Number);
+
+  await run('R7', 'a suggestion can still be chosen a second after typing, with the arrows and Enter', 'TemplateSearch', 390, async (at, p) => {
+    const box = at.locator('input[type="search"]'), list = at.locator('[role="listbox"]'), second = list.locator('[role="option"]').nth(1);
+    await box.fill('pl'); await p.waitForTimeout(1000); const still = await list.isVisible(), expanded = await box.getAttribute('aria-expanded');
+    await box.press('ArrowDown'); await box.press('ArrowDown'); const active = await box.getAttribute('aria-activedescendant');
+    const wanted = (await second.innerText()).trim(), selected = await second.getAttribute('aria-selected');
+    await box.press('Enter'); const value = await box.inputValue(), closed = await list.isHidden();
+    return [still && expanded === 'true' && !!active && selected === 'true' && value === wanted && closed, { still, expanded, active, selected, value, wanted, closed }]; });
+  await run('R7', 'Escape, leaving the field and submit close the suggestions, a click chooses one, and an empty box counts nothing', 'TemplateSearch', 390, async (at, p) => {
+    const box = at.locator('input[type="search"]'), list = at.locator('[role="listbox"]'), count = at.locator('[data-count]');
+    await box.fill('pl'); await box.press('Escape'); const esc = await list.isHidden(), kept = await box.inputValue();
+    await box.press('ArrowDown'); const again = await list.isVisible(); await at.locator('h1').click(); const left = await list.isHidden();
+    await at.locator('[data-clear]').first().click(); await p.waitForTimeout(800);
+    const empty = { count: (await count.innerText()).trim(), list: await list.isVisible(), results: await at.locator('.ak-pub-results').isVisible() };
+    await list.locator('[role="option"]').first().click(); const picked = await box.inputValue(), gone = await list.isHidden();
+    await box.fill('pl'); await box.press('Enter'); const sent = await list.isHidden();
+    return [esc && kept === 'pl' && again && left && empty.count === '' && empty.list && !empty.results && !!picked && gone && sent, { esc, kept, again, left, empty, picked, gone, sent }]; });
+  await run('R8', 'marking the matched words leaves the whole text of every result', 'TemplateSearch', 390, async (at) => {
+    const texts = () => at.locator('.ak-pub-result [data-mark]').allTextContents();
+    const before = await texts(); await at.locator('input[type="search"]').fill(lang === 'ar' ? 'مخطط' : 'plan'); await at.locator('input[type="search"]').press('Enter');
+    const after = await texts(), marks = await at.locator('.ak-pub-result mark').count();
+    return [marks > 0 && after.join('|') === before.join('|'), { marks, after }]; });
+
+  await run('R8', 'a year costs ten months, and the saving is two months', 'TemplatePricing', 390, async (at) => {
+    const price = async (plan: string) => digits((await at.locator(`[data-answer="${plan}"] .ak-price__amount.heading-md`).textContent())!)[0];
+    const got: number[][] = [];
+    for (const size of ['s', 'm', 'l']) got.push([await price(`${size}-month`), await price(`${size}-year`), digits((await at.locator(`[data-answer="${size}-year"] .ak-price__save`).textContent())!).pop()!]);
+    return [got.every(([month, year, save]) => month > 0 && year === 10 * month && save === 2 * month), got]; });
+  await run('R17', 'the choice for more requests says from how many to how many', 'TemplatePricing', 390, async (at) => {
+    const label = await at.locator('label:has(input[value="l"])').innerText(), found = digits(label);
+    return [found.includes(151) && found.includes(500), label]; });
+  await run('R16', 'at 320 px with text at 200% no text of the page passes the edge', 'TemplatePricing', 320, async (at, p) => {
+    await p.addStyleTag({ content: 'html { font-size: 200% }' });
+    const bad = await at.locator('.ak-pub-finder').evaluate((root: Element) => { const out: string[] = [], walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), edge = root.getBoundingClientRect();
+      while (walk.nextNode()) { const node = walk.currentNode, el = node.parentElement!; if (!node.textContent!.trim() || !el.checkVisibility() || el.closest('.ak-sr-only')) continue;
+        const range = document.createRange(); range.selectNodeContents(node);
+        if ([...range.getClientRects()].some((r) => r.right > edge.right + 0.5 || r.left < edge.left - 0.5)) out.push(node.textContent!.trim().slice(0, 30)); }
+      return out; });
+    return [bad.length === 0, bad]; });
+
+  await run('R8', 'the count says how many rows are shown of all twelve', 'TemplateAdminList', 1280, async (at) => {
+    const said = async () => digits(await at.locator('[data-count]').innerText()).join(), all = await said();
+    await at.locator('.ak-segmented label').nth(2).click(); const free = await said();
+    return [all === '6,12' && free === '2,12', { all, free }]; });
+  await run('R11', 'after Take the unassigned filter is empty, and no button does nothing', 'TemplateAdminList', 1280, async (at) => {
+    await at.locator('.ak-segmented label').nth(2).click(); const rows = at.locator('tbody tr:visible');
+    await at.locator('[data-all]').check(); const buttons = await at.locator('[data-bulk] button').count();
+    await at.locator('[data-take]').click(); const after = { rows: await rows.count(), count: digits(await at.locator('[data-count]').innerText())[0], done: (await at.locator('[data-done]').innerText()).trim(), buttons };
+    return [after.rows === 0 && after.count === 0 && digits(after.done)[0] === 2 && buttons === 2, after]; });
+  await run('R13', 'the dashboard counts the same requests as the list', 'TemplateDashboard', 1280, async (at, p) => {
+    const dash = digits((await at.locator('.ak-wrk-facts dd').first().textContent())!)[0];
+    await p.goto(`file://${join(DS, 'components', 'TemplateAdminList', 'preview.html')}`);
+    const list = digits((await p.locator(`.pv-panel[lang="${lang}"] [data-count]`).textContent())!)[1];
+    return [dash === list, { dash, list }]; });
+  await run('R8', 'a sent question is confirmed in words', 'TemplateAdminDetail', 390, async (at) => {
+    const note = at.locator('[data-sent]'), want = await note.getAttribute('data-text');
+    await at.locator('textarea').fill('How wide is the exit?'); await at.locator('[type="submit"]').click(); const said = (await note.textContent())!;
+    return [!!want && said === want, { said, want }]; });
+
+  await run('R12', 'onboarding refuses a name of spaces and shows a cleared role as not set', 'TemplateOnboarding', 390, async (at) => {
+    const first = at.locator('[data-ak-step="1"]'), name = first.locator('[name=fullname]'), role = first.locator('[name=role]'), out = at.locator('[data-ak-out="role"]');
+    const unset = (await out.textContent())!;
+    await name.fill('   '); await first.locator('[type=submit]').click(); const spaces = (await name.getAttribute('aria-invalid')) === 'true' && (await first.isVisible());
+    await name.fill('Layla'); await role.fill('Manager'); await first.locator('[type=submit]').click(); await at.locator('[data-ak-step="2"] [data-ak-back]').click();
+    await role.fill(''); await first.locator('[type=submit]').click(); const cleared = (await out.textContent())!, set = await out.getAttribute('data-ak-set');
+    return [spaces && cleared === unset && set === null, { spaces, cleared, unset, set }]; });
+
+  await run('R14', 'a phone of plus signs is refused at its field', 'TemplateSettings', 390, async (at) => {
+    const form = at.locator('form[data-ak-save]').first(), phone = form.locator('[name=phone]');
+    await phone.fill('++++++++'); await form.locator('[type=submit]').click(); const invalid = await phone.getAttribute('aria-invalid'), said = (await form.locator('[data-ak-state-line]').innerText()).trim();
+    return [invalid === 'true' && said === (lang === 'ar' ? 'تغييرات غير محفوظة' : 'Not saved yet'), { invalid, said }]; });
+  await run('R8', 'what was saved counts as saved: typing it again leaves nothing to save', 'TemplateSettings', 390, async (at, p) => {
+    const form = at.locator('form[data-ak-save]').first(), email = form.locator('[name=email]'), line = form.locator('[data-ak-state-line]');
+    await email.fill('layla.h@example.com'); await form.locator('[type=submit]').click(); await p.waitForTimeout(700);
+    await email.fill('layla@example.com'); const old = (await line.innerText()).trim(); await email.fill('layla.h@example.com'); const same = (await line.innerText()).trim();
+    return [!!old && same === '', { old, same }]; });
+  await run('R9', 'the settings name the sample zone as UTC+02:00', 'TemplateSettings', 390, async (at) => {
+    const zone = await at.locator('[name=zone]').evaluate((s: HTMLSelectElement) => s.options[s.selectedIndex].text), all = (await at.locator('[name=zone]').textContent())!;
+    return [zone.includes('UTC+02:00') && !/GMT|غرينتش/.test(all), { zone, all }]; });
+  for (const card of ['TemplateProfile', 'TemplateNotifications', 'NotificationCentre']) await run('R9', `${card} gives the records policy the number 1045`, card, 390, async (at) => {
+    const text = (await at.textContent())!;
+    return [!text.includes('1057') && text.includes('1045') && !/GMT|غرينتش/.test(text), text.match(/1057|GMT\S*/g)]; });
+
+  await run('R15', 'a new code takes the old error away', 'TemplateSignIn', 390, async (at) => {
+    await at.locator('[data-ak-signin] [name=email]').fill('layla@example.com'); await at.locator('[name=password]').fill('long enough words'); await at.locator('[data-ak-signin] [type=submit]').click();
+    const code = at.locator('input[autocomplete=one-time-code]'); await code.fill('000000'); await at.locator('[data-ak-code] [type=submit]').click(); const before = await code.getAttribute('aria-invalid');
+    await at.locator('[data-ak-resend]').click(); const after = { invalid: await code.getAttribute('aria-invalid'), error: await at.locator('[data-ak-step="code"] .ak-field__error').isVisible(), said: (await at.locator('[data-ak-resent]').textContent())!.length > 0 };
+    return [before === 'true' && after.invalid === null && !after.error && after.said, { before, after }]; });
+}
+
 // ── T3.4: the checkout and system pages. One payment per press, typed data kept, errors tied to their fields, a day without a free time
 { const openCard = async (card: string, lang: string) => { const p = await browser.newPage({ viewport: { width: 1280, height: 900 } }); await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') }); return { p, panel: p.locator(`.pv-panel[lang="${lang}"]`) }; };
   for (const lang of ['en', 'ar']) {

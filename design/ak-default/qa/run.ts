@@ -394,6 +394,11 @@ const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbo
     const points = [...xs.flatMap((x) => ys.map((y) => [x, y])), [h.L + dx + 3, ys[1]], [h.R + dx - 3, ys[1]], [xs[1], h.T + dy + 3], [xs[1], h.B + dy - 3]], takers = new Set();
     for (const [x, y] of points) { const t = owner(document.elementFromPoint(x, y)); if (t && t !== o && !t.contains(o) && !o.contains(t)) takers.add(t); }
     for (const t of takers) overlap.push(name(t) + ' takes clicks of ' + name(o));
+    // A bar pinned over a corner can miss all thirteen points. So the boxes are compared too, at the middle, the start and the end of the scroll: a target that the bar covers in all three cannot be scrolled clear of it
+    const under = (t) => { const a = o.getBoundingClientRect(), b = t.getBoundingClientRect(); return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5; };
+    let covering = els.filter((t, j) => P[j] && P[j] !== P[i] && !takers.has(t) && !t.contains(o) && !o.contains(t) && under(t));
+    for (const block of ['start', 'end']) { if (!covering.length) break; o.scrollIntoView({ block, inline: 'center', behavior: 'instant' }); covering = covering.filter(under); }
+    for (const t of covering) overlap.push(name(t) + ' covers ' + name(o));
     for (const [a, x, y] of was) { a.scrollLeft = x; a.scrollTop = y; } });
   return { checked, days, small, overlap, lost: lost.map(name) }; })()`;
 // Chromium keeps an invalid query's text (it just never matches), so each width query is parsed and its matchMedia() result compared with the
