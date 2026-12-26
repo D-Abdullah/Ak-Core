@@ -128,7 +128,7 @@ Angular for the web, NestJS for the API and the worker, TypeORM with PostgreSQL,
 - Rules for code and comments: docs/standards/13-code.md. The checks before a pull request: [AGENTS.md](AGENTS.md), "Checks".
 - A fault: read the logs by the ID that the user saw (tooling/debug-kit/README.md), or ask for the skill **ak-debug**.
 - Agents never merge, release, approve or read secrets: [AGENTS.md](AGENTS.md), "Never".
-- A mistake that is serious or comes twice gets a guard: tooling/session/README.md, "From a mistake to a guard". The same page explains the handover of a long session.
+- A mistake that the owner had to correct, that is serious or that comes twice gets a guard: tooling/session/README.md, "From a mistake to a guard". The same page explains the handover of a long session.
 
 ## Keep the documents true
 

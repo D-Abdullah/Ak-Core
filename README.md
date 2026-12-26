@@ -118,7 +118,7 @@ In Claude Code a skill loads by itself when the request fits it, or by its name.
 | [ak-copy-ar-en](.claude/skills/ak-copy-ar-en/SKILL.md) | Interface text in Arabic and English |
 | [ak-debug](.claude/skills/ak-debug/SKILL.md) | A fault with an unknown cause |
 | [ak-review](.claude/skills/ak-review/SKILL.md) | The review of a finished batch |
-| [codex-review](.claude/skills/codex-review/SKILL.md), [codex-task](.claude/skills/codex-task/SKILL.md) | Codex reviews, or does one task |
+| [codex-review](.claude/skills/codex-review/SKILL.md), [codex-task](.claude/skills/codex-task/SKILL.md) | Codex reviews, or does one task; only when asked by name |
 | [independent-ds-qa](.claude/skills/independent-ds-qa/SKILL.md) | An audit of the design system |
 
 The scripts behind them are listed in [tooling/](tooling/README.md). The `ak` commands of the specification are [planned](docs/spec/README.md#the-ak-cli-all-planned), not built.
@@ -180,7 +180,7 @@ Agents never merge, push to `main`, force-push, tag, release, publish, delete da
 
 ## How agents learn from mistakes
 
-A mistake is written down with its real cause. When it is serious, or happens twice, it gets the cheapest guard that holds: a test or script first, a written line last. [From a mistake to a guard](tooling/session/README.md#from-a-mistake-to-a-guard). The same page explains the context meter and the handover of long sessions.
+A mistake is written down with its real cause. When the owner had to correct it, it is serious or it happens twice, it gets the cheapest guard that holds: a test or script first, a written line last. [From a mistake to a guard](tooling/session/README.md#from-a-mistake-to-a-guard). The same page explains the context meter and the handover of long sessions.
 
 ## Copy it into a new project
 

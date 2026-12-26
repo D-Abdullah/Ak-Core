@@ -21,7 +21,7 @@ The percent counts against the window after which the conversation compacts (200
 | 70% | Starts no new large task. It finishes and joins what runs, and updates the state file |
 | 80%, or at once after a compaction | Gives the handover in one message, then goes on. It is never a reason to stop |
 
-The handover holds, in this order: what the owner has to do (or "nothing"), what is finished and what comes next, and a short prompt for a new conversation. The state file is brought up to date first.
+The handover holds, in this order: what the owner has to do (or "nothing"), what is finished and what comes next, and a short prompt for a new conversation. The state file is brought up to date first. /ak handover asks for it at any time.
 
 - **One session leads.** `ai/HANDOFF.md` names it. A new session writes itself in first. A session that is no longer named there stops writing.
 - **A planning session** first saves the draft, the answers of the owner and the open questions in its plan file, so that the next session does not ask again.

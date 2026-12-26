@@ -25,7 +25,7 @@ A pack is refused when it would hold a secret or a check failed. Then the review
 
 ## The request file
 
-It has these `##` sections and no others, so that the reasoning of the writer cannot travel with the change: **Request**, **Done when**, **Applies**, **How to run**, **Test users and sample data**, **Known gaps**, and optionally **Pictures** (`not needed: <why>`).
+It has these `##` sections and no others, so that the reasoning of the writer cannot travel with the change: **Request**, **Done when**, **Applies**, **How to run**, **Test users and sample data**, **Known gaps**, and optionally **Pictures** (`not needed: <why>`). Each section says something: a single word is refused.
 
 ## Tests
 
