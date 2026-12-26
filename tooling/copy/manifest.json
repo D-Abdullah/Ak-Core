@@ -183,6 +183,7 @@
       { "path": "docs/01-client/report.json", "reason": "Product content: what the client report said last" },
       { "path": "docs/14-releases/reports/*/REPORT-ar.md", "reason": "Product content: kept copies of the client report in Arabic" },
       { "path": "docs/15-plan/features/*/README.md", "reason": "Product content: the text for the client in each language" },
+      { "path": ".scratch/*/plans/*.md", "reason": "Product content: the draft of a plan quotes the exact texts of the interface" },
       { "path": "docs/15-plan/R*/P*/T0*-*.md", "reason": "Product content: a task quotes the exact texts of the interface" },
       { "path": "docs/15-plan/R*/P*/T1*-*.md", "reason": "Product content: a task quotes the exact texts of the interface" },
       { "path": "docs/15-plan/R*/P*/T2*-*.md", "reason": "Product content: a task quotes the exact texts of the interface" },

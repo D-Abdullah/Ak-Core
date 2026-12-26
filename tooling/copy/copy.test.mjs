@@ -689,7 +689,7 @@ test('the checksum list is in the byte order of the paths, as ds-checksums.sh wr
   assert.deepEqual(list.trim().split('\n').map((l) => l.split('  ')[1]), ['B', 'a/c', 'b']);
 });
 
-test('the language list of a project lets Arabic into task files and client reports, not into the notes beside them', () => {
+test('the language list of a project lets Arabic into plan drafts, task files and client reports, not into the notes beside them', () => {
   const { languageAllow } = JSON.parse(fs.readFileSync(path.join(here, 'manifest.json'), 'utf8'));
   const root = temp();
   put(root, languageAllow.to, JSON.stringify({ about: languageAllow.about, allowed: languageAllow.add }));
@@ -697,13 +697,14 @@ test('the language list of a project lets Arabic into task files and client repo
   git(root, 'add', '-A');
   git(root, 'commit', '-qm', 'start');
   const allowed = ['docs/15-plan/R1-a/P01-b/T001-texts.md', 'docs/15-plan/R1-a/P01-b/T120-texts.md', 'docs/15-plan/features/F001-a/README.md',
-    'docs/01-client/REPORT-ar.md', 'docs/14-releases/reports/2027-02-10/REPORT-ar.md'];
-  const refusedFiles = ['docs/15-plan/internal/notes/TEAM.md', 'docs/15-plan/internal/notes/T001-x.md', 'docs/15-plan/features/F001-a/TODO.md',
+    'docs/01-client/REPORT-ar.md', 'docs/14-releases/reports/2027-02-10/REPORT-ar.md',
+    '.scratch/sample/plans/2027-02-10-tool-shelf.md'];
+  const refusedFiles = ['.scratch/sample/notes.md', '.scratch/sample/plans/old/notes.md', '.scratch/draft.md', 'docs/15-plan/internal/notes/TEAM.md', 'docs/15-plan/internal/notes/T001-x.md', 'docs/15-plan/features/F001-a/TODO.md',
     'docs/15-plan/features/F001-a/T001-x.md', 'docs/15-plan/R1-a/P01-b/TEAM-NOTES.md', 'docs/15-plan/R1-a/P01-b/TODO.md',
     'docs/14-releases/reports/maintenance.md', 'docs/14-releases/reports/2027-02-10/internal-notes.md'];
   for (const rel of [...allowed, ...refusedFiles]) put(root, rel, '\u0627\u062d\u062c\u0632 \u0627\u0644\u0623\u062f\u0627\u0629\n');
   const r = spawnSync(process.execPath, [path.join(here, '../validators/check-language.mjs'), '--base', 'main'], { cwd: root, encoding: 'utf8', env });
-  const named = [...new Set([...`${r.stdout}${r.stderr}`.matchAll(/ARABIC\S* (docs\/\S+?\.md)/g)].map((m) => m[1]))].sort();
+  const named = [...new Set([...`${r.stdout}${r.stderr}`.matchAll(/ARABIC\S* ((?:docs|\.scratch)\/\S+?\.md)/g)].map((m) => m[1]))].sort();
   assert.deepEqual(named, refusedFiles.toSorted(), r.stdout + r.stderr);
 });
 

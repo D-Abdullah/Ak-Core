@@ -900,6 +900,8 @@ describe('the start prompt leads to the work', () => {
     assert.match(text, /no approval of a gate, a release, a merge or money/);
     assert.match(text, /^- approved: MASTER-PLAN · by: owner · date: YYYY-MM-DD$/m);
     assert.match(text, /new branch[\s\S]*commit[\s\S]*Do not push/i);
+    // Without the draft in Git, a reviewer cannot compare the plan with what the owner approved.
+    assert.match(text, /commit docs\/ and the draft "\.scratch\/draft\.md", unchanged,/);
   });
   it('takes the version that a changed draft names, for the prompt and for the plan', () => {
     for (const line of ['Version: 0.2', 'Draft version: 0.2 (one text more)']) {

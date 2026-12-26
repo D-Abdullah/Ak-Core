@@ -158,7 +158,7 @@ function startPrompt(shown, name, what, plan, phase) {
     '   Then run: node scripts/plan/build.mjs',
     '   Then run: node scripts/plan/check.mjs --current',
     '   Leave out the comparison with a base: it is for task branches and refuses every new approval.',
-    '4. When the check passes, commit docs/ on that branch. Do not push or merge.',
+    `4. When the check passes, commit docs/ and the draft "${shown}", unchanged, on that branch, so that a reviewer can compare them. Do not push or merge.`,
     phase
       ? `5. Open ${phase.dir}/PROMPT.md. When it says "status: READY", carry on with what it says; else tell me what it lists.`
       : '5. The plan holds no phase with open work. Tell me so, and ask which feature to plan next.',
