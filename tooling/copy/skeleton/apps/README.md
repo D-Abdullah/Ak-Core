@@ -78,6 +78,17 @@ The page takes its look from `design/ak-default/exports/`: style sheets, fonts a
 | A check stays "Waiting" | `docker compose logs worker`. An event waits in the outbox until the worker and the queue are back. A job is tried for more than six minutes; then, or when its worker died with it twice, the check becomes "Failed" |
 | A change does not show | Add `--build` |
 
+## A test that fails sometimes
+
+Do not change the product code before you have seen the fault. Run the one test until it fails:
+
+```bash
+docker compose build tools
+for i in $(seq 30); do echo "run $i"; docker compose run --rm tools pnpm exec vitest run ping.tenant || break; done
+```
+
+Build the tools image again after every change of the code; the loop does not. When all 30 runs pass, run the whole suite in the loop (leave the name out): the fault may need another test beside it. The output of the failed run says what was expected and what came. Look at what differs between a good and a bad run: order, time, data left by another test. Then write down one possible cause, test it, and only then repair it. A retry or a longer wait only hides the fault. With an agent, ask for the skill `ak-debug`.
+
 ## Not set up yet
 
 Sign-in and permissions (every request is served, for the one tenant), a database role of its own for the API and the worker (they connect as the owner, a superuser, which row-level security does not bind: add the role before any policy), TLS and a production setup, OpenAPI, row-level security for many tenants, OpenTelemetry spans and metrics, an error tool with source maps, alerts and CI. Do not put this stack on a network that others can reach.
