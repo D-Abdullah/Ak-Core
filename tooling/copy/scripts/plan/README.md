@@ -115,6 +115,8 @@ A draft that changes before it is approved: raise the line `Version: 0.2` under 
 
 The line `languages:` names the languages of the client report by their two letters, such as `languages: ar, en`. A project without a client writes `client: none` in its place.
 
+For that report a feature of the draft may end with `### For the client` and, below it, one block such as `#### ar` for each language; `scripts/report/README.md` shows the lines.
+
 Later additions: `node scripts/docs/new.mjs feature "<title>"` and `node scripts/docs/new.mjs task "<title>" --phase P01`. A feature lists what it covers on its `requirements:` line, such as `requirements: FR-001, FR-002`.
 
 ## Work one task

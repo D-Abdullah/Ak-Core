@@ -709,6 +709,21 @@ describe('the texts about approval', () => {
   });
 });
 
+describe('the headings below a section of a draft', () => {
+  // The client report takes only `### ar` under `## For the client`, so a level that is not moved up hides the feature.
+  for (const level of ['####', '###']) it(`move up with it; a language written with ${level} is read too`, () => {
+    const root = project();
+    const client = `\n### For the client\n\nlink: https://test.example.org/shelf\n\n${level} en\nname: Reserve a tool\n`;
+    const draft = `${SAMPLE.trimEnd()}\n${client}`.replace('#### Goal\n', '#### Goal\n\n##### Why\n\n');
+    write(root, '.scratch/draft.md', draft);
+    approve(root, `draft draft ${hash(draft)}`);
+    ok(root, 'plan/from-draft.mjs', '.scratch/draft.md');
+    const last = all(root, 'docs/15-plan/features/').filter((f) => f.endsWith('/README.md')).map((f) => read(root, f)).find((t) => t.includes('## For the client\n\nlink: https://test'));
+    assert.match(last ?? '', /^## For the client\n\nlink: [^\n]+\n\n### en\nname: Reserve a tool$/m);
+    assert.match(read(root, `${P01}/README.md`), /^## Goal\n\n### Why$/m);
+  });
+});
+
 describe('the start prompt of a draft', () => {
   const at = '.scratch/draft.md';
   const unapproved = () => project();
