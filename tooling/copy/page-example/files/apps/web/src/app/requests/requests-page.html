@@ -17,7 +17,7 @@
     </nav>
     <div class="ak-drawer__footer"><ng-container [ngTemplateOutlet]="otherLanguage" /></div>
   </dialog>
-  <main class="ak-shell__main" id="requests-main" tabindex="-1">
+  <main #main class="ak-shell__main" id="requests-main" tabindex="-1">
     <div class="ak-pagehead">
       <div>
         <button type="button" class="ak-iconbtn ak-shell__menu" data-variant="ghost" [attr.aria-label]="texts().menu" popovertarget="requests-menu" commandfor="requests-menu" command="show-modal"><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-menu" /></svg></button>
@@ -50,6 +50,20 @@
     }
 
     @if (list(); as data) {
+      <!-- The list on the screen is older than the read that failed. -->
+      @if (readError(); as failed) {
+        <div class="ak-alert body-sm" data-tone="danger" role="alert" data-ak-component="Alert">
+          <svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-alert-octagon" /></svg>
+          <div class="ak-alert__body">
+            <strong>{{ texts().staleTitle }}</strong>
+            <p>{{ texts().staleText }}</p>
+            <p class="caption">{{ texts().reference }} <bdi class="ak-id">{{ failed.traceId }}</bdi></p>
+            <div class="ak-alert__actions">
+              <button type="button" class="ak-btn" data-variant="secondary" data-size="sm" data-reload [attr.aria-busy]="reading() ? 'true' : null" (click)="reload()"><ng-container [ngTemplateOutlet]="reloadLabel" /></button>
+            </div>
+          </div>
+        </div>
+      }
       @if (data.items.length) {
         <div class="ak-wrk-line">
           <label class="ak-check" data-all-label [hidden]="!shownCount()">
@@ -125,7 +139,7 @@
         <h2 class="heading-md">{{ texts().failedTitle }}</h2>
         <p class="body-sm">{{ texts().failedText }}</p>
         <div class="ak-state__actions">
-          <button type="button" class="ak-btn" data-variant="primary" data-reload (click)="load()"><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-refresh" /></svg><span>{{ texts().reload }}</span></button>
+          <button type="button" class="ak-btn" data-variant="primary" data-reload [attr.aria-busy]="reading() ? 'true' : null" (click)="reload()"><ng-container [ngTemplateOutlet]="reloadLabel" /></button>
         </div>
         <p class="ak-state__ref caption">{{ texts().reference }} <bdi class="ak-id">{{ failed.traceId }}</bdi></p>
       </div>
@@ -164,6 +178,16 @@
 </ng-template>
 <ng-template #otherLanguage>
   <a class="ak-navitem" href="requests" [attr.lang]="language() === 'ar' ? 'en' : 'ar'" [attr.hreflang]="language() === 'ar' ? 'en' : 'ar'" (click)="useOtherLanguage($event)"><svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-globe" /></svg><span>{{ texts().otherLanguage }}</span></a>
+</ng-template>
+
+<ng-template #reloadLabel>
+  <!-- Busy as a button of the kit is: the spinner takes the place of the icon. -->
+  @if (reading()) {
+    <span class="ak-spinner" aria-hidden="true"></span>
+  } @else {
+    <svg class="ak-icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ak-icon-refresh" /></svg>
+  }
+  <span>{{ texts().reload }}</span>
 </ng-template>
 
 <ng-template #head>

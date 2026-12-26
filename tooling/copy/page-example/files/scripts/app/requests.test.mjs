@@ -151,6 +151,50 @@ test('a failed read keeps the search, and Reload brings the list', async (t) => 
   await settles(() => focused(page), 'Search requests');
 });
 
+test('a failed read over a list says so and keeps the list, and Reload brings it up to date', async (t) => {
+  const { page } = await visit(t);
+  await ready(page);
+  await page.evaluate(() => history.replaceState(null, '', '?mock=slow-error'));
+  // The language switch reads the list again; this time the read fails.
+  await page.locator('.ak-sidebar__foot a').click();
+  const alert = page.getByRole('alert');
+  await alert.filter({ hasText: 'تعذّر تحديث الطلبات' }).waitFor();
+  assert.match(await alert.textContent(), /[0-9a-f]{32}/);
+  assert.equal(await rows(page).count(), 6);
+  const reload = page.getByRole('button', { name: 'أعد التحميل' });
+  await reload.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('[data-reload][aria-busy=true]').waitFor();
+  await page.locator('[data-reload]:not([aria-busy])').waitFor();
+  await settles(async () => (await focused(page)).trim(), 'أعد التحميل');
+  await page.evaluate(() => history.replaceState(null, '', location.pathname));
+  await page.keyboard.press('Enter');
+  await settles(() => alert.count(), 0);
+  await settles(() => focused(page), 'ابحث في الطلبات');
+});
+
+test('a Reload that fails again leaves the keyboard on Reload', async (t) => {
+  const { page } = await visit(t, { query: '?mock=slow-error' });
+  const reload = page.getByRole('button', { name: 'Reload' });
+  await reload.focus();
+  await page.keyboard.press('Enter');
+  // While the list is on its way the loading shape shows, and the keyboard is still on the page.
+  await page.locator('[aria-busy=true] .ak-skeleton').first().waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), 'MAIN');
+  await reload.waitFor();
+  await settles(async () => (await focused(page)).trim(), 'Reload');
+});
+
+test('a Reload that finds no requests leaves the keyboard on the content', async (t) => {
+  const { page } = await visit(t, { query: '?mock=error' });
+  const reload = page.getByRole('button', { name: 'Reload' });
+  await reload.focus();
+  await page.evaluate(() => history.replaceState(null, '', '?mock=empty'));
+  await page.keyboard.press('Enter');
+  await page.getByRole('heading', { name: 'No requests yet' }).waitFor();
+  await settles(() => page.evaluate(() => document.activeElement.tagName), 'MAIN');
+});
+
 test('a failed take says so and keeps the selection', async (t) => {
   const { page } = await visit(t, { query: '?mock=take-error' });
   await ready(page);
