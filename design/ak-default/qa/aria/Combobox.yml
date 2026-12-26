@@ -13,13 +13,13 @@
       - text: مسودة
       - mark: تق
       - text: رير الإصدار فريق المنتج
-  - text: العضو loading
-  - combobox "العضو loading" [expanded]: نا
+  - text: العضو جارٍ التحميل
+  - combobox "العضو جارٍ التحميل" [expanded]: نا
   - status
   - paragraph
   - paragraph: جارٍ البحث…
-  - text: العضو no results
-  - combobox "العضو no results" [expanded]: زيد مثال
+  - text: العضو لا توجد نتائج
+  - combobox "العضو لا توجد نتائج" [expanded]: زيد مثال
   - status:
     - text: لا يوجد عضو بهذا الاسم.
     - link "إضافة عضو جديد":

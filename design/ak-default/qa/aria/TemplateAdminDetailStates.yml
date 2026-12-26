@@ -23,7 +23,7 @@
       - button "إعادة التحميل"
       - link "العودة إلى الطلبات":
         - /url: "#"
-      - paragraph: "رقم المرجع للدعم: 7F3A-2231"
+      - paragraph: "رقم المرجع للدعم: ERR-7F3A-24"
   - region "غير موجود":
     - paragraph: غير موجود
     - navigation "مسار التنقل":
@@ -74,7 +74,7 @@
       - button "Reload"
       - link "Back to requests":
         - /url: "#"
-      - paragraph: "Support reference: 7F3A-2231"
+      - paragraph: "Support reference: ERR-7F3A-24"
   - region "Not found":
     - paragraph: Not found
     - navigation "Breadcrumb":

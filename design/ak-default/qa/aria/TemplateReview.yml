@@ -33,6 +33,8 @@
       - definition: مشروع أطلس
       - term: ملاحظة
       - definition: المطلوب تأكيد الأرقام في الصفحة 12 قبل الطباعة.
+      - term: إضافة
+      - definition: "تصدير البيانات: الأرقام المراجَعة في جدول واحد"
     - region "الملفات":
       - heading "الملفات" [level=2]
       - link "تعديل الملفات":
@@ -54,7 +56,7 @@
     - group "المبلغ والمتابعة":
       - paragraph: الإجمالي، شامل الضريبة والرسوم
       - paragraph: ‏949.50 ¤
-      - button "المتابعة إلى الدفع"
+      - button "متابعة للدفع"
       - paragraph: أسعار للعرض.
   - text: © 2027 اسم العلامة
   - link "الخصوصية":
@@ -96,6 +98,8 @@
       - definition: Project Atlas
       - term: Note
       - definition: Please confirm the figures on page 12 before printing.
+      - term: Add-on
+      - definition: "Data export: checked figures in one spreadsheet"
     - region "Files":
       - heading "Files" [level=2]
       - link "Change the files":

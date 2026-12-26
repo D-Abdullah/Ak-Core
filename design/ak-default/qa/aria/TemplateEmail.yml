@@ -47,11 +47,11 @@
     - region "تذكير بموعد":
       - heading "تذكير بموعد" [level=2]
       - strong: اسم العلامة
-      - heading "الطلب 1045 مستحق يوم 5 مارس 2027" [level=3]
-      - paragraph: «تحديث سياسة السجلات» ينتظر ردّك. الموعد آخر يوم 5 مارس 2027 بتوقيت UTC+02:00.
+      - heading "الطلب 1039 مستحق يوم 7 مارس 2027" [level=3]
+      - paragraph: جواب «قائمة فحص الجودة» ينتظر مراجعتك قبل إرساله. الموعد آخر يوم 7 مارس 2027 بتوقيت UTC+02:00.
       - link "فتح الطلب":
-        - /url: https://example.com/requests/1045
-      - paragraph: "إن لم يعمل الزر، انسخ هذا العنوان: https://example.com/requests/1045"
+        - /url: https://example.com/requests/1039
+      - paragraph: "إن لم يعمل الزر، انسخ هذا العنوان: https://example.com/requests/1039"
       - paragraph: تصلك التذكيرات لأنك مسؤول عن الطلب. يمكنك إيقافها من الإعدادات.
       - paragraph: اسم العلامة، عنوان تجريبي، المدينة
 - region "English":
@@ -103,10 +103,10 @@
     - region "Due date reminder":
       - heading "Due date reminder" [level=2]
       - strong: Brand name
-      - heading "Request 1045 is due on 5 Mar 2027" [level=3]
-      - paragraph: “Update the records policy” is waiting for your reply. It is due by the end of 5 Mar 2027, UTC+02:00.
+      - heading "Request 1039 is due on 7 Mar 2027" [level=3]
+      - paragraph: The answer on “Quality checklist” is waiting for your review before it is sent. It is due by the end of 7 Mar 2027, UTC+02:00.
       - link "Open the request":
-        - /url: https://example.com/requests/1045
-      - paragraph: "If the button does not work, copy this address: https://example.com/requests/1045"
+        - /url: https://example.com/requests/1039
+      - paragraph: "If the button does not work, copy this address: https://example.com/requests/1039"
       - paragraph: You get reminders because the request is assigned to you. You can turn them off in settings.
       - paragraph: Brand name, sample address, City

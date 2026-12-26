@@ -101,7 +101,7 @@
       - heading "تعذّر تحميل الطلبات" [level=3]
       - paragraph: الخادم لم يرد في الوقت المحدد. بحثك محفوظ، ولم يتغير أي شيء.
       - button "إعادة التحميل"
-      - paragraph: "رقم المرجع للدعم: 7F3A-2210"
+      - paragraph: "رقم المرجع للدعم: ERR-7F3A-23"
   - region "لا صلاحية":
     - paragraph: لا صلاحية
     - heading "الطلبات" [level=2]
@@ -214,7 +214,7 @@
       - heading "Couldn't load requests" [level=3]
       - paragraph: The server didn't respond in time. Your search is kept and nothing was changed.
       - button "Reload"
-      - paragraph: "Support reference: 7F3A-2210"
+      - paragraph: "Support reference: ERR-7F3A-23"
   - region "No access":
     - paragraph: No access
     - heading "Requests" [level=2]

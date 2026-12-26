@@ -83,8 +83,8 @@
     - link "Follow the request":
       - /url: "#"
     - button "Print the receipt"
-    - region "Order number":
-      - heading "Order number" [level=2]
+    - region "Request number":
+      - heading "Request number" [level=2]
       - paragraph: REQ-1051
       - text: Amount paid ¤949.50 Paid on 4 Apr 2027 Project Project Atlas Reply by 14 Apr 2027
       - paragraph: Sample data.

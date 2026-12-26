@@ -65,8 +65,8 @@
         - text: لم تعد متاحة
         - button "حذف ترجمة الملخص"
     - status
-    - region "ملخص المبلغ":
-      - heading "ملخص المبلغ" [level=2]
+    - region "الملخص":
+      - heading "الملخص" [level=2]
       - list:
         - listitem: المجموع قبل الضريبة ‏900 ¤
         - listitem: خصم العضوية ‏‎-90 ¤
@@ -151,8 +151,8 @@
         - text: No longer offered
         - button "Remove Summary translation"
     - status
-    - region "Order summary":
-      - heading "Order summary" [level=2]
+    - region "Summary":
+      - heading "Summary" [level=2]
       - list:
         - listitem: Subtotal ¤900
         - listitem: Member discount -¤90

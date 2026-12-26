@@ -43,7 +43,7 @@
       - term: التاريخ
       - definition: 4 مارس 2027
       - term: الحالة
-      - definition: مسودة
+      - definition: مسودة · بانتظار موافقة المالك
       - term: يملك المعرّفات
       - definition: FR, NFR, DR, IR, SEC, ACC
       - term: مستندات مرتبطة
@@ -265,7 +265,7 @@
       - term: Date
       - definition: 4 Mar 2027
       - term: Status
-      - definition: Draft
+      - definition: Draft · awaiting owner approval
       - term: Owns
       - definition: FR, NFR, DR, IR, SEC, ACC
       - term: Related

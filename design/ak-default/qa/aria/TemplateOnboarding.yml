@@ -17,7 +17,7 @@
           - /url: "#"
   - link "English":
     - /url: "#"
-  - 'link "حسابي: ليلى حسن"':
+  - link "حسابي":
     - /url: "#"
   - main:
     - region "تجهيز حسابك":
@@ -66,7 +66,7 @@
           - /url: "#"
   - link "العربية":
     - /url: "#"
-  - 'link "My account: Layla Hassan"':
+  - link "My account":
     - /url: "#"
   - main:
     - region "Set up your account":
