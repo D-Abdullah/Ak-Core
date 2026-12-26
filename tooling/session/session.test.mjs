@@ -234,6 +234,53 @@ test('the stop check leaves alone what is not broken: JSX, JSON with a mark or c
   assert.equal(r.check({}, script).status, 2, 'a real fault is still reported');
 });
 
+test('the stop check still reports real faults beside comments and in .js files', (t) => {
+  const r = repo(t);
+  const faults = {
+    'cut.json': '{"url": "https://x.y',
+    'comment.json': '{\n  // why\n  "b": }',
+    'package.json': '{\n  // why\n  "a": 1\n}',
+    'less.js': 'const v = < 5;\n',
+    'empty.js': 'const a = <;\n',
+  };
+  for (const [name, text] of Object.entries(faults)) {
+    r.write(name, text);
+    const out = r.check();
+    assert.equal(out.status, 2, name);
+    assert.ok(out.stderr.includes(name), out.stderr);
+  }
+});
+
+test('the stop check reports a file once, also when another file changes', (t) => {
+  const r = repo(t);
+  r.write('a.json', '{');
+  assert.equal(r.check().status, 2);
+  r.write('b.json', '{}');
+  assert.equal(r.check().status, 0, 'a.json did not change');
+  r.write('a.json', '{ ');
+  assert.match(r.check().stderr, /a\.json/);
+});
+
+test('the stop check reads the worktree of the session, not the project folder', (t) => {
+  const main = repo(t);
+  const tree = repo(t);
+  main.write('main.json', '{');
+  tree.write('tree.json', '{');
+  const out = main.check({ cwd: tree.dir });
+  assert.match(out.stderr, /tree\.json/);
+  assert.doesNotMatch(out.stderr, /main\.json/);
+  assert.match(main.check({ cwd: path.join(tree.dir, 'gone') }).stderr, /main\.json/, 'without a usable folder the project folder counts');
+});
+
+test('the stop check says when there are too many files', (t) => {
+  const r = repo(t);
+  for (let i = 0; i < 101; i++) r.write(`f${i}.json`, '{');
+  const out = r.check();
+  assert.equal(out.status, 0);
+  assert.match(JSON.parse(out.stdout).systemMessage, /101 files/);
+  assert.equal(r.check().stdout, '');
+});
+
 test('the run log keeps one line per slice and shows the failed and repeated ones', (t) => {
   const dir = temp(t);
   const run = (...args) => spawnSync(process.execPath, [path.join(here, 'run-log.mjs'), ...args], { cwd: dir, encoding: 'utf8' });

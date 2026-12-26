@@ -2,18 +2,17 @@
 // The quick stop check: a Stop hook that sends broken changed files back to Claude at the end of a turn. It is not
 // the test suite and it changes no project file.
 //
-// It looks at the files Git reports as changed, and only when one of them changed since its last run, so a turn
-// without a change costs one `git status`. It cannot loop: it stays silent while Claude is already continuing
-// because of a Stop hook, and it reports the same state of the files once.
+// It looks at the files Git reports as changed in the worktree the session stands in, and only at those that changed
+// since its last run, so a turn without a change costs one `git status`. It cannot loop: it stays silent while Claude
+// is already continuing because of a Stop hook, and it reports the same state of a file once.
 //
 // Built in: syntax of .js, .mjs, .cjs, .sh and .json. Types and lint are the project's own tools: list them in
 // quick-check.json next to this file. Each command gets the matching files as last arguments unless `files` is
 // false; `cwd` is relative to the project root.
 //   { "checks": [ { "match": "\\.ts$", "cwd": ".", "files": false, "command": ["npx", "--no-install", "tsc", "--noEmit"] } ] }
 // A tool that is not installed, cannot start or runs out of time is not broken code: it is skipped. So are files
-// that a stricter reader refuses without being broken: JSX in a .js file, JSON with comments.
+// that a stricter reader refuses without being broken: JSX in a .js file, JSON whose only fault is its comments.
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -35,6 +34,19 @@ const run = (command, args, cwd) => {
 const NOT_INSTALLED = /missing packages|could not determine executable|npm error code (E404|ENOTFOUND|EAI_AGAIN|ENOTCACHED)|Command "[^"]+" not found/;
 const brief = (text) => text.trim().split('\n').slice(0, 12).join('\n');
 
+const parses = (text) => { try { JSON.parse(text); return true; } catch { return false; } };
+// Both leave strings as they are.
+const withoutComments = (text) => text
+  .replace(/("(?:[^"\\\n]|\\.)*")|\/\/[^\n]*|\/\*[^]*?\*\//g, (_, string) => string ?? ' ');
+const withoutLastCommas = (text) => text
+  .replace(/("(?:[^"\\\n]|\\.)*")|,(?=\s*[}\]])/g, (_, string) => string ?? '');
+// Node prints the line and marks the place of the fault. A tag there is JSX; `a = < 5` is broken.
+const stopsAtTag = (stderr) => {
+  const lines = stderr.split('\n');
+  const at = lines.findIndex((line) => /^\s*\^+\s*$/.test(line));
+  return at > 0 && /^<(>|[A-Za-z])/.test(lines[at - 1].slice(lines[at].indexOf('^')));
+};
+
 const builtIn = (file) => {
   if (file.endsWith('.json')) {
     // These editor and compiler files allow comments and commas at the end.
@@ -42,8 +54,9 @@ const builtIn = (file) => {
     return (root) => {
       const text = fs.readFileSync(path.join(root, file), 'utf8').replace(/^\uFEFF/, '');
       try { JSON.parse(text); return null; } catch (e) {
-        const hasComment = /\/[/*]/.test(text.replace(/"(?:[^"\\\n]|\\.)*"/g, '""'));
-        return hasComment ? null : e.message;
+        const rest = withoutComments(text);
+        const onlyComments = rest !== text && path.basename(file) !== 'package.json' && parses(withoutLastCommas(rest));
+        return onlyComments ? null : e.message;
       }
     };
   }
@@ -51,36 +64,45 @@ const builtIn = (file) => {
   return tool && ((root) => {
     const r = run(tool[0], [tool[1], file], root);
     if (!r || r.status === 0) return null;
-    return file.endsWith('.js') && r.stderr.includes("Unexpected token '<'") ? null : r.stderr;
+    return file.endsWith('.js') && r.stderr.includes("Unexpected token '<'") && stopsAtTag(r.stderr) ? null : r.stderr;
   });
 };
 
 const main = () => {
   const input = JSON.parse(fs.readFileSync(0, 'utf8'));
   if (input.stop_hook_active || input.agent_id) return 0;
-  const cwd = process.env.CLAUDE_PROJECT_DIR || input.cwd;
-  const top = run('git', ['rev-parse', '--show-toplevel', '--git-path', 'quick-check-seen'], cwd);
+  // The folder of the session comes first: in a worktree, CLAUDE_PROJECT_DIR can still name the main checkout.
+  let cwd;
+  let top;
+  for (cwd of [input.cwd, process.env.CLAUDE_PROJECT_DIR]) {
+    top = cwd && run('git', ['rev-parse', '--show-toplevel', '--git-path', 'quick-check-seen'], cwd);
+    if (top?.status === 0) break;
+  }
   if (top?.status !== 0) return 0;
   const [root, seenName] = top.stdout.split('\n');
   const seen = path.resolve(cwd, seenName);
   const status = run('git', ['status', '--porcelain', '-z', '--no-renames', '--untracked-files=all'], root);
   if (status?.status !== 0) return 0;
 
+  let before = {};
+  try { before = JSON.parse(fs.readFileSync(seen, 'utf8')); } catch { /* first run */ }
   const files = [];
-  const state = createHash('sha256');
+  const now = {};
   for (const entry of status.stdout.split('\0')) {
     const file = entry.slice(3);
     if (!file || /(^|\/)(\.scratch|node_modules)\//.test(file)) continue;
     let stat;
     try { stat = fs.lstatSync(path.join(root, file)); } catch { continue; } // deleted
     if (!stat.isFile()) continue;
-    files.push(file);
-    state.update(`${file}\0${stat.mtimeMs}\0${stat.size}\0`);
+    now[file] = `${stat.mtimeMs} ${stat.size}`;
+    if (before[file] !== now[file]) files.push(file);
   }
-  if (!files.length || files.length > MAX_FILES) return 0; // a merge or a generated tree is not one turn's work
-  const mark = state.digest('hex');
-  try { if (fs.readFileSync(seen, 'utf8') === mark) return 0; } catch { /* first run */ }
-  fs.writeFileSync(seen, mark); // if this fails, nothing is reported, so nothing can repeat
+  if (!files.length) return 0;
+  fs.writeFileSync(seen, JSON.stringify(now)); // if this fails, nothing is reported, so nothing can repeat
+  if (files.length > MAX_FILES) { // a merge or a generated tree is not one turn's work
+    console.log(JSON.stringify({ systemMessage: `Quick check skipped: ${files.length} files changed, it reads ${MAX_FILES} at most.` }));
+    return 0;
+  }
 
   const broken = [];
   for (const file of files) {
