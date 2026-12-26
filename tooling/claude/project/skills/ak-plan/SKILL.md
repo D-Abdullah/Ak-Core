@@ -23,6 +23,7 @@ Read the code, documents and earlier decisions that the request touches. Check: 
 Ask only what the owner alone can answer. Go through: goal, who uses it, scope and what stays out, behaviour, edge cases, data, money, permissions, design, both languages, limits, priority, how the result is judged.
 
 - Use `AskUserQuestion`, grouped by subject, in as many rounds as needed. An answer that opens a new point gets a new round.
+- The first round asks every question you can already see, at least three for new behaviour. A question about which thing is meant never goes alone: ask with it what holds for every reading (who gets it, how, what stays out).
 - Each question: what it is about, why it matters, a small example, in plain words. Each option: what happens if picked. Your recommendation first, marked "(recommended)", with its reason.
 - "Explain more" is answered, then asked again. A window closed without an answer is not a yes.
 - A subagent does not ask. It returns its questions in this form; you ask once, without repeats. No question window (another agent, a headless run): send the same questions as numbered choices and wait.
