@@ -375,10 +375,12 @@ const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbo
   const line = (e, side) => { const s = getComputedStyle(e), c = rgb(s['border' + side + 'Color']); return s['border' + side + 'Style'] === 'none' || !c || c.a === 0 ? 0 : parseFloat(s['border' + side + 'Width']); };
   const joined = (e, o, w) => { const g = e.parentElement; if (o.previousElementSibling !== e || !g.matches('.ak-btngroup, .ak-splitbtn') || !e.matches('.ak-btn') || !o.matches('.ak-btn')) return false;
     const rtl = getComputedStyle(g).direction === 'rtl'; return w <= Math.min(line(e, rtl ? 'Left' : 'Right'), line(o, rtl ? 'Right' : 'Left')) + 0.1; };
-  // A sticky part lies over whatever scrolls below it, so its boxes prove nothing at one scroll position. The thirteen points below decide: they scroll the other target into
-  // view first and ask who takes the click there, so a bar that a target cannot be scrolled clear of is still a finding
+  // A sticky part lies over whatever scrolls below it, so its boxes prove nothing at one scroll position. Such a pair is judged below, at three scroll positions
   const pinned = (e) => { for (let a = e; a; a = a.parentElement) if (getComputedStyle(a).position === 'sticky') return a; return null; };
   const H = els.map(hit), M = els.map(need), P = els.map(pinned);
+  // how far each hit area reaches past the box, so that it can be placed again wherever the box is after a scroll
+  const D = els.map((e, i) => { const r = e.getBoundingClientRect(), h = H[i]; return { L: h.L - r.left, T: h.T - r.top, R: h.R - r.right, B: h.B - r.bottom }; });
+  const area = (i) => { const r = els[i].getBoundingClientRect(), d = D[i]; return { L: r.left + d.L, T: r.top + d.T, R: r.right + d.R, B: r.bottom + d.B }; };
   els.forEach((e, i) => { const h = H[i], min = M[i], tol = min === ${TARGET_MIN} ? 0.001 : 0.02, q = e.getBoundingClientRect(); const [w, t] = min === ${APP_MIN} ? [Math.min(q.width, h.R - h.L), Math.min(q.height, h.B - h.T)] : [h.R - h.L, h.B - h.T]; // an APP control is that big itself
     if (w < min - tol || t < min - tol) { const col = e.matches('.ak-cal__day') ? e.closest('td') : e.matches('.ak-cal td') ? e : null, cal = col && col.closest('.ak-cal');
       if (min > ${TARGET_MIN} && cal && t >= min - tol && w >= ${TARGET_MIN} && w >= col.getBoundingClientRect().width - 0.5 && cal.getBoundingClientRect().width < 7 * min) days++; else fail(min, e, w, t); }
@@ -388,17 +390,24 @@ const TARGETS = `(() => { const box = (e) => { if (e.matches('input[type=checkbo
   // Thirteen points of each box are asked who takes the click there: nine at 25, 50 and 75 % of each axis, and four 3 px inside the middle of each side (a border line that neighbours share
   // is up to 2 px). WCAG 2.5.8 allows a target under 24 px that has enough room around it; this system does not (see TARGET_MIN), so its spacing rule needs no check of its own
   const known = new Set(els), owner = (t) => { for (; t; t = t.parentElement) if (known.has(t)) return t; return null; };
+  // Who takes a click at the thirteen points of a target where it is now
+  const takersOf = (i) => { const o = els[i], q = o.getBoundingClientRect(), { L: l, T: t, R: r, B: b } = H[i].grown ? { L: q.left, T: q.top, R: q.right, B: q.bottom } : area(i); // a grown area: the points stay on the box
+    const at = (f, a, z) => a + f * (z - a), xs = [0.25, 0.5, 0.75].map((f) => at(f, l, r)), ys = [0.25, 0.5, 0.75].map((f) => at(f, t, b));
+    const points = [...xs.flatMap((x) => ys.map((y) => [x, y])), [l + 3, ys[1]], [r - 3, ys[1]], [xs[1], t + 3], [xs[1], b - 3]], takers = new Set();
+    for (const [x, y] of points) { const k = owner(document.elementFromPoint(x, y)); if (k && k !== o && !k.contains(o) && !o.contains(k)) takers.add(k); }
+    return takers; };
+  const meet = (i, j) => { const a = area(i), b = area(j); return Math.min(a.R, b.R) - Math.max(a.L, b.L) > 0.5 && Math.min(a.B, b.B) - Math.max(a.T, b.T) > 0.5; };
   els.forEach((o, i) => { const was = []; for (let a = o.parentElement; a; a = a.parentElement) was.push([a, a.scrollLeft, a.scrollTop]);
-    const p = o.getBoundingClientRect(); o.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); const q = o.getBoundingClientRect(), dx = q.left - p.left, dy = q.top - p.top, h = H[i].grown ? { L: p.left, R: p.right, T: p.top, B: p.bottom } : H[i];
-    const at = (f, a, b) => a + f * (b - a), xs = [0.25, 0.5, 0.75].map((f) => at(f, h.L, h.R) + dx), ys = [0.25, 0.5, 0.75].map((f) => at(f, h.T, h.B) + dy);
-    const points = [...xs.flatMap((x) => ys.map((y) => [x, y])), [h.L + dx + 3, ys[1]], [h.R + dx - 3, ys[1]], [xs[1], h.T + dy + 3], [xs[1], h.B + dy - 3]], takers = new Set();
-    for (const [x, y] of points) { const t = owner(document.elementFromPoint(x, y)); if (t && t !== o && !t.contains(o) && !o.contains(t)) takers.add(t); }
-    for (const t of takers) overlap.push(name(t) + ' takes clicks of ' + name(o));
-    // A bar pinned over a corner can miss all thirteen points. So the boxes are compared too, at the middle, the start and the end of the scroll: a target that the bar covers in all three cannot be scrolled clear of it
-    const under = (t) => { const a = o.getBoundingClientRect(), b = t.getBoundingClientRect(); return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5; };
-    let covering = els.filter((t, j) => P[j] && P[j] !== P[i] && !takers.has(t) && !t.contains(o) && !o.contains(t) && under(t));
-    for (const block of ['start', 'end']) { if (!covering.length) break; o.scrollIntoView({ block, inline: 'center', behavior: 'instant' }); covering = covering.filter(under); }
-    for (const t of covering) overlap.push(name(t) + ' covers ' + name(o));
+    o.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); const takers = takersOf(i);
+    // Two targets that stick together, or not at all, keep their places beside each other: what is true here is true at every scroll position. Every other pair with a
+    // sticky part may be clear somewhere, so it counts only when it is taken or covered at the middle, the start and the end of the scroll
+    for (const t of takers) if (P[els.indexOf(t)] === P[i]) overlap.push(name(t) + ' takes clicks of ' + name(o));
+    els.forEach((t, j) => { if (P[j] === P[i] || t.contains(o) || o.contains(t)) return;
+      // the one that is scrolled is the one that does not stick; for a sticky o and another t the boxes are compared when t is the target
+      const mover = P[i] && !P[j] ? t : o, taken = takers.has(t), crossed = () => mover === o && meet(i, j); if (!taken && !crossed()) return;
+      const always = ['center', 'start', 'end'].every((block) => { mover.scrollIntoView({ block, inline: 'center', behavior: 'instant' }); return takersOf(i).has(t) || crossed(); });
+      o.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+      if (always) overlap.push(name(t) + (taken ? ' takes clicks of ' : ' covers ') + name(o)); });
     for (const [a, x, y] of was) { a.scrollLeft = x; a.scrollTop = y; } });
   return { checked, days, small, overlap, lost: lost.map(name) }; })()`;
 // Chromium keeps an invalid query's text (it just never matches), so each width query is parsed and its matchMedia() result compared with the

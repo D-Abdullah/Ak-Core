@@ -18,6 +18,7 @@ import { approvalRecordProblems } from '../source/check-approval.ts';
 import { readSettings } from '../source/checks.ts';
 import { contrastReport, contrastRows, lcOf } from './gate-contrast.ts';
 import { loadSteady, NETWORK_CHANGED } from './gate-load.ts';
+import { gateCases } from './gate-cases.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const opt = (k: string) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? undefined : process.argv[i + 1]; };
@@ -533,7 +534,8 @@ const CUT: Check = { id: 'T37-cut', what: 'theme pages: a part that is wider tha
     return r.status === 1 && /TemplateCart: cut at the edge of the page shell, ul\.ak-com-lines/.test(r.stdout) ? '' : `exit ${r.status}, ${r.stdout.trim().split('\n').slice(0, 3).join(' ')}`;
   } finally { rmSync(d, { recursive: true, force: true }); }
 } };
-const LIST: (Case | Check | Build)[] = [...CASES, ...PARTS, ...CHECKS, ...BUILDS, OWN, CUT];
+const GATE = gateCases({ files: FILES, root: ROOT, here: HERE, node, card, rule });
+const LIST: (Case | Check | Build)[] = [...CASES, ...GATE.cases, ...PARTS, ...CHECKS, ...BUILDS, OWN, CUT, ...GATE.checks];
 const unknown = (WANTED ?? []).filter((w) => !LIST.some((c) => c.id.startsWith(w))); if (unknown.length) { console.error(`unknown --case: ${unknown.join(', ')}`); process.exit(2); }
 const run = async (c: Case): Promise<{ ok: boolean; got: string }> => {
   const d = mkdtempSync(join(tmpdir(), 'ak-qa-neg-'));
