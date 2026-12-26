@@ -16,7 +16,7 @@ The full layout rules are in `docs/spec/core/part-03-repository-layouts.md`. Thi
 | Live state of the agents | `ai/HANDOFF.md`; task graphs in `ai/waves/`; reviews in `ai/reviews/` |
 | History of the pre-stage, nothing new goes there | `ai/prep/` |
 | Scripts | `tooling/`, one folder per purpose |
-| Everything that only the private project copy gets | `tooling/copy/` |
+| Everything that only the private project copy gets | `tooling/copy/`; how to make the copy: `docs/copy-guide/README.md` |
 | Agent settings, hooks and skills | Source in `tooling/claude/`; `.claude/` is the copy in use |
 | Temporary AI work | `.scratch/` |
 

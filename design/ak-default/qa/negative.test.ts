@@ -551,7 +551,12 @@ const build = async (c: Build): Promise<{ ok: boolean; got: string }> => {
     return { ok, got: `exit ${r.status}${missing.length && !OLD ? `, not said: ${missing.join(' ')}` : ''}, ${said.trim().split('\n').slice(0, 3).join(' ')}` };
   } finally { rmSync(d, { recursive: true, force: true }); }
 };
-const chosen = LIST.filter((x) => (!WANTED || WANTED.some((w) => x.id.startsWith(w))) && !(OLD && 'check' in x)); // an old runner has no parts to join
+// These cases test the word lists and the glossary of AK-Core itself, so a project with its own words cannot pass them. Only a real copy leaves them out:
+// AK-Core holds the tool that makes copies, so another project name in the settings file alone changes nothing here, and SET-OWN reports it.
+const AK_CORE_ONLY = ['F6-4', 'B-224a', 'DOM-1', 'SET-A1', 'SET-A2', 'SET-A3', 'SET-A4', 'SET-A5', 'SET-A6', 'SET-A7', 'SET-A8', 'SET-C1', 'SET-C2', 'SET-C3', 'SET-OWN'];
+const IS_COPY = !existsSync(join(ROOT, '..', '..', 'tooling', 'copy', 'manifest.json')) && readSettings(join(ROOT, SETTINGS)).project !== 'AK-Core';
+if (IS_COPY) console.log(`NOT APPLICABLE in a copy: ${AK_CORE_ONLY.length} cases that test the words of AK-Core (${AK_CORE_ONLY.join(', ')})`);
+const chosen = LIST.filter((x) => !(IS_COPY && AK_CORE_ONLY.includes(x.id)) && (!WANTED || WANTED.some((w) => x.id.startsWith(w))) && !(OLD && 'check' in x)); // an old runner has no parts to join
 const results: ({ ok: boolean; got: string } | undefined)[] = chosen.map(() => undefined);
 // the long cases start first, so none of them is left alone at the end: those in all modes, then those in several densities or with a second run in the fixture
 const long = (c: Case | Check | Build) => ('check' in c || 'change' in c ? 0 : !c.args.includes('--modes light') ? 3 : c.args.includes('compact') || c.args.includes('--visual') || c.id.startsWith('K-') ? 2 : 1), queue = chosen.map((_, i) => i).sort((a, b) => long(chosen[b]) - long(chosen[a]) || a - b);

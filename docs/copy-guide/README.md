@@ -61,7 +61,7 @@ git add -A
 git commit -m "chore(design): set the facts of the project"
 ```
 
-Do not use the negative tests of the design system (`npm run negative`) as a check of the copy: they test the gates with the words of AK-Core, and cases fail once the words are your own.
+The negative tests of the design system (`npm run negative`) put faults in and expect the gates to refuse them. Fifteen of them test the words of AK-Core: once `project` holds your own name they are left out, and the first line of the output lists them.
 
 ## The first day
 
