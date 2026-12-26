@@ -23,8 +23,8 @@ const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.st
 const results = [];
 
 /** Runs one command; `expect` says what it must do, by default end with 0. A failed step shows the end of its output. */
-function step(name, cmd, args, { cwd = copy, expect = (r) => r.status === 0 } = {}) {
-  const r = spawnSync(cmd, args, { cwd, env, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 900_000 });
+function step(name, cmd, args, { cwd = copy, expect = (r) => r.status === 0, env: more = {} } = {}) {
+  const r = spawnSync(cmd, args, { cwd, env: { ...env, ...more }, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 900_000 });
   r.output = `${r.stdout ?? ''}${r.stderr ?? ''}${r.error ? r.error.message : ''}`;
   const passed = expect(r);
   results.push({ name, passed });
@@ -35,7 +35,7 @@ function step(name, cmd, args, { cwd = copy, expect = (r) => r.status === 0 } = 
 const node = (name, args, options) => step(name, process.execPath, args, options);
 const git = (name, ...args) => step(name, 'git', ['-c', 'user.name=rehearsal', '-c', 'user.email=rehearsal@example.invalid', '-c', 'commit.gpgsign=false', ...args]);
 /** A test run that passes and ran at least one test. */
-const tests = (folder) => node(`tests of ${folder}`, ['--test', `${folder}/*.test.mjs`], { expect: (r) => r.status === 0 && /^. tests [1-9]/m.test(r.output) });
+const tests = (folder, options) => node(`tests of ${folder}`, ['--test', `${folder}/*.test.mjs`], { expect: (r) => r.status === 0 && /^. tests [1-9]/m.test(r.output), ...options });
 const check = (name, options) => node(name, [path.join(here, 'check-copy.mjs'), copy], options);
 
 function edit(root, rel, from, to) {
@@ -71,11 +71,14 @@ function main() {
   node('language, every line of the first commit', ['tooling/validators/check-language.mjs', '--base', 'HEAD~1']);
   node('repository root', ['tooling/validators/check-root.mjs']);
   node('documents', ['scripts/docs/check.mjs']);
-  node('code rules', ['tooling/code-rules/check.mjs']);
   node('kit list of the page example', ['docs/00-ak-core/page-example/kit-list.mjs', '--check']);
   step('the page example fits the skeleton', 'patch', ['--dry-run', '--strip', '1', '--forward', '-i', 'docs/00-ak-core/page-example/skeleton.patch']);
   step('tests of the guards', 'bash', ['.claude/hooks/tests/test-hooks.sh']);
-  for (const folder of ['tooling/validators/tests', 'tooling/review', 'tooling/session', 'tooling/waves', 'tooling/code-rules', 'tooling/debug-kit', 'tooling/patterns']) tests(folder);
+  for (const folder of ['tooling/validators/tests', 'tooling/review', 'tooling/session', 'tooling/waves', 'tooling/debug-kit']) tests(folder);
+  // These two read the TypeScript of the application, which is not installed here: the design system's copy stands in.
+  const typescript = { env: { NODE_PATH: path.join(DS, 'qa/node_modules') } };
+  node('code rules', ['tooling/code-rules/check.mjs'], typescript);
+  for (const folder of ['tooling/code-rules', 'tooling/patterns']) tests(folder, typescript);
   step('nothing changed by the checks', 'git', ['status', '--porcelain'], { expect: (r) => r.status === 0 && !r.stdout.trim() });
 
   // AK-Core refuses the page. First its own design system must build unchanged, or the refusal would prove nothing.

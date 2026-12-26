@@ -148,10 +148,13 @@
     { "in": "docs/standards/13-code.md", "find": "(`tooling/copy/skeleton/`)", "with": "(`apps/` and `libs/`)" },
     { "in": "docs/standards/page-map/README.md", "find": " Scripts and logs: `ai/prep/evidence/b4/`.", "with": "" },
 
+    {"in": "scripts/docs/kinds.json", "find": "\".agents/\", \".codex/\"", "with": "\".agents/\", \"agent-kit/\", \"tooling/claude/\", \"tooling/debug-kit/\", \"tooling/review/\", \".codex/\""},
+    {"in": "tooling/waves/waves.test.mjs", "pattern": "test\\('graph: the plan of AK Default 2\\.0 passes'[\\s\\S]*?\\n\\}\\);\\n", "with": ""},
+    {"in": "tooling/waves/waves.test.mjs", "pattern": "import \\{ GRAPH(, )?", "with": "import {", "optional": true},
     { "in": "design/ak-default/source/tokens/CONTRACT.md", "pattern": "docs/adr/ADR-", "with": "docs/00-ak-core/adr/ADR-" },
 
     { "in": "scripts/docs/kinds.json", "find": "\"ai/waves/\"", "with": "\"ai/waves/ak-default\"" },
-    { "in": "scripts/docs/kinds.json", "find": "\"historyExempt\": [\"scripts/docs/kinds.json\"]", "with": "\"historyExempt\": [\"scripts/docs/kinds.json\", \"design/ak-default/\", \".claude/hooks/tests/test-hooks.sh\", \"tooling/validators/tests/\", \"tooling/code-rules/check.test.mjs\"]" }
+    { "in": "scripts/docs/kinds.json", "find": "\"historyExempt\": [\"scripts/docs/kinds.json\"]", "with": "\"historyExempt\": [\"scripts/docs/kinds.json\", \"design/ak-default/\", \".claude/hooks/tests/test-hooks.sh\", \"docs/00-ak-core/adr/\", \"tooling/validators/tests/\", \"tooling/code-rules/check.test.mjs\"]" }
   ],
   "originNote": {
     "files": [

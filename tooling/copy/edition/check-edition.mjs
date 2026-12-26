@@ -197,7 +197,9 @@ for (const r of base) if (!own.has(r)) bad(CONF, `protected path dropped: ${r}`)
 // The ignore rules are AK-Core's with one change: personal plans are kept in Git, only the temporary folder is not.
 const ignores = new Set(rules(targets.get('.gitignore') ?? ''));
 for (const r of rules(read(baseIgnore))) {
-  if (!ignores.has(r === '.scratch/' ? '.scratch/_tmp/' : r)) bad('.gitignore', `ignore rule dropped: ${r}`);
+  // ai/runs/ keeps its README, which a rule for the whole folder would hide.
+  const kept = { '.scratch/': '.scratch/_tmp/', 'ai/runs/': 'ai/runs/*' }[r] ?? r;
+  if (!ignores.has(kept)) bad('.gitignore', `ignore rule dropped: ${r}`);
 }
 if (ignores.has('.scratch/')) bad('.gitignore', 'ignores all of .scratch/, so personal plans are lost');
 
