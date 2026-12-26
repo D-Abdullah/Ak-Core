@@ -19,6 +19,14 @@
 .ak-acc__claim > strong { display: block; font-weight: var(--font-weight-bold); }
 .ak-acc__claim > :lang(ar) { line-height: inherit; }
 
+/* onboarding: the step, and beside it the profile it fills */
+.ak-acc__flow { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; gap: var(--space-inline-xl); inline-size: min(100%, var(--container-wide)); box-sizing: border-box; justify-self: center; padding: var(--space-48) var(--space-inset-lg); }
+.ak-acc__task { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-stack-lg); max-inline-size: var(--size-dialog-md); }
+.ak-acc__task .ak-field { max-inline-size: none; }
+.ak-acc__finish { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-stack-md); }
+.ak-acc__finish > p { margin: 0; }
+@media (max-width: {bp-md-down}) { .ak-acc__flow { grid-template-columns: minmax(0, 1fr); padding: var(--space-32) var(--space-inset-md); gap: var(--space-stack-xl); } }
+
 @media (max-width: {bp-md-down}) {
   .ak-acc > :is(.ak-topnav, .ak-footer) { padding-inline: var(--space-inset-md); }
   .ak-acc__sign { grid-template-columns: minmax(0, 1fr); }
