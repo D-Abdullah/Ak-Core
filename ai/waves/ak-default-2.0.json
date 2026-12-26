@@ -1132,7 +1132,7 @@
       "effort": "M",
       "check": "Look at the page in both languages on phone and desktop",
       "done": "Steps and time are in ak-slice; mock data in one typed place",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T4.21",
@@ -1146,7 +1146,7 @@
       "effort": "H",
       "check": "Run against a stand-in home folder, with undo",
       "done": "One table: what, why, what it changes, undo; two reviewers; the owner runs it",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T4.22",
