@@ -1,6 +1,6 @@
 Every non-ready state of the Admin list page: loading, first use, no results, load failed, no access.
 
-- **Use it for:** Reference when building any Admin list; each state keeps the page head and filters (the card omits the sidebar for space) and offers a way out; on first use the page-head action moves into the empty state, so one action shows once.
+- **Use it for:** Reference when building any Admin list; each state keeps the page head and search (the card omits the sidebar for space) and offers a way out; on first use the page-head action moves into the empty state, so one action shows once.
 - **Don't use it for:** One generic "nothing here" for both empty and no-results; spinners over the page.
 - **Platforms:** Admin · **ARIA pattern:** region per state; status/alert live regions · **Angular:** state templates · **React Native:** —
 
@@ -8,9 +8,9 @@ Every non-ready state of the Admin list page: loading, first use, no results, lo
 
 | Variant | Use when |
 | --- | --- |
-| loading | Skeleton in the shape of KPIs and table; filters stay; status announced. |
+| loading | Skeleton rows in the shape of the list; status announced. |
 | first-use | Explains what will appear and offers the primary action. |
-| no-results | Names the filter and offers Clear filters. |
+| no-results | The search stays in its box; Show all requests. |
 | load-failed | Reason in plain words, filters kept, Reload, support reference. |
 | no-access | Says which role is missing and who can grant it. |
 
@@ -27,7 +27,7 @@ Every non-ready state of the Admin list page: loading, first use, no results, lo
 | ready | TemplateAdminList. |
 | loading | aria-busy on the table region; status text announced. |
 | first-use | Empty list, primary action Add a request. |
-| no-results | Filters kept; Clear filters. |
+| no-results | Search kept; Show all requests. |
 | load-failed | role=alert; Reload; support reference. |
 | no-access | Reason and Request access. |
 

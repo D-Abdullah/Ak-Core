@@ -1,74 +1,178 @@
 - region "العربية":
   - paragraph: قالب صفحة التفاصيل
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatedetail-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
   - main:
     - navigation "مسار التنقل":
       - list:
         - listitem:
-          - link "الرئيسية":
+          - link "المشاريع":
             - /url: "#"
         - listitem:
-          - link "المستندات":
+          - link "مشروع أطلس":
             - /url: "#"
-        - listitem: التقرير السنوي 2026
-    - heading "التقرير السنوي 2026" [level=1]
-    - paragraph:
-      - strong: "4.6"
-      - text: من 5 · 128 تقييمًا
-    - button "مشاركة"
-    - list "صور المستند":
+        - listitem: مخطط غرفة القراءة
+    - heading "مخطط غرفة القراءة" [level=1]
+    - paragraph: لم يُعتمد بعد النسخة 1 · أرسلتها ليلى حسن
+    - link "ابدأ طلبًا":
+      - /url: "#"
+    - button "نزّل المخطط"
+    - list "صفحات المخطط":
       - listitem:
-        - figure:
-          - 'button "فتح الصورة 1 من 24: الغلاف"'
+        - figure "المقاعد":
+          - button "كبّر الصفحة 1 من 5"
+          - text: المقاعد
       - listitem:
-        - figure:
-          - 'button "فتح الصورة 2 من 24: ملخص الأرقام"'
+        - figure "الأثاث":
+          - button "كبّر الصفحة 2 من 5"
+          - text: الأثاث
+      - listitem:
+        - figure "مخرج الطوارئ":
+          - button "كبّر الصفحة 3 من 5"
+          - text: مخرج الطوارئ
+      - listitem:
+        - figure "التغييرات":
+          - button "كبّر الصفحة 4 من 5"
+          - text: التغييرات
+      - listitem:
+        - figure "الإضاءة":
+          - button "كبّر الصفحة 5 من 5"
+          - text: الإضاءة
+    - heading "عن هذا المخطط" [level=2]
     - term: المشروع
     - definition: مشروع أطلس
-    - term: المالك
+    - term: من
+    - definition: ليلى حسن
+    - term: المسؤول
     - definition: عمر نبيل
-    - term: آخر تحديث
-    - definition: 4 مارس 2027
-    - term: الصفحات
-    - definition: 48 صفحة
-    - complementary "ملخص الطلب":
-      - heading "ملخص الطلب" [level=2]
-      - text: النوع مراجعة المراجع عمر نبيل المرفقات ملفان الرد المتوقع خلال يومَي عمل
-      - button "إكمال الطلب"
-      - paragraph: لا يُرسل شيء قبل أن تؤكد في خطوة المراجعة.
+    - term: وصل
+    - definition: 1 مارس 2027
+    - term: عرض مخرج الطوارئ
+    - definition: غير مكتوب
+    - heading "الملفات" [level=2]
+    - list "الملفات":
+      - listitem:
+        - link "مخطط غرفة القراءة 5 صفحات · من ليلى حسن":
+          - /url: "#"
+        - button "نزّل مخطط غرفة القراءة"
+      - listitem:
+        - link "قائمة الأثاث صفحة واحدة · من ليلى حسن":
+          - /url: "#"
+        - button "نزّل قائمة الأثاث"
+    - complementary "أين وصل":
+      - heading "أين وصل" [level=2]
+      - text: الطلب 1042 الحالة ينتظر معلومة المسؤول عمر نبيل الرد مستحق 3 مارس 2027
+      - link "افتح الطلب 1042":
+        - /url: "#"
+      - paragraph: لا يُطبع المخطط قبل أن يُعتمد.
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
 - region "English":
   - paragraph: Detail page template
+  - link "Skip to content":
+    - /url: "#templatedetail-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
   - main:
     - navigation "Breadcrumb":
       - list:
         - listitem:
-          - link "Home":
+          - link "Projects":
             - /url: "#"
         - listitem:
-          - link "Documents":
+          - link "Project Atlas":
             - /url: "#"
-        - listitem: Annual report 2026
-    - heading "Annual report 2026" [level=1]
-    - paragraph:
-      - strong: "4.6"
-      - text: of 5 · 128 ratings
-    - button "Share"
-    - list "Document images":
+        - listitem: Reading room floor plan
+    - heading "Reading room floor plan" [level=1]
+    - paragraph: Not confirmed yet Version 1 · sent by Layla Hassan
+    - link "Start a request":
+      - /url: "#"
+    - button "Download plan"
+    - list "Pages of the plan":
       - listitem:
-        - figure:
-          - 'button "Open image 1 of 24: cover"'
+        - figure "Seating":
+          - button "Enlarge page 1 of 5"
+          - text: Seating
       - listitem:
-        - figure:
-          - 'button "Open image 2 of 24: summary of figures"'
+        - figure "Furniture":
+          - button "Enlarge page 2 of 5"
+          - text: Furniture
+      - listitem:
+        - figure "Emergency exit":
+          - button "Enlarge page 3 of 5"
+          - text: Emergency exit
+      - listitem:
+        - figure "Changes":
+          - button "Enlarge page 4 of 5"
+          - text: Changes
+      - listitem:
+        - figure "Lighting":
+          - button "Enlarge page 5 of 5"
+          - text: Lighting
+    - heading "About this plan" [level=2]
     - term: Project
     - definition: Project Atlas
-    - term: Owner
+    - term: From
+    - definition: Layla Hassan
+    - term: With
     - definition: Omar Nabil
-    - term: Updated
-    - definition: 4 Mar 2027
-    - term: Pages
-    - definition: 48 pages
-    - complementary "Request summary":
-      - heading "Request summary" [level=2]
-      - text: Type Review Reviewer Omar Nabil Attachments 2 files Expected reply Within 2 working days
-      - button "Continue request"
-      - paragraph: Nothing is sent until you confirm in the review step.
+    - term: Received
+    - definition: 1 Mar 2027
+    - term: Emergency exit width
+    - definition: Not written yet
+    - heading "Files" [level=2]
+    - list "Files":
+      - listitem:
+        - link "Reading room floor plan 5 pages · from Layla Hassan":
+          - /url: "#"
+        - button "Download Reading room floor plan"
+      - listitem:
+        - link "Furniture list 1 page · from Layla Hassan":
+          - /url: "#"
+        - button "Download Furniture list"
+    - complementary "Where it stands":
+      - heading "Where it stands" [level=2]
+      - text: Request 1042 Status Waiting for a detail With Omar Nabil Answer due 3 Mar 2027
+      - link "Open request 1042":
+        - /url: "#"
+      - paragraph: The plan is not printed before it is confirmed.
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

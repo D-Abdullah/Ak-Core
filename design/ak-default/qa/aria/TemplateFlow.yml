@@ -1,52 +1,132 @@
 - region "العربية":
   - paragraph: قالب الخطوات
+  - link "انتقل إلى المحتوى":
+    - /url: "#templateflow-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
   - main:
+    - navigation "مسار التنقل":
+      - list:
+        - listitem:
+          - link "المشاريع":
+            - /url: "#"
+        - listitem:
+          - link "مشروع أطلس":
+            - /url: "#"
+        - listitem: ابدأ طلبًا
+    - heading "ابدأ طلبًا" [level=1]
     - paragraph: الخطوة 3 من 4
     - list "خطوات الطلب":
-      - listitem: البيانات
-      - listitem: المستندات
+      - listitem: الطلب
+      - listitem: الملفات
       - listitem: المراجعة
-      - listitem: التأكيد
-    - form "راجع طلبك وأرسله":
-      - heading "راجع طلبك وأرسله" [level=1]
-      - text: اسم جهة التواصل
-      - textbox "اسم جهة التواصل": ليلى حسن
-      - group "كيف نرد عليك؟":
-        - text: كيف نرد عليك؟
-        - radio "البريد الإلكتروني" [checked]
-        - text: البريد الإلكتروني
-        - radio "رسالة نصية"
-        - text: رسالة نصية
-      - checkbox "أؤكد أن البيانات صحيحة وأوافق على شروط الخدمة"
-      - text: أؤكد أن البيانات صحيحة وأوافق على شروط الخدمة
-      - button "رجوع"
-      - button "إرسال الطلب"
-    - complementary:
-      - heading "ملخص" [level=2]
-      - text: النوع مراجعة المستند التقرير السنوي 2026 المشروع مشروع أطلس المرفقات ملفان الرد المتوقع خلال يومَي عمل
+      - listitem: الإرسال
+    - heading "راجع ثم أرسل" [level=2]
+    - term: الطلب
+    - definition:
+      - text: إضافة مقبسَي كهرباء قرب طاولات القراءة
+      - button "عدّل الطلب": عدّل
+    - term: الملفات
+    - definition:
+      - text: رسم-طاولات-القراءة.jpg، مواضع-المقابس.pdf
+      - button "عدّل الملفات": عدّل
+    - group "أين يصلك الرد؟":
+      - text: أين يصلك الرد؟
+      - radio "في بريدك الإلكتروني" [checked]
+      - text: في بريدك الإلكتروني
+      - radio "في محادثة الطلب"
+      - text: في محادثة الطلب
+    - checkbox "راجعت ما كتبت، وهو صحيح"
+    - text: راجعت ما كتبت، وهو صحيح
+    - button "رجوع"
+    - button "أرسل الطلب"
+    - region "بعد الإرسال":
+      - heading "بعد الإرسال" [level=2]
+      - text: يستلمه عمر نبيل المشروع مشروع أطلس الرد خلال يومَي عمل
+      - paragraph: لا يُرسل شيء قبل أن تضغط «أرسل الطلب».
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
 - region "English":
   - paragraph: Step flow template
+  - link "Skip to content":
+    - /url: "#templateflow-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
   - main:
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Projects":
+            - /url: "#"
+        - listitem:
+          - link "Project Atlas":
+            - /url: "#"
+        - listitem: Start a request
+    - heading "Start a request" [level=1]
     - paragraph: Step 3 of 4
     - list "Request steps":
-      - listitem: Details
-      - listitem: Documents
+      - listitem: Request
+      - listitem: Files
       - listitem: Review
-      - listitem: Confirmation
-    - form "Review and submit your request":
-      - heading "Review and submit your request" [level=1]
-      - text: Contact name
-      - textbox "Contact name": Layla Hassan
-      - group "How should we reply?":
-        - text: How should we reply?
-        - radio "Email" [checked]
-        - text: Email
-        - radio "Text message"
-        - text: Text message
-      - checkbox "I confirm the details are correct and accept the terms of service"
-      - text: I confirm the details are correct and accept the terms of service
-      - button "Back"
-      - button "Submit request"
-    - complementary:
-      - heading "Summary" [level=2]
-      - text: Type Review Document Annual report 2026 Project Project Atlas Attachments 2 files Expected reply Within 2 working days
+      - listitem: Sent
+    - heading "Check it, then send" [level=2]
+    - term: Request
+    - definition:
+      - text: Add two power sockets by the reading tables
+      - button "Change the request": Change
+    - term: Files
+    - definition:
+      - text: reading-tables-sketch.jpg, socket-positions.pdf
+      - button "Change the files": Change
+    - group "Where should the answer reach you?":
+      - text: Where should the answer reach you?
+      - radio "By email" [checked]
+      - text: By email
+      - radio "In the request’s conversation"
+      - text: In the request’s conversation
+    - checkbox "I have checked this and it is right"
+    - text: I have checked this and it is right
+    - button "Back"
+    - button "Send request"
+    - region "After you send it":
+      - heading "After you send it" [level=2]
+      - text: Goes to Omar Nabil Project Project Atlas Answer within 2 working days
+      - paragraph: Nothing is sent until you press “Send request”.
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

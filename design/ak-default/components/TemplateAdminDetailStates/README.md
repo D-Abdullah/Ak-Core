@@ -8,7 +8,7 @@ Every non-ready state of an Admin record page: loading, load failed, not found, 
 
 | Variant | Use when |
 | --- | --- |
-| loading | Skeleton in the page's shape (head, main column, side column); status announced. |
+| loading | Skeleton in the shape of the record (head, conversation, history); status announced. |
 | load-failed | Reason in plain words, nothing changed, Reload, support reference. |
 | not-found | Says the record may be canceled or renumbered; Search requests. |
 | no-access | Names the role and who can grant access; Request access and Back to requests. |

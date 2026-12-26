@@ -661,7 +661,7 @@
       "effort": "H",
       "check": "Related checks, look sheet, usable at 390 px",
       "done": "All on the wave page",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T3.4",
@@ -692,7 +692,7 @@
       "effort": "M",
       "check": "Contrast, both themes, four modes",
       "done": "No component CSS inside a theme",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T3.6",
