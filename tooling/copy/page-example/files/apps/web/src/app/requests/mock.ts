@@ -28,7 +28,8 @@ const ROWS: Row[] = [
 const taken = new Set<string>();
 
 /**
- * To see the states without a server, open the page with `?mock=empty`, `error`, `slow` or `take-error`.
+ * To see the states without a server, open the page with `?mock=empty`, `error`, `slow`, `slow-error` or
+ * `take-error`.
  * This switch goes away together with the sample.
  */
 function mockState(): string | null {
@@ -42,7 +43,9 @@ const failure = () => new ApiError('UNREACHABLE', '0123456789abcdef0123456789abc
 export async function mockList(language: Language): Promise<RequestList> {
   const state = mockState();
   if (state === 'slow') await pause(3000);
-  if (state === 'error') throw failure();
+  // Long enough to see what the page does while a read that will fail is on its way.
+  if (state === 'slow-error') await pause(300);
+  if (state === 'error' || state === 'slow-error') throw failure();
   const me = { id: ME.id, name: ME.name[language] };
   const items = ROWS.map(([number, ar, en, from, mine, status, replyBy]): RequestItem => {
     const id = String(number);

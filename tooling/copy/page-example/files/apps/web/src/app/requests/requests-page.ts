@@ -27,7 +27,9 @@ export class RequestsPage {
   private readonly pageLanguage = inject(PageLanguage);
   private readonly recorder = inject(Recorder);
   private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly searchField = viewChild<ElementRef<HTMLInputElement>>('searchField');
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
   /** Number of the newest read of the list. An answer to an older one is thrown away. */
   private reads = 0;
   /** Counts the answers that arrived, so that the filter is applied again to each new list. */
@@ -39,8 +41,9 @@ export class RequestsPage {
   readonly filters: Filter[] = ['all', 'mine', 'free', 'wait'];
   /** Undefined until the first answer. */
   readonly list = signal<RequestList | undefined>(undefined);
-  /** Why the list cannot be read; cleared by the next answer. */
+  /** Why the newest read of the list failed; the next list that arrives clears it. */
   readonly readError = signal<ApiError | undefined>(undefined);
+  readonly reading = signal(false);
   readonly takeError = signal<ApiError | undefined>(undefined);
   readonly taking = signal(false);
   readonly query = signal('');
@@ -104,6 +107,12 @@ export class RequestsPage {
     });
   }
 
+  /** Moves to the content. Following the link instead would load the page again and lose its query and state. */
+  skip(event: Event): void {
+    event.preventDefault();
+    this.main().nativeElement.focus();
+  }
+
   useOtherLanguage(event: Event): void {
     event.preventDefault();
     this.pageLanguage.use(this.language() === 'ar' ? 'en' : 'ar');
@@ -124,21 +133,34 @@ export class RequestsPage {
   /** Reads the list. What is on the screen stays until the answer is there. */
   async load(): Promise<void> {
     const read = ++this.reads;
-    const retry = this.readError() !== undefined;
-    this.readError.set(undefined);
+    this.reading.set(true);
     try {
       const list = await listRequests(this.language());
       if (read !== this.reads) return;
+      this.readError.set(undefined);
       this.list.set(list);
       this.arrived.update((n) => n + 1);
-      // The button that was pressed is gone: keep the keyboard on the page.
-      if (retry) this.focusSearch();
     } catch (error) {
       if (read !== this.reads) return;
       const failed = apiError(error);
       this.readError.set(failed);
       this.recorder.report({ code: 'CLIENT_API_FAILED', traceId: failed.traceId, method: 'GET', path: 'requests' }, true);
+    } finally {
+      if (read === this.reads) this.reading.set(false);
     }
+  }
+
+  /**
+   * The Reload button of a failed read. Over a list the button stays until the answer. Without a list the
+   * loading shape takes the place of the failed state, so `main` holds the keyboard meanwhile.
+   */
+  async reload(): Promise<void> {
+    if (!this.list()) {
+      this.main().nativeElement.focus();
+      this.readError.set(undefined);
+    }
+    await this.load();
+    this.focusAfterReload();
   }
 
   search(query: string): void {
@@ -177,9 +199,11 @@ export class RequestsPage {
       await takeRequests(ids);
       const list = this.list()!;
       this.list.set({ ...list, items: list.items.map((item) => (ids.includes(item.id) ? { ...item, assignee: list.me } : item)) });
-      this.pickAll(false);
+      // What was ticked while the take was on its way stays ticked.
+      this.picked.set(new Set([...this.picked()].filter((id) => !ids.includes(id))));
       this.takenCount.set(ids.length);
-      this.focusSearch();
+      // With the last selected row the bar leaves, and the button that was pressed with it.
+      if (!this.selected().length) this.focusSearch();
     } catch (error) {
       const failed = apiError(error);
       this.takeError.set(failed);
@@ -215,6 +239,23 @@ export class RequestsPage {
     const status = STATUS[item.status].name[this.language()];
     const row = `${item.title}${item.number}${item.from}${owner}${status}${this.date(item.replyBy)}`;
     return row.toLowerCase().includes(query);
+  }
+
+  /**
+   * Reload may be gone after the answer, and the keyboard must not be left on `body`: it goes to Reload when the
+   * read failed again, else to the search, else to the content. Somebody who moved on meanwhile stays there.
+   */
+  private focusAfterReload(): void {
+    afterNextRender(
+      () => {
+        const main = this.main().nativeElement;
+        const active = document.activeElement;
+        if (active && active !== document.body && active !== main && !active.matches('[data-reload]')) return;
+        const reload = this.host.nativeElement.querySelector<HTMLElement>('[data-reload]');
+        (reload ?? this.searchField()?.nativeElement ?? main).focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   /** Looked up after the next render, because the field may only just have appeared. */

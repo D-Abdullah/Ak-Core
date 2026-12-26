@@ -151,6 +151,50 @@ test('a failed read keeps the search, and Reload brings the list', async (t) => 
   await settles(() => focused(page), 'Search requests');
 });
 
+test('a failed read over a list says so and keeps the list, and Reload brings it up to date', async (t) => {
+  const { page } = await visit(t);
+  await ready(page);
+  await page.evaluate(() => history.replaceState(null, '', '?mock=slow-error'));
+  // The language switch reads the list again; this time the read fails.
+  await page.locator('.ak-sidebar__foot a').click();
+  const alert = page.getByRole('alert');
+  await alert.filter({ hasText: 'تعذّر تحديث الطلبات' }).waitFor();
+  assert.match(await alert.textContent(), /[0-9a-f]{32}/);
+  assert.equal(await rows(page).count(), 6);
+  const reload = page.getByRole('button', { name: 'أعد التحميل' });
+  await reload.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('[data-reload][aria-busy=true]').waitFor();
+  await page.locator('[data-reload]:not([aria-busy])').waitFor();
+  await settles(async () => (await focused(page)).trim(), 'أعد التحميل');
+  await page.evaluate(() => history.replaceState(null, '', location.pathname));
+  await page.keyboard.press('Enter');
+  await settles(() => alert.count(), 0);
+  await settles(() => focused(page), 'ابحث في الطلبات');
+});
+
+test('a Reload that fails again leaves the keyboard on Reload', async (t) => {
+  const { page } = await visit(t, { query: '?mock=slow-error' });
+  const reload = page.getByRole('button', { name: 'Reload' });
+  await reload.focus();
+  await page.keyboard.press('Enter');
+  // While the list is on its way the loading shape shows, and the keyboard is still on the page.
+  await page.locator('[aria-busy=true] .ak-skeleton').first().waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), 'MAIN');
+  await reload.waitFor();
+  await settles(async () => (await focused(page)).trim(), 'Reload');
+});
+
+test('a Reload that finds no requests leaves the keyboard on the content', async (t) => {
+  const { page } = await visit(t, { query: '?mock=error' });
+  const reload = page.getByRole('button', { name: 'Reload' });
+  await reload.focus();
+  await page.evaluate(() => history.replaceState(null, '', '?mock=empty'));
+  await page.keyboard.press('Enter');
+  await page.getByRole('heading', { name: 'No requests yet' }).waitFor();
+  await settles(() => page.evaluate(() => document.activeElement.tagName), 'MAIN');
+});
+
 test('a failed take says so and keeps the selection', async (t) => {
   const { page } = await visit(t, { query: '?mock=take-error' });
   await ready(page);
@@ -174,12 +218,37 @@ test('a second press while a take is on its way does nothing', async (t) => {
   await page.locator('[data-done]').filter({ hasText: 'You now hold the 1 selected.' }).waitFor();
 });
 
-test('the skip link stays on the page', async (t) => {
-  const { page } = await visit(t);
+test('a selection made while a take is on its way stays', async (t) => {
+  const { page } = await visit(t, { query: '?mock=slow' });
+  await ready(page);
+  await box(page, 1045).check();
+  await page.getByRole('button', { name: 'Take selected' }).click();
+  await page.locator('[data-take][aria-busy=true]').waitFor();
+  await box(page, 1036).check();
+  await page.locator('[data-done]').filter({ hasText: 'You now hold the 1 selected.' }).waitFor();
+  assert.equal(await box(page, 1036).isChecked(), true);
+  assert.equal(await box(page, 1045).isChecked(), false);
+  await settles(() => page.locator('[data-selected-count]').textContent(), '1 selected');
+  // The bar is still there, so the keyboard is not pulled away from the box that was just ticked.
+  assert.equal(await focused(page), 'Select request 1036');
+});
+
+test('the skip link moves the focus and keeps the address and the state of the page', async (t) => {
+  const { page } = await visit(t, { query: '?from=mail' });
   await ready(page);
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
-  assert.equal(new URL(page.url()).pathname, '/requests');
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'requests-main');
+  const search = page.getByRole('searchbox');
+  await search.fill('plates');
+  const address = page.url();
+  await page.locator('.ak-skip-link').focus();
+  await page.keyboard.press('Enter');
+  // A reload of the page would take a moment to show itself.
+  await page.waitForTimeout(700);
+  assert.equal(page.url(), address);
+  assert.equal(new URL(address).search, '?from=mail');
+  assert.equal(await search.inputValue(), 'plates');
   assert.equal(await page.evaluate(() => document.activeElement?.id), 'requests-main');
 });
 
