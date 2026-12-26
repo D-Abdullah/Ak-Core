@@ -26,12 +26,12 @@ Read it this way:
 | | |
 | --- | --- |
 | For | A person with an account who sends something in and follows it |
-| Page cards, in order | `TemplateSignIn`, `TemplateFlow`, `TemplateConfirmation`, `TemplateDashboard`, `TemplateDetail`, `TemplateFlowStates`, `TemplateStates`, `TemplateOnboarding`, `TemplateNotifications`, `TemplateSettings`, `TemplateProfile`, `TemplateSessionExpired`, `TemplateNotFound`, `TemplateServerError` |
+| Page cards, in order | `TemplateSignIn`, `TemplateProduct`, `TemplateCart`, `TemplateFlow`, `TemplateConfirmation`, `TemplateInvoice`, `TemplateEmail`, `TemplateDashboard`, `TemplateDetail`, `TemplateFlowStates`, `TemplateStates`, `TemplateOnboarding`, `TemplateNotifications`, `TemplateSettings`, `TemplateProfile`, `TemplateSessionExpired`, `TemplateNotFound`, `TemplateServerError` |
 | Density | `data-ak-platform="web"`: default, touch on phones |
 | Motion | `standard` |
 | Theme starting point | `regular`, `standard`, motif on |
 | Carried by | `TopNav`, `Stepper`, `FormField`, `FileUpload`, `StatusTag`, `Timeline`, `EmptyState`, `ErrorState`, `InlineMessage`, `Toast` |
-| Leave out | `TemplateChooseTime` without appointments; `TemplateReview` and `TemplateCheckout` when nothing is paid or final; tables made for staff; a dashboard with charts nobody acts on |
+| Leave out | `TemplateProduct`, `TemplateCart` and `TemplateInvoice` when nothing is sold; `TemplateChooseTime` without appointments; `TemplateReview` and `TemplateCheckout` when nothing is paid or final; tables made for staff; a dashboard with charts nobody acts on |
 
 ## Admin back office
 

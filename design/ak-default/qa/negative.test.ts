@@ -512,7 +512,18 @@ const BUILDS: Build[] = [
 ];
 // the tracked file of this repository itself: without the name "AK-Core" in it, the build no longer holds the lists to AK-Core's own
 const OWN: Check = { id: 'SET-OWN', what: 'the settings of this repository are those of AK-Core', check: () => { const s = readSettings(join(ROOT, SETTINGS)); return s.project === 'AK-Core' ? '' : `the project is "${s.project}"`; } };
-const LIST: (Case | Check | Build)[] = [...CASES, ...PARTS, ...CHECKS, ...BUILDS, OWN];
+// the shell of a page cuts what is wider than itself, so the width of the document says nothing about it
+const CUT: Check = { id: 'T37-cut', what: 'theme pages: a part that is wider than its page shell and is cut there', check: async () => {
+  const d = mkdtempSync(join(tmpdir(), 'ak-qa-neg-'));
+  try {
+    for (const f of FILES) { mkdirSync(dirname(join(d, f)), { recursive: true }); copyFileSync(join(ROOT, f), join(d, f)); }
+    symlinkSync(join(HERE, 'node_modules'), join(d, 'qa', 'node_modules'));
+    const f = join(d, 'components', 'bundle.css'); writeFileSync(f, `${readFileSync(f, 'utf8')}\n.ak-com-lines { min-inline-size: 1400px; }\n`);
+    const r = await node(['theme-pages.ts', '--only', 'TemplateCart', '--theme', 'demo-forest'], join(d, 'qa'));
+    return r.status === 1 && /TemplateCart: cut at the edge of the page shell, ul\.ak-com-lines/.test(r.stdout) ? '' : `exit ${r.status}, ${r.stdout.trim().split('\n').slice(0, 3).join(' ')}`;
+  } finally { rmSync(d, { recursive: true, force: true }); }
+} };
+const LIST: (Case | Check | Build)[] = [...CASES, ...PARTS, ...CHECKS, ...BUILDS, OWN, CUT];
 const unknown = (WANTED ?? []).filter((w) => !LIST.some((c) => c.id.startsWith(w))); if (unknown.length) { console.error(`unknown --case: ${unknown.join(', ')}`); process.exit(2); }
 const run = async (c: Case): Promise<{ ok: boolean; got: string }> => {
   const d = mkdtempSync(join(tmpdir(), 'ak-qa-neg-'));
