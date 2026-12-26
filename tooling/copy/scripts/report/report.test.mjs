@@ -805,3 +805,37 @@ describe('more bad input for each cause', () => {
     ok(root, 'client.mjs', 'check');
   });
 });
+
+describe('lessons and what waits for the owner', () => {
+  const log = (root, ...args) => node(root, path.resolve(COPY, '../session/run-log.mjs'), ...args);
+  const status = fs.readFileSync(path.join(COPY, 'edition/files/STATUS.md.tpl'), 'utf8');
+  const lesson = (root, text) => { const r = log(root, 'mistake', '--what', 'w', '--kind', 'retry', '--cause', 'c', '--lesson', text); assert.equal(r.status, 0, r.stderr); };
+
+  it('a lesson logged in one session stands in the next brief and on the progress page', () => {
+    const root = project();
+    assert.match(ok(root, 'progress.mjs'), /Lessons:\n- none/);
+    lesson(root, 'A send needs a key');
+    // Made by the command of the project for a new document, so the index of documents knows it.
+    assert.match(read(root, 'docs/README.md'), /<!-- lessons -->.*LESSONS\.md/);
+    fs.rmSync(path.join(root, '.scratch'), { recursive: true });
+    assert.match(log(root, 'lessons').stdout, /A send needs a key/);
+    assert.match(ok(root, 'progress.mjs'), /Lessons:\n- \d{4}-\d{2}-\d{2} A send needs a key/);
+    for (let i = 1; i <= 5; i++) lesson(root, `lesson ${i}`);
+    const out = ok(root, 'progress.mjs');
+    assert.doesNotMatch(out, /A send needs a key/);
+    assert.match(out, /- 1 older in docs\/13-operations\/LESSONS\.md/);
+  });
+
+  it('lists the open items of the owner, and never says "nothing" for a page that is missing or not filled in', () => {
+    const root = project();
+    const owner = () => unchanged(root, () => ok(root, 'progress.mjs')).match(/Waiting for the owner:\n([\s\S]*?)\n\n/)[1];
+    assert.match(owner(), /^- unknown: STATUS\.md has no section/);
+    write(root, 'STATUS.md', status);
+    assert.equal(owner(), '- unknown: the table in STATUS.md is not filled in yet');
+    const row = status.match(/^\| 1 \| \[\[FILL.*$/m)[0];
+    write(root, 'STATUS.md', status.replace(row, '| 1 | Approve the database design | The API waits |\n| 2 | Buy the domain | |'));
+    assert.equal(owner(), '- Approve the database design (The API waits)\n- Buy the domain');
+    write(root, 'STATUS.md', status.replace(`${row}\n`, ''));
+    assert.equal(owner(), '- nothing');
+  });
+});
