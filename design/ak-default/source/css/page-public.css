@@ -12,7 +12,7 @@
 .ak-pub-title { font-weight: var(--font-weight-bold); }
 /* Large text on a narrow phone: the longest word of the pricing headline still fits, and the answer may break where it must */
 .ak-pub-finder h1 { justify-self: stretch; }
-@media (max-width: {bp-xs-down}) { .ak-pub-finder h1 { font-size: min(var(--font-size-display-lg), var(--space-48)); } .ak-pub-finder:lang(ar) h1 { font-size: min(var(--font-size-display-lg-ar), var(--space-48)); } }
+@media (max-width: {bp-xs-down}) { .ak-pub-finder h1 { font-size: min(var(--font-size-display-lg), var(--space-48)); } .ak-pub-finder:lang(ar) h1 { font-size: min(var(--font-size-display-lg-ar), var(--space-48)); } .ak-pub-answer h2 { font-size: min(var(--font-size-heading-xl), var(--space-40)); } }
 .ak-pub-answer, .ak-pub-totals { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
 .ak-pub-h2 { font-weight: var(--font-weight-semibold); }
 .ak-pub-lead { color: var(--color-text-secondary); max-inline-size: var(--container-prose); }
