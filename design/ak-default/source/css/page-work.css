@@ -3,7 +3,10 @@
 
 /* The admin shell of these pages: the column may shrink, so a long line never widens the page. */
 .ak-wrk > .ak-shell__main { grid-template-columns: minmax(0, 1fr); }
-.ak-wrk-head { display: grid; gap: var(--space-4); min-inline-size: 0; }
+/* Large text on a narrow phone: a long word breaks and a wide control scrolls, so the page never moves sideways. */
+.ak-wrk-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-inline-size: 0; overflow-wrap: anywhere; }
+.ak-wrk-tools > fieldset { min-inline-size: 0; max-inline-size: 100%; overflow-x: auto; }
+.ak-wrk-col > .ak-tabs__list { min-inline-size: 0; overflow-x: auto; }
 .ak-wrk-head > * { margin: 0; }
 .ak-wrk-head__sub { color: var(--color-text-secondary); }
 
