@@ -12,6 +12,9 @@ Start with its rows marked **Action**.
   markup of the Hero card again.
 - **Many sizes and layouts change.** Display and heading type has new sizes, and Arabic headlines use IBM Plex Sans Arabic instead of Amiri.
   Tests of your own may need new assertions.
+- **Also act on:** font files and their names, the menu button of TopNav below 1024 px, legends of areas and bars, Angular icons without the
+  inlined sprite, and an Expo `AkTheme` that you build yourself. The guide also has rows for copied brand files, charts, Arabic headlines in
+  Amiri and builds from the source of the system.
 - No token is removed or renamed.
 
 ## What is new

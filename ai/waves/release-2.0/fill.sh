@@ -6,7 +6,10 @@
 set -euo pipefail
 refuse() { echo "fill: $1" >&2; exit 1; }
 [[ $# == 1 ]] || { echo "usage: bash ai/waves/release-2.0/fill.sh <release commit>" >&2; exit 2; }
-HERE="$(cd -- "$(dirname -- "$0")" && pwd -P)"
+SCRIPT="${BASH_SOURCE[0]}"
+FOLDER="${SCRIPT%/*}"
+[[ "$FOLDER" != "$SCRIPT" ]] || FOLDER=.
+HERE="$(cd -- "$FOLDER" && pwd -P)"
 ROOT="$(git -C "$HERE" rev-parse --show-toplevel)"
 C="$(git -C "$ROOT" rev-parse --verify -q "$1^{commit}")" || refuse "$1 is not a commit of this repository"
 TREE="$(git -C "$ROOT" rev-parse "${C}:design/ak-default")"
@@ -30,18 +33,51 @@ process.exitCode = problems.length ? 1 : 0;
 JS
 node "$T/approved.mjs" || refuse "that commit does not hold the approval of 2.0.0"
 
-# A published file must not say that this version waits.
-texts=(README.md governance/migration.md governance/governance.md governance/phone-test.md foundations/06-component-inventory.md tokens.json)
-if git -C "$ROOT" grep -n -I -i -E 'not released yet|pending owner approval' "$C" -- "${texts[@]/#/design/ak-default/}" | cut -c1-200 >&2; then
-  refuse "the lines above still say that 2.0.0 waits"
-fi
+# No text may still say that 2.0.0 waits. Older sections of the change log, the QA report and the migration guide tell what was true then,
+# so only the part about this version is read there:
+#   all       the whole file, which describes the present
+#   first     CHANGELOG.md up to its second "## [" heading
+#   section   from the heading that starts with the given text to the next "## " heading
+#   lines     only the lines that name 2.0 or the placeholder for the version
+WAITS='not released yet|not yet released|IMPLEMENTED, not released|has not approved|not yet approved|owner approves the release'
+WAITS+='|1\.0\.1`? is the last release|last release of AK Default is 1\.0\.1|last released version is( 1\.0\.1|$)'
+WAITS+='|release candidate, pending|pending owner approval|## \[Unreleased\].*AK Default 2\.0'
+DS=design/ak-default
+texts=(
+  "all README.md" "all STATUS.md" "first CHANGELOG.md" "all design/README.md" "all $DS/README.md"
+  "lines $DS/governance/governance.md" "lines $DS/source/templates/gov.md.tpl" "section $DS/governance/migration.md ## 1.0.1 → 2.0.0"
+  "all $DS/governance/phone-test.md" "section $DS/governance/qa-report.md ## 21. " "all $DS/foundations/06-component-inventory.md"
+  "all $DS/exports/prompt-digest.txt" "all $DS/tokens.json"
+)
+found=0
+for entry in "${texts[@]}"; do
+  read -r how file start <<< "$entry"
+  git -C "$ROOT" show "${C}:$file" > "$T/text"
+  case "$how" in
+    all) cp "$T/text" "$T/part" ;;
+    first) awk '/^## \[/ && ++n == 2 { exit } { print }' "$T/text" > "$T/part" ;;
+    section) awk -v start="$start" 'index($0, start) == 1 { on = 1; print; next } on && /^## / { exit } on' "$T/text" > "$T/part"
+      [[ -s "$T/part" ]] || refuse "$file has no section that starts \"$start\"" ;;
+    lines) awk '/2\.0|\{\{VERSION\}\}/' "$T/text" > "$T/part" ;;
+  esac
+  status=0
+  hits="$(grep -n -i -E -- "$WAITS" "$T/part")" || status=$?
+  (( status < 2 )) || refuse "grep failed on $file"
+  if (( status == 0 )); then
+    found=1
+    while IFS= read -r hit; do printf '%s: %.160s\n' "$file" "$hit" >&2; done <<< "$hits"
+  fi
+done
+(( found == 0 )) || refuse "the lines above still say that 2.0.0 waits"
 
 OUT="$ROOT/.scratch/release-2.0"
 mkdir -p "$OUT"
 sed -e "s/^  REL=@RELEASE_COMMIT@\$/  REL=$C/" -e "s/^  TREE=@DESIGN_TREE@\$/  TREE=$TREE/" -e "s/^  NOTES=@NOTES_BLOB@\$/  NOTES=$NOTES/" \
   "$HERE/owner-release.md" > "$OUT/owner-release.md"
-if grep -n -E '^  [A-Z]+=@' "$OUT/owner-release.md" >&2; then refuse "a placeholder is left"; fi
+status=0
+left="$(grep -n -E '^  [A-Z]+=@' "$OUT/owner-release.md")" || status=$?
+(( status == 1 )) || refuse "a placeholder is left: $left"
 echo "release commit  $C"
 echo "design tree     $TREE"
 echo "release notes   $NOTES"
-echo "copy the blocks from $OUT/owner-release.md"
+echo "copy blocks 1 and 2 from $OUT/owner-release.md"

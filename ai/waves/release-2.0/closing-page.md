@@ -36,14 +36,14 @@ Write no plan and no code before I have answered.
 | Firefox, Safari, screen readers, a device run of the Angular and Expo kits | No release named: do it in the project, before its first release |
 | An Angular link with a click handler does not open when it is clicked before hydration | A limit of Angular; no release named |
 | The sample application has no sign-in and no production setup (`apps/README.md`, "Not set up yet") | In the project |
-| A rule on GitHub that protects release tags of AK-Core | Backlog, your setting |
 
 ## What only you can do
 
 - Approve: the release, the scope, the design, the database, money.
 - Merge pull requests, sign and publish releases, create the repository and set who has access.
 - Put secrets into the keyring or the secret store. No agent gets them and no file holds them.
-- Run the checks that only a person may run: the phone test, and `test-agent-setup.sh`.
+- Run the checks that only a person may run: the phone test, and `tooling/tests/test-agent-setup.sh` (in AK-Core, not in the copy).
 - Apply a patch to a protected file.
+- In AK-Core, on GitHub: add a rule that protects the release tags `ak-default-v*` against change and deletion. The release does not wait for it.
 - Decide the licence of the project with a lawyer.
 - Send the report to the client.
