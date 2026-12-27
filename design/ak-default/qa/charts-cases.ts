@@ -263,6 +263,26 @@ async function tableCases(open: any, check: Check, settle: (p: any) => Promise<u
     await p.close();
   }
 
+  // A month of days on a phone: a name has less than a line of room, so names are left out on purpose. Those that stay are whole, level, evenly spaced and start with the first day.
+  for (const lang of ['en', 'ar'] as const) for (const width of [390, 320]) {
+    const days = Array.from({ length: 31 }, (_, i) => String(i + 1));
+    const { p, errors } = await open(lang, {}, [figure('bar', 'month', ['Day', 'Total'], days.map((d, i) => [d, String(120 + i * 7)]))]);
+    await p.setViewportSize({ width, height: 800 });
+    await p.waitForTimeout(150); await settle(p);
+    const got = await p.evaluate(() => {
+      const dom = (window as any).charts[0].instance.getDom(), box = dom.getBoundingClientRect(), all = [...dom.querySelectorAll('svg text')] as SVGTextElement[];
+      const low = Math.max(...all.map((t) => t.getBoundingClientRect().bottom)); // the axis is the lowest line of text
+      const shown = all.filter((t) => low - t.getBoundingClientRect().bottom < 3).map((t) => { const r = t.getBoundingClientRect(); return { day: Number(t.textContent), left: r.left, right: r.right, x: (r.left + r.right) / 2, level: Math.abs(t.getScreenCTM()!.b) < 0.01, inside: r.left >= box.left - 1 && r.right <= box.right + 1 }; }).sort((a, b) => a.day - b.day);
+      return { shown, rows: document.querySelectorAll('.ak-chart__data tbody tr').length };
+    });
+    const names = got.shown.map((s: any) => s.day), step = names[1] - names[0], gaps = got.shown.slice(1).map((s: any, i: number) => Math.abs(s.x - got.shown[i].x));
+    const apart = got.shown.slice(1).every((s: any, i: number) => (lang === 'ar' ? got.shown[i].left - s.right : s.left - got.shown[i].right) > 0);
+    check('T2.3', `${lang}: ${width} px: a month of days names evenly spaced days from the first to one of the last, whole, and the table has all`,
+      names.length >= 6 && names[0] === 1 && 31 - names.at(-1)! < step && names.slice(1).every((d: number, i: number) => d - names[i] === step) && Math.max(...gaps) - Math.min(...gaps) < 1.5
+      && apart && got.shown.every((s: any) => s.level && s.inside) && got.rows === 31 && !errors.length, { names, gaps: gaps.map(Math.round), apart, rows: got.rows, errors });
+    await p.close();
+  }
+
   // Long names on a phone: they end in an ellipsis inside the picture, and the bars keep a good part of the height.
   const LONG = {
     en: ['Requests for the reading room and the exhibition', 'Repairs of the lighting on the second floor', 'Questions about the opening hours in summer', 'Loans between the branches of the library', 'Short name'],

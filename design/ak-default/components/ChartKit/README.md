@@ -30,6 +30,7 @@ Charts (bar, line, area, donut, sparkline) as static SVG that is there without s
 | loading | Skeleton in chart shape. |
 | empty | Axis + sentence. |
 | error | Message + reload, filters kept. |
+| many values on a phone | With a month of days the axis names every second or third day, at even distances from the first. This is intended: the tooltip, the announcement and the table have every day. |
 | cannot be drawn | A value in the table cannot be read, or a donut has a negative part: no drawing, the table is open and one sentence says so; the console names row and column. |
 
 **Accessibility** — Role: img (static) or application (adapter), + table alternative Keyboard: Adapter: Tab to the plot; Left and Right move along the values the way the chart runs, Up and Down change the series, Home and End jump, Escape closes the tooltip. The table view is always reachable. Screen reader: Title + summary; table for values.

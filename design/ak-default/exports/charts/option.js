@@ -119,7 +119,10 @@ export function buildOption(spec, theme, view = {}) {
   const names = spec.categories.map((name, i) => String(spec.shortCategories?.[i] || name));
   const measure = view.textWidth ?? ((label) => label.length * theme.fontSize * 0.6);
   const place = view.width ? (view.width - 16 - (labelled ? 0 : 48)) / names.length : Infinity;
-  const turned = !spark && place >= theme.fontSize * 1.5 && names.some((label) => measure(label) + 8 > place);
+  // One name in how many has room, with 30% of its width between two of them. Left to itself the library can take one too many and
+  // then hides what overlaps, which leaves uneven gaps. Where the width is only an estimate, it may still hide a name.
+  const widest = Math.max(...names.map(measure)), step = Math.max(1, Math.ceil(widest * 1.3 / place));
+  const turned = !spark && place >= theme.fontSize * 1.5 && widest + 8 > place;
   // With several lines each is also named beside its last value, so that the legend is not the only way to tell them apart.
   // The formatter is a function: as a string, braces in a name would be read as a template.
   const named = (s, i) => {
@@ -137,7 +140,7 @@ export function buildOption(spec, theme, view = {}) {
       type: 'category', data: spec.categories, inverse: rtl, show: !spark, boundaryGap: bar,
       axisLine: { lineStyle: line }, axisTick: { show: false },
       // Short names keep more of the axis named on a phone; the tooltip, the status and the table use the full ones.
-      axisLabel: { ...text, ...(turned ? { interval: 0, rotate: rtl ? -45 : 45, width: Math.min(theme.fontSize * 12, view.width * 0.4), overflow: 'truncate', ellipsis: '…\u200f' } : { hideOverlap: true }), formatter: (value, i) => spec.shortCategories?.[i] || value },
+      axisLabel: { ...text, ...(turned ? { interval: 0, rotate: rtl ? -45 : 45, width: Math.min(theme.fontSize * 12, view.width * 0.4), overflow: 'truncate', ellipsis: '…\u200f' } : step > 1 ? { hideOverlap: !view.textWidth, interval: step - 1 } : { hideOverlap: true }), formatter: (value, i) => spec.shortCategories?.[i] || value },
     },
     yAxis: {
       type: 'value', show: !spark && !labelled, position: rtl ? 'right' : 'left', scale: spark,
