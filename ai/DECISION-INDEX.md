@@ -71,7 +71,7 @@ and `docs/adr/`. Who decided is written there: some rows are an agent's choice. 
 - English is formatted as `en-GB`, Arabic as `ar-EG` with Western digits ([DS-50](../design/ak-default/governance/finding-codes.md)).
 - Minimum browsers: Chrome and Edge 123, Safari 17.5, Firefox 125; a calendar day may be under 48px on a narrow phone ([PD-039](DECISIONS.md)).
 - A product changes a brand layer, not a hand-made token file ([PD-067](DECISIONS.md)).
-- Page speed is measured compressed; the APCA package is test-only, never fails a build and stays out of the copy ([PD-167](DECISIONS.md)).
+- Page speed is measured compressed ([PD-167](DECISIONS.md), rule 1; rule 2 is replaced by PD-188).
 - The bold home page is in; the owner can still pick the calm one, kept on its own branch ([PD-168](DECISIONS.md)).
 
 ## Release of 2.0 (2026-12-27)
@@ -79,7 +79,9 @@ and `docs/adr/`. Who decided is written there: some rows are an agent's choice. 
 - Phone test acceptable, home page Bold, two more protected paths, what happens to old files ([PD-182](DECISIONS.md)).
 - The screen-reader pass is no release condition; replaces PD-081 ([PD-183](DECISIONS.md)).
 - The whole repository is open source under MIT; replaces PD-147 ([PD-184](DECISIONS.md)).
-- No APCA code in what is shipped; the code of conduct names GitHub only ([PD-185](DECISIONS.md)).
+- No APCA code, report or package anywhere; replaces the test-only rule of PD-167 and PD-185 ([PD-188](DECISIONS.md)). The code of conduct names GitHub only ([PD-185](DECISIONS.md)).
+- Ten accessibility and Arabic findings are fixed before the release, the temporary Arabic font waits for 2.0.1 ([PD-187](DECISIONS.md)).
+- No full texts of other companies in the current files; links, dates and facts stay ([PD-189](DECISIONS.md)).
 
 ## Documents and specification
 
