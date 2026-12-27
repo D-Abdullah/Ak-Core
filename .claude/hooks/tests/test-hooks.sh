@@ -313,10 +313,12 @@ wt="$(mktemp -d)" || exit 1; mkdir -p "$wt/w/.claude/hooks" "$wt/w/design/ak-def
 echo 'gitdir: /nowhere' > "$wt/w/.git"
 for b in "$ROOT" "$ROOT/.claude/worktrees/not-there-yet" "$wt/w"; do
   for p in AGENTS.md CLAUDE.md .claude/settings.json .claude/settings.local.json .claude/hooks/guard-paths.sh \
-    .claude/hooks/tests/new.sh governance/x.md .github/CODEOWNERS .github/workflows/ci.yml docs/../AGENTS.md; do path_case 2 "$b/$p"; done
+    .claude/hooks/tests/new.sh governance/x.md .github/CODEOWNERS .github/workflows/ci.yml docs/../AGENTS.md \
+    tooling/session/quick-check.mjs tooling/session/new.mjs .claude/skills/ak-plan/plan.mjs; do path_case 2 "$b/$p"; done
   for p in design/ak-default/governance/qa-report.md tooling/claude/project/settings.delta.json \
     tooling/claude/project/agents/codex-dispatcher.md tooling/claude/global/hooks/guard-bash.sh docs/AGENTS.md \
-    .claude/skills/ak/SKILL.md; do path_case 0 "$b/$p"; done
+    .claude/skills/ak/SKILL.md .claude/skills/ak-plan/SKILL.md tooling/claude/project/skills/ak-plan/plan.mjs \
+    docs/tooling/session/x.mjs; do path_case 0 "$b/$p"; done
 done
 # A `.git` in a folder below does not hide the real root.
 touch "$wt/w/.claude/.git"; path_case 2 "$wt/w/.claude/hooks/lib.sh"
