@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ak-illustration" viewBox="0 0 240 180" width="240" height="180" fill="none" stroke-width="var(--size-stroke-icon)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-ak-mirror="">
+  <!-- Wall, and daylight from a window -->
+  <rect fill="var(--color-bg-surface-sunken)" x="24" y="8" width="192" height="144" rx="8"/>
+  <path fill="var(--color-bg-surface-raised)" d="M36 18l56 28v44l-56-28zM100 50l56 28v44l-56-28zM36 74l56 28v44l-56-28zM100 106l56 28v18h-52l-4-2z"/>
+  <!-- Tube that takes the sheet -->
+  <path fill="var(--color-bg-surface-raised)" stroke="var(--color-text-primary)" d="M106 8h28v30l8 16h-44l8-16z"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M126 8h8v30l8 16h-8l-8-16z"/>
+  <rect fill="var(--color-signature-fill)" stroke="var(--color-text-primary)" x="102" y="18" width="36" height="10" rx="2"/>
+  <path stroke="var(--color-text-primary)" d="M88 8h64"/>
+  <!-- The request, on its way into the counter -->
+  <path fill="var(--color-action-primary-bg)" d="M94 66h40l12 12v58h-52z"/>
+  <path stroke="var(--color-text-on-accent)" d="M134 66v12h12M104 90h32M104 100h32M104 110h20"/>
+  <!-- Counter with its slot -->
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-text-primary)" x="64" y="120" width="112" height="32" rx="2"/>
+  <rect fill="var(--color-bg-surface-sunken)" stroke="var(--color-border-strong)" x="84" y="120" width="72" height="6"/>
+  <path stroke="var(--color-text-primary)" d="M108 138h24"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M176 128l12 10v14h-12z"/>
+  <!-- Table -->
+  <rect fill="var(--color-accent-subtle)" x="0" y="152" width="240" height="16"/>
+  <rect fill="var(--color-scrim)" fill-opacity="0.16" x="0" y="152" width="240" height="4"/>
+  <path stroke="var(--color-text-primary)" d="M0 152h240"/>
+</svg>

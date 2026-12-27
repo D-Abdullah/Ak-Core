@@ -1,0 +1,188 @@
+- region "العربية":
+  - paragraph: قالب صفحة قانونية
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatelegal-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - heading "الخصوصية" [level=1]
+    - paragraph: ما الذي نعرفه عنك، ولماذا، ومتى نحذفه.
+    - paragraph:
+      - text: "آخر تعديل:"
+      - time: 1 مارس 2027
+      - text: · نص للعرض، وليس نصًا قانونيًا. الملخصات للتوضيح، والنص الكامل هو المعتمد.
+    - navigation "محتويات الصفحة":
+      - paragraph: محتويات الصفحة
+      - list:
+        - listitem:
+          - link "ما الذي نجمعه":
+            - /url: "#templatelegal-ar-one"
+        - listitem:
+          - link "لماذا نستخدمه":
+            - /url: "#templatelegal-ar-two"
+        - listitem:
+          - link "مَن يراه":
+            - /url: "#templatelegal-ar-three"
+        - listitem:
+          - link "كم نحتفظ به":
+            - /url: "#templatelegal-ar-four"
+        - listitem:
+          - link "حقوقك":
+            - /url: "#templatelegal-ar-five"
+    - region "ما الذي نجمعه":
+      - heading "ما الذي نجمعه" [level=2]
+      - note "باختصار":
+        - paragraph: باختصار
+        - paragraph: نجمع اسمك وبريدك الإلكتروني وما تضيفه إلى طلباتك من نصوص ومستندات.
+      - paragraph: عند إنشاء الحساب نسجّل الاسم والبريد الإلكتروني. وعند استخدام المنتج نحفظ الطلبات والتعليقات والمستندات التي تضيفها، مع تاريخ كل إضافة.
+      - paragraph: كما نسجّل معلومات تقنية لازمة للتشغيل، مثل وقت الدخول ونوع المتصفح.
+    - region "لماذا نستخدمه":
+      - heading "لماذا نستخدمه" [level=2]
+      - note "باختصار":
+        - paragraph: باختصار
+        - paragraph: لتشغيل الخدمة وإرسال ما يخص طلباتك. لا نبيع بياناتك.
+      - paragraph: نستخدم البيانات لعرض طلباتك، وإشعارك بالردود والمواعيد، وحماية الحساب من الدخول غير المصرّح به.
+      - paragraph: لا نبيع البيانات ولا نؤجّرها، ولا نستخدم محتوى مستنداتك في الإعلان.
+    - region "مَن يراه":
+      - heading "مَن يراه" [level=2]
+      - note "باختصار":
+        - paragraph: باختصار
+        - paragraph: أعضاء فريقك ومن تدعوه، وعدد محدود من فريقنا عند طلب المساعدة.
+      - paragraph: يرى الطلب أعضاء المشروع ومن تدعوه إليه. ويطّلع فريق المساعدة على ما يلزم لحل مشكلة أبلغت عنها، ويُسجَّل هذا الاطّلاع.
+      - paragraph: تعمل معنا شركات تقدّم الاستضافة والبريد، وتعالج البيانات بتعليماتنا فقط.
+    - region "كم نحتفظ به":
+      - heading "كم نحتفظ به" [level=2]
+      - note "باختصار":
+        - paragraph: باختصار
+        - paragraph: طوال وجود الحساب، ثم يُحذف خلال 30 يومًا من إغلاقه.
+      - paragraph: نحتفظ بالبيانات ما دام الحساب قائمًا. وبعد إغلاقه نحذفها خلال 30 يومًا، إلا ما يُلزمنا القانون بحفظه، مثل الفواتير.
+    - region "حقوقك":
+      - heading "حقوقك" [level=2]
+      - note "باختصار":
+        - paragraph: باختصار
+        - paragraph: يمكنك الاطّلاع على بياناتك وتصحيحها وتصديرها وحذفها.
+      - paragraph: يمكنك طلب نسخة من بياناتك أو تصحيحها أو حذفها من إعدادات الحساب، أو بمراسلتنا. ونرد خلال 30 يومًا.
+    - paragraph:
+      - text: سؤال عن بياناتك؟
+      - link "تواصل معنا":
+        - /url: "#"
+  - text: © 2027 اسم العلامة
+  - link "الأسعار":
+    - /url: "#"
+  - link "من نحن":
+    - /url: "#"
+  - link "المدونة":
+    - /url: "#"
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Legal page template
+  - link "Skip to content":
+    - /url: "#templatelegal-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - heading "Privacy" [level=1]
+    - paragraph: What we know about you, why, and when we delete it.
+    - paragraph:
+      - text: Last changed
+      - time: 1 Mar 2027
+      - text: · Sample text, not legal wording. The summaries help you read; the full text is what counts.
+    - navigation "On this page":
+      - paragraph: On this page
+      - list:
+        - listitem:
+          - link "What we collect":
+            - /url: "#templatelegal-en-one"
+        - listitem:
+          - link "Why we use it":
+            - /url: "#templatelegal-en-two"
+        - listitem:
+          - link "Who can see it":
+            - /url: "#templatelegal-en-three"
+        - listitem:
+          - link "How long we keep it":
+            - /url: "#templatelegal-en-four"
+        - listitem:
+          - link "Your rights":
+            - /url: "#templatelegal-en-five"
+    - region "What we collect":
+      - heading "What we collect" [level=2]
+      - note "In short":
+        - paragraph: In short
+        - paragraph: Your name, your email and what you put into requests.
+      - paragraph: When you create an account we record your name and email address. While you use the product we keep the requests, comments and documents you add, with the date of each.
+      - paragraph: We also record the technical details needed to run the service, such as sign-in times and browser type.
+    - region "Why we use it":
+      - heading "Why we use it" [level=2]
+      - note "In short":
+        - paragraph: In short
+        - paragraph: To run the service and tell you about your requests. We do not sell it.
+      - paragraph: We use the data to show your requests, tell you about replies and dates, and protect your account against sign-ins you did not make.
+      - paragraph: We do not sell or rent it, and we do not use the content of your documents for advertising.
+    - region "Who can see it":
+      - heading "Who can see it" [level=2]
+      - note "In short":
+        - paragraph: In short
+        - paragraph: Your team, the people you invite, and our support when you ask.
+      - paragraph: A request is seen by the members of its project and anyone you invite to it. Our support team looks only at what is needed for a problem you reported, and that access is recorded.
+      - paragraph: Hosting and email providers work for us and handle data only on our instructions.
+    - region "How long we keep it":
+      - heading "How long we keep it" [level=2]
+      - note "In short":
+        - paragraph: In short
+        - paragraph: While the account exists, then deleted within 30 days.
+      - paragraph: We keep the data while the account exists. After you close it we delete the data within 30 days, except what the law requires us to keep, such as invoices.
+    - region "Your rights":
+      - heading "Your rights" [level=2]
+      - note "In short":
+        - paragraph: In short
+        - paragraph: See, correct, export or delete your data.
+      - paragraph: You can ask for a copy of your data, correct it or delete it in your account settings, or by writing to us. We reply within 30 days.
+    - paragraph:
+      - text: A question about your data?
+      - link "Contact us":
+        - /url: "#"
+  - text: © 2027 Brand name
+  - link "Pricing":
+    - /url: "#"
+  - link "About":
+    - /url: "#"
+  - link "Blog":
+    - /url: "#"
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

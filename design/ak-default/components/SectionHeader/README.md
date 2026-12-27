@@ -10,6 +10,7 @@ Opens a page section: overline, heading, one-sentence lead, optional link.
 | --- | --- |
 | start | Default. |
 | center | Short promotional sections only. |
+| motion | The section comes in with .ak-reveal, its items follow with .ak-stagger; data-ak-motion sets the level. No script needed, still under reduced motion. |
 
 **Attributes**
 

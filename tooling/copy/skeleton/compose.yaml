@@ -1,0 +1,4 @@
+# Entry point of the local stack, so that `docker compose up --build --wait` works in the root of the project.
+# Settings come from the environment or from a .env file beside this file; every one has a local default.
+include:
+  - infra/docker/compose.local.yml

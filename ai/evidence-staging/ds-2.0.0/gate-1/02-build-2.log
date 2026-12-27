@@ -1,0 +1,4 @@
+# 2026-12-26T14:23:33Z step=02-build-2 dir=ds
+$ node source/build.ts
+OK 2.0.0: 324 color tokens, 125 pairs × 4 modes (+ demo-aubergine, demo-forest), CVD ok, tiers ok, lint ok, 147 component previews, 75 icons; settings of AK-Core, domain words on (49 English)
+exit=0

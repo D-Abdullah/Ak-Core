@@ -11,5 +11,5 @@
     "allowImportingTsExtensions": true,
     "types": []
   },
-  "include": ["src", "../../exports/expo/theme.ts"]
+  "include": ["src", "check", "../../exports/expo/theme.ts"]
 }

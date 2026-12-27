@@ -6,6 +6,8 @@ export type AkToastTone = 'success' | 'info' | 'warning' | 'danger';
 export interface AkToast { id: number; tone: AkToastTone; text: string; action?: { label: string; run: () => void }; timeoutMs: number }
 /** The largest `timeoutMs` (the setTimeout maximum). It means: no countdown, the toast stays until it is closed (R3 P3-04). */
 const KEEP_MS = 2_147_483_647;
+/** Sprite icon of each tone, as on the web: the tone is not carried by colour alone. */
+const ICONS: Record<AkToastTone, string> = { success: 'check-circle', info: 'info', warning: 'alert-triangle', danger: 'alert-octagon' };
 
 /**
  * Toasts (ui-ux-passive): never take focus; polite live region (assertive only for danger);
@@ -60,6 +62,7 @@ export class AkToasts {
       @for (t of toasts.items(); track t.id) {
         @if (t.tone !== 'danger') {
           <div class="ak-toast" [attr.data-tone]="t.tone" (mouseenter)="hold(t, 'hover', true)" (mouseleave)="hold(t, 'hover', false)" (focusin)="hold(t, 'focus', true)" (focusout)="hold(t, 'focus', false)" (keydown.escape)="escape(t.id, $event)">
+            <svg class="ak-icon" aria-hidden="true" focusable="false"><use [attr.href]="iconOf(t.tone)" /></svg>
             <div class="ak-toast__body body-sm"><p>{{ t.text }}</p></div>
             <div class="ak-toast__actions">
               @if (t.action; as a) { <button akButton size="sm" variant="ghost" type="button" (click)="a.run(); close(t.id)">{{ a.label }}</button> }
@@ -73,6 +76,7 @@ export class AkToasts {
       @for (t of toasts.items(); track t.id) {
         @if (t.tone === 'danger') {
           <div class="ak-toast" data-tone="danger" (keydown.escape)="escape(t.id, $event)">
+            <svg class="ak-icon" aria-hidden="true" focusable="false"><use [attr.href]="iconOf(t.tone)" /></svg>
             <div class="ak-toast__body body-sm"><p>{{ t.text }}</p></div>
             <div class="ak-toast__actions">
               @if (t.action; as a) { <button akButton size="sm" variant="ghost" type="button" (click)="a.run(); close(t.id)">{{ a.label }}</button> }
@@ -87,6 +91,7 @@ export class AkToastRegion {
   /** Both defaults follow LOCALE_ID (Arabic or English); pass them for any other language. */
   readonly label = input(akText('Notifications', 'الإشعارات'));
   readonly closeLabel = input(akText('Dismiss notification', 'إغلاق الإشعار'));
+  protected iconOf(tone: AkToastTone): string { return `#ak-icon-${ICONS[tone]}`; }
   private readonly held = new Map<number, Set<'hover' | 'focus'>>();
   /** Pause while the pointer OR keyboard focus is inside; resume only when both have left (round 8, T-26). */
   protected hold(t: AkToast, why: 'hover' | 'focus', on: boolean): void {

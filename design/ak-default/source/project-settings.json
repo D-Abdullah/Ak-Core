@@ -1,0 +1,31 @@
+{
+  "project": "AK-Core",
+  "productName": "AK Default",
+  "currency": "XXX",
+  "locales": {
+    "arabic": "ar-EG",
+    "english": "en-GB",
+    "table": ["ar-EG", "ar-SA", "ar-AE", "en-US", "en-GB"]
+  },
+  "pendingReleaseStatus": "IMPLEMENTED, release candidate, pending owner approval (D-07)",
+  "bannedWords": [
+    { "term": "Deposit", "pattern": "\\bDeposit\\b" },
+    { "term": "العربون", "pattern": "العربون" },
+    { "term": "Are you sure", "pattern": "Are you sure", "flags": "i" },
+    { "term": "OK", "pattern": "^OK$" },
+    { "term": "Visa", "pattern": "\\bVisa\\b" },
+    { "term": "Mastercard", "pattern": "Mastercard" },
+    { "term": "WhatsApp", "pattern": "WhatsApp" },
+    { "term": "واتساب", "pattern": "واتساب" },
+    { "term": "ادفع", "pattern": "ادفع(?!\\p{L})", "flags": "u" },
+    { "term": "Create request", "pattern": "Create (?:[\\p{L}\\p{N}'’-]+ ){0,3}[Rr]equest(?!\\p{L})", "flags": "u" },
+    { "term": "Reset filters", "pattern": "Reset (?:[\\p{L}\\p{N}'’-]+ ){0,3}[Ff]ilters?(?!\\p{L})", "flags": "u" }
+  ],
+  "domainWords": {
+    "english": ["book", "books", "booked", "booking", "bookings", "rebook", "venue", "venues", "hall", "halls", "guest", "guests", "wedding", "weddings", "event", "events", "catering", "buffet", "buffets", "banquet", "banquets", "ceremony", "ceremonies", "rsvp", "rsvps", "attendee", "attendees", "hospitality", "reservation", "reservations", "capacity", "capacities", "availability", "availabilities", "cancellation", "cancellations", "per unit", "gold", "platinum", "cairo", "zamalek", "maadi", "heliopolis", "giza", "alexandria", "nile", "egp", "egypt", "egyptian"],
+    "arabicNouns": ["حجز", "حجوزات", "محجوز", "قاعة", "قاعات", "قاعتين", "قاعتان", "ضيف", "ضيوف", "ضيافة", "زفاف", "مناسبة", "مناسبات", "فعالية", "فعاليات", "بوفيه", "سعة", "القاهرة", "الزمالك", "المعادي", "النيل", "الاسكندرية", "اسكندرية", "الجيزة", "هليوبوليس", "جنيه", "ذهبي", "بلاتيني"],
+    "arabicNounsWithArticle": ["توفر", "توافر"],
+    "arabicVerbs": ["حجز"],
+    "patterns": ["choose-a-time", "reserve-booking-sense", "egyptian-pound", "egypt-phone", "for-the-unit", "per-unit", "holds-so-many", "keep-me-a-place", "cancellation-policy", "free-cancellation", "pick-a-time-arabic", "egypt-arabic", "egyptian-pound-arabic"]
+  }
+}

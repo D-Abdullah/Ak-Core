@@ -12,7 +12,7 @@
 .ak-reqs > li[data-met] > .ak-icon { color: var(--color-feedback-success-icon); }
 
 /* ── Number stepper ── */
-.ak-numstep { display: inline-flex; align-items: stretch; padding: 0; overflow: clip; overflow-clip-margin: border-box; inline-size: auto; max-inline-size: 100%; } /* D-10 round-3 review fixes: clipped at the border edge, so the buttons' hit area spans the full control height */
+.ak-numstep { display: inline-flex; align-items: stretch; padding: 0; overflow: clip; overflow-clip-margin: border-box; inline-size: auto; max-inline-size: 100%; } /* clipped at the border edge, so the buttons' hit area spans the full control height */
 .ak-numstep > input { text-align: center; font-variant-numeric: tabular-nums; inline-size: calc(var(--space-40) + var(--space-16)); flex: 0 1 auto; } /* 1.0.1: in a narrow place the number gives way, not the buttons */
 .ak-numstep > button { all: unset; display: grid; place-items: center; flex: none; inline-size: var(--density-control-height); color: var(--color-text-primary); cursor: pointer; }
 .ak-numstep > button:first-child { border-inline-end: var(--border-width-hairline) solid var(--color-border-default); }
@@ -30,7 +30,7 @@
 .ak-phone__country .ak-icon { --density-icon-size: var(--size-icon-sm); color: var(--color-text-muted); }
 .ak-phone__code { font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
 .ak-phone > input { direction: ltr; text-align: start; }
-/* D-10 round-4 review fixes (DD4-10): a value that is always LTR (number, amount, email, phone, code) keeps its LTR order, but in an RTL form it
+/* a value that is always LTR (number, amount, email, phone, code) keeps its LTR order, but in an RTL form it
    sits on the same edge as every other field value and its label (the inline end of the LTR value is the right edge) */
 .ak-control:dir(rtl) > :is(input, textarea)[dir="ltr"], .ak-phone:dir(rtl) > input { text-align: end; }
 
@@ -49,7 +49,7 @@
   background: var(--color-bg-surface); color: var(--color-text-secondary); font-family: var(--font-mono); font-size: var(--font-size-caption); line-height: var(--line-height-none); direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
 
 /* ── Segmented control (radiogroup) ── */
-/* D-10 round-4 review fixes (DD4-05): the control is exactly as tall as the controls beside it (max(control height, --ak-hit)). Its edge is an
+/* the control is exactly as tall as the controls beside it (max(control height, --ak-hit)). Its edge is an
    inset shadow (no layout), and its padding is 2 px without a touch context and 0 in one, so a segment is the full control height minus the
    padding and still at least --ak-hit (44 px) where touch targets apply. Rings and the selected outline are drawn inside the segment. */
 .ak-segmented { --ak-seg-pad: max(0px, calc(var(--space-2) - var(--ak-hit, 0px))); justify-self: start; display: inline-flex; box-sizing: border-box; max-inline-size: 100%; overflow-x: auto; padding: var(--ak-seg-pad); gap: var(--space-2); border-radius: var(--radius-control); background: var(--color-bg-surface-sunken); border: 0; box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-subtle); margin: 0; min-inline-size: 0; }

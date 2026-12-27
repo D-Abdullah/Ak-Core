@@ -14,10 +14,10 @@ The "Resume point" blocks below it are history.
 | File | Content |
 |---|---|
 | `HANDOFF.md` | Where the work stopped and what comes next |
-| `DECISIONS.md` | Owner decisions `D-nn` and `PD-nnn` |
+| [DECISIONS.md](../DECISIONS.md) | Moved to `ai/` on 2026-12-26 |
 | `BLOCKERS.md` | Blockers `BLK-nnn` |
 | `CONFLICTS.md` | Conflicts between sources, `CONFLICT-PREP-nnn` |
-| `PROBLEM-REGISTER.md` | Failed items, review findings and pending owner decisions (section 7) |
+| [PROBLEM-REGISTER.md](../PROBLEM-REGISTER.md) | Moved to `ai/` on 2026-12-26 |
 | `KNOWN-ISSUES-ak-default-1.0.1.md` | Known issues of the design system, K-01 to K-08 |
 | [setup-redesign/](setup-redesign/) | Agent-setup change requests, their patches and their state |
 | [evidence/](evidence/) | Command output that proves a claim. Never edited after it is stored |

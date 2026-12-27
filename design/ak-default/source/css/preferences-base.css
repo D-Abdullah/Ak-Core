@@ -1,0 +1,4 @@
+/* ── preferences: what the visitor chose, as attributes on <html>. Part of the base layer (BASE_CSS in css/order.ts), so a page without the component CSS has it too ──
+   A choice only ever asks for more than the system setting. There is no rule that switches a system setting off.
+   Text size and contrast change token values, so the build writes them into the token layer (tokens/preferences.ts). {motion-reduced} comes from tokens/motion.ts. */
+:root[data-ak-pref-motion="reduce"], :root[data-ak-pref-motion="reduce"] :is([data-ak-motion], [data-ak-platform], [data-ak-brand]) { {motion-reduced} --ak-motion-in: none !important; }

@@ -64,7 +64,7 @@ Pass criteria:
 - Every FR that reads/writes data maps to entities (`TRACEABILITY.md`).
 - Migrations apply cleanly on an empty DB, `down` migrations tested, and the schema diff between entities and DB is empty (drift check).
 - Seed + demo data load successfully; access-pattern queries checked with `EXPLAIN (ANALYZE, BUFFERS)` on the demo dataset scaled up (e.g., ×100).
-- Two independent reviews with no open blockers: Claude subagent `db-architect` and Codex (`codex exec` read-only review with the schema review prompt).
+- Two independent reviews with no open blockers: Claude subagent `db-architect` and Codex (a review pack with the schema review prompt as its request, through `tooling/agents/run-codex-review.sh`).
 - Record written to `docs/07-data/DATA-FREEZE.md` (schema hash, migration head, reviewers, findings, date).
 
 ## 12.6 Changing the schema after freeze

@@ -1,0 +1,8 @@
+{
+  "buyers": 50,
+  "seconds": 20,
+  "stock": 100,
+  "maxP95Ms": 500,
+  "maxUnexpectedRate": 0,
+  "minRequestsPerSecond": 100
+}

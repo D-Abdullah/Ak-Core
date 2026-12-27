@@ -1,0 +1,4 @@
+# Nothing in this folder goes to Git.
+*
+!.gitignore
+!README.md

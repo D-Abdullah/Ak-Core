@@ -1,104 +1,132 @@
 - region "العربية":
   - paragraph: قالب تفاصيل الإدارة
+  - link "انتقل إلى المحتوى":
+    - /url: "#templateadmindetail-ar-main"
   - complementary:
-    - button "توسيع الشريط الجانبي"
-    - navigation "الإدارة":
+    - text: اسم العلامة
+    - navigation "التنقل الرئيسي":
       - list:
         - listitem:
-          - link "نظرة عامة":
+          - link "اليوم":
             - /url: "#"
         - listitem:
           - link "الطلبات":
             - /url: "#"
+        - listitem:
+          - link "المشاريع":
+            - /url: "#"
+        - listitem:
+          - link "المساعد":
+            - /url: "#"
+        - listitem:
+          - link "المساعدة":
+            - /url: "#"
+    - link "English":
+      - /url: "#"
   - main:
     - navigation "مسار التنقل":
       - list:
         - listitem:
           - link "الطلبات":
             - /url: "#"
-        - listitem: REQ-2026-004812
-    - heading "مراجعة التقرير السنوي · ليلى حسن" [level=1]
-    - paragraph: مؤكَّد
-    - button "إرسال تذكير"
-    - button "تغيير المراجع"
-    - button "إجراءات أخرى"
-    - status:
-      - strong: الرد مستحق خلال 3 أيام
-      - paragraph: سؤال المراجع ينتظر رد مقدّم الطلب في موعد أقصاه 7 مارس.
-    - tablist "تفاصيل الطلب":
-      - tab "نظرة عامة" [selected]
-      - tab "المستندات 2"
-      - tab "النشاط"
-    - tabpanel "نظرة عامة":
-      - term: المشروع
-      - definition: مشروع أطلس
-      - term: تاريخ الاستحقاق
-      - definition: الأحد 14 مارس 2027، 8:00 م
-      - term: الجوال
-      - definition: +00 000 000 0000
-      - term: الإجمالي
-      - definition: ‏81,000.00 ¤
-    - complementary:
-      - heading "النشاط" [level=2]
+        - listitem: "1042"
+    - heading "تأكيد مخطط غرفة القراءة" [level=1]
+    - paragraph: ينتظر معلومة الطلب 1042 · مشروع أطلس
+    - link "اسأل ليلى عن العرض":
+      - /url: "#templateadmindetail-ar-q"
+    - button "غيّر المسؤول"
+    - strong: الرد مستحق غدًا، 3 مارس
+    - paragraph: عرض مخرج الطوارئ غير مكتوب في المخطط، ولا يمكن تأكيده بدونه.
+    - tablist "أقسام الطلب":
+      - tab "المحادثة" [selected]
+      - tab "المستندات"
+      - tab "التفاصيل"
+    - tabpanel "المحادثة":
+      - log "المحادثة مع ليلى":
+        - paragraph: ليلى حسن
+        - paragraph: أرفقت مخطط الطابق. هل تؤكّدونه قبل الطباعة؟
+        - paragraph:
+          - time: 1 مارس، 9:12 ص
+        - paragraph: أنت
+        - paragraph: استلمت المخطط، وأراجعه اليوم.
+        - paragraph:
+          - time: 1 مارس، 9:40 ص
+      - text: سؤالك لليلى
+      - textbox "سؤالك لليلى"
+      - button "أرسل السؤال"
+      - status
+    - complementary "ما حدث":
+      - heading "ما حدث" [level=2]
       - list:
         - listitem:
-          - paragraph: سأل المراجع سؤالًا
-          - time: 3 مارس 2027
+          - paragraph: تولّى عمر نبيل الطلب
+          - time: 1 مارس 2027
         - listitem:
-          - paragraph: تم تعيين المراجع عمر نبيل
-          - time: 28 نوفمبر 2026
-        - listitem:
-          - paragraph: تم إنشاء الطلب
-          - time: 28 نوفمبر 2026
+          - paragraph: أرسلت ليلى حسن الطلب
+          - time: 1 مارس 2027
 - region "English":
   - paragraph: Admin detail template
+  - link "Skip to content":
+    - /url: "#templateadmindetail-en-main"
   - complementary:
-    - button "Expand sidebar"
-    - navigation "Admin":
+    - text: Brand name
+    - navigation "Main":
       - list:
         - listitem:
-          - link "Overview":
+          - link "Today":
             - /url: "#"
         - listitem:
           - link "Requests":
             - /url: "#"
+        - listitem:
+          - link "Projects":
+            - /url: "#"
+        - listitem:
+          - link "Assistant":
+            - /url: "#"
+        - listitem:
+          - link "Help":
+            - /url: "#"
+    - link "العربية":
+      - /url: "#"
   - main:
     - navigation "Breadcrumb":
       - list:
         - listitem:
           - link "Requests":
             - /url: "#"
-        - listitem: REQ-2026-004812
-    - heading "Annual report review · Layla Hassan" [level=1]
-    - paragraph: Confirmed
-    - button "Send reminder"
+        - listitem: "1042"
+    - heading "Confirm the reading room floor plan" [level=1]
+    - paragraph: Waiting for a detail Request 1042 · Project Atlas
+    - link "Ask Layla for the width":
+      - /url: "#templateadmindetail-en-q"
     - button "Change reviewer"
-    - button "More actions"
-    - status:
-      - strong: Reply due in 3 days
-      - paragraph: The reviewer's question needs the requester's reply by 7 March.
-    - tablist "Request details":
-      - tab "Overview" [selected]
-      - tab "Documents 2"
-      - tab "Activity"
-    - tabpanel "Overview":
-      - term: Project
-      - definition: Project Atlas
-      - term: Due date
-      - definition: Sun 14 Mar 2027, 8:00 PM
-      - term: Mobile
-      - definition: +00 000 000 0000
-      - term: Total
-      - definition: ¤81,000.00
-    - complementary:
-      - heading "Activity" [level=2]
+    - strong: The answer is due tomorrow, 3 March
+    - paragraph: The width of the emergency exit is not on the plan. It cannot be confirmed without it.
+    - tablist "Request sections":
+      - tab "Conversation" [selected]
+      - tab "Documents"
+      - tab "Details"
+    - tabpanel "Conversation":
+      - log "Conversation with Layla":
+        - paragraph: Layla Hassan
+        - paragraph: I attached the floor plan. Can you confirm it before it is printed?
+        - paragraph:
+          - time: 1 Mar, 9:12 AM
+        - paragraph: You
+        - paragraph: I have the plan and I will go through it today.
+        - paragraph:
+          - time: 1 Mar, 9:40 AM
+      - text: Your question to Layla
+      - textbox "Your question to Layla"
+      - button "Send question"
+      - status
+    - complementary "What happened":
+      - heading "What happened" [level=2]
       - list:
         - listitem:
-          - paragraph: Reviewer asked a question
-          - time: 3 Mar 2027
+          - paragraph: Omar Nabil took the request
+          - time: 1 Mar 2027
         - listitem:
-          - paragraph: Reviewer Omar Nabil assigned
-          - time: 28 Nov 2026
-        - listitem:
-          - paragraph: Request created
-          - time: 28 Nov 2026
+          - paragraph: Layla Hassan sent the request
+          - time: 1 Mar 2027

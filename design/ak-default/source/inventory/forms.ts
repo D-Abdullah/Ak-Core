@@ -23,4 +23,7 @@ export const ROWS: Inv[] = [
   I('SegmentedControl', 2, 'all', 'radiogroup', 'native radios', 'SegmentedControl'),
   I('Rating', 5, 'all', 'radiogroup (input) / img (display)', 'native radios', 'Pressable'),
   I('Kbd', 2, 'Web · Admin', 'kbd', 'native', '—'),
+  I('ChoiceCard', 4, 'all', 'radiogroup / group of checkboxes', 'native radios or checkboxes in <fieldset>', 'Pressable role=radio or checkbox'),
+  I('ChoiceChips', 4, 'all', 'radiogroup / group of checkboxes', 'native radios or checkboxes in <fieldset>', 'Pressable role=radio or checkbox'),
+  I('MoneyField', 4, 'all', 'textbox + currency', 'native <input inputmode=decimal>', 'TextInput keyboardType=decimal-pad'),
 ];

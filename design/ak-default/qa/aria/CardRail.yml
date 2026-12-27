@@ -1,0 +1,190 @@
+- region "العربية":
+  - paragraph: شريط البطاقات
+  - region "المستندات الأخيرة":
+    - heading "المستندات الأخيرة" [level=3]
+    - status: البطاقة 1 من 8
+    - button "البطاقة السابقة" [disabled]
+    - button "البطاقة التالية"
+    - list "المستندات الأخيرة":
+      - listitem:
+        - article:
+          - heading "التقرير السنوي 2026" [level=4]:
+            - link "التقرير السنوي 2026":
+              - /url: "#"
+          - paragraph: مشروع أطلس
+          - text: 3 طلبات مفتوحة نشط
+      - listitem:
+        - article:
+          - heading "قائمة فحص الجودة" [level=4]:
+            - link "قائمة فحص الجودة":
+              - /url: "#"
+          - paragraph: مشروع الأرز
+          - text: طلب واحد مفتوح نشط
+      - listitem:
+        - article:
+          - heading "تحديث سياسة المشتريات" [level=4]:
+            - link "تحديث سياسة المشتريات":
+              - /url: "#"
+          - paragraph: مشروع الأرز
+          - text: ينتظر المراجعة قيد المراجعة
+      - listitem:
+        - article:
+          - heading "دليل استقبال الزوار" [level=4]:
+            - link "دليل استقبال الزوار":
+              - /url: "#"
+          - paragraph: مشروع دلتا
+          - text: لا طلبات مفتوحة مسودة
+      - listitem:
+        - article:
+          - heading "خطة الصيانة الربعية" [level=4]:
+            - link "خطة الصيانة الربعية":
+              - /url: "#"
+          - paragraph: مشروع أطلس
+          - text: طلبان مفتوحان نشط
+      - listitem:
+        - article:
+          - heading "محضر اجتماع مارس" [level=4]:
+            - link "محضر اجتماع مارس":
+              - /url: "#"
+          - paragraph: مشروع دلتا
+          - text: وُقّع في 9 مارس نهائي
+      - listitem:
+        - article:
+          - heading "استمارة طلب زيارة" [level=4]:
+            - link "استمارة طلب زيارة":
+              - /url: "#"
+          - paragraph: مشروع أطلس
+          - text: 14 ردًا هذا الشهر نشط
+      - listitem:
+        - article:
+          - heading "أرشيف عقود 2025" [level=4]:
+            - link "أرشيف عقود 2025":
+              - /url: "#"
+          - paragraph: مشروع الأرز
+          - text: للقراءة فقط مؤرشف
+  - region "مثبّتة على صفحتك":
+    - heading "مثبّتة على صفحتك" [level=3]
+    - list "مثبّتة على صفحتك":
+      - listitem:
+        - article:
+          - heading "التقرير السنوي 2026" [level=4]:
+            - link "التقرير السنوي 2026":
+              - /url: "#"
+          - paragraph: مشروع أطلس
+          - text: 3 طلبات مفتوحة نشط
+      - listitem:
+        - article:
+          - heading "تحديث سياسة المشتريات" [level=4]:
+            - link "تحديث سياسة المشتريات":
+              - /url: "#"
+          - paragraph: مشروع الأرز
+          - text: ينتظر المراجعة قيد المراجعة
+      - listitem:
+        - article:
+          - heading "خطة الصيانة الربعية" [level=4]:
+            - link "خطة الصيانة الربعية":
+              - /url: "#"
+          - paragraph: مشروع أطلس
+          - text: طلبان مفتوحان نشط
+      - listitem:
+        - article:
+          - heading "استمارة طلب زيارة" [level=4]:
+            - link "استمارة طلب زيارة":
+              - /url: "#"
+          - paragraph: مشروع أطلس
+          - text: 14 ردًا هذا الشهر نشط
+- region "English":
+  - paragraph: Card rail
+  - region "Recent documents":
+    - heading "Recent documents" [level=3]
+    - status: Card 1 of 8
+    - button "Previous card" [disabled]
+    - button "Next card"
+    - list "Recent documents":
+      - listitem:
+        - article:
+          - heading "Annual report 2026" [level=4]:
+            - link "Annual report 2026":
+              - /url: "#"
+          - paragraph: Project Atlas
+          - text: 3 open requests Active
+      - listitem:
+        - article:
+          - heading "Quality checklist" [level=4]:
+            - link "Quality checklist":
+              - /url: "#"
+          - paragraph: Project Cedar
+          - text: 1 open request Active
+      - listitem:
+        - article:
+          - heading "Purchasing policy update" [level=4]:
+            - link "Purchasing policy update":
+              - /url: "#"
+          - paragraph: Project Cedar
+          - text: Waiting for review In review
+      - listitem:
+        - article:
+          - heading "Visitor reception guide" [level=4]:
+            - link "Visitor reception guide":
+              - /url: "#"
+          - paragraph: Project Delta
+          - text: No open requests Draft
+      - listitem:
+        - article:
+          - heading "Quarterly maintenance plan" [level=4]:
+            - link "Quarterly maintenance plan":
+              - /url: "#"
+          - paragraph: Project Atlas
+          - text: 2 open requests Active
+      - listitem:
+        - article:
+          - heading "March meeting notes" [level=4]:
+            - link "March meeting notes":
+              - /url: "#"
+          - paragraph: Project Delta
+          - text: Signed 9 March Final
+      - listitem:
+        - article:
+          - heading "Visit request form" [level=4]:
+            - link "Visit request form":
+              - /url: "#"
+          - paragraph: Project Atlas
+          - text: 14 replies this month Active
+      - listitem:
+        - article:
+          - heading "2025 contracts archive" [level=4]:
+            - link "2025 contracts archive":
+              - /url: "#"
+          - paragraph: Project Cedar
+          - text: Read only Archived
+  - region "Pinned to your page":
+    - heading "Pinned to your page" [level=3]
+    - list "Pinned to your page":
+      - listitem:
+        - article:
+          - heading "Annual report 2026" [level=4]:
+            - link "Annual report 2026":
+              - /url: "#"
+          - paragraph: Project Atlas
+          - text: 3 open requests Active
+      - listitem:
+        - article:
+          - heading "Purchasing policy update" [level=4]:
+            - link "Purchasing policy update":
+              - /url: "#"
+          - paragraph: Project Cedar
+          - text: Waiting for review In review
+      - listitem:
+        - article:
+          - heading "Quarterly maintenance plan" [level=4]:
+            - link "Quarterly maintenance plan":
+              - /url: "#"
+          - paragraph: Project Atlas
+          - text: 2 open requests Active
+      - listitem:
+        - article:
+          - heading "Visit request form" [level=4]:
+            - link "Visit request form":
+              - /url: "#"
+          - paragraph: Project Atlas
+          - text: 14 replies this month Active

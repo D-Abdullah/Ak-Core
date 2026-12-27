@@ -1,0 +1,58 @@
+{
+  "index": "docs/README.md",
+  "docsFolders": ["00-ak-core", "01-client", "02-business", "03-product", "04-requirements", "05-technical", "06-architecture", "07-data", "08-api", "09-design", "10-frontend", "11-security", "12-quality", "13-operations", "14-releases", "15-plan", "standards"],
+  "reference": ["docs/00-ak-core/", "docs/standards/"],
+  "asReceived": ["docs/01-client/received/"],
+  "private": "private/",
+  "unlisted": ["docs/AGENTS.md", "docs/CLAUDE.md", "apps/api/AGENTS.md", "apps/api/CLAUDE.md", "apps/web/AGENTS.md", "apps/web/CLAUDE.md"],
+  "rootDocuments": ["README.md", "STATUS.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md", "SECURITY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "LICENSE", "LICENSE.md", "LICENSE.txt", "NOTICE", "NOTICE.md", "robots.txt", "requirements.txt", "CMakeLists.txt"],
+  "documentFolders": ["docs/", "design/", "ai/", "private/", ".claude/", ".agents/", ".codex/", ".github/", ".scratch/"],
+  "served": ["apps/*/public/", "apps/*/static/", "apps/*/assets/", "apps/*/src/assets/", "infra/caddy/site/"],
+  "servedAllow": [],
+  "historyExempt": ["scripts/docs/kinds.json"],
+  "history": ["ai/prep/", "ai/waves/", "ai/evidence-staging", "docs/research/", "docs/handoffs/", "docs/change-requests/", "\\bD-RD-\\d", "\\bCONFLICT-(PREP|RD)-\\d", "\\bPRB-DS-\\d"],
+  "trace": {
+    "requirements": ["docs/04-requirements/"],
+    "pattern": "(?:[A-Z][A-Z0-9]*(?:[-_.][A-Z0-9]+)*[-_.]\\d+(?:\\.\\d+)*|[A-Z]{1,8}\\d{2,})[a-z]?",
+    "notRequirements": ["ACC", "ADR", "AS", "ERR", "OQ", "RISK", "RK", "TST"],
+    "acceptance": "ACC",
+    "pages": ["docs/09-design/"],
+    "tasks": ["docs/15-plan/"],
+    "tests": ["apps/", "libs/", "tests/", "e2e/"]
+  },
+  "kinds": {
+    "round": { "command": "round", "dir": "docs/15-plan", "path": "{id}-{slug}/README.md", "id": { "prefix": "R", "width": 1 }, "index": "docs/15-plan/README.md", "template": "round" },
+    "phase": { "command": "phase", "parent": "round", "path": "{id}-{slug}/README.md", "dir": "docs/15-plan", "id": { "prefix": "P", "width": 2 }, "index": "docs/15-plan/README.md", "template": "phase" },
+    "task": { "command": "task", "parent": "phase", "path": "{id}-{slug}.md", "dir": "docs/15-plan", "id": { "prefix": "T", "width": 3 }, "index": "docs/15-plan/README.md", "template": "task" },
+    "feature": { "command": "feature", "dir": "docs/15-plan/features", "path": "{id}-{slug}/README.md", "id": { "prefix": "F", "width": 3 }, "index": "docs/15-plan/features/README.md", "template": "feature" },
+    "module": {
+      "command": "module", "dir": "libs/domain", "path": "{slug}/README.md", "id": { "prefix": "MOD-", "width": 2 }, "index": "libs/domain/README.md", "template": "module",
+      "extra": [
+        { "path": "libs/domain/{slug}/domain/README.md", "template": "layer-domain" },
+        { "path": "libs/domain/{slug}/application/README.md", "template": "layer-application" },
+        { "path": "libs/domain/{slug}/infrastructure/README.md", "template": "layer-infrastructure" },
+        { "path": "libs/domain/{slug}/interface/README.md", "template": "layer-interface" },
+        { "path": "libs/domain/{slug}/tests/{slug}.test.ts", "template": "module-test.ts" }
+      ]
+    },
+    "page": {
+      "command": "page", "dir": "docs/09-design/pages", "path": "{id}-{slug}.md", "id": { "prefix": "{app}-{group}-", "width": 2 }, "apps": { "web": "WEB", "admin": "ADM", "mobile": "APP" }, "index": "docs/09-design/pages/README.md", "template": "page",
+      "extra": [{ "path": "apps/{app}/pages/{slug}.test.ts", "template": "page-test.ts" }]
+    },
+    "adr": { "command": "adr", "dir": "docs/06-architecture/adr", "path": "{id}-{slug}.md", "id": { "prefix": "ADR-", "width": 4 }, "index": "docs/06-architecture/adr/README.md", "template": "adr" },
+    "client-file": { "command": "document", "label": "Client file", "path": "docs/01-client/CLIENT-FILE.md", "template": "client-file" },
+    "brs": { "command": "document", "label": "BRS", "path": "docs/02-business/BRS.md", "template": "brs" },
+    "prd": { "command": "document", "label": "PRD", "path": "docs/03-product/PRD.md", "template": "prd" },
+    "srs": { "command": "document", "label": "SRS", "path": "docs/04-requirements/SRS.md", "template": "srs" },
+    "trd": { "command": "document", "label": "TRD", "path": "docs/05-technical/TRD.md", "template": "trd" },
+    "system-design": { "command": "document", "label": "System design", "path": "docs/05-technical/SYSTEM-DESIGN.md", "template": "system-design" },
+    "architecture": { "command": "document", "label": "Architecture", "path": "docs/06-architecture/ARCHITECTURE.md", "template": "architecture" },
+    "data-model": { "command": "document", "label": "Data model", "path": "docs/07-data/DATA-MODEL.md", "template": "data-model" },
+    "api": { "command": "document", "label": "API guide", "path": "docs/08-api/API.md", "template": "api" },
+    "page-map": { "command": "document", "label": "Page map", "path": "docs/09-design/PAGE-MAP.md", "template": "page-map" },
+    "plan": { "command": "document", "label": "Master plan", "path": "docs/15-plan/MASTER-PLAN.md", "template": "plan" },
+    "lessons": { "command": "document", "label": "Lessons", "path": "docs/13-operations/LESSONS.md", "template": "lessons" },
+    "runbook": { "command": "document", "dir": "docs/13-operations/runbooks", "path": "{id}-{slug}.md", "id": { "prefix": "RB-", "width": 2 }, "index": "docs/13-operations/runbooks/README.md", "template": "runbook" },
+    "problem": { "command": "document", "dir": "docs/13-operations/problems", "path": "{id}-{slug}.md", "id": { "prefix": "PRB-", "width": 3 }, "index": "docs/13-operations/problems/README.md", "template": "problem" }
+  }
+}

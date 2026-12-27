@@ -1,0 +1,172 @@
+- region "العربية":
+  - paragraph: قالب السلة
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatecart-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - heading "سلتك" [level=1]
+    - status:
+      - strong: تغيّر شيئان منذ زيارتك
+      - paragraph: ارتفع سعر المراجعة الثانية، ولم تعد ترجمة الملخص متاحة.
+    - list "ما في السلة":
+      - listitem:
+        - heading "مراجعة التقرير السنوي" [level=2]
+        - paragraph: مراجعة واحدة، تبدأ 7 أبريل 2027
+        - paragraph: ‏450 ¤
+        - paragraph: سعر الواحدة ‏450 ¤
+        - text: العدد مراجعة التقرير السنوي
+        - button "تقليل العدد" [disabled]
+        - spinbutton "العدد مراجعة التقرير السنوي": "1"
+        - button "زيادة العدد"
+        - text: من 1 إلى 10
+        - button "حذف مراجعة التقرير السنوي"
+      - listitem:
+        - heading "مراجعة ثانية" [level=2]
+        - paragraph: بعد الرد على المراجعة الأولى
+        - paragraph: "تغيّر السعر منذ زيارتك: كان ‏280 ¤ للواحدة."
+        - paragraph: ‏300 ¤
+        - paragraph: سعر الواحدة ‏300 ¤
+        - text: العدد مراجعة ثانية
+        - button "تقليل العدد" [disabled]
+        - spinbutton "العدد مراجعة ثانية": "1"
+        - button "زيادة العدد"
+        - text: من 1 إلى 10
+        - button "حذف مراجعة ثانية"
+      - listitem:
+        - heading "تصدير البيانات" [level=2]
+        - paragraph: الأرقام المراجَعة في جدول واحد
+        - paragraph: ‏150 ¤
+        - paragraph: سعر الواحدة ‏150 ¤
+        - text: العدد تصدير البيانات
+        - button "تقليل العدد" [disabled]
+        - spinbutton "العدد تصدير البيانات": "1"
+        - button "زيادة العدد"
+        - text: من 1 إلى 10
+        - button "حذف تصدير البيانات"
+      - listitem:
+        - heading "ترجمة الملخص" [level=2]
+        - paragraph: توقفنا عن تقديمها، ولم تُحسب في الإجمالي.
+        - text: لم تعد متاحة
+        - button "حذف ترجمة الملخص"
+    - status
+    - region "الملخص":
+      - heading "الملخص" [level=2]
+      - list:
+        - listitem: المجموع قبل الضريبة ‏900 ¤
+        - listitem: خصم العضوية ‏‎-90 ¤
+        - listitem: الضريبة (نسبة تجريبية 15%) ‏121.50 ¤
+        - listitem: رسوم المعالجة ‏18 ¤
+      - paragraph: الإجمالي ‏949.50 ¤
+      - paragraph: تشمل رسوم معالجة قدرها ‏18 ¤، تُدفع مرة واحدة لكل طلب. أسعار للعرض.
+    - group "المبلغ والمتابعة":
+      - paragraph: الإجمالي، شامل الضريبة والرسوم
+      - paragraph: ‏949.50 ¤
+      - link "متابعة للدفع":
+        - /url: "#"
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Cart template
+  - link "Skip to content":
+    - /url: "#templatecart-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - heading "Your cart" [level=1]
+    - status:
+      - strong: Two things changed since your last visit
+      - paragraph: The second review costs more now, and the summary translation is no longer offered.
+    - list "Items in your cart":
+      - listitem:
+        - heading "Annual report review" [level=2]
+        - paragraph: One review, starting 7 Apr 2027
+        - paragraph: ¤450
+        - paragraph: Each ¤450
+        - text: Quantity Annual report review
+        - button "Decrease quantity" [disabled]
+        - spinbutton "Quantity Annual report review": "1"
+        - button "Increase quantity"
+        - text: 1 to 10
+        - button "Remove Annual report review"
+      - listitem:
+        - heading "Second review" [level=2]
+        - paragraph: After the reply to the first review
+        - paragraph: "The price changed since your last visit: it was ¤280 each."
+        - paragraph: ¤300
+        - paragraph: Each ¤300
+        - text: Quantity Second review
+        - button "Decrease quantity" [disabled]
+        - spinbutton "Quantity Second review": "1"
+        - button "Increase quantity"
+        - text: 1 to 10
+        - button "Remove Second review"
+      - listitem:
+        - heading "Data export" [level=2]
+        - paragraph: Checked figures in one spreadsheet
+        - paragraph: ¤150
+        - paragraph: Each ¤150
+        - text: Quantity Data export
+        - button "Decrease quantity" [disabled]
+        - spinbutton "Quantity Data export": "1"
+        - button "Increase quantity"
+        - text: 1 to 10
+        - button "Remove Data export"
+      - listitem:
+        - heading "Summary translation" [level=2]
+        - paragraph: We stopped offering it. It is not part of your total.
+        - text: No longer offered
+        - button "Remove Summary translation"
+    - status
+    - region "Summary":
+      - heading "Summary" [level=2]
+      - list:
+        - listitem: Subtotal ¤900
+        - listitem: Member discount -¤90
+        - listitem: Tax (sample rate 15%) ¤121.50
+        - listitem: Processing fee ¤18
+      - paragraph: Total ¤949.50
+      - paragraph: Includes the processing fee of ¤18, charged once per request. Sample prices.
+    - group "Amount and next step":
+      - paragraph: Total with tax and fee
+      - paragraph: ¤949.50
+      - link "Go to checkout":
+        - /url: "#"
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

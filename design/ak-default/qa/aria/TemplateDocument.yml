@@ -1,5 +1,24 @@
 - region "العربية":
   - paragraph: قالب مستند المتطلبات
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatedocument-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
   - main:
     - navigation "مسار التنقل":
       - list:
@@ -14,7 +33,7 @@
     - region "بيانات المستند":
       - heading "بيانات المستند" [level=2]
       - term: المستند
-      - definition: مواصفات متطلبات البرمجيات ( SRS )
+      - definition: مواصفات متطلبات البرمجيات (SRS)
       - term: المنتج
       - definition: منتج المثال
       - term: المالك
@@ -24,7 +43,7 @@
       - term: التاريخ
       - definition: 4 مارس 2027
       - term: الحالة
-      - definition: مسودة
+      - definition: مسودة · بانتظار موافقة المالك
       - term: يملك المعرّفات
       - definition: FR, NFR, DR, IR, SEC, ACC
       - term: مستندات مرتبطة
@@ -169,6 +188,11 @@
       - heading "8. الاعتماد" [level=2]
       - text: يعتمده مالك المنتج فقط الحالة بانتظار موافقة المالك
       - paragraph: لا يعتمد الكاتب مستنده. يسجل المالك الموافقة مع التاريخ والنطاق.
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
   - paragraph: حالات المستند
   - region "جارٍ التحميل":
     - paragraph: جارٍ التحميل
@@ -198,6 +222,25 @@
       - /url: "#"
 - region "English":
   - paragraph: Requirements document template
+  - link "Skip to content":
+    - /url: "#templatedocument-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
   - main:
     - navigation "Breadcrumb":
       - list:
@@ -212,7 +255,7 @@
     - region "Document header":
       - heading "Document header" [level=2]
       - term: Document
-      - definition: Software requirements specification ( SRS )
+      - definition: Software requirements specification (SRS)
       - term: Product
       - definition: Example product
       - term: Owner
@@ -222,7 +265,7 @@
       - term: Date
       - definition: 4 Mar 2027
       - term: Status
-      - definition: Draft
+      - definition: Draft · awaiting owner approval
       - term: Owns
       - definition: FR, NFR, DR, IR, SEC, ACC
       - term: Related
@@ -367,6 +410,11 @@
       - heading "8. Sign-off" [level=2]
       - text: Signed off by Product owner only Status Awaiting owner approval
       - paragraph: The author never approves their own document. The owner records the approval with its date and scope.
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"
   - paragraph: Document states
   - region "Loading":
     - paragraph: Loading

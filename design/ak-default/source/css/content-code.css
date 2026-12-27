@@ -2,5 +2,6 @@
 .ak-code { position: relative; margin: 0; background: var(--color-bg-surface-sunken); border: var(--border-width-default) solid var(--color-border-default); border-radius: var(--radius-card); direction: ltr; text-align: start; overflow: hidden; }
 .ak-code__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-inline-sm); padding-block: var(--space-4); padding-inline: var(--space-inset-sm) var(--space-4); border-block-end: var(--border-width-hairline) solid var(--color-border-subtle); color: var(--color-text-secondary); }
 .ak-code pre { margin: 0; padding: var(--space-inset-sm); overflow: auto; font-family: var(--font-mono); font-size: var(--font-size-mono-md); line-height: var(--line-height-relaxed); color: var(--color-text-primary); tab-size: 2; }
-.ak-code pre:focus-visible { outline-offset: calc(var(--border-width-focus) * -1); }
+/* the card clips what is outside it, so the ring of the scroll area is an outline inside */
+.ak-code pre:focus-visible { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: calc(var(--border-width-focus) * -1); box-shadow: none; }
 .ak-code .tk-key { color: var(--color-dataviz-cat-1); } .ak-code .tk-str { color: var(--color-feedback-success-text); } .ak-code .tk-com { color: var(--color-text-muted); font-style: italic; }

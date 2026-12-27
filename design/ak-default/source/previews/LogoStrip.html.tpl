@@ -1,4 +1,4 @@
-<!-- @dsCard group="Marketing" height=251 subtitle="Muted logos with permission only; card uses fictional placeholder marks (DS-39)" -->
+<!-- @dsCard group="Marketing" height=251 subtitle="Muted logos with permission only; card uses fictional placeholder marks" -->
 <!--PANEL-->
 <p class="pv-title overline">{{t:شريط الشعارات|Logo strip}}</p>
 <section class="ak-logos" aria-labelledby="{{id:t}}" data-ak-component="LogoStrip" data-ak-variant="muted">

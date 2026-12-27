@@ -1,0 +1,112 @@
+- region "العربية":
+  - paragraph: قالب حالات الصفحة
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatestates-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - heading "صفحة الطلبات في خمس حالات" [level=1]
+    - paragraph: "لكل حالة كلامها: ماذا حدث، وهل ضاع شيء، وما الخطوة التالية."
+    - region "جارٍ التحميل":
+      - heading "جارٍ التحميل" [level=2]
+      - status: جارٍ تحميل الطلبات
+    - region "لا بيانات بعد":
+      - heading "لا بيانات بعد" [level=2]
+      - heading "لا توجد طلبات بعد" [level=3]
+      - paragraph: أول طلب يظهر هنا مع حالته وموعد الرد عليه.
+      - link "بدء طلب":
+        - /url: "#"
+    - region "خطأ":
+      - heading "خطأ" [level=2]
+      - heading "تعذّر تحميل الطلبات" [level=3]
+      - paragraph: الخادم لم يرد في الوقت المحدد. طلباتك كما هي ولم يتغير شيء.
+      - button "إعادة المحاولة"
+      - paragraph: "رقم المرجع للدعم: ERR-1042-07"
+    - region "بدون اتصال":
+      - heading "بدون اتصال" [level=2]
+      - heading "لا يوجد اتصال بالإنترنت" [level=3]
+      - paragraph: المعروض آخر نسخة من 10:42 ص. تعديل واحد ينتظر ويُرسل عند عودة الاتصال.
+      - button "إعادة المحاولة"
+    - region "لا صلاحية":
+      - heading "لا صلاحية" [level=2]
+      - heading "طلبات هذا المشروع ليست ضمن صلاحيتك" [level=3]
+      - paragraph: ليلى حسن تدير المشروع ويمكنها إضافتك.
+      - button "طلب الصلاحية"
+      - link "العودة إلى المشاريع":
+        - /url: "#"
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Page states template
+  - link "Skip to content":
+    - /url: "#templatestates-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - heading "The requests page in five states" [level=1]
+    - paragraph: Each one says what happened, whether anything is lost and what to do next.
+    - region "Loading":
+      - heading "Loading" [level=2]
+      - status: Loading the requests
+    - region "Nothing yet":
+      - heading "Nothing yet" [level=2]
+      - heading "No requests yet" [level=3]
+      - paragraph: Your first request shows here with its status and reply date.
+      - link "Start a request":
+        - /url: "#"
+    - region "Failed":
+      - heading "Failed" [level=2]
+      - heading "The requests did not load" [level=3]
+      - paragraph: The server did not answer in time. Your requests are safe and nothing changed.
+      - button "Try again"
+      - paragraph: "Support reference: ERR-1042-07"
+    - region "Offline":
+      - heading "Offline" [level=2]
+      - heading "You are offline" [level=3]
+      - paragraph: This is the copy from 10:42 AM. One change waits and is sent when you are back.
+      - button "Try again"
+    - region "No access":
+      - heading "No access" [level=2]
+      - heading "You cannot see this project’s requests" [level=3]
+      - paragraph: Layla Hassan runs the project and can add you.
+      - button "Request access"
+      - link "Back to projects":
+        - /url: "#"
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

@@ -23,7 +23,7 @@ Pull a list past the threshold to reload; shows progress and last-updated time.
 | done | "Updated 10:42 AM"; no toast. |
 | error | Inline message, list kept. |
 
-**Accessibility** — Role: status Keyboard: A Refresh menu action exists for users who cannot drag (WCAG 2.5.7). Screen reader: "Updating requests" announced once.
+**Accessibility** — Role: status Keyboard: A Refresh button or menu action exists for users who cannot drag (WCAG 2.5.7). Screen reader: "Updating requests" announced once.
 
 **Forced colours** — System colours replace the tokens. Text, borders and icons stay visible; focus is the shared ring drawn as a Highlight outline; states are carried by text, borders, icons or SelectedItem, never by background, shadow or colour alone. Checked by the QA runner (forced-colours focus walk).
 

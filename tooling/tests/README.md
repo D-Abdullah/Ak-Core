@@ -15,7 +15,7 @@
 | `test-setup-temp-failure.sh` | Setup test allocation failures (PRB-SD-204), using only the startup paths |
 | `test-daily-report-review5.mjs`, `test-daily-report-review6.mjs` | Findings on the daily-report skill |
 
-They use temporary homes. Store the output of a run that proves a claim in `ai/prep/evidence/`.
+They use temporary homes. Output that proves a claim for a gate or a release goes to `ai/evidence-staging/`; other work names the command and its result in the pull request.
 
 **Does not belong here:** hook tests (`.claude/hooks/tests/`), validator unit tests (`tooling/validators/tests/`), adapter
 self-tests (`tooling/agents/selftest/`).

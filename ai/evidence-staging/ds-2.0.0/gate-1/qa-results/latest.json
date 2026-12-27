@@ -1,0 +1,357 @@
+{
+ "tools": {
+  "axe": {
+   "version": "4.10.3",
+   "sha256": "880970c081707360e64f34cea25ff91892f5bc95675b0776925b9709dd8a68bb"
+  },
+  "chromium": "153.0.8010.12",
+  "playwright": "1.63.0"
+ },
+ "fonts": [
+  "IBM Plex Sans",
+  "IBM Plex Sans Arabic",
+  "IBM Plex Mono",
+  "Fraunces",
+  "Amiri"
+ ],
+ "pages": 151,
+ "modes": [
+  "light",
+  "dark",
+  "hc",
+  "hc-dark"
+ ],
+ "densities": [
+  "default",
+  "compact",
+  "touch"
+ ],
+ "counts": {
+  "density cases": 68,
+  "shipped font faces": 11,
+  "reduced-motion pages": 151,
+  "Arabic RTL panels": 153,
+  "axe runs": 604,
+  "contrast nodes axe left undecided, measured here": 132,
+  "id references": 2976,
+  "texts checked for the font that drew them": 8150,
+  "shipped face IBM Plex Sans 100 700 (IBMPlexSansVar-Roman-Latin1.woff2)": 151,
+  "shipped face IBM Plex Sans Arabic 400 (IBMPlexSansArabic-Regular.woff2)": 151,
+  "shipped face IBM Plex Sans Arabic 500 (IBMPlexSansArabic-Medium.woff2)": 126,
+  "shipped face IBM Plex Sans Arabic 600 (IBMPlexSansArabic-SemiBold.woff2)": 150,
+  "media-query checks": 151,
+  "focus stops (light)": 2355,
+  "hover checks (light)": 2081,
+  "pressed checks (light)": 2081,
+  "targets @dark 1280@default": 2879,
+  "focus stops (dark)": 2355,
+  "hover checks (dark)": 2081,
+  "pressed checks (dark)": 2081,
+  "targets @hc 1280@default": 2879,
+  "focus stops (hc)": 2355,
+  "hover checks (hc)": 2081,
+  "pressed checks (hc)": 2081,
+  "targets @hc-dark 1280@default": 2879,
+  "focus stops (hc-dark)": 2355,
+  "hover checks (hc-dark)": 2081,
+  "pressed checks (hc-dark)": 2081,
+  "focus stops (forced-colors)": 2355,
+  "axe runs @rtl": 151,
+  "id references @rtl": 744,
+  "focus stops (light@rtl)": 2355,
+  "aria snapshots": 151,
+  "reflow pages @320@default": 151,
+  "ellipsis truncations @320@default": 6,
+  "targets @320@default": 2611,
+  "reflow pages @390@default": 151,
+  "ellipsis truncations @390@default": 4,
+  "targets @390@default": 2611,
+  "reflow pages @640@default": 151,
+  "ellipsis truncations @640@default": 0,
+  "targets @640@default": 2661,
+  "targets @1024@default": 2879,
+  "targets @1280@default": 2879,
+  "reflow pages @320@compact": 151,
+  "ellipsis truncations @320@compact": 6,
+  "targets @320@compact": 2611,
+  "reflow pages @390@compact": 151,
+  "ellipsis truncations @390@compact": 4,
+  "targets @390@compact": 2611,
+  "reflow pages @640@compact": 151,
+  "ellipsis truncations @640@compact": 0,
+  "targets @640@compact": 2661,
+  "targets @1024@compact": 2879,
+  "targets @1280@compact": 2879,
+  "reflow pages @320@touch": 151,
+  "ellipsis truncations @320@touch": 6,
+  "targets @320@touch": 2611,
+  "reflow pages @390@touch": 151,
+  "ellipsis truncations @390@touch": 4,
+  "targets @390@touch": 2611,
+  "reflow pages @640@touch": 151,
+  "ellipsis truncations @640@touch": 0,
+  "targets @640@touch": 2661,
+  "targets @1024@touch": 2879,
+  "targets @1280@touch": 2879,
+  "reflow pages @320@default@rtl": 151,
+  "ellipsis truncations @320@default@rtl": 6,
+  "targets @320@default@rtl": 2611,
+  "reflow pages @390@default@rtl": 151,
+  "ellipsis truncations @390@default@rtl": 4,
+  "targets @390@default@rtl": 2611,
+  "reflow pages @640@default@rtl": 151,
+  "ellipsis truncations @640@default@rtl": 0,
+  "targets @640@default@rtl": 2661,
+  "targets @1024@default@rtl": 2879,
+  "targets @1280@default@rtl": 2879,
+  "targets @360@touch": 2611,
+  "coarse pointer asserted @360@coarse": 151,
+  "targets @360@coarse": 2611,
+  "coarse pointer asserted @390@coarse": 151,
+  "targets @390@coarse": 2611,
+  "coarse pointer asserted @1024@coarse": 151,
+  "targets @1024@coarse": 2879,
+  "coarse pointer asserted @1280@coarse": 151,
+  "targets @1280@coarse": 2879,
+  "coarse pointer asserted @390@coarse@rtl": 151,
+  "targets @390@coarse@rtl": 2611,
+  "text-spacing pages": 151,
+  "shipped face IBM Plex Sans Arabic 700 (IBMPlexSansArabic-Bold.woff2)": 31,
+  "shipped face IBM Plex Mono 400 (IBMPlexMono-Regular-Latin1.woff2)": 31,
+  "demo focus states (light)": 50,
+  "demo focus states (dark)": 50,
+  "demo focus states (hc)": 52,
+  "demo focus states (hc-dark)": 52,
+  "demo focus states (forced-colors)": 30,
+  "demo focus states (light@rtl)": 50,
+  "state cues (forced-colors)": 366,
+  "focus cues around several stops (light)": 54,
+  "focus cues around several stops (dark)": 54,
+  "focus cues around several stops (hc)": 54,
+  "focus cues around several stops (hc-dark)": 54,
+  "focus cues around several stops (forced-colors)": 54,
+  "focus cues around several stops (light@rtl)": 54,
+  "shipped face Fraunces 100 900 (fraunces-latin-standard-normal.woff2)": 37,
+  "active descendants (light)": 14,
+  "active descendants (dark)": 14,
+  "active descendants (hc)": 14,
+  "active descendants (hc-dark)": 14,
+  "active descendants (forced-colors)": 14,
+  "active descendants (light@rtl)": 14,
+  "shipped face IBM Plex Mono 400 (IBMPlexMono-Regular-Pi.woff2)": 2,
+  "frozen-column cells @320-800@default": 1482,
+  "cells beside a frozen column @320-800@default": 1226,
+  "frozen-column cells @320-800@default@rtl": 1482,
+  "cells beside a frozen column @320-800@default@rtl": 1226,
+  "frozen-column cells @320-800@compact": 1482,
+  "cells beside a frozen column @320-800@compact": 1226,
+  "frozen-column cells @320-800@compact@rtl": 1482,
+  "cells beside a frozen column @320-800@compact@rtl": 1226,
+  "frozen-column cells @320-800@touch": 1482,
+  "cells beside a frozen column @320-800@touch": 1226,
+  "frozen-column cells @320-800@touch@rtl": 1482,
+  "cells beside a frozen column @320-800@touch@rtl": 1226,
+  "shipped face IBM Plex Sans 100 700 (IBMPlexSansVar-Roman-Pi.woff2)": 4,
+  "calendar days at full column width (narrow calendar) @320@touch": 396,
+  "calendar days at full column width (narrow calendar) @1024@touch": 266,
+  "calendar days at full column width (narrow calendar) @1280@touch": 266,
+  "calendar days at full column width (narrow calendar) @1024@coarse": 266,
+  "calendar days at full column width (narrow calendar) @1280@coarse": 266,
+  "texts over a background image, measured on pixels": 10,
+  "shipped face Amiri 400 (amiri-arabic-400-normal.woff2)": 3,
+  "shipped face Amiri 700 (amiri-arabic-700-normal.woff2)": 2,
+  "templates measured for page speed": 38
+ },
+ "speed": {
+  "TemplateAbout": {
+   "lcp": 1700,
+   "cls": 0.003
+  },
+  "TemplateAdminDetail": {
+   "lcp": 920,
+   "cls": 0
+  },
+  "TemplateAdminDetailStates": {
+   "lcp": 908,
+   "cls": 0
+  },
+  "TemplateAdminList": {
+   "lcp": 924,
+   "cls": 0
+  },
+  "TemplateAdminStates": {
+   "lcp": 988,
+   "cls": 0
+  },
+  "TemplateAppHome": {
+   "lcp": 920,
+   "cls": 0.001
+  },
+  "TemplateAppStates": {
+   "lcp": 976,
+   "cls": 0
+  },
+  "TemplateArticle": {
+   "lcp": 996,
+   "cls": 0.007
+  },
+  "TemplateAssistant": {
+   "lcp": 936,
+   "cls": 0
+  },
+  "TemplateBlog": {
+   "lcp": 1684,
+   "cls": 0
+  },
+  "TemplateCart": {
+   "lcp": 1020,
+   "cls": 0
+  },
+  "TemplateCheckout": {
+   "lcp": 956,
+   "cls": 0
+  },
+  "TemplateChooseTime": {
+   "lcp": 940,
+   "cls": 0.001
+  },
+  "TemplateConfirmation": {
+   "lcp": 1448,
+   "cls": 0
+  },
+  "TemplateContact": {
+   "lcp": 1700,
+   "cls": 0
+  },
+  "TemplateDashboard": {
+   "lcp": 976,
+   "cls": 0
+  },
+  "TemplateDetail": {
+   "lcp": 984,
+   "cls": 0
+  },
+  "TemplateDocument": {
+   "lcp": 1064,
+   "cls": 0
+  },
+  "TemplateEmail": {
+   "lcp": 956,
+   "cls": 0.001
+  },
+  "TemplateFlow": {
+   "lcp": 984,
+   "cls": 0
+  },
+  "TemplateFlowStates": {
+   "lcp": 944,
+   "cls": 0
+  },
+  "TemplateInvoice": {
+   "lcp": 1076,
+   "cls": 0.047
+  },
+  "TemplateLegal": {
+   "lcp": 972,
+   "cls": 0.014
+  },
+  "TemplateMaintenance": {
+   "lcp": 920,
+   "cls": 0.01
+  },
+  "TemplateNotFound": {
+   "lcp": 940,
+   "cls": 0
+  },
+  "TemplateNotifications": {
+   "lcp": 960,
+   "cls": 0
+  },
+  "TemplateOnboarding": {
+   "lcp": 940,
+   "cls": 0
+  },
+  "TemplatePricing": {
+   "lcp": 1708,
+   "cls": 0
+  },
+  "TemplateProduct": {
+   "lcp": 1004,
+   "cls": 0.037
+  },
+  "TemplateProfile": {
+   "lcp": 1724,
+   "cls": 0
+  },
+  "TemplateReview": {
+   "lcp": 968,
+   "cls": 0.009
+  },
+  "TemplateSearch": {
+   "lcp": 1688,
+   "cls": 0
+  },
+  "TemplateServerError": {
+   "lcp": 956,
+   "cls": 0.019
+  },
+  "TemplateSessionExpired": {
+   "lcp": 944,
+   "cls": 0.023
+  },
+  "TemplateSettings": {
+   "lcp": 1004,
+   "cls": 0
+  },
+  "TemplateSignIn": {
+   "lcp": 1708,
+   "cls": 0
+  },
+  "TemplateStates": {
+   "lcp": 980,
+   "cls": 0.001
+  },
+  "TemplateWebHome": {
+   "lcp": 2100,
+   "cls": 0.078
+  }
+ },
+ "findings": [
+  {
+   "check": "aria",
+   "rule": "aria-snapshot-changed",
+   "page": "Avatar",
+   "mode": "light",
+   "detail": "review the change, then re-run with --aria --update and commit qa/aria"
+  },
+  {
+   "check": "aria",
+   "rule": "aria-snapshot-changed",
+   "page": "Card",
+   "mode": "light",
+   "detail": "review the change, then re-run with --aria --update and commit qa/aria"
+  },
+  {
+   "check": "aria",
+   "rule": "aria-snapshot-changed",
+   "page": "Illustrations",
+   "mode": "light",
+   "detail": "review the change, then re-run with --aria --update and commit qa/aria"
+  },
+  {
+   "check": "aria",
+   "rule": "aria-snapshot-changed",
+   "page": "MapCard",
+   "mode": "light",
+   "detail": "review the change, then re-run with --aria --update and commit qa/aria"
+  },
+  {
+   "check": "aria",
+   "rule": "aria-snapshot-changed",
+   "page": "OfflineBanner",
+   "mode": "light",
+   "detail": "review the change, then re-run with --aria --update and commit qa/aria"
+  }
+ ],
+ "open": []
+}

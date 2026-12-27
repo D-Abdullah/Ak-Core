@@ -1,6 +1,6 @@
 {
  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
- "$description": "AK Default 2.0.0-dev — base set: primitives, non-color (semantic aliases), typography, motion, component tokens.",
+ "$description": "AK Default 2.0.0 — base set: primitives, non-color (semantic aliases), typography, motion, component tokens.",
  "palette": {
   "neutral": {
    "1": {
@@ -3147,6 +3147,17 @@
    },
    "$description": "Popover, menu and combobox listbox min/max inline size."
   },
+  "screen": {
+   "$type": "number",
+   "$value": 100,
+   "$description": "Height of the screen as it is now, without the bars of a phone browser. Only for the height limit of a surface in the top layer that is placed beside its control; elsewhere use 100%.",
+   "$extensions": {
+    "com.ak-core": {
+     "css": "100dvh",
+     "unit": "dvh"
+    }
+   }
+  },
   "toast": {
    "$type": "dimension",
    "$value": {
@@ -3543,6 +3554,69 @@
    "$description": "Tooltips (always top)."
   }
  },
+ "chart": {
+  "line": {
+   "width": {
+    "default": {
+     "$type": "dimension",
+     "$value": {
+      "value": 2,
+      "unit": "px"
+     },
+     "$description": "Data line."
+    },
+    "emphasis": {
+     "$type": "dimension",
+     "$value": {
+      "value": 3,
+      "unit": "px"
+     },
+     "$description": "Line of the series that matters; one per chart."
+    }
+   }
+  },
+  "point": {
+   "size": {
+    "$type": "dimension",
+    "$value": {
+     "value": 8,
+     "unit": "px"
+    },
+    "$description": "Diameter of a point on a line."
+   }
+  },
+  "bar": {
+   "radius": {
+    "$type": "dimension",
+    "$value": "{radius.xs}",
+    "$description": "Outer corners of a bar; the corners on the axis stay square."
+   },
+   "gap": {
+    "$type": "dimension",
+    "$value": "{space.8}",
+    "$description": "Smallest gap between two bars."
+   }
+  },
+  "area": {
+   "opacity": {
+    "$type": "number",
+    "$value": 0.16,
+    "$description": "Fill under a line, in the colour of the series."
+   }
+  },
+  "grid": {
+   "width": {
+    "$type": "dimension",
+    "$value": "{border.width.hairline}",
+    "$description": "Grid lines and the axis."
+   }
+  },
+  "height": {
+   "$type": "dimension",
+   "$value": "{size.chart}",
+   "$description": "Default height of a chart, axis labels included."
+  }
+ },
  "font": {
   "weight": {
    "display": {
@@ -3575,8 +3649,10 @@
    "$type": "fontFamily",
    "$value": [
     "Fraunces",
-    "Amiri",
-    "Noto Naskh Arabic",
+    "IBM Plex Sans Arabic",
+    "Segoe UI",
+    "Geeza Pro",
+    "Noto Sans Arabic",
     "Georgia",
     "Times New Roman",
     "serif"
@@ -3588,6 +3664,7 @@
    "$value": [
     "IBM Plex Sans",
     "IBM Plex Sans Arabic",
+    "AK Text Fallback",
     "Segoe UI",
     "Geeza Pro",
     "Noto Sans Arabic",
@@ -3642,6 +3719,13 @@
     "$value": 1.4,
     "$description": "Specimen meta and dense captions."
    }
+  }
+ },
+ "text": {
+  "scale": {
+   "$type": "number",
+   "$value": 1,
+   "$description": "Factor on every type size. The visitor's text size raises it (data-ak-pref-text on <html>)."
   }
  },
  "bp": {
@@ -3860,7 +3944,7 @@
     "value": 320,
     "unit": "ms"
    },
-   "$description": "Overlay enters (dialog, drawer, sheet)."
+   "$description": "Overlay enters (dialog, drawer, sheet); section reveals and route changes at the level standard."
   },
   "deliberate": {
    "$type": "duration",
@@ -3868,7 +3952,7 @@
     "value": 480,
     "unit": "ms"
    },
-   "$description": "Large layout changes; Web hero reveal."
+   "$description": "Large layout changes; section reveals at the level expressive."
   },
   "page": {
    "$type": "duration",
@@ -3876,7 +3960,7 @@
     "value": 600,
     "unit": "ms"
    },
-   "$description": "Route transitions (View Transitions)."
+   "$description": "Route changes and signature moments at the level expressive."
   },
   "loop": {
    "$type": "duration",
@@ -3889,11 +3973,6 @@
  },
  "motion": {
   "duration": {
-   "enter": {
-    "$type": "duration",
-    "$value": "{duration.base}",
-    "$description": "Semantic: default enter."
-   },
    "exit": {
     "$type": "duration",
     "$value": "{duration.fast}",
@@ -3904,10 +3983,30 @@
     "$value": "{duration.fast}",
     "$description": "Semantic: hover/press/toggle feedback."
    },
+   "enter": {
+    "$type": "duration",
+    "$value": "{duration.base}",
+    "$description": "Semantic: default enter. By level: quiet duration-fast, standard duration-base, expressive duration-base."
+   },
    "overlay": {
     "$type": "duration",
     "$value": "{duration.slow}",
-    "$description": "Semantic: overlay enter."
+    "$description": "Semantic: overlay enter. By level: quiet duration-base, standard duration-slow, expressive duration-slow."
+   },
+   "route": {
+    "$type": "duration",
+    "$value": "{duration.slow}",
+    "$description": "Semantic: route change (View Transitions). By level: quiet duration-fast, standard duration-slow, expressive duration-page."
+   },
+   "reveal": {
+    "$type": "duration",
+    "$value": "{duration.slow}",
+    "$description": "Semantic: section reveal that plays by time. A reveal that follows the scroll has no duration. By level: quiet duration-instant, standard duration-slow, expressive duration-deliberate."
+   },
+   "signature": {
+    "$type": "duration",
+    "$value": "{duration.deliberate}",
+    "$description": "Semantic: the signature moments only. By level: quiet duration-instant, standard duration-deliberate, expressive duration-page."
    }
   },
   "stagger": {
@@ -3917,6 +4016,23 @@
     "unit": "ms"
    },
    "$description": "Per-item stagger, max 6 items."
+  },
+  "distance": {
+   "enter": {
+    "$type": "dimension",
+    "$value": "{space.8}",
+    "$description": "Semantic: movement of small enters and list items. By level: quiet space-0, standard space-8, expressive space-8."
+   },
+   "overlay": {
+    "$type": "dimension",
+    "$value": "{space.8}",
+    "$description": "Semantic: movement of overlays. By level: quiet space-8, standard space-8, expressive space-8."
+   },
+   "reveal": {
+    "$type": "dimension",
+    "$value": "{space.8}",
+    "$description": "Semantic: movement of section reveals. By level: quiet space-0, standard space-8, expressive space-24."
+   }
   },
   "easing": {
    "enter": {
@@ -3928,6 +4044,11 @@
     "$type": "cubicBezier",
     "$value": "{easing.accelerate}",
     "$description": "Semantic: exits."
+   },
+   "signature": {
+    "$type": "cubicBezier",
+    "$value": "{easing.emphasized}",
+    "$description": "Semantic: the signature moments only. By level: quiet easing-standard, standard easing-emphasized, expressive easing-emphasized."
    }
   },
   "spring": {
@@ -4062,7 +4183,7 @@
     0,
     1
    ],
-   "$description": "Hero reveals and route transitions only."
+   "$description": "Signature moments and route transitions only."
   }
  },
  "typography": {
@@ -4071,21 +4192,21 @@
    "$value": {
     "fontFamily": "{font.display}",
     "fontSize": {
-     "value": 5.5,
+     "value": 6,
      "unit": "rem"
     },
     "fontWeight": 380,
     "lineHeight": 1.02,
     "letterSpacing": {
-     "value": -1.76,
+     "value": -2.11,
      "unit": "px"
     }
    },
    "$description": "Web hero headline only. One per page.",
    "$extensions": {
     "com.ak-core": {
-     "fluid": "clamp(2.75rem, 1.8333rem + 4.0741vw, 5.5rem)",
-     "letterSpacingEm": -0.02,
+     "fluid": "clamp(2.75rem, 1.6667rem + 4.8148vw, 6rem)",
+     "letterSpacingEm": -0.022,
      "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
     }
    }
@@ -4095,11 +4216,11 @@
    "$value": {
     "fontFamily": "{font.display}",
     "fontSize": {
-     "value": 5.75,
+     "value": 5,
      "unit": "rem"
     },
-    "fontWeight": 400,
-    "lineHeight": 1.35,
+    "fontWeight": 600,
+    "lineHeight": 1.4,
     "letterSpacing": {
      "value": 0,
      "unit": "px"
@@ -4108,7 +4229,7 @@
    "$description": "Arabic counterpart of display-2xl.",
    "$extensions": {
     "com.ak-core": {
-     "fluid": "clamp(2.875rem, 1.9167rem + 4.2593vw, 5.75rem)",
+     "fluid": "clamp(2.5rem, 1.6667rem + 3.7037vw, 5rem)",
      "letterSpacingEm": 0,
      "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
     }
@@ -4119,20 +4240,20 @@
    "$value": {
     "fontFamily": "{font.display}",
     "fontSize": {
-     "value": 4.5,
+     "value": 4.75,
      "unit": "rem"
     },
     "fontWeight": 380,
     "lineHeight": 1.05,
     "letterSpacing": {
-     "value": -1.3,
+     "value": -1.37,
      "unit": "px"
     }
    },
    "$description": "Web section openers on editorial pages.",
    "$extensions": {
     "com.ak-core": {
-     "fluid": "clamp(2.375rem, 1.6667rem + 3.1481vw, 4.5rem)",
+     "fluid": "clamp(2.5rem, 1.75rem + 3.3333vw, 4.75rem)",
      "letterSpacingEm": -0.018,
      "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
     }
@@ -4143,11 +4264,11 @@
    "$value": {
     "fontFamily": "{font.display}",
     "fontSize": {
-     "value": 4.75,
+     "value": 4,
      "unit": "rem"
     },
-    "fontWeight": 400,
-    "lineHeight": 1.35,
+    "fontWeight": 600,
+    "lineHeight": 1.4,
     "letterSpacing": {
      "value": 0,
      "unit": "px"
@@ -4156,7 +4277,7 @@
    "$description": "Arabic counterpart of display-xl.",
    "$extensions": {
     "com.ak-core": {
-     "fluid": "clamp(2.5rem, 1.75rem + 3.3333vw, 4.75rem)",
+     "fluid": "clamp(2.25rem, 1.6667rem + 2.5926vw, 4rem)",
      "letterSpacingEm": 0,
      "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
     }
@@ -4167,20 +4288,20 @@
    "$value": {
     "fontFamily": "{font.display}",
     "fontSize": {
-     "value": 3.5,
+     "value": 3.75,
      "unit": "rem"
     },
     "fontWeight": 400,
     "lineHeight": 1.08,
     "letterSpacing": {
-     "value": -0.84,
+     "value": -0.9,
      "unit": "px"
     }
    },
    "$description": "Web numbered section titles; pricing headline.",
    "$extensions": {
     "com.ak-core": {
-     "fluid": "clamp(2rem, 1.5rem + 2.2222vw, 3.5rem)",
+     "fluid": "clamp(2.125rem, 1.5833rem + 2.4074vw, 3.75rem)",
      "letterSpacingEm": -0.015,
      "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
     }
@@ -4191,10 +4312,10 @@
    "$value": {
     "fontFamily": "{font.display}",
     "fontSize": {
-     "value": 3.625,
+     "value": 3.25,
      "unit": "rem"
     },
-    "fontWeight": 400,
+    "fontWeight": 600,
     "lineHeight": 1.4,
     "letterSpacing": {
      "value": 0,
@@ -4204,7 +4325,7 @@
    "$description": "Arabic counterpart of display-lg.",
    "$extensions": {
     "com.ak-core": {
-     "fluid": "clamp(2.125rem, 1.625rem + 2.2222vw, 3.625rem)",
+     "fluid": "clamp(2rem, 1.5833rem + 1.8519vw, 3.25rem)",
      "letterSpacingEm": 0,
      "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
     }
@@ -4228,7 +4349,7 @@
    "$description": "Page title (Admin, APP large title, Web content pages).",
    "$extensions": {
     "com.ak-core": {
-     "fluid": "clamp(1.75rem, 1.5rem + 1.1111vw, 2.5rem)",
+     "fluid": "clamp(2rem, 1.8333rem + 0.7407vw, 2.5rem)",
      "letterSpacingEm": -0.012,
      "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
     }
@@ -4252,7 +4373,7 @@
    "$description": "Arabic counterpart of heading-xl.",
    "$extensions": {
     "com.ak-core": {
-     "fluid": "clamp(1.75rem, 1.5rem + 1.1111vw, 2.5rem)",
+     "fluid": "clamp(2rem, 1.8333rem + 0.7407vw, 2.5rem)",
      "letterSpacingEm": 0,
      "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
     }
@@ -4276,7 +4397,7 @@
    "$description": "Section heading (h2).",
    "$extensions": {
     "com.ak-core": {
-     "fluid": "clamp(1.5rem, 1.3333rem + 0.7407vw, 2rem)",
+     "fluid": "clamp(1.625rem, 1.5rem + 0.5556vw, 2rem)",
      "letterSpacingEm": -0.008,
      "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
     }
@@ -4300,7 +4421,7 @@
    "$description": "Arabic counterpart of heading-lg.",
    "$extensions": {
     "com.ak-core": {
-     "fluid": "clamp(1.5rem, 1.3333rem + 0.7407vw, 2rem)",
+     "fluid": "clamp(1.625rem, 1.5rem + 0.5556vw, 2rem)",
      "letterSpacingEm": 0,
      "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
     }
@@ -4324,7 +4445,7 @@
    "$description": "Sub-section, dialog title, card title (Web).",
    "$extensions": {
     "com.ak-core": {
-     "fluid": "clamp(1.25rem, 1.1667rem + 0.3704vw, 1.5rem)",
+     "fluid": "clamp(1.3125rem, 1.25rem + 0.2778vw, 1.5rem)",
      "letterSpacingEm": -0.004,
      "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
     }
@@ -4348,7 +4469,7 @@
    "$description": "Arabic counterpart of heading-md.",
    "$extensions": {
     "com.ak-core": {
-     "fluid": "clamp(1.25rem, 1.1458rem + 0.463vw, 1.5625rem)",
+     "fluid": "clamp(1.375rem, 1.3125rem + 0.2778vw, 1.5625rem)",
      "letterSpacingEm": 0,
      "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
     }
@@ -4372,7 +4493,7 @@
    "$description": "Card title (Admin), group label.",
    "$extensions": {
     "com.ak-core": {
-     "fluid": "clamp(1.0625rem, 1.0417rem + 0.0926vw, 1.125rem)",
+     "fluid": "1.125rem",
      "letterSpacingEm": 0,
      "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
     }
@@ -4396,7 +4517,7 @@
    "$description": "Arabic counterpart of heading-sm.",
    "$extensions": {
     "com.ak-core": {
-     "fluid": "clamp(1.125rem, 1.1042rem + 0.0926vw, 1.1875rem)",
+     "fluid": "1.1875rem",
      "letterSpacingEm": 0,
      "note": "letterSpacing px is the 1440px reference; use letterSpacingEm in CSS."
     }
@@ -4868,7 +4989,7 @@
    "text": {
     "$type": "color",
     "$value": "{color.signature.text}",
-    "$description": "Key numeral in signature color — display sizes only (enforces F-25)."
+    "$description": "Key numeral in signature color — display sizes only."
    }
   }
  },

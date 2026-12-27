@@ -4,7 +4,7 @@ Project rules live in each repository (`CLAUDE.md`, `AGENTS.md`, `.claude/`). Wh
 
 ## Language
 
-- Chat in the user's language. Everything written to files, code, comments, commits, PRs and prompts is English.
+- Always answer in English, also when the user writes in another language. Everything written to files, code, comments, commits, PRs and prompts is English.
 - Keep technical terms in English.
 
 ## Honesty and evidence

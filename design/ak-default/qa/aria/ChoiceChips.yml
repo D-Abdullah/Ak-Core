@@ -1,0 +1,54 @@
+- region "العربية":
+  - paragraph: شرائح الاختيار
+  - group "متى يناسبك الاتصال؟":
+    - text: متى يناسبك الاتصال؟
+    - radio "اليوم" [checked]
+    - text: اليوم
+    - radio "غدًا"
+    - text: غدًا
+    - radio "هذا الأسبوع"
+    - text: هذا الأسبوع
+    - radio "عطلة نهاية الأسبوع (مغلق)" [disabled]
+    - text: عطلة نهاية الأسبوع (مغلق)
+  - group "أنواع المستندات":
+    - text: أنواع المستندات
+    - checkbox "عقود (12)" [checked]
+    - text: عقود (12)
+    - checkbox "فواتير (8)" [checked]
+    - text: فواتير (8)
+    - checkbox "محاضر (3)"
+    - text: محاضر (3)
+  - group "هل وصلك الملف؟":
+    - text: هل وصلك الملف؟
+    - radio "نعم"
+    - text: نعم
+    - radio "لا، لم يصل بعد"
+    - text: لا، لم يصل بعد
+    - paragraph: اختر إجابة للمتابعة
+- region "English":
+  - paragraph: Choice chips
+  - group "When should we call?":
+    - text: When should we call?
+    - radio "Today" [checked]
+    - text: Today
+    - radio "Tomorrow"
+    - text: Tomorrow
+    - radio "This week"
+    - text: This week
+    - radio "Weekend (closed)" [disabled]
+    - text: Weekend (closed)
+  - group "Document types":
+    - text: Document types
+    - checkbox "Contracts (12)" [checked]
+    - text: Contracts (12)
+    - checkbox "Invoices (8)" [checked]
+    - text: Invoices (8)
+    - checkbox "Minutes (3)"
+    - text: Minutes (3)
+  - group "Did the file arrive?":
+    - text: Did the file arrive?
+    - radio "Yes"
+    - text: "Yes"
+    - radio "No, not yet"
+    - text: No, not yet
+    - paragraph: Choose an answer to continue

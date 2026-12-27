@@ -30,4 +30,4 @@ Preformatted code, always LTR, with language label and copy.
 **Do:** Wrap long lines only in prose docs; scroll in code.  
 **Don't:** Syntax colors as the only meaning.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-focus`, `--border-width-hairline`, `--color-bg-surface-sunken`, `--color-border-default`, `--color-border-subtle`, `--color-dataviz-cat-1`, `--color-feedback-success-text`, `--color-text-muted`, `--color-text-primary`, `--color-text-secondary`, `--font-mono`, `--font-size-mono-md`, `--line-height-relaxed`, `--radius-card`, `--space-4`, `--space-inline-sm`, `--space-inset-sm`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-focus`, `--border-width-hairline`, `--color-bg-surface-sunken`, `--color-border-default`, `--color-border-subtle`, `--color-dataviz-cat-1`, `--color-feedback-success-text`, `--color-focus-ring`, `--color-text-muted`, `--color-text-primary`, `--color-text-secondary`, `--font-mono`, `--font-size-mono-md`, `--line-height-relaxed`, `--radius-card`, `--space-4`, `--space-inline-sm`, `--space-inset-sm`

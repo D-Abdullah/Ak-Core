@@ -1,0 +1,98 @@
+- region "العربية":
+  - paragraph: قالب الصفحة غير الموجودة
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatenotfound-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - paragraph: خطأ 404
+    - heading "لا توجد صفحة بهذا العنوان" [level=1]
+    - paragraph: ربما تغيّر الرابط أو كُتب ناقصًا. طلباتك ومستنداتك كما هي.
+    - search:
+      - text: البحث في الموقع
+      - searchbox "البحث في الموقع"
+      - button "بحث"
+    - navigation "صفحات يكثر طلبها":
+      - heading "صفحات يكثر طلبها" [level=2]
+      - list:
+        - listitem:
+          - link "طلباتك المفتوحة":
+            - /url: "#"
+          - paragraph: حالة كل طلب وموعد الرد عليه
+        - listitem:
+          - link "المشاريع":
+            - /url: "#"
+          - paragraph: المستندات مرتبة حسب المشروع
+        - listitem:
+          - link "المساعدة":
+            - /url: "#"
+          - paragraph: أسئلة متكررة وطريقة التواصل معنا
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Page not found template
+  - link "Skip to content":
+    - /url: "#templatenotfound-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - paragraph: Error 404
+    - heading "There is no page at this address" [level=1]
+    - paragraph: The link may have changed or lost a letter. Your requests and documents are safe.
+    - search:
+      - text: Search the site
+      - searchbox "Search the site"
+      - button "Search"
+    - navigation "Where people usually go":
+      - heading "Where people usually go" [level=2]
+      - list:
+        - listitem:
+          - link "Your open requests":
+            - /url: "#"
+          - paragraph: The status and reply date of each one
+        - listitem:
+          - link "Projects":
+            - /url: "#"
+          - paragraph: Documents, grouped by project
+        - listitem:
+          - link "Help":
+            - /url: "#"
+          - paragraph: Common questions and how to reach us
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

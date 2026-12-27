@@ -6,22 +6,22 @@
   - button "صور المشروع"
   - list "الملفات المختارة":
     - listitem:
-      - paragraph: dashboard-overview.jpg
+      - paragraph: لقطة-لوحة-المتابعة.jpg
       - paragraph: 2.4 ميجابايت · تم الرفع
-      - button "حذف dashboard-overview.jpg"
+      - button "حذف لقطة-لوحة-المتابعة.jpg"
     - listitem:
-      - paragraph: team-workshop-board.png
+      - paragraph: لوحة-ورشة-الفريق.png
       - paragraph: 6.1 ميجابايت · 64%
-      - button "إلغاء رفع team-workshop-board.png"
+      - button "إلغاء رفع لوحة-ورشة-الفريق.png"
       - progressbar "تقدم الرفع": 64%
     - listitem:
-      - paragraph: annual-report-appendix-figure-east-region-quarterly-final-approved-v3.jpg
+      - paragraph: ملحق-التقرير-السنوي-رسم-المنطقة-الشرقية-النسخة-المعتمدة-الثالثة.jpg
       - paragraph: 3.9 ميجابايت · تم الرفع
-      - button "حذف annual-report-appendix-figure-east-region-quarterly-final-approved-v3.jpg"
+      - button "حذف ملحق-التقرير-السنوي-رسم-المنطقة-الشرقية-النسخة-المعتمدة-الثالثة.jpg"
     - listitem:
-      - paragraph: project-cover-raw.tiff
+      - paragraph: غلاف-المشروع-الأصلي.tiff
       - paragraph: 24.8 ميجابايت
-      - button "إزالة project-cover-raw.tiff"
+      - button "إزالة غلاف-المشروع-الأصلي.tiff"
       - paragraph: صيغة TIFF غير مدعومة والحجم أكبر من 10 ميجابايت. صدّرها كـ JPG ثم أعد المحاولة.
 - region "English":
   - paragraph: File upload

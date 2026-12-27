@@ -29,7 +29,7 @@ Navigable hierarchy with expand/collapse and selection.
 
 **Accessibility** — Role: tree Keyboard: Up/Down move; Right opens/enters, Left closes/goes to parent (swapped in RTL); Home/End; type-ahead. Screen reader: Level, position, expanded state.
 
-**Forced colours** — The active tree item (data-active) is a dashed Highlight outline inside its row (solid when it has focus) (D-10 round-4 review fixes, DD4-06); the selected item is also given by aria-selected.
+**Forced colours** — The active tree item (data-active) is a dashed Highlight outline inside its row (solid when it has focus); the selected item is also given by aria-selected.
 
 **Do:** Load children lazily with a loading row.  
 **Don't:** More than 4 levels.

@@ -5,6 +5,9 @@
     - button "إعادة المحاولة"
   - status:
     - paragraph: عاد الاتصال. تم إرسال 3 تغييرات.
+  - heading "لم تُحمَّل هذه الصفحة بعد" [level=3]
+  - paragraph: ستظهر عند عودة الاتصال. ما كتبته محفوظ.
+  - button "إعادة المحاولة"
 - region "English":
   - paragraph: Offline banner
   - status:
@@ -12,3 +15,6 @@
     - button "Try again"
   - status:
     - paragraph: Back online. 3 changes sent.
+  - heading "This page is not on your device yet" [level=3]
+  - paragraph: It opens when you are back online. What you wrote is kept.
+  - button "Try again"

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ak-illustration" viewBox="0 0 240 180" width="240" height="180" fill="none" stroke-width="var(--size-stroke-icon)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-ak-mirror="">
+  <!-- Wall, and daylight from a window -->
+  <rect fill="var(--color-bg-surface-sunken)" x="24" y="8" width="192" height="144" rx="8"/>
+  <path fill="var(--color-bg-surface-raised)" d="M36 18l56 28v44l-56-28zM100 50l56 28v44l-56-28zM36 74l56 28v44l-56-28zM100 106l56 28v18h-52l-4-2z"/>
+  <!-- The tube, taken apart, on its two hangers -->
+  <path stroke="var(--color-text-primary)" d="M60 8v62M180 8v62"/>
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-text-primary)" x="24" y="70" width="80" height="30" rx="2"/>
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-text-primary)" x="140" y="70" width="76" height="30" rx="2"/>
+  <rect fill="var(--color-signature-fill)" stroke="var(--color-text-primary)" x="96" y="66" width="12" height="38" rx="2"/>
+  <rect fill="var(--color-signature-fill)" stroke="var(--color-text-primary)" x="136" y="66" width="12" height="38" rx="2"/>
+  <rect fill="var(--color-bg-surface-sunken)" stroke="var(--color-border-strong)" x="148" y="76" width="68" height="18"/>
+  <path fill="var(--color-scrim)" fill-opacity="0.16" d="M148 76h68v5h-68z"/>
+  <!-- The capsule waits at the open end -->
+  <rect fill="var(--color-action-primary-bg)" x="52" y="76" width="42" height="18" rx="9"/>
+  <path stroke="var(--color-text-on-accent)" d="M63 77v16M83 77v16"/>
+  <!-- Loose ring, and a tray with what waits -->
+  <rect fill="var(--color-signature-fill)" stroke="var(--color-text-primary)" x="112" y="144" width="24" height="8" rx="2"/>
+  <rect fill="var(--color-bg-surface-raised)" stroke="var(--color-text-primary)" x="160" y="134" width="48" height="18" rx="2"/>
+  <path stroke="var(--color-border-strong)" d="M168 139h32M168 144h20"/>
+  <!-- Table -->
+  <rect fill="var(--color-accent-subtle)" x="0" y="152" width="240" height="16"/>
+  <rect fill="var(--color-scrim)" fill-opacity="0.16" x="0" y="152" width="240" height="4"/>
+  <path stroke="var(--color-text-primary)" d="M0 152h240"/>
+</svg>

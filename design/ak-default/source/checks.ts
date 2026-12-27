@@ -1,4 +1,5 @@
 // AK Default — verification: contrast (WCAG 2.x gate + APCA advisory), CVD separation, tier discipline.
+import { readFileSync } from 'node:fs';
 import { wcag, apca, deltaE, simLum, SIMS, hexRgb, oklchHex } from './color.ts';
 // "rgba(r, g, b, a)" as numbers; null = another form (2.0: a percentage alpha was read as 40 and exported so, PRB-DS-255)
 const rgbaParts = (c: string): number[] | null => { const p = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(c)?.slice(1).filter((x) => x !== undefined).map(Number); return p && p.every((x, i) => x <= (i < 3 ? 255 : 1)) ? p : null; };
@@ -11,7 +12,7 @@ export function composite(c: string, under: string): string {
   return toHex(r * a + u[0] * (1 - a), g * a + u[1] * (1 - a), b * a + u[2] * (1 - a));
 }
 import { specificity } from './check-css.ts';
-import { PRIMS, ALPHA, SEM, COMP, MODES, DENSITIES, SHADOW, RADIUS, DURATION, EASING, SPACE_SCALE, SPACE_SEM, SIZE, BORDER, BLUR, DENSITY, BRAND, buildRamps, type Mode } from './model.ts';
+import { PRIMS, ALPHA, SEM, COMP, MODES, DENSITIES, SHADOW, RADIUS, DURATION, EASING, SPACE_SCALE, SPACE_SEM, SIZE, BORDER, BLUR, DENSITY, BRAND, MOTION_LEVELS, buildRamps, type Mode } from './model.ts';
 
 export function resolve(name: string, mode: Mode, depth = 0, prims: Record<string, { hex: string }> = PRIMS, comp: Record<string, readonly unknown[]> = COMP): string {
   if (depth > 16) throw new Error(`alias chain too deep: ${name}`);
@@ -139,13 +140,20 @@ const varNames = (v: string): string[] | null => { const m = /^var\(\s*--([\w-]+
 // a selector that can only match a disabled control or something inside of one: true for every entry of the list and of every :is() and :where()
 // (a :has() says something about another element, so what is inside of it does not count; the label or frame around a native control is the exception, by name)
 const AROUND_CONTROL = /(?:^|\s)(?:\.ak-control|\.ak-check|\.ak-segmented > label)$/, SEAM = '\u0001'; // SEAM: where an entry of :is() was put in; a space there would read as a descendant
+// The frame is quiet only for the field that it frames: the argument names input, select or textarea, not any child (a stepper has buttons beside its
+// field, and one is disabled at the maximum). .ak-control can hold several fields, so it also needs the guard that none of them is enabled
+const NAMES = String.raw`\(\s*(?:input|select|textarea)(?:\s*,\s*(?:input|select|textarea))*\s*\)`;
+const FIELD_CHILD = new RegExp(String.raw`^\s*>\s*(?:(?:input|select|textarea)(?![\w-])[^\s>+~]*|:disabled[^\s>+~]*:(?:where|is)${NAMES}[^\s>+~]*)\s*$`);
+const NO_ENABLED_FIELD = new RegExp(String.raw`:not\(\s*:has\(\s*:enabled(?:\s*\)|:(?:where|is)${NAMES}\s*\))`);
 export function onlyDisabled(selector: string): boolean {
+  let guarded = false; // whether the list entry that is being opened has the guard
+  const framed = (start: string, arg: string) => AROUND_CONTROL.test(start) && FIELD_CHILD.test(arg) && (guarded || !/\.ak-control$/.test(start));
   const end = (s: string, i: number) => { let d = 0; for (; i < s.length; i++) { if (s[i] === '(') d++; if (s[i] === ')' && --d === 0) break; } return i; };
   const open = (s: string): string[] => { const m = /:(not|is|where|has)\(/.exec(s); if (!m) return [s]; const from = m.index + m[0].length, to = end(s, from - 1), rest = s.slice(to + 1), start = s.slice(0, m.index);
     const subject = (r: string): boolean => /\([^()]*\)/.test(r) ? subject(r.replace(/\([^()]*\)/g, '')) : !/[\s>+~]/.test(r); // nothing follows: the rule paints the element that has the :has()
-    if (m[1] === 'has' && !(AROUND_CONTROL.test(start.replaceAll(SEAM, '')) && /^\s*>/.test(s.slice(from, to)) && subject(rest))) return open(start + rest);
+    if (m[1] === 'has' && !(framed(start.replaceAll(SEAM, ''), s.slice(from, to)) && subject(rest))) return open(start + rest);
     return m[1] === 'not' ? open(start + rest) : splitComma(s.slice(from, to)).flatMap((x) => open(`${start}${SEAM}${x.trim()}${SEAM}${rest}`)); };
-  return splitComma(selector).flatMap(open).every((x) => /:disabled(?![\w-])|\[disabled\]|\[data-disabled\]|\[aria-disabled=["']?true["']?\]/.test(x.split(/\s*[+~](?!=)\s*/).at(-1)!));
+  return splitComma(selector).flatMap((entry) => { guarded = NO_ENABLED_FIELD.test(entry); return open(entry); }).every((x) => /:disabled(?![\w-])|\[disabled\]|\[data-disabled\]|\[aria-disabled=["']?true["']?\]/.test(x.split(/\s*[+~](?!=)\s*/).at(-1)!));
 }
 export function cssPairProblems(css: string, prims: Prims = PRIMS, tag = '', comp: Record<string, readonly unknown[]> = COMP): string[] {
   type Alt = { name: string; rule: number }; // rule = the rule that gives a local variable this value, -1 = named in the declaration itself
@@ -304,6 +312,9 @@ export function focusRulesDraw(rules: FocusRule[], one: string, ok: (body: strin
 }
 // Fixed artboards that may use ak-lint: fixed-canvas, each a hand-written foundation card; the marker anywhere else fails (1.0.1)
 export const FIXED_CANVAS_FILES = ['components/Cover/preview.html'];
+// :dir() with no element of its own, followed by a space (":dir(rtl) .x"), matches every ancestor, so also the page around an island of the other
+// direction. On a component (".ak-grid:dir(rtl) td") or on the parent alone (":dir(rtl) > .x") it asks what it means
+const BARE_DIR = /(?:^|[\s(,>+~])(?:\*|html|:root)?(?::(?:is|where)\()?:dir\((?:rtl|ltr)\)\)*\s+(?![\s>+~])\S/;
 const RTL_SEL = /\[dir=["']?rtl["']?\]|:dir\(rtl\)/;
 const noDir = (sel: string) => sel.replace(/(?:html|:root)?\[dir=["']?(?:rtl|ltr)["']?\]\s+(?=[.:#[a-z*])/g, '').replace(/\[dir=["']?(?:rtl|ltr)["']?\]|:dir\((?:rtl|ltr)\)/g, '').replace(/\s+/g, ' ').trim();
 // A twin's offset must be provably the negation (1.0.1): the same product with the opposite sign ("12%" and "-12%", "var(--x)" and "calc(var(--x) * -1)",
@@ -313,9 +324,10 @@ function signedProduct(expr: string): { sign: number; key: string } {
   let s = expr.replace(/\s+/g, ' ').trim();
   for (;;) { const open = /^(?:calc)?\(/.exec(s); if (!open) break; let d = 0, i = open[0].length - 1; for (; i < s.length; i++) { if (s[i] === '(') d++; if (s[i] === ')' && --d === 0) break; } if (i !== s.length - 1) break; s = s.slice(open[0].length, -1).trim(); }
   const t = splitTop(s); if (t.includes('+') || t.includes('-')) return { sign: 1, key: `(${s})` };
+  // a divisor that is a product keeps its parentheses, so that a / (2 * b) and a / 2 * b get different keys
   let sign = 1; const keys: string[] = [];
   t.forEach((x, i) => { if (x === '*' || x === '/') return; const n = /^(-?)(\d*\.?\d+)([a-z%]*)$/i.exec(x), div = t[i - 1] === '/' ? '/' : '';
-    if (n) { if (n[1]) sign = -sign; if (Number(n[2]) !== 1 || n[3]) keys.push(`${div}${Number(n[2])}${n[3].toLowerCase()}`); } else if (/^(?:calc)?\(/.test(x)) { const p = signedProduct(x); sign *= p.sign; keys.push(div + p.key); } else keys.push(div + x); });
+    if (n) { if (n[1]) sign = -sign; if (Number(n[2]) !== 1 || n[3]) keys.push(`${div}${Number(n[2])}${n[3].toLowerCase()}`); } else if (/^(?:calc)?\(/.test(x)) { const p = signedProduct(x); sign *= p.sign; keys.push(div && p.key.includes(' * ') ? `${div}(${p.key})` : div + p.key); } else keys.push(div + x); });
   return { sign, key: keys.sort().join(' * ') };
 }
 const mirrors = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => { if (isZero(x) && isZero(b[i])) return true; const p = signedProduct(x), q = signedProduct(b[i]); return p.key === q.key && p.sign === -q.sign; });
@@ -443,18 +455,17 @@ export function lintCss(file: string, css: string) {
     for (const u of users) for (const sel of u.sels) if (!rtlAnimations.some((v) => plays(v.value, `${name}-rtl`) && v.ctx.every((c) => u.ctx.includes(c)) && v.sels.some((q) => noDir(q) === noDir(sel) || (v.noted && bare(noDir(q)) === noDir(sel)))))
       fails.push(`${file}:${k.line} @keyframes ${name}-rtl is not used by an RTL rule for ${sel} (the same selector with :dir(rtl); a twin with an extra :not() needs an ak-lint: rtl-keyframes comment with the reason)`);
   }
-  // 1.0.1 (TA2-2): a [dir] attribute on an ancestor also matches an island of the other direction inside it; the system's own CSS uses :dir() on the element.
+  // A direction on an ancestor, as [dir] or as :dir(), also matches an island of the other direction inside it; the system's own CSS asks the element itself.
   // A rule that needs the ancestor carries a comment ak-lint: dir-ancestor with the reason, inside its braces.
   if (/^(source\/|components\/bundle|tokens)/.test(file)) { const noted = css.replace(/\/\*[\s\S]*?\*\//g, (c) => /ak-lint:\s*dir-ancestor\s+[^*]*[A-Za-z]{3,}/.test(c) ? '\u0001' + blank(c.slice(1)) : blank(c));
-    for (const m of noted.matchAll(/([^{};]+)\{(?=([^{}]*))/g)) { const sel = splitComma(m[1]).map((x) => x.trim()).find((x) => /\[dir\b[^\]]*\][^\s>+~]*[\s>+~]+\S/.test(x)); if (sel && !m[2].includes('\u0001')) fails.push(`${file}:${noted.slice(0, m.index! + m[1].length).split('\n').length} [dir] on an ancestor in "${sel}" (use :dir(rtl) on the element, or an ak-lint: dir-ancestor comment with the reason)`); } }
+    for (const m of noted.matchAll(/([^{};]+)\{(?=([^{}]*))/g)) { const sel = splitComma(m[1]).map((x) => x.trim()).find((x) => /\[dir\b[^\]]*\][^\s>+~]*[\s>+~]+\S/.test(x) || BARE_DIR.test(x)); if (sel && !m[2].includes('\u0001')) fails.push(`${file}:${noted.slice(0, m.index! + m[1].length).split('\n').length} a direction asked of an ancestor in "${sel}" (use :dir(rtl) on the element, or an ak-lint: dir-ancestor comment with the reason)`); } }
   for (const m of css.matchAll(PHYS_COMMENT)) if (!boundPhys.has(m.index!)) fails.push(`${file}:${css.slice(0, m.index).split('\n').length} ak-lint: physical comment does not directly follow a declaration on the same line`);
   return fails;
 }
 
 // ───────────────────────── domain-terms lint (1.0.0 content pass, CONFLICT-PREP-023; owner 2026-12-13; widened in content round 2: DTC-01/02/03, DDC-01)
 // Sample content is domain-free: no term of the former venue/event booking domain, no booking-shaped story (capacity, availability, reservation,
-// cancellation terms, per-unit pricing) and no market-specific data may appear in shipped content. build.ts runs it; the negative-test harness
-// (ai/prep/evidence/ds-1.0.0/negative-tests/lint-cases.ts) imports it without running the build.
+// cancellation terms, per-unit pricing) and no market-specific data may appear in shipped content. build.ts runs it with the words of the project settings.
 // English: case-insensitive, whole words; a hyphen is a word boundary ("pre-booking", "booking-id" are hits). Explicitly not hits: the CSS property
 // "pointer-events" ("pointer events"), Angular's "$event", and in code files (.ts/.tsx/.js/.mjs) the identifier "event" before . : ) , and the DOM
 // type "Event" after < : | (e.g. "event.preventDefault()", "(event: Event)", "output<Event>()"). "bookmark", "KeyboardEvent", "addEventListener" are
@@ -465,19 +476,21 @@ export function lintCss(file: string, css: string) {
 // then ال/لل) on nouns and the future/person prefixes (س, then ي/ت/ن/ا) on the verb stems; any suffix.
 // Attributes that a reader or a screen reader is given as text; shared by the copy gate and the reserve rule (1.0.1)
 export const COPY_ATTRS = 'aria-label|aria-description|aria-valuetext|aria-roledescription|aria-placeholder|aria-braillelabel|aria-brailleroledescription|title|placeholder|alt|value|label';
-export const DOMAIN_TERMS_EN = ['book', 'books', 'booked', 'booking', 'bookings', 'rebook', 'venue', 'venues', 'hall', 'halls', 'guest', 'guests', 'wedding', 'weddings',
+// The words themselves come from source/project-settings.json. The lists here are the ones AK-Core may never shorten: see readSettings.
+const AK_ENGLISH = ['book', 'books', 'booked', 'booking', 'bookings', 'rebook', 'venue', 'venues', 'hall', 'halls', 'guest', 'guests', 'wedding', 'weddings',
   'event', 'events', 'catering', 'buffet', 'buffets', 'banquet', 'banquets', 'ceremony', 'ceremonies', 'rsvp', 'rsvps', 'attendee', 'attendees', 'hospitality',
   'reservation', 'reservations', 'capacity', 'capacities', 'availability', 'availabilities', 'cancellation', 'cancellations', 'per unit',
   'gold', 'platinum', 'cairo', 'zamalek', 'maadi', 'heliopolis', 'giza', 'alexandria', 'nile', 'egp', 'egypt', 'egyptian'];
-export const DOMAIN_NOUNS_AR = ['حجز', 'حجوزات', 'محجوز', 'قاعة', 'قاعات', 'قاعتين', 'قاعتان', 'ضيف', 'ضيوف', 'ضيافة', 'زفاف', 'مناسبة', 'مناسبات', 'فعالية', 'فعاليات', 'بوفيه',
+const AK_ARABIC_NOUNS = ['حجز', 'حجوزات', 'محجوز', 'قاعة', 'قاعات', 'قاعتين', 'قاعتان', 'ضيف', 'ضيوف', 'ضيافة', 'زفاف', 'مناسبة', 'مناسبات', 'فعالية', 'فعاليات', 'بوفيه',
   'سعة', 'القاهرة', 'الزمالك', 'المعادي', 'النيل', 'الاسكندرية', 'اسكندرية', 'الجيزة', 'هليوبوليس', 'جنيه', 'ذهبي', 'بلاتيني'];
-export const DOMAIN_NOUNS_AR_DEFINITE = ['توفر', 'توافر']; // only with the article: "التوفر" (availability); the bare form is the common verb "provides"
-export const DOMAIN_VERBS_AR = ['حجز']; // يحجز، نحجز، سأحجز، احجز …
-export const DOMAIN_PHRASES_AR: [string, RegExp][] = [
-  ['للوحدة', /(?<!\p{L})[وف]?للوحدة(?!\p{L})/gu], ['لكل وحدة', /(?<!\p{L})[وف]?(?:ب|ل)?كل\s+وحدة(?!\p{L})/gu], ['تتسع لـ', /(?<!\p{L})[وف]?[يت]تسع(?!\p{L})/gu],
-  ['خصّص لي مكانًا', /(?<!\p{L})[وف]?خصص\s+لي\s+مكان/gu], ['سياسة الإلغاء', /سياسة\s+الالغاء/gu], ['إلغاء مجاني', /(?<!\p{L})[وف]?(?:ب|ل|ال)?الغاء\s+مجاني/gu],
-  ['اختر موعدًا', /(?<!\p{L})[وف]?(?:اختر|اختاري|حدد|حددي)\s+(?:موعد|وقت)(?:ا|ك)(?!\p{L})/gu],
-  ['مصر', /(?<!\p{L})[وفبلك]?(?:ال)?مصر(?:ي|ية|يين|يون)?(?!\p{L})/gu], ['ج.م', /(?<!\p{L})(?:ج\s?\.\s?م(?:\s?\.)?|ج\s+م\s?\.)(?!\p{L})/gu],
+const AK_ARABIC_WITH_ARTICLE = ['توفر', 'توافر']; // only with the article: "التوفر" (availability); the bare form is the common verb "provides"
+const AK_ARABIC_VERBS = ['حجز']; // also with a future or person prefix, as in "he books" and "we will book"
+// A settings file names the patterns below (domainWords.patterns); the expressions stay here, where they can be read and tested.
+const ARABIC_PHRASES: [name: string, label: string, re: RegExp][] = [
+  ['for-the-unit', 'للوحدة', /(?<!\p{L})[وف]?للوحدة(?!\p{L})/gu], ['per-unit', 'لكل وحدة', /(?<!\p{L})[وف]?(?:ب|ل)?كل\s+وحدة(?!\p{L})/gu], ['holds-so-many', 'تتسع لـ', /(?<!\p{L})[وف]?[يت]تسع(?!\p{L})/gu],
+  ['keep-me-a-place', 'خصّص لي مكانًا', /(?<!\p{L})[وف]?خصص\s+لي\s+مكان/gu], ['cancellation-policy', 'سياسة الإلغاء', /سياسة\s+الالغاء/gu], ['free-cancellation', 'إلغاء مجاني', /(?<!\p{L})[وف]?(?:ب|ل|ال)?الغاء\s+مجاني/gu],
+  ['pick-a-time-arabic', 'اختر موعدًا', /(?<!\p{L})[وف]?(?:اختر|اختاري|حدد|حددي)\s+(?:موعد|وقت)(?:ا|ك)(?!\p{L})/gu],
+  ['egypt-arabic', 'مصر', /(?<!\p{L})[وفبلك]?(?:ال)?مصر(?:ي|ية|يين|يون)?(?!\p{L})/gu], ['egyptian-pound-arabic', 'ج.م', /(?<!\p{L})(?:ج\s?\.\s?م(?:\s?\.)?|ج\s+م\s?\.)(?!\p{L})/gu],
 ];
 export const normAr = (s: string) => s.replace(/\p{M}/gu, '').replace(/\u0640/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ه(?!\p{L})/gu, 'ة');
 const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+');
@@ -497,35 +510,44 @@ const RESERVE_RE = new RegExp([
 ].join('|'), 'giu');
 // "Choose a time", "Pick your slot", "Select an available time slot" (2.0, T0.9; PRB-DS-224); not a time zone, range, format or limit, and not a date, which any form may ask for
 const PICK_TIME_RE = /(?<![\p{L}\p{N}_-])(?:choose|pick|select)\s+(?:an?|your|another)\s+(?:(?:available|free|new|different|suitable|preferred)\s+)?(?:time\s*slots?|slots?|seats?|tables?|rooms?|appointments?|times?(?!\s+(?:zones?|ranges?|formats?|limits?|periods?|units?|frames?|spans?|stamps?)))(?![\p{L}\p{N}_-])/giu;
-const DOMAIN_RE: [string, RegExp, 'en' | 'ar'][] = [
-  ['choose a time', PICK_TIME_RE, 'en'],
-  ['reserve (booking sense)', RESERVE_RE, 'en'],
-  ...DOMAIN_TERMS_EN.map((t) => [t, new RegExp(`(?<![\\p{L}\\p{N}_$])${esc(t)}(?![\\p{L}\\p{N}_])`, 'giu'), 'en'] as [string, RegExp, 'en']),
-  // a term written with its article (القاهرة) is matched as article + stem, so للقاهرة and بالقاهرة are hits too
-  ...DOMAIN_NOUNS_AR.map((t) => [t, new RegExp(`(?<!\\p{L})${t.startsWith('ال') ? AR_PRE_DEF + normAr(t.slice(2)) : AR_PRE_NOUN + normAr(t)}\\p{L}*`, 'gu'), 'ar'] as [string, RegExp, 'ar']),
-  ...DOMAIN_NOUNS_AR_DEFINITE.map((t) => [`ال${t}`, new RegExp(`(?<!\\p{L})${AR_PRE_DEF}${t}\\p{L}*`, 'gu'), 'ar'] as [string, RegExp, 'ar']),
-  ...DOMAIN_VERBS_AR.map((t) => [t, new RegExp(`(?<!\\p{L})${AR_PRE_VERB}${t}\\p{L}*`, 'gu'), 'ar'] as [string, RegExp, 'ar']),
-  ...DOMAIN_PHRASES_AR.map(([t, re]) => [t, re, 'ar'] as [string, RegExp, 'ar']),
-  ['LE / £E currency', /(?<![\p{L}])L\.?E\.?(?=\s?\d)|(?<=\d\s?)L\.?E\.?(?![\p{L}])|£\s?E(?![\p{L}])/gu, 'en'], ['+20 phone', /(?<![\w+])\+20[\s\d]/g, 'en'],
+type DomainRule = [term: string, re: RegExp, lang: 'en' | 'ar'];
+const ENGLISH_PATTERNS: [name: string, rule: DomainRule][] = [['choose-a-time', ['choose a time', PICK_TIME_RE, 'en']], ['reserve-booking-sense', ['reserve (booking sense)', RESERVE_RE, 'en']]];
+const MARKET_PATTERNS: [name: string, rule: DomainRule][] = [
+  ['egyptian-pound', ['LE / £E currency', /(?<![\p{L}])L\.?E\.?(?=\s?\d)|(?<=\d\s?)L\.?E\.?(?![\p{L}])|£\s?E(?![\p{L}])/gu, 'en']], ['egypt-phone', ['+20 phone', /(?<![\w+])\+20[\s\d]/g, 'en']],
 ];
+const PATTERN_NAMES = [...ENGLISH_PATTERNS, ...MARKET_PATTERNS].map(([n]) => n).concat(ARABIC_PHRASES.map(([n]) => n));
+function domainRules(w: DomainWords): DomainRule[] {
+  const named = (list: [string, DomainRule][]) => list.filter(([n]) => w.patterns.includes(n)).map(([, r]) => r);
+  const ar = (term: string, pre: string, stem: string): DomainRule => [term, new RegExp(`(?<!\\p{L})${pre}${esc(stem)}\\p{L}*`, 'gu'), 'ar'];
+  return [...named(ENGLISH_PATTERNS),
+    ...w.english.map((t): DomainRule => [t, new RegExp(`(?<![\\p{L}\\p{N}_$])${esc(t)}(?![\\p{L}\\p{N}_])`, 'giu'), 'en']),
+    // a term written with its article (القاهرة) is matched as article + stem, so للقاهرة and بالقاهرة are hits too
+    ...w.arabicNouns.map((t) => (t.startsWith('ال') ? ar(t, AR_PRE_DEF, normAr(t.slice(2))) : ar(t, AR_PRE_NOUN, normAr(t)))),
+    ...w.arabicNounsWithArticle.map((t) => ar(`ال${t}`, AR_PRE_DEF, normAr(t))),
+    ...w.arabicVerbs.map((t) => ar(t, AR_PRE_VERB, normAr(t))),
+    ...ARABIC_PHRASES.filter(([n]) => w.patterns.includes(n)).map(([, label, re]): DomainRule => [label, re, 'ar']),
+    ...named(MARKET_PATTERNS)];
+}
 const blankOut = (s: string) => s.replace(/[^\n]/g, ' ');
-export function domainTermHits(file: string, text: string): string[] {
+/** The domain-terms check for one set of words: gives the hits of one file. */
+export const domainMatcher = (words: DomainWords) => { const rules = domainRules(words); return (file: string, text: string) => hitsOf(rules, file, text); };
+function hitsOf(rules: DomainRule[], file: string, text: string): string[] {
   let t = text.replace(/pointer[-\s]events?/gi, blankOut).replace(/\$event\b/g, blankOut);
   if (/\.(ts|tsx|js|mjs)$/.test(file)) t = t.replace(/\bevent(?=\s*[.:),])/g, blankOut).replace(/(?<=[<:|]\s*)Event\b/g, blankOut);
   const out: string[] = [];
   t.split('\n').forEach((ln, i) => { const ar = normAr(ln);
-    for (const [term, re, lang] of DOMAIN_RE) { re.lastIndex = 0; const m = re.exec(lang === 'ar' ? ar : ln); if (m) out.push(`${file}:${i + 1}: domain term "${m[0].trim()}" (${term}) — sample content must be domain-free (foundations/09-sample-data.md)`); } });
+    for (const [term, re, lang] of rules) { re.lastIndex = 0; const m = re.exec(lang === 'ar' ? ar : ln); if (m) out.push(`${file}:${i + 1}: domain term "${m[0].trim()}" (${term}) — sample content must be domain-free (foundations/09-sample-data.md)`); } });
   // 1.0.1: the same terms in the text as it is read: decoded, over line breaks and over inline markup. HTML through copySegments, Markdown by paragraph
   const seen = new Set(out.map((x) => x.replace(/^.*?domain term "/, '').toLowerCase()));
   const texts = /\.(html|tpl)$/.test(file) && !/\.md\.tpl$/.test(file) ? copySegments(t).map((s) => ({ line: s.line, text: s.text }))
     : /\.md(\.tpl)?$/.test(file) ? [...t.matchAll(/(?:^|\n)((?:(?!\s*(?:[-*|#>]|\d+\.|```))[^\n]*\S[^\n]*(?:\n|$)){2,})/g)].map((m) => ({ line: t.slice(0, m.index! + 1).split('\n').length, text: decodeEntities(m[1]).replace(/\s+/g, ' ').trim() })) : [];
-  for (const s of texts) for (const [term, re, lang] of DOMAIN_RE) { re.lastIndex = 0; const m = re.exec(`>${lang === 'ar' ? normAr(s.text) : s.text}<`); if (!m) continue;
+  for (const s of texts) for (const [term, re, lang] of rules) { re.lastIndex = 0; const m = re.exec(`>${lang === 'ar' ? normAr(s.text) : s.text}<`); if (!m) continue;
     const msg = `${m[0].trim()}" (${term}) — sample content must be domain-free (foundations/09-sample-data.md)`; if (!seen.has(msg.toLowerCase())) { seen.add(msg.toLowerCase()); out.push(`${file}:${s.line}: domain term "${msg}`); } }
   return out;
 }
 
 // ───────────────────────── copy gate (audit 2, D-09/D-22; 1.0.1, K-02)
-// Banned copy = the "Do not use" terms of the glossary (foundations/10-content-glossary.md) plus fixed patterns for brands and phrasing. A term that another
+// Banned copy = the "Do not use" terms of the glossary (foundations/10-content-glossary.md) plus the brand, payment and phrasing words of the project settings. A term that another
 // glossary row allows ("Refresh", "New request") is still a hit: it passes only where
 // source/copy-exceptions.json lists that card, term and exact text with a reason. There is no term-wide allow-list.
 // alone (2.0, T0.9; F6): the term is wrong only as the whole label, so "Create account" and "Reset password" pass; a glyph or a shortcut beside it ("+ Create", "Create C") changes nothing.
@@ -534,12 +556,22 @@ export type CopyTerm = [term: string, re: RegExp, alone?: true];
 // in = a class of an element around the place ("ak-pagehead__actions"), so the same words in another region of the card are still a hit
 export type CopyException = { file: string; term: string; text: string; in: string; count: number; reason: string };
 const NO_OBJECT = 'an|the|this|it|your|my|new|another|one|first|all|everything|now'; // words that name nothing: "Reset all" and "Create new" are still alone
-export function bannedCopy(glossary: string): CopyTerm[] {
+function glossaryTerms(glossary: string): CopyTerm[] {
   const rows = glossary.split('\n').filter((l) => /^\| /.test(l) && !/Concept|---/.test(l));
   // capitalised terms, Arabic terms and lowercase phrases; single lowercase words (order, user, job) are review-only because they occur inside allowed names
   const bare = (t: string) => t.replace(/\(.*?\)/g, '').trim(), cells = rows.flatMap((l) => (l.split('|')[4] ?? '').split(/[,/]/)), alone = new Set(cells.filter((t) => /\(alone\b/.test(t)).map(bare)), terms = cells.map(bare).filter((t) => /^[A-Z][A-Za-z ]+$/.test(t) || /[\u0600-\u06FF]/.test(t) || /^[a-z]+ [a-z ]+$/.test(t));
-  return [...[...new Set(terms)].map((t): CopyTerm => alone.has(t) ? [t, new RegExp(`^\\P{L}*${t}(?:\\P{L}+(?:\\p{L}|${NO_OBJECT}))*\\P{L}*$`, 'u'), true] : [t, new RegExp(`(?<![A-Za-z])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z])`)]),
-    ['Deposit', /\bDeposit\b/], ['العربون', /العربون/], ['Are you sure', /Are you sure/i], ['OK', /^OK$/], ['Visa', /\bVisa\b/], ['Mastercard', /Mastercard/], ['WhatsApp', /WhatsApp/], ['واتساب', /واتساب/], ['ادفع', /ادفع(?!\p{L})/u], ['Create request', /Create (?:[\p{L}\p{N}'’-]+ ){0,3}[Rr]equest(?!\p{L})/u], ['Reset filters', /Reset (?:[\p{L}\p{N}'’-]+ ){0,3}[Ff]ilters?(?!\p{L})/u]];
+  return [...new Set(terms)].map((t): CopyTerm => alone.has(t) ? [t, new RegExp(`^\\P{L}*${t}(?:\\P{L}+(?:\\p{L}|${NO_OBJECT}))*\\P{L}*$`, 'u'), true] : [t, new RegExp(`(?<![A-Za-z])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z])`)]);
+}
+/** Every term that the copy gate refuses: those of the glossary and those of the project settings. */
+export const bannedCopy = (glossary: string, words: BannedWord[]): CopyTerm[] => [...glossaryTerms(glossary), ...words.map((w): CopyTerm => [w.term, new RegExp(w.pattern, w.flags)])];
+// The glossary terms that AK-Core may never drop. The flag says that the term is wrong only alone; adding "(alone" to another term would let longer labels pass.
+const AK_GLOSSARY: [term: string, alone: boolean][] = [['Most popular', false], ['الأكثر طلبًا', false], ['down payment', false], ['remaining due', false], ['Retry now', false], ['Retry', false], ['Refresh', false], ['Reload', false], ['Reset', true], ['Remove all', false], ['Add request', false], ['Create', true], ['New request', false], ['Delete request', false], ['Log in', false], ['Login', false], ['Approved', false], ['Pending', false], ['Unpaid', false], ['Cancelled', false]];
+/** What is missing from a glossary. No term at all fails for every project: the check would pass everything. */
+export function glossaryProblems(project: string, glossary: string): string[] {
+  const at = 'source/templates/content.md.tpl', terms = glossaryTerms(glossary);
+  if (!terms.length) return [`${at}: expected at least one term in the "Do not use" column of the glossary`];
+  if (project !== AK_CORE) return [];
+  return AK_GLOSSARY.filter(([term, alone]) => !terms.some(([t, , a]) => t === term && (alone || !a))).map(([term]) => `${at}: AK-Core keeps its glossary; "${term}" is no longer refused`);
 }
 const ENTITIES: Record<string, string> = { tab: ' ', newline: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ensp: ' ', emsp: ' ', thinsp: ' ', shy: '', zwj: '', zwnj: '', lrm: '', rlm: '', ndash: '–', mdash: '—', hellip: '…', rsquo: '’', lsquo: '‘' };
 export const decodeEntities = (s: string) => s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|([a-z]+));?/gi, (m, hex, dec, name) => { const c = hex ? parseInt(hex, 16) : dec ? +dec : -1;
@@ -600,10 +632,9 @@ export function copyGate(cards: [file: string, html: string][], terms: CopyTerm[
 }
 // The approval that a document states for the last approved release: version, date and decision come from one record (LAST_RELEASE in model.ts)
 export const approvalText = (r: { version: string; date: string; decision: string }) => `APPROVED by the owner ${r.date} (${r.decision})`;
-export const PENDING_TEXT = 'IMPLEMENTED, release candidate, pending owner approval (D-07)';
 // Two states, each with its exact text (1.0.1): the approved release, or a candidate that waits for the owner. Nothing else is a status.
-export function releaseStatusProblems(version: string, status: string, last: { version: string; date: string; decision: string }): string[] {
-  const want = version === last.version ? approvalText(last) : PENDING_TEXT;
+export function releaseStatusProblems(version: string, status: string, last: { version: string; date: string; decision: string }, pending: string): string[] {
+  const want = version === last.version ? approvalText(last) : pending;
   return status === want ? [] : [`source/tokens/release.ts: RELEASE_STATUS must be "${want}" for VERSION ${version} (LAST_RELEASE is ${last.version})`];
 }
 
@@ -666,11 +697,11 @@ export function resolverProblems(r: Tree): string[] {
   const fails: string[] = [], f = 'exports/dtcg/ak-default.resolver.json', only = (x: any) => Array.isArray(x) && x.length === 1 ? x[0]?.$ref : undefined;
   if (r.version !== '2025.10' || r.$schema !== 'https://www.designtokens.org/schemas/2025.10/resolver.json') fails.push(`${f}: version and $schema must be those of DTCG 2025.10`); // 2.0, T0.9; PRB-DS-219
   if (only(r.sets?.base?.sources) !== './base.tokens.json') fails.push(`${f}: the base set must be ./base.tokens.json`);
-  for (const [k, want, def] of [['mode', MODES, 'light'], ['density', DENSITIES, 'default']] as const) { const c = r.modifiers?.[k]?.contexts ?? {};
+  for (const [k, want, def] of [['mode', MODES, 'light'], ['density', DENSITIES, 'default'], ['motion', MOTION_LEVELS, 'standard']] as const) { const c = r.modifiers?.[k]?.contexts ?? {};
     for (const x of sameKeys(c, want)) fails.push(`${f}: ${k} context ${x}`);
     for (const x of Object.keys(c)) if (only(c[x]) !== `./${k}-${x}.tokens.json`) fails.push(`${f}: ${k} context ${x} must be ./${k}-${x}.tokens.json`);
     if (r.modifiers?.[k]?.default !== def) fails.push(`${f}: the default ${k} must be ${def}`); }
-  if (JSON.stringify((r.resolutionOrder ?? []).map((x: any) => x?.$ref)) !== JSON.stringify(['#/sets/base', '#/modifiers/mode', '#/modifiers/density'])) fails.push(`${f}: resolutionOrder must be base, mode, density`);
+  if (JSON.stringify((r.resolutionOrder ?? []).map((x: any) => x?.$ref)) !== JSON.stringify(['#/sets/base', '#/modifiers/mode', '#/modifiers/density', '#/modifiers/motion'])) fails.push(`${f}: resolutionOrder must be base, mode, density, motion`);
   return fails;
 }
 // token-map.csv rows against the written sets: the path must be a token in the base set or in every mode (or density) set, and an extension field must exist there
@@ -715,14 +746,15 @@ export function themeCoverage(theme: Tree, keys: string[], derived: [RegExp, str
 // CSS of a card (1.0.1): the content of every <style> element, whatever its attributes or case. What the lint cannot read fails: an inline style attribute in any
 // form, a linked stylesheet, a colour in an SVG attribute, a <style> that is not closed.
 export function cardCss(file: string, html: string): { css: string; fails: string[] } {
-  const body = html.replace(/<!--[\s\S]*?-->/g, blankOut).replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, blankOut), blocks = [...body.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)], fails: string[] = [];
+  // One pass, so that whatever opens first wins, as in a browser: inside a style element "<!--" opens no comment, the CSS around it applies
+  const body = html.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, (m) => (/^<style/i.test(m) ? m : blankOut(m))), blocks = [...body.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)], fails: string[] = [];
   const line = (i: number) => body.slice(0, i).split('\n').length, rest = body.replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, blankOut);
   for (const m of rest.matchAll(/<style\b/gi)) fails.push(`${file}:${line(m.index!)} <style> element without an end tag`);
   for (const m of rest.matchAll(/<link\b/gi)) fails.push(`${file}:${line(m.index!)} <link> in a card (the lint cannot read a linked stylesheet)`);
   for (const m of rest.matchAll(/<[a-z][^\s/>]*((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi)) { const names = m[1].replace(/"[^"]*"|'[^']*'/g, '""');
     if (/(^|[\s"/])style\s*(=|\s|$)/i.test(names)) fails.push(`${file}:${line(m.index!)} inline style attribute (use a class)`);
     const c = /[\s"'/](fill|stroke|color|bgcolor|stop-color|flood-color)\s*=\s*["']?\s*(?!none\b|currentcolor\b|url\(|transparent\b)([^\s"'>]+)/i.exec(m[1]); if (c) fails.push(`${file}:${line(m.index!)} colour ${c[2]} in the attribute ${c[1]} (use CSS with a token)`); }
-  return { css: blocks.map((m) => m[1]).join('\n'), fails };
+  return { css: blocks.map((m) => m[1].replace(/<!--|-->/g, (x) => ' '.repeat(x.length))).join('\n'), fails }; // CSS skips these two marks, the lint must not read them as part of a selector
 }
 // Preview cards: what the CSS lint must read (the template when there is one, also one that has never been built) and cards without a source
 export const HAND_WRITTEN_CARDS = ['ColorRoles', 'Cover', 'DataViz', 'TypeSpecimen'];
@@ -745,4 +777,170 @@ export function inventoryProblems(inventory: string[], previews: string[], docs:
 export function versionProblems(files: [file: string, json: Tree][], version: string): string[] {
   // a missing manifest (null) and a lockfile without its root package fail too (1.0.1)
   return files.flatMap(([f, j]) => !j ? [`${f}: the file is missing`] : [j.version, ...(/package-lock\.json$/.test(f) || j.packages ? [j.packages?.['']?.version] : [])].filter((v) => v !== version).map((v) => `${f}: version ${v} is not ${version} (source/tokens/release.ts)`));
+}
+
+// ───────────────────────── the sample requests of the page cards
+// The one list of them: a number and the title in both languages. The page sources are read against it, so one request cannot carry two numbers.
+// It does not check the state, date or price of a request.
+export const SAMPLE_REQUESTS: Record<number, [ar: string, en: string]> = {
+  1031: ['أرشفة ملفات 2025', 'Archive the 2025 files'],
+  1036: ['لوحات أسماء المكاتب', 'Name plates for the offices'],
+  1038: ['أرقام التقرير السنوي 2026', 'Figures for the annual report 2026'],
+  1039: ['قائمة فحص الجودة', 'Quality checklist'],
+  1042: ['تأكيد مخطط غرفة القراءة', 'Confirm the reading room floor plan'],
+  1045: ['تحديث سياسة السجلات', 'Update the records policy'],
+  1046: ['إضافة مقبسَي كهرباء قرب طاولات القراءة', 'Add two power sockets by the reading tables'],
+  1051: ['مراجعة التقرير السنوي', 'Annual report review'],
+};
+// The "no such request" state of the record page names a number that must not be in the list.
+const MISSING = 1099;
+
+/** What a page source says wrongly about the sample requests; an empty list when it agrees with the list above. */
+export function sampleProblems(file: string, source: string): string[] {
+  const out: string[] = [];
+  const text = source.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
+  for (const [i, lang] of (['ar', 'en'] as const).entries()) {
+    const page = text.replace(/\{\{t:([^|}]*)\|([^}]*)\}\}/g, (_, a, e) => (i === 0 ? a : e));
+    const numbersIn = (s: string) => [...s.matchAll(/(?:(?:[Rr]equest|الطلب|للطلب|REQ-) ?(?:<span[^>]*>)?|class="ak-id">)(\d{4})(?![\d-])/g)].map((m) => Number(m[1]));
+    const all = numbersIn(page);
+    out.push(...all.filter((n) => !SAMPLE_REQUESTS[n] && n !== MISSING).map((n) => `${file}: request ${n} is not in the sample list (${lang})`));
+    if (!all.length) continue;
+    // In a row or block that names both, the number must be the one of the title. Over the whole page only a title that stands alone counts, so that
+    // "the quality checklist was updated" is read as news about a document and not as a request.
+    const blocks = page.split(/(?=<(?:li|tr|article|header|section)\b|role="row")/);
+    for (const [part, alone] of [[page, true], ...blocks.map((b) => [b, false])] as [string, boolean][]) {
+      const numbers = numbersIn(part);
+      if (!numbers.length) continue;
+      for (const [n, titles] of Object.entries(SAMPLE_REQUESTS)) if (part.includes(alone ? `>${titles[i]}<` : titles[i]) && !numbers.includes(Number(n))) out.push(`${file}: shows "${titles[i]}" without its number ${n}`);
+    }
+  }
+  return [...new Set(out)];
+}
+
+// ───────────────────────── project settings
+// source/project-settings.json holds every fact of the engine that belongs to one project; a copy changes that file and its glossary, never the engine.
+// JSON has no comments, so the meaning of each key stands in the types below. The build reads the file once and stops on anything it does not expect,
+// because a misspelled key or an empty list would otherwise switch a check off without a word.
+//
+// AK-Core is recognised by "project": "AK-Core" in the file, not by the folder name, which a copy or a checkout can change. For AK-Core the lists above are a
+// floor: more words are welcome, a missing or changed one fails, and the check cannot be turned off. Any other project chooses its own words and has to write
+// why (domainWords.reason or domainWords.off), so renaming the project alone does not unlock anything.
+export const AK_CORE = 'AK-Core';
+/** One brand, payment or phrasing word that no interface text may show. */
+export type BannedWord = { term: string; /** a JavaScript regular expression, as text */ pattern: string; /** "i", "u" or both */ flags?: string };
+/** What sample content must not speak of. */
+export type DomainWords = {
+  /** English words and phrases, whole words, any case */ english: string[];
+  /** Arabic nouns; prefixes, the article and suffixes are matched too */ arabicNouns: string[];
+  /** Arabic nouns that count only with the article */ arabicNounsWithArticle: string[];
+  /** Arabic verb stems, after the future and person prefixes */ arabicVerbs: string[];
+  /** names of the patterns of this file that are switched on */ patterns: string[];
+  /** why a project other than AK-Core has these words */ reason?: string;
+};
+export type ProjectSettings = {
+  /** whose settings these are; "AK-Core" keeps the full lists */ project: string;
+  /** name of the design system in the headers and titles of the generated files */ productName: string;
+  /** ISO 4217 code of the money in the samples */ currency: string;
+  /** the two locales of the interface, and the rows of the locale reference */ locales: { arabic: string; english: string; table: string[] };
+  /** status of a version that waits for approval, as tokens/release.ts has to state it */ pendingReleaseStatus: string;
+  /** brand, payment and phrasing words, beside the glossary */ bannedWords: BannedWord[];
+  /** the words, or "off" with the reason */ domainWords: DomainWords | { off: string };
+};
+
+const AK_BANNED: BannedWord[] = [
+  { term: 'Deposit', pattern: String.raw`\bDeposit\b` },
+  { term: 'العربون', pattern: 'العربون' },
+  { term: 'Are you sure', pattern: 'Are you sure', flags: 'i' },
+  { term: 'OK', pattern: '^OK$' },
+  { term: 'Visa', pattern: String.raw`\bVisa\b` },
+  { term: 'Mastercard', pattern: 'Mastercard' },
+  { term: 'WhatsApp', pattern: 'WhatsApp' },
+  { term: 'واتساب', pattern: 'واتساب' },
+  { term: 'ادفع', pattern: String.raw`ادفع(?!\p{L})`, flags: 'u' },
+  { term: 'Create request', pattern: String.raw`Create (?:[\p{L}\p{N}'’-]+ ){0,3}[Rr]equest(?!\p{L})`, flags: 'u' },
+  { term: 'Reset filters', pattern: String.raw`Reset (?:[\p{L}\p{N}'’-]+ ){0,3}[Ff]ilters?(?!\p{L})`, flags: 'u' },
+];
+const AK_WORDS = { english: AK_ENGLISH, arabicNouns: AK_ARABIC_NOUNS, arabicNounsWithArticle: AK_ARABIC_WITH_ARTICLE, arabicVerbs: AK_ARABIC_VERBS, patterns: PATTERN_NAMES };
+
+// JSON.parse keeps the last of two equal keys and says nothing, so a second "domainWords" further down would replace the first
+function repeatedKey(json: string): string | undefined {
+  const open: Set<string>[] = [];
+  for (const m of json.matchAll(/("(?:[^"\\]|\\.)*")(\s*:)?|[{}]/g)) {
+    if (m[0] === '{') open.push(new Set()); else if (m[0] === '}') open.pop();
+    else if (m[2]) { const key = JSON.parse(m[1]) as string, seen = open.at(-1)!; if (seen.has(key)) return key; seen.add(key); }
+  }
+  return undefined;
+}
+
+/** Reads and checks the settings. Throws one plain sentence that names the file, the key and what is expected. */
+export function readSettings(file: string): ProjectSettings {
+  const fail = (key: string, expected: string): never => { throw new Error(`source/project-settings.json: ${key ? `${key}: ` : ''}expected ${expected}`); };
+  let text = '', raw: unknown;
+  try { text = readFileSync(file, 'utf8'); } catch { fail('', 'the file to be there; it could not be read'); }
+  try { raw = JSON.parse(text); } catch (e) { fail('', `valid JSON (${(e as Error).message})`); }
+  const twice = repeatedKey(text); if (twice !== undefined) fail(twice, 'the key only once');
+
+  const object = (v: unknown, key: string, required: string[], optional: string[] = []): Record<string, unknown> => {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return fail(key, 'an object');
+    const at = (k: string) => (key ? `${key}.${k}` : k);
+    for (const k of required) if (!Object.hasOwn(v, k)) fail(at(k), 'this key; it is missing');
+    for (const k of Object.keys(v)) if (![...required, ...optional].includes(k)) fail(at(k), `no such key; the keys here are ${[...required, ...optional].join(', ')}`);
+    return v as Record<string, unknown>;
+  };
+  const string = (v: unknown, key: string, shape = /^\S(?:.*\S)?$/u, what = 'a text without space at either end'): string => (typeof v === 'string' && shape.test(v) ? v : fail(key, what));
+  const list = (v: unknown, key: string, mayBeEmpty = false): unknown[] => (Array.isArray(v) && (mayBeEmpty || v.length) ? v : fail(key, mayBeEmpty ? 'a list' : 'a list that is not empty'));
+  const words = (v: unknown, key: string, mayBeEmpty: boolean, shape: RegExp, what: string) => list(v, key, mayBeEmpty).map((x, i) => string(x, `${key}[${i}]`, shape, what));
+  const why = (v: unknown, key: string) => string(v, key, /^\S.{13,}\S$/u, 'a written reason of 15 characters or more');
+
+  const top = object(raw, '', ['project', 'productName', 'currency', 'locales', 'pendingReleaseStatus', 'bannedWords', 'domainWords']);
+  // the two names are written into CSS and TypeScript comments, HTML and JSON
+  const plain = /^[\p{L}\p{N}](?:[\p{L}\p{M}\p{N} .-]{0,58}[\p{L}\p{M}\p{N}.])?$/u, plainWhat = 'a name of letters, digits, spaces, dots and hyphens, 60 at most';
+  const project = string(top.project, 'project', plain, plainWhat), own = project === AK_CORE;
+  const locale = (v: unknown, key: string, lang: string, example: string) => { const tag = string(v, key, new RegExp(`^${lang}-[A-Z]{2}$`), `a locale such as ${example}`);
+    return Intl.DateTimeFormat.supportedLocalesOf([tag]).length ? tag : fail(key, 'a locale that Intl knows'); };
+  const loc = object(top.locales, 'locales', ['arabic', 'english', 'table']);
+
+  const bannedWords = list(top.bannedWords, 'bannedWords').map((x, i): BannedWord => {
+    const key = `bannedWords[${i}]`, o = object(x, key, ['term', 'pattern'], ['flags']);
+    const word: BannedWord = { term: string(o.term, `${key}.term`), pattern: string(o.pattern, `${key}.pattern`, /^.+$/u, 'a regular expression') };
+    // "g" and "y" make a test remember where it stopped, so it would skip hits
+    if (o.flags !== undefined) word.flags = string(o.flags, `${key}.flags`, /^(i|u|iu|ui)$/, '"i", "u" or "iu"');
+    try { new RegExp(word.pattern, word.flags); } catch { fail(`${key}.pattern`, 'a regular expression that compiles'); }
+    return word;
+  });
+  if (own) { const gone = AK_BANNED.filter((w) => !bannedWords.some((x) => x.term === w.term && x.pattern === w.pattern && (x.flags ?? '') === (w.flags ?? '')));
+    if (gone.length) fail('bannedWords', `the full list of AK-Core; missing or changed: ${gone.map((w) => w.term).join(', ')}`); }
+
+  let domainWords: ProjectSettings['domainWords'];
+  const dw = top.domainWords;
+  if (dw && typeof dw === 'object' && Object.hasOwn(dw, 'off')) {
+    if (own) fail('domainWords.off', 'the word lists; AK-Core never switches this check off');
+    domainWords = { off: why(object(dw, 'domainWords', ['off']).off, 'domainWords.off') };
+  } else {
+    const o = object(dw, 'domainWords', [...Object.keys(AK_WORDS), ...(own ? [] : ['reason'])]);
+    const arabic = /^[\p{Script=Arabic}\p{M}]+(?: [\p{Script=Arabic}\p{M}]+)*$/u, one = 'an Arabic word';
+    const lists: DomainWords = {
+      english: words(o.english, 'domainWords.english', false, /^(?!.*\p{Script=Arabic})\S(?:.*\S)?$/u, 'an English word or phrase'),
+      arabicNouns: words(o.arabicNouns, 'domainWords.arabicNouns', false, arabic, one),
+      arabicNounsWithArticle: words(o.arabicNounsWithArticle, 'domainWords.arabicNounsWithArticle', true, arabic, one),
+      arabicVerbs: words(o.arabicVerbs, 'domainWords.arabicVerbs', true, arabic, one),
+      patterns: words(o.patterns, 'domainWords.patterns', true, new RegExp(`^(${PATTERN_NAMES.join('|')})$`), `one of ${PATTERN_NAMES.join(', ')}`),
+      ...(own ? {} : { reason: why(o.reason, 'domainWords.reason') }),
+    };
+    if (own) for (const [k, floor] of Object.entries(AK_WORDS)) {
+      const have = lists[k as keyof typeof AK_WORDS], gone = floor.filter((t) => !have.includes(t));
+      if (gone.length) fail(`domainWords.${k}`, `the full list of AK-Core; missing: ${gone.join(', ')}`);
+    }
+    domainWords = lists;
+  }
+
+  return {
+    project, productName: string(top.productName, 'productName', plain, plainWhat),
+    currency: string(top.currency, 'currency', /^[A-Z]{3}$/, 'an ISO 4217 code of three capital letters'),
+    locales: { arabic: locale(loc.arabic, 'locales.arabic', 'ar', 'ar-EG'), english: locale(loc.english, 'locales.english', 'en', 'en-GB'),
+      table: list(loc.table, 'locales.table').map((x, i) => locale(x, `locales.table[${i}]`, '[a-z]{2,3}', 'ar-SA')) },
+    // a version that waits must never read as approved
+    pendingReleaseStatus: string(top.pendingReleaseStatus, 'pendingReleaseStatus', /^(?!.*\bapproved\b)(?!.*\*\/)(?=.*\bpending\b)\S.*\S$/i, 'one line that says "pending" and does not say "approved"'),
+    bannedWords, domainWords,
+  };
 }

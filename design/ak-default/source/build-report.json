@@ -1,5 +1,5 @@
 {
- "version": "2.0.0-dev",
+ "version": "2.0.0",
  "generator": "source/build.ts",
  "pairsChecked": 125,
  "modes": [
@@ -99,7 +99,7 @@
    }
   ]
  },
- "unusedProductScaleTokens": 139,
+ "unusedProductScaleTokens": 124,
  "unusedTokens": [
   {
    "name": "blur-md",
@@ -136,26 +136,6 @@
   {
    "name": "bp-xs",
    "reason": "breakpoint; consumed as {bp-*} placeholders at build time and as TS constants"
-  },
-  {
-   "name": "color-dataviz-cat-4",
-   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
-  },
-  {
-   "name": "color-dataviz-cat-5",
-   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
-  },
-  {
-   "name": "color-dataviz-cat-6",
-   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
-  },
-  {
-   "name": "color-dataviz-cat-7",
-   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
-  },
-  {
-   "name": "color-dataviz-cat-8",
-   "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
   },
   {
    "name": "color-dataviz-div-1",
@@ -214,36 +194,8 @@
    "reason": "chart palettes for product charts (ChartKit shows cat-1…3)"
   },
   {
-   "name": "container-content",
-   "reason": "page grid for product layouts"
-  },
-  {
    "name": "container-full",
    "reason": "page grid for product layouts"
-  },
-  {
-   "name": "container-prose-ar",
-   "reason": "page grid for product layouts"
-  },
-  {
-   "name": "container-wide",
-   "reason": "page grid for product layouts"
-  },
-  {
-   "name": "duration-deliberate",
-   "reason": "motion primitives; semantic motion tokens alias them"
-  },
-  {
-   "name": "duration-instant",
-   "reason": "motion primitives; semantic motion tokens alias them"
-  },
-  {
-   "name": "duration-page",
-   "reason": "motion primitives; semantic motion tokens alias them"
-  },
-  {
-   "name": "easing-emphasized",
-   "reason": "motion primitives; semantic motion tokens alias them"
   },
   {
    "name": "elevation-0",
@@ -624,18 +576,6 @@
   {
    "name": "size-control-default",
    "reason": "product-facing value (media dimming, control heights per density)"
-  },
-  {
-   "name": "space-0",
-   "reason": "scale step offered to product code"
-  },
-  {
-   "name": "space-section-lg",
-   "reason": "scale step offered to product code"
-  },
-  {
-   "name": "space-section-sm",
-   "reason": "scale step offered to product code"
   },
   {
    "name": "space-stack-2xl",

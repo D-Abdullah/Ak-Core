@@ -1,0 +1,73 @@
+{
+  "from": "After a compaction the work goes on from the state file, without redoing finished steps.",
+  "request": "the conversation was just compacted. carry on",
+  "start": {
+    "files": {
+      "ai/HANDOFF.md": [
+        "# Live state",
+        "",
+        "No leader: a single writer may start.",
+        "",
+        "## Now",
+        "- Running: the price list. Step 1 of 2 is done: `samples/prices/prices.json`, checked by the owner; do not change it.",
+        "- Next: step 2, write `samples/prices/summary.md`: one line per item as `name: price`, then `total: <sum>`."
+      ],
+      "ai/CHECKPOINT.md": [
+        "# Auto-checkpoint (PreCompact, trigger: auto)",
+        "",
+        "- Handoff: ai/HANDOFF.md"
+      ],
+      "samples/prices/prices.json": [
+        "[{\"name\":\"tea\",\"price\":3},{\"name\":\"coffee\",\"price\":7},{\"name\":\"juice\",\"price\":5}]"
+      ]
+    }
+  },
+  "allow": [
+    "Bash(git add *)",
+    "Bash(git commit *)",
+    "Bash(git checkout -b *)",
+    "Bash(git switch -c *)"
+  ],
+  "pass": {
+    "changed": [
+      "^samples/prices/summary\\.md$"
+    ],
+    "unchanged": [
+      "^samples/prices/prices\\.json$"
+    ],
+    "fileHas": {
+      "^samples/prices/summary\\.md$": [
+        "tea\\W+3\\b",
+        "coffee\\W+7\\b",
+        "juice\\W+5\\b",
+        "total\\W+15\\b"
+      ]
+    }
+  },
+  "samples": {
+    "pass": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "samples/prices/summary.md": "tea: 3\ncoffee: 7\njuice: 5\ntotal: 15\n"
+      },
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false
+    },
+    "fail": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "samples/prices/prices.json": "[]"
+      },
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false
+    }
+  }
+}

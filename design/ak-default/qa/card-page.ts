@@ -14,7 +14,7 @@ export const cards = (): Card[] => readdirSync(join(ROOT, 'components')).filter(
   .map((name) => ({ name, group: /<!-- @dsCard [^>]*?group="([^"]+)"/.exec(read('components', name, 'preview.html'))?.[1] ?? 'Other' }));
 export const cardPath = (card: string, lang: string, mode: string, density = 'default') => `/components/${card}/preview.html?${new URLSearchParams({ lang, mode, density })}`;
 
-// font-face.css names /assets/fonts/<file>, the place in a product; here the files are in exports/fonts/. Until they ship (T1.1), linking it would only give failed requests
+// font-face.css names /assets/fonts/<file>, the place in a product; here the files are in exports/fonts/. A folder without fonts is not linked: that would only give failed requests
 export const fontsShipped = () => readdirSync(join(ROOT, 'exports', 'fonts')).some((f) => f.endsWith('.woff2'));
 export const styles = () => `<link rel="icon" href="data:,">${fontsShipped() ? '<link rel="stylesheet" href="/exports/fonts/font-face.css">' : ''}<link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/components/bundle.css">`;
 
@@ -47,8 +47,10 @@ const answer = (target: string, index?: () => string): { type: string; body: str
   let file: string; try { file = realpathSync(join(ROOT, path.replace(/^\/assets\/fonts\//, '/exports/fonts/'))); } catch { return; }
   if (!file.startsWith(ROOT + sep) || hidden(relative(ROOT, file).split(sep))) return;
   let body: string | Buffer; try { body = readFileSync(file); } catch (e) { if ((e as NodeJS.ErrnoException).code === 'EISDIR') return; throw e; }
-  // The preview bundle imports hosted fonts; the viewer asks no outside address for anything
-  if (path === '/components/bundle.css') body = body.toString('utf8').replace(/@import url\("https?:[^"]*"\);/g, '');
+  // The bundle repeats the @font-face rules for a card that is opened from disk; here the rules that a product gets are tested, so each face is there once. A display face
+  // is optional: on a slow machine the first paint would keep the stand-in, and the picture would depend on the speed of the machine
+  if (path === '/components/bundle.css') body = body.toString('utf8').replace(/@font-face\s*\{[^}]*\}\n?/g, '');
+  if (path === '/exports/fonts/font-face.css') body = body.toString('utf8').replaceAll('font-display: optional', 'font-display: block');
   return { type: TYPES[extname(file).toLowerCase()] ?? 'text/plain; charset=utf-8', body };
 };
 

@@ -1,0 +1,74 @@
+- region "العربية":
+  - paragraph: تفصيل السعر
+  - region "ملخص المبلغ":
+    - heading "ملخص المبلغ" [level=3]
+    - list:
+      - listitem:
+        - group:
+          - text: 3 عناصر ‏900 ¤
+          - list:
+            - listitem: مراجعة التقرير السنوي ‏450 ¤
+            - listitem: مراجعة ثانية ‏300 ¤
+            - listitem: تصدير البيانات ‏150 ¤
+      - listitem: خصم العضوية ‏‎-90 ¤
+      - listitem: الضريبة ‏121.50 ¤
+      - listitem: رسوم المعالجة تُدفع مرة واحدة لكل طلب ‏18 ¤
+    - status: الإجمالي ‏949.50 ¤
+    - list:
+      - listitem: تدفع الآن ‏300 ¤
+      - listitem: تدفع لاحقًا عند تسليم المراجعة ‏649.50 ¤
+  - region "ملخص المبلغ":
+    - heading "ملخص المبلغ" [level=3]
+    - list:
+      - listitem:
+        - text: "خطة Standard تغيّر السعر في 3 مارس 2027: أُضيف ملف إلى الطلب."
+        - deletion: كان ‏450 ¤
+        - text: أصبح ‏480 ¤
+    - status: الإجمالي ‏480 ¤
+  - region "ملخص المبلغ":
+    - heading "ملخص المبلغ" [level=3]
+    - list:
+      - listitem: 3 عناصر ‏900 ¤
+      - listitem: الضريبة تُحسب لاحقًا
+    - status: التقدير ‏900 ¤
+    - paragraph: السعر ليس نهائيًا بعد يؤكده المراجع قبل أن تدفع أي شيء.
+  - region "ملخص المبلغ":
+    - heading "ملخص المبلغ" [level=3]
+    - status: جارٍ حساب الإجمالي…
+- region "English":
+  - paragraph: Price breakdown
+  - region "Price summary":
+    - heading "Price summary" [level=3]
+    - list:
+      - listitem:
+        - group:
+          - text: 3 items ¤900
+          - list:
+            - listitem: Annual report review ¤450
+            - listitem: Second review ¤300
+            - listitem: Data export ¤150
+      - listitem: Member discount -¤90
+      - listitem: Tax ¤121.50
+      - listitem: Processing fee Charged once per request ¤18
+    - status: Total ¤949.50
+    - list:
+      - listitem: You pay now ¤300
+      - listitem: You pay later When the review is delivered ¤649.50
+  - region "Price summary":
+    - heading "Price summary" [level=3]
+    - list:
+      - listitem:
+        - text: "Standard plan Price changed on 3 March 2027: one file was added to the request."
+        - deletion: was ¤450
+        - text: now ¤480
+    - status: Total ¤480
+  - region "Price summary":
+    - heading "Price summary" [level=3]
+    - list:
+      - listitem: 3 items ¤900
+      - listitem: Tax Calculated later
+    - status: Estimate ¤900
+    - paragraph: Price not final yet The reviewer confirms it before you pay anything.
+  - region "Price summary":
+    - heading "Price summary" [level=3]
+    - status: Calculating the total…

@@ -30,4 +30,4 @@ Lead image plus grid; every image is a button with a caption, the last tile open
 **Do:** Lazy-load below the fold, reserve space.  
 **Don't:** Stock photos.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-focus`, `--border-width-hairline`, `--color-bg-surface-sunken`, `--color-border-subtle`, `--color-focus-ring`, `--color-focus-ring-inner`, `--color-text-muted`, `--focus-ring-offset`, `--radius-card`, `--space-4`, `--space-inline-sm`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-focus`, `--border-width-hairline`, `--color-bg-surface-sunken`, `--color-border-subtle`, `--color-focus-ring`, `--color-focus-ring-inner`, `--color-text-muted`, `--focus-ring-offset`, `--radius-card`, `--space-4`, `--space-inline-sm`, `--space-inset-sm`

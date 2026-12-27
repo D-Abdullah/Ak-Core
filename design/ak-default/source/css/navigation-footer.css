@@ -1,6 +1,11 @@
 /* ── Footer (Web) ── */
 .ak-footer { display: grid; gap: var(--space-stack-xl); padding: var(--space-inset-xl) var(--space-inset-lg); background: var(--color-bg-surface-sunken); color: var(--color-text-secondary); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
-.ak-footer__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--space-160), 1fr)); gap: var(--space-stack-lg) var(--space-inline-lg); }
+.ak-footer__brand { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-stack-xs); max-inline-size: var(--container-prose); }
+.ak-footer__brand > * { margin: 0; overflow-wrap: anywhere; }
+.ak-footer__name { color: var(--color-text-primary); }
+.ak-footer__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--space-160)), 1fr)); gap: var(--space-stack-lg) var(--space-inline-lg); }
+.ak-footer li { min-inline-size: 0; overflow-wrap: anywhere; } /* an address or a long word wraps instead of leaving the page */
+@media print { .ak-footer { break-inside: avoid; } }
 .ak-footer h2 { margin: 0 0 var(--space-stack-sm); color: var(--color-text-primary); }
 .ak-footer ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-stack-xs); }
 .ak-footer a { color: var(--color-text-secondary); text-decoration: none; }

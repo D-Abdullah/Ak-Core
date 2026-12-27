@@ -23,6 +23,7 @@ Represents a person or organisation with initials or an icon; photos only when t
 
 | State | Behaviour |
 | --- | --- |
+| photo | img.ak-avatar__photo with alt="" over the initials; a picture that does not load is removed, so the initials show. |
 | presence | Dot + text in the label ("online"). |
 
 **Accessibility** — Role: img or presentational Keyboard: n/a Screen reader: Name, never "avatar".
@@ -32,4 +33,4 @@ Represents a person or organisation with initials or an icon; photos only when t
 **Do:** Same tone for the same person.  
 **Don't:** Stock photos. Status by color only.
 
-**Tokens used** (from `exports/ak-components.css`): `--ak-hc-edge`, `--avatar`, `--border-width-control`, `--border-width-hairline`, `--color-accent-subtle`, `--color-accent-subtle-border`, `--color-bg-active`, `--color-bg-surface`, `--color-border-strong`, `--color-feedback-success-icon`, `--color-text-primary`, `--color-text-secondary`, `--font-text`, `--font-weight-semibold`, `--line-height-none`, `--radius-full`, `--size-avatar-lg`, `--size-avatar-md`, `--size-avatar-sm`, `--size-avatar-xs`
+**Tokens used** (from `exports/ak-components.css`): `--ak-hc-edge`, `--avatar`, `--border-width-control`, `--border-width-hairline`, `--color-accent-subtle`, `--color-accent-subtle-border`, `--color-bg-active`, `--color-bg-surface`, `--color-border-strong`, `--color-feedback-success-icon`, `--color-text-primary`, `--color-text-secondary`, `--font-text`, `--font-weight-semibold`, `--line-height-none`, `--radius-full`, `--size-avatar-lg`, `--size-avatar-md`, `--size-avatar-sm`, `--size-avatar-xs`, `--z-raised`

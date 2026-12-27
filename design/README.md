@@ -1,16 +1,31 @@
-# `design/` — design assets
+# `design/`: design assets
 
 | | |
 |---|---|
-| Purpose | The design system and, later, brand assets, design exports and approved snapshots |
+| Purpose | The design system and, later, brand assets, design exports and approved pages |
 | Owner | The owner approves every design release. Rules: `AK-CORE.md` Parts 14 and 15 |
 
-| Path | Content | Status |
-|---|---|---|
-| [ak-default/](ak-default/README.md) | AK Default design system, the single source of truth. Its Claude artifact is a copy of the signed release tag | 1.0.0 released on 14 December 2026 |
-| brand/, inbox/, reviews/, claude-design/, approved/ | Brand layer, export intake, design QA reports, exports, approved snapshots | `PLANNED`, stage AK6 |
+| Path | Content |
+|---|---|
+| [ak-default/](ak-default/README.md) | AK Default, the design system and single source of truth. Its guide says how to use, check and extend it |
+
+The folders brand/, inbox/, reviews/, claude-design/ and approved/ are `PLANNED` (stage AK6) and do not exist yet.
+
+The last release of AK Default is 1.0.1 (tag `ak-default-v1.0.1`). What the tree holds now is named in
+`ak-default/source/tokens/release.ts`; a version that is in the making is not released.
+
+## Run
+
+The guide of the design system has all commands. The quickest check that the sources still build:
+
+```sh
+cd design/ak-default/qa
+npm ci
+npm run build
+```
 
 **Belongs here:** design sources and approved design output. **Does not belong here:** application UI code (later
-under libs/ and apps/), export ZIP files (ignored by git), client brands.
+under libs/ and apps/), export ZIP files (ignored by Git), client brands.
 
-Files under `design/ak-default/` change only through a release of the design system: `SHA256SUMS` covers them.
+`ak-default/SHA256SUMS` covers the files of the design system: after a change there the list is written again
+(`tooling/validators/ds-checksums.sh`).

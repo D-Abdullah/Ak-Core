@@ -23,7 +23,7 @@ Each schema is defined once in `agent-kit/schemas/<name>.schema.json` (JSON Sche
 | 13 | `handoff.schema.json` | `ai/handoffs/*.yaml` | Catalog 11.4 |
 | 14 | `market-profile.schema.json` | `agent-kit/markets/<code>.yaml` (+ `.md` narrative) | A.8 |
 | 15 | `release-record.schema.json` | `docs/14-releases/RELEASE-<version>.json` | A.9 |
-| 16 | `review-findings.schema.json` | `ai/runs/codex-review-*.json` (stored copy in `ai/reviews/`) | A.2 |
+| 16 | `review-findings.schema.json` | Findings of a reviewer without a review pack, stored in `ai/reviews/` | A.2 |
 
 ## A.1 `ai/PROGRESS.json`
 
@@ -73,7 +73,7 @@ Project example:
 
 ## A.2 `agent-kit/schemas/review-findings.schema.json`
 
-The only findings schema for every reviewer (Codex adapter, Claude reviewer subagents, P21, P29 and every other prompt that returns findings). Every property is listed in `required`; `file`, `line` and `testToProve` are `null` when they do not apply, so the schema also works with structured-output modes that require every property. Review findings use four severities; the shared severity `question` is not a finding: a reviewer puts open questions into `summary`, and the Orchestrator records them in `ai/OPEN-QUESTIONS.md`.
+The findings schema for every reviewer that works without a review pack (Claude reviewer subagents, P29 sent without a pack, and every other prompt that returns findings). A review with a pack (every Codex review, P21) uses `tooling/review/findings.schema.json` instead, which has three severities and adds coverage. Every property is listed in `required`; `file`, `line` and `testToProve` are `null` when they do not apply, so the schema also works with structured-output modes that require every property. Review findings use four severities; the shared severity `question` is not a finding: a reviewer puts open questions into `summary`, and the Orchestrator records them in `ai/OPEN-QUESTIONS.md`.
 
 ```json
 {

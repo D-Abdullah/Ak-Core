@@ -1,0 +1,82 @@
+- region "العربية":
+  - paragraph: قالب تسجيل الدخول
+  - link "انتقل إلى المحتوى":
+    - /url: "#templatesignin-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تسجيل الدخول":
+    - /url: "#"
+  - main:
+    - heading "تسجيل الدخول" [level=1]
+    - paragraph: لمتابعة طلباتك والردود عليها.
+    - text: البريد الإلكتروني
+    - textbox "البريد الإلكتروني"
+    - text: كلمة المرور
+    - textbox "كلمة المرور"
+    - button "إظهار كلمة المرور"
+    - button "نسيت كلمة المرور؟"
+    - button "تسجيل الدخول"
+    - paragraph: "للتجربة: كلمة مرور من 8 أحرف أو أكثر تنقل إلى خطوة الرمز، والأقصر تُظهر الخطأ."
+    - complementary:
+      - paragraph:
+        - text: كل طلب في مكانه،
+        - strong: وردّه معه.
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Sign-in template
+  - link "Skip to content":
+    - /url: "#templatesignin-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Sign in":
+    - /url: "#"
+  - main:
+    - heading "Sign in" [level=1]
+    - paragraph: To follow your requests and their replies.
+    - text: Email
+    - textbox "Email"
+    - text: Password
+    - textbox "Password"
+    - button "Show password"
+    - button "Forgot your password?"
+    - button "Sign in"
+    - paragraph: "Sample: a password of 8 or more characters goes on to the code step; a shorter one shows the error."
+    - complementary:
+      - paragraph:
+        - text: Each request in its place,
+        - strong: with its reply.
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

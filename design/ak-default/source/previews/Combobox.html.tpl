@@ -12,12 +12,12 @@
 </div>
 <div class="pv-stack">
   <div class="ak-combobox" data-ak-component="Combobox" data-ak-variant="loading">
-    <label class="ak-field__label label" for="{{id:b}}">{{t:العضو|Member}} <span class="pv-label">loading</span></label>
+    <label class="ak-field__label label" for="{{id:b}}">{{t:العضو|Member}} <span class="pv-label">{{t:جارٍ التحميل|loading}}</span></label>
     <div class="ak-control">{{icon:user}}<input id="{{id:b}}" role="combobox" aria-expanded="true" aria-controls="{{id:bl}}" aria-busy="true" value="{{t:نا|Na}}"></div>
     <div class="ak-listbox body-sm" id="{{id:bl}}" aria-busy="true"><p class="ak-listbox__status" role="status"><span class="ak-skeleton"></span></p><p class="ak-listbox__status"><span class="ak-skeleton"></span></p><p class="ak-listbox__status caption">{{t:جارٍ البحث…|Searching…}}</p></div>
   </div>
   <div class="ak-combobox" data-ak-component="Combobox" data-ak-variant="no-results">
-    <label class="ak-field__label label" for="{{id:c}}">{{t:العضو|Member}} <span class="pv-label">no results</span></label>
+    <label class="ak-field__label label" for="{{id:c}}">{{t:العضو|Member}} <span class="pv-label">{{t:لا توجد نتائج|no results}}</span></label>
     <div class="ak-control">{{icon:user}}<input id="{{id:c}}" role="combobox" aria-expanded="true" aria-controls="{{id:cl}}" value="{{t:زيد مثال|Zaid Example}}"></div>
     <div class="ak-listbox body-sm" id="{{id:cl}}"><p class="ak-listbox__status" role="status">{{t:لا يوجد عضو بهذا الاسم.|No member with that name.}} <a class="ak-link" href="#">{{t:إضافة عضو جديد|Add a new member}}</a></p></div>
   </div>

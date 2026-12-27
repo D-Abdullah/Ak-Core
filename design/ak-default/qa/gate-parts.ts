@@ -5,11 +5,13 @@ import { fork, type ChildProcess } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import type { Speed } from './gate-speed.ts';
 
 // measure: how strong the thing is that is too weak, in % of what is asked; more is better
 export type Finding = { check: string; rule: string; page: string; mode: string; detail: string; nodes?: number; measure?: number; width?: number; density?: string; dir?: string };
 // used: the entries of accepted.json that matched something, by their place in the list
-export type Unit = { page: string; seconds: number; counts: Record<string, number>; findings: Finding[]; used: number[] };
+// speed: the figures of a page template (gate-speed.ts); other cards have none
+export type Unit = { page: string; seconds: number; counts: Record<string, number>; findings: Finding[]; used: number[]; speed?: Speed };
 // options: everything that decides what a unit checks; units: what the part was given; done: what it finished
 export type Part = { part: number; of: number; tree: string; tools: unknown; options: unknown; units: string[]; done: Unit[] };
 
@@ -66,12 +68,12 @@ export const merge = (want: { tree: string; options: unknown; units: string[] },
   if (twice(all).length) say(`checked more than once: ${names(twice(all))}`);
   if (extra.length) say(`not in the list of this run: ${names(extra)}`);
 
-  const counts: Record<string, number> = {}, findings: Finding[] = [], used = new Set<number>(), units = parts.flatMap((p) => p.done);
+  const counts: Record<string, number> = {}, findings: Finding[] = [], used = new Set<number>(), units = parts.flatMap((p) => p.done), speed: Record<string, Speed> = {};
   for (const page of want.units) for (const u of units.filter((x) => x.page === page)) { // the order of a serial run
     for (const [k, n] of Object.entries(u.counts)) counts[k] = (counts[k] ?? 0) + n;
-    findings.push(...u.findings); u.used.forEach((i) => used.add(i));
+    findings.push(...u.findings); u.used.forEach((i) => used.add(i)); if (u.speed) speed[page] = u.speed;
   }
-  return { problems, counts, findings, used, tools: parts[0]?.tools };
+  return { problems, counts, findings, used, speed, tools: parts[0]?.tools };
 };
 
 // Starts one process per part file and waits for all of them. A part counts only when its process ended with 0 and left its own file; the first one that fails stops the others

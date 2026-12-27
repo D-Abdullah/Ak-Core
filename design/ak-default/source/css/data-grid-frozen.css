@@ -1,18 +1,18 @@
-/* ── Grid frozen first column (D-10 round-3 review fixes, DD3-05 class): every .ak-grid freezes its first column, so that column has an exact width and the
+/* ── Grid frozen first column: every .ak-grid freezes its first column, so that column has an exact width and the
    wrapper's scroll padding is that width plus the ring; a cell moved into view (focus without scrolling + scrollIntoView nearest) from either
    end of the scroll range is never under it. The runner checks every grid at every 10 px from 320 to 800 px, per density and in both
-   directions (frozen-column-overlap; D-10 round-4 review fixes, DT4-01). ── */
+   directions (frozen-column-overlap). ── */
 .ak-grid, .ak-table-wrap:has(> .ak-grid) { --ak-grid-col1: calc(var(--space-160) + var(--space-40)); --ak-grid-ring: calc(var(--focus-ring-offset) + var(--border-width-focus)); }
 .ak-table-wrap:has(> .ak-grid) { scroll-padding-inline-start: calc(var(--ak-grid-col1) + var(--ak-grid-ring)); }
 .ak-grid :is(th, td):first-child:not([colspan]) { inline-size: var(--ak-grid-col1); min-inline-size: var(--ak-grid-col1); max-inline-size: var(--ak-grid-col1); box-sizing: border-box; }
 .ak-grid tbody :is(th, td):first-child:not([colspan]) { white-space: normal; }
-/* below 480 px a single 200 px frozen column leaves too little room for one cell (D-10 round-4 review fixes, DT4-01: at 400–410 px a status
+/* below 480 px a single 200 px frozen column leaves too little room for one cell (at 400–410 px a status
    cell was partly under it; the 400 px threshold was set from checks at 320 and 390 px only): the plain grid scrolls as a whole
    (DataGridAdvanced keeps its 128 px frozen column, see below) */
 @media (max-width: {bp-sm-down}) { .ak-grid:not([data-frozen="2"]) :is(th, td):first-child { inline-size: auto; min-inline-size: 0; max-inline-size: none; } .ak-grid:not([data-frozen="2"]) tbody :is(th, td):first-child { position: static; } .ak-grid:not([data-frozen="2"]) thead :is(th, td):first-child { inset-inline-start: auto; } .ak-table-wrap:has(> .ak-grid:not([data-frozen="2"])) { scroll-padding-inline-start: 0; } }
 /* ── Advanced grid: frozen columns, groups, cell focus (role=grid) ── */
 .ak-grid[data-frozen="2"], .ak-table-wrap:has(> .ak-grid[data-frozen="2"]) { --ak-grid-col1: var(--space-160); --ak-grid-col2: calc(var(--space-160) + var(--space-40)); --ak-grid-ring: calc(var(--focus-ring-offset) + var(--border-width-focus)); }
-/* round 1 (D-10, DD-04) + round 2 (DD2-01): the frozen columns and the header row have exact sizes (content wraps inside them), and the scroll
+/* the frozen columns and the header row have exact sizes (content wraps inside them), and the scroll
    container's scroll-padding is those sizes plus the focus-ring extent, so a cell revealed with focus({ preventScroll: true }) followed by
    scrollIntoView({ block: 'nearest', inline: 'nearest' }) is never under the frozen columns or the sticky header */
 .ak-table-wrap:has(> .ak-grid) { scroll-padding-block-start: calc(var(--density-row-height) + var(--focus-ring-offset) + var(--border-width-focus)); }
@@ -31,7 +31,7 @@
 .ak-grid[data-frozen="2"] tbody :is(th, td):is(:first-child, :nth-child(2)):not([colspan]) .ak-id { white-space: normal; overflow-wrap: anywhere; }
 /* 1.0.1: below these widths only the body cells leave the frozen column; their header cells stay sticky at the top (both rules: here and for the plain grid above).
    Phones: only the first column stays frozen, so the scrolling area keeps room for the focused cell; the second column wraps at the first
-   column's width, so a focused cell scrolled into view (scroll-padding) is never partly under the frozen column (D-10 round-3 review fixes, DD3-05) */
+   column's width, so a focused cell scrolled into view (scroll-padding) is never partly under the frozen column */
 @media (max-width: {bp-md-down}) { .ak-grid[data-frozen="2"], .ak-table-wrap:has(> .ak-grid[data-frozen="2"]) { --ak-grid-col1: var(--space-128); } :where(.ak-grid[data-frozen="2"]) :is(th, td):nth-child(2) { box-shadow: none; } .ak-grid[data-frozen="2"] tbody :is(th, td):nth-child(2) { position: static; } .ak-grid[data-frozen="2"] thead :is(th, td):nth-child(2) { inset-inline-start: auto; z-index: calc(var(--z-raised) + 1); } .ak-grid[data-frozen="2"] :is(th, td):nth-child(2) { inline-size: var(--ak-grid-col1); min-inline-size: var(--ak-grid-col1); max-inline-size: var(--ak-grid-col1); } .ak-table-wrap:has(> .ak-grid[data-frozen="2"]) { scroll-padding-inline-start: calc(var(--ak-grid-col1) + var(--ak-grid-ring)); } .ak-grid[data-frozen="2"] :is(th, td):first-child { box-shadow: inset calc(var(--border-width-hairline) * -1) 0 0 var(--color-border-default); } .ak-grid:dir(rtl)[data-frozen="2"] :is(th, td):first-child { box-shadow: inset var(--border-width-hairline) 0 0 var(--color-border-default); } }
 .ak-grid__group > th { background: var(--color-bg-surface-sunken); text-align: start; font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
 .ak-grid__group button { all: unset; display: inline-flex; align-items: center; gap: var(--space-inline-xs); cursor: pointer; }
@@ -40,4 +40,6 @@
 .ak-grid__group .caption { color: var(--color-text-muted); font-weight: var(--font-weight-regular); }
 .ak-grid [role="gridcell"][data-active], .ak-grid td[data-active] { box-shadow: inset 0 0 0 var(--border-width-control) var(--color-border-selected); }
 .ak-grid [aria-colindex] { white-space: nowrap; }
+/* Forced colours: the active cell at rest is a dashed outline. A solid one of the same width only fills the gaps, which is hard to see, so focus is twice as thick. */
+@media (forced-colors: active) { .ak-table.ak-grid [role="gridcell"][data-active]:is(:focus-visible, [data-ak-state="focus"]) { outline: calc(var(--border-width-focus) * 2) solid Highlight; outline-offset: calc(var(--border-width-focus) * -2); } }
 

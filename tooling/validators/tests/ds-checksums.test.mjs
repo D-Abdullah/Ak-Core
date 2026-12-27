@@ -1,4 +1,4 @@
-// Tests for tooling/validators/ds-checksums.sh (node:test, no dependencies; Node >= 22): the list describes the staged blobs (PRB-DS-253).
+// Tests for tooling/validators/ds-checksums.sh (node:test, no dependencies; Node >= 22): the list describes the staged blobs.
 // Run: node --test 'tooling/validators/tests/*.test.mjs'   (AK_CHECKSUMS=<file> tests another version of the script)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

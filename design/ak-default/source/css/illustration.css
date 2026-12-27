@@ -1,0 +1,8 @@
+/* ── Illustrations (exports/illustrations/): never wider than their place; a line stays as thin as an icon line at every size ── */
+.ak-illustration { display: block; max-inline-size: 100%; block-size: auto; }
+.ak-illustration * { vector-effect: non-scaling-stroke; }
+/* The whole picture is mirrored, its light too, so all pictures of a page agree */
+:dir(rtl) > .ak-illustration[data-ak-mirror] { transform: scaleX(-1); }
+/* Forced colours: the same drawing in system colours, without shade */
+@media (forced-colors: active) { .ak-illustration { --color-text-primary: CanvasText; --color-border-strong: CanvasText; --color-bg-surface-raised: Canvas; --color-bg-surface-sunken: Canvas; --color-accent-subtle: Canvas;
+  --color-action-primary-bg: Highlight; --color-text-on-accent: HighlightText; --color-signature-fill: CanvasText; --color-scrim: transparent; } }

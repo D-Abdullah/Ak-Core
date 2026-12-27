@@ -6,8 +6,8 @@
   <div class="ak-drawer__header"><span class="ak-topnav__brand" title="{{t:اسم العلامة|Brand name}}">{{t:اسم العلامة|Brand name}}</span><button class="ak-iconbtn" data-variant="ghost" aria-label="{{t:إغلاق القائمة|Close menu}}" data-ak-state="focus">{{icon:close}}</button></div>
   <nav class="ak-drawer__body" aria-label="{{t:التنقل الرئيسي|Main}}"><ul class="ak-navlist">
     <li><a class="ak-navitem" href="#" aria-current="page">{{icon:home}}<span>{{t:الرئيسية|Home}}</span></a></li>
-    <li><button class="ak-navitem" aria-expanded="true">{{icon:list}}<span>{{t:المشاريع|Projects}}</span>{{icon:chevron-down}}</button>
-      <ul class="ak-navlist"><li><a class="ak-navitem" href="#"><span>{{t:المشاريع النشطة|Active projects}}</span></a></li><li><a class="ak-navitem" href="#"><span>{{t:التقارير|Reports}}</span></a></li></ul></li>
+    <li><details open><summary class="ak-navitem">{{icon:list}}<span>{{t:المشاريع|Projects}}</span>{{icon:chevron-down}}</summary>
+      <ul class="ak-navlist"><li><a class="ak-navitem" href="#"><span>{{t:المشاريع النشطة|Active projects}}</span></a></li><li><a class="ak-navitem" href="#"><span>{{t:التقارير|Reports}}</span></a></li></ul></details></li>
     <li><a class="ak-navitem" href="#">{{icon:help}}<span>{{t:المساعدة|Help}}</span></a></li>
     <li><a class="ak-navitem" href="#">{{icon:phone}}<span>{{t:تواصل معنا|Contact us}}</span></a></li>
   </ul></nav>

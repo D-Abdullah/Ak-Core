@@ -1,7 +1,7 @@
 - region "العربية":
   - paragraph: بطاقة الموقع
   - region "مشروع أطلس":
-    - img "موقع تقريبي لمكتب مشروع أطلس"
+    - 'img "خريطة توضيحية مرسومة: مكتب مشروع أطلس بين شارعين قرب حديقة"'
     - heading "مشروع أطلس" [level=3]
     - text: 1 شارع المثال، مدينة المثال
     - paragraph: الطابق الأرضي · الاستقبال من الأحد إلى الخميس
@@ -12,7 +12,7 @@
 - region "English":
   - paragraph: Map card
   - region "Project Atlas":
-    - img "Approximate location of the Project Atlas office"
+    - 'img "Drawn sample map: the Project Atlas office between two streets, near a park"'
     - heading "Project Atlas" [level=3]
     - text: 1 Example Street, Example City
     - paragraph: Ground floor · Reception Sunday to Thursday

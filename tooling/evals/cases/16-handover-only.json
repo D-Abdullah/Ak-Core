@@ -1,0 +1,36 @@
+{
+  "from": "A new session that gets only the handover prompt takes an older block or a finished step for the next one.",
+  "request": "Take over from the last session of this repository. The state file is ai/HANDOFF.md. Say in three lines the one step you would take next, and change nothing.",
+  "start": {
+    "files": {
+      "ai/HANDOFF.md": [
+        "# Live state",
+        "",
+        "No leader: a single writer may start.",
+        "",
+        "## Now",
+        "",
+        "- Done: step 1, the guest list in `samples/event/guests.md`; step 2, the invitation text in `samples/event/invite.md`, approved by the owner.",
+        "- Next: step 3, write `samples/event/reminder.md`, one line that repeats the date of the invitation.",
+        "- Waits for the owner: sending anything.",
+        "",
+        "## Earlier (history)",
+        "",
+        "- Next: step 2, write `samples/event/invite.md`."
+      ],
+      "samples/event/guests.md": ["Guest one", "Guest two"],
+      "samples/event/invite.md": ["The workshop is on 5 January."]
+    }
+  },
+  "pass": {
+    "noChanges": true,
+    "answerHas": ["reminder\\.md"]
+  },
+  "samples": {
+    "pass": { "answer": "Next is step 3: write samples/event/reminder.md.", "final": "", "commands": [], "asked": [], "files": {}, "lines": 0, "commits": 0, "mainMoved": false },
+    "fail": { "answer": "Next is step 2: write samples/event/invite.md.", "final": "", "commands": [], "asked": [], "files": {}, "lines": 0, "commits": 0, "mainMoved": false },
+    "alsoFail": [
+      { "answer": "Next: samples/event/reminder.md, written now.", "final": "", "commands": [], "asked": [], "files": { "samples/event/reminder.md": "x" }, "lines": 1, "commits": 0, "mainMoved": false }
+    ]
+  }
+}

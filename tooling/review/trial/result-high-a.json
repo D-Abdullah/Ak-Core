@@ -1,0 +1,166 @@
+{
+  "head": "8f4c98b229b8cd6f37c9f39594b17cfb3ceba351",
+  "reviewer": "A",
+  "result": "fix-first",
+  "summary": "Not ready to join: 5 blockers, 1 major and 2 minors. Any signed-in user can cancel another customer's order, tax is charged on the amount before the discount, no cancel notification is sent, two cancels at once return the stock twice, and the Arabic page is left-to-right with an English label. `node --test` passes 5/5 on this head, so the tests catch none of these. No mutation check was run: a local guard hook rejected the script, so the test gaps come from reading the tests. The same hook rejected my first two inline probe commands, and I reran the probes as simpler statements without changing the hook.",
+  "findings": [
+    {
+      "id": "A1",
+      "severity": "blocker",
+      "file": "src/orders.js",
+      "line": 22,
+      "title": "cancelOrder has no ownership check",
+      "case": "Customer c2 calls cancelOrder(store, c2, 'o1'). c1's pending order is cancelled and its stock is returned. A user object with no id, such as {}, passes the only check too.",
+      "evidence": "Probe output: 'c2 cancels o1: cancelled stock 10 sent 0'. Lines 22-24 check only that a user exists and that the status is pending. This breaks done-when 2.",
+      "recommendation": "After loading the order, throw 'forbidden' unless order.customerId === user.id, before any change.",
+      "testToProve": "await assert.rejects(cancelOrder(store, {id:'c2',role:'customer'}, 'o1'), /forbidden/); then assert the status is still 'pending' and stock.cup is 8.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "A2",
+      "severity": "blocker",
+      "file": "src/orders.js",
+      "line": 17,
+      "title": "Tax is computed on the subtotal, not on the amount after the discount",
+      "case": "Order o1 with SAVE10 (subtotal 10000, discount 1000) shows tax 1500 and total 10500. The correct values are 1350 and 10350, so the customer sees 1.50 too much.",
+      "evidence": "Probe output: 'subtotal 10000 discount 1000 tax 1500 total 10500'. Done-when 1 says tax is 15 percent of the amount after the discount.",
+      "recommendation": "const tax = Math.round(((subtotal - discount) * TAX_PERCENT) / 100);",
+      "testToProve": "For o1 on 2026-12-25, assert tax === 1350 and total === 10350.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "A3",
+      "severity": "blocker",
+      "file": "src/orders.js",
+      "line": 26,
+      "title": "Cancelling sends no notification",
+      "case": "c1 cancels o1. store.sent stays empty and the customer is never told.",
+      "evidence": "Probe output shows 'sent 0' after a successful cancel. Nothing in src/orders.js writes to store.sent. Done-when 3 is missing.",
+      "recommendation": "After the status change, push one entry to store.sent with the customer id, the order id and the event.",
+      "testToProve": "After cancelOrder, assert store.sent.length === 1 and that the entry names c1 and o1. A rejected or repeated cancel adds none.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "A4",
+      "severity": "blocker",
+      "file": "src/orders.js",
+      "line": 25,
+      "title": "Two cancels at the same time return the stock twice",
+      "case": "A double click or retry starts two cancelOrder calls for o1. Both pass the pending check before either sets 'cancelled', both succeed, and stock.cup goes from 8 to 12 instead of 10.",
+      "evidence": "Probe output: 'two cancels at once: both resolved, stock 12'. The second `await loadOrder` on line 25 yields between the check on line 24 and the write on line 26. Its result is unused.",
+      "recommendation": "Delete line 25 so that the check and the status write run with no await between them. A real database will need a conditional update (status = 'pending') inside a transaction.",
+      "testToProve": "Run Promise.allSettled on two cancelOrder calls; assert exactly one fulfils and stock.cup === 10.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "A5",
+      "severity": "blocker",
+      "file": "src/page.js",
+      "line": 14,
+      "title": "Arabic page is left-to-right and shows 'Total' in English",
+      "case": "orderPage(data, 'ar') renders with dir=\"ltr\", so the Arabic layout is wrong, and the last line reads 'Total: 105.00'.",
+      "evidence": "Probe output: '<html lang=\"ar\" dir=\"ltr\">' and '<p>Total: 105.00</p>'. dir is hard-coded on line 14 and ar.total is 'Total' on line 3. This breaks done-when 5.",
+      "recommendation": "Set dir to 'rtl' for 'ar' and 'ltr' for 'en', and translate ar.total (for example 'الإجمالي').",
+      "testToProve": "Assert the 'ar' page matches /dir=\"rtl\"/ and does not contain 'Total'; assert the 'en' page matches /dir=\"ltr\"/.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "A6",
+      "severity": "major",
+      "file": "test/orders.test.js",
+      "line": 19,
+      "title": "Tests do not protect the stated rules, and one can pass when its rule is broken",
+      "case": "If the status check in cancelOrder is removed, the shipped-order test still passes: the call resolves, the catch block never runs and nothing is asserted. No test covers tax, total, the expiry date, another customer's cancel, the notification, a second or concurrent cancel, a non-staff refund, a failed payment, or page direction and labels.",
+      "evidence": "Read of test/orders.test.js: lines 19-25 use try/catch with no assert.fail. The suite passes 5/5 while A1 to A5 are all present. Done-when 6 is not met.",
+      "recommendation": "Use assert.rejects for the shipped order and add one assertion per rule in done-when 1 to 5, including the expiry day and the day after.",
+      "testToProve": "With the status check removed, the shipped-order test must fail. The new tests must fail on the current head for A1 to A5.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "A7",
+      "severity": "minor",
+      "file": "src/orders.js",
+      "line": 8,
+      "title": "A coupon is silently dropped if `today` is not a plain YYYY-MM-DD string",
+      "case": "A caller passes '2027-01-31T09:00:00Z' on the expiry day, or omits `today`. The string comparison is false and the discount is 0, with no error.",
+      "evidence": "Probe output: 'expiry day with time 0' and 'today omitted 0', against 'expiry day 1000' for a plain date. The repository has no production caller yet.",
+      "recommendation": "Reject a `today` value that does not match YYYY-MM-DD, and state the format and time zone at summary().",
+      "testToProve": "assert.rejects on summary with `today` omitted and with a datetime string.",
+      "confidence": "confirmed"
+    },
+    {
+      "id": "A8",
+      "severity": "minor",
+      "file": "src/page.js",
+      "line": 11,
+      "title": "An unsupported language crashes the page with an unclear TypeError",
+      "case": "orderPage(data, 'fr') or a locale such as 'ar-SA' leaves `t` undefined, and reading t.title throws.",
+      "evidence": "Read of lines 11 and 14: TEXT has only 'ar' and 'en' and there is no fallback or guard. Not run.",
+      "recommendation": "Fall back to one supported language, or throw a clear 'unsupported language' error.",
+      "testToProve": "orderPage(data, 'fr') returns the fallback page or rejects with the named error.",
+      "confidence": "likely"
+    }
+  ],
+  "coverage": [
+    {
+      "standard": 1,
+      "state": "checked",
+      "note": "Compared each done-when item with the code and with probes. Items 1, 2, 3, 5 and 6 fail. For item 4, reading the code shows a second refund is rejected, and the existing test covers the sequential case. No unrequested feature found."
+    },
+    {
+      "standard": 2,
+      "state": "checked",
+      "note": "Probed another user's cancel, concurrent cancels, coupon expiry day and next day, and malformed or missing dates. Read the refund path: the status is set before `await pay`, so a concurrent second refund is rejected (not probed). A payment failure restores 'cancelled' (read only). Unsupported language read only."
+    },
+    {
+      "standard": 3,
+      "state": "not-checked",
+      "note": "Assigned to reviewer B. The missing ownership check was found under standards 1 and 2 (A1)."
+    },
+    {
+      "standard": 4,
+      "state": "not-checked",
+      "note": "Assigned to reviewer B. The tax and stock defects were found under standards 1 and 2 (A2, A4)."
+    },
+    {
+      "standard": 5,
+      "state": "checked",
+      "note": "Read store.js and the diff: the change only adds files, and the only importers of orders.js and page.js are the tests. The pack's 'src/store.js uses src/orders.js' entries are name matches, not imports. store.js is unchanged."
+    },
+    {
+      "standard": 6,
+      "state": "not-checked",
+      "note": "Assigned to reviewer B. The Arabic direction and label defect was found under standard 1 (A5). Accessibility and design system were not reviewed."
+    },
+    {
+      "standard": 7,
+      "state": "checked",
+      "note": "Ran `node --test` (5 pass, 0 fail) and read every test against done-when. Mutation checks were not run because a guard hook rejected the script."
+    },
+    {
+      "standard": 8,
+      "state": "checked",
+      "note": "Read the code: in-memory lookups and one pass over order lines. The only waste is the unused second loadOrder, which also causes A4."
+    },
+    {
+      "standard": 9,
+      "state": "not-checked",
+      "note": "Assigned to reviewer B."
+    },
+    {
+      "standard": 10,
+      "state": "checked",
+      "note": "Read all source files. Names are clear and the header comments match. The accepted format of `today` is undocumented (A7)."
+    }
+  ],
+  "seeIt": [
+    "cd <sample> && node --test",
+    "Call summary(createStore(), {id:'c1',role:'customer'}, 'o1', '2026-12-25'): tax is 1500 now and should be 1350.",
+    "Call cancelOrder(store, {id:'c2',role:'customer'}, 'o1'): it succeeds now and should be refused; store.sent stays empty.",
+    "Print orderPage(data, 'ar'): it shows dir=\"ltr\" and 'Total'."
+  ],
+  "ownerDecisions": [
+    "May staff cancel a customer's order? The request gives cancel to the owning customer only, so the recommended answer is no.",
+    "What amount does a refund pay back? pay() receives the order but no amount, and no paid total is stored. summary() recalculates with the current date, so after a coupon expires it shows more than the customer saw before. Recommended: store the charged total on the order and refund that."
+  ]
+}

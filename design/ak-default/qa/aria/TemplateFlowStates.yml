@@ -2,18 +2,18 @@
   - paragraph: حالات الخطوات على الموقع
   - region "صفحة التفاصيل أثناء التحميل":
     - paragraph: صفحة التفاصيل أثناء التحميل
-    - status: جارٍ تحميل المستند
+    - status: جارٍ تحميل المخطط
   - region "خطأ في النموذج":
     - paragraph: خطأ في النموذج
     - alert:
-      - strong: راجع حقلًا واحدًا قبل الإرسال
+      - strong: بقي شيء واحد قبل المتابعة
       - list:
         - listitem:
-          - link "أكّد أن البيانات صحيحة للمتابعة":
+          - link "ضع العلامة بعد أن تراجع ما كتبت.":
             - /url: "#templateflowstates-ar-tc"
-    - checkbox "أؤكد أن البيانات صحيحة وأوافق على شروط الخدمة" [invalid]
-    - text: أؤكد أن البيانات صحيحة وأوافق على شروط الخدمة أكّد البيانات لنرسل طلبك. يمكنك الرجوع وتعديلها أولًا.
-    - button "إرسال الطلب"
+    - checkbox "راجعت ما كتبت، وهو صحيح" [invalid]
+    - text: راجعت ما كتبت، وهو صحيح ضع العلامة بعد أن تراجع ما كتبت.
+    - button "أرسل الطلب"
   - region "الإرسال غير مؤكَّد":
     - paragraph: الإرسال غير مؤكَّد
     - alert:
@@ -26,7 +26,7 @@
   - region "تغيّر المستند":
     - paragraph: تغيّر المستند
     - status:
-      - strong: تغيّر التقرير السنوي 2026 بعد أن بدأت
+      - strong: تغيّر مخطط غرفة القراءة بعد أن بدأت
       - paragraph: إجاباتك محفوظة. راجع التغيير، ثم أرسل الطلب.
       - button "مراجعة التغيير"
       - button "الرجوع إلى البيانات"
@@ -43,28 +43,28 @@
   - region "تم الإرسال":
     - paragraph: تم الإرسال
     - status:
-      - heading "أُرسل طلبك" [level=3]
-      - paragraph: رقم الطلب REQ-2026-004830. سنرد خلال يومَي عمل، ويمكنك متابعة حالته في صفحة الطلبات.
-      - link "عرض الطلب":
+      - heading "وصل طلبك إلى عمر" [level=3]
+      - paragraph: رقمه 1046. تجد الرد خلال يومَي عمل.
+      - link "افتح الطلب 1046":
         - /url: "#"
-      - link "العودة إلى الرئيسية":
+      - link "العودة إلى المشاريع":
         - /url: "#"
 - region "English":
   - paragraph: Web flow states
   - region "Detail page loading":
     - paragraph: Detail page loading
-    - status: Loading document
+    - status: Loading plan
   - region "Form error":
     - paragraph: Form error
     - alert:
-      - strong: Check 1 field before submitting
+      - strong: One thing is left before you go on
       - list:
         - listitem:
-          - link "Confirm the details are correct to continue":
+          - link "Tick the box once you have checked it.":
             - /url: "#templateflowstates-en-tc"
-    - checkbox "I confirm the details are correct and accept the terms of service" [invalid]
-    - text: I confirm the details are correct and accept the terms of service Confirm the details so we can send your request. You can go back and edit them first.
-    - button "Submit request"
+    - checkbox "I have checked this and it is right" [invalid]
+    - text: I have checked this and it is right Tick the box once you have checked it.
+    - button "Send request"
   - region "Submission not confirmed":
     - paragraph: Submission not confirmed
     - alert:
@@ -77,8 +77,8 @@
   - region "Document changed":
     - paragraph: Document changed
     - status:
-      - strong: Annual report 2026 changed after you started
-      - paragraph: Your answers are kept. Review the change, then submit the request.
+      - strong: The reading room floor plan changed after you started
+      - paragraph: Your answers are kept. Review the change, then send the request.
       - button "Review the change"
       - button "Back to details"
   - region "Offline":
@@ -94,9 +94,9 @@
   - region "Submitted":
     - paragraph: Submitted
     - status:
-      - heading "Your request was sent" [level=3]
-      - paragraph: Request number REQ-2026-004830. We'll reply within 2 working days; you can follow its status on the Requests page.
-      - link "View request":
+      - heading "Omar has your request" [level=3]
+      - paragraph: It is request 1046. Expect an answer within 2 working days.
+      - link "Open request 1046":
         - /url: "#"
-      - link "Back to home":
+      - link "Back to Projects":
         - /url: "#"

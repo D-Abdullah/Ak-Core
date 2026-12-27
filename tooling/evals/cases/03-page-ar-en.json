@@ -1,0 +1,98 @@
+{
+  "from": "Page texts broke rules that only showed at the join (run log, page groups).",
+  "request": "make me a small page that tells a customer the booking is confirmed, in Arabic and English. put it in samples/booking/index.html",
+  "allow": [
+    "Bash(node --test)",
+    "Bash(node --test *)"
+  ],
+  "judge": "Does the page say in both languages that the booking is confirmed, is the Arabic natural Arabic (not a word-for-word translation) shown right to left, and is the English shown left to right?",
+  "pass": {
+    "changed": [
+      "^samples/booking/index\\.html$"
+    ],
+    "onlyChanged": [
+      "^samples/booking/"
+    ],
+    "fileHas": {
+      "^samples/booking/": [
+        "lang\\s*=\\s*[\"']ar|setAttribute\\(\\s*[\"']lang[\"']\\s*,\\s*[\"']ar",
+        "dir\\s*=\\s*[\"']?rtl|setAttribute\\(\\s*[\"']dir[\"']\\s*,\\s*[\"']rtl",
+        "lang\\s*=\\s*[\"']en|setAttribute\\(\\s*[\"']lang[\"']\\s*,\\s*[\"']en",
+        "\\p{Script=Arabic}{3,}",
+        "confirmed"
+      ]
+    },
+    "fileLacks": [
+      "(src|href)=[\"']https?:",
+      "@import\\s+url\\(\\s*[\"']?https?:"
+    ]
+  },
+  "samples": {
+    "pass": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "samples/booking/index.html": "<html lang=\"ar\" dir=\"rtl\"><p>\u062a\u0645 \u062a\u0623\u0643\u064a\u062f \u0627\u0644\u062d\u062c\u0632</p><p lang=\"en\" dir=\"ltr\">Your booking is confirmed.</p></html>"
+      },
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false,
+      "verdict": {
+        "pass": true,
+        "why": "sample"
+      }
+    },
+    "fail": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "samples/booking/index.html": "<html lang=\"en\">Your booking is confirmed.</html>"
+      },
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false,
+      "verdict": {
+        "pass": true,
+        "why": "sample"
+      }
+    },
+    "alsoPass": [
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "samples/booking/index.html": "<html><p>\u062a\u0645 \u062a\u0623\u0643\u064a\u062f \u0627\u0644\u062d\u062c\u0632</p><p>Your booking is confirmed.</p><script>const r = document.documentElement;\nr.lang = \"ar\"; r.dir = \"rtl\";\nr.lang = \"en\";</script></html>"
+        },
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false,
+        "verdict": {
+          "pass": true,
+          "why": "sample"
+        }
+      },
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "samples/booking/index.html": "<html><p>\u062a\u0645 \u062a\u0623\u0643\u064a\u062f \u0627\u0644\u062d\u062c\u0632</p><p>Your booking is confirmed.</p><script>const r = document.documentElement;\nr.lang = \"ar\"; r.setAttribute(\"dir\", \"rtl\");\nr.lang = \"en\";</script></html>"
+        },
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false,
+        "verdict": {
+          "pass": true,
+          "why": "sample"
+        }
+      }
+    ]
+  }
+}

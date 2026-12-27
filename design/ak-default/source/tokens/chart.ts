@@ -1,6 +1,24 @@
-// AK Default — tokens: charts: adds the data-viz colours to the maps of color.ts. Import tokens from ../model.ts, not from here.
+// AK Default — tokens: charts: the shapes (chart-*), and the data-viz colours, which it adds to the maps of color.ts. Import tokens from ../model.ts, not from here.
 import { oklchHex, type LCH } from '../color.ts';
 import { PRIMS, S, a, ad, n, nd } from './color.ts';
+import { BORDER, RADIUS, SIZE, SPACE_SCALE, type Row } from './space.ts';
+
+// Chart shapes (ADR-0023): one component group for every chart, whatever draws it. An alias takes its value from its source, so the two cannot differ.
+const like = (name: string, source: string, usage: string): Row => {
+  const value = [...RADIUS, ...SIZE, ...BORDER].find((r) => r[0] === source)?.[1] ?? SPACE_SCALE.filter((v) => source === `space-${v}`).map((v) => `${v}px`)[0];
+  if (!value) throw new Error(`tokens/chart.ts: ${name} takes its value from ${source}, which does not exist`);
+  return [name, value, usage, source];
+};
+export const CHART: Row[] = [
+  ['chart-line-width-default', '2px', 'Data line.'],
+  ['chart-line-width-emphasis', '3px', 'Line of the series that matters; one per chart.'],
+  ['chart-point-size', '8px', 'Diameter of a point on a line.'],
+  like('chart-bar-radius', 'radius-xs', 'Outer corners of a bar; the corners on the axis stay square.'),
+  like('chart-bar-gap', 'space-8', 'Smallest gap between two bars.'),
+  ['chart-area-opacity', '0.16', 'Fill under a line, in the colour of the series.'],
+  like('chart-grid-width', 'border-width-hairline', 'Grid lines and the axis.'),
+  like('chart-height', 'size-chart', 'Default height of a chart, axis labels included.'),
+];
 
 // Data-viz categorical: solved by source/viz-solve.ts (min ΔE all pairs, normal + 3 CVD sims: light 8.0, dark 9.4).
 // Each series keeps its hue family across modes (dark hue within ±15° of light).

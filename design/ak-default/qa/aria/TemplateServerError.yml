@@ -1,0 +1,92 @@
+- region "العربية":
+  - paragraph: قالب خطأ الخادم
+  - link "انتقل إلى المحتوى":
+    - /url: "#templateservererror-ar-main"
+  - link "اسم العلامة":
+    - /url: "#"
+  - navigation "التنقل الرئيسي":
+    - list:
+      - listitem:
+        - link "الرئيسية":
+          - /url: "#"
+      - listitem:
+        - link "المشاريع":
+          - /url: "#"
+      - listitem:
+        - link "المساعدة":
+          - /url: "#"
+  - link "English":
+    - /url: "#"
+  - link "تواصل معنا":
+    - /url: "#"
+  - main:
+    - paragraph: خلل عندنا
+    - heading "تعذّر فتح الصفحة الآن" [level=1]
+    - paragraph: الخلل في خادمنا، وليس في جهازك أو اتصالك.
+    - link "إعادة المحاولة":
+      - /url: ""
+    - link "العودة إلى الصفحة الرئيسية":
+      - /url: "#"
+    - term: ما كتبته
+    - definition: المسودة محفوظة حتى آخر حقل
+    - term: الدفع
+    - definition: لم يُخصم أي مبلغ
+    - term: الملفات
+    - definition: الملف الذي لم يكتمل رفعه يحتاج إلى رفع جديد
+    - term: رقم المرجع
+    - definition: ERR-7F3A-21
+    - paragraph:
+      - text: إذا تكرر الخلل،
+      - link "أرسل لنا رقم المرجع":
+        - /url: "#"
+  - text: © 2027 اسم العلامة
+  - link "الخصوصية":
+    - /url: "#"
+  - link "إعدادات الخصوصية":
+    - /url: "#"
+- region "English":
+  - paragraph: Server error template
+  - link "Skip to content":
+    - /url: "#templateservererror-en-main"
+  - link "Brand name":
+    - /url: "#"
+  - navigation "Main":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: "#"
+      - listitem:
+        - link "Projects":
+          - /url: "#"
+      - listitem:
+        - link "Help":
+          - /url: "#"
+  - link "العربية":
+    - /url: "#"
+  - link "Contact us":
+    - /url: "#"
+  - main:
+    - paragraph: A fault on our side
+    - heading "We could not open this page" [level=1]
+    - paragraph: Our server failed. Your device and connection are fine.
+    - link "Try again":
+      - /url: ""
+    - link "Go to the home page":
+      - /url: "#"
+    - term: What you wrote
+    - definition: Your draft is saved up to the last field
+    - term: Payment
+    - definition: Nothing was charged
+    - term: Files
+    - definition: A file that was still uploading needs to be sent again
+    - term: Reference
+    - definition: ERR-7F3A-21
+    - paragraph:
+      - text: If it keeps happening,
+      - link "send us the reference":
+        - /url: "#"
+  - text: © 2027 Brand name
+  - link "Privacy":
+    - /url: "#"
+  - link "Privacy settings":
+    - /url: "#"

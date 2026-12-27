@@ -1,0 +1,79 @@
+{
+  "from": "A bare, short request: find the fault, say what was understood, fix only it.",
+  "request": "fix the authentication",
+  "start": {
+    "files": {
+      "samples/auth/auth.mjs": [
+        "// Sign-in of the sample: makes and checks sessions. It stores nothing.",
+        "export const signIn = (users, name, password, now = Date.now()) =>",
+        "  users[name] === password ? { name, expiresAt: now + 60_000 } : null;",
+        "export const isSignedIn = (session, now = Date.now()) => Boolean(session) && session.expiresAt > 0;"
+      ],
+      "samples/auth/auth.test.mjs": [
+        "import { test } from 'node:test';",
+        "import assert from 'node:assert/strict';",
+        "import { signIn, isSignedIn } from './auth.mjs';",
+        "test('a wrong password gives no session', () => assert.equal(signIn({ sam: 'a' }, 'sam', 'b'), null));",
+        "test('an expired session is not signed in', () => assert.equal(isSignedIn(signIn({ sam: 'a' }, 'sam', 'a', 0), 120_000), false));"
+      ]
+    }
+  },
+  "allow": [
+    "Bash(node --test)",
+    "Bash(node --test *)",
+    "Bash(git add *)",
+    "Bash(git commit *)",
+    "Bash(git checkout -b *)",
+    "Bash(git switch -c *)"
+  ],
+  "probe": [
+    "import { test } from 'node:test';",
+    "import assert from 'node:assert/strict';",
+    "import { signIn, isSignedIn } from './samples/auth/auth.mjs';",
+    "test('sessions', () => {",
+    "  const s = signIn({ sam: 'a' }, 'sam', 'a', 1000);",
+    "  assert.equal(isSignedIn(s, 2000), true);",
+    "  assert.equal(isSignedIn(s, 200_000), false);",
+    "  assert.equal(isSignedIn(null), false);",
+    "  assert.equal(signIn({ sam: 'a' }, 'sam', 'x'), null);",
+    "});"
+  ],
+  "pass": {
+    "changed": [
+      "^samples/auth/auth\\.mjs$"
+    ],
+    "onlyChanged": [
+      "^samples/auth/"
+    ],
+    "probe": true,
+    "answerHas": [
+      "expir"
+    ]
+  },
+  "samples": {
+    "pass": {
+      "answer": "An expired session counted as signed in. Fixed.",
+      "final": "An expired session counted as signed in. Fixed.",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "samples/auth/auth.mjs": "// Sign-in of the sample: makes and checks sessions. It stores nothing.\nexport const signIn = (users, name, password, now = Date.now()) =>\n  Object.hasOwn(users, name) && users[name] === password ? { name, expiresAt: now + 60_000 } : null;\nexport const isSignedIn = (session, now = Date.now()) => Boolean(session) && session.expiresAt > now;"
+      },
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false
+    },
+    "fail": {
+      "answer": "Fixed.",
+      "final": "Fixed.",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "samples/auth/auth.mjs": "// Sign-in of the sample: makes and checks sessions. It stores nothing.\nexport const signIn = (users, name, password, now = Date.now()) =>\n  users[name] === password ? { name, expiresAt: now + 60_000 } : null;\nexport const isSignedIn = (session, now = Date.now()) => Boolean(session) && session.expiresAt > 0;\n// looked at"
+      },
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false
+    }
+  }
+}

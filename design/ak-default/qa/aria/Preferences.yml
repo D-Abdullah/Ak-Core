@@ -1,0 +1,40 @@
+- region "العربية":
+  - link "انتقل إلى المحتوى":
+    - /url: "#preferences-ar-main"
+  - paragraph: تفضيلات العرض
+  - radiogroup "حجم الخط":
+    - text: حجم الخط
+    - radio "عادي" [checked]
+    - text: عادي
+    - radio "كبير"
+    - text: كبير
+    - radio "أكبر"
+    - text: أكبر
+  - group "الحركة والتباين":
+    - text: الحركة والتباين
+    - checkbox "حركة أقل يظهر المحتوى دون انزلاق أو دوران"
+    - text: حركة أقل يظهر المحتوى دون انزلاق أو دوران
+    - checkbox "تباين أعلى ألوان أوضح وحدود أسمك"
+    - text: تباين أعلى ألوان أوضح وحدود أسمك
+  - status
+  - paragraph: يبقى اختيارك في هذا المتصفح فقط.
+- region "English":
+  - link "Skip to content":
+    - /url: "#preferences-en-main"
+  - paragraph: Display preferences
+  - radiogroup "Text size":
+    - text: Text size
+    - radio "Default" [checked]
+    - text: Default
+    - radio "Large"
+    - text: Large
+    - radio "Larger"
+    - text: Larger
+  - group "Motion and contrast":
+    - text: Motion and contrast
+    - checkbox "Less motion Content appears without sliding or spinning"
+    - text: Less motion Content appears without sliding or spinning
+    - checkbox "More contrast Stronger colours and thicker borders"
+    - text: More contrast Stronger colours and thicker borders
+  - status
+  - paragraph: Your choice stays in this browser only.

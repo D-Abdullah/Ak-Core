@@ -37,7 +37,7 @@ const PATTERNS = [
 ].map(([re, type]) => [type === 'postgres password' ? new RegExp('PG' + String.raw`PASSWORD=(?!\\S\+)\S+`, 'g') : new RegExp(re.source.replaceAll(String.raw`\b`, ''), re.flags), type]);
 // A short hash of a guessable value would confirm a guess, so these types are printed without one.
 const GUESSABLE = new Set(['postgres password', 'connection string with a password']);
-// The names that the review adapter refuses (tooling/agents/run-codex-review.sh), and every other .env* name.
+// The names that a review pack refuses (tooling/review/review.mjs), and every other .env* name.
 const SECRET_FILE = new RegExp([
   String.raw`(^|/)\.env[^/]*$`, String.raw`[a-z0-9_-]\.env(\.[^/]*)?$`,
   String.raw`(^|/)(infra/secrets|\.secrets|\.ssh|\.aws|\.gnupg|\.kube)/`,

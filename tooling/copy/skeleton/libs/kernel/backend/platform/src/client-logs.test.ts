@@ -1,0 +1,293 @@
+/**
+ * The path of a browser error into the log: nothing typed or secret gets through, too large and too many are
+ * refused, and what could not be sent waits and is sent later.
+ */
+import assert from 'node:assert/strict';
+import type { AddressInfo } from 'node:net';
+import express from 'express';
+import { test } from 'vitest';
+import {
+  CLIENT_BODY_LIMIT,
+  CLIENT_QUEUE_MAX,
+  ClientQueue,
+  SINGLE_TENANT_ID,
+  safeFrames,
+  safeMessage,
+  toClientEvent,
+} from '@app/contracts-platform';
+import type { ClientBatch, ClientInfo, Report } from '@app/contracts-platform';
+import { clientLogs } from './client-logs.js';
+import type { ClientLogLimits } from './client-logs.js';
+import { log } from './log.js';
+
+const TRACE = 'a'.repeat(32);
+const info: ClientInfo = { release: '1.2.0', device: 'phone', browser: 'Chrome 130', language: 'ar' };
+const report: Report = { code: 'CLIENT_UNCAUGHT', traceId: TRACE, page: '/', online: true };
+const event = toClientEvent(report, 1000)!;
+type LogLine = Record<string, unknown> & { error?: { stack: string } };
+const batch = (events: unknown[], extra: object = {}) => JSON.stringify({ ...info, sentAt: 3000, events, ...extra });
+
+/** Runs the address alone, posts to it and returns the statuses and the log lines. */
+async function post(
+  requests: { body: string; headers?: Record<string, string>; at?: number }[],
+  limits?: ClientLogLimits,
+  tenantOf = () => SINGLE_TENANT_ID,
+) {
+  let clock = 0;
+  const app = express().use('/logs', clientLogs(tenantOf, limits, () => clock));
+  const server = app.listen(0);
+  await new Promise((resolve) => server.once('listening', resolve));
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/logs`;
+  const lines: string[] = [];
+  const write = process.stdout.write.bind(process.stdout);
+  process.stdout.write = ((chunk: string) => (lines.push(String(chunk)), true)) as typeof process.stdout.write;
+  const statuses: number[] = [];
+  try {
+    for (const { body, headers, at } of requests) {
+      clock = at ?? Date.now();
+      const response = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body });
+      statuses.push(response.status);
+    }
+  } finally {
+    process.stdout.write = write;
+    server.close();
+  }
+  return { statuses, text: lines.join(''), lines: lines.map((line) => JSON.parse(line) as LogLine) };
+}
+
+test('a message is kept only when the browser wrote it, and without what was looked up', () => {
+  assert.equal(safeMessage("Cannot read properties of undefined (reading 'Jane Roe')"), 'Cannot read properties of undefined');
+  assert.equal(safeMessage('this.items.map is not a function'), 'this.items.map is not a function');
+  for (const typed of ['no user Jane Roe', 'Unexpected token, "0170 1234567" is not valid JSON', 'card 4111111111111111 is not a function']) {
+    assert.equal(safeMessage(typed), undefined, typed);
+  }
+});
+
+test('a stack keeps names and positions, never the message, the address or a query', () => {
+  const stack = 'Error: secret line\n    at Jane (x.js:1:1)\n    at App.send (https://shop.example/main-AB.js?token=s3cret:10:200)\n    at https://shop.example/chunk.js:2:3';
+  assert.deepEqual(safeFrames(stack, 'secret line\n    at Jane (x.js:1:1)'), ['App.send main-AB.js:10:200', 'chunk.js:2:3']);
+});
+
+test('a secret or typed text of an error never reaches the log', async () => {
+  const error = Object.assign(new TypeError('user jane@example.com typed hunter2'), {
+    stack: 'TypeError: user jane@example.com typed hunter2\n    at send (http://x/main.js:1:2)',
+    customerName: 'Jane Roe',
+  });
+  const line = toClientEvent({ ...report, error, component: 'Jane Roe', steps: ['click Button', 'click Jane Roe typed this'] }, 1000);
+  const { statuses, text, lines } = await post([{ body: batch([line]) }]);
+  assert.deepEqual(statuses, [204]);
+  for (const secret of ['jane', 'Jane', 'hunter2']) assert.ok(!text.includes(secret), secret);
+  assert.equal(lines[0]?.service, 'web');
+  assert.equal(lines[0]?.code, 'CLIENT_UNCAUGHT');
+  assert.equal(lines[0]?.level, 'error');
+  assert.equal(lines[0]?.traceId, TRACE);
+  assert.match(lines[0]?.error?.stack ?? '',/send \(main\.js:1:2\)/);
+});
+
+test('the address trusts no field: an unknown one, a free message or a wrong value is refused', async () => {
+  const wrong = [
+    batch([{ ...event, service: 'api' }]),
+    batch([{ ...event, name: 'Error', message: 'whatever a caller likes' }]),
+    batch([{ ...event, code: 'INTERNAL_ERROR' }]),
+    batch([{ ...event, page: '/?q=secret' }]),
+    batch([{ ...event, traceId: 'x\nforged' }]),
+    batch([event], { level: 'error' }),
+    batch([]),
+    'not json',
+  ];
+  const { statuses, lines } = await post(wrong.map((body) => ({ body })));
+  assert.deepEqual(statuses, wrong.map(() => 400));
+  assert.deepEqual(lines.map((l) => l.event), ['client.refused']);
+});
+
+test('too large, compressed and another content type are refused', async () => {
+  const { statuses } = await post([
+    { body: 'x'.repeat(CLIENT_BODY_LIMIT + 1) },
+    { body: batch([event]), headers: { 'content-encoding': 'gzip' } },
+    { body: batch([event]), headers: { 'content-type': 'text/plain' } },
+    { body: batch(Array.from({ length: 11 }, () => event)) },
+  ]);
+  assert.deepEqual(statuses, [413, 400, 400, 400]);
+});
+
+test('too many requests are refused, for one address and for all together', async () => {
+  const limits = { source: { burst: 2, perMinute: 1 }, all: { burst: 3, perMinute: 1 } };
+  const from = (address: string) => ({ body: batch([event]), headers: { 'x-forwarded-for': `10.9.9.9, ${address}` } });
+  const { statuses, text, lines } = await post(['a', 'a', 'a', 'b', 'c'].map(from), limits);
+  assert.deepEqual(statuses, [204, 204, 429, 204, 429]);
+  assert.equal(lines.filter((l) => l.event === 'client.refused').length, 1);
+  assert.ok(!text.includes('10.9.9.9'));
+});
+
+test('lines wait without a connection, survive a reload and are sent later in groups', async () => {
+  let stored: string | null = null;
+  let online = false;
+  let clock = 1000;
+  const sent: ClientBatch[] = [];
+  const queue = () =>
+    new ClientQueue({
+      info,
+      load: () => stored,
+      save: (text) => (stored = text),
+      send: async (body) => {
+        if (!online) return 0;
+        sent.push(JSON.parse(body) as ClientBatch);
+        return 204;
+      },
+      now: () => (clock += 1),
+    });
+
+  const first = queue();
+  for (let i = 0; i < CLIENT_QUEUE_MAX + 5; i += 1) first.add({ ...report, code: 'CLIENT_API_FAILED', status: 500, path: `p${i}` });
+  assert.equal(first.add({ ...report, code: 'CLIENT_API_FAILED', status: 500, path: 'p54' }), undefined, 'a repeat');
+  assert.equal(await first.flush(), false);
+  assert.equal(first.waiting, CLIENT_QUEUE_MAX);
+
+  const later = queue();
+  assert.equal(later.waiting, CLIENT_QUEUE_MAX);
+  online = true;
+  while (await later.flush());
+  assert.equal(sent.flatMap((b) => b.events).length, CLIENT_QUEUE_MAX);
+  assert.ok(sent.every((b) => b.events.length <= 10));
+  assert.equal(sent[0]?.events[0]?.path, 'p5', 'the oldest were dropped');
+});
+
+test('lines dropped in one visit are reported once a send works', async () => {
+  const sent: ClientBatch[] = [];
+  let status = 0;
+  const queue = new ClientQueue({
+    info,
+    load: () => '{broken',
+    save: () => {
+      throw new Error('storage is full');
+    },
+    send: async (body) => (status && sent.push(JSON.parse(body) as ClientBatch), status),
+    now: () => 1000,
+  });
+  for (let i = 0; i < CLIENT_QUEUE_MAX + 2; i += 1) queue.add({ ...report, path: `p${i}`, code: 'CLIENT_API_FAILED', status: i });
+  status = 204;
+  while (await queue.flush());
+  const note = sent.flatMap((b) => b.events).find((e) => e.code === 'CLIENT_LINES_DROPPED');
+  assert.equal(note?.count, 2);
+});
+
+test('a batch that the server calls wrong is thrown away, one that it cannot take now is kept', async () => {
+  for (const [status, left] of [[400, 0], [429, 1], [500, 1]] as const) {
+    const queue = new ClientQueue({ info, load: () => null, save: () => undefined, send: async () => status, now: () => 1 });
+    queue.add(report);
+    await queue.flush();
+    assert.equal(queue.waiting, left, String(status));
+  }
+});
+
+test('a flood from many addresses stays a small part of the log, and later there is room again', async () => {
+  const frame = `${'f'.repeat(50)} ${'m'.repeat(50)}.js:1234567:1234567`;
+  const full = { ...event, name: 'TypeError', frames: Array(8).fill(frame), steps: Array(10).fill('click SegmentedControl') };
+  const body = batch(Array(10).fill(full));
+  assert.ok(body.length < CLIENT_BODY_LIMIT);
+  const flood = Array.from({ length: 700 }, (_, i) => ({
+    body,
+    at: Math.floor((i * 60_000) / 700),
+    headers: { 'x-forwarded-for': `2001:db8:${i.toString(16)}::1` },
+  }));
+  const minute = await post(flood);
+  // The API keeps 30 MB of log. All clients together may write 100 kB of it in one minute.
+  assert.ok(Buffer.byteLength(minute.text) <= 100_000, `${Buffer.byteLength(minute.text)} bytes in one minute`);
+  assert.ok(minute.statuses.includes(204) && minute.statuses.includes(429));
+  const later = await post([...flood.map((request) => ({ ...request, at: 0 })), { body, at: 60_000, headers: { 'x-forwarded-for': '10.0.0.1' } }]);
+  assert.equal(later.statuses.at(-1), 204);
+});
+
+/** Ten events of the longest kind that a client may send in one batch. */
+function fullBatch() {
+  const frame = `${'f'.repeat(50)} ${'m'.repeat(50)}.js:1234567:1234567`;
+  const body = batch(Array(10).fill({ ...event, name: 'TypeError', frames: Array(8).fill(frame), steps: Array(10).fill('click SegmentedControl') }));
+  assert.ok(body.length > 0.8 * CLIENT_BODY_LIMIT && body.length <= CLIENT_BODY_LIMIT, `${body.length}`);
+  return body;
+}
+
+test('one address that uses its full share for ten minutes takes nothing from another', async () => {
+  const body = fullBatch();
+  const from = (address: string, at: number) => ({ body, at, headers: { 'x-forwarded-for': address } });
+  const requests = Array.from({ length: 10 }, (_, minute) => [
+    ...Array.from({ length: 30 }, (__, i) => from('10.0.0.1', minute * 60_000 + i * 1900)),
+    from('10.0.0.2', minute * 60_000 + 58_000),
+  ]).flat();
+  const { statuses } = await post(requests);
+  const other = statuses.filter((_, i) => i % 31 === 30);
+  assert.deepEqual(other, Array(10).fill(204));
+  const greedy = statuses.filter((status, i) => i % 31 !== 30 && status === 204).length;
+  assert.ok(greedy >= 10 && greedy <= 13, `${greedy} batches of the first address`);
+});
+
+test('the largest batch that a client may send is accepted, however it writes its numbers', async () => {
+  const short = fullBatch().replaceAll('"at":1000', '"at":8e12,"ms":3e6,"value":1e-6,"count":1e5');
+  // The 100 steps share the room that is left, so that every character of the body counts.
+  let room = CLIENT_BODY_LIMIT - short.length - 100 * ' x'.length;
+  const body = short.replaceAll('click SegmentedControl', () => {
+    const more = Math.min(room, 39);
+    room -= more;
+    return `click SegmentedControl x${'x'.repeat(more)}`;
+  });
+  assert.equal(body.length, CLIENT_BODY_LIMIT);
+  assert.deepEqual((await post([{ body, at: 0 }, { body, at: 60_000 }])).statuses, [204, 204]);
+});
+
+test('a batch refused for everybody costs its address nothing', async () => {
+  const size = 3000;
+  const limits: ClientLogLimits = {
+    source: { burst: 100, perMinute: 1 },
+    all: { burst: 100, perMinute: 1 },
+    sourceBytes: { burst: size, perMinute: 1 },
+    bytes: { burst: size, perMinute: size },
+  };
+  const from = (address: string, count: number, at: number) => ({ body: batch(Array(count).fill(event)), at, headers: { 'x-forwarded-for': address } });
+  // The first takes most of the common budget; the second is refused by it, and accepted once it is full again.
+  const { statuses } = await post([from('a', 4, 0), from('b', 4, 0), from('b', 4, 1), from('b', 4, 60_000)], limits);
+  assert.deepEqual(statuses, [204, 429, 429, 204]);
+});
+
+test('addresses of one network of version 6 share one limit', async () => {
+  const limits = { source: { burst: 1, perMinute: 1 }, all: { burst: 100, perMinute: 1 } };
+  const from = (address: string) => ({ body: batch([event]), at: 0, headers: { 'x-forwarded-for': address } });
+  const same = ['2001:db8:1:2::1', '2001:DB8:1:2:ffff::9', '[2001:0db8:0001:0002::7]', '2001:db8:1:2:3:4:5.6.7.8'];
+  const other = ['2001:db8:1:3::1', '10.0.0.1', '10.0.0.2', '::ffff:10.0.0.3', '::ffff:10.0.0.1'];
+  const { statuses } = await post([...same, ...other].map(from), limits);
+  assert.deepEqual(statuses, [204, 429, 429, 429, 204, 204, 204, 204, 429]);
+});
+
+test('a tenant that cannot be told stops neither the process nor the line', async () => {
+  const nobody = () => {
+    throw new Error('not signed in');
+  };
+  const { statuses, lines } = await post([{ body: batch([event]) }, { body: batch([event]) }], undefined, nobody);
+  assert.deepEqual(statuses, [204, 204]);
+  assert.deepEqual(lines.map((line) => [line.event, line.tenantId, line.traceId]), Array(2).fill(['client.report', null, TRACE]));
+});
+
+test('a failure while a batch is written is answered, and the next batch still works', async () => {
+  const write = log.error;
+  let calls = 0;
+  log.error = ((...args: Parameters<typeof write>) => {
+    if (++calls === 1) throw new Error('the disk is full');
+    write(...args);
+  }) as typeof write;
+  try {
+    const { statuses } = await post([{ body: batch([event]) }, { body: batch([event]) }]);
+    assert.deepEqual(statuses, [500, 204]);
+  } finally {
+    log.error = write;
+  }
+});
+
+test('an ID that a user sees is always recorded, once', () => {
+  const queue = new ClientQueue({ info, load: () => null, save: () => undefined, send: async () => 0, now: () => 1000 });
+  const failed: Report = { ...report, code: 'CLIENT_API_FAILED', path: 'pings', status: 0 };
+  const [b, c] = ['b'.repeat(32), 'c'.repeat(32)];
+  assert.ok(queue.add(failed));
+  assert.equal(queue.add({ ...failed, traceId: b }), undefined, 'the same failure again');
+  assert.equal(queue.add({ ...failed, traceId: b }, true)?.traceId, b, 'and now its ID is shown');
+  assert.equal(queue.add({ ...failed, traceId: b }, true), undefined, 'it is recorded already');
+  assert.equal(queue.add({ ...failed, traceId: c }, true)?.traceId, c);
+  assert.equal(queue.add(failed, true), undefined, 'recorded before it was shown');
+});

@@ -1,5 +1,7 @@
 - region "العربية":
   - paragraph: شريط التنقل العلوي
+  - link "انتقل إلى المحتوى":
+    - /url: "#topnav-ar-main"
   - link "اسم العلامة":
     - /url: "#"
   - navigation "التنقل الرئيسي":
@@ -8,7 +10,7 @@
         - link "الرئيسية":
           - /url: "#"
       - listitem:
-        - button "المشاريع" [expanded]
+        - button "المشاريع"
       - listitem:
         - link "المساعدة":
           - /url: "#"
@@ -19,6 +21,9 @@
     - /url: "#"
   - link "ابدأ طلبًا":
     - /url: "#"
+  - heading "طلباتك المفتوحة" [level=2]
+  - paragraph: ثلاثة طلبات تنتظر ردًّا، وأقربها موعده الأحد.
+  - paragraph: لوحة الروابط مفتوحة
   - link "المشاريع النشطة الطلبات المفتوحة ومالكوها":
     - /url: "#"
   - link "التقارير أسبوعية ومخصصة":
@@ -29,6 +34,8 @@
     - /url: "#"
 - region "English":
   - paragraph: Top navigation
+  - link "Skip to content":
+    - /url: "#topnav-en-main"
   - link "Brand name":
     - /url: "#"
   - navigation "Main":
@@ -37,7 +44,7 @@
         - link "Home":
           - /url: "#"
       - listitem:
-        - button "Projects" [expanded]
+        - button "Projects"
       - listitem:
         - link "Help":
           - /url: "#"
@@ -48,6 +55,9 @@
     - /url: "#"
   - link "Start a request":
     - /url: "#"
+  - heading "Your open requests" [level=2]
+  - paragraph: Three requests wait for a reply; the nearest is due on Sunday.
+  - paragraph: The panel, open
   - link "Active projects Open requests and their owners":
     - /url: "#"
   - link "Reports Weekly and custom":

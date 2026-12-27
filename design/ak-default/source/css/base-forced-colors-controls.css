@@ -1,4 +1,4 @@
-/* ── D-10 round-3 review fixes — forced colours for every control reset with `all: unset` (Codex P2-01/P2-02) ──
+/* ── Forced colours for every control reset with `all: unset` ──
    The shared ring is a box-shadow, which forced colours drop, so each reset control states its system-colour outline here (the build fails if
    a reset control has no :focus-visible rule or is missing from this block). Controls inside a clipping or tightly packed parent draw it inside
    their box. Badges and slider parts keep their shape in system colours. */
@@ -14,11 +14,11 @@
   .ak-slider input[type="range"]:focus-visible::-webkit-slider-thumb { outline-color: Highlight; }
   .ak-slider input[type="range"]:focus-visible::-moz-range-thumb { outline-color: Highlight; }
 }
-/* ── D-10 round-5 review fixes (DD5-06, DD5-07 and the sweep behind them) — forced colours: checked, pressed and disabled states. Backgrounds
+/* ── Forced colours: checked, pressed and disabled states. Backgrounds
    and shadows are dropped there, so each state is drawn with system colours; the QA runner checks that every checked, pressed, selected and
    disabled element paints differently from its resting state (state-not-visible) ── */
 @media (forced-colors: active) {
-  /* Switch (DD5-06): thumb CanvasText on a Canvas track; on = Highlight track with a HighlightText thumb; disabled = GrayText */
+  /* Switch: thumb CanvasText on a Canvas track; on = Highlight track with a HighlightText thumb; disabled = GrayText */
   .ak-switch__track { forced-color-adjust: none; background: Canvas; border-color: CanvasText; }
   .ak-switch__thumb { forced-color-adjust: none; background: CanvasText; box-shadow: none; }
   .ak-switch[aria-checked="true"] .ak-switch__track { background: Highlight; border-color: Highlight; }
@@ -27,16 +27,19 @@
   .ak-switch:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) .ak-switch__thumb { background: GrayText; }
   .ak-switch:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"])))[aria-checked="true"] .ak-switch__track { background: GrayText; border-color: GrayText; }
   .ak-switch:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"])))[aria-checked="true"] .ak-switch__thumb { background: Canvas; }
-  /* Pressed toggles (DD5-07: IconButton, ButtonGroup; also the password reveal and range presets): the selected-item system pair */
+  /* Pressed toggles (IconButton, ButtonGroup; also the password reveal and range presets): the selected-item system pair */
   /* 1.0.1: AK controls only (a host page's own toggles are left alone), and !important because a component's own pressed rule (.ak-btngroup > .ak-btn) is more
      specific while forced-color-adjust: none keeps its author colours */
   :is(.ak-btn, .ak-iconbtn, .ak-control__action, .ak-presets button)[aria-pressed="true"]:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { forced-color-adjust: none; background: SelectedItem !important; color: SelectedItemText !important; border-color: SelectedItemText !important; }
   :is(.ak-btn, .ak-iconbtn, .ak-control__action, .ak-presets button)[aria-pressed="true"]:not([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) * { color: inherit; }
+  /* Tabs: a transparent edge is painted in the text colour here, which put the same line under every tab */
+  .ak-tab:not([aria-selected="true"]) { border-block-end-color: Canvas !important; }
+  .ak-tab[aria-selected="true"]:not([aria-disabled="true"], :disabled) { border-block-end-color: Highlight; }
   /* Checked radio (the dot is a background) and checkbox: Highlight box with a HighlightText mark */
   .ak-check > input:checked, .ak-check > input:where([type="checkbox"]):indeterminate { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
   .ak-check > input[type="radio"]:checked::after { forced-color-adjust: none; background: HighlightText; }
   .ak-check > input[type="checkbox"]:is(:checked, :indeterminate)::after { forced-color-adjust: none; border-color: HighlightText; }
-  /* Disabled (DD5-07 and the sweep: buttons, icon buttons, tabs, pagination, menu items, options, calendar days, time slots, fields, checks,
+  /* Disabled (buttons, icon buttons, tabs, pagination, menu items, options, calendar days, time slots, fields, checks,
      radios, segmented options): GrayText text, icons and edges. !important because each component's own disabled rule (a token colour, which
      forced colours replace with CanvasText) is more specific than this generic one */
   :is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))), :is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) *:where(:not([aria-busy="true"]:disabled:not([aria-disabled="true"]), [aria-busy="true"]:disabled:not([aria-disabled="true"]) *)),

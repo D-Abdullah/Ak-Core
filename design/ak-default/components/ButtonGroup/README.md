@@ -32,4 +32,4 @@ Joins related buttons into one shape. As a toggle group it switches a view (aria
 **Do:** Keep 2–5 buttons. Use text labels; icon-only needs aria-label.  
 **Don't:** Mixing primary and secondary inside one group.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-control`, `--color-bg-selected`, `--color-border-selected`, `--color-text-primary`, `--radius-control`, `--z-raised`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-control`, `--border-width-focus`, `--color-bg-selected`, `--color-border-selected`, `--color-focus-ring`, `--color-focus-ring-inner`, `--color-text-primary`, `--radius-control`, `--z-raised`

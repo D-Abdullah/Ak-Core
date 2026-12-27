@@ -14,6 +14,15 @@
   - paragraph: طلبات هذا العام
   - paragraph: 1,248
   - paragraph: حتى 4 مارس 2027
+  - paragraph: إيرادات مارس
+  - paragraph: جارٍ التحميل
+  - paragraph
+  - paragraph: طلبات أبريل
+  - paragraph: —
+  - paragraph: لا توجد طلبات في أبريل بعد
+  - paragraph: متوسط وقت الرد
+  - paragraph: تعذّر تحميل الرقم
+  - button "إعادة المحاولة"
 - region "English":
   - paragraph: KPI stat
   - paragraph: February revenue
@@ -30,3 +39,12 @@
   - paragraph: Requests this year
   - paragraph: 1,248
   - paragraph: Through 4 Mar 2027
+  - paragraph: March revenue
+  - paragraph: Loading
+  - paragraph
+  - paragraph: April requests
+  - paragraph: —
+  - paragraph: No requests in April yet
+  - paragraph: Average reply time
+  - paragraph: The figure could not load
+  - button "Try again"

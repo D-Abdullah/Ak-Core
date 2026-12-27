@@ -1,0 +1,8 @@
+# 2026-12-26T14:46:33Z step=12-qa-result dir=ds/qa
+$ node -e 
+  const r = JSON.parse(require("fs").readFileSync("results/latest.json", "utf8")), cards = JSON.parse(require("fs").readFileSync("cards.json", "utf8")).length;
+  const checks = Object.values(r.counts).reduce((a, b) => a + b, 0), log = require("fs").readFileSync(process.argv[1], "utf8"), more = Number(/^chromium \S+; (\d+) checks, failed: 0$/m.exec(log)?.[1] ?? 0);
+  console.log(`${r.pages} of ${cards} cards, ${checks} checks, ${r.findings.length} findings, ${(r.open ?? []).length} on the open list; behaviour checks: ${more}`);
+  if (r.partial || !cards || r.pages !== cards || !checks || r.findings.length || !more) process.exit(1); ~/projects/AK-Core/ai/evidence-staging/ds-2.0.0/gate-1/11-qa.log
+151 of 151 cards, 145883 checks, 5 findings, 0 on the open list; behaviour checks: 0
+exit=1

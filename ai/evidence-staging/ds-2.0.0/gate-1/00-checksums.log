@@ -1,0 +1,4 @@
+# 2026-12-26T14:23:22Z step=00-checksums dir=~/projects/AK-Core
+$ tooling/validators/ds-checksums.sh --check
+SHA256SUMS OK: 894 files
+exit=0

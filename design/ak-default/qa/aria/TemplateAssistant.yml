@@ -1,0 +1,142 @@
+- region "العربية":
+  - paragraph: قالب صفحة المساعد
+  - link "انتقل إلى المحتوى":
+    - /url: "#templateassistant-ar-main"
+  - complementary:
+    - text: اسم العلامة
+    - navigation "التنقل الرئيسي":
+      - list:
+        - listitem:
+          - link "اليوم":
+            - /url: "#"
+        - listitem:
+          - link "الطلبات":
+            - /url: "#"
+        - listitem:
+          - link "المشاريع":
+            - /url: "#"
+        - listitem:
+          - link "المساعد":
+            - /url: "#"
+        - listitem:
+          - link "المساعدة":
+            - /url: "#"
+    - link "English":
+      - /url: "#"
+  - main:
+    - heading "المساعد" [level=1]
+    - paragraph: يجيب من طلباتك ومستنداتك، ويذكر مصدر كل إجابة.
+    - link "اسأل سؤالًا":
+      - /url: "#templateassistant-ar-q"
+    - region "محادثة المساعد":
+      - log "الرسائل":
+        - paragraph: أنت
+        - paragraph: ما الذي يستحق الرد غدًا؟
+        - paragraph: المساعد (ذكاء اصطناعي)
+        - paragraph: الطلب 1042 فقط. تنتظر ليلى حسن الرد غدًا، 3 مارس، وعرض مخرج الطوارئ غير مكتوب في المخطط.
+        - list "المصادر":
+          - listitem:
+            - link "الطلب 1042":
+              - /url: "#"
+          - listitem:
+            - link "مخطط غرفة القراءة":
+              - /url: "#"
+        - paragraph: أنت
+        - paragraph: لخّص سياسة السجلات
+        - paragraph: المساعد (ذكاء اصطناعي)
+        - paragraph: لم تصل الإجابة.
+        - paragraph: انقطع الاتصال بمستنداتك. سؤالك محفوظ.
+        - button "حاول مرة أخرى"
+        - paragraph: أنت
+        - paragraph: ماذا وصل هذا الأسبوع؟
+        - paragraph: المساعد (ذكاء اصطناعي)
+        - paragraph: "وصلت 4 طلبات هذا الأسبوع، منها طلبان بلا مسؤول:"
+      - form "رسالة إلى المساعد":
+        - textbox "سؤالك":
+          - /placeholder: اسأل عن طلب أو مستند
+        - button "أوقف الإجابة"
+        - status
+        - paragraph: قد يخطئ المساعد. لا يرسل شيئًا إلا بعد تأكيدك.
+    - region "قرأ المساعد":
+      - heading "قرأ المساعد" [level=2]
+      - list "قرأ المساعد":
+        - listitem:
+          - link "الطلب 1042 حُدّث في 2 مارس":
+            - /url: "#"
+        - listitem:
+          - link "مخطط غرفة القراءة النسخة 1، 1 مارس":
+            - /url: "#"
+        - listitem:
+          - link "قائمة الطلبات قُرئت قبل دقيقة":
+            - /url: "#"
+- region "English":
+  - paragraph: Assistant page template
+  - link "Skip to content":
+    - /url: "#templateassistant-en-main"
+  - complementary:
+    - text: Brand name
+    - navigation "Main":
+      - list:
+        - listitem:
+          - link "Today":
+            - /url: "#"
+        - listitem:
+          - link "Requests":
+            - /url: "#"
+        - listitem:
+          - link "Projects":
+            - /url: "#"
+        - listitem:
+          - link "Assistant":
+            - /url: "#"
+        - listitem:
+          - link "Help":
+            - /url: "#"
+    - link "العربية":
+      - /url: "#"
+  - main:
+    - heading "Assistant" [level=1]
+    - paragraph: Answers from your requests and documents, and names where each answer came from.
+    - link "Ask a question":
+      - /url: "#templateassistant-en-q"
+    - region "Assistant conversation":
+      - log "Messages":
+        - paragraph: You
+        - paragraph: What is due tomorrow?
+        - paragraph: Assistant (AI)
+        - paragraph: Only request 1042. Layla Hassan expects an answer tomorrow, 3 March, and the emergency exit width is not on the plan.
+        - list "Sources":
+          - listitem:
+            - link "Request 1042":
+              - /url: "#"
+          - listitem:
+            - link "Reading room floor plan":
+              - /url: "#"
+        - paragraph: You
+        - paragraph: Summarize the records policy
+        - paragraph: Assistant (AI)
+        - paragraph: The answer did not arrive.
+        - paragraph: The connection to your documents dropped. Your question is kept.
+        - button "Try again"
+        - paragraph: You
+        - paragraph: What came in this week?
+        - paragraph: Assistant (AI)
+        - paragraph: "4 requests came in this week, and 2 have no one on them:"
+      - form "Message the assistant":
+        - textbox "Your question":
+          - /placeholder: Ask about a request or a document
+        - button "Stop answering"
+        - status
+        - paragraph: The assistant can make mistakes. It sends nothing until you confirm.
+    - region "What the assistant read":
+      - heading "What the assistant read" [level=2]
+      - list "What the assistant read":
+        - listitem:
+          - link "Request 1042 Updated 2 March":
+            - /url: "#"
+        - listitem:
+          - link "Reading room floor plan Version 1, 1 March":
+            - /url: "#"
+        - listitem:
+          - link "Requests list Read a minute ago":
+            - /url: "#"

@@ -1,0 +1,110 @@
+- region "العربية":
+  - paragraph: عارض الوسائط
+  - 'list "صور دليل البداية: اضغط صورة لتكبيرها"':
+    - listitem:
+      - figure:
+        - 'button "فتح الصورة 1 من 4: إرسال الطلب: الورقة تدخل إلى نافذة الاستلام"': إرسال الطلب
+    - listitem:
+      - figure:
+        - 'button "فتح الصورة 2 من 4: متابعة الطلب: الكبسولة تمر على ثلاث محطات"': متابعة الطلب
+    - listitem:
+      - figure:
+        - 'button "فتح الصورة 3 من 4: استلام الرد في الصينية مع ختمه"': استلام الرد في الصينية مع ختمه
+    - listitem:
+      - figure:
+        - 'button "فتح الصورة 4 من 4: الغرفة كاملة: الإرسال والحفظ والرد"': الغرفة كاملة
+  - dialog "صور دليل البداية":
+    - heading "صور دليل البداية" [level=2]
+    - status: 2 من 4
+    - status
+    - button "تصغير" [disabled]
+    - button "تكبير"
+    - button "إغلاق"
+    - region "الصورة المعروضة":
+      - 'figure "متابعة الطلب: الكبسولة تمر على ثلاث محطات"':
+        - 'img "متابعة الطلب: الكبسولة تمر على ثلاث محطات"'
+        - text: "متابعة الطلب: الكبسولة تمر على ثلاث محطات"
+    - button "السابقة"
+    - button "التالية"
+  - dialog "صور دليل البداية":
+    - heading "صور دليل البداية" [level=2]
+    - status: 3 من 4
+    - status: جارٍ تحميل الصورة…
+    - button "تصغير" [disabled]
+    - button "تكبير"
+    - button "إغلاق"
+    - region "الصورة المعروضة":
+      - figure "استلام الرد في الصينية مع ختمه":
+        - paragraph: جارٍ تحميل الصورة…
+        - text: استلام الرد في الصينية مع ختمه
+    - button "السابقة"
+    - button "التالية"
+  - dialog "صور دليل البداية":
+    - heading "صور دليل البداية" [level=2]
+    - status: 4 من 4
+    - status: تعذّر تحميل الصورة. تحقق من الاتصال.
+    - button "تصغير" [disabled]
+    - button "تكبير"
+    - button "إغلاق"
+    - region "الصورة المعروضة":
+      - 'figure "الغرفة كاملة: الإرسال والحفظ والرد"':
+        - paragraph: تعذّر تحميل الصورة. تحقق من الاتصال.
+        - button "إعادة المحاولة"
+        - text: "الغرفة كاملة: الإرسال والحفظ والرد"
+    - button "السابقة"
+    - button "التالية" [disabled]
+- region "English":
+  - paragraph: Media viewer
+  - 'list "Getting started pictures: press one to enlarge it"':
+    - listitem:
+      - figure:
+        - 'button "Open picture 1 of 4: Sending a request: the sheet goes into the counter"': Sending a request
+    - listitem:
+      - figure:
+        - 'button "Open picture 2 of 4: Following it: the capsule passes three stations"': Following it
+    - listitem:
+      - figure:
+        - 'button "Open picture 3 of 4: The sealed reply arrives in the tray"': The sealed reply arrives in the tray
+    - listitem:
+      - figure:
+        - 'button "Open picture 4 of 4: The whole room: sending, keeping and answering"': The whole room
+  - dialog "Getting started pictures":
+    - heading "Getting started pictures" [level=2]
+    - status: 2 of 4
+    - status
+    - button "Zoom out" [disabled]
+    - button "Zoom in"
+    - button "Close"
+    - region "Picture on show":
+      - 'figure "Following it: the capsule passes three stations"':
+        - 'img "Following it: the capsule passes three stations"'
+        - text: "Following it: the capsule passes three stations"
+    - button "Previous"
+    - button "Next"
+  - dialog "Getting started pictures":
+    - heading "Getting started pictures" [level=2]
+    - status: 3 of 4
+    - status: Loading the picture…
+    - button "Zoom out" [disabled]
+    - button "Zoom in"
+    - button "Close"
+    - region "Picture on show":
+      - figure "The sealed reply arrives in the tray":
+        - paragraph: Loading the picture…
+        - text: The sealed reply arrives in the tray
+    - button "Previous"
+    - button "Next"
+  - dialog "Getting started pictures":
+    - heading "Getting started pictures" [level=2]
+    - status: 4 of 4
+    - status: The picture did not load. Check the connection.
+    - button "Zoom out" [disabled]
+    - button "Zoom in"
+    - button "Close"
+    - region "Picture on show":
+      - 'figure "The whole room: sending, keeping and answering"':
+        - paragraph: The picture did not load. Check the connection.
+        - button "Try again"
+        - text: "The whole room: sending, keeping and answering"
+    - button "Previous"
+    - button "Next" [disabled]

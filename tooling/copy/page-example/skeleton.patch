@@ -1,0 +1,87 @@
+--- a/apps/web/package.json
++++ b/apps/web/package.json
+@@ -12,6 +12,7 @@
+     "@angular/core": "22.3.4",
+     "@angular/platform-browser": "22.3.4",
+     "@angular/platform-server": "22.3.4",
++    "@angular/router": "22.3.4",
+     "@angular/ssr": "22.3.2",
+     "@app/contracts-ping": "workspace:*",
+     "@app/contracts-platform": "workspace:*",
+--- a/apps/web/src/app/app.config.ts
++++ b/apps/web/src/app/app.config.ts
+@@ -2,10 +2,12 @@
+ import { ErrorHandler } from '@angular/core';
+ import type { ApplicationConfig } from '@angular/core';
+ import { provideClientHydration } from '@angular/platform-browser';
++import { provideRouter } from '@angular/router';
+ import { Recorder } from './recorder';
++import { routes } from './routes';
+ 
+ /** The providers of the application, given to Angular when the page starts and when it is rendered. */
+ export const appConfig: ApplicationConfig = {
+   // The recorder takes the errors of Angular and of the browser; it listens to the browser itself.
+-  providers: [{ provide: ErrorHandler, useExisting: Recorder }, provideClientHydration()],
++  providers: [{ provide: ErrorHandler, useExisting: Recorder }, provideClientHydration(), provideRouter(routes)],
+ };
+--- a/apps/web/src/app/recorder.ts
++++ b/apps/web/src/app/recorder.ts
+@@ -10,7 +10,7 @@
+ import type { ClientInfo, Report } from '@app/contracts-platform';
+ 
+ /** The routes of the page. An address that is not listed is recorded as `/other`: it could hold a name. */
+-const ROUTES = ['/'];
++const ROUTES = ['/', '/requests'];
+ const QUEUE_KEY = 'client-log-queue';
+ /** Wait before waiting lines are sent, so that lines of one moment go together. */
+ const SEND_AFTER_MS = 2000;
+--- a/apps/web/src/main.server.ts
++++ b/apps/web/src/main.server.ts
+@@ -6,11 +6,11 @@
+ import { bootstrapApplication } from '@angular/platform-browser';
+ import type { BootstrapContext } from '@angular/platform-browser';
+ import { provideServerRendering, RenderMode, withRoutes } from '@angular/ssr';
+-import { App } from './app/app';
++import { Root } from './app/root';
+ import { appConfig } from './app/app.config';
+ 
+ const serverConfig = mergeApplicationConfig(appConfig, {
+   providers: [provideServerRendering(withRoutes([{ path: '**', renderMode: RenderMode.Prerender }]))],
+ });
+ 
+-export default (context: BootstrapContext) => bootstrapApplication(App, serverConfig, context);
++export default (context: BootstrapContext) => bootstrapApplication(Root, serverConfig, context);
+--- a/apps/web/src/main.ts
++++ b/apps/web/src/main.ts
+@@ -1,6 +1,6 @@
+ /** Starts the page in the browser. */
+ import { bootstrapApplication } from '@angular/platform-browser';
+-import { App } from './app/app';
++import { Root } from './app/root';
+ import { appConfig } from './app/app.config';
+ 
+-void bootstrapApplication(App, appConfig);
++void bootstrapApplication(Root, appConfig);
+--- a/infra/caddy/Caddyfile.local
++++ b/infra/caddy/Caddyfile.local
+@@ -53,7 +53,7 @@
+ 
+ 	handle {
+ 		root * /srv
+-		try_files {path} /index.html
++		try_files {path} {path}/index.html /index.html
+ 		file_server
+ 	}
+ }
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -80,6 +80,9 @@
+       '@angular/platform-server':
+         specifier: 22.3.4
+         version: 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.3.4)(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)))(rxjs@7.8.2)
++      '@angular/router':
++        specifier: 22.3.4
++        version: 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)))(rxjs@7.8.2)
+       '@angular/ssr':
+         specifier: 22.3.2
+         version: 22.3.2(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@angular/platform-server@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.3.4)(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)))(rxjs@7.8.2))(@angular/router@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)))(rxjs@7.8.2))

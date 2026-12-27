@@ -162,9 +162,10 @@ ak gate X → load governance/gates/X.yaml (checks: commands, validators, thresh
 ### 7.3 Codex review
 
 ```text
-Orchestrator → run-codex-review.sh base scope → git diff → prompt P21 + diff via stdin
-  → codex exec --output-schema agent-kit/schemas/review-findings.schema.json -o ai/runs/<ts>.json -
-  → Orchestrator parses findings → blockers? fix + re-run : record review in gate
+Orchestrator → review.mjs pack --base <ref> --request <file> → pack folder under .scratch/
+  → run-codex-review.sh pack <pack-dir> → AGENTS.md of the base + codex-input.md via stdin
+  → codex exec --output-schema <copy of the pack's findings.schema.json> -o ai/runs/codex-review-<ts>.json -
+  → review.mjs verify → copy to ai/reviews/ → blockers or majors? fix + re-check : record review in gate
 ```
 
 ### 7.4 Skills sync
@@ -211,7 +212,8 @@ AK-Core persists no runtime data of its own; its data are files with schemas (`A
 | `ai/PROGRESS.json` | `progress.schema.json` | Orchestrator, hooks |
 | Gate / evidence / approval / change / conflict / release records | respective schemas | ak CLI, Orchestrator |
 | `PAGE-CATALOG.yaml` | `page-catalog.schema.json` | P32 / `ak design:ingest` |
-| Review findings | `review-findings.schema.json` | Codex adapter |
+| Review findings, with a review pack | `tooling/review/findings.schema.json` | Codex adapter |
+| Review findings, without a pack | `review-findings.schema.json` | Reviewer subagents |
 | `agent-kit/catalogs/**` | skill-, tool-, agent-registry schemas | owner / Orchestrator via P44 |
 
 Kernel data model conventions follow `AK-CORE.md` Part 12; each module's ERD lives in its README and is aggregated into `docs/ERD.md` of the sandbox.

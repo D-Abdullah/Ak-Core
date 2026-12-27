@@ -181,7 +181,7 @@
         "design/ak-default/source/check-*",
         "design/ak-default/source/copy-exceptions.json",
         "design/ak-default/foundations/",
-        "ai/prep/PROBLEM-REGISTER.md"
+        "ai/PROBLEM-REGISTER.md"
       ],
       "by": ["C"],
       "risk": "N",
@@ -244,7 +244,7 @@
       "effort": "H",
       "check": "File hashes; the browser reports the shipped face; no outside request",
       "done": "A run without the Arabic font fails",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T1.2",
@@ -262,7 +262,7 @@
       "effort": "M",
       "check": "Build, reduced-motion check",
       "done": "Each level is used by at least one card",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T1.3",
@@ -282,7 +282,7 @@
       "effort": "M",
       "check": "Contrast and colour-blindness gates, four modes",
       "done": "No new exception",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T1.4",
@@ -301,7 +301,7 @@
       "effort": "M",
       "check": "Both themes pass in four modes",
       "done": "An unknown property fails",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T1.5",
@@ -318,14 +318,14 @@
         "design/ak-default/qa/package.json",
         "design/ak-default/source/check-*",
         "design/ak-default/qa/gate-*",
-        "ai/prep/PROBLEM-REGISTER.md"
+        "ai/PROBLEM-REGISTER.md"
       ],
       "by": ["C"],
       "risk": "N",
       "effort": "H",
       "check": "`negative.test.ts`; exports equal apart from comments",
       "done": "Values written for every template",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T1.6",
@@ -345,7 +345,7 @@
       "effort": "M",
       "check": "A choice survives reload and never lowers the system setting",
       "done": "Works by keyboard in both languages",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T1.7",
@@ -362,7 +362,7 @@
       "effort": "H",
       "check": "Four modes, both directions, licence record",
       "done": "They look like one family",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T1.8",
@@ -382,7 +382,7 @@
       "effort": "H",
       "check": "Related checks, page speed and the look sheet, for both, beside today's page",
       "done": "Look check: you pick",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T1.9",
@@ -397,7 +397,7 @@
       "effort": "H",
       "check": "Reproduced findings; related checks",
       "done": "No blocker open before wave 3 starts",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T2.1",
@@ -460,7 +460,7 @@
       "effort": "M",
       "check": "Related checks",
       "done": "No open finding",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T2.2",
@@ -527,7 +527,7 @@
       "effort": "H",
       "check": "Related checks; 320 × 256 px",
       "done": "Every menu is reachable at 400% zoom",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T2.3",
@@ -564,7 +564,7 @@
       "effort": "H",
       "check": "At most 200 KB compressed; title, summary and table for each chart",
       "done": "Colours come from tokens in four modes",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T2.4",
@@ -616,7 +616,7 @@
       "effort": "H",
       "check": "Related checks; licence record",
       "done": "No grey placeholder left",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T3.1",
@@ -631,7 +631,7 @@
       "effort": "H",
       "check": "Related checks, look sheet",
       "done": "All seven on the wave page",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T3.2",
@@ -646,7 +646,7 @@
       "effort": "H",
       "check": "Related checks, look sheet",
       "done": "All five on the wave page",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T3.3",
@@ -661,7 +661,7 @@
       "effort": "H",
       "check": "Related checks, look sheet, usable at 390 px",
       "done": "All on the wave page",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T3.4",
@@ -676,7 +676,7 @@
       "effort": "H",
       "check": "Related checks, look sheet",
       "done": "All on the wave page",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T3.5",
@@ -692,13 +692,13 @@
       "effort": "M",
       "check": "Contrast, both themes, four modes",
       "done": "No component CSS inside a theme",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T3.6",
       "wave": 3,
       "title": "Angular and Expo kits follow the new tokens",
-      "needs": ["T1.9", "T2.1", "T2.2"],
+      "needs": ["T1.9", "T2.1"],
       "after": ["T3.1", "T3.2", "T3.3", "T3.4"],
       "owns": [
         "design/ak-default/platforms/"
@@ -708,7 +708,7 @@
       "effort": "M",
       "check": "`npm run platforms`",
       "done": "Both kits pass",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T3.7",
@@ -726,12 +726,12 @@
       "effort": "M",
       "check": "Related checks",
       "done": "Shipped, or on your list",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "S1",
       "wave": "skills",
-      "title": "Skills ak, ak-review, ak-debug",
+      "title": "Skills ak (one command centre, short requests), ak-review, ak-debug (points 9, 21)",
       "needs": ["T0.10"],
       "after": [],
       "owns": [
@@ -747,7 +747,7 @@
       "effort": "M",
       "check": "Six runs per skill",
       "done": "Better with than without, or rewritten once",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "S2",
@@ -766,7 +766,7 @@
       "effort": "M",
       "check": "Six runs per skill",
       "done": "Better with than without, or rewritten once",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "S3",
@@ -785,7 +785,7 @@
       "effort": "H",
       "check": "Six runs per skill",
       "done": "Better with than without, or rewritten once",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "S4",
@@ -805,7 +805,7 @@
       "effort": "M",
       "check": "Six runs per skill",
       "done": "Better with than without, or rewritten once; at most 12 project skills visible",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T4.1",
@@ -821,7 +821,7 @@
       "effort": "M",
       "check": "Links",
       "done": "You have the table. Moves in scope go on; deletions wait for you",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T4.2",
@@ -838,7 +838,7 @@
       "effort": "L",
       "check": "Must-fail test",
       "done": "A BRS in the root fails",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T4.3",
@@ -847,13 +847,127 @@
       "needs": ["T4.1"],
       "after": ["T4.2"],
       "owns": [],
-      "ownsNote": "the moved paths; a second owner patch if a protected file names one",
+      "ownsNote": "the moved paths",
       "by": ["I"],
       "risk": "N",
       "effort": "M",
       "check": "Links; search for each old path; CSS hash",
       "done": "No old path in active files",
-      "status": "planned"
+      "status": "joined"
+    },
+    {
+      "id": "T4.24",
+      "wave": 4,
+      "title": "Second owner patch: working rules 11 to 13, skill rows, session hooks, two refusals in the Bash guard",
+      "needs": ["T4.3"],
+      "after": [],
+      "owns": ["docs/change-requests/CR-046-owner-2.patch"],
+      "by": ["I"],
+      "risk": "H",
+      "effort": "H",
+      "check": "Hook tests in a clone with the patch; two reviewers",
+      "done": "The owner has applied the patch and the hook tests pass on the 2.0 branch",
+      "status": "joined"
+    },
+    {
+      "id": "T4.25",
+      "wave": 4,
+      "title": "CR-047: the approved text of P21, and one form of Codex review, the pack",
+      "needs": ["T4.13", "T4.24"],
+      "after": [],
+      "owns": [
+        "tooling/agents/",
+        "tooling/review/",
+        "docs/spec/AK-Core-Master-Prompt.md",
+        "docs/spec/core/appendix-a-schemas.md",
+        "agent-kit/"
+      ],
+      "by": ["C"],
+      "risk": "H",
+      "effort": "H",
+      "check": "Tests of the adapter and of the review pack, hook tests, links; two reviewers",
+      "done": "The adapter knows only the pack, refuses the two old modes with a clear message, and no active file names them",
+      "status": "joined"
+    },
+    {
+      "id": "T4.26",
+      "wave": 4,
+      "title": "The audit of the design system builds review packs limited to its parts",
+      "needs": [
+        "T4.25"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/review/",
+        "tooling/validators/ds-codex-audit.sh",
+        "tooling/validators/tests/ds-codex-audit.test.mjs",
+        "tooling/validators/README.md",
+        "agent-kit/prompts/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "H",
+      "effort": "M",
+      "check": "Tests of the review pack, the adapter and the audit script; three real packs built on the tree, nothing sent; two reviewers",
+      "done": "The audit gives the adapter one valid pack for each part, a part names what it leaves out, and one refused part fails the audit",
+      "status": "joined"
+    },
+    {
+      "id": "T4.27",
+      "wave": 4,
+      "title": "The copy goes into a repository that already holds files",
+      "needs": ["T4.26"],
+      "after": ["T4.7", "T4.7a"],
+      "owns": ["tooling/copy/make-copy.mjs", "tooling/copy/check-copy.mjs", "tooling/copy/copy.test.mjs", "docs/copy-guide/"],
+      "by": ["C"],
+      "risk": "H",
+      "effort": "M",
+      "check": "`copy.test.mjs` with a target that has its own history, documents and ignore file; two reviewers",
+      "done": "Every clash is listed first and nothing is written; without a clash the copy is made and no file of the target changes",
+      "status": "joined"
+    },
+    {
+      "id": "T4.28",
+      "wave": 4,
+      "title": "The missing parts of the debug kit: error adapter with source maps, spans, metrics, alerts with runbooks",
+      "needs": ["T4.26"],
+      "after": ["T4.7", "T4.7a", "T4.16", "T4.17"],
+      "owns": ["tooling/copy/debug-kit/", "tooling/copy/skeleton/", "docs/standards/11-logs-and-traces.md"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "M",
+      "check": "Tests of the kit and the skeleton; the pinned local stack really started; fault cases 1 and 3 found again with the commands",
+      "done": "A planted browser error shows its source line, and one alert fires and names its runbook",
+      "status": "joined"
+    },
+    {
+      "id": "T4.29",
+      "wave": 4,
+      "title": "Lessons travel to agents and sessions, one clean-up pass per batch, open owner items on the progress page",
+      "needs": ["T4.26"],
+      "after": ["T4.7", "T4.7a", "T4.9", "T4.14"],
+      "owns": [".claude/skills/ak-run-waves/", ".claude/skills/ak-review/", "tooling/claude/project/skills/ak-run-waves/", "tooling/claude/project/skills/ak-review/", "tooling/session/", "tooling/copy/manifest.json", "tooling/copy/scripts/report/"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "M",
+      "check": "Tests of the session tools, the report and the copy; the skill check",
+      "done": "A lesson logged in one session stands in the next brief and in the report of a project",
+      "status": "joined"
+    },
+    {
+      "id": "T4.30",
+      "wave": 4,
+      "title": "The missing rehearsals: the whole way once, a mistake that does not repeat, one feature switched off",
+      "needs": ["T4.27", "T4.28", "T4.29"],
+      "after": ["T4.22"],
+      "owns": ["tooling/evals/"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "M",
+      "check": "One stored result per step, run by fresh agents in a copy",
+      "done": "Unclear request to client report runs through; the second session does not repeat the logged mistake; the switched-off feature refuses and the critical flow works",
+      "status": "joined"
     },
     {
       "id": "T4.4",
@@ -868,13 +982,13 @@
       "effort": "M",
       "check": "Every command in them is run",
       "done": "All pass",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T4.5",
       "wave": 4,
-      "title": "Root README.md and STATUS.md",
-      "needs": ["T4.4"],
+      "title": "Root README.md that explains the whole project, in two editions, and STATUS.md; written last (point 28)",
+      "needs": ["T4.4", "T4.7", "T4.8", "T4.21", "T4.22"],
       "after": ["T4.6"],
       "owns": [
         "README.md",
@@ -883,9 +997,9 @@
       "by": ["I"],
       "risk": "S",
       "effort": "H",
-      "check": "Every command is run",
+      "check": "Every command is run; each point 1 to 28 has its page; the fresh reader of T4.8 gets only the README",
       "done": "All pass",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T4.6",
@@ -904,14 +1018,31 @@
       "effort": "H",
       "check": "AK-Core output identical; a missing, broken or emptied file fails",
       "done": "A page with \"Pending\", \"Approved\" and one refused domain word is refused here and builds with the settings and the glossary of the copy",
-      "status": "planned"
+      "status": "joined"
+    },
+    {
+      "id": "T4.7a",
+      "wave": 4,
+      "title": "Copy tool, manifest, copy check and guide, rehearsed in a clone that has the second owner patch",
+      "needs": ["T4.4", "T4.6", "T4.9", "T4.10", "T4.11", "T4.12", "T4.23", "S5", "T4.13", "T4.14", "T4.15", "T4.16", "T4.17", "T4.18", "T4.19", "T4.20"],
+      "after": ["T4.22"],
+      "owns": [
+        "docs/copy-guide/",
+        "tooling/copy/"
+      ],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "H",
+      "check": "Tests of the tool; rehearsal in a new folder outside the repository; a fault placed only in the copy is refused",
+      "done": "The copy is made, built and checked with one command each",
+      "status": "joined"
     },
     {
       "id": "T4.7",
       "wave": 4,
-      "title": "Copy guide, manifest, copy check, first-day checklist",
-      "needs": ["T4.4", "T4.6"],
-      "after": ["T4.5"],
+      "title": "Final rehearsal of the copy with a page and two documents by fresh agents (point 10)",
+      "needs": ["T4.7a", "T4.24", "T4.25"],
+      "after": ["T4.22"],
       "owns": [
         "docs/copy-guide/",
         "tooling/copy/"
@@ -921,13 +1052,13 @@
       "effort": "H",
       "check": "Rehearsal in a new temporary folder outside the repository, with its own `git init` and first commit: `ds-qa-round.sh` and `ds-checksums.sh` ask Git for the root, so inside `.scratch/` they would check AK-Core. Copy, build, checks, and a page with \"Pending\", \"Approved\" and one refused domain word",
       "done": "The copy builds, its links work, its own words pass. A fault placed only in the copy fails the rehearsal",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T4.8",
       "wave": 4,
       "title": "Fresh-reader test by a new subagent: ten questions, three files at most each",
-      "needs": ["T4.5", "T4.7"],
+      "needs": ["T4.7"],
       "after": [],
       "owns": [],
       "ownsNote": "none: the task changes no files",
@@ -936,13 +1067,237 @@
       "effort": "M",
       "check": "Ten answers",
       "done": "Each miss fixed once and asked again",
-      "status": "planned"
+      "status": "joined"
+    },
+    {
+      "id": "T4.9",
+      "wave": 4,
+      "title": "Context meter with handover, run log, quick stop check (points 2, 8, 15)",
+      "needs": ["T0.10"],
+      "after": [],
+      "owns": ["tooling/session/"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "M",
+      "check": "Unit tests with a real transcript sample; a small session filled past the limit",
+      "done": "A session past 80% gets the handover text without stopping; the hook lines are ready for the owner patch of T4.3",
+      "status": "joined"
+    },
+    {
+      "id": "T4.10",
+      "wave": 4,
+      "title": "Project edition of the agent files and the first-day list (points 11, 12)",
+      "needs": ["T0.10"],
+      "after": [],
+      "owns": ["tooling/copy/edition/"],
+      "by": ["C"],
+      "risk": "H",
+      "effort": "M",
+      "check": "A script finds no AK-Core-only rule, no link out of the copy and no reliance on protected branches",
+      "done": "`AGENTS.md` of the copy has about 100 lines, one short file per area, a marked place for the licence text",
+      "status": "joined"
+    },
+    {
+      "id": "T4.11",
+      "wave": 4,
+      "title": "Document tree of the copy: folders with README, templates, index, new-item commands, document checks (point 13)",
+      "needs": ["T0.10"],
+      "after": [],
+      "owns": ["tooling/copy/tree/", "tooling/copy/scripts/docs/", "docs/standards/07-system-design.md", "docs/standards/08-architecture.md", "docs/standards/09-implementation-plan.md"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "M",
+      "check": "One of each kind made by command passes all checks; must-fail tests for a wrong place, a missing index entry, a dead link, a clash with an existing file",
+      "done": "Any answer is three files away; own IDs of a project are accepted",
+      "status": "joined"
+    },
+    {
+      "id": "T4.12",
+      "wave": 4,
+      "title": "Master plan: layout, templates, built pages, checks (point 27)",
+      "needs": ["T4.11"],
+      "after": [],
+      "owns": ["tooling/copy/plan/", "tooling/copy/scripts/plan/"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "M",
+      "check": "Must-fail tests: circle, missing part, double ID, feature without task, built page changed by hand",
+      "done": "A sample plan with two rounds builds its pages from the task heads only",
+      "status": "joined"
+    },
+    {
+      "id": "T4.23",
+      "wave": 4,
+      "title": "Master plan, second part: per-person working plans, one plan only, gaps named (point 27)",
+      "needs": ["T4.12"],
+      "after": [],
+      "owns": ["tooling/copy/plan/", "tooling/copy/scripts/plan/"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "M",
+      "check": "Must-fail tests: page on mock data, requirement without a feature, second plan file, part page without its test command",
+      "done": "Nothing of point 27 is left; the names of open gaps stand in the built pages",
+      "status": "joined"
+    },
+    {
+      "id": "S5",
+      "wave": "skills",
+      "title": "Skill ak-plan with the plan standard, its check and the start prompt (points 22, 24)",
+      "needs": ["T4.12", "S1"],
+      "after": [],
+      "owns": [".claude/skills/ak-plan/", "tooling/claude/project/skills/ak-plan/", "docs/standards/10-plan.md"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "M",
+      "check": "Six runs; the check refuses an open question; a fresh reader names the first step from the prompt alone",
+      "done": "Better with than without; the way to end plan mode without a start is tested and written in one line",
+      "status": "joined"
+    },
+    {
+      "id": "T4.13",
+      "wave": 4,
+      "title": "One review done properly: review pack, findings schema with coverage, prompt P21 (point 25)",
+      "needs": ["S1", "T4.12"],
+      "after": [],
+      "owns": ["tooling/review/"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "M",
+      "check": "The pack command refuses results of another commit; six planted faults and one false alarm",
+      "done": "The three kinds of reviewer (Codex, Claude, person) use one core list",
+      "status": "joined"
+    },
+    {
+      "id": "T4.14",
+      "wave": 4,
+      "title": "Progress page, feature states, client report, client notes (points 24, 26)",
+      "needs": ["T4.12", "T4.13"],
+      "after": [],
+      "owns": ["tooling/copy/scripts/report/"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "M",
+      "check": "Preview writes nothing; text written by a person survives; only reviewed work is ready",
+      "done": "One script runs after a passed review; sending stays with the owner",
+      "status": "joined"
+    },
+    {
+      "id": "T4.15",
+      "wave": 4,
+      "title": "Reply style ak-report in the new shape (point 20)",
+      "needs": ["T0.10"],
+      "after": [],
+      "owns": [".claude/output-styles/ak-report.md", "tooling/claude/project/output-styles/ak-report.md", "tooling/claude/global/output-styles/ak-report.md"],
+      "by": ["C"],
+      "risk": "S",
+      "effort": "M",
+      "check": "Copies equal; three sample replies",
+      "done": "English only, result first, NEEDS YOU block last",
+      "status": "joined"
+    },
+    {
+      "id": "T4.16",
+      "wave": 4,
+      "title": "Walking skeleton: api, worker, web, PostgreSQL, queue (point 17)",
+      "needs": ["T4.10"],
+      "after": [],
+      "owns": ["tooling/copy/skeleton/"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "H",
+      "check": "One command on a clean folder; one test of the flow page, database, queue job",
+      "done": "Runs with `tenant_id`, one trace and the module borders; no business feature",
+      "status": "joined"
+    },
+    {
+      "id": "T4.17",
+      "wave": 4,
+      "title": "Debug kit: log format, error catalogue, trace and errors commands, local stack, device simulator (point 14)",
+      "needs": ["T4.16"],
+      "after": [],
+      "owns": ["tooling/copy/debug-kit/", "docs/standards/11-logs-and-traces.md", "tooling/copy/skeleton/"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "H",
+      "check": "Four planted faults, one only in the browser; a fresh agent finds each from the traces",
+      "done": "Standard of two pages at most, pinned stack, runbook template",
+      "status": "joined"
+    },
+    {
+      "id": "T4.18",
+      "wave": 4,
+      "title": "Patterns of a large and sensitive system: one standard, the marked ones shown in the skeleton (point 23)",
+      "needs": ["T4.17"],
+      "after": [],
+      "owns": ["docs/standards/12-system-patterns.md", "tooling/copy/skeleton-patterns/"],
+      "by": ["C"],
+      "risk": "H",
+      "effort": "H",
+      "check": "A switch, a refused migration, the race test, the load limits",
+      "done": "Only what the specification does not say yet is written",
+      "status": "joined"
+    },
+    {
+      "id": "T4.19",
+      "wave": 4,
+      "title": "How we write code here: one page, lint borders, file size and duplicate check, comments (point 16)",
+      "needs": ["T4.18"],
+      "after": [],
+      "owns": ["docs/standards/13-code.md", "tooling/copy/code-rules/"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "M",
+      "check": "Must-fail tests for a crossed border and a file that is too long",
+      "done": "The skeleton passes its own rules",
+      "status": "joined"
+    },
+    {
+      "id": "T4.20",
+      "wave": 4,
+      "title": "One finished page of 2.0 in the web app of the skeleton, both languages; list of missing Angular and Expo components (point 18)",
+      "needs": ["T4.19", "T3.1", "S4"],
+      "after": [],
+      "owns": ["tooling/copy/page-example/"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "M",
+      "check": "Look at the page in both languages on phone and desktop",
+      "done": "Steps and time are in ak-slice; mock data in one typed place",
+      "status": "joined"
+    },
+    {
+      "id": "T4.21",
+      "wave": 4,
+      "title": "Owner block for the global settings, prepared only (point 19)",
+      "needs": ["S1", "S2", "S3", "S4", "S5", "T4.9", "T4.13", "T4.15"],
+      "after": [],
+      "owns": ["tooling/global-settings/"],
+      "by": ["C"],
+      "risk": "H",
+      "effort": "H",
+      "check": "Run against a stand-in home folder, with undo",
+      "done": "One table: what, why, what it changes, undo; two reviewers; the owner runs it",
+      "status": "joined"
+    },
+    {
+      "id": "T4.22",
+      "wave": 4,
+      "title": "Evaluation set of 14 real tasks (point 7)",
+      "needs": ["S1", "S2", "S3", "S4", "S5", "T4.10", "T4.13"],
+      "after": [],
+      "owns": ["tooling/evals/"],
+      "by": ["C"],
+      "risk": "N",
+      "effort": "M",
+      "check": "Fresh sessions with a clean copy; pass or fail by script where possible",
+      "done": "Failed cases fixed once and run again; time, commands and tokens recorded",
+      "status": "joined"
     },
     {
       "id": "T5.1",
       "wave": 5,
       "title": "Version 2.0.0, changelog, phone-test script",
-      "needs": ["T4.1", "T4.2", "T4.3", "T4.4", "T4.5", "T4.6", "T4.7", "T4.8"],
+      "needs": ["T4.1", "T4.2", "T4.3", "T4.4", "T4.5", "T4.6", "T4.7", "T4.8", "T4.9", "T4.10", "T4.11", "T4.12", "T4.23", "S5", "T4.13", "T4.14", "T4.15", "T4.16", "T4.17", "T4.18", "T4.19", "T4.20", "T4.21", "T4.22", "T4.24"],
       "after": [],
       "owns": [
         "CHANGELOG.md"
@@ -953,13 +1308,28 @@
       "effort": "L",
       "check": "Build",
       "done": "Text says \"not released yet\"",
-      "status": "planned"
+      "status": "joined"
+    },
+    {
+      "id": "T5.7",
+      "wave": 5,
+      "title": "Close the findings that 1.0.1 promised to close before 2.0 (PRB-DS-266 and six minor ones)",
+      "needs": ["T5.1"],
+      "after": [],
+      "owns": [],
+      "ownsNote": "overlay styles and behaviour checks (part A); build gates, runner and negative cases (part B)",
+      "by": ["C"],
+      "risk": "N",
+      "effort": "H",
+      "check": "`behaviour.test.ts`, `negative.test.ts`, cards of the changed overlays",
+      "done": "Each finding has a check that failed before, or evidence that it was closed already",
+      "status": "joined"
     },
     {
       "id": "T5.2",
       "wave": 5,
       "title": "Full gate on the final tree",
-      "needs": ["T5.1"],
+      "needs": ["T5.1", "T5.7"],
       "after": [],
       "owns": [],
       "ownsNote": "none: the task changes no files",
@@ -968,13 +1338,13 @@
       "effort": "M",
       "check": "`ds-qa-round.sh`, `negative.test.ts`",
       "done": "All pass on Node 24.23.0",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T5.3",
       "wave": 5,
       "title": "One Codex round in four parallel parts, one independent design audit",
-      "needs": ["T5.2"],
+      "needs": ["T5.2", "T4.26"],
       "after": [],
       "owns": [],
       "ownsNote": "none: the task changes no files",
@@ -986,7 +1356,7 @@
       "effort": "H",
       "check": "Reproduced findings",
       "done": "What T1.9 reviewed and nobody changed is not reviewed again",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T5.4",
@@ -1001,7 +1371,7 @@
       "effort": "H",
       "check": "`ds-qa-round.sh`, `negative.test.ts`",
       "done": "No blocker open; for the release PD-080 holds",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T5.5",
@@ -1016,13 +1386,13 @@
       "effort": "M",
       "check": "Your record: iOS and Android, one form, one dialog, one grid",
       "done": "You decide",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T5.6",
       "wave": 5,
       "title": "Owner blocks for the release and the private copy, closing page",
-      "needs": ["T4.7", "T5.4"],
+      "needs": ["T4.7", "T5.4", "T4.30"],
       "after": [],
       "owns": [
         "ai/waves/release-2.0/"
@@ -1032,7 +1402,22 @@
       "effort": "H",
       "check": "Both blocks run against a stand-in for GitHub, with fault cases",
       "done": "Two reviewers; the owner has both and the closing page",
-      "status": "planned"
+      "status": "joined"
+    },
+    {
+      "id": "T5.8",
+      "wave": 5,
+      "title": "The release commit of 2.0.0 on pull request B",
+      "needs": ["T5.6"],
+      "after": ["T5.5"],
+      "owns": ["design/ak-default/qa/negative.test.ts"],
+      "ownsNote": "also ai/waves/release-2.0/ (six minor points of the re-check) and, after the approval of the owner, the files listed in owner-release.md",
+      "by": ["C", "I"],
+      "risk": "H",
+      "effort": "H",
+      "check": "`fill.sh` on the commit, full gate, negative and behaviour tests",
+      "done": "Reviewed, pushed; the owner knows its id. Nothing says that 2.0.0 waits",
+      "status": "running"
     }
   ]
 }

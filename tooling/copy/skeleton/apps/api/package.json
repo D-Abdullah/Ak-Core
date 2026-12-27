@@ -1,0 +1,16 @@
+{
+  "name": "@app/api",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@app/ping": "workspace:*",
+    "@app/platform": "workspace:*",
+    "@nestjs/common": "12.7.6",
+    "@nestjs/core": "12.7.6",
+    "@nestjs/platform-express": "12.7.6",
+    "reflect-metadata": "0.2.2",
+    "typeorm": "1.1.4",
+    "zod": "4.6.7"
+  },
+  "nx": { "tags": ["type:app", "platform:backend"] }
+}

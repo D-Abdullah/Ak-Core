@@ -29,6 +29,84 @@
     - paragraph: مشروع دلتا · حُدّث في 12 يناير 2027
     - text: لا طلبات مفتوحة مؤرشف
   - status: جارٍ تحميل مستند آخر
+  - paragraph: بطاقة مقال
+  - article:
+    - heading "كيف تكتب طلبًا يُجاب من أول مرة" [level=3]:
+      - link "كيف تكتب طلبًا يُجاب من أول مرة":
+        - /url: "#"
+    - paragraph: "ثلاثة أسطر تكفي: ماذا تحتاج، ومتى، وما الذي أرفقته."
+    - paragraph:
+      - text: عمر نبيل
+      - time: 2 مارس 2027
+      - text: · 4 دقائق للقراءة
+  - article:
+    - heading "أين طلبك الآن" [level=3]:
+      - link "أين طلبك الآن":
+        - /url: "#"
+    - paragraph: كل محطة يمر بها الطلب تظهر مع وقتها.
+    - paragraph:
+      - text: ليلى حسن
+      - time: 18 فبراير 2027
+      - text: · دقيقتان للقراءة
+  - paragraph: مقال وصفحة قانونية
+  - navigation "في هذه الصفحة":
+    - paragraph: في هذه الصفحة
+    - list:
+      - listitem:
+        - link "من يمكنه إرسال طلب":
+          - /url: "#card-ar-s1"
+      - listitem:
+        - link "المهل":
+          - /url: "#card-ar-s2"
+      - listitem:
+        - link "سجلاتك":
+          - /url: "#card-ar-s3"
+  - article:
+    - heading "شروط معالجة الطلبات" [level=3]
+    - paragraph:
+      - text: عمر نبيل
+      - time: 2 مارس 2027
+      - text: · حُدّثت هذه الصفحة
+    - paragraph: تشرح هذه الصفحة من يرسل الطلب، ومتى يصله الرد، وماذا يُحفظ عنه.
+    - heading "من يمكنه إرسال طلب" [level=4]
+    - paragraph: "كل عضو في الفريق يمكنه الإرسال. ويشمل ذلك:"
+    - list:
+      - listitem: طلبات المستندات ومراجعتها
+      - listitem: طلبات الزيارة
+    - heading "المهل" [level=4]
+    - paragraph:
+      - text: نرد خلال يومَي عمل.
+      - superscript:
+        - link "[1]":
+          - /url: "#card-ar-fn1"
+      - text: "وتختلف المهلة حسب نوع الطلب:"
+    - region "مهل الرد":
+      - 'table "الجدول 1: مهل الرد"':
+        - caption: "الجدول 1: مهل الرد"
+        - rowgroup:
+          - row "النوع المهلة":
+            - columnheader "النوع"
+            - columnheader "المهلة"
+        - rowgroup:
+          - row "مراجعة مستند يوما عمل":
+            - rowheader "مراجعة مستند"
+            - cell "يوما عمل"
+          - row "طلب زيارة يوم عمل واحد":
+            - rowheader "طلب زيارة"
+            - cell "يوم عمل واحد"
+    - paragraph:
+      - strong: "ملاحظة:"
+      - text: لا تُحسب أيام العطل ضمن المهلة.
+    - heading "سجلاتك" [level=4]
+    - blockquote:
+      - paragraph: نحتفظ بالطلب ومرفقاته، ولا نحتفظ بما لم ترسله.
+    - 'figure "الشكل 1: الرد يُحفظ مع طلبه."'
+    - paragraph: يمكنك طلب نسخة من سجلك في أي وقت من صفحة حسابك، وتصلك خلال يومَي عمل.
+    - list:
+      - listitem:
+        - text: يوم العمل من الأحد إلى الخميس في هذا المثال.
+        - link "العودة إلى النص":
+          - /url: "#card-ar-r1"
 - region "English":
   - paragraph: Card
   - article:
@@ -60,3 +138,81 @@
     - paragraph: Project Delta · Updated 12 Jan 2027
     - text: No open requests Archived
   - status: Loading one more document
+  - paragraph: Post card
+  - article:
+    - heading "How to write a request that is answered the first time" [level=3]:
+      - link "How to write a request that is answered the first time":
+        - /url: "#"
+    - paragraph: "Three lines are enough: what you need, by when, and what you attached."
+    - paragraph:
+      - text: Omar Nabil
+      - time: 2 Mar 2027
+      - text: · 4 min read
+  - article:
+    - heading "Where your request is now" [level=3]:
+      - link "Where your request is now":
+        - /url: "#"
+    - paragraph: Every station a request passes is shown with its time.
+    - paragraph:
+      - text: Layla Hassan
+      - time: 18 Feb 2027
+      - text: · 2 min read
+  - paragraph: Article and legal page
+  - navigation "On this page":
+    - paragraph: On this page
+    - list:
+      - listitem:
+        - link "Who can send a request":
+          - /url: "#card-en-s1"
+      - listitem:
+        - link "Time limits":
+          - /url: "#card-en-s2"
+      - listitem:
+        - link "Your records":
+          - /url: "#card-en-s3"
+  - article:
+    - heading "How requests are handled" [level=3]
+    - paragraph:
+      - text: Omar Nabil
+      - time: 2 Mar 2027
+      - text: · page updated
+    - paragraph: This page says who sends a request, when the reply comes and what is kept about it.
+    - heading "Who can send a request" [level=4]
+    - paragraph: "Every team member can send one. This includes:"
+    - list:
+      - listitem: requests for documents and their review
+      - listitem: visit requests
+    - heading "Time limits" [level=4]
+    - paragraph:
+      - text: We reply within 2 working days.
+      - superscript:
+        - link "[1]":
+          - /url: "#card-en-fn1"
+      - text: "The limit depends on the kind of request:"
+    - region "Reply limits":
+      - 'table "Table 1: reply limits"':
+        - caption: "Table 1: reply limits"
+        - rowgroup:
+          - row "Kind Limit":
+            - columnheader "Kind"
+            - columnheader "Limit"
+        - rowgroup:
+          - row "Document review 2 working days":
+            - rowheader "Document review"
+            - cell "2 working days"
+          - row "Visit request 1 working day":
+            - rowheader "Visit request"
+            - cell "1 working day"
+    - paragraph:
+      - strong: "Note:"
+      - text: days off do not count towards the limit.
+    - heading "Your records" [level=4]
+    - blockquote:
+      - paragraph: We keep the request and its attachments, and nothing you did not send.
+    - 'figure "Figure 1: the reply is kept with its request."'
+    - paragraph: You can ask for a copy of your record at any time from your account page. It arrives within 2 working days.
+    - list:
+      - listitem:
+        - text: In this sample a working day is Sunday to Thursday.
+        - link "Back to the text":
+          - /url: "#card-en-r1"

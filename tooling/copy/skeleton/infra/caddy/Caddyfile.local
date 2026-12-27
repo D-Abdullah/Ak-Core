@@ -1,0 +1,59 @@
+# The local web server: it serves the built page and passes /api to the API, so that the browser talks to one
+# address. It has no TLS; a deployed setup needs its own file.
+{
+	admin off
+	persist_config off
+	auto_https off
+
+	# The one log: requests, and the errors that the server itself writes when the API is away. Both hold the
+	# whole request, so the filter is here and not at the site. Without headers, client address or query:
+	# those can hold tokens and personal data.
+	log default {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>headers delete
+				resp_headers delete
+				request>remote_ip delete
+				request>client_ip delete
+				request>remote_port delete
+				user_id delete
+				request>uri regexp \?.* ?…
+			}
+		}
+	}
+}
+
+:8080 {
+	# Requests go to the log above, with its filter.
+	log
+	log_skip /health/live
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy api:3000
+	}
+
+	handle /health/live {
+		respond "ok"
+	}
+
+	# A font or icon that is not there is an error, never the page.
+	handle /assets/* {
+		root * /srv
+		file_server
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

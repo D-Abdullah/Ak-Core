@@ -25,6 +25,8 @@ Write an ADR when at least one line is true. This is the closed list on which ag
 | 8 | A difference from a kernel default |
 | 9 | A change in the order of the quality goals |
 
+The owner may also ask for an ADR when no line is true; the ADR then names the request as its trigger.
+
 No ADR for a choice that can be undone in a day without loss (`AK-CORE.md` 7.1). It gets a line in the pull request. More than two serious options, or an effect on several teams: an RFC first.
 
 ## 3. Structure

@@ -1,0 +1,88 @@
+- region "العربية":
+  - paragraph: محادثة
+  - region "عمر نبيل":
+    - heading "عمر نبيل" [level=3]
+    - paragraph: مراجع · تحديث السياسة
+    - log "الرسائل":
+      - paragraph: الاثنين 2 مارس
+      - paragraph: أُرسل الطلب REQ-2026-004815 إلى عمر نبيل.
+      - paragraph: أنت
+      - paragraph: مرحبًا عمر، هذه النسخة الثالثة من سياسة المشتريات. التغيير في البند 4 فقط.
+      - paragraph:
+        - time: 9:02
+        - text: قُرئت
+      - paragraph: عمر نبيل
+      - paragraph: وصلت. سأقرأ البند 4 اليوم وأرسل ملاحظاتي قبل نهاية الدوام.
+      - paragraph:
+        - time: 9:14
+        - button "الرد على هذه الرسالة"
+      - paragraph: اليوم
+      - paragraph: عمر نبيل
+      - paragraph: "لدي سؤال واحد: هل ينطبق الحد الجديد على الطلبات المفتوحة أيضًا؟"
+      - paragraph:
+        - time: 8:40
+        - button "الرد على هذه الرسالة"
+      - paragraph: أنت
+      - blockquote: هل ينطبق الحد الجديد على الطلبات المفتوحة أيضًا؟
+      - paragraph: لا، على الطلبات الجديدة فقط ابتداءً من 1 أبريل.
+      - link "policy-v3.pdf · 240 KB":
+        - /url: "#"
+      - paragraph:
+        - time: 8:52
+        - text: وصلت
+      - paragraph: أنت
+      - paragraph: أضفت هذا إلى ملخص التغييرات.
+      - paragraph:
+        - time: 8:53
+        - text: لم تُرسل
+        - button "إعادة الإرسال"
+      - paragraph: عمر نبيل يكتب…
+    - form "رسالة إلى عمر نبيل":
+      - textbox "رسالتك":
+        - /placeholder: اكتب رسالة
+      - button "إرفاق ملف"
+      - button "إرسال"
+- region "English":
+  - paragraph: Chat thread
+  - region "Omar Nabil":
+    - heading "Omar Nabil" [level=3]
+    - paragraph: Reviewer · Policy update
+    - log "Messages":
+      - paragraph: Monday 2 March
+      - paragraph: Request REQ-2026-004815 was sent to Omar Nabil.
+      - paragraph: You
+      - paragraph: Hello Omar, this is the third version of the purchasing policy. Only section 4 changed.
+      - paragraph:
+        - time: 9:02
+        - text: Read
+      - paragraph: Omar Nabil
+      - paragraph: Got it. I will read section 4 today and send my notes before the end of the day.
+      - paragraph:
+        - time: 9:14
+        - button "Reply to this message"
+      - paragraph: Today
+      - paragraph: Omar Nabil
+      - paragraph: "I have one question: does the new limit also apply to requests that are already open?"
+      - paragraph:
+        - time: 8:40
+        - button "Reply to this message"
+      - paragraph: You
+      - blockquote: Does the new limit also apply to open requests?
+      - paragraph: No, only to new requests from 1 April.
+      - link "policy-v3.pdf · 240 KB":
+        - /url: "#"
+      - paragraph:
+        - time: 8:52
+        - text: Delivered
+      - paragraph: You
+      - paragraph: I added this to the summary of changes.
+      - paragraph:
+        - time: 8:53
+        - text: Not sent
+        - button "Send again"
+      - paragraph: Omar Nabil is writing…
+    - form "Message Omar Nabil":
+      - textbox "Your message":
+        - /placeholder: Write a message
+      - button "Attach a file"
+      - button "Send"

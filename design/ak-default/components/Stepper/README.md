@@ -35,4 +35,4 @@ Shows where the user is in one multi-step task.
 **Do:** Keep input when moving back.  
 **Don't:** Steps that lose data on back.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-strong`, `--color-action-primary-bg`, `--color-border-default`, `--color-border-selected`, `--color-feedback-danger-icon`, `--color-text-primary`, `--color-text-secondary`, `--font-weight-bold`, `--font-weight-medium`, `--font-weight-regular`, `--size-icon-sm`, `--space-4`, `--space-inline-md`, `--space-inline-xs`, `--space-inset-sm`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-strong`, `--color-action-primary-bg`, `--color-border-default`, `--color-border-selected`, `--color-feedback-danger-icon`, `--color-text-primary`, `--color-text-secondary`, `--font-weight-bold`, `--font-weight-medium`, `--font-weight-regular`, `--size-icon-sm`, `--size-visually-hidden`, `--space-4`, `--space-inline-md`, `--space-inline-xs`, `--space-inset-sm`

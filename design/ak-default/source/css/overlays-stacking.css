@@ -1,4 +1,4 @@
-/* ── Token wiring (0.12.0, audit T-16) ── */
+/* ── Token wiring ── */
 /* Stacking: overlays use the z scale (top-layer <dialog>/[popover] ignore it; it matters for non-top-layer fallbacks) */
 .ak-fabdock { z-index: var(--z-sticky); }
 :is(.ak-menu, .ak-popover, .ak-calpop)[popover], .ak-listbox[popover] { z-index: var(--z-popover); }

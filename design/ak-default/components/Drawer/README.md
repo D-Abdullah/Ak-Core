@@ -24,6 +24,7 @@ Side panel next to a list for record detail or a short edit; enters from the inl
 | --- | --- |
 | enter | Slides from the inline end (left in RTL); reduced motion: none. |
 | phone | Full width, stacked buttons. |
+| low screen | The panel scrolls as one and nothing stays pinned. |
 
 **Accessibility** — Role: dialog Keyboard: Escape closes; focus returns to the row that opened it. A body that can scroll needs tabindex="0", role="region" and a name, as in Dialog. Screen reader: Title announced.
 

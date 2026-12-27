@@ -7,7 +7,7 @@
 
 | File | Describes | Used by |
 |---|---|---|
-| `review-findings.schema.json` | The result of an independent review (Appendix A.2) | `tooling/agents/run-codex-review.sh` |
+| `review-findings.schema.json` | The result of a review without a review pack (Appendix A.2) | Claude reviewers and prompts. A pack brings `tooling/review/findings.schema.json`, which the review adapter uses |
 
 The other schemas of Appendix A are `PLANNED` (stage AK3).
 

@@ -5,8 +5,13 @@
 .pv-title { display: flex; align-items: baseline; gap: var(--space-inline-sm); color: var(--color-text-muted); margin: 0; }
 .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-md); }
 .pv-stack { display: grid; gap: var(--space-stack-md); }
+.pv-figure { display: grid; gap: var(--space-stack-sm); justify-items: center; margin: 0; }
+.pv-figure > figcaption { color: var(--color-text-secondary); text-align: center; }
 .pv-cell { display: grid; gap: var(--space-stack-xs); justify-items: start; }
 .pv-label { color: var(--color-text-muted); font-family: var(--font-mono); font-size: var(--font-size-caption); direction: ltr; unicode-bidi: isolate; }
+/* a label that stands as a paragraph of its own is a translated caption: it reads with its language. A span is a code word and stays as it is */
+p.pv-label { font-family: var(--font-text); direction: inherit; }
+p.pv-label:lang(ar) { font-size: var(--type-caption-size-ar); }
 .pv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--space-160), 1fr)); gap: var(--space-stack-lg) var(--space-inline-lg); }
 .pv-stage { position: relative; background: var(--color-bg-canvas); border-radius: var(--radius-card); padding: var(--space-inset-xl); display: grid; place-items: center; overflow: hidden; }
 .pv-scrim { position: absolute; inset: 0; background: var(--color-scrim); }
@@ -16,12 +21,18 @@
 .pv-panel > p, .pv-mode > p { margin: 0; }
 .pv-panel > *, .pv-mode > * { min-inline-size: 0; }
 .pv-panel .ak-combobox > .ak-listbox { position: relative; inset: auto; margin-block-start: var(--space-4); }
+.pv-panel .ak-combobox > .ak-listbox ~ .ak-field__hint { position: relative; } /* above the shadow of the list */
 .pv-stage > .ak-dialog { max-block-size: none; }
 .pv-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--space-96), 1fr)); gap: var(--space-stack-sm); }
 .pv-icon { display: grid; justify-items: center; gap: var(--space-stack-xs); padding: var(--space-inset-sm); border-radius: var(--radius-control); color: var(--color-text-primary); text-align: center; }
 .pv-icon .pv-label { overflow-wrap: anywhere; }
 .pv-icon[data-mirror] { background: var(--color-accent-subtle); }
 .pv-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-inline-lg); }
+/* ReskinDemo: one column for each theme; the block padding shows the spacing of the theme */
+.pv-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-160) + var(--space-96)), 1fr)); gap: var(--space-inline-md); }
+.pv-themes { align-items: start; }
+.pv-themes > .pv-mode { padding-block: var(--space-section-sm); }
+.pv-themes p { margin: 0; text-wrap: balance; }
 @media (max-width: {bp-md-down}) { .pv-dirs, .pv-modes, .pv-compare { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: {bp-md-down}) { .pv { padding: var(--space-inset-sm); } .pv-panel { padding: var(--space-inset-md); } .pv-stage { padding: var(--space-inset-sm); } }
 .pv-dirs--stack { grid-template-columns: minmax(0, 1fr); }
@@ -44,4 +55,5 @@
 .pv-row--top:has(> .pv-railtip) { flex-wrap: wrap; } /* the rail keeps its 64 px (touch-target layer) and moves under the expanded sidebar on narrow screens */
 :is(.pv-row--top:has(> .pv-railtip), .pv-railtip) > .ak-sidebar { min-block-size: auto; } /* in a wrapping row a percentage height would size the row to its first line only */
 .pv-railtip > .ak-tooltip { flex: 0 1 auto; min-inline-size: 0; margin-block-start: calc(var(--space-64) + var(--space-4) + (max(var(--density-row-height), var(--ak-hit, 0px)) + var(--space-2)) * 2 + (max(var(--density-row-height), var(--ak-hit, 0px)) - var(--space-24)) / 2); }
-.pv-phones > * { inline-size: var(--size-phone); max-inline-size: 100%; } /* each phone keeps its width when phones sit side by side (round 2, D-10, DD2-12) */
+.pv-phones > * { inline-size: var(--size-phone); max-inline-size: 100%; } /* each phone keeps its width when phones sit side by side */
+.pv-narrow { max-inline-size: var(--size-field); } /* a phone-wide or email-wide column inside a wide card */

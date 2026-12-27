@@ -1,4 +1,4 @@
-Partner or client logos in muted tone, only with written permission (DS-39).
+Partner or client logos in muted tone, only with written permission.
 
 - **Use it for:** Trust building on landing pages.
 - **Don't use it for:** Logos without permission; placeholder logos in production.

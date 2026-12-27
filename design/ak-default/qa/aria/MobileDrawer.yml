@@ -9,14 +9,15 @@
           - link "الرئيسية":
             - /url: "#"
         - listitem:
-          - button "المشاريع" [expanded]
-          - list:
-            - listitem:
-              - link "المشاريع النشطة":
-                - /url: "#"
-            - listitem:
-              - link "التقارير":
-                - /url: "#"
+          - group:
+            - text: المشاريع
+            - list:
+              - listitem:
+                - link "المشاريع النشطة":
+                  - /url: "#"
+              - listitem:
+                - link "التقارير":
+                  - /url: "#"
         - listitem:
           - link "المساعدة":
             - /url: "#"
@@ -38,14 +39,15 @@
           - link "Home":
             - /url: "#"
         - listitem:
-          - button "Projects" [expanded]
-          - list:
-            - listitem:
-              - link "Active projects":
-                - /url: "#"
-            - listitem:
-              - link "Reports":
-                - /url: "#"
+          - group:
+            - text: Projects
+            - list:
+              - listitem:
+                - link "Active projects":
+                  - /url: "#"
+              - listitem:
+                - link "Reports":
+                  - /url: "#"
         - listitem:
           - link "Help":
             - /url: "#"

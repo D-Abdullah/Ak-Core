@@ -20,3 +20,5 @@ Output: a table of findings with `id`, `severity` (blocker | major | minor | nit
 `recommendation`, `testToProve`, `confidence` (high | medium | low); then a PASS/FAIL line per requested check.
 If a project ships a findings schema (for example `schemas/review-findings.schema.json`), produce JSON that validates against it.
 Zero findings is a valid result only when you state what you checked.
+When you are given a review pack, follow its brief and return only JSON that matches its `findings.schema.json`; this
+replaces the table above.

@@ -1,7 +1,11 @@
 - region "العربية":
   - paragraph: وسم الحالة
   - text: مؤكَّد بانتظار الدفع ملغى قيد المراجعة جديد أولوية عالية مسودة مدفوع بالكامل فشل الدفع غير متزامن
+  - paragraph: نص طويل، وجارٍ التحميل، وغير معروف
+  - text: بانتظار رد مقدّم الطلب على سؤال المراجع قبل 7 مارس 2027 جارٍ تحميل الحالة الحالة غير معروفة
 - region "English":
   - paragraph: Status tag
   - text: Confirmed Awaiting payment Canceled In review New High priority Draft Paid in full Payment failed Not synced
+  - paragraph: Long text, loading, unknown
+  - text: Waiting for the requester to answer the reviewer’s question before 7 March 2027 Loading the status Status unknown
 - text: light Confirmed Awaiting payment Canceled In review Advanced dark Confirmed Awaiting payment Canceled In review Advanced hc Confirmed Awaiting payment Canceled In review Advanced hc-dark Confirmed Awaiting payment Canceled In review Advanced

@@ -30,4 +30,4 @@ Static location preview with address, directions and landmarks; interactive map 
 **Do:** Give landmarks and parking.  
 **Don't:** Map as the only address.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-hairline`, `--color-action-primary-bg`, `--color-bg-surface-raised`, `--color-bg-surface-sunken`, `--color-border-default`, `--color-border-subtle`, `--color-text-muted`, `--color-text-on-accent`, `--color-text-secondary`, `--elevation-overlay`, `--radius-card`, `--radius-full`, `--size-chart`, `--space-16`, `--space-24`, `--space-40`, `--space-inset-md`, `--space-stack-sm`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-hairline`, `--color-action-primary-bg`, `--color-bg-surface`, `--color-bg-surface-raised`, `--color-bg-surface-sunken`, `--color-border-default`, `--color-text-muted`, `--color-text-on-accent`, `--color-text-secondary`, `--elevation-overlay`, `--radius-card`, `--radius-full`, `--radius-pill`, `--size-chart`, `--space-16`, `--space-2`, `--space-40`, `--space-8`, `--space-inset-md`, `--space-stack-sm`

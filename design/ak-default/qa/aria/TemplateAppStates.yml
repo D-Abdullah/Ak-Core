@@ -29,8 +29,8 @@
       - status:
         - paragraph: أنت غير متصل. تعرض الشاشة آخر نسخة محفوظة من 10:42 ص، وسيُرسَل تعديل واحد معلّق عند عودة الاتصال.
       - article:
-        - heading "مراجعة التقرير السنوي" [level=3]
-        - paragraph: الأحد 14 مارس 2027، 8:00 م · 3 عناصر
+        - heading "تأكيد مخطط غرفة القراءة" [level=3]
+        - paragraph: الطلب 1042 · الرد قبل 3 مارس 2027
     - navigation "الأقسام":
       - button "الرئيسية"
       - button "بحث"
@@ -93,8 +93,8 @@
       - status:
         - paragraph: You're offline. This screen shows the copy saved at 10:42 AM; 1 change will be sent when you're back online.
       - article:
-        - heading "Annual report review" [level=3]
-        - paragraph: Sun 14 Mar 2027, 8:00 PM · 3 items
+        - heading "Confirm the reading room floor plan" [level=3]
+        - paragraph: Request 1042 · Reply by 3 Mar 2027
     - navigation "Sections":
       - button "Home"
       - button "Search"

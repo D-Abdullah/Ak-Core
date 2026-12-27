@@ -24,8 +24,9 @@ Brief, non-blocking result of a user action, at the edge of the screen.
 
 | State | Behaviour |
 | --- | --- |
-| enter | Slide/fade (reduced motion: fade only). |
+| enter | Fade, with a short rise at the motion levels standard and expressive; at quiet and under reduced motion it does not move. |
 | paused | Timer pauses on hover/focus. |
+| many | On a low screen the region scrolls inside. |
 
 **Accessibility** — Role: status in a pre-existing live region; alert for errors Keyboard: Toast never steals focus; F6/landmark to reach actions; Escape dismisses focused toast. Screen reader: Message announced once.
 
@@ -34,4 +35,4 @@ Brief, non-blocking result of a user action, at the edge of the screen.
 **Do:** Name the object and the result.  
 **Don't:** "Success!" without content. Covering the primary action at 375 px.
 
-**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-strong`, `--color-bg-overlay`, `--color-border-overlay`, `--color-feedback-danger-icon`, `--color-feedback-info-icon`, `--color-feedback-success-icon`, `--color-feedback-warning-icon`, `--color-text-primary`, `--color-text-secondary`, `--elevation-overlay`, `--motion-duration-enter`, `--motion-duration-exit`, `--motion-easing-enter`, `--motion-easing-exit`, `--radius-card`, `--size-toast`, `--space-2`, `--space-4`, `--space-8`, `--space-inline-md`, `--space-inline-sm`, `--space-inline-xs`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-sm`, `--z-toast`
+**Tokens used** (from `exports/ak-components.css`): `--border-width-default`, `--border-width-strong`, `--color-bg-overlay`, `--color-border-overlay`, `--color-feedback-danger-icon`, `--color-feedback-info-icon`, `--color-feedback-success-icon`, `--color-feedback-warning-icon`, `--color-text-primary`, `--color-text-secondary`, `--elevation-overlay`, `--motion-duration-enter`, `--motion-duration-exit`, `--motion-easing-enter`, `--motion-easing-exit`, `--radius-card`, `--size-toast`, `--space-2`, `--space-32`, `--space-4`, `--space-8`, `--space-inline-md`, `--space-inline-sm`, `--space-inline-xs`, `--space-inset-md`, `--space-inset-sm`, `--space-stack-sm`, `--z-toast`

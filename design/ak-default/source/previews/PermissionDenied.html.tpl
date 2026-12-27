@@ -2,7 +2,7 @@
 <!--PANEL-->
 <p class="pv-title overline">{{t:لا صلاحية|Permission denied}}</p>
 <section class="ak-state" data-tone="warning" data-ak-component="PermissionDenied" data-ak-variant="page">
-  <span class="ak-state__art" aria-hidden="true">{{icon:lock}}</span>
+  {{illustration:no-access}}
   <h3 class="heading-md">{{t:ليست لديك صلاحية لعرض التقارير المالية|You don't have access to financial reports}}</h3>
   <p class="body-sm">{{t:دورك الحالي «عضو فريق». يمكن لمالك الحساب منحك هذه الصلاحية.|Your role is "Team member". The account owner can grant this access.}}</p>
   <div class="ak-state__actions"><button class="ak-btn" data-variant="primary">{{icon:send}}<span>{{t:طلب الصلاحية|Request access}}</span></button><a class="ak-btn" data-variant="ghost" href="#">{{t:العودة إلى الطلبات|Back to requests}}</a></div>

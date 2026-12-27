@@ -1,8 +1,10 @@
 // AK Default — the order of the component CSS. build.ts joins these files in exactly this order into one text; the order is the cascade, so a later file wins.
 // This list is the only place that sets it. A file in this folder that is not listed, a listed file that does not exist, or a file listed twice fails the build.
 // To add a file: create <name>.css here and add one line at its place in the cascade. A new file that only adds classes of its own goes before the first base-fixes line,
-// so that the shared layers (forced colours, touch targets, print) still win. Families without a file yet: account, system, preferences.
+// so that the shared layers (forced colours, touch targets, print) still win.
 export type Family = 'base' | 'layout' | 'motion' | 'buttons' | 'forms' | 'navigation' | 'overlays' | 'shell' | 'data' | 'content' | 'page-home' | 'public' | 'account' | 'work' | 'system' | 'preferences';
+/** Files of this folder that belong to the base layer (ak-default.css), not to the component CSS. build.ts puts each at its place in BASE. */
+export const BASE_CSS: readonly string[] = ['type.css', 'motion-base.css', 'preferences-base.css'];
 export const CSS_ORDER: readonly (readonly [file: string, family: Family])[] = [
   ['base.css', 'base'],
   ['buttons.css', 'buttons'],
@@ -29,6 +31,9 @@ export const CSS_ORDER: readonly (readonly [file: string, family: Family])[] = [
   ['forms-option.css', 'forms'],
   ['content-feedback.css', 'content'],
   ['forms-upload.css', 'forms'],
+  ['forms-choice-card.css', 'forms'],
+  ['forms-choice-chips.css', 'forms'],
+  ['forms-money-field.css', 'forms'],
   ['overlays-panel.css', 'overlays'],
   ['work-chat.css', 'work'],
   ['page-home.css', 'page-home'],
@@ -44,10 +49,24 @@ export const CSS_ORDER: readonly (readonly [file: string, family: Family])[] = [
   ['shell-app-patterns.css', 'shell'],
   ['layout.css', 'layout'],
   ['data-grid-frozen.css', 'data'],
+  ['data-price.css', 'data'],
+  ['data-month.css', 'data'],
+  ['illustration.css', 'content'],
+  ['content-card-rail.css', 'content'],
+  ['content-media-viewer.css', 'content'],
+  ['preferences.css', 'preferences'],
+  ['overlays-sticky-action-bar.css', 'overlays'],
+  ['overlays-notification-centre.css', 'overlays'],
+  ['page-public.css', 'public'],
+  ['page-account.css', 'account'],
+  ['page-work.css', 'work'],
+  ['page-transaction.css', 'system'],
+  ['page-commerce.css', 'public'],
   ['base-fixes.css', 'base'],
   ['overlays-stacking.css', 'overlays'],
   ['motion.css', 'motion'],
   ['layout-primitives.css', 'layout'],
+  ['layout-container.css', 'layout'],
   ['forms-forced-colors.css', 'forms'],
   ['public-plans.css', 'public'],
   ['base-fixes-narrow.css', 'base'],

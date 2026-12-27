@@ -25,7 +25,7 @@ Directories under `ai/`:
 | `evidence-staging/` | Evidence recorded before `ak evidence add` exists (AK0–AK3); imported at T4.2 | Orchestrator (bootstrap only) |
 | `approvals/` | Signed approval records, rendered into `APPROVALS.md` | `ak approve` (owner only) |
 | `approvals/pending/` | Pending approval requests `<GATE-ID>.json` | Orchestrator (request only, never approval) |
-| `reviews/` | Review reports and findings JSON (Appendix A.2) | Review adapters, reviewer subagents |
+| `reviews/` | Review reports and findings JSON (Appendix A.2; with a review pack `tooling/review/findings.schema.json`) | Review adapters, reviewer subagents |
 | `runs/` | Logs of delegated agent runs | `tooling/agents/` adapters |
 | `recovery/` | Recovery notes `<timestamp>.md` (25.5) | Orchestrator |
 | `conflicts/` | Conflict records `CONFLICT-*.yaml` (Appendix A.7); each open one is listed in `OPEN-QUESTIONS.md` | Any agent |

@@ -1,0 +1,260 @@
+{
+ "note": "The font files of AK Default, copied unmodified. The build compares every file with this list and writes font-face.css from it. The licence texts have LF line ends, as every text in this repository. published: false means that the vendor gives no digest; the value was then computed on 2026-12-25.",
+ "sources": {
+  "plex-sans": {
+   "package": "@ibm/plex-sans-variable",
+   "version": "1.0.0",
+   "address": "https://registry.npmjs.org/@ibm/plex-sans-variable/-/plex-sans-variable-1.0.0.tgz",
+   "integrity": "sha512-+BiIcXBdHsJ7cO/sBw9xba70239q7nSdfIXjrs3yuRm67CZG4wIbbeVd4Gvtf41KivXXGBI8Fdw61cDRWwB67g=="
+  },
+  "plex-sans-arabic": {
+   "package": "@ibm/plex-sans-arabic",
+   "version": "1.1.0",
+   "address": "https://registry.npmjs.org/@ibm/plex-sans-arabic/-/plex-sans-arabic-1.1.0.tgz",
+   "integrity": "sha512-u8wIS6szLAOFvlBjCFZmtpKIqbhuIuniG2N0J+sio8vV6INH58hP0t0QNYrSl9SZtCv2Fwb4oQGuZJY3kJ4+QA=="
+  },
+  "plex-mono": {
+   "package": "@ibm/plex-mono",
+   "version": "2.5.0",
+   "address": "https://registry.npmjs.org/@ibm/plex-mono/-/plex-mono-2.5.0.tgz",
+   "integrity": "sha512-STBJIPxPomOYPmBMO7z5TKPJUotAF9u3gAUumTqVgwgrAO+K4FRNh0MlhsoJjKhJKsMbBJR10/bk4inkj/wc1w=="
+  },
+  "fraunces": {
+   "package": "@fontsource-variable/fraunces",
+   "version": "5.3.2",
+   "address": "https://registry.npmjs.org/@fontsource-variable/fraunces/-/fraunces-5.3.2.tgz",
+   "integrity": "sha512-OGyiJOTaae2Wf6PO26LGuXTAgZTV11gb0vqs+F6xpmk5OkUvnCArlIT//2yV78XgYGvrgDPUJzC4Gq9jdso7DQ=="
+  },
+  "amiri": {
+   "package": "@fontsource/amiri",
+   "version": "5.3.1",
+   "address": "https://registry.npmjs.org/@fontsource/amiri/-/amiri-5.3.1.tgz",
+   "integrity": "sha512-WJyNWpCMseN5D6Mazjw+4uomW6pf5dceZ4s+O8Rgpx1a1wrUxphOltmY9PYvuQWULWPKu5bswfmcX+vD5uRKVQ=="
+  },
+  "plex-sans-app": {
+   "package": "IBM/plex release @ibm/plex-sans",
+   "version": "1.3.6",
+   "address": "https://github.com/IBM/plex/releases/download/%40ibm/plex-sans%401.3.6/ibm-plex-sans.zip",
+   "integrity": "sha256:a52bd405930040a6bfdb5c8aff67f1b7205538999986e2186d8f8895ca6a5de1",
+   "published": true
+  },
+  "plex-sans-arabic-app": {
+   "package": "IBM/plex release @ibm/plex-sans-arabic",
+   "version": "1.1.0",
+   "address": "https://github.com/IBM/plex/releases/download/%40ibm/plex-sans-arabic%401.1.0/ibm-plex-sans-arabic.zip",
+   "integrity": "sha256:f03915581aea37d82792c188b08064023a73494d679b8e19f85f5971db714013",
+   "published": false
+  }
+ },
+ "families": [
+  {
+   "family": "IBM Plex Sans",
+   "license": "OFL-1.1",
+   "licenseFile": "licenses/ibm-plex.txt",
+   "copyright": "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"",
+   "licenseSha256": "37784b44044a4ffd9256702b7c0982c37e5c8887ba90c6dca0479aea93dc898d",
+   "files": [
+    {
+     "file": "IBMPlexSansVar-Roman-Latin1.woff2",
+     "for": "web",
+     "weight": "100 700",
+     "range": "U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02",
+     "source": "plex-sans",
+     "path": "package/fonts/split/woff2/IBM Plex Sans Var-Roman-Latin1.woff2",
+     "bytes": 68044,
+     "sha256": "c9b893129ff599a5ac0e396344631ba5814bec464b5616b985bdc294c82b44e9"
+    },
+    {
+     "file": "IBMPlexSansVar-Roman-Pi.woff2",
+     "for": "web",
+     "weight": "100 700",
+     "range": "U+0E3F, U+2000-200D, U+2010-2012, U+2015-2016, U+2028-2029, U+202F, U+2032-2033, U+203C-203E, U+2042, U+2047-2049, U+2051, U+2053, U+2056, U+2058-205B, U+205D-205E, U+2070, U+2074-2079, U+2080-2089, U+20BC, U+20BE, U+20C0-20C1, U+20C3-20C4, U+2113, U+2116, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2215, U+2219-221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+2E3A-2E3B, U+ECE0, U+EFCC, U+FEFF, U+FFFD",
+     "source": "plex-sans",
+     "path": "package/fonts/split/woff2/IBM Plex Sans Var-Roman-Pi.woff2",
+     "bytes": 29528,
+     "sha256": "5bc90f1c80455a7b988a11ce50236e9f7982b334597d79dc9539ba08e781f8c9"
+    },
+    {
+     "file": "app/IBMPlexSans-Regular.ttf",
+     "for": "app",
+     "weight": "400",
+     "source": "plex-sans-app",
+     "path": "ibm-plex-sans/fonts/complete/ttf/IBMPlexSans-Regular.ttf",
+     "bytes": 207768,
+     "sha256": "b47ebd72b5ce53b60f909033ff84d6fc12358cc147e2981f8c321ad3f36246b6"
+    },
+    {
+     "file": "app/IBMPlexSans-Medium.ttf",
+     "for": "app",
+     "weight": "500",
+     "source": "plex-sans-app",
+     "path": "ibm-plex-sans/fonts/complete/ttf/IBMPlexSans-Medium.ttf",
+     "bytes": 209592,
+     "sha256": "a494d5a69fa094f7071a9ffbc98e86c85337d1a29f3fc1ff7c2e1c46161ddf27"
+    },
+    {
+     "file": "app/IBMPlexSans-SemiBold.ttf",
+     "for": "app",
+     "weight": "600",
+     "source": "plex-sans-app",
+     "path": "ibm-plex-sans/fonts/complete/ttf/IBMPlexSans-SemiBold.ttf",
+     "bytes": 209768,
+     "sha256": "c51119b25f4a296da2b66edf3201b9aa1735091ed7efc1fca0313346f3851a4d"
+    }
+   ]
+  },
+  {
+   "family": "IBM Plex Sans Arabic",
+   "license": "OFL-1.1",
+   "licenseFile": "licenses/ibm-plex.txt",
+   "copyright": "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"",
+   "licenseSha256": "37784b44044a4ffd9256702b7c0982c37e5c8887ba90c6dca0479aea93dc898d",
+   "files": [
+    {
+     "file": "IBMPlexSansArabic-Regular.woff2",
+     "for": "web",
+     "weight": "400",
+     "range": "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF",
+     "source": "plex-sans-arabic",
+     "path": "package/fonts/complete/woff2/IBMPlexSansArabic-Regular.woff2",
+     "bytes": 71904,
+     "sha256": "74112e1b7bf2e2c547989a4e947a60cba6cd1f9156e0065670134636e717199d"
+    },
+    {
+     "file": "IBMPlexSansArabic-Medium.woff2",
+     "for": "web",
+     "weight": "500",
+     "range": "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF",
+     "source": "plex-sans-arabic",
+     "path": "package/fonts/complete/woff2/IBMPlexSansArabic-Medium.woff2",
+     "bytes": 75936,
+     "sha256": "c72f6986f50ded745d06e71e508096209c52a55a6b3a81029954e33c52ba1dd2"
+    },
+    {
+     "file": "IBMPlexSansArabic-SemiBold.woff2",
+     "for": "web",
+     "weight": "600",
+     "range": "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF",
+     "source": "plex-sans-arabic",
+     "path": "package/fonts/complete/woff2/IBMPlexSansArabic-SemiBold.woff2",
+     "bytes": 76408,
+     "sha256": "869b2acd0a9660607a2025f0fe1c640110bf23d33417509328f07722922b8063"
+    },
+    {
+     "file": "IBMPlexSansArabic-Bold.woff2",
+     "for": "web",
+     "weight": "700",
+     "range": "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF",
+     "source": "plex-sans-arabic",
+     "path": "package/fonts/complete/woff2/IBMPlexSansArabic-Bold.woff2",
+     "bytes": 73788,
+     "sha256": "db6650a05969c144ab5ab9bb6c3beca6ca4dbb3537bb5f2311c878dd293875b4"
+    },
+    {
+     "file": "app/IBMPlexSansArabic-Regular.ttf",
+     "for": "app",
+     "weight": "400",
+     "source": "plex-sans-arabic-app",
+     "path": "ibm-plex-sans-arabic/fonts/complete/ttf/IBMPlexSansArabic-Regular.ttf",
+     "bytes": 236708,
+     "sha256": "8e0f1046c736bf939d4939ee3ae0116acf61cbcd6592deae7656761627080981"
+    },
+    {
+     "file": "app/IBMPlexSansArabic-Medium.ttf",
+     "for": "app",
+     "weight": "500",
+     "source": "plex-sans-arabic-app",
+     "path": "ibm-plex-sans-arabic/fonts/complete/ttf/IBMPlexSansArabic-Medium.ttf",
+     "bytes": 243028,
+     "sha256": "eef162792cf2a6ba5af7943af9f86843b1286ab67aaf615c18c07fd8e97a4a90"
+    },
+    {
+     "file": "app/IBMPlexSansArabic-SemiBold.ttf",
+     "for": "app",
+     "weight": "600",
+     "source": "plex-sans-arabic-app",
+     "path": "ibm-plex-sans-arabic/fonts/complete/ttf/IBMPlexSansArabic-SemiBold.ttf",
+     "bytes": 245544,
+     "sha256": "1d4ab8b6ebadbb9d85f2ecdcb7cb0bb672420a8ff3388ab4f69d7b98056562aa"
+    }
+   ]
+  },
+  {
+   "family": "IBM Plex Mono",
+   "license": "OFL-1.1",
+   "licenseFile": "licenses/ibm-plex.txt",
+   "copyright": "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"",
+   "licenseSha256": "37784b44044a4ffd9256702b7c0982c37e5c8887ba90c6dca0479aea93dc898d",
+   "files": [
+    {
+     "file": "IBMPlexMono-Regular-Latin1.woff2",
+     "for": "web",
+     "weight": "400",
+     "range": "U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02",
+     "source": "plex-mono",
+     "path": "package/fonts/split/woff2/IBMPlexMono-Regular-Latin1.woff2",
+     "bytes": 17544,
+     "sha256": "e8993d946649b9d01abb1ed06d574b19d8ea3e66b5c3948602db335c44c18e56"
+    },
+    {
+     "file": "IBMPlexMono-Regular-Pi.woff2",
+     "for": "web",
+     "weight": "400",
+     "range": "U+03C0, U+0E3F, U+2000-200D, U+2010-2012, U+2015, U+2028-2029, U+202F, U+2032-2033, U+203E, U+205F, U+2070, U+2074-2079, U+2080-2089, U+2113, U+2116, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2215, U+2219-221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+2400-2421, U+2500-259F, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+3000, U+FEFF, U+FFFD",
+     "source": "plex-mono",
+     "path": "package/fonts/split/woff2/IBMPlexMono-Regular-Pi.woff2",
+     "bytes": 13780,
+     "sha256": "b8002770aa636f544ba43e124da6a227301769754f295eae26e16475b469c767"
+    }
+   ]
+  },
+  {
+   "family": "Fraunces",
+   "license": "OFL-1.1",
+   "licenseFile": "licenses/fraunces.txt",
+   "copyright": "Copyright 2020 The Fraunces Project Authors",
+   "licenseSha256": "cd3384cafac6f2bddc3955273958a2e029f97027c8037ac539ef5744a77b579e",
+   "files": [
+    {
+     "file": "fraunces-latin-standard-normal.woff2",
+     "for": "web",
+     "weight": "100 900",
+     "range": "U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BC, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215",
+     "source": "fraunces",
+     "path": "package/files/fraunces-latin-standard-normal.woff2",
+     "bytes": 67380,
+     "sha256": "460720442a1e802a99354e83b86bb39c1aef13bf3ccf421affa5cfcd34a302ae"
+    }
+   ]
+  },
+  {
+   "family": "Amiri",
+   "license": "OFL-1.1",
+   "licenseFile": "licenses/amiri.txt",
+   "copyright": "Copyright 2010-2022 The Amiri Project Authors",
+   "licenseSha256": "1833b55414d413b07e5b4ea64710c2832ad4cb2a24484d30febdf992819b09ed",
+   "files": [
+    {
+     "file": "amiri-arabic-400-normal.woff2",
+     "for": "web",
+     "weight": "400",
+     "range": "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF",
+     "source": "amiri",
+     "path": "package/files/amiri-arabic-400-normal.woff2",
+     "bytes": 108560,
+     "sha256": "9abf8a10b4a2f27b698740522c9beec9ded7728aeef0738ac0d6e175bf6249d7"
+    },
+    {
+     "file": "amiri-arabic-700-normal.woff2",
+     "for": "web",
+     "weight": "700",
+     "range": "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF",
+     "source": "amiri",
+     "path": "package/files/amiri-arabic-700-normal.woff2",
+     "bytes": 99968,
+     "sha256": "c775d9f8c3a7cf0d0c2bb5246dd699e8c09bf6f8758e1be0b98939331b18bcce"
+    }
+   ]
+  }
+ ]
+}

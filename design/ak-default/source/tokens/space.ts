@@ -75,6 +75,7 @@ export const SIZE: Row[] = [
   ['size-mark', '18px', 'Checkbox and radio box.'],
   ['size-tooltip', '280px', 'Tooltip max inline size.'],
   ['size-popover', '320px', 'Popover, menu and combobox listbox min/max inline size.'],
+  ['size-screen', '100dvh', 'Height of the screen as it is now, without the bars of a phone browser. Only for the height limit of a surface in the top layer that is placed beside its control; elsewhere use 100%.'],
   ['size-toast', '400px', 'Toast max inline size (full width below 768px).'],
   ['size-field', '480px', 'Max inline size of single text fields in forms.'],
   ['size-dialog-sm', '400px', 'Confirmation dialogs.'],

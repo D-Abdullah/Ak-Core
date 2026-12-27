@@ -2,3 +2,33 @@
 @keyframes ak-fade-out { to { opacity: var(--opacity-0); } }
 :is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-sheet, .ak-actionsheet, .ak-toast, .ak-popover, .ak-menu)[data-closing] { animation: ak-fade-out var(--motion-duration-exit) var(--motion-easing-exit) forwards; pointer-events: none; }
 
+/* ── Enter motion ──
+   One movement for all: fade in and come up by --ak-rise. Where it does not run (reduced motion, the level quiet, print, a browser without it), the content is there,
+   complete. No script. --ak-motion-in is ak-rise or none, by level (motion-base.css). */
+@keyframes ak-rise { from { opacity: var(--opacity-0); translate: 0 var(--ak-rise); } }
+.ak-stagger > * { --ak-item: 0; }
+.ak-stagger > :nth-child(2) { --ak-item: 1; }
+.ak-stagger > :nth-child(3) { --ak-item: 2; }
+.ak-stagger > :nth-child(4) { --ak-item: 3; }
+.ak-stagger > :nth-child(5) { --ak-item: 4; }
+.ak-stagger > :nth-child(n + 6) { --ak-item: 5; } /* from the sixth item on they come together */
+@media (prefers-reduced-motion: no-preference) {
+  /* a menu or popover comes out of the control above it */
+  :is(.ak-menu, .ak-popover)[popover]:popover-open:not([data-closing]) { --ak-rise: calc(var(--motion-distance-overlay) * -1); animation: ak-rise var(--motion-duration-enter) var(--motion-easing-enter); }
+  /* data-ak-play="load": once, by time, when the page opens or the content arrives */
+  .ak-reveal[data-ak-play="load"] { --ak-rise: var(--motion-distance-reveal); animation: var(--ak-motion-in, none) var(--motion-duration-reveal) var(--motion-easing-enter) backwards; }
+  .ak-stagger[data-ak-play="load"] > * { --ak-rise: var(--motion-distance-enter); animation: var(--ak-motion-in, none) var(--motion-duration-enter) var(--motion-easing-enter) calc(var(--motion-stagger) * var(--ak-item)) backwards; }
+  /* a signature moment; each one is declared in tokens/motion.ts */
+  [data-ak-signature] { --ak-rise: var(--motion-distance-reveal); animation: var(--ak-motion-in, none) var(--motion-duration-signature) var(--motion-easing-signature) backwards; }
+  /* without data-ak-play the scroll sets the pace. It runs while the first 96 px come into view, or the whole height of a smaller element, so it is finished at the
+     end of every page. Where nothing scrolls the timeline is inactive and the content is there */
+  @supports (animation-timeline: view()) {
+    .ak-reveal:not([data-ak-play="load"]) { --ak-rise: var(--motion-distance-reveal); animation: var(--ak-motion-in, none) linear backwards; animation-timeline: view(); animation-range: entry 0% entry min(100%, var(--space-96)); }
+    .ak-stagger:not([data-ak-play="load"]) > * { --ak-rise: var(--motion-distance-enter); animation: var(--ak-motion-in, none) linear backwards; animation-timeline: view(); animation-range: entry calc(min(100%, var(--space-96)) * var(--ak-item) / 10) entry min(100%, var(--space-96)); }
+  }
+}
+@media print { .ak-reveal, .ak-stagger > *, [data-ak-signature] { animation: none !important; } } /* the rules above are more specific */
+
+/* Route change with same-document View Transitions; the level of <html> counts. Under reduced motion nothing moves and a short cross-fade is left */
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--motion-duration-route); animation-timing-function: var(--easing-emphasized); }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*) { animation: none; } ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--motion-duration-feedback); } }

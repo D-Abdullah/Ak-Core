@@ -1,4 +1,4 @@
-Generated table of Intl output for the supported locales; the single reference for dates, numbers, currency and Hijri (DS-43).
+Generated table of Intl output for the supported locales; the single reference for dates, numbers, currency and Hijri.
 
 - **Use it for:** Checking formats before building or reviewing a screen.
 - **Don't use it for:** Hand-typed formats.
@@ -14,7 +14,7 @@ Generated table of Intl output for the supported locales; the single reference f
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| Intl tags | ar-*-u-nu-latn | Western digits (DS-13). |
+| Intl tags | ar-*-u-nu-latn | Western digits. |
 
 **States**
 

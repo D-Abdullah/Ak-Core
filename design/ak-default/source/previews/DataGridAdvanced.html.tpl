@@ -1,7 +1,8 @@
-<!-- @dsCard group="Data" height=889 subtitle="Admin grid with two frozen columns of fixed width (one below 768 px), collapsible groups with totals, arrow-key cell navigation (role=grid), active cell ring; scrolls inside its frame" -->
+<!-- @dsCard group="Data" height=940 subtitle="Admin grid with two frozen columns of fixed width (one below 768 px), collapsible groups with totals, arrow-key cell navigation (role=grid), active cell ring; scrolls inside its frame" -->
 <!--STACK-->
 <!--PANEL-->
 <p class="pv-title overline">{{t:شبكة بيانات متقدمة|Advanced data grid}}</p>
+<p class="ak-scrollhint caption">{{t:مرّر أفقيًا لرؤية بقية الأعمدة.|Scroll sideways to see the other columns.}}</p>
 <div class="ak-table-wrap" tabindex="0" role="region" aria-label="{{t:جدول الطلبات|Requests grid}}" data-ak-density="compact" data-ak-component="DataGridAdvanced" data-ak-variant="frozen-grouped">
 <table class="ak-table ak-grid caption" role="grid" aria-rowcount="248" aria-colcount="7" data-frozen="2">
   <caption class="heading-sm">{{t:الطلبات حسب الشهر (248)|Requests by month (248)}}</caption>

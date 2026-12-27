@@ -1,0 +1,86 @@
+- region "العربية":
+  - paragraph: شريط الإجراء الرئيسي
+  - heading "تأكيد الزيارة" [level=3]
+  - term: الخدمة
+  - definition: زيارة ميدانية لغرفة القراءة
+  - term: الموعد
+  - definition: الخميس 18 مارس 2027، 10:00 ص
+  - term: المكان
+  - definition: المبنى الرئيسي، الطابق الثاني
+  - term: المدة
+  - definition: ساعتان تقريبًا
+  - paragraph:
+    - link "شروط الزيارات":
+      - /url: "#"
+  - paragraph: يمكنك تغيير الموعد أو إلغاؤه مجانًا حتى 24 ساعة قبل الزيارة.
+  - paragraph: بعد ذلك تُحتسب رسوم الزيارة كاملة، ويصلك الإيصال بالبريد فور الدفع.
+  - group "المبلغ والتأكيد":
+    - paragraph: تدفع الآن
+    - paragraph: ‏450.00 ¤
+    - button "تأكيد الزيارة"
+  - heading "ملخص الطلب" [level=3]
+  - paragraph: ملفان مرفقان، وسيصل الرد خلال يومَي عمل.
+  - paragraph: اختر يوم الزيارة أولًا لتظهر الرسوم.
+  - group "حالة الطلب والإرسال":
+    - paragraph: المسودة
+    - paragraph: حُفظت 10:42 ص
+    - button "إرسال الطلب" [disabled]
+    - paragraph: لإرسال الطلب اختر يوم الزيارة.
+  - paragraph: "في العمود العريض: لوحة جانبية"
+  - heading "طباعة التقرير السنوي" [level=3]
+  - paragraph: 80 نسخة بتجليد حلزوني، تُسلَّم في مكتب المشروع.
+  - paragraph: نرسل نسخة تجريبية للمراجعة قبل الطباعة النهائية.
+  - group "المبلغ وأمر الطباعة":
+    - paragraph: الإجمالي شاملًا الضريبة
+    - paragraph: ‏1,280.00 ¤
+    - button "إرسال أمر الطباعة"
+    - button "حفظ كمسودة"
+    - paragraph: لا يُخصم أي مبلغ قبل موافقتك على النسخة التجريبية.
+  - paragraph: أثناء حساب المبلغ
+  - group "حساب المبلغ":
+    - paragraph: جارٍ حساب المبلغ
+    - paragraph
+    - button "تأكيد الزيارة" [disabled]
+- region "English":
+  - paragraph: Sticky action bar
+  - heading "Confirm visit" [level=3]
+  - term: Service
+  - definition: Site visit to the reading room
+  - term: When
+  - definition: Thu 18 Mar 2027, 10:00 AM
+  - term: Where
+  - definition: Main building, second floor
+  - term: Length
+  - definition: About two hours
+  - paragraph:
+    - link "Visit terms":
+      - /url: "#"
+  - paragraph: You can move or cancel the visit free of charge up to 24 hours before it.
+  - paragraph: After that the full visit fee applies. The receipt arrives by email as soon as you pay.
+  - group "Amount and confirmation":
+    - paragraph: To pay now
+    - paragraph: ¤450.00
+    - button "Confirm visit"
+  - heading "Request summary" [level=3]
+  - paragraph: Two files attached. The reply arrives within two working days.
+  - paragraph: Choose a visit day first to see the fee.
+  - group "Request status and sending":
+    - paragraph: Draft
+    - paragraph: Saved 10:42 AM
+    - button "Send request" [disabled]
+    - paragraph: To send the request, choose a visit day.
+  - paragraph: "In a wide column: a side panel"
+  - heading "Annual report printing" [level=3]
+  - paragraph: 80 copies, spiral bound, delivered to the project office.
+  - paragraph: We send a proof for review before the final print.
+  - group "Amount and print order":
+    - paragraph: Total including tax
+    - paragraph: ¤1,280.00
+    - button "Send print order"
+    - button "Save draft"
+    - paragraph: Nothing is charged before you approve the proof.
+  - paragraph: While the total is calculated
+  - group "Calculating the total":
+    - paragraph: Calculating the total
+    - paragraph
+    - button "Confirm visit" [disabled]

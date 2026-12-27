@@ -1,0 +1,11 @@
+{
+  "files": [],
+  "references": [
+    { "path": "libs/contracts/platform" },
+    { "path": "libs/contracts/ping" },
+    { "path": "libs/kernel/backend/platform" },
+    { "path": "libs/domain/ping" },
+    { "path": "apps/api" },
+    { "path": "apps/worker" }
+  ]
+}

@@ -1,0 +1,95 @@
+# Apps
+
+**Belongs here:** The programs that run: [api/](api/README.md), [worker/](worker/README.md), [web/](web/README.md). `admin/` and `mobile/` come when they are needed.
+
+**Does not belong here:** Shared code (it goes to `libs/`) and documents (they go to `docs/`).
+
+## The starting application
+
+A small application that runs from the first day and shows the patterns to follow. Its first flow has no business meaning:
+
+page -> API -> database row and outbox event (one transaction) -> queue -> worker -> result on the page.
+
+One trace ID goes all the way. Every table and every job carries `tenant_id`. The sample is called `ping`; delete it once real modules exist.
+
+A second part of the same sample, `stock`, shows limited stock and money: holds that end, a fake payment provider behind an adapter, switches and settings. It has no page.
+
+## Start, test, stop
+
+You need Docker with Compose v2. Run everything from the root of the project.
+
+| To | Run |
+|---|---|
+| Install and start everything | `docker compose up --build --wait` |
+| Open the page | `http://127.0.0.1:47810` |
+| Check the running stack from the outside, page in a browser included | `bash scripts/app/flow-test.sh` |
+| Check that no job is lost in outages (about five minutes) | `bash scripts/app/outage-test.sh` |
+| Lint, type check, tests, border check | `docker compose run --rm --build tools` |
+| Run one test file | `docker compose run --rm --build tools pnpm exec vitest run ping.tenant` |
+| Follow one request, or the error ID a user saw | `node tooling/debug-kit/trace.mjs <id>` (in the template: `node ../debug-kit/trace.mjs <id>`) |
+| See the new warnings and errors | `node tooling/debug-kit/errors.mjs` |
+| List the switches and settings, or change one | `docker compose run --rm --build api node apps/api/dist/set-setting.js [<key> <value> --who <name> --reason <text>]` |
+| Refuse a migration that loses data | `docker compose run --rm --build tools node tooling/patterns/migration-guard.mjs` |
+| Race and load the running stock | see `tooling/patterns/README.md` |
+| See what is healthy | `docker compose ps` |
+| Stop and keep the data | `docker compose down` |
+| Stop and delete the data | `docker compose down --volumes` |
+
+No settings file is needed: every setting has a default for one developer machine.
+
+## Settings
+
+Set one in the shell, or in a file `.env` beside `compose.yaml` that Git ignores. The flow test reads `WEB_PORT` from the shell only.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `WEB_PORT` | `47810` | Port of the page, opened on 127.0.0.1 only |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `app`, `local-only`, `app` | Database of the local stack. They take effect when its volume is first made; the database name is letters, digits, `-` and `_` |
+| `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
+| `QUEUE_PREFIX` | `app` | Prefix of the queue keys |
+| `JOB_CONCURRENCY` | `5` | Jobs one worker runs at a time |
+| `OUTBOX_POLL_MS` | `250` | Wait between two looks at the outbox |
+
+Compose fills the rest for the containers; it matters only when a part runs outside Docker: `DATABASE_URL`, `PGUSER`, `PGPASSWORD`, `VALKEY_URL` (`redis://host:port`), `PORT` (API, 3000), `HEALTH_PORT` (worker, 3001), `TEST_DATABASE_URL` (a database ending in `_test`, which the tests empty).
+
+## Layout
+
+| Folder | Holds |
+|---|---|
+| `apps/api`, `apps/worker`, `apps/web` | The three programs; they only wire modules together |
+| `libs/domain/ping` | The sample module: tables, rules, endpoints, job, and the stock sample |
+| `tooling/patterns` | Migration guard, race test and load test |
+| `libs/contracts/` | Shapes that both sides check: see [libs/contracts](../libs/contracts/README.md) |
+| `libs/kernel/backend/platform` | Trace, tenant, log, the client log address, errors, outbox, jobs, health |
+| `infra/docker`, `infra/caddy` | Images, the local stack and its web server |
+| `tooling/eslint`, `scripts/app` | The border, provider and log rules and the checks of the stack |
+
+The page takes its look from `design/ak-default/exports/`: style sheets, fonts and icons, by path from `apps/web/angular.json` and `infra/docker/Dockerfile`. Nothing of it is copied into the code.
+
+## Common faults
+
+| You see | Cause and first step |
+|---|---|
+| `port is already allocated` | Another program has the port: set `WEB_PORT` |
+| The database refuses the password | The volume keeps the first password: `docker compose down --volumes` (deletes the data) |
+| `ERR_PNPM_OUTDATED_LOCKFILE` in a build | A `package.json` changed without the lockfile: `docker compose run --rm --user "$(id -u):$(id -g)" lock`, commit `pnpm-lock.yaml` |
+| `ERR_PNPM_IGNORED_BUILDS` | A new package wants to run a script while it installs: read it, then decide in `pnpm-workspace.yaml` |
+| A lint error with "How to fix" | A module border was crossed: the message says what to do |
+| A check stays "Waiting" | `docker compose logs worker`. An event waits in the outbox until the worker and the queue are back. A job is tried for more than six minutes; then, or when its worker died with it twice, the check becomes "Failed" |
+| A change does not show | Add `--build` |
+
+## A test that fails sometimes
+
+Do not change the product code before you have seen the fault. Run the one test until it fails:
+
+```bash
+docker compose build tools && (
+  for i in $(seq 30); do echo "run $i"; docker compose run --rm tools pnpm exec vitest run ping.tenant || exit "$?"; done
+)
+```
+
+The command ends with an error when the build or one run fails, and your shell stays open (`echo $?` shows the code). Run the whole command again after every change of the code, so that the image is built again. When all 30 runs pass, run the whole suite in the loop (leave the name out): the fault may need another test beside it. The output of the failed run says what was expected and what came. Look at what differs between a good and a bad run: order, time, data left by another test. Then write down one possible cause, test it, and only then repair it. A retry or a longer wait only hides the fault. With an agent, ask for the skill `ak-debug`.
+
+## Not set up yet
+
+Sign-in and permissions (every request is served, for the one tenant), a database role of its own for the API and the worker (they connect as the owner, a superuser, which row-level security does not bind: add the role before any policy), TLS and a production setup, OpenAPI, row-level security for many tenants, OpenTelemetry spans and metrics, an error tool with source maps, alerts and CI. Do not put this stack on a network that others can reach.

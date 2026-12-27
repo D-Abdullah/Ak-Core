@@ -1,0 +1,27 @@
+# A local view of logs, traces, metrics and dashboards: one container with OpenTelemetry, Loki, Tempo,
+# Prometheus and Grafana. For development only. One shared instance for the machine; each project and worktree
+# marks what it sends with its name. It listens on this machine alone, and everything that reads it may only read.
+#
+#   docker compose -f tooling/debug-kit/stack.compose.yaml up -d --wait
+#
+# The image is large (about 1 GB). `trace` and `errors` do not need it: they read the logs themselves.
+name: debug-stack
+
+services:
+  lgtm:
+    # Newest stable tag and its digest, from the registry of Docker Hub on 2026-12-25.
+    image: grafana/otel-lgtm:0.44.0@sha256:9fe7517699e00adb1573b52f5c6217813b1360090629e1f115e2d9f5721a53a2
+    ports:
+      # Grafana
+      - "127.0.0.1:${DEBUG_GRAFANA_PORT:-47830}:3000"
+      # OTLP over HTTP, where export-otlp.mjs sends
+      - "127.0.0.1:${DEBUG_OTLP_PORT:-47831}:4318"
+    environment:
+      # Without a sign-in a visitor can look, and cannot change anything.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - debug-data:/data
+
+volumes:
+  debug-data:

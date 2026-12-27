@@ -2,7 +2,7 @@
   - paragraph: لوحة الأوامر
   - dialog "لوحة الأوامر":
     - combobox "ابحث عن صفحة أو إجراء أو طلب" [expanded]: فات
-    - text: Esc
+    - button "إغلاق"
     - listbox "النتائج":
       - group "الصفحات":
         - text: الصفحات
@@ -22,11 +22,17 @@
         - text: الطلبات
         - option "REQ-2026-004812 · فاتورة ‏24,300.00 ¤"
     - text: ↑ ↓ للتنقل Enter للفتح Esc للإغلاق
+  - dialog "لوحة الأوامر":
+    - combobox "ابحث عن صفحة أو إجراء أو طلب" [expanded]: عقد التوريد
+    - button "إغلاق"
+    - status: لا توجد صفحة أو إجراء بهذا الاسم.
+    - listbox "النتائج":
+      - option "ابحث في كل الطلبات عن «عقد التوريد»"
 - region "English":
   - paragraph: Command palette
   - dialog "Command palette":
     - combobox "Search pages, actions or requests" [expanded]: inv
-    - text: Esc
+    - button "Close"
     - listbox "Results":
       - group "Pages":
         - text: Pages
@@ -46,3 +52,9 @@
         - text: Requests
         - option "REQ-2026-004812 · Invoice ¤24,300.00"
     - text: ↑ ↓ to move Enter to open Esc to close
+  - dialog "Command palette":
+    - combobox "Search pages, actions or requests" [expanded]: supply contract
+    - button "Close"
+    - status: No page or action has this name.
+    - listbox "Results":
+      - option "Search all requests for “supply contract”"
