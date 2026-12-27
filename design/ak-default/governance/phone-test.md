@@ -58,7 +58,7 @@ Write `ok` or a few words about what is wrong. A screenshot helps.
 
 Done by the owner on 2026-12-27 on an iPhone and an Android phone, acceptable on both; there are small points that the owner did not describe, they do not hold the release; models, system versions and a result per page were not noted. No screen reader was used.
 
-The phone test was before all of the last look changes, and these were tried in Chromium only, not in Safari or Firefox and not on a phone. The owner looked at before and after pictures of the ten look fixes and approved them on 2026-12-27. The look changes of the last four points were made after that and were shown to the owner as pictures on 2026-12-28.
+The phone test was before all of the last look changes, and these were tried in Chromium only, not in Safari or Firefox and not on a phone. The owner looked at before and after pictures of the ten look fixes and approved them on 2026-12-27. The look changes of the last four points were made after that; the owner looked at before and after pictures of them and approved them on 2026-12-28.
 
 | Part | iPhone, Arabic | iPhone, English | Android, Arabic | Android, English |
 |---|---|---|---|---|
