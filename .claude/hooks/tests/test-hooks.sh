@@ -238,7 +238,7 @@ node -e "process.env.HOME"
 codex --version
 codex exec --help
 codex --profile ak-review --help
-tooling/agents/run-codex-review.sh origin/main x
+tooling/agents/run-codex-review.sh pack .scratch/pack
 git log --oneline
 sha256sum -c list
 find . -name "*.md" -type f
@@ -350,6 +350,23 @@ done < <(jq -r '.hooks[][].hooks[].command' "$ROOT/.claude/settings.json")
 jq -e --slurpfile want "$ROOT/tooling/session/settings-hooks.json" \
   '.hooks as $have | $want[0].hooks | to_entries | all(.key as $k | .value - $have[$k] == [])' "$ROOT/.claude/settings.json" >/dev/null \
   && ok || ko "settings.json lacks a hook line of tooling/session/settings-hooks.json"
+# CR-049: a guard that is only taken out of the settings fails here, in AK-Core and in a project copy
+while read -r event tool script; do
+  jq -e --arg e "$event" --arg t "$tool" --arg s "\"\$CLAUDE_PROJECT_DIR\"/.claude/hooks/$script" \
+    'any(.hooks[$e][]?; ($t == "-" or ((.matcher // "") | split("|") | index($t))) and any(.hooks[]; .type == "command" and .command == $s))' \
+    "$ROOT/.claude/settings.json" >/dev/null && ok || ko "settings.json does not start $script on $event $tool"
+done <<'EOF'
+PreToolUse Bash guard-bash.sh
+PreToolUse Edit guard-paths.sh
+PreToolUse Write guard-paths.sh
+PreToolUse MultiEdit guard-paths.sh
+PreToolUse NotebookEdit guard-paths.sh
+PostToolUse Edit format-and-check.sh
+PostToolUse Write format-and-check.sh
+SessionStart - session-start.sh
+Stop - stop-progress.sh
+PreCompact - checkpoint.sh
+EOF
 
 # --- guards fail closed without jq (review R-04) ---
 nojq="$(mktemp -d)" || exit 1; for b in bash cat dirname git sed tr grep realpath printf; do
