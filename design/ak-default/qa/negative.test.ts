@@ -319,6 +319,12 @@ const CHECKS: (Case | Check)[] = [
       return `${reloads}/${loads}/${resets}`; };
     const got = [await run([]), await run([NETWORK_CHANGED]), await run([NETWORK_CHANGED, NETWORK_CHANGED, NETWORK_CHANGED, NETWORK_CHANGED]), await run(['net::ERR_FAILED'])].join(' ');
     return got === '0/1/0 1/2/1 2/3/2 0/1/0' ? '' : `reloads/loads/resets: ${got}, expected 0/1/0 1/2/1 2/3/2 0/1/0`; } },
+  { id: 'LIC-1', what: 'the licence in the release archive is the licence of the repository', check: () => { const repo = join(ROOT, '..', '..'), archived = join(ROOT, 'LICENSE');
+    // AK-Core keeps it at its root; a project copy has its own licence there and keeps the notice of AK-Core beside its documents
+    const original = existsSync(join(repo, 'tooling', 'copy', 'manifest.json')) ? join(repo, 'LICENSE') : existsSync(join(repo, 'docs', '00-ak-core')) ? join(repo, 'docs', '00-ak-core', 'LICENSE-AK-Core.txt') : null;
+    if (!existsSync(archived)) return 'the design system has no LICENSE';
+    if (!original) return { note: 'SKIPPED: the design system stands alone here, there is nothing to compare with' };
+    return existsSync(original) && readFileSync(original).equals(readFileSync(archived)) ? '' : `LICENSE differs from ${original}, or that file is missing`; } },
   { id: 'APCA-1', what: 'the contrast report holds the APCA values of every pair in every mode', check: () => { const rows = contrastRows(), text = contrastReport(rows);
     const known = [lcOf('#000000', '#ffffff'), lcOf('#ffffff', '#000000')].join(), whole = rows.length >= 100 && rows.every((r) => Object.values(r.lc).filter(Number.isFinite).length === 4 && text.includes(`| ${r.fg} | ${r.bg} |`));
     return known === '106,-107.9' && whole ? '' : `black on white and white on black give ${known} (expected 106,-107.9); ${rows.length} rows, ${whole ? 'all' : 'not all'} whole`; } },
