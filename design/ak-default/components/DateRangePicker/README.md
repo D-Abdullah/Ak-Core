@@ -25,6 +25,7 @@ One component for a period: presets first, two typed fields, one calendar showin
 | --- | --- |
 | range | Start/end filled, days between selected tint. |
 | end before start | Prevented; second click before start becomes the new start. |
+| CSS zoom | Known limit: under the CSS property zoom (above 1, not the zoom of the browser) a tall calendar that the browser centres runs above and below the screen. Place it beside its control with position-area, or cap a centred one with a class of your own: `.your-class[popover] { max-block-size: calc(100% - var(--space-16)); }`. |
 
 **Accessibility** — Role: group + dialog with grid Keyboard: As DatePicker; Enter sets start then end. Screen reader: Range length echoed in the hint ("5 days").
 

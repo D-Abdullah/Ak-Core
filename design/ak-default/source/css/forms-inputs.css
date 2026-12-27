@@ -13,7 +13,7 @@
 
 /* ── Number stepper ── */
 .ak-numstep { display: inline-flex; align-items: stretch; padding: 0; overflow: clip; overflow-clip-margin: border-box; inline-size: auto; max-inline-size: 100%; } /* clipped at the border edge, so the buttons' hit area spans the full control height */
-.ak-numstep > input { text-align: center; font-variant-numeric: tabular-nums; inline-size: calc(var(--space-40) + var(--space-16)); flex: 0 1 auto; } /* 1.0.1: in a narrow place the number gives way, not the buttons */
+.ak-numstep > input { text-align: center; font-variant-numeric: tabular-nums; inline-size: calc(var(--space-40) + var(--space-16) + (var(--ak-field-text, var(--density-text-body)) - var(--density-text-body)) * 3); flex: 0 1 auto; } /* 1.0.1: in a narrow place the number gives way, not the buttons */
 .ak-numstep > button { all: unset; display: grid; place-items: center; flex: none; inline-size: var(--density-control-height); color: var(--color-text-primary); cursor: pointer; }
 .ak-numstep > button:first-child { border-inline-end: var(--border-width-hairline) solid var(--color-border-default); }
 .ak-numstep > button:last-child { border-inline-start: var(--border-width-hairline) solid var(--color-border-default); }
@@ -24,7 +24,7 @@
 /* ── Phone input ── */
 .ak-phone { padding-inline-start: 0; }
 .ak-phone__country { all: unset; display: inline-flex; align-items: center; gap: var(--space-4); align-self: stretch; padding-inline: var(--density-control-padding-inline) var(--space-inset-sm);
-  border-inline-end: var(--border-width-hairline) solid var(--color-border-default); color: var(--color-text-primary); font-family: var(--font-text); font-size: var(--density-text-body); cursor: pointer; white-space: nowrap; }
+  border-inline-end: var(--border-width-hairline) solid var(--color-border-default); color: var(--color-text-primary); font-family: var(--font-text); font-size: var(--ak-field-text, var(--density-text-body)); cursor: pointer; white-space: nowrap; }
 .ak-phone__country:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
 .ak-phone__country:focus-visible { box-shadow: inset 0 0 0 var(--border-width-focus) var(--color-focus-ring); }
 .ak-phone__country .ak-icon { --density-icon-size: var(--size-icon-sm); color: var(--color-text-muted); }

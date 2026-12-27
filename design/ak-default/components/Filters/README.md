@@ -27,6 +27,7 @@ Filter button with a neutral active count, removable filter chips, Clear filters
 | no results | Table no-results with "Clear filters". |
 | long value | Chip label ends in an ellipsis with the full value in title and in the remove button name; the remove button never leaves the screen. |
 | touch density | The chip is 44 px tall (48 px in APP) and its remove button fills the chip end: a hit area of the same size that never overlaps a neighbouring chip or button. |
+| CSS zoom | Known limit: under the CSS property zoom (above 1, not the zoom of the browser) a tall panel that the browser centres runs above and below the screen. Place it beside its control with position-area, or cap a centred one with a class of your own: `.your-class[popover] { max-block-size: calc(100% - var(--space-16)); }`. |
 
 **Accessibility** — Role: group + dialog Keyboard: Panel: Tab through, Escape closes to the button. Screen reader: Result count announced without moving focus.
 

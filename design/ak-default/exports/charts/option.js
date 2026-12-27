@@ -69,6 +69,18 @@ function tooltip(spec, params, rtl) {
   return box;
 }
 
+// The room that the value axis takes: its widest number and the space to the plot, and at least 48 px. The numbers are the round
+// ones that the library chooses for about five steps from zero, or from the lowest value, to the highest one.
+function axisRoom(spec, measure) {
+  const values = spec.series.flatMap((s) => s.values).filter((v) => !missing(v));
+  const low = Math.min(0, ...values), high = Math.max(0, ...values), rough = (high - low) / 5;
+  if (!(rough > 0)) return 48;
+  const size = 10 ** Math.floor(Math.log10(rough)), part = rough / size;
+  const step = size * (part < 1.5 ? 1 : part < 2.5 ? 2 : part < 4 ? 3 : part < 7 ? 5 : 10);
+  const ends = [Math.floor(low / step), Math.ceil(high / step)].map((n) => Number((n * step).toPrecision(12)));
+  return Math.max(48, ...ends.map((v) => Math.ceil(measure(formatValue({ ...spec, decimals: 0 }, v))) + 8));
+}
+
 /**
  * The ECharts option of one chart.
  * view.rtl: the categories and the axes run from right to left. view.still: no animation. view.decal: patterns on top of colours.
@@ -110,16 +122,22 @@ export function buildOption(spec, theme, view = {}) {
   }
 
   const spark = spec.type === 'sparkline', bar = spec.type === 'bar';
-  const labelled = bar && spec.series.length === 1; // every bar carries its value, so there is no value axis
   const line = { color: theme.axis, width: theme.gridWidth };
-  // Names that are wider than their place are turned, so that none of them is left out. When even turned names would cover each
-  // other (a month of days on a phone), the library names every second or third one, and the table holds them all.
   // A turned name has a longest length, so that it does not take the height of the plot: the tooltip, the status and the table say all of it.
   // The picture is written left to right, so a mark after the ellipsis keeps it at the end of an Arabic name, not before its first word.
   const names = spec.categories.map((name, i) => String(spec.shortCategories?.[i] || name));
   const measure = view.textWidth ?? ((label) => label.length * theme.fontSize * 0.6);
-  const place = view.width ? (view.width - 16 - (labelled ? 0 : 48)) / names.length : Infinity;
-  const turned = !spark && place >= theme.fontSize * 1.5 && names.some((label) => measure(label) + 8 > place);
+  // Every bar of one series carries its value, and then there is no value axis. All of them or none: only when the widest value,
+  // which is written semibold (up to a tenth wider than the measure), fits the place of one bar with a little room beside it.
+  const labelled = bar && spec.series.length === 1 && (!view.width
+    || spec.series[0].values.every((v) => missing(v) || measure(formatValue(spec, v)) * 1.1 + 4 <= (view.width - 16) / names.length));
+  const place = view.width ? (view.width - 16 - (labelled ? 0 : axisRoom(spec, measure))) / names.length : Infinity;
+  // Names fit level with a little room between them. If they do not, and a name has a line of room, all are turned, so that none
+  // is left out. With less room (a month of days on a phone) every second or third one is named, at even distances: left to itself
+  // the library can take one too many and then hides what overlaps. Without a width or a measure it may still hide a name.
+  const widest = Math.max(...names.map(measure)), fits = widest + 8 <= place, sure = Boolean(view.width && view.textWidth);
+  const turned = !spark && !fits && place >= theme.fontSize * 1.5;
+  const step = sure && fits ? 1 : Math.max(sure ? 2 : 1, Math.ceil(widest * 1.3 / place));
   // With several lines each is also named beside its last value, so that the legend is not the only way to tell them apart.
   // The formatter is a function: as a string, braces in a name would be read as a template.
   const named = (s, i) => {
@@ -137,7 +155,7 @@ export function buildOption(spec, theme, view = {}) {
       type: 'category', data: spec.categories, inverse: rtl, show: !spark, boundaryGap: bar,
       axisLine: { lineStyle: line }, axisTick: { show: false },
       // Short names keep more of the axis named on a phone; the tooltip, the status and the table use the full ones.
-      axisLabel: { ...text, ...(turned ? { interval: 0, rotate: rtl ? -45 : 45, width: Math.min(theme.fontSize * 12, view.width * 0.4), overflow: 'truncate', ellipsis: '…\u200f' } : { hideOverlap: true }), formatter: (value, i) => spec.shortCategories?.[i] || value },
+      axisLabel: { ...text, ...(turned ? { interval: 0, rotate: rtl ? -45 : 45, width: Math.min(theme.fontSize * 12, view.width * 0.4), overflow: 'truncate', ellipsis: '…\u200f' } : sure || step > 1 ? { hideOverlap: !sure, interval: step - 1 } : { hideOverlap: true }), formatter: (value, i) => spec.shortCategories?.[i] || value },
     },
     yAxis: {
       type: 'value', show: !spark && !labelled, position: rtl ? 'right' : 'left', scale: spark,
