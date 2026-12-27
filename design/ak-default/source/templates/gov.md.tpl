@@ -78,13 +78,13 @@ Dates are those recorded in this file and in `governance/qa-report.md`; 0.11.1â€
 
 - Change values only in `source/model.ts`; run `node source/build.ts`; commit generated files with the source change in one change.
 - New semantic or component token: name it by role, add a usage note (when / when not), add its contrast pairs to `source/checks.ts`.
-- A rename or removal needs a deprecation entry below and keeps the old name for one minor version. Exception: the 1.0.0 rows below (see *Deprecations*).
+- A rename or removal needs a deprecation entry below. The old name stays as an alias for at least one minor version and is removed only in a major version. Exception: the 1.0.0 rows below (see *Deprecations*).
 - Never lower a contrast requirement or the CVD gate to make a build pass.
 - Last step of a change, for the maintainer who commits it (a reviewer or an audit changes nothing): stage the files, run `tooling/validators/ds-checksums.sh` from the repository root and commit `SHA256SUMS` with them. `--check` compares without writing.
 
 ## Versioning
 
-Semantic versioning on the whole system. `MAJOR` = a semantic or component token renamed or removed, or a component API break. `MINOR` = new tokens, components or variants. `PATCH` = value tuning that keeps every check passing. A deprecated token stays for one minor version with `$deprecated` (DTCG) and its replacement in its usage note.
+Semantic versioning on the whole system. `MAJOR` = a semantic or component token removed, or renamed without an alias, a brand-layer slot removed or narrowed, or a component API break. `MINOR` = new tokens, components or variants, or a rename that keeps the old name as an alias. `PATCH` = value tuning that keeps every check passing. A deprecated token stays for at least one minor version, until the next major version, with `$deprecated` (DTCG) and its replacement in its usage note.
 
 ## Deprecations
 
