@@ -1,4 +1,6 @@
 > **Historical record** of 2026-12-07, before the restructure. Summary: `ai/prep/INVENTORY.md`.
+>
+> Note 2026-12-27: the three `source-*` page copies in `ai/prep/research/` were removed (see `ai/prep/research/removed-source-pages.md`), and the outputs of `codex debug models` and `codex debug prompt-input` were cut from two files in `ai/prep/evidence/prep-01/`. Sizes and hashes below are of the day of the record.
 
 | Path | Size | sha256 (12) | Tracked | Duplicate of |
 |---|---|---|---|---|
