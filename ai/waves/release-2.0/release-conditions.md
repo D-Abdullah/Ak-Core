@@ -12,7 +12,6 @@ This file approves nothing. `DS/` = `design/ak-default/`, LOG = [ak-default-2.0-
 
 | # | Condition | Source | Why it is open | What closes it |
 |---|---|---|---|---|
-| O-1 | No blocker, major or high finding is open; **accessibility and Arabic or right-to-left findings count as major** | PD-080, PD-156 | The eleven findings known before are settled (PD-187: ten fixed, BL-005 accepted for 2.0.1). Rows BL-096 to BL-099 of [BACKLOG.md](../../BACKLOG.md) carry the same mark and PD-187 does not name them | The owner accepts them by name for 2.0.1, or they are fixed |
 | O-6 | The owner steps are tried on the state that holds the MIT change (T9); `LICENSE` is in the archive and the MIT notice is in the copy | order of the owner, 2026-12-27 | The result of the last trial is not written here yet | to complete: result of the last trial |
 | O-8 | Full QA gate on every card, on the release commit | CR-031 6.1 (2) | Gate 3 passed on an older commit | Comes with the release commit: `ds-qa-round.sh` |
 | O-9 | Two separate reviews of the release commit, by nobody who wrote it | CR-046 rule 5, PD-159 | Needs the release commit | Comes with the release commit |
@@ -22,6 +21,7 @@ This file approves nothing. `DS/` = `design/ak-default/`, LOG = [ak-default-2.0-
 
 | # | Condition | Closed by | Result |
 |---|---|---|---|
+| O-1 | No blocker, major or high finding is open; accessibility and Arabic or right-to-left findings count as major (PD-080, PD-156) | PD-187: ten fixed, BL-005 accepted for 2.0.1. BL-096, BL-097 and BL-098: fixed, branch commit `b273c08b`; BL-099 accepted by name for 2.0.1 by the owner on 2026-12-28 ([BACKLOG.md](../../BACKLOG.md)). First review of these fixes: failed, three major findings; one fix pass. BL-102 and BL-103, added after the fixes, carry the same mark and the owner has not named them | to complete: result of the re-check |
 | O-2 | The deprecation and versioning rule has the approved new wording (CR-031 4.1) | `b4d792d7` on `agent/claude/ds2-rel-texts` | met with the join of the release texts |
 | O-3 | The build fails when a component still reads a deprecated name (CR-031 4.2) | `b4d792d7`, cases AL-5 and AL-6 | met with the join of the release texts |
 | O-4 | Every licence of what is published fits MIT (PD-184, PD-185) | PD-188: the contrast report, `apca-w3` and `colorparsley` are removed (`ffe2fd2c`, `7bb621fe`) | met |

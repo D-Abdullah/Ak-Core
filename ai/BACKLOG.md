@@ -1,6 +1,6 @@
 # Backlog at the release of AK Default 2.0.0
 
-Closed before the release and not listed: BL-001, BL-003, BL-004, BL-006 to BL-011 and BL-037 (PD-187; BL-011 did not reproduce, a test was added) and BL-095 (decided by PD-082).
+Closed before the release and not listed: BL-001, BL-003, BL-004, BL-006 to BL-011 and BL-037 (PD-187; BL-011 did not reproduce, a test was added) and BL-095 (decided by PD-082). BL-096, BL-097 and BL-098 are closed too: fixed after PD-187.
 
 This file lists every minor finding and known limit that is still open at the release of AK Default 2.0.0, each once, with a task and a
 target release, as PD-080 asks. It is not the live state ([HANDOFF.md](HANDOFF.md)), not a plan and not an approval. It does not decide
@@ -9,9 +9,8 @@ when an item is done. A finding leaves this file with the commit that fixes it; 
 **Targets.** `2.0.1`: a fix that changes no API and no token. `2.1.0`: needs a change of an API or a token. `Next stage`: with
 AK-Core's next stage (AK0 to AK9 are parked): repository tooling, the project copy, the agent setup and the specification.
 
-**CONFLICT, not resolved here.** BL-096 to BL-099 carry the mark **[A11Y/RTL]** and are not among the findings that PD-187 names.
-PD-080 counts such a finding as major, and PD-156 releases 2.0 with no major finding open. Proposed resolution: before the release
-commit the owner accepts them by name for 2.0.1, as BL-005, or has them fixed first.
+**Settled.** BL-096 to BL-099 carry the mark **[A11Y/RTL]**, which PD-080 counts as major. BL-096, BL-097 and BL-098 are fixed; the owner
+accepted BL-099 by name for 2.0.1 on 2026-12-28. BL-102 and BL-103 were added after that and are not named by the owner.
 
 **State.** "Not re-tried" means the item is taken from its source and was not reproduced when this file was written (2026-12-27). "Read
 in code" means the code was read and still shows it; nothing was run.
@@ -26,10 +25,9 @@ in code" means the code was read and still shows it; nothing was run.
 |---|---|---|---|---|---|
 | BL-002 | Sample cart: typing `25` key by key leaves the total at the price for 2 while the field shows 25 and the range error. A user sees a total that does not fit the field. Read in code (only a valid number changes the total) | Make the total and the field agree while the value is invalid (for example keep the last committed number until the field is left) | A behaviour test types `25` into a field with a maximum of 10 and compares total and field | 2.0.1 | HANDOFF |
 | BL-005 | **[A11Y/RTL]** The Arabic stand-in font, shown until IBM Plex Sans Arabic arrives, is sized only against Noto Sans Arabic on Linux (`DS/exports/fonts/README.md`) | Measure on Android, iOS, macOS and Windows and adjust the fallback | Recorded line widths per system | 2.0.1 | LOG waves 1 to 4 |
-| BL-096 | **[A11Y/RTL]** Text typed into a field does not grow when only the root font size is 200% (it does with the large-text preference) | Let typed text follow the root font size | A behaviour test at a root font size of 200%: the typed text is twice as large | 2.0.1 | HANDOFF (fixes of PD-187) |
-| BL-097 | **[A11Y/RTL]** Arabic emphasis is still faint in some places of `strong`, and other components with weight 600 hide emphasis. Not re-tried | Find the places and give the emphasis a difference that shows | A test compares the computed weight of the emphasis with its surroundings in each place | 2.0.1 | Fixes of PD-187 (BL-004) |
-| BL-098 | **[A11Y/RTL]** A chart of a month of days on a phone skips names on the axis (`DS/exports/charts/option.js`); the table has all | Give a readable form of all days, or say in the chart guide that names are skipped | A chart case at 390 px with 31 days, both languages | 2.0.1 | Fixes of PD-187 (BL-010) |
-| BL-099 | **[A11Y/RTL]** Under CSS `zoom` the list popup and the calendar popup can still leave the screen. Popups without `position-area` (calendar, filter panel, centred by the browser) run 113 to 406 px off it at zoom 1.5 to 2. Old behaviour; no shipped page uses it | Fix the limit under zoom, or name the limit in the guide | Behaviour tests at `zoom: 1.5` and `2` for these popups, or the sentence in the guide | 2.0.1 | Re-check of the fixes of PD-187 |
+| BL-099 | **[A11Y/RTL]** Named limit: under the CSS property `zoom` above 1 (not the zoom of the browser), popups that the browser centres (calendar, filter panel) can run off the screen. Measured from 1.1 to 2: 24 of 192 cases at 1.1 and 1.25, by 14 to 95 px; 113 to 406 px at 1.5 to 2. The guides name the limit and two ways out. Accepted by the owner for 2.0.1 on 2026-12-28 | Keep a centred calendar and filter panel on the screen under `zoom` | Behaviour tests from `zoom: 1.1` to `2` for these popups without the ways out of the guides | 2.0.1 | Re-check of the fixes of PD-187; fixes after PD-187 |
+| BL-102 | **[A11Y/RTL]** Arabic `strong` inside text of weight 700 cannot stand out by weight: 700 is the heaviest font file | Give it a difference that does not need a heavier file, or name the limit in the type guide | A test shows the difference, or the guide has the sentence | 2.0.1 | Fixes after PD-187 (BL-097) |
+| BL-103 | **[A11Y/RTL]** Labels, hints and error messages of fields do not grow when only the root font size is 200% (they do with the large-text preference). Older design; `DS/governance/migration.md` says so | Let these texts follow the root font size | A behaviour test at a root font size of 200%: each of the three is twice as large | 2.0.1 | Fixes after PD-187 (BL-096) |
 | BL-012 | **[A11Y/RTL]** The Arabic text for "running" in the sample application was not read by a native reader | Have it read and correct it | The reading is recorded | Next stage | LOG (T4.16) |
 
 ## B. Design system: components, charts, print, themes
