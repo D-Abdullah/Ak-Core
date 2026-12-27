@@ -9,14 +9,15 @@ Agents do not merge, tag or publish. Run the blocks below yourself. When this re
 |---|---|---|
 | 1 | Owner | Phone test: [phone-test.md](../../../design/ak-default/governance/phone-test.md). Tell the agent the result |
 | 2 | Owner | Say in the session: "The release of AK Default 2.0.0 is approved." |
-| 3 | Agent | Makes the **release commit** on the branch of pull request B, runs `fill.sh` and then the full gate on it, gets it reviewed, pushes it, and tells you its id and where the gate result is |
-| 4 | Owner | Merges pull request B |
+| 3 | Agent | Makes the **release commit** on `agent/claude/ds2-release`, the branch of the release pull request, runs `fill.sh` and then the full gate on it, gets it reviewed, pushes it, and tells you its id and where the gate result is |
+| 4 | Owner | Merges the release pull request with a **merge commit**: a squash or a rebase would leave the reviewed release commit out of the history of `main` |
 | 5 | Owner | Runs blocks 0, 1 and 2 |
 | 6 | Agent | Checks the published release, writes it into the records and changes `STATUS.md`, which says "approved, not published yet" until then |
 
 The approval comes **before** the merge. The build compares the record in `source/tokens/release.ts` with the row in `ai/DECISIONS.md`, both
-must be in the tagged commit, and no agent merges. So one merge of yours brings them to `main`. If pull request B is already merged, the agent
-puts the release commit into a small second pull request, you merge that one, and the rest is the same.
+must be in the tagged commit, and no agent merges. So one merge of yours brings them to `main`. Pull request 35 was merged before the release
+commit existed. The release pull request takes its place and brings the last fixes, the MIT License, the release texts and the release commit.
+The tag goes on the merge commit that GitHub makes, not on the release commit; block 1 checks that both hold the same files outside `ai/`.
 
 ### What the release commit holds (step 3, for the agent)
 
@@ -67,8 +68,8 @@ tells the same result.
    release commit and end with `overall=PASS`. `AK_DS_ALLOW_DIRTY=1` is no way around a refusal: such a run is a draft and no evidence.
 5. Add the result in a **later commit**, which changes nothing outside `ai/evidence-staging/`. Block 1 allows differences below `ai/`, but not in
    `ai/DECISIONS.md` and not in the release notes.
-6. Independent review of the release commit and of the gate result. Then push to the branch of pull request B, and tell the owner the id of the
-   release commit and where the gate result is.
+6. Independent review of the release commit and of the gate result. Then push to the branch of the release pull request, and tell the owner the id
+   of the release commit and where the gate result is.
 7. A fix that changes anything outside `ai/`, `ai/DECISIONS.md` or the release notes makes a **new release commit**: steps 1 to 3 and 6 again,
    and steps 4 and 5 too if it changes `DS/`. Without a change of `DS/` the gate result stays valid: the tested files are the same.
 

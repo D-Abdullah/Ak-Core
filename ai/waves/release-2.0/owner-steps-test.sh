@@ -241,7 +241,9 @@ done
 [[ -z "$(git -C "$W/src" status --porcelain)" ]] || { echo "the list has no commit" >&2; exit 2; }
 REL="$(git -C "$W/src" rev-parse HEAD)"
 git init -q --bare -b main "$W/origin.git"
-git -C "$W/src" push -q "$W/origin.git" "$REL:refs/heads/main" || exit 2
+# main is what GitHub makes of the pull request: a merge commit, with the old main first and the release commit second.
+MAIN="$(git -C "$W/src" commit-tree "$REL^{tree}" -p "$BASE" -p "$REL" -m "test: the merge of the pull request")" || exit 2
+git -C "$W/src" push -q "$W/origin.git" "$MAIN:refs/heads/main" || exit 2
 
 # ── Results. In a mutation run the first failing case ends the run of that mutant.
 pass=0; fail=0; SH=all; T=""; RC=0; MUT_STEP=""; MUT_EDIT=""; MUTANT=""
@@ -358,7 +360,7 @@ add_commit() { # <path> <text> [replace]: one more commit on main of origin
   git -C "$g" update-ref refs/heads/main "$c"
 }
 signed_tag() { # <repository> <name> <key> [target]
-  git -C "$1" -c gpg.format=ssh -c user.signingkey="$3.pub" tag -f -s "$2" -m test "${4:-$REL}" > /dev/null
+  git -C "$1" -c gpg.format=ssh -c user.signingkey="$3.pub" tag -f -s "$2" -m test "${4:-$MAIN}" > /dev/null
 }
 decoy() { # a rule that sends the address of AK-Core, or of the copy, to another repository
   cp -a "$T/origin.git" "$T/decoy-$DUMMY.git"; rm -f "$T/decoy-$DUMMY.git/hooks/pre-receive"
@@ -434,6 +436,9 @@ cases_0() {
 good_0() {
   setup "" --work; add_commit ai/HANDOFF.md x; run 0
   check "0: good: pulls main and fills the blocks" 'done_ 0' "grep -q 'REL=$REL' $T/repo/.scratch/release-2.0/owner-release.md"
+  setup "" --work; git -C "$T/repo" reset -q --hard "$BASE"; run 0
+  check "0: good: main here is from before the merge" 'done_ 0' "[[ \$(git -C $T/repo rev-parse main) == $MAIN ]]" \
+    "grep -q 'REL=$REL' $T/repo/.scratch/release-2.0/owner-release.md"
 }
 
 # ── Step 1: check, sign, push the tag.
@@ -523,7 +528,7 @@ cases_1a() { # what a later decision says, after step 1 stopped at it
 good_1() {
   setup; run 1
   check "1: good: signs and pushes the tag" 'done_ 1' there "git -C $T/origin.git cat-file tag $TAG | grep -q 'BEGIN SSH SIGNATURE'" \
-    "[[ \$(git -C $T/origin.git rev-parse '$TAG^{commit}') == $REL ]]"
+    "[[ \$(git -C $T/origin.git rev-parse '$TAG^{commit}') == $MAIN ]]"
   run 1; check "1: a second run" stopped "at 'test -z' $TAG"
   setup; add_commit ai/HANDOFF.md x; run 1; check "1: main moved in the records only: allowed" 'done_ 1' there
   setup; add_commit ai/DECISIONS.md '| PD-901 | 2027-01-03 | A later decision. | t |'
