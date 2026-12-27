@@ -180,7 +180,7 @@ Every business rule in `AK-CORE-BRS.md` §7 is enforced by at least one capabili
 | BR-04 | CAP-01, CAP-04 | FEAT-14 | AIS-02, FR-009 | — |
 | BR-05 | CAP-04 | FEAT-14 | FR-009, FR-012 | — |
 | BR-06 | CAP-01 | FEAT-03 | FR-023 | — |
-| BR-07 | CAP-01 | FEAT-02, FEAT-03 | FR-020 | *gap*: the license statement is an inspection item of the Client Proposal template; no dedicated FR |
+| BR-07 | CAP-01 | FEAT-02, FEAT-03 | FR-020 | *gap*: the statement of the MIT License and of the client's own rights is an inspection item of the Client Proposal template; no dedicated FR |
 | BR-08 | CAP-04, CAP-14 | FEAT-12, FEAT-46 | FR-018, FR-085, FR-172 | — |
 | BR-09 | CAP-12 | FEAT-42 | FR-221 | — |
 | BR-10 | — | — | SRS §9 (unnumbered) | *gap*: needs an ID-bearing requirement |

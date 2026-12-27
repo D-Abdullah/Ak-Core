@@ -684,6 +684,55 @@ test('a project does not get the prompt and schema of a review without a pack, w
   assert.deepEqual(manifest.copy.map((c) => c.from).filter((from) => from.startsWith('agent-kit/')), []);
 });
 
+const NOTICE = 'docs/00-ak-core/LICENSE-AK-Core.txt';
+const withNotice = ({ manifest, put: p }) => {
+  p('LICENSE', 'MIT License\n');
+  manifest.copy.push({ from: 'LICENSE', to: NOTICE });
+  manifest.check.mustHold = [{ path: NOTICE, sameAs: 'LICENSE' }];
+};
+
+describe('the licence notice of AK-Core in a copy', () => {
+  const made = (change = withNotice) => { const root = source(change); const r = make(root); assert.equal(r.status, 0, r.stderr); return { root, folder: r.folder }; };
+  const fails = ({ root, folder }, words) => { const c = check(folder, root); assert.equal(c.status, 1, c.stdout); assert.match(c.stderr, words); };
+
+  test('a copy with the notice passes', () => {
+    const { root, folder } = made();
+    const c = check(folder, root);
+    assert.equal(c.status, 0, c.stderr);
+  });
+
+  test('a copy without the notice fails', () => {
+    const copy = made();
+    fs.rmSync(path.join(copy.folder, NOTICE));
+    fails(copy, /notice: docs\/00-ak-core\/LICENSE-AK-Core\.txt: missing/);
+  });
+
+  test('a changed notice fails', () => {
+    const copy = made();
+    fs.appendFileSync(path.join(copy.folder, NOTICE), 'All rights reserved.\n');
+    fails(copy, /notice: .*is not the text of LICENSE/);
+  });
+
+  test('a manifest that leaves the notice out, or changes its text on the way, fails', () => {
+    fails(made((s) => { withNotice(s); s.manifest.copy.pop(); s.manifest.leave[0].paths.push('LICENSE'); }), /notice: .*missing/);
+    fails(made((s) => { withNotice(s); s.manifest.edits = [{ in: NOTICE, find: 'MIT', with: 'No' }]; }), /notice: .*is not the text of LICENSE/);
+  });
+
+  test('a copy that holds APCA code fails', () => {
+    const rules = JSON.parse(fs.readFileSync(path.join(here, 'manifest.json'), 'utf8')).check.mustNotContain;
+    for (const code of ['export function apca(a, b) {}\n', 'const y = 0.2126729 * r;\n', "import { calcAPCA } from 'apca-w3';\n"]) {
+      const copy = made((s) => { s.put('design/ak-default/source/color.ts', code); s.manifest.check.mustNotContain = rules.filter((r) => r.path.startsWith('design/**')); });
+      fails(copy, /folders: design\/ak-default\/source\/color\.ts: holds/);
+    }
+  });
+
+  test('the manifest of AK-Core gives every copy the notice', () => {
+    const { copy, check: rules } = JSON.parse(fs.readFileSync(path.join(here, 'manifest.json'), 'utf8'));
+    assert.equal(copy.find((c) => c.from === 'LICENSE')?.to, NOTICE);
+    assert.deepEqual(rules.mustHold, [{ path: NOTICE, sameAs: 'LICENSE' }]);
+  });
+});
+
 test('the checksum list is in the byte order of the paths, as ds-checksums.sh writes it', () => {
   const list = checksumList([['b', Buffer.from('2')], ['B', Buffer.from('1')], ['a/c', Buffer.from('3')]]);
   assert.deepEqual(list.trim().split('\n').map((l) => l.split('  ')[1]), ['B', 'a/c', 'b']);

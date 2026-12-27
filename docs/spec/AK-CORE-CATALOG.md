@@ -99,7 +99,7 @@ skill:
   permissionProfile: read-only        # read-only | docs-write | task-write | release
   risk: medium
   evaluations: { positive: [], negative: [], taskCases: [] }
-  provenance: { source_url: null, upstream_version: null, license: Internal, last_verified_at: null }
+  provenance: { source_url: null, upstream_version: null, license: MIT, last_verified_at: null }
   owner: ak-core
   lastReviewed: null
   evidenceRefs: []
