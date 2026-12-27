@@ -115,6 +115,7 @@ export function buildOption(spec, theme, view = {}) {
   // Names that are wider than their place are turned, so that none of them is left out. When even turned names would cover each
   // other (a month of days on a phone), the library names every second or third one, and the table holds them all.
   // A turned name has a longest length, so that it does not take the height of the plot: the tooltip, the status and the table say all of it.
+  // The picture is written left to right, so a mark after the ellipsis keeps it at the end of an Arabic name, not before its first word.
   const names = spec.categories.map((name, i) => String(spec.shortCategories?.[i] || name));
   const measure = view.textWidth ?? ((label) => label.length * theme.fontSize * 0.6);
   const place = view.width ? (view.width - 16 - (labelled ? 0 : 48)) / names.length : Infinity;
@@ -136,7 +137,7 @@ export function buildOption(spec, theme, view = {}) {
       type: 'category', data: spec.categories, inverse: rtl, show: !spark, boundaryGap: bar,
       axisLine: { lineStyle: line }, axisTick: { show: false },
       // Short names keep more of the axis named on a phone; the tooltip, the status and the table use the full ones.
-      axisLabel: { ...text, ...(turned ? { interval: 0, rotate: rtl ? -45 : 45, width: Math.min(theme.fontSize * 12, view.width * 0.4), overflow: 'truncate', ellipsis: '…' } : { hideOverlap: true }), formatter: (value, i) => spec.shortCategories?.[i] || value },
+      axisLabel: { ...text, ...(turned ? { interval: 0, rotate: rtl ? -45 : 45, width: Math.min(theme.fontSize * 12, view.width * 0.4), overflow: 'truncate', ellipsis: '…\u200f' } : { hideOverlap: true }), formatter: (value, i) => spec.shortCategories?.[i] || value },
     },
     yAxis: {
       type: 'value', show: !spark && !labelled, position: rtl ? 'right' : 'left', scale: spark,
