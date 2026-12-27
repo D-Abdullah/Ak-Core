@@ -38,6 +38,8 @@
     { "from": "tooling/copy/replace/validators-README.md", "to": "tooling/validators/README.md" },
     { "from": "tooling/copy/replace/scan-secrets.allow.json", "to": "tooling/validators/scan-secrets.allow.json" },
 
+    { "from": "LICENSE", "to": "docs/00-ak-core/LICENSE-AK-Core.txt" },
+
     { "from": "docs/standards/" },
     { "from": "docs/adr/ADR-0022-ak-default-typefaces.md", "to": "docs/00-ak-core/adr/ADR-0022-ak-default-typefaces.md" },
     { "from": "docs/adr/ADR-0023-ak-default-motion-and-chart-tokens.md", "to": "docs/00-ak-core/adr/ADR-0023-ak-default-motion-and-chart-tokens.md" },
@@ -56,7 +58,7 @@
     { "reason": "the records of AK-Core: state, decisions, problems, reviews, waves and the pre-stage", "paths": ["ai/"] },
     { "reason": "the specification, the changes to it, research and handovers of AK-Core", "paths": ["docs/spec/", "docs/change-requests/", "docs/research/", "docs/handoffs/", "docs/README.md", "docs/STRUCTURE.md"] },
     { "reason": "a decision about unattended runs of AK-Core, which the copy does not get", "paths": ["docs/adr/ADR-0025-isolated-environment-for-unattended-runs.md"] },
-    { "reason": "the entry files of AK-Core; the edition and the tree bring their own", "paths": ["AGENTS.md", "CLAUDE.md", "README.md", "STATUS.md", "LICENSE", "SECURITY.md", "CHANGELOG.md", ".gitignore", "design/README.md", "tooling/README.md"] },
+    { "reason": "the entry files of AK-Core; the edition and the tree bring their own", "paths": ["AGENTS.md", "CLAUDE.md", "README.md", "STATUS.md", "NOTICE.md", "SECURITY.md", "CHANGELOG.md", ".gitignore", "design/README.md", "tooling/README.md"] },
     { "reason": "read for the origin note", "paths": ["VERSION"] },
     { "reason": "replaced by the hooks of the edition", "paths": [".claude/hooks/session-start.sh", ".claude/hooks/stop-progress.sh", ".claude/hooks/checkpoint.sh", ".claude/hooks/protected-paths.conf"] },
     { "reason": "names the owner of AK-Core; a private repository on the free plan has no code owner rules", "paths": [".github/CODEOWNERS"] },
@@ -233,7 +235,13 @@
       ".claude/worktrees/**", ".scratch/**", "**/node_modules/**", "ai/prep/**", "ai/waves/ak-default*", "ai/evidence-staging/**",
       "docs/spec/**", "docs/change-requests/**", "design/ak-default/qa/gate-contrast.ts", "design/ak-default/qa/results/contrast-apca.md"
     ],
-    "mustNotContain": [{ "path": "design/ak-default/qa/package.json", "text": "apca-w3" }, { "path": "design/ak-default/qa/package-lock.json", "text": "apca-w3" }],
+    "mustNotContain": [
+      { "path": "design/ak-default/qa/package.json", "text": "apca-w3" },
+      { "path": "design/ak-default/qa/package-lock.json", "text": "apca-w3" },
+      { "path": "design/**/*.ts", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"]apca-w3['\"]" },
+      { "path": "design/**/*.mjs", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"]apca-w3['\"]" }
+    ],
+    "mustHold": [{ "path": "docs/00-ak-core/LICENSE-AK-Core.txt", "sameAs": "LICENSE" }],
     "onlyReadme": ["ai/evidence", "ai/runs", "ai/reviews"]
   }
 }

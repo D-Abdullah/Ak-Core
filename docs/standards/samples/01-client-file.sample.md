@@ -67,8 +67,9 @@ in drafts are provisional until Example Workshop confirms them (see "What we nee
 ## Foundation and ownership
 
 Example Workshop owns the project code, its data, its brand and its design. The foundation that Example
-Provider builds on is licensed to Example Workshop for ever, with its source. The code and the rights are
-handed over at the end: everything finished, live, and the final payment recorded.
+Provider builds on is open source under the MIT License: Example Workshop receives it with its source, may use
+and change it, and keeps its licence notice with it. The code and the rights are handed over at the end:
+everything finished, live, and the final payment recorded.
 [Legal review of licence and handover: open. This file is not signed before it is closed]
 
 ## How we work

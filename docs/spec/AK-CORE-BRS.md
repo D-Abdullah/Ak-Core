@@ -154,7 +154,7 @@ Capability packs (`AK-CORE.md` Part 10): multi-tenancy activation, booking, tick
 | BR-04 | Nothing is "done" without stored evidence | Test report saved under `ai/evidence/` | None |
 | BR-05 | The owner approves at the end of every phase, at design approval and before production | Phase summary presented inside Claude Code | Data-model freeze is automated with two independent reviews |
 | BR-06 | Client documents never show internal tooling detail, developer fees or maintenance terms unless the owner adds them | — | Owner decision per client |
-| BR-07 | AK-Core remains the owner's property; clients receive a permanent license to use it inside their product | Stated in every client proposal | The contract may specify source delivery |
+| BR-07 | AK-Core is open source under the MIT License, the whole repository, for good; the code, data and brand of a client stay with the client | Every client proposal states both | None for AK-Core; the contract decides the delivery of the client's own code |
 | BR-08 | A gated module, a pack or a tool is adopted only with a justifying requirement ID and, for tools, the adoption scorecard; core-mandatory modules need an ADR to be disabled | Graphify stays `TRIAL` until measured | None |
 | BR-09 | Legal and tax statements are guidance and must be confirmed by the client's counsel | Market profile checklist | None |
 | BR-10 | Real client data never enters development tools or AI prompts during build | Demo data generator used instead | Production support with explicit owner approval and masking |
@@ -168,8 +168,8 @@ Capability packs (`AK-CORE.md` Part 10): multi-tenancy activation, booking, tick
 
 | Entity | Owner | Sensitivity | Retention |
 |---|---|---|---|
-| AK-Core specification, templates, prompts, registries | Owner | Internal (proprietary) | Permanent, versioned |
-| Kernel source code | Owner | Internal (proprietary, licensed to clients per project) | Permanent, versioned |
+| AK-Core specification, templates, prompts, registries | Owner | Public (MIT License) | Permanent, versioned |
+| Kernel source code | Owner | Public (MIT License) | Permanent, versioned |
 | Lessons and metrics across projects | Owner | Internal; no client personal data | Permanent |
 | Evidence and approval records inside projects | Owner and client | Internal | Life of project + warranty |
 | Tool measurements and registry history | Owner | Internal | Permanent |
@@ -217,7 +217,7 @@ Capability packs (`AK-CORE.md` Part 10): multi-tenancy activation, booking, tick
 
 ## 12. Market, legal and licensing responsibilities
 
-- AK-Core licensing: proprietary to the owner; client license terms defined per contract (BR-07). Generic modules remain reusable by the owner; client-specific adaptations belong to the client project and are never harvested with client data or rules.
+- AK-Core licensing: open source under the MIT License (BR-07, PD-184). The code, data and brand of a client stay with the client, and a lawyer of the client's market checks a client contract before first use. Generic modules remain reusable by the owner; client-specific adaptations belong to the client project and are never harvested with client data or rules.
 - Third-party licenses: every dependency's license recorded in SBOMs; copyleft licenses require an ADR before use in the kernel; external skills are used within their licenses and never redistributed beyond them.
 - Data protection: AK-Core itself stores no client personal data; projects follow market profiles (eg, sa, ae, eu, uk).
 - AI tooling: telemetry and cloud routing of third-party tools disabled where configurable; tools that send code or task text to third parties are deferred or restricted (BR-11).
