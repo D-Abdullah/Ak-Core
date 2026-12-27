@@ -641,7 +641,7 @@ Date: 2026-12-20. Author: Claude (plan task A3). Status: APPROVED by the owner 2
 
 ## 21. 2.0.0: final review and gate
 
-Date: 2026-12-26. Author: Claude (plan tasks T5.2 to T5.4). Status: APPROVED by the owner 2026-12-27 (PD-186). Release bar (PD-156, PD-080): no blocker, major or high finding open, and every open minor finding has a task and a target release. Three findings that count as major are open, accepted by the owner by name for 2.0.1: BL-099 (PD-190), BL-102 and BL-103 (PD-191). Evidence: `ai/evidence-staging/ds-2.0.0/`.
+Date: 2026-12-26. Author: Claude (plan tasks T5.2 to T5.4). Status: APPROVED by the owner 2026-12-27 (PD-186). Release bar (PD-156, PD-080): no blocker, major or high finding open, and every open minor finding has a task and a target release. Four findings that count as major are open, accepted by the owner by name for 2.0.1: BL-005 (PD-187), BL-099 (PD-190), BL-102 and BL-103 (PD-191). Evidence: `ai/evidence-staging/ds-2.0.0/`.
 
 | Item | Result | Where |
 | --- | --- | --- |
