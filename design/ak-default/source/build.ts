@@ -962,7 +962,7 @@ for (const f of existsSync(EXPO_DIR) ? readdirSync(EXPO_DIR) : []) expoBrands[f.
 lintFails.push(...['exports/ak-default.css', 'exports/ak-default-fallback.css'].flatMap((f) => motionProblems(f, out(f))), ...signatureProblems(M.SIGNATURE_MOMENTS, CARD_SOURCES.lint.map((c): [string, string] => [c, out(`components/${c}/preview.html`)])));
 
 // ───────────────────────── markdown fragments → foundations
-const fmt = (r: any, m: M.Mode) => { const x = r.res[m]; if (!x) return '—'; return `${x.ratio.toFixed(2)}${r.kind === 'exempt' ? '' : x.ok ? ' ✓' : ' ✗'} / Lc ${x.lc}`; };
+const fmt = (r: any, m: M.Mode) => { const x = r.res[m]; if (!x) return '—'; return `${x.ratio.toFixed(2)}${r.kind === 'exempt' ? '' : x.ok ? ' ✓' : ' ✗'}`; };
 const kindL: Record<string, string> = { text: 'text ≥ 4.5 (HC ≥ 7)', large: 'large ≥ 3 (HC ≥ 7)', ui: 'UI ≥ 3', deco: `separator ≥ 1.2 (${NAME} floor, ASSUMPTION)`, exempt: 'disabled (exempt)' };
 const FR: Record<string, string> = {
   CONTRAST_EXEMPT: ['| Role | Why it has no contrast pair |', '| --- | --- |', ...Object.entries(CONTRAST_EXEMPT).map(([r, why]) => `| \`${r}\` | ${why} |`)].join('\n'),
