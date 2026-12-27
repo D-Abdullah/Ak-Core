@@ -43,5 +43,12 @@
 
 /* Assistant: the conversation takes the wide column and its own width. */
 .ak-wrk-chat { max-inline-size: none; min-inline-size: 0; }
+/* On a phone the conversation is longer than the screen, so the box and its Stop button stay at the lower edge while the conversation
+   is in view. Not on a low screen, where they would leave no room to read. overflow: clip, because hidden would keep them from sticking. */
+@media (max-width: {bp-md-down}) {
+  .ak-wrk-chat { overflow: clip; }
+  .ak-wrk-chat > .ak-chat__composer { position: sticky; inset-block-end: 0; padding-block: var(--space-stack-xs) calc(var(--space-inset-md) + env(safe-area-inset-bottom, 0px)); background: var(--color-bg-surface); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
+}
+@media (max-height: {bp-sm-down}) { .ak-wrk-chat > .ak-chat__composer { position: static; } }
 
 @media (max-width: {bp-lg-down}) { .ak-wrk-today, .ak-wrk-band { grid-template-columns: minmax(0, 1fr); } }

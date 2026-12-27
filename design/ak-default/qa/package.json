@@ -7,7 +7,6 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "contrast": "node gate-contrast.ts",
     "build": "node ../source/build.ts",
     "typecheck": "tsc -p tsconfig.json",
     "qa": "node qa.ts",
@@ -21,7 +20,6 @@
   },
   "devDependencies": {
     "@types/node": "22.19.1",
-    "apca-w3": "0.1.9",
     "axe-core": "4.10.3",
     "echarts": "6.1.0",
     "esbuild": "0.28.2",

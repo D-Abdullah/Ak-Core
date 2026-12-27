@@ -22,6 +22,7 @@ The cart before the checkout: lines with a number, removal with undo, what chang
 | --- | --- |
 | number changed | The line amount and the total follow; the new total is spoken. |
 | removed | The line offers undo in its place and focus goes there. |
+| wrong number | The range is shown under the field and spoken, and the number is not counted. |
 | price changed | The old price is named beside the line. |
 | item gone | Says so and is not counted. |
 | empty | The sum and the checkout button go; a way back to the services is offered. |

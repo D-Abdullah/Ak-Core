@@ -22,6 +22,7 @@ type Filter = 'all' | 'mine' | 'free' | 'wait';
   templateUrl: './requests-page.html',
   // Layout only: the shell of the template fills the window.
   styles: ':host { display: grid; min-block-size: 100dvh; }',
+  host: { '(window:resize)': 'closeHiddenMenu()' },
 })
 export class RequestsPage {
   private readonly pageLanguage = inject(PageLanguage);
@@ -30,6 +31,9 @@ export class RequestsPage {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly searchField = viewChild<ElementRef<HTMLInputElement>>('searchField');
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
+  private readonly drawer = viewChild.required<ElementRef<HTMLDialogElement>>('drawer');
+  /** The button that opened the menu through `openMenu`; null when the browser opens it by itself. */
+  private menuOpener: HTMLElement | null = null;
   /** Number of the newest read of the list. An answer to an older one is thrown away. */
   private reads = 0;
   /** Counts the answers that arrived, so that the filter is applied again to each new list. */
@@ -116,6 +120,45 @@ export class RequestsPage {
   useOtherLanguage(event: Event): void {
     event.preventDefault();
     this.pageLanguage.use(this.language() === 'ar' ? 'en' : 'ar');
+  }
+
+  /**
+   * A browser without invoker commands would open the menu as a popover and leave the page behind it reachable,
+   * so it is opened as a modal dialog here. With invoker commands the browser does that itself.
+   */
+  openMenu(event: Event): void {
+    const drawer = this.drawer().nativeElement;
+    // A popover opened before the page came to life stays the browser's: showModal() would throw on it.
+    if ('commandForElement' in HTMLButtonElement.prototype || drawer.matches(':popover-open')) return;
+    event.preventDefault();
+    this.menuOpener = event.currentTarget as HTMLElement;
+    drawer.showModal();
+  }
+
+  /** Closes a menu that `openMenu` opened; any other is left to the browser. */
+  closeMenu(): void {
+    if (this.menuOpener) this.drawer().nativeElement.close();
+  }
+
+  /** A tap beside the panel lands on the dialog itself, outside its box. */
+  closeMenuBeside(event: MouseEvent): void {
+    const drawer = this.drawer().nativeElement;
+    if (event.target !== drawer) return;
+    const box = drawer.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) {
+      this.closeMenu();
+    }
+  }
+
+  /** A wide window has no menu button, and a modal menu left open there would keep the whole page inert. */
+  closeHiddenMenu(): void {
+    if (this.menuOpener && !this.menuOpener.getClientRects().length) this.closeMenu();
+  }
+
+  /** Not every browser gives a clicked button the focus, so closing sends it back by hand. */
+  menuClosed(): void {
+    this.menuOpener?.focus();
+    this.menuOpener = null;
   }
 
   date(day: string): string {

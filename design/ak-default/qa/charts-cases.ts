@@ -240,6 +240,51 @@ async function tableCases(open: any, check: Check, settle: (p: any) => Promise<u
     await p.close();
   }
 
+  // A year of months on a phone: every bar is named. With room enough the names stay level.
+  const MONTHS = {
+    en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+  };
+  for (const lang of ['en', 'ar'] as const) for (const width of [390, 320, 1000]) {
+    const { p, errors } = await open(lang, {}, [figure('bar', 'year', ['Month', 'Total'], MONTHS[lang].map((m, i) => [m, String(20 + i * 7)]))]);
+    await p.setViewportSize({ width, height: 800 });
+    await p.waitForTimeout(150); await settle(p);
+    const got = await p.evaluate((names: string[]) => {
+      const dom = (window as any).charts[0].instance.getDom(), box = dom.getBoundingClientRect();
+      const labels = [...dom.querySelectorAll('svg text')].filter((t: any) => names.includes(t.textContent)) as SVGTextElement[];
+      return { named: labels.length, level: labels.every((t) => { const m = t.getScreenCTM()!; return Math.abs(m.b) < 0.01; }),
+        inside: labels.every((t) => { const r = t.getBoundingClientRect(); return r.left >= box.left - 1 && r.right <= box.right + 1 && r.bottom <= box.bottom + 5; }) }; // a line box reaches a few pixels under its letters
+    }, MONTHS[lang]);
+    check('T2.3', `${lang}: ${width} px: all twelve months are named under their bars${width === 1000 ? ', level' : ''}`, got.named === 12 && got.inside && (width !== 1000 || got.level) && !errors.length, { ...got, errors });
+    // A server has no page to measure the names in, so there the width of a name is an estimate.
+    const drawn: string = await p.evaluate(([names, w]: [string[], number]) => (window as any).AKCharts.renderChartSVG({ type: 'bar', title: 't', summary: 's.', categories: names, series: [{ name: 'n', values: names.map((_, i) => i + 1) }] }, { width: w, rtl: true }), [MONTHS[lang], width - 16]);
+    const missing = MONTHS[lang].filter((m) => !drawn.includes(`>${m}</text>`));
+    check('T2.3', `${lang}: ${width} px: the server SVG names all twelve months`, !missing.length, missing);
+    await p.close();
+  }
+
+  // Long names on a phone: they end in an ellipsis inside the picture, and the bars keep a good part of the height.
+  const LONG = {
+    en: ['Requests for the reading room and the exhibition', 'Repairs of the lighting on the second floor', 'Questions about the opening hours in summer', 'Loans between the branches of the library', 'Short name'],
+    ar: ['طلبات حجز قاعة القراءة وقاعة المعارض الكبرى', 'إصلاح الإضاءة في الطابق الثاني من المبنى الرئيسي', 'أسئلة عن مواعيد العمل في أشهر الصيف القادمة', 'الإعارة بين فروع المكتبة في المدن المجاورة', 'اسم قصير'],
+  };
+  for (const lang of ['en', 'ar'] as const) for (const width of [390, 320]) {
+    const { p, errors } = await open(lang, {}, [figure('bar', 'long', ['Kind', 'Total'], LONG[lang].map((m, i) => [m, String(20 + i * 7)]))]);
+    await p.setViewportSize({ width, height: 800 });
+    await p.waitForTimeout(150); await settle(p);
+    const got = await p.evaluate((names: string[]) => {
+      const chart = (window as any).charts[0].instance, dom = chart.getDom(), box = dom.getBoundingClientRect(), plot = chart.getModel().getComponent('grid').coordinateSystem.getRect();
+      const cut = (t: any) => /…\u200f?$/.test(t.textContent) && names.some((n) => n.startsWith(t.textContent.replace(/…\u200f?$/, '').trim()));
+      const labels = [...dom.querySelectorAll('svg text')].filter((t: any) => names.includes(t.textContent) || cut(t));
+      // Where the ellipsis is drawn, not where it stands in the text: left of the first letter in Arabic, right of it in English.
+      const after = labels.filter(cut).every((t: any) => { const dots = t.getExtentOfChar(t.textContent.indexOf('…')).x, first = t.getExtentOfChar(0).x; return document.documentElement.dir === 'rtl' ? dots < first : dots > first; });
+      return { named: labels.length, after, whole: labels.filter((t: any) => names.includes(t.textContent)).length, share: Math.round(100 * plot.height / box.height),
+        inside: labels.every((t) => { const r = t.getBoundingClientRect(); return r.left >= box.left - 1 && r.right <= box.right + 1 && r.bottom <= box.bottom + 5; }) };
+    }, LONG[lang]);
+    check('T2.3', `${lang}: ${width} px: long names end in an ellipsis inside the picture, a short one stays whole, and the bars keep a third of the height`, got.named === 5 && got.whole === 1 && got.after && got.inside && got.share >= 33 && !errors.length, { ...got, errors });
+    await p.close();
+  }
+
   { const { p, errors } = await open('en', {}, [figure('donut', 'small', ['Part', 'Total'], [['A', '1']])]);
     const legend: string = await p.evaluate(() => { (window as any).charts[0].update({ type: 'donut', title: 't', summary: 's.', categories: ['A', 'B', 'C', 'D'], series: [{ name: 'n', values: [0.001, 0.004, 0, 2] }] });
       return document.querySelector('#small .ak-legend')!.textContent; });

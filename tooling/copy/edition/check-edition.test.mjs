@@ -185,6 +185,10 @@ test('a lost core rule fails', (t) => fails(broken(t, 'files/AGENTS.md.tpl',
 test('legal terms in LICENSE fail', (t) => fails(broken(t, 'files/LICENSE.tpl', add('All rights reserved.')), /legal terms/));
 test('a dropped protected path fails', (t) => fails(broken(t, 'files/.claude/hooks/protected-paths.conf',
   (s) => s.replace('^\\.claude/hooks/\n', '')), /protected path dropped/));
+for (const rule of ['^tooling/session/\n', '^\\.claude/skills/ak-plan/plan\\.mjs$\n']) {
+  test(`a copy without the protected path ${rule.trim()} fails`, (t) => fails(broken(t, 'files/.claude/hooks/protected-paths.conf',
+    (s) => s.replace(rule, () => '')), /protected path dropped/));
+}
 test('a file without a map entry fails', (t) => fails(broken(t, 'map.json',
   (s) => s.replace(/^.*"STATUS\.md\.tpl".*\n/m, '')), /not listed in map\.json/));
 

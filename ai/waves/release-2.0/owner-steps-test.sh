@@ -162,6 +162,30 @@ sed -i -E 's/(APPROVED \(1\.0\.1\); 2\.0\.0 changes|IMPLEMENTED \(2\.0\.0\),) pe
 sed -i -e '/^git switch agent\//d' -e 's/The `git switch` line below is temporary:.*`main`\.//' "$W/src/README.md"
 sed -i 's/^- A real phone was not part of the gate, and no/- The owner tried three pages on a phone; no/' "$W/src/ai/waves/release-2.0/release-notes.md"
 sed -i 's/^\*\*Not checked\.\*\* A real phone, a/**Phone test of the owner.** Passed on two phones, 2027-01-01.\n\n**Not checked.** A/' "$DS/governance/qa-report.md"
+# The MIT text that the release archive and the project copy must hold, written out here so that a changed LICENSE shows.
+cat > "$W/mit.txt" <<'MIT'
+MIT License
+
+Copyright (c) 2026 Abdullah Khaled
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+MIT
 cat > "$W/lists.mjs" <<'JS'
 // Writes the released names from the built files, or, with a kind, leaves the last name of that kind out.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -562,6 +586,8 @@ good_2() {
   check "2: good: publishes the two files of the tag" 'done_ 2' released "[[ \$(ls $T/releases/$TAG/assets | wc -l) == 2 ]]" \
     "git -C $T/origin.git show $TAG:design/ak-default/SHA256SUMS | cmp - $T/releases/$TAG/assets/SHA256SUMS" \
     "cmp $T/releases/$TAG/notes.md $W/src/ai/waves/release-2.0/release-notes.md"
+  check "2: good: the release archive holds LICENSE with the MIT text" 'done_ 2' \
+    "tar -xzOf $T/releases/$TAG/assets/ak-default-$V.tar.gz ak-default-$V/LICENSE | cmp - $W/mit.txt"
 }
 
 # ── Step 3: the copy. $W/published holds an origin with the tag and its release.
@@ -621,6 +647,10 @@ good_3() {
     "! git -C \$COPY cat-file -e $REL 2> /dev/null" "[[ -z \$(git -C \$COPY remote) ]]" "grep -q '\"findings\":0' $T/out" \
     "[[ \$(git -C \$COPY rev-parse refs/ak-copy/checked) == \$(git -C \$COPY rev-parse HEAD) ]]" \
     "grep -q \"checked copy: \$(git -C \$COPY rev-parse HEAD)\" $T/out"
+  check "3: good: the copy holds the MIT notice of AK-Core, equal to LICENSE of the release commit, and committed" \
+    "cmp \$COPY/docs/00-ak-core/LICENSE-AK-Core.txt $W/mit.txt" \
+    "git -C $W/src show $REL:LICENSE | cmp - \$COPY/docs/00-ak-core/LICENSE-AK-Core.txt" \
+    "git -C \$COPY ls-files --error-unmatch docs/00-ak-core/LICENSE-AK-Core.txt > /dev/null"
 }
 
 # ── Step 4: the private repository. $W/made is a checked copy.

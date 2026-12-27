@@ -1,3 +1,4 @@
+# Note 2026-12-27: the three source-* page copies in ai/prep/research/ were removed (see ai/prep/research/removed-source-pages.md), and the outputs of codex debug models and codex debug prompt-input were cut from two files in ai/prep/evidence/prep-01/. Sizes and hashes below are of the day of the record.
 379fcf51c4bd84b4cb5d6293d1e573fe43d482ab7bc9c4beb233dba3364864bc  .claude/agents/codex-dispatcher.md
 a9ad013d52f3a2e210190bc849dbf81929a804899c3fca6c316d90d1271bdb5b  .claude/agents/ds-design-auditor.md
 1bfda5ed9620d59f4e19a7134d3ac758fa0cd8e030f5c3a5bcc801ca49255cb9  .claude/agents/ds-tech-auditor.md

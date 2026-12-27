@@ -78,7 +78,7 @@ N+11. Approval and signatures + contacts
 ### 5.3.3 AK-Core statements allowed in client documents
 
 - Describe benefits only: modular growth without rebuild, security first, money never duplicated, human approval for sensitive actions, bespoke luxury design, accessibility, failure readiness, evidence over promises, cost control, documented knowledge.
-- Ownership: "The client owns its platform, data, brand and design. AK-Core remains the property of Eng. Abdullah Khaled, with a permanent license for the client to use it inside its platform." Whether source code is delivered is decided in the contract, not implied.
+- Ownership: "The client owns its platform, data, brand and design. AK-Core is open source under the MIT License (Copyright (c) 2026 Abdullah Khaled): the client may use and change it, and its licence notice stays with it." Whether the source code of the client's platform is delivered is decided in the contract, not implied.
 - Never state AK-Core's internal build status.
 
 ### 5.3.4 Build pipeline (single source → PDF + Word)

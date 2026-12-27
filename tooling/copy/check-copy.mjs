@@ -2,9 +2,10 @@
 // Checks a fresh project copy that make-copy.mjs wrote. It works the copy out again from AK-Core, at the same commit,
 // and compares every file: none missing, added, changed or with another executable bit. So it fits a copy that nobody
 // has edited yet. Then it checks the content: links, no text of AK-Core's own process, no private path or address,
-// every named path, no leftover folders, executable scripts, both copies of each skill, the checksum list and the
-// origin note. It changes nothing and runs no file of the copy. It does not build the design system or run tests
-// (rehearse.mjs does). A named path is found by its first folder name, so a path written without one is not seen.
+// every named path, no leftover folders, the licence notice of AK-Core, executable scripts, both copies of each
+// skill, the checksum list and the origin note. It changes nothing and runs no file of the copy. It does not build the
+// design system or run tests (rehearse.mjs does). A named path is found by its first folder name, so a path written
+// without one is not seen.
 // With --own-files the copy stands beside files of the folder's owner: then only the files of the copy are checked,
 // and the others are neither reported as added nor checked. If the folder is a repository, a file of the copy that Git
 // ignores there gives a warning, which is not a finding: the copy is whole, but a commit would miss the file.
@@ -201,7 +202,16 @@ function main(argv) {
   for (const folder of rules.onlyReadme ?? []) {
     for (const rel of files) if (rel.startsWith(`${folder}/`) && path.posix.basename(rel) !== 'README.md') bad('folders', rel, `${folder}/ starts with its README only`);
   }
-  for (const { path: rel, text } of rules.mustNotContain ?? []) if (texts.get(rel)?.includes(text)) bad('folders', rel, `holds "${text}"`);
+  // A rule names a text or a pattern that the files of its path must not hold.
+  for (const { path: where, text, pattern } of rules.mustNotContain ?? []) {
+    const [hit, re] = [matcher([where]), pattern && new RegExp(pattern)];
+    for (const [rel, body] of texts) if (hit(rel) && (re ? re.test(body) : body.includes(text))) bad('folders', rel, `holds "${text ?? pattern}"`);
+  }
+  // Checked on its own, so that neither a dropped rule nor a text change of the manifest can lose a licence notice.
+  for (const { path: rel, sameAs } of rules.mustHold ?? []) {
+    if (!have.has(rel)) bad('notice', rel, 'missing');
+    else if (!read(rel).equals(fs.readFileSync(path.join(opts.source, sameAs)))) bad('notice', rel, `is not the text of ${sameAs}`);
+  }
 
   for (const [rel, text] of texts) {
     const runs = rel.startsWith('.githooks/') || (rel.endsWith('.sh') && text.startsWith('#!'));

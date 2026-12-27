@@ -25,7 +25,7 @@ The order may change. A section may be left out only where the table allows it.
 | 7 | Trust | Privacy, safety, quality checks, in plain words | Every claim is a thing we do, not a guarantee of a result |
 | 8 | Busy days (only with a launch or a peak) | Expected load, plan for the day, risk table | The load is a number with its source |
 | 9 | What if | Six to twelve things that can go wrong with orders, people, money or systems, and what happens then | Every answer is a behaviour that a later requirement can prove |
-| 10 | Foundation and ownership | What the client owns, the licence of the kernel, when the code is handed over | Matches section 4 of this standard |
+| 10 | Foundation and ownership | What the client owns, that the kernel is open source under MIT, when the code is handed over | Matches section 4 of this standard |
 | 11 | How we work | The steps, who decides what | Refers to the short PDF "How the work runs" (Page Map standard) |
 | 12 | Timeline | Steps with dates, and which date depends on the client | Each client date is also in section 15 |
 | 13 | Running costs | One line per cost at three levels of use: fixed, by use, payment fees, renewal price; the exchange rate with its date when two currencies appear | No development cost. A range now, exact figures after the architecture is approved (D-RD-079, D-RD-080) |
@@ -47,7 +47,7 @@ In the version for the client the ID is small print at the end of the row. No ot
 
 | Subject | Text rule | Source |
 |---|---|---|
-| Ownership | The client owns the project code, its data, brand and design. The kernel is licensed to the client for ever, with source | D-RD-074 |
+| Ownership | The client owns the project code, its data, brand and design. The kernel is open source under the MIT License: the client receives it with its source, and its licence notice stays with it | D-RD-074, CR-051 |
 | Handover of repository and rights | At the final handover: all stages finished, product live, final payment recorded | D-RD-078 |
 | Acceptance test | Counts as accepted after 10 business days without a written rejection | D-RD-072 |
 | Development cost | Never in a client file | D-RD-070 |
@@ -82,6 +82,6 @@ Deemed acceptance, licence and handover are contract terms. Until then each of t
 | Place | Today | Here |
 |---|---|---|
 | 5.3.2, row "How we deliver on time" | "AI-assisted method" | Left out (D-RD-418) |
-| 5.3.3, ownership | Kernel licence without "source"; delivery of code left to the contract | Licence with source, handover at the end (D-RD-074, D-RD-078) |
+| 5.3.3, ownership | Delivery of code left to the contract | Kernel with its source, handover at the end (D-RD-074, D-RD-078) |
 | 5.3.2 | No scope options | Three options |
 | 5.3.2 | No acceptance summary | One page, signed with the proposal |
