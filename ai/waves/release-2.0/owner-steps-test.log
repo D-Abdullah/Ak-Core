@@ -2,13 +2,20 @@ PASS all: block 0: one subshell, pipefail, its own last line, no comment, no pla
 PASS all: block 0: no command substitution where its failure would be lost
 PASS all: block 1: one subshell, pipefail, its own last line, no comment, no placeholder
 PASS all: block 1: no command substitution where its failure would be lost
+PASS all: block 1a: one subshell, pipefail, its own last line, no comment, no placeholder
+PASS all: block 1a: no command substitution where its failure would be lost
 PASS all: block 2: one subshell, pipefail, its own last line, no comment, no placeholder
 PASS all: block 2: no command substitution where its failure would be lost
 PASS all: block 3: one subshell, pipefail, its own last line, no comment, no placeholder
 PASS all: block 3: no command substitution where its failure would be lost
 PASS all: block 4: one subshell, pipefail, its own last line, no comment, no placeholder
 PASS all: block 4: no command substitution where its failure would be lost
-PASS all: the list for the agent runs fill.sh before the review
+PASS all: the list for the agent: commit, fill.sh, full gate, review
+PASS all: the gate accepts the state in which the list starts it
+PASS all: the list names the counts that fill.sh reads from the built files
+PASS all: the list and the QA report name one place for the gate of the release commit
+PASS all: the QA report does not say what changed after gate 3
+PASS all: the list names the row of gate 3, the table of the phone test and the status before publishing
 PASS all: fill.sh fills the release commit
 PASS all: fill.sh refuses a commit without the approval (no-constant)
 PASS all: fill.sh refuses a commit without the approval (no-row)
@@ -25,7 +32,19 @@ PASS all: fill.sh refuses a waiting text in design/ak-default/source/templates/g
 PASS all: fill.sh refuses a waiting text in design/ak-default/foundations/06-component-inventory.md
 PASS all: fill.sh refuses a waiting text in design/ak-default/exports/prompt-digest.txt
 PASS all: fill.sh refuses a waiting text in design/ak-default/tokens.json
-PASS all: fill.sh accepts history lines that say what waited then
+PASS all: fill.sh refuses a waiting text in ai/waves/release-2.0/release-notes.md
+PASS all: fill.sh refuses in README.md: Status: release candidate, pending.
+PASS all: fill.sh refuses in README.md: git switch agent/claude/ak-default-2.0
+PASS all: fill.sh refuses in README.md: The `git switch` line below is temporary.
+PASS all: fill.sh refuses in ai/waves/release-2.0/release-notes.md: - A real phone was not part of the gate, and no screen reader was used.
+PASS all: fill.sh refuses in design/ak-default/governance/qa-report.md: **Not checked.** A real phone, a screen reader.
+PASS all: fill.sh refuses in ai/waves/release-2.0/release-notes.md: The owner tried it: <PHONE_RESULT>.
+PASS all: fill.sh refuses a QA report without the result of the phone test
+PASS all: fill.sh refuses an empty result of the phone test
+PASS all: fill.sh refuses a list of released names that lacks one of the components
+PASS all: fill.sh refuses a list of released names that lacks one of the tokens
+PASS all: fill.sh refuses a component that is not approved for 2.0.0
+PASS all: fill.sh accepts history lines that say what waited then, and a status that says approved, not published yet
 PASS all: fill.sh refuses when awk fails (++n == 2)
 PASS all: fill.sh refuses when awk fails (index($0, start))
 PASS all: fill.sh refuses when awk fails (VERSION)
@@ -38,6 +57,7 @@ PASS bash: 0: a shortened commit id
 PASS bash: 0: a rule that rewrites addresses
 PASS bash: 0: the rule is seen although GIT_CONFIG names another file
 PASS bash: 0: a remote named like the address
+PASS bash: 0: a rule that Git reads only on main, while another branch is checked out
 PASS bash: 0: main here is ahead of GitHub
 PASS bash: 0: the release folder is changed here
 PASS bash: 0: a commit without the approval
@@ -77,6 +97,13 @@ PASS bash: 1: the local tag is swapped right after the signature
 PASS bash: 1: push of the tag refused
 PASS bash: 1: GitHub shows another object under the tag
 PASS bash: 1: GitHub does not verify the signature
+PASS bash: 1a: step 0 before it
+PASS bash: 1a: step 1 stops at the later decision
+PASS bash: 1a: shows the added line of the commit that step 1 read
+PASS bash: 1a: shows it also after another git fetch
+PASS bash: 1a: a step 1 that stops before it reads main leaves no older answer
+PASS bash: 1a: no difference: refused, not silent
+PASS bash: 1a: placeholder left: stops at its length check
 PASS bash: 2: good: publishes the two files of the tag
 PASS bash: 2: placeholder TREE left: stops at its length check
 PASS bash: 2: placeholder NOTES left: stops at its length check
@@ -125,6 +152,7 @@ PASS bash: 4: the name is AK-Core
 PASS bash: 4: a rule that rewrites addresses
 PASS bash: 4: the rule is seen although GIT_CONFIG names another file
 PASS bash: 4: a remote named like the address
+PASS bash: 4: signed commits and log.showSignature: allowed
 PASS bash: 4: the folder is a subfolder of a repository
 PASS bash: 4: the copy is on another branch
 PASS bash: 4: another history
@@ -148,6 +176,7 @@ PASS zsh: 0: a shortened commit id
 PASS zsh: 0: a rule that rewrites addresses
 PASS zsh: 0: the rule is seen although GIT_CONFIG names another file
 PASS zsh: 0: a remote named like the address
+PASS zsh: 0: a rule that Git reads only on main, while another branch is checked out
 PASS zsh: 0: main here is ahead of GitHub
 PASS zsh: 0: the release folder is changed here
 PASS zsh: 0: a commit without the approval
@@ -187,6 +216,13 @@ PASS zsh: 1: the local tag is swapped right after the signature
 PASS zsh: 1: push of the tag refused
 PASS zsh: 1: GitHub shows another object under the tag
 PASS zsh: 1: GitHub does not verify the signature
+PASS zsh: 1a: step 0 before it
+PASS zsh: 1a: step 1 stops at the later decision
+PASS zsh: 1a: shows the added line of the commit that step 1 read
+PASS zsh: 1a: shows it also after another git fetch
+PASS zsh: 1a: a step 1 that stops before it reads main leaves no older answer
+PASS zsh: 1a: no difference: refused, not silent
+PASS zsh: 1a: placeholder left: stops at its length check
 PASS zsh: 2: good: publishes the two files of the tag
 PASS zsh: 2: placeholder TREE left: stops at its length check
 PASS zsh: 2: placeholder NOTES left: stops at its length check
@@ -235,6 +271,7 @@ PASS zsh: 4: the name is AK-Core
 PASS zsh: 4: a rule that rewrites addresses
 PASS zsh: 4: the rule is seen although GIT_CONFIG names another file
 PASS zsh: 4: a remote named like the address
+PASS zsh: 4: signed commits and log.showSignature: allowed
 PASS zsh: 4: the folder is a subfolder of a repository
 PASS zsh: 4: the copy is on another branch
 PASS zsh: 4: another history
@@ -254,4 +291,4 @@ PASS zsh: 4: GitHub shows another commit after the push
 PASS zsh: 4: the repository turns public after the push
 PASS all: every group of cases ran to its end
 PASS all: the outer settings, which sign every commit, were never used
-SUMMARY pass=256 fail=0 (HEAD 00b3f1a2, simulated release commit on top of it)
+SUMMARY pass=293 fail=0 (HEAD ae4fb6ef, simulated release commit on top of it)
