@@ -9,10 +9,11 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 - **Active plan:** `~/.claude/plans/pasted-content-id-62c6-you-are-pure-newt.md`, version 2, approved by the owner; T1 to T4 done, T9 and T5 running.
 - **Patch applied:** CR-050 is in as `2efd5734`, pushed, equal to the reviewed patch; hook tests 417 passed. Pull request 35 is open; agents never merge it.
 - **Answers of the owner: 2A, 3A, 4A** (PD-187, PD-188, PD-189). Number PD-186 is kept for the approval row, which is written with the release commit.
-- **Release branch:** `agent/claude/ds2-release` (`2c5f1c5c`, worktree `wt-ds2-release`, not pushed): T5.8, T9 with its fix pass, CR-050, 4A (copied texts), 3A (contrast report), all of 2A and the phone menu of the example page. Build and typecheck pass. The full suites run with `.scratch/notes/joined-suites.sh` (logs in `.scratch/joined.*`), and the independent re-check of `299f11bc..2c5f1c5c` passed with six minor points: four are fixed in `agent/claude/ds2-recheck-fixes` (`1878fb2c`, not joined; the reviewer re-checks them; join only after the suites have ended), one belongs to the checksums of T6, one goes to the backlog.
+- **Release branch:** `agent/claude/ds2-release` (`2c5f1c5c`, worktree `wt-ds2-release`). The re-check passed; its fixes (`agent/claude/ds2-recheck-fixes`, `9faf226b`, passed by the reviewer) are joined into it. The full suites run on that final state with `.scratch/notes/joined-suites.sh` (logs in `.scratch/joined.*`); nothing is edited or built there until they end.
+- **Look approved by the owner on 2026-12-27.** The newest order of the owner covers the way to the end of the plan; verbatim in `.scratch/notes/owner-message-2026-12-27.md` (only on this laptop).
 - **2A is joined, no writer runs.** BL-011 (last row of the command palette) did not reproduce: a test was added, no style change. Looks changed: BL-007 on phones, BL-004 where Arabic emphasis stands in a heading, BL-010 with twelve months on a phone; BL-003, BL-009 and BL-037 only with large text or zoom. New for the backlog: text typed into a field does not grow when only the root font size is 200% (it does with the large-text preference).
-- **Order of the owner from here:** (1) the full suites on the joined state; (2) one re-check by a reviewer that wrote nothing of it, and one fix pass if it finds something; (3) `owner-steps-test.sh` and `rehearse.mjs` again; (4) join `agent/claude/ds2-rel-records` (`c3ca54fd`) and `agent/claude/ds2-rel-texts` (`b4d792d7`) and correct the texts: known limits (ten fixed, BL-005 stays), Lc values and report gone in `CHANGELOG.md`, release notes and `migration.md`; (5) T6.
-- **Stops:** the look, if a fix changes it (pictures in `.scratch/look-2a/`, shown before the release commit); then the merge of pull request 35. Before the merge the owner gets the release commit id and the gate result, to have them reviewed.
+- **Order of the owner from here:** (1) suites on the final joined state; (2) `owner-steps-test.sh` and `rehearse.mjs` again, before the texts; (3) join `agent/claude/ds2-rel-records` and `agent/claude/ds2-rel-texts`; the texts also say that the phone test was before the last look fixes and that those were tried in Chromium only; (4) T6; while the gate runs, drafts of T8 in `.scratch/`, not committed. `ds2-release` is pushed after every joined step.
+- **Stops:** the merge of pull request 35 (the owner gets the release commit id, the gate summary and both verdicts); the blocks 0 to 2 of the release; the last pull request.
 - **At the joins:** the open points of texts and records are in `.scratch/notes/state-while-waiting.md`; the rows that the ten fixes close leave `ai/BACKLOG.md`.
 - **Heavy suites one after the other, with `TMPDIR` on the disk**, in a new folder below `.scratch/`.
 - **Disk space (PD-174):** 109 GB free on 2026-12-27. Under 40 GB free it goes into NEEDS YOU. Kept: `wt-ds2-t2.2b` (one uncommitted file), the calm home page, and every worktree that is not joined.
@@ -21,8 +22,8 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 
 The full list with commands: `.scratch/notes/owner-list.md` (only on this laptop). Every final message writes it out.
 
-1. The release commit waits for one word of the owner, "look approved": the six changed looks were sent as one page on 2026-12-27 (`.scratch/look-2a/changed-looks.html`). Everything before the release commit goes on.
-2. Later: merge pull request 35, the blocks of `ai/waves/release-2.0/owner-release.md`, the last pull request, then the project copy.
+1. Nothing now. Next: merge pull request 35, when the release commit id, the gate result and both reviews are there.
+2. Later: the blocks of `ai/waves/release-2.0/owner-release.md`, the last pull request, the project copy with the seven global settings.
 3. Nothing waits: the seven global settings, [guide](../tooling/global-settings/README.md).
 
 ## To know while working
