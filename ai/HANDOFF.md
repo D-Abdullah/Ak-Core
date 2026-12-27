@@ -10,12 +10,12 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 - **Joined and pushed:** waves 0 to 4, all 28 improvements (PD-180), T5.1 to T5.4, T5.6 and T5.7. Gate 3 on `56ba032d` passed. Both older owner patches are in (`a24a2c8e`, `b85996b5`). Pull request 35 is open; agents never merge it.
 - **Branch for the preparation:** `agent/claude/ds2-release`, worktree `wt-ds2-release`; it holds T5.8 (`5d2edb18`). T5 (release texts) and T9 (MIT) are joined there. Pull request 35 gets it only after the owner wrote "patch applied" (CR-050).
 - **Order of the owner for the release commit:** T9 changes the archive and the copy tool, so `owner-steps-test.sh` runs again on a state that holds T9, before the texts of T5 are in (it makes its own release texts), or adapted. All cases pass, and one shows `LICENSE` in the archive and the MIT notice in the project copy.
-- **Done: T1, T2, T3.** CR-050 is written and proven (417 hook tests, also inside a trial copy). T4: one review of the patch runs; then the block goes to the owner, and this branch does not move until "patch applied".
-- **Running since 2026-12-27 as four Sonnet writers, own worktrees from `ds2-release`:** `wt-ds2-rel-licence` (T9 steps 1, 2, 5), `wt-ds2-rel-copy` (T9 steps 3, 4, the adapted trial script), `wt-ds2-rel-readme` (T9 steps 6, 8, 9), `wt-ds2-rel-texts` (T5 steps 1 to 3). Join the T9 branches first, then run the trial, then join the texts. A new session reads `git log` of these branches, and gives an unfinished one to a fresh writer.
+- **Done: T1, T2, T3, and the review of T4.** CR-050 passed its one review: no blocker, major or high finding. Two minor wording points are corrected; two gaps (shell writes, deny entries) go to `ai/BACKLOG.md`. The patch itself is unchanged since its proof. The owner has the block. **This branch does not move until "patch applied"**; new state goes into `.scratch/notes/state-while-waiting.md` until then.
+- **Writers on Sonnet, own worktrees from `ds2-release`.** Finished, not joined, not reviewed: `wt-ds2-rel-licence` (`38efc789`, T9 steps 1, 2, 5) and `wt-ds2-rel-readme` (`268e1df4`, T9 steps 6, 8, 9). Running: `wt-ds2-rel-copy` (T9 steps 3, 4, the adapted trial script), `wt-ds2-rel-texts` (T5 steps 1 to 3), `wt-ds2-rel-records` (T5 step 5, `ai/BACKLOG.md`). Join the T9 branches first, then run the trial, then join the texts. A new session reads `git log` and `git status` of these worktrees, and gives an unfinished one to a fresh writer.
 - **Finished without a finding for the owner:** the history holds no real secret, and no open alert can be exploited in what we ship: `.scratch/notes/t5-t9-results.md`.
 - **Open question to the owner, no release commit before the answer:** the contrast report `design/ak-default/qa/gate-contrast.ts` needs `apca-w3` 0.1.9 (restricted licence, not open source), which brings `colorparsley` 0.1.8 (AGPL v3). Both are only downloaded by `npm ci` in `qa`; no code of them is in the repository or the archive, and the project copy leaves them out. A (recommended): remove the report, its result and the package. B: keep it for tests only (PD-185), named in `NOTICE.md`.
-- **The readme writer is finished** (`268e1df4`, its own checks passed). `make-copy` stops until `tooling/copy/manifest.json` names `NOTICE.md`; the copy writer knows it.
-- **Not started:** T5 steps 4 (`release-conditions.md`), 5 (`ai/BACKLOG.md`) and 7 (new texts of the state files and of pull request 35); the review of T9.
+- **For the join of T9:** the copy rule must make `docs/00-ak-core/LICENSE-AK-Core.txt` from the root `LICENSE`, because the new case `LIC-1` compares it with `design/ak-default/LICENSE` in a copy; `tooling/copy/manifest.json` must name `NOTICE.md`, or `make-copy` stops. The leader adds the row of CR-051 to the index. The copy writer knows both.
+- **Not started:** T5 steps 4 (`ai/waves/release-2.0/release-conditions.md`, on the branch `agent/claude/ds2-rel-records`) and 7 (new texts of the state files and of pull request 35); the review of T9.
 - **Heavy suites one after the other, with `TMPDIR` on the disk**, in a new folder below `.scratch/`.
 - **Disk space (PD-174):** 111 GB free on 2026-12-27. Under 40 GB free it goes into NEEDS YOU. Kept: `wt-ds2-t2.2b` (one uncommitted file), the calm home page, and every worktree that is not joined.
 
@@ -23,7 +23,7 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 
 The full list with commands: `.scratch/notes/owner-list.md` (only on this laptop). Every final message writes it out.
 
-1. The block of CR-050, when it is ready; then "patch applied".
+1. The block of CR-050; then "patch applied". The answer A or B on the contrast report (see above).
 2. Later: merge pull request 35, the blocks of `ai/waves/release-2.0/owner-release.md`, the last pull request, then the project copy.
 3. Nothing waits: the seven global settings, [guide](../tooling/global-settings/README.md).
 

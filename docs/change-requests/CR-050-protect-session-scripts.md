@@ -8,7 +8,7 @@
 | Author | Claude Code (agent) |
 | Status | Approved by the owner on 2026-12-27 (PD-182); waits as an owner patch: `CR-050-owner.patch` |
 | Class | agent-guard |
-| Sources | The approved plan of the 2.0.0 release, tasks T2 to T4 |
+| Sources | PD-182 in `ai/DECISIONS.md` |
 | Impacted IDs | none; `.claude/hooks/protected-paths.conf`, its copy in `tooling/copy/edition/files/`, and two test files |
 
 ## Reason
@@ -25,12 +25,23 @@ does without touching a protected file.
    folder below another folder.
 3. The tests of the project copy fail when its list loses either rule.
 
-From then on a change of these scripts needs an owner patch. The two copies of `plan.mjs` stay identical; the one below
-`tooling/claude/project/` can still be edited.
+From then on the edit tools of an agent are refused in the whole folder `tooling/session/`, its README and
+`quick-check.json` included, and a change goes through an owner patch. The two copies of `plan.mjs` stay identical; the
+one below `tooling/claude/project/` can still be edited.
+
+## Limits
+
+- The rules stop the edit tools, not a shell command that writes into the file. This holds for every protected path and
+  is older than this change.
+- The two paths have no `Edit(...)` entry in `.claude/settings.json`, which the hooks have as a second layer.
+
+Both points are in `ai/BACKLOG.md` for 2.0.1.
 
 ## Review
 
-The working rules ask for two separate reviews on agent guards. For this patch the owner chose one.
+The working rules ask for two separate reviews on agent guards. For this patch the owner chose one. It passed on
+2026-12-27 without a blocker, major or high finding. Of four minor findings, two are corrected in this text and in
+`tooling/session/README.md`, and two are the limits above.
 
 ## Results (2026-12-27, in a throwaway clone)
 
