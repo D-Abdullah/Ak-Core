@@ -29,6 +29,7 @@ Anything else (`12,50`, `1.2.3`, `1e3`, `about ten`, `(40)`, more than 15 digits
 
 ## What the adapter does
 
+- Names on the axis that are wider than their place are turned, so that each bar keeps its name. A turned name longer than twelve times the text size, or than 40% of the picture, ends in `…`; the tooltip, the announcement and the table keep all of it. For long names give a `data-short`.
 - Colours, sizes and type come from the tokens where the figure stands. It draws again when the mode, the brand, the language, the direction or the width changes.
 - Patterns are on in high contrast and forced colours. There is no motion under reduced motion.
 - On a right-to-left page the categories run from right to left and the value axis stands on the right. `plotDirection: 'ltr'` keeps the plot left to right.

@@ -193,6 +193,8 @@ document.querySelectorAll('[data-com-print]').forEach(function (button) {
     if (button) {
       var drawer = document.getElementById(button.getAttribute('popovertarget'));
       if (!drawer || !drawer.matches('dialog.ak-drawer')) return;
+      /* opened as a popover before this script ran: the browser closes it by itself */
+      if (drawer.matches(':popover-open')) return;
       e.preventDefault();
       if (button.getAttribute('popovertargetaction') === 'hide') { close(drawer); return; }
       if (drawer.open) return;

@@ -913,7 +913,11 @@ for (const card of ['TopNav', 'TemplateCart']) for (const lang of ['en', 'ar']) 
       if (!(got.gone && got.back && got.behind)) closed.push(got);
     }
     check('BL-008', `${card}, ${lang}, without invoker commands: the close button, Escape and a tap outside close it, the focus returns to the menu button and nothing stays inert`, !closed.length, closed);
-    if (!(await drawer.isVisible())) await menu.click();
+    if (await drawer.isVisible()) await p.keyboard.press('Escape');
+    await drawer.evaluate((d: HTMLElement) => d.showPopover()); await shut.click(); const left = await drawer.isVisible();
+    check('BL-008', `${card}, ${lang}, without invoker commands: the close button also closes a drawer that was opened as a popover before the script ran`, !left);
+    if (left) await drawer.evaluate((d: HTMLElement) => d.hidePopover());
+    await menu.click();
     await p.setViewportSize({ width: 1280, height: 700 }); await p.waitForTimeout(100);
     const wide = { gone: await drawer.isHidden(), behind: await free(behind), modals: await p.locator('dialog:modal').count() };
     check('BL-008', `${card}, ${lang}, without invoker commands: a window that grows past the breakpoint closes the drawer, and nothing stays inert`, wide.gone && wide.behind && !wide.modals, wide); await c.close(); }
