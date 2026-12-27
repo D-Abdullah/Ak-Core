@@ -29,6 +29,13 @@ Start with its rows marked **Action**.
   in Chromium only).
 - Three texts below the minimum contrast are repaired, one of them (the Arabic line of the Cover card) also in 1.0.1.
 
+## Licence and contrast figures
+
+- AK-Core and AK Default are now released under the MIT License; the archive holds its text in `LICENSE`. The fonts keep their own
+  licence (OFL-1.1). The other third-party material is listed in
+  [`NOTICE.md`](https://github.com/D-Abdullah/Ak-Core/blob/ak-default-v2.0.0/NOTICE.md) in the root of the repository.
+- The advisory APCA Lc number is no longer in the colour documentation or the build code; the WCAG 2 contrast requirements are unchanged.
+
 ## Known limits
 
 - **The contrast check of text has blind spots.** It does not judge text inside SVG or text made by `::before` or `::after`. It does not see
@@ -40,8 +47,9 @@ Start with its rows marked **Action**.
 
 ## What was not tried
 
-- The automated gate runs in Chromium. Firefox and Safari were not checked.
-- A real phone was not part of the gate, and no screen reader was used.
+- The automated gate runs in Chromium. It did not run in Firefox or Safari.
+- A real phone was not part of the gate. The phone test of the owner: done by the owner on 2026-12-27 on an iPhone and an Android phone, acceptable on both; there are small points that the owner did not describe, they do not hold the release; models, system versions and a result per page were not noted.
+- No screen reader was used, neither in the gate nor in the phone test. The VoiceOver and TalkBack pass is no release condition any more (PD-183).
 - The Angular and Expo kits were checked by their own tests, not on a device.
 - No single reader read the whole release candidate. Who read what is recorded in the repository.
 

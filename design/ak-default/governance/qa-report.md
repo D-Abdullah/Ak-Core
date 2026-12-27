@@ -641,7 +641,7 @@ Date: 2026-12-20. Author: Claude (plan task A3). Status: APPROVED by the owner 2
 
 ## 21. 2.0.0: final review and gate
 
-Date: 2026-12-26. Author: Claude (plan tasks T5.2 to T5.4). Status: IMPLEMENTED, not released; the owner approves the release. Release bar (PD-156, PD-080): no blocker, major or high finding open, and every open minor finding has a task and a target release. Evidence: `ai/evidence-staging/ds-2.0.0/`.
+Date: 2026-12-26. Author: Claude (plan tasks T5.2 to T5.4). Status: APPROVED by the owner 2026-12-27 (PD-186). Release bar (PD-156, PD-080): no blocker, major or high finding open, and every open minor finding has a task and a target release. Evidence: `ai/evidence-staging/ds-2.0.0/`.
 
 | Item | Result | Where |
 | --- | --- | --- |
@@ -659,4 +659,6 @@ Date: 2026-12-26. Author: Claude (plan tasks T5.2 to T5.4). Status: IMPLEMENTED,
 
 **Limits of the contrast measure.** Not judged: text inside SVG, and text made by `::before` or `::after`. Text under a filter or a blend mode is reported, not passed. Underlines are hidden while pixels are read. A text is measured where the page stands when it opens, or in the middle of the window: a last line under a pinned bar, and the ground that a pinned text meets further down, are not seen. Under an opaque layer, or a veil that lets less than about 3% through, only the uncovered part of a text is judged. The colour of a highlight drawn as a thick underline is not judged. A result within about 2.5% of the minimum can go either way. The initials of an avatar are skipped while a photo covers them. The run prints every skipped text with its reason.
 
-**Not checked.** A real phone, a screen reader, Firefox, Safari. The Expo and Angular kits were checked by their own tests, not on a device. No reader read the whole candidate: the parts of each reader are in `review/SUMMARY.txt` and in PD-175.
+**Phone test of the owner.** Done by the owner on 2026-12-27 on an iPhone and an Android phone, acceptable on both; there are small points that the owner did not describe, they do not hold the release; models, system versions and a result per page were not noted.
+
+**Not checked.** No screen reader was used, neither in the gate nor in the phone test. The VoiceOver and TalkBack pass is no release condition any more (PD-183). The gate did not run in Firefox or Safari. The Expo and Angular kits were checked by their own tests, not on a device. No reader read the whole candidate: the parts of each reader are in `review/SUMMARY.txt` and in PD-175.

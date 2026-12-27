@@ -11,7 +11,7 @@
 
 The folders brand/, inbox/, reviews/, claude-design/ and approved/ are `PLANNED` (stage AK6) and do not exist yet.
 
-The last release of AK Default is 1.0.1 (tag `ak-default-v1.0.1`). What the tree holds now is named in
+The last approved release of AK Default is 2.0.0 (its tag is `ak-default-v2.0.0`). What the tree holds now is named in
 `ak-default/source/tokens/release.ts`; a version that is in the making is not released.
 
 ## Run

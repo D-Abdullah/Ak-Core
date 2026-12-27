@@ -33,7 +33,7 @@ Write no plan and no code before I have answered.
 | Open | Target |
 |---|---|
 | The contrast check can report a readable text that has its own opacity under a veil (false alarm, never a missed fault) | 2.0.1 |
-| Firefox, Safari, screen readers, a device run of the Angular and Expo kits | No release named: do it in the project, before its first release |
+| Firefox and Safari in the automated gate, screen readers (none was used; the VoiceOver and TalkBack pass is no release condition any more, PD-183), a device run of the Angular and Expo kits | No release named: do it in the project, before its first release |
 | An Angular link with a click handler does not open when it is clicked before hydration | A limit of Angular; no release named |
 | The sample application has no sign-in and no production setup (`apps/README.md`, "Not set up yet") | In the project |
 

@@ -253,7 +253,7 @@ A patch release, approved by the owner on 2026-12-22 (PD-131). No token, class o
 
 ## 1.0.1 → 2.0.0
 
-2.0.0 is not released yet: the owner has not approved it, and 1.0.1 is the last release. It is a major version. No token is removed or renamed. Three classes of the old Hero are removed (first row of *Components*), tests of your own may need new assertions, and many sizes and layouts change. Start with the rows marked **Action**, then look at your screens for the rows marked "check". A row that only adds something needs nothing from you until you use it.
+The owner approved 2.0.0 on 2026-12-27 (PD-186). It is a major version. No token is removed or renamed. Three classes of the old Hero are removed (first row of *Components*), tests of your own may need new assertions, and many sizes and layouts change. Start with the rows marked **Action**, then look at your screens for the rows marked "check". A row that only adds something needs nothing from you until you use it.
 
 ### Files, fonts and themes
 

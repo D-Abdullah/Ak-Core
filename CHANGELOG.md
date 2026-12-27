@@ -3,13 +3,13 @@
 All notable changes to AK-Core. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer.
 Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPROVED by the owner).
 
-## [Unreleased] — stage AK-PREP, then AK Default 2.0 (before AK0)
+## [2.0.0] — 2026-12-27 — AK Default 2.0, with stage AK-PREP (before AK0)
 
 ### Added
 
-- AK Default 2.0.0 in `design/ak-default/` (`IMPLEMENTED`; not released yet and not approved, the last released version is
-  1.0.1): new components and page templates, shipped font files, motion levels, client themes, visitor preferences, chart
-  adapter, illustrations, email files and stricter build and browser checks. What a product changes:
+- AK Default 2.0.0 in `design/ak-default/` (`APPROVED` by the owner 2026-12-27 (PD-186)): new components and page
+  templates, shipped font files, motion levels, client themes, visitor preferences, chart adapter, illustrations, email
+  files and stricter build and browser checks. What a product changes:
   `design/ak-default/governance/migration.md` (1.0.1 → 2.0.0).
 - The project copy (change requests CR-046 and CR-048): `tooling/copy/` builds, checks and rehearses one private copy of
   AK-Core for a first project, with a sample application, system patterns, a code standard and its checker, a debug kit and
@@ -41,8 +41,9 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
 
 ### Changed
 
-- `LICENSE`: all rights reserved, in place of the MIT License (owner decision of 2026-12-23; BR-07). The repository stays
-  public. What was released under MIT before stays available under MIT. The text has had no lawyer's review yet.
+- AK-Core and AK Default are now released under the MIT License, and the design system carries its own `LICENSE` file.
+  This covers the whole repository (owner decision of 2026-12-27, PD-184; change request CR-051; BR-07) and replaces the
+  restricted licence of 2026-12-23. Third-party material keeps its own licence and is listed in `NOTICE.md` in the root.
 - AK Default design system moved to `design/ak-default/` (source of truth, D-02); the 12 files missing from the 1.4.0
   checksum list were restored from byte-identical copies; the 1.4.0 list is kept in `design/ak-default/governance/history/`.
   Version mapping (D-08, 2026-12-08): the internal numbers 1.0.0-rc.1…1.4.0 were renumbered 0.1.0…0.15.0, so "1.4.0" above
@@ -75,6 +76,7 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
 
 ### Removed
 
+- The advisory APCA Lc number is no longer in the colour documentation or the build code; the WCAG 2 contrast requirements are unchanged.
 - The one-use migration tool of CR-029 and its three test and verification scripts: `docs/change-requests/CR-029-tool.mjs`, and
   `cr-029-negative-tests.mjs`, `cr-029-runbook.mjs` and `cr-029-suites.sh` under `ai/prep/evidence/a1/` (owner approval of
   2026-12-23). The maps, patches and logs stay as the record; the scripts stay readable in the git history.
