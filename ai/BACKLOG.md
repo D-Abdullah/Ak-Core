@@ -1,5 +1,7 @@
 # Backlog at the release of AK Default 2.0.0
 
+Closed before the release and not listed: BL-001, BL-003, BL-004, BL-006 to BL-011 and BL-037 (PD-187; BL-011 did not reproduce, a test was added) and BL-095 (decided by PD-082).
+
 This file lists every minor finding and known limit that is still open at the release of AK Default 2.0.0, each once, with a task and a
 target release, as PD-080 asks. It is not the live state ([HANDOFF.md](HANDOFF.md)), not a plan and not an approval. It does not decide
 when an item is done. A finding leaves this file with the commit that fixes it; that commit removes the row.
@@ -7,10 +9,9 @@ when an item is done. A finding leaves this file with the commit that fixes it; 
 **Targets.** `2.0.1`: a fix that changes no API and no token. `2.1.0`: needs a change of an API or a token. `Next stage`: with
 AK-Core's next stage (AK0 to AK9 are parked): repository tooling, the project copy, the agent setup and the specification.
 
-**CONFLICT, not resolved here.** Rows marked **[A11Y/RTL]** touch accessibility or Arabic and right-to-left. PD-080 counts such a
-finding as major, and PD-156 releases 2.0 with no major finding open. The batches that reported them called them minor, and nobody
-judged them again. Proposed resolution: before the release the owner either has each one judged again (fix, or evidence that it is a
-limit and not a fault) or accepts it by name. Some rows of other areas are recorded as major or medium in their source; the row says so.
+**CONFLICT, not resolved here.** BL-096 to BL-099 carry the mark **[A11Y/RTL]** and are not among the findings that PD-187 names.
+PD-080 counts such a finding as major, and PD-156 releases 2.0 with no major finding open. Proposed resolution: before the release
+commit the owner accepts them by name for 2.0.1, as BL-005, or has them fixed first.
 
 **State.** "Not re-tried" means the item is taken from its source and was not reproduced when this file was written (2026-12-27). "Read
 in code" means the code was read and still shows it; nothing was run.
@@ -23,17 +24,12 @@ in code" means the code was read and still shows it; nothing was run.
 
 | ID | What is wrong, and where | Task | Check that proves it is done | Target | Source |
 |---|---|---|---|---|---|
-| BL-001 | **[A11Y/RTL]** Sample cart (`DS/source/previews/TemplateCart.html.tpl`): the range error of the quantity field has no live region, so a screen reader does not hear it. Read in code | Give the error text `role="alert"`, or say it in a live region | A behaviour test types a value out of range and finds the message in a live region; it fails today | 2.0.1 | HANDOFF |
 | BL-002 | Sample cart: typing `25` key by key leaves the total at the price for 2 while the field shows 25 and the range error. A user sees a total that does not fit the field. Read in code (only a valid number changes the total) | Make the total and the field agree while the value is invalid (for example keep the last committed number until the field is left) | A behaviour test types `25` into a field with a maximum of 10 and compares total and field | 2.0.1 | HANDOFF |
-| BL-003 | **[A11Y/RTL]** TopNav brand name is cut with an ellipsis at 200% text size: in the English top bar, and at 320 to 360 px (`DS/source/css/base-fixes.css`, `.ak-topnav__brand`). Read in code | Let the name wrap or shrink so that it can be read in full | Behaviour test at 320 and 360 px, 200% text, both languages: the whole name shows | 2.0.1 | LOG waves 1 to 4 (wave 3 review, T2.2) |
-| BL-004 | **[A11Y/RTL]** Arabic emphasis is invisible in a heading of weight 600 or lighter inside text of weight 700 (`DS/source/css/type.css`). Not re-tried | Give Arabic emphasis a mark that shows at every weight | A rendered sample shows the difference; a test compares the computed styles | 2.0.1 | LOG waves 1 to 4 (R-03) |
 | BL-005 | **[A11Y/RTL]** The Arabic stand-in font, shown until IBM Plex Sans Arabic arrives, is sized only against Noto Sans Arabic on Linux (`DS/exports/fonts/README.md`) | Measure on Android, iOS, macOS and Windows and adjust the fallback | Recorded line widths per system | 2.0.1 | LOG waves 1 to 4 |
-| BL-006 | **[A11Y/RTL]** A notification list that starts empty and then loads may announce every unread row as new (NotificationCentre). Found by reading, not re-tried | Treat the first load as existing rows, not as new ones | A behaviour test loads rows into an empty list and reads the live region | 2.0.1 | LOG wave 2 review |
-| BL-007 | **[A11Y/RTL]** On a phone the message box and the Stop button of the assistant page are below the first screen. Not re-tried | Keep the composer in view on a phone | Behaviour test at 390 px: both inside the first viewport, both languages | 2.0.1 | LOG waves 1 to 4 (T3.3) |
-| BL-008 | **[A11Y/RTL]** In a browser without invoker commands the page behind the open phone menu (MobileDrawer) stays reachable | Make the page inert while the fallback drawer is open | Behaviour test with invoker commands off: focus cannot leave the drawer | 2.0.1 | LOG waves 1 to 4 (T2.2) |
-| BL-009 | **[A11Y/RTL]** Under CSS `zoom` above 1 a menu or popover can run off the screen (`DS/source/css/overlays-menu.css`, `overlays-popover.css`), so the matching sentence of `DS/governance/migration.md` is not true there. No page of the system uses CSS `zoom`. Not re-tried | Fix the limit under zoom, or name the limit in the guide | Behaviour test at `zoom: 1.5`, or the sentence in the guide | 2.0.1 | LOG wave 2 (fix of T2.1) |
-| BL-010 | **[A11Y/RTL]** Arabic phone bar charts name only every second month (`DS/exports/charts/option.js`). Not re-tried | Use short category names or turn the labels so that all show | A chart test at 390 px in Arabic counts the axis labels | 2.0.1 | LOG wave 2 (T2.3) |
-| BL-011 | **[A11Y/RTL]** The last row of the Arabic command palette looked cut at the bottom on a desktop screen. Not re-tried | Look at it, and fix if it is cut | A behaviour test compares the last row with the list box | 2.0.1 | LOG wave 2 (overlays) |
+| BL-096 | **[A11Y/RTL]** Text typed into a field does not grow when only the root font size is 200% (it does with the large-text preference) | Let typed text follow the root font size | A behaviour test at a root font size of 200%: the typed text is twice as large | 2.0.1 | HANDOFF (fixes of PD-187) |
+| BL-097 | **[A11Y/RTL]** Arabic emphasis is still faint in some places of `strong`, and other components with weight 600 hide emphasis. Not re-tried | Find the places and give the emphasis a difference that shows | A test compares the computed weight of the emphasis with its surroundings in each place | 2.0.1 | Fixes of PD-187 (BL-004) |
+| BL-098 | **[A11Y/RTL]** A chart of a month of days on a phone skips names on the axis (`DS/exports/charts/option.js`); the table has all | Give a readable form of all days, or say in the chart guide that names are skipped | A chart case at 390 px with 31 days, both languages | 2.0.1 | Fixes of PD-187 (BL-010) |
+| BL-099 | **[A11Y/RTL]** Under CSS `zoom` the list popup and the calendar popup can still leave the screen. Popups without `position-area` (calendar, filter panel, centred by the browser) run 113 to 406 px off it at zoom 1.5 to 2. Old behaviour; no shipped page uses it | Fix the limit under zoom, or name the limit in the guide | Behaviour tests at `zoom: 1.5` and `2` for these popups, or the sentence in the guide | 2.0.1 | Re-check of the fixes of PD-187 |
 | BL-012 | **[A11Y/RTL]** The Arabic text for "running" in the sample application was not read by a native reader | Have it read and correct it | The reading is recorded | Next stage | LOG (T4.16) |
 
 ## B. Design system: components, charts, print, themes
@@ -56,6 +52,7 @@ in code" means the code was read and still shows it; nothing was run.
 | BL-026 | No state-by-state audit of the older form cards, of 400% zoom beyond a plain popover, of forced colours and print of CardRail, MediaViewer, ChatThread, overlays and the command palette | Do the audit and file what it finds | A recorded audit with its findings | 2.0.1 | LOG (T2.1, T2.2, T2.4) |
 | BL-027 | Missing pieces in the page patterns: the app shell has no variant for the full window, and there is no pattern for a bulk action that fails; the list page template itself has no loading, empty and error state (the copy's page example adds them from TemplateAdminStates). Not re-tried | Decide and add each | Cards for the new states | 2.1.0 | LOG (T4.20) |
 | BL-028 | An Angular link with a click handler that is clicked before hydration does not open until the page is loaded again (Angular itself stops it; `DS/platforms/README.md`, rule 3) | Re-check with each Angular update and remove the rule when it is fixed | The hydration proof of the kit on the new version | 2.0.1 | NOTES |
+| BL-101 | Trivial: the README of TopNav says that a long brand name wraps to a second line; at 320 px and 200% text it is four lines (`DS/source/docs/navigation.ts`) | Say that the name wraps over more lines | The generated README says it | 2.0.1 | Fixes of PD-187 (BL-003) |
 
 ## C. Platform kits
 
@@ -74,7 +71,6 @@ in code" means the code was read and still shows it; nothing was run.
 | BL-034 | The contrast check of text has blind spots: no text in SVG or in `::before` and `::after`; not a last line under a pinned bar or the ground a pinned text meets further down (`DS/governance/qa-report.md`, section 21) | Judge these texts too | Gate cases with known low contrast are reported | 2.0.1 | NOTES |
 | BL-035 | False alarm: a readable text with its own opacity under a veil can be reported as unreadable (`DS/qa/gate-text.ts`; seen up to about 45% above the minimum). No fault is missed by it | Fix the colour sum for this case | A gate case that passes | 2.0.1 | NOTES; LOG (T5.4h) |
 | BL-036 | The comment on the limits in `DS/qa/gate-text.ts` does not name the 2.5% band around the minimum, or a veil that only blurs (nit). Read in code | Add both to the comment | The comment names them | 2.0.1 | LOG (T5.4h) |
-| BL-037 | **[A11Y/RTL]** The minimum width of a form field does not grow with large text | Tie it to the text size | A test at 200% text | 2.0.1 | LOG (T5.4h) |
 | BL-038 | The system-design and architecture document templates are in no template test, and Chromium cannot take one picture (Table, Arabic, 390 px, light) | Add the templates to the test; find the cause of the picture | The test names them; the picture is written | 2.0.1 | LOG (T4.7) |
 
 ## E. What was not tried
@@ -86,6 +82,7 @@ in code" means the code was read and still shows it; nothing was run.
 | BL-041 | The email files were never opened in a real mail program; nothing was printed on a real printer | Try both | A recorded result per program | 2.0.1 | LOG (T3.7, bold home page) |
 | BL-042 | No single reader read the whole 2.0.0 candidate (who read what: PD-175) | Read the parts that only a generator wrote, at the next release | The record of the next release names a reader per part | 2.0.1 | NOTES |
 | BL-043 | Ask the owner: the phone test of 2026-12-27 on an iPhone and an Android phone was acceptable, but there are small points that were not described | Ask the owner what the points are and file each one | Each point is a row here, or the owner says there is none | 2.0.1 | PD-182 |
+| BL-100 | The last look fixes (PD-187) were tried in Chromium only, not in Safari, Firefox or on a phone | Try them in Safari, Firefox and on a phone | A recorded result per browser and for the phone | 2.0.1 | Fixes of PD-187 |
 
 ## F. Project copy: sample application and security
 
@@ -167,4 +164,3 @@ in code" means the code was read and still shows it; nothing was run.
 | BL-092 | `ai/PROGRESS.json`, which the master prompt resumes from, does not exist | Write it when AK0 to AK9 start | The file validates | Next stage | REG PRB-PG-020 |
 | BL-093 | Identity paths remain in older evidence under `ai/prep/` (history is never rewritten) | Owner approves a redaction commit | No home path under `ai/prep/` | Next stage | REG PRB-PG-001 |
 | BL-094 | Errors in history records: stale handoff text, a severity count, source paths to an ignored folder, two reviews called "round 1" (nits) | Owner decides to correct or leave | A commit or an owner record | Next stage | REG PRB-SD-052 to 055 |
-| BL-095 | Four round-1 design decisions "can be revisited" (wrap instead of ellipsis, accent wording, batch 8 status, ID service) | Owner confirms or revisits | An owner record | 2.1.0 | REG PRB-DS-019 |
