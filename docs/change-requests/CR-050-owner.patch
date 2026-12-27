@@ -1,0 +1,62 @@
+diff --git a/.claude/hooks/protected-paths.conf b/.claude/hooks/protected-paths.conf
+index 449a3c9..6b53bce 100644
+--- a/.claude/hooks/protected-paths.conf
++++ b/.claude/hooks/protected-paths.conf
+@@ -21,6 +21,9 @@
+ ^CLAUDE\.md$
+ ^\.claude/settings[^/]*\.json$
+ ^\.claude/hooks/
++# The guard hooks start these files, so whoever changes them changes the guards (CR-050).
++^tooling/session/
++^\.claude/skills/ak-plan/plan\.mjs$
+ ^governance/
+ ^\.github/CODEOWNERS$
+ ^\.github/workflows/
+diff --git a/.claude/hooks/tests/test-hooks.sh b/.claude/hooks/tests/test-hooks.sh
+index 1003413..7b2a631 100755
+--- a/.claude/hooks/tests/test-hooks.sh
++++ b/.claude/hooks/tests/test-hooks.sh
+@@ -313,10 +313,12 @@ wt="$(mktemp -d)" || exit 1; mkdir -p "$wt/w/.claude/hooks" "$wt/w/design/ak-def
+ echo 'gitdir: /nowhere' > "$wt/w/.git"
+ for b in "$ROOT" "$ROOT/.claude/worktrees/not-there-yet" "$wt/w"; do
+   for p in AGENTS.md CLAUDE.md .claude/settings.json .claude/settings.local.json .claude/hooks/guard-paths.sh \
+-    .claude/hooks/tests/new.sh governance/x.md .github/CODEOWNERS .github/workflows/ci.yml docs/../AGENTS.md; do path_case 2 "$b/$p"; done
++    .claude/hooks/tests/new.sh governance/x.md .github/CODEOWNERS .github/workflows/ci.yml docs/../AGENTS.md \
++    tooling/session/quick-check.mjs tooling/session/new.mjs .claude/skills/ak-plan/plan.mjs; do path_case 2 "$b/$p"; done
+   for p in design/ak-default/governance/qa-report.md tooling/claude/project/settings.delta.json \
+     tooling/claude/project/agents/codex-dispatcher.md tooling/claude/global/hooks/guard-bash.sh docs/AGENTS.md \
+-    .claude/skills/ak/SKILL.md; do path_case 0 "$b/$p"; done
++    .claude/skills/ak/SKILL.md .claude/skills/ak-plan/SKILL.md tooling/claude/project/skills/ak-plan/plan.mjs \
++    docs/tooling/session/x.mjs; do path_case 0 "$b/$p"; done
+ done
+ # A `.git` in a folder below does not hide the real root.
+ touch "$wt/w/.claude/.git"; path_case 2 "$wt/w/.claude/hooks/lib.sh"
+diff --git a/tooling/copy/edition/check-edition.test.mjs b/tooling/copy/edition/check-edition.test.mjs
+index 54fb031..3e67c9c 100644
+--- a/tooling/copy/edition/check-edition.test.mjs
++++ b/tooling/copy/edition/check-edition.test.mjs
+@@ -185,6 +185,10 @@ test('a lost core rule fails', (t) => fails(broken(t, 'files/AGENTS.md.tpl',
+ test('legal terms in LICENSE fail', (t) => fails(broken(t, 'files/LICENSE.tpl', add('All rights reserved.')), /legal terms/));
+ test('a dropped protected path fails', (t) => fails(broken(t, 'files/.claude/hooks/protected-paths.conf',
+   (s) => s.replace('^\\.claude/hooks/\n', '')), /protected path dropped/));
++for (const rule of ['^tooling/session/\n', '^\\.claude/skills/ak-plan/plan\\.mjs$\n']) {
++  test(`a copy without the protected path ${rule.trim()} fails`, (t) => fails(broken(t, 'files/.claude/hooks/protected-paths.conf',
++    (s) => s.replace(rule, () => '')), /protected path dropped/));
++}
+ test('a file without a map entry fails', (t) => fails(broken(t, 'map.json',
+   (s) => s.replace(/^.*"STATUS\.md\.tpl".*\n/m, '')), /not listed in map\.json/));
+ 
+diff --git a/tooling/copy/edition/files/.claude/hooks/protected-paths.conf b/tooling/copy/edition/files/.claude/hooks/protected-paths.conf
+index 63a682f..53d9b70 100644
+--- a/tooling/copy/edition/files/.claude/hooks/protected-paths.conf
++++ b/tooling/copy/edition/files/.claude/hooks/protected-paths.conf
+@@ -22,6 +22,9 @@
+ ^CLAUDE\.md$
+ ^\.claude/settings[^/]*\.json$
+ ^\.claude/hooks/
++# The guard hooks start these files, so whoever changes them changes the guards.
++^tooling/session/
++^\.claude/skills/ak-plan/plan\.mjs$
+ ^governance/
+ ^\.github/CODEOWNERS$
+ ^\.github/workflows/

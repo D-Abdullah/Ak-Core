@@ -169,6 +169,9 @@ Proof: two demo themes (the existing aubergine one, and a second one with other 
 | APCA contrast | Report only, never a gate. WCAG 2.2 AA stays the gate. `apca-w3` 0.1.9 has a "Limited W3 License" that allows web content and excludes fields such as medical use ([licence](https://raw.githubusercontent.com/Myndex/apca-w3/master/LICENSE.md), [registry](https://registry.npmjs.org/apca-w3), 2026-12-20, VERIFIED). It may be a development dependency of `qa/` only, never shipped to a product |
 | Screen readers and devices | VoiceOver on iOS and TalkBack on Android, on one form, one dialog and one data grid, Arabic and English. An agent writes the script; the owner runs it or names a tester. NVDA is recorded as not covered unless a Windows machine is available |
 
+Note of 2026-12-27: the owner removed the APCA report (row "APCA contrast" above, and B1.7). The report, its result file
+and the packages `apca-w3` and `colorparsley` are no longer in the repository. The WCAG 2.2 AA gate is unchanged.
+
 ### 3.10 PRB-DS-019
 
 Keep all four round-1 decisions: text wraps instead of ending in an ellipsis; the wording of the accent rule; the recorded status of Batch 8; the Angular id service. No finding since 1.0.0 disputes them in the records that were read.

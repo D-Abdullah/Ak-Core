@@ -18,7 +18,7 @@
 - PREP-04 (commit `e231a25`, CP-1 approved as PD-007) moved the design system to `design/ak-default/` with no version folder (GAP-022: versions are tags).
 - The current truth chain in `AK-CORE.md:1456` puts the "Claude Design system artifact" in the middle of the chain as if it were a source. Under D-02 the artifact is downstream only.
 - `AK-CORE.md:353` lists `design/` without any sub-structure, so the location of the design system is not stated anywhere in the specification. `readme.md` and `AGENTS.md` do not name any design location (checked: `grep -n -i design readme.md AGENTS.md`, 2026-12-07).
-- External fact used: designs, design systems and decks are artifacts in Claude; standalone site closes 2026-12-14. Source: <https://support.claude.com/en/articles/17440474>, fetched 2026-12-07, VERIFIED (`ai/prep/research/source-claude-design-move-2026-12-07.txt`).
+- External fact used: designs, design systems and decks are artifacts in Claude; standalone site closes 2026-12-14. Source: <https://support.claude.com/en/articles/17440474>, fetched 2026-12-07, VERIFIED (`ai/prep/research/removed-source-pages.md`, which replaced the saved page text on 2026-12-27).
 
 ## 2. Changes
 

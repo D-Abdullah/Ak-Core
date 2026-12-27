@@ -50,7 +50,7 @@
 .ak-slider input[type="range"]:focus-visible::-webkit-slider-thumb { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: calc(var(--focus-ring-offset) - var(--ak-slider-thumb-pad)); }
 .ak-slider input[type="range"]:focus-visible::-moz-range-thumb { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: calc(var(--focus-ring-offset) - var(--ak-slider-thumb-pad)); }
 .ak-slider__typed { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); }
-.ak-slider__typed > .ak-field { flex: 1 1 calc(var(--space-80) + var(--space-40)); min-inline-size: 0; }
+.ak-slider__typed > .ak-field { flex: 1 1 calc(var(--font-size-body-md) * 7.5); min-inline-size: 0; } /* in text units: with large text the two fields go under each other */
 .ak-slider__rail, .ak-slider__fill { position: absolute; inset-block-start: 50%; block-size: var(--size-slider-track); translate: 0 -50%; border-radius: var(--radius-pill); pointer-events: none; }
 .ak-slider__rail { inset-inline: 0; background: var(--color-border-default); }
 .ak-slider__fill { inset-inline-start: var(--ak-slider-from); inset-inline-end: calc(100% - var(--ak-slider-to)); background: var(--color-action-primary-bg); }

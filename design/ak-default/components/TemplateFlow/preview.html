@@ -153,5 +153,40 @@ document.querySelectorAll('[data-ak-component="TemplateFlow"]').forEach(function
   link.addEventListener('click', function (e) { e.preventDefault(); document.getElementById(link.getAttribute('href').slice(1)).focus(); });
 });
 </script>
+<script>
+/* Phone menu in a browser without invoker commands: the menu button would open the drawer as a popover, and the page behind it
+   would stay reachable. This opens it with showModal() instead, so the page is inert as in newer browsers. It does nothing where
+   the browser has invoker commands. Copy it once into each page that has the menu button; it does not draw or fill the menu. */
+(function () {
+  if ('commandForElement' in HTMLButtonElement.prototype || window.akDrawerFallback) return;
+  window.akDrawerFallback = true;
+  var opener = null;
+  function close(drawer) { if (drawer.open) drawer.close(); }
+  document.addEventListener('click', function (e) {
+    var target = e.target, button = target.closest('button[popovertarget]');
+    if (button) {
+      var drawer = document.getElementById(button.getAttribute('popovertarget'));
+      if (!drawer || !drawer.matches('dialog.ak-drawer')) return;
+      /* opened as a popover before this script ran: the browser closes it by itself */
+      if (drawer.matches(':popover-open')) return;
+      e.preventDefault();
+      if (button.getAttribute('popovertargetaction') === 'hide') { close(drawer); return; }
+      if (drawer.open) return;
+      opener = button;
+      drawer.showModal();
+      /* not every browser gives a clicked button the focus, so closing sends it back by hand */
+      drawer.addEventListener('close', function () { button.focus(); opener = null; }, { once: true });
+    } else if (target.matches('dialog.ak-drawer:modal')) {
+      /* a tap beside the panel lands on the dialog itself */
+      var box = target.getBoundingClientRect();
+      if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) close(target);
+    }
+  });
+  /* a wide window has no menu button, and a modal drawer left open there would keep the whole page inert */
+  window.addEventListener('resize', function () {
+    if (opener && !opener.getClientRects().length) close(document.getElementById(opener.getAttribute('popovertarget')));
+  });
+})();
+</script>
 </body>
 </html>

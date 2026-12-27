@@ -466,6 +466,8 @@ function localeRows(ui: 'ar' | 'en' = 'en') {
 }
 const localeTable = (lang: 'ar' | 'en') => { const t = (ar: string, en: string) => (lang === 'ar' ? ar : en); return `<div class="ak-table-wrap" tabindex="0" role="region" aria-label="${t('نتائج Intl لكل لغة ومنطقة', 'Intl output per locale')}"><table class="ak-table caption"><caption class="heading-sm">${t('كيف يظهر 14 مارس 2027، الساعة 8:00 م بالتوقيت العالمي', 'Intl output for 14 March 2027, 8:00 PM UTC')}</caption><thead><tr><th scope="col">${t('اللغة والمنطقة', 'Locale')}</th><th scope="col">${t('بداية الأسبوع', 'Week starts')}</th><th scope="col">${t('التاريخ (متوسط)', 'Date (medium)')}</th><th scope="col">${t('التاريخ (قصير)', 'Date (short)')}</th><th scope="col">${t('الوقت', 'Time')}</th><th scope="col" data-numeric>${t('الرقم', 'Number')}</th><th scope="col" data-numeric>${t(`المبلغ (عملة تجريبية ${SAMPLE_CURRENCY})`, `Money (sample currency ${SAMPLE_CURRENCY})`)}</th><th scope="col">${t('الهجري (أم القرى)', 'Hijri (Umm al-Qura)')}</th></tr></thead><tbody>${localeRows(lang).map((r) => `<tr><th scope="row"><span class="ak-id">${r.l}</span></th><td>${r.week}</td><td><bdi lang="${r.l}">${r.date}</bdi></td><td><bdi lang="${r.l}">${r.short}</bdi></td><td><bdi lang="${r.l}">${r.time}</bdi></td><td data-numeric><bdi lang="${r.l}">${r.num}</bdi></td><td data-numeric><bdi lang="${r.l}">${r.money}</bdi></td><td><bdi lang="${r.l}">${r.hijri}</bdi></td></tr>`).join('')}</tbody></table></div>` };
 const PREVIEWS: string[] = [];
+// The phone menu of a page is a modal dialog in browsers without invoker commands too: each page with that menu gets the script of the MobileDrawer card.
+const MENU_SCRIPT = readFileSync(join(HERE, 'previews', 'MobileDrawer.html.tpl'), 'utf8').match(/<script>[\s\S]*<\/script>/)![0];
 for (const comp of TEMPLATES) {
   const f = `${comp}.html.tpl`; PREVIEWS.push(comp);
   const src = readFileSync(join(HERE, 'previews', f), 'utf8');
@@ -485,7 +487,8 @@ ${fill(panel, comp, 'en', 'en').trim()}
 </section>
 </div>${modes ? `\n<div class="pv-modes">\n${M.MODES.map((m) => `<div class="pv-mode" data-theme="${m}" dir="ltr" lang="en"><span class="pv-label">${m}</span>\n${fill(modes, comp, m, 'en').trim()}\n</div>`).join('\n')}\n</div>` : ''}`;
   LEFT.push(...[...new Set(body.match(/\{\{.{0,60}|.{0,60}\}\}/g) ?? [])].map((x) => `${f}: placeholder not filled (a text in {{t:…}} may hold no brace): ${x}`));
-  w(`components/${comp}/preview.html`, `${marker}\n<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${comp} — ${NAME} ${M.VERSION}</title>\n</head>\n<body class="pv">\n${body}\n${tail}\n</body>\n</html>\n`);
+  const menu = /<dialog class="ak-drawer [^>]*popover/.test(panel) ? `\n${MENU_SCRIPT}` : '';
+  w(`components/${comp}/preview.html`, `${marker}\n<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${comp} — ${NAME} ${M.VERSION}</title>\n</head>\n<body class="pv">\n${body}\n${tail}${menu}\n</body>\n</html>\n`);
 }
 lintFails.push(...ICON_FAILS, ...LEFT);
 // the messages of TemplateEmail as files that can be sent (source/email.ts)
@@ -962,7 +965,7 @@ for (const f of existsSync(EXPO_DIR) ? readdirSync(EXPO_DIR) : []) expoBrands[f.
 lintFails.push(...['exports/ak-default.css', 'exports/ak-default-fallback.css'].flatMap((f) => motionProblems(f, out(f))), ...signatureProblems(M.SIGNATURE_MOMENTS, CARD_SOURCES.lint.map((c): [string, string] => [c, out(`components/${c}/preview.html`)])));
 
 // ───────────────────────── markdown fragments → foundations
-const fmt = (r: any, m: M.Mode) => { const x = r.res[m]; if (!x) return '—'; return `${x.ratio.toFixed(2)}${r.kind === 'exempt' ? '' : x.ok ? ' ✓' : ' ✗'} / Lc ${x.lc}`; };
+const fmt = (r: any, m: M.Mode) => { const x = r.res[m]; if (!x) return '—'; return `${x.ratio.toFixed(2)}${r.kind === 'exempt' ? '' : x.ok ? ' ✓' : ' ✗'}`; };
 const kindL: Record<string, string> = { text: 'text ≥ 4.5 (HC ≥ 7)', large: 'large ≥ 3 (HC ≥ 7)', ui: 'UI ≥ 3', deco: `separator ≥ 1.2 (${NAME} floor, ASSUMPTION)`, exempt: 'disabled (exempt)' };
 const FR: Record<string, string> = {
   CONTRAST_EXEMPT: ['| Role | Why it has no contrast pair |', '| --- | --- |', ...Object.entries(CONTRAST_EXEMPT).map(([r, why]) => `| \`${r}\` | ${why} |`)].join('\n'),

@@ -10,7 +10,7 @@
 | Rules for agents and the team | [AGENTS.md](AGENTS.md) |
 | Documents | [docs/README.md](docs/README.md) |
 | Plan | [docs/15-plan/README.md](docs/15-plan/README.md) |
-| Licence | [LICENSE](LICENSE) |
+| Licence | This project: [LICENSE](LICENSE). The parts copied from AK-Core: [its MIT notice](docs/00-ak-core/LICENSE-AK-Core.txt) |
 
 This repository is private. It started as a copy of AK-Core, the shared foundation that new projects start from, and is now a project of its own: the team may edit every file. Changes to copied parts are listed in [ai/CHANGES-FROM-AK-CORE.md](ai/CHANGES-FROM-AK-CORE.md).
 
@@ -155,5 +155,6 @@ Do these once, in this order.
 - [ ] Once on each machine, in `design/ak-default/qa`: `npm ci`, then `npx --no-install playwright install chromium`.
 - [ ] Put secrets in the keyring of each machine or in the secret store of the service, never in files. Agents get no production access.
 - [ ] Decide the licence with a lawyer and put the text into [LICENSE](LICENSE).
+- [ ] Keep [the MIT notice of AK-Core](docs/00-ak-core/LICENSE-AK-Core.txt), the file LICENSE-AK-Core.txt, as long as the project holds parts of AK-Core: the licence asks for its notice to stay with them. It does not license the rest of this project.
 - [ ] Write the name of the leading session (the one session that plans and joins the work) into [ai/HANDOFF.md](ai/HANDOFF.md).
 - [ ] Start the first round of questions: goal, users, scope, money, legal matters, design. Answers and approvals go into `docs/15-plan/DECISIONS.md` with their date.
