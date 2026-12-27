@@ -10,6 +10,10 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 - **Joined and pushed:** waves 0 to 4, all 28 improvements (PD-180), T5.1 to T5.4, T5.6 and T5.7. Gate 3 on `56ba032d` passed. Both older owner patches are in (`a24a2c8e`, `b85996b5`). Pull request 35 is open; agents never merge it.
 - **Branch for the preparation:** `agent/claude/ds2-release`, worktree `wt-ds2-release`; it holds T5.8 (`5d2edb18`). T5 (release texts) and T9 (MIT) are joined there. Pull request 35 gets it only after the owner wrote "patch applied" (CR-050).
 - **Order of the owner for the release commit:** T9 changes the archive and the copy tool, so `owner-steps-test.sh` runs again on a state that holds T9, before the texts of T5 are in (it makes its own release texts), or adapted. All cases pass, and one shows `LICENSE` in the archive and the MIT notice in the project copy.
+- **Done: T1, T2, T3.** CR-050 is written and proven (417 hook tests, also inside a trial copy). T4: one review of the patch runs; then the block goes to the owner, and this branch does not move until "patch applied".
+- **Running since 2026-12-27 as four Sonnet writers, own worktrees from `ds2-release`:** `wt-ds2-rel-licence` (T9 steps 1, 2, 5), `wt-ds2-rel-copy` (T9 steps 3, 4, the adapted trial script), `wt-ds2-rel-readme` (T9 steps 6, 8, 9), `wt-ds2-rel-texts` (T5 steps 1 to 3). Join the T9 branches first, then run the trial, then join the texts. A new session reads `git log` of these branches, and gives an unfinished one to a fresh writer.
+- **Finished without a finding for the owner:** the history holds no real secret, and no open alert can be exploited in what we ship: `.scratch/notes/t5-t9-results.md`.
+- **Not started:** T5 steps 4 (`release-conditions.md`), 5 (`ai/BACKLOG.md`) and 7 (new texts of the state files and of pull request 35); the review of T9.
 - **Heavy suites one after the other, with `TMPDIR` on the disk**, in a new folder below `.scratch/`.
 - **Disk space (PD-174):** 111 GB free on 2026-12-27. Under 40 GB free it goes into NEEDS YOU. Kept: `wt-ds2-t2.2b` (one uncommitted file), the calm home page, and every worktree that is not joined.
 
