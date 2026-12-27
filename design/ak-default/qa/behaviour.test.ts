@@ -479,6 +479,19 @@ for (const zoom of [1, 1.5, 2]) for (const kind of ['menu', 'popover']) for (con
   await p.close();
 }
 
+// ── The known limit of a centred calendar or filter panel under CSS zoom: both ways that the guide names keep it on the screen (with a place beside its control, or centred with the line of the guide)
+for (const zoom of [1.5, 2]) for (const kind of ['calpop', 'filterpanel']) for (const way of ['beside', 'centred']) for (const lang of ['ar', 'en']) for (const [width, height] of [[1280, 500], [390, 844]]) {
+  const rows = Array.from({ length: 30 }, (_, i) => `<p class="body-sm">${i + 1}</p>`).join('');
+  const p = await page('ak-default.css', `<style>.your-class[popover] { max-block-size: calc(100% - var(--space-16)); }</style><div lang="${lang}"><button type="button" id="t" popovertarget="o">T</button><div class="ak-${kind}${way === 'centred' ? ' your-class' : ''}" popover id="o" role="dialog" aria-label="x"${way === 'beside' ? ' style="position-area: block-end span-inline-end"' : ''}>${rows}</div></div>`, `dir="${lang === 'ar' ? 'rtl' : 'ltr'}" style="zoom: ${zoom}"`, {}, width);
+  await p.setViewportSize({ width, height });
+  await p.click('#t');
+  const got = await p.evaluate(() => { const o = document.getElementById('o')!, r = o.getBoundingClientRect(); o.scrollTop = 1e5;
+    const last = o.lastElementChild!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, last: last.bottom }; });
+  check('ZOOM', `${lang}, ${width} x ${height}, zoom ${zoom}: a long ${kind}, ${way}, is on the screen and its last row can be reached`,
+    got.top >= 0 && got.left >= 0 && got.bottom <= height + 0.5 && got.right <= width + 0.5 && got.last <= got.bottom + 0.5, got);
+  await p.close();
+}
+
 // ── The last row of the command palette is whole when the list is at its end, on desktop screens, with few results and with many
 for (const lang of ['ar', 'en']) for (const [width, height] of [[1280, 700], [1440, 900]]) for (const count of [6, 30]) {
   const rows = Array.from({ length: count }, (_, i) => `<li class="ak-option" role="option" aria-selected="false">${lang === 'ar' ? 'فاتورة مستحقة' : 'Invoice due'} ${i + 1}</li>`).join('');
