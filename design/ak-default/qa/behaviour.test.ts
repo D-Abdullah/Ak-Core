@@ -418,6 +418,31 @@ for (const [width, size, stacked] of [[320, 100, false], [390, 100, false], [320
   await p.close();
 }
 
+// ── What stands in a field follows the root font size: typed text, placeholder, prefix and suffix. At the usual root size nothing changes, a smaller root never goes below it
+//    (iOS zooms into a field below 16px), and no text is cut by its field
+for (const lang of ['ar', 'en']) for (const [density, usual] of [['default', 16], ['compact', 14], ['touch', 16]] as const) {
+  const word = lang === 'ar' ? 'قيمة' : 'Value';
+  const box = (inner: string, name = '', attr = '') => `<div class="ak-control${name}"${attr}>${inner}</div>`;
+  const p = await page('ak-default.css', `<div lang="${lang}" data-ak-density="${density}">${box(`<span class="ak-control__affix">+00</span><input aria-label="x" value="${word}" placeholder="${word}"><span class="ak-control__affix">${word}</span>`)}
+    ${['search', 'email', 'tel', 'password', 'number'].map((t) => box(`<input type="${t}" aria-label="x" placeholder="${word}">`)).join('')}
+    ${box(`<select aria-label="x"><option>${word}</option></select>`, '', ' data-select')}${box(`<textarea aria-label="x">${word}</textarea>`, '', ' data-multiline')}
+    ${box('<button type="button" aria-label="-">-</button><input aria-label="x" value="8888"><button type="button" aria-label="+">+</button>', ' ak-numstep')}
+    ${box('<button type="button" class="ak-phone__country">XA <span class="ak-phone__code">+00</span></button><input type="tel" aria-label="x" value="000">', ' ak-phone')}
+    ${box('<input aria-label="x" value="5.00"><select class="ak-money__select" aria-label="x"><option>XXX</option></select>', ' ak-money')}</div>`, `dir="${lang === 'ar' ? 'rtl' : 'ltr'}"`, {}, 390);
+  for (const [root, want] of [[100, usual], [50, usual], [200, usual + 16]] as const) {
+    const all = await p.evaluate((size: number) => { document.documentElement.style.fontSize = `${size}%`;
+      return [...document.querySelectorAll<HTMLInputElement>('.ak-control :is(input, textarea, select, .ak-control__affix, .ak-phone__country, .ak-phone__code)')].map((e) => {
+        const r = e.getBoundingClientRect(), k = e.closest('.ak-control')!.getBoundingClientRect(), own = parseFloat(getComputedStyle(e).fontSize);
+        // the letters themselves are measured: the line box of a fallback font can be a little higher than the field
+        const c = document.createElement('canvas').getContext('2d')!; c.font = getComputedStyle(e).font; const ink = c.measureText(e.value || e.placeholder || e.textContent!);
+        return { what: `${e.tagName} ${e.className || e.type}`, size: own, hint: parseFloat(getComputedStyle(e, '::placeholder').fontSize),
+          cut: r.height < ink.actualBoundingBoxAscent + ink.actualBoundingBoxDescent || r.top < k.top - 0.5 || r.bottom > k.bottom + 0.5 || (e.tagName === 'INPUT' && e.scrollWidth > e.clientWidth + 1) }; }); }, root);
+    const wrong = all.filter((x: any) => Math.abs(x.size - want) > 0.01 || Math.abs(x.hint - want) > 0.01 || x.cut);
+    check('FIELD', `${lang}, ${density}, root font size ${root}%: everything that stands in a field is ${want}px and whole`, all.length === 16 && !wrong.length, { count: all.length, wrong: wrong.slice(0, 5) });
+  }
+  await p.close();
+}
+
 // ── Popups of the form cards at 400% zoom: every option, day and item can be scrolled into the 320 x 256 viewport
 { const styles = read('tokens.css') + read('components/bundle.css');
   for (const [card, sel] of [['Combobox', '.ak-listbox'], ['MultiSelect', '.ak-listbox'], ['DatePicker', '.ak-calpop'], ['DateRangePicker', '.ak-calpop'], ['TimePicker', '.ak-listbox'], ['PhoneInput', '.ak-listbox'], ['SplitButton', '.ak-menu']]) for (const lang of ['ar', 'en']) {
