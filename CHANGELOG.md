@@ -3,7 +3,7 @@
 All notable changes to AK-Core. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer.
 Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPROVED by the owner).
 
-## [2.0.0] — 2026-12-27 — AK Default 2.0, with stage AK-PREP (before AK0)
+## [2.0.0] — 2026-12-28 — AK Default 2.0, with stage AK-PREP (before AK0)
 
 ### Added
 
@@ -88,9 +88,15 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
 - Accessibility and Arabic findings that were open before the release (PD-187): the range error of the sample cart is
   spoken; a long top bar name wraps instead of being cut; Arabic emphasis shows in headings; the first load of a
   notification list is not announced (with `aria-busy`); the message box of the assistant page stays in view on a phone;
-  the phone menu is modal in browsers without invoker commands; menus and popovers stay on the screen under CSS `zoom`;
+  the phone menu is modal in browsers without invoker commands; menus and popovers stay on the screen under CSS `zoom` (not a tall calendar or filter panel that the browser centres,
+  see the last point below);
   a phone chart names all months of a year; the least width of a field follows the text size. A reported cut in the last
   row of the command palette did not reproduce; a test was added.
+- Four later points: typed text and the rest of what stands in a field follow the root font size (labels, hints and error
+  messages only under `data-ak-platform="web"` or with the large-text preference); Arabic emphasis (`em`, `i`, `cite`,
+  `dfn`, also inside `strong`) stands out from the words around it; the names and values of crowded charts are placed so
+  that they do not cover each other, and the table has all; the limit of a tall centred calendar or filter panel under
+  CSS `zoom` above 1 is documented, with two ways out.
 
 ### Removed
 

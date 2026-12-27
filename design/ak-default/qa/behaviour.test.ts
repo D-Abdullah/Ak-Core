@@ -181,6 +181,31 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
   check('TYPE', 'Arabic emphasis differs in weight from its heading or paragraph, without a slant', got.length === 12 && !lost.length, lost);
   await p.close(); }
 
+// ── The same in the light words of a headline that has two weights (hero, answer, follow, sign-in and the closing line)
+{ const words = 'طلباتك <em>المتأخرة</em>';
+  const p = await page('ak-default.css', `<div lang="ar"><h1 class="ak-hero__title display-2xl"><span>${words}</span> <strong>اليوم</strong></h1><h2 class="ak-answer__claim"><span class="heading-xl">${words}</span></h2><h2 class="ak-follow__title display-xl">${words}</h2><p class="ak-acc__claim display-lg">${words}</p><p class="ak-close__naskh display-xl"><span>${words}</span></p></div>`, 'dir="rtl"');
+  const got = await p.evaluate(() => [...document.querySelectorAll('em')].map((e) => ({ in: e.closest('h1, h2, p')!.className, around: Number(getComputedStyle(e.parentElement!).fontWeight), own: Number(getComputedStyle(e).fontWeight) })));
+  check('TYPE', 'Arabic emphasis in the light words of a headline is heavier than they are', got.length === 5 && got.every((g: any) => g.own >= g.around + 200), got);
+  await p.close(); }
+
+// ── And in the text of the components: at 500 or more the emphasis is bold or regular, never a step that the eye cannot see
+{ const w = 'طلباتك <em>المتأخرة</em>';
+  const p = await page('ak-default.css', `<div lang="ar">
+    <details class="ak-accordion"><summary data-case="summary">${w}</summary></details>
+    <span class="ak-choice__body"><span class="ak-choice__title" data-case="choice title">${w}</span></span>
+    <ul class="ak-listbox" role="listbox"><li class="ak-option" role="option" aria-selected="true" data-case="selected option">${w} <span class="ak-option__meta caption" data-case="meta of a selected option">${w}</span></li></ul>
+    <div class="ak-tabs__list" role="tablist"><button type="button" class="ak-tab" role="tab" aria-selected="true" data-case="selected tab">${w}</button><button type="button" class="ak-tab" role="tab" aria-selected="false" data-case="other tab">${w}</button></div>
+    <table class="ak-table"><thead><tr><th scope="col" data-case="table heading">${w}</th></tr></thead><tbody><tr><th scope="row" data-case="row heading">${w}</th></tr></tbody></table>
+    <button type="button" class="ak-btn" data-variant="primary" data-case="button">${w}</button>
+    <div class="ak-field"><label class="ak-field__label label" data-case="field label">${w}</label></div>
+    <fieldset class="ak-segmented"><label data-case="chosen segment"><input type="radio" name="s" checked>${w}</label><label data-case="other segment"><input type="radio" name="s">${w}</label></fieldset>
+    <h3 class="heading-sm"><a class="ak-link" data-standalone href="#x" data-case="link alone in a heading">${w}</a></h3>
+    <p class="body-sm"><strong data-case="strong">${w}</strong></p></div>`, 'dir="rtl"');
+  const got = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-case]')].map((e) => { const em = e.querySelector(':scope > em')!; return { in: e.dataset.case, around: Number(getComputedStyle(e).fontWeight), own: Number(getComputedStyle(em).fontWeight), style: getComputedStyle(em).fontStyle }; }));
+  const lost = got.filter((g: any) => Math.abs(g.own - g.around) < 200 || g.style !== 'normal');
+  check('TYPE', 'Arabic emphasis differs by 200 or more in weight from the component text around it', got.length === 14 && !lost.length, lost);
+  await p.close(); }
+
 // ── PRB-DS-265: the modal dialogs of the cards on a very low screen (320 x 256 is 1280 x 1024 at 400% zoom), with the text of the card and a long one, at 100% and 200% text size. Everything can be scrolled into view,
 //    a control that gets the focus shows, and nothing is wider than the screen. A line of text counts as seen from 70% of its height, a control when all of it shows, or 44 px (a touch target). The Angular confirm dialog: ai/prep/evidence/ds-1.0.1/r1-platforms/ng-proof.mjs
 //    Menu, popover, filter panel (also with its one class), listbox, calendar and the sheets are tested as popovers, and the first five also placed beside their trigger, as a product places them.
@@ -418,6 +443,31 @@ for (const [width, size, stacked] of [[320, 100, false], [390, 100, false], [320
   await p.close();
 }
 
+// ── What stands in a field follows the root font size: typed text, placeholder, prefix and suffix. At the usual root size nothing changes, a smaller root never goes below it
+//    (iOS zooms into a field below 16px), and no text is cut by its field
+for (const lang of ['ar', 'en']) for (const [density, usual] of [['default', 16], ['compact', 14], ['touch', 16]] as const) {
+  const word = lang === 'ar' ? 'قيمة' : 'Value';
+  const box = (inner: string, name = '', attr = '') => `<div class="ak-control${name}"${attr}>${inner}</div>`;
+  const p = await page('ak-default.css', `<div lang="${lang}" data-ak-density="${density}">${box(`<span class="ak-control__affix">+00</span><input aria-label="x" value="${word}" placeholder="${word}"><span class="ak-control__affix">${word}</span>`)}
+    ${['search', 'email', 'tel', 'password', 'number'].map((t) => box(`<input type="${t}" aria-label="x" placeholder="${word}">`)).join('')}
+    ${box(`<select aria-label="x"><option>${word}</option></select>`, '', ' data-select')}${box(`<textarea aria-label="x">${word}</textarea>`, '', ' data-multiline')}
+    ${box('<button type="button" aria-label="-">-</button><input aria-label="x" value="8888"><button type="button" aria-label="+">+</button>', ' ak-numstep')}
+    ${box('<button type="button" class="ak-phone__country">XA <span class="ak-phone__code">+00</span></button><input type="tel" aria-label="x" value="000">', ' ak-phone')}
+    ${box('<input aria-label="x" value="5.00"><select class="ak-money__select" aria-label="x"><option>XXX</option></select>', ' ak-money')}</div>`, `dir="${lang === 'ar' ? 'rtl' : 'ltr'}"`, {}, 390);
+  for (const [root, want] of [[100, usual], [50, usual], [200, usual + 16]] as const) {
+    const all = await p.evaluate((size: number) => { document.documentElement.style.fontSize = `${size}%`;
+      return [...document.querySelectorAll<HTMLInputElement>('.ak-control :is(input, textarea, select, .ak-control__affix, .ak-phone__country, .ak-phone__code)')].map((e) => {
+        const r = e.getBoundingClientRect(), k = e.closest('.ak-control')!.getBoundingClientRect(), own = parseFloat(getComputedStyle(e).fontSize);
+        // the letters themselves are measured: the line box of a fallback font can be a little higher than the field
+        const c = document.createElement('canvas').getContext('2d')!; c.font = getComputedStyle(e).font; const ink = c.measureText(e.value || e.placeholder || e.textContent!);
+        return { what: `${e.tagName} ${e.className || e.type}`, size: own, hint: parseFloat(getComputedStyle(e, '::placeholder').fontSize),
+          cut: r.height < ink.actualBoundingBoxAscent + ink.actualBoundingBoxDescent || r.top < k.top - 0.5 || r.bottom > k.bottom + 0.5 || (e.tagName === 'INPUT' && e.scrollWidth > e.clientWidth + 1) }; }); }, root);
+    const wrong = all.filter((x: any) => Math.abs(x.size - want) > 0.01 || Math.abs(x.hint - want) > 0.01 || x.cut);
+    check('FIELD', `${lang}, ${density}, root font size ${root}%: everything that stands in a field is ${want}px and whole`, all.length === 16 && !wrong.length, { count: all.length, wrong: wrong.slice(0, 5) });
+  }
+  await p.close();
+}
+
 // ── Popups of the form cards at 400% zoom: every option, day and item can be scrolled into the 320 x 256 viewport
 { const styles = read('tokens.css') + read('components/bundle.css');
   for (const [card, sel] of [['Combobox', '.ak-listbox'], ['MultiSelect', '.ak-listbox'], ['DatePicker', '.ak-calpop'], ['DateRangePicker', '.ak-calpop'], ['TimePicker', '.ak-listbox'], ['PhoneInput', '.ak-listbox'], ['SplitButton', '.ak-menu']]) for (const lang of ['ar', 'en']) {
@@ -443,6 +493,19 @@ for (const zoom of [1, 1.5, 2]) for (const kind of ['menu', 'popover']) for (con
   const got = await p.evaluate(() => { const o = document.getElementById('o')!, r = o.getBoundingClientRect(); o.scrollTop = 1e5;
     const last = o.lastElementChild!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, last: last.bottom }; });
   check('ZOOM', `${lang}, ${width} x ${height}, zoom ${zoom}: a long ${kind} is on the screen and its last row can be reached`,
+    got.top >= 0 && got.left >= 0 && got.bottom <= height + 0.5 && got.right <= width + 0.5 && got.last <= got.bottom + 0.5, got);
+  await p.close();
+}
+
+// ── The known limit of a centred calendar or filter panel under CSS zoom: both ways that the guide names keep it on the screen (with a place beside its control, or centred with the line of the guide)
+for (const zoom of [1.1, 1.5, 2]) for (const kind of ['calpop', 'filterpanel']) for (const way of ['beside', 'centred']) for (const lang of ['ar', 'en']) for (const [width, height] of [[1280, 500], [390, 844]]) {
+  const rows = Array.from({ length: 30 }, (_, i) => `<p class="body-sm">${i + 1}</p>`).join('');
+  const p = await page('ak-default.css', `<style>.your-class[popover] { max-block-size: calc(100% - var(--space-16)); }</style><div lang="${lang}"><button type="button" id="t" popovertarget="o">T</button><div class="ak-${kind}${way === 'centred' ? ' your-class' : ''}" popover id="o" role="dialog" aria-label="x"${way === 'beside' ? ' style="position-area: block-end span-inline-end"' : ''}>${rows}</div></div>`, `dir="${lang === 'ar' ? 'rtl' : 'ltr'}" style="zoom: ${zoom}"`, {}, width);
+  await p.setViewportSize({ width, height });
+  await p.click('#t');
+  const got = await p.evaluate(() => { const o = document.getElementById('o')!, r = o.getBoundingClientRect(); o.scrollTop = 1e5;
+    const last = o.lastElementChild!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, last: last.bottom }; });
+  check('ZOOM', `${lang}, ${width} x ${height}, zoom ${zoom}: a long ${kind}, ${way}, is on the screen and its last row can be reached`,
     got.top >= 0 && got.left >= 0 && got.bottom <= height + 0.5 && got.right <= width + 0.5 && got.last <= got.bottom + 0.5, got);
   await p.close();
 }

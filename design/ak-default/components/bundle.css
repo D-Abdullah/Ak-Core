@@ -38,8 +38,14 @@ html { font-family: var(--font-text); font-variant-numeric: lining-nums; font-sy
 :lang(ar) { line-height: var(--line-height-arabic); font-synthesis: none; }
 :where(em, i, cite, dfn):not(:lang(ar)) { font-synthesis: style; }
 :where(em, i, cite, dfn):lang(ar) { font-style: normal; font-weight: var(--font-weight-semibold); }
-/* a heading has that weight already, so there the emphasis is the lighter one: the difference is what marks it */
-:where(.display-2xl, .display-xl, .display-lg, .overline, [class^="heading-"], [class*=" heading-"]) :where(em, i, cite, dfn):lang(ar) { font-weight: var(--font-weight-regular); }
+/* text of the medium weight (500) is too near to that: there the emphasis is bold */
+:where(.label, .ak-btn, .ak-tab, .ak-segmented > label, .ak-navitem, .ak-topnav__link, .ak-breadcrumbs [aria-current="page"], .ak-step__label, .ak-table thead th, .ak-grid__name a, .ak-cal th) :where(em, i, cite, dfn):lang(ar) { font-weight: var(--font-weight-bold); }
+/* headings and text of 600 or more have that weight already, so there the emphasis is the lighter one: the difference is what marks it */
+:where(.display-2xl, .display-xl, .display-lg, .overline, [class^="heading-"], [class*=" heading-"], strong, b, tbody th, tfoot th, .ak-accordion summary, .ak-pub-title, .ak-pub-h2, .ak-topnav__brand, .ak-logo, .ak-com-mail__brand, .ak-com-mail__sum > *, .ak-summary__total, .ak-request__facts dd, .ak-floor__size, .ak-price__save, .ak-choice__title, .ak-choicechip:has(> input:checked), .ak-option[aria-selected="true"], .ak-segmented > label:has(> input:checked), .ak-cal [aria-selected="true"] > .ak-cal__day, .ak-month .ak-cal__day[data-day-info="left"] > .ak-month__info, .ak-presets button[aria-pressed="true"], .ak-tab[aria-selected="true"], .ak-navitem:is([aria-current="page"], [aria-current="true"]), .ak-tabbar__item[aria-current="page"], .ak-fab, .ak-page[aria-current="page"], .ak-step[aria-current="step"] .ak-step__label, .ak-toc a[aria-current]:not([aria-current="false"], [aria-current=""]), .ak-treeitem[aria-selected="true"] > .ak-treeitem__row, .ak-grid__group > th, .ak-bulkbar__count, .ak-actionsheet__item[data-cancel], .ak-option mark, .ak-notice__title, .ak-byline__name, .ak-scene__title, .ak-ring > span) :where(em, i, cite, dfn):lang(ar) { font-weight: var(--font-weight-regular); }
+/* a link that stands alone is of the medium weight also inside a heading */
+:where(.ak-link[data-standalone]) :where(em, i, cite, dfn):lang(ar) { font-weight: var(--font-weight-bold); }
+/* the light words of a headline in two weights, and a second line of regular text inside a heavy one, are regular already, so there the emphasis is the heavier one, as in a paragraph */
+:where(.ak-hero__title > span, .ak-answer__claim > span, .ak-follow__title, .ak-acc__claim, .ak-close__naskh, .ak-close__naskh > span, .ak-option__meta, th .caption, .ak-month .ak-cal__day:not([data-day-info="left"]) > .ak-month__info) > :where(em, i, cite, dfn):lang(ar) { font-weight: var(--font-weight-semibold); }
 :where(h1, h2, h3, h4, .display-2xl, .display-xl, .display-lg, [class^="heading-"]) { text-wrap: balance; }
 :where(p, li, dd, blockquote) { text-wrap: pretty; }
 .overline { text-transform: uppercase; }
@@ -224,18 +230,20 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
 .ak-field__counter { color: var(--color-text-muted); font-variant-numeric: tabular-nums; margin-inline-start: auto; }
 
 /* ── Text input, textarea, select (shared control box) ── */
-.ak-control { display: flex; align-items: center; gap: var(--density-control-gap); min-block-size: var(--density-control-height); box-sizing: border-box; /* the border is inside the control height, so fields, buttons and chips in one row line up */
+/* What stands in a field follows a larger root font size: the size of the density, plus what the root adds to the body size. That is nothing at the normal root size,
+   and never less than nothing: with a smaller root a field keeps the size of its density (iOS zooms into a field below 16px). */
+.ak-control { --ak-field-text: calc(var(--density-text-body) + max(0px, var(--font-size-body-md) - var(--density-text-body-default))); display: flex; align-items: center; gap: var(--density-control-gap); min-block-size: var(--density-control-height); box-sizing: border-box; /* the border is inside the control height, so fields, buttons and chips in one row line up */
   padding-inline: var(--density-control-padding-inline); background: var(--input-bg); color: var(--input-text);
   border: var(--border-width-control) solid var(--input-border); border-radius: var(--radius-control);
   transition: border-color var(--motion-duration-feedback) var(--easing-standard); }
 .ak-control:is(:hover, [data-ak-state="hover"]) { border-color: var(--input-border-hover); }
 .ak-control:is(:focus-within, [data-ak-state="focus"]) { border-color: var(--input-border-focus); box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
-.ak-control > input, .ak-control > textarea, .ak-control > select { all: unset; flex: 1 1 calc(var(--font-size-body-md) * 10); inline-size: 0; min-inline-size: 0; align-self: stretch; font-family: var(--font-text); font-size: var(--density-text-body); color: inherit; }
+.ak-control > input, .ak-control > textarea, .ak-control > select { all: unset; flex: 1 1 calc(var(--font-size-body-md) * 10); inline-size: 0; min-inline-size: 0; align-self: stretch; font-family: var(--font-text); font-size: var(--ak-field-text); color: inherit; }
 .ak-control > select { align-items: center; } /* the select's inner box centres the value when the control grows (touch layer) */
 .ak-control > input:focus-visible, .ak-control > textarea:focus-visible, .ak-control > select:focus-visible { box-shadow: none; outline: none; }
 .ak-control ::placeholder { color: var(--input-placeholder); opacity: var(--opacity-100); }
 .ak-control > .ak-icon { color: var(--color-text-muted); }
-.ak-control__affix { color: var(--color-text-muted); font-size: var(--density-text-body); white-space: nowrap; }
+.ak-control__affix { color: var(--color-text-muted); font-size: var(--ak-field-text, var(--density-text-body)); white-space: nowrap; }
 .ak-control[data-invalid] { border-color: var(--input-border-invalid); }
 .ak-control[data-readonly] { background: var(--color-bg-surface-sunken); border-color: var(--color-border-strong); }
 /* The native state, own or from <fieldset disabled>, looks like the marked one, here and in every rule with aria-disabled. A busy control keeps its busy look: only
@@ -495,7 +503,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 
 /* ── Number stepper ── */
 .ak-numstep { display: inline-flex; align-items: stretch; padding: 0; overflow: clip; overflow-clip-margin: border-box; inline-size: auto; max-inline-size: 100%; } /* clipped at the border edge, so the buttons' hit area spans the full control height */
-.ak-numstep > input { text-align: center; font-variant-numeric: tabular-nums; inline-size: calc(var(--space-40) + var(--space-16)); flex: 0 1 auto; } /* 1.0.1: in a narrow place the number gives way, not the buttons */
+.ak-numstep > input { text-align: center; font-variant-numeric: tabular-nums; inline-size: calc(var(--space-40) + var(--space-16) + (var(--ak-field-text, var(--density-text-body)) - var(--density-text-body)) * 3); flex: 0 1 auto; } /* 1.0.1: in a narrow place the number gives way, not the buttons */
 .ak-numstep > button { all: unset; display: grid; place-items: center; flex: none; inline-size: var(--density-control-height); color: var(--color-text-primary); cursor: pointer; }
 .ak-numstep > button:first-child { border-inline-end: var(--border-width-hairline) solid var(--color-border-default); }
 .ak-numstep > button:last-child { border-inline-start: var(--border-width-hairline) solid var(--color-border-default); }
@@ -506,7 +514,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 /* ── Phone input ── */
 .ak-phone { padding-inline-start: 0; }
 .ak-phone__country { all: unset; display: inline-flex; align-items: center; gap: var(--space-4); align-self: stretch; padding-inline: var(--density-control-padding-inline) var(--space-inset-sm);
-  border-inline-end: var(--border-width-hairline) solid var(--color-border-default); color: var(--color-text-primary); font-family: var(--font-text); font-size: var(--density-text-body); cursor: pointer; white-space: nowrap; }
+  border-inline-end: var(--border-width-hairline) solid var(--color-border-default); color: var(--color-text-primary); font-family: var(--font-text); font-size: var(--ak-field-text, var(--density-text-body)); cursor: pointer; white-space: nowrap; }
 .ak-phone__country:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
 .ak-phone__country:focus-visible { box-shadow: inset 0 0 0 var(--border-width-focus) var(--color-focus-ring); }
 .ak-phone__country .ak-icon { --density-icon-size: var(--size-icon-sm); color: var(--color-text-muted); }
@@ -1281,7 +1289,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-money > input { font-variant-numeric: tabular-nums; }
 /* In a left-to-right language the currency stands before the number, in Arabic after it. */
 .ak-money:dir(ltr) > .ak-money__currency { order: -1; }
-.ak-control.ak-money > .ak-money__select { appearance: auto; flex: none; inline-size: auto; align-self: stretch; min-inline-size: max(var(--size-target-touch), var(--ak-hit, 0px)); border: 0; border-radius: var(--radius-xs); background: none; color: var(--color-text-primary); font-family: var(--font-text); font-size: var(--density-text-body); }
+.ak-control.ak-money > .ak-money__select { appearance: auto; flex: none; inline-size: auto; align-self: stretch; min-inline-size: max(var(--size-target-touch), var(--ak-hit, 0px)); border: 0; border-radius: var(--radius-xs); background: none; color: var(--color-text-primary); font-family: var(--font-text); font-size: var(--ak-field-text); }
 .ak-control.ak-money > .ak-money__select:focus-visible { outline: var(--border-width-focus) solid transparent; outline-offset: calc(var(--border-width-focus) * -1); box-shadow: inset 0 0 0 var(--border-width-focus) var(--color-focus-ring); }
 @media (forced-colors: active) { .ak-control.ak-money > .ak-money__select:focus-visible { outline-color: Highlight; } }
 /* ── Side drawer (non-nav, detail panel) ── */

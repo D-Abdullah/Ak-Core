@@ -1,6 +1,6 @@
 # AK-Core status
 
-> **Last updated:** 2026-12-27. One page for the owner; the live state of the agents is [ai/HANDOFF.md](ai/HANDOFF.md).
+> **Last updated:** 2026-12-28. One page for the owner; the live state of the agents is [ai/HANDOFF.md](ai/HANDOFF.md).
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@
 | **Licence** | MIT for the whole repository (PD-184, CR-051). Third-party material: [NOTICE.md](NOTICE.md) |
 | **What works today** | The specification as documents, the design system, the agent setup, the checks, the tool that makes and checks the project copy with its sample application |
 | **What does not exist yet** | The kernel, the `ak` tool, CI. Stages AK0 to AK9 and phase B are `PLANNED` and wait for the owner |
-| **Where the work is** | All waves of [the plan](ai/waves/ak-default-2.0-plan.md) are joined. The phone test is done, before the last look fixes; those were tried in Chromium only, not on a phone, and you approved their look from pictures. The release is approved. Next: you merge pull request 35, then sign and publish 2.0.0 ([steps](ai/waves/release-2.0/owner-release.md)). [Task graph](ai/waves/ak-default-2.0.json) |
+| **Where the work is** | All waves of [the plan](ai/waves/ak-default-2.0-plan.md) are joined. The phone test is done, before all of the last look changes; those were tried in Chromium only, not on a phone. You approved the ten look fixes from pictures on 2026-12-27; the changes of the last four points came after that and were shown to you as pictures on 2026-12-28. The release is approved. Next: you merge pull request 35, then sign and publish 2.0.0 ([steps](ai/waves/release-2.0/owner-release.md)). [Task graph](ai/waves/ak-default-2.0.json) |
 | **Blockers** | None |
 
 ## Waiting for the owner

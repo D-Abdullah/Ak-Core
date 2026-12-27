@@ -33,4 +33,4 @@ Number field with − / + buttons for small whole-number ranges.
 **Do:** Keep targets ≥ 44 px on touch and ≥ 48 px in APP. Give it room for three targets: 132 px on touch, 144 px in APP. In a narrower place the number has no room.  
 **Don't:** Hiding typed entry — users with large numbers must type.
 
-**Tokens used** (from `exports/ak-components.css`): `--ak-hit`, `--border-width-focus`, `--border-width-hairline`, `--color-action-disabled-bg`, `--color-bg-hover`, `--color-border-default`, `--color-focus-ring`, `--color-text-disabled`, `--color-text-primary`, `--density-control-height`, `--space-16`, `--space-40`
+**Tokens used** (from `exports/ak-components.css`): `--ak-field-text`, `--ak-hit`, `--border-width-focus`, `--border-width-hairline`, `--color-action-disabled-bg`, `--color-bg-hover`, `--color-border-default`, `--color-focus-ring`, `--color-text-disabled`, `--color-text-primary`, `--density-control-height`, `--density-text-body`, `--space-16`, `--space-40`

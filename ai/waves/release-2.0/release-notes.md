@@ -48,14 +48,23 @@ Start with its rows marked **Action**.
 - One minor point of that check stays open: it can report a readable text that has its own opacity under a veil (planned for 2.0.1).
 - An Angular link with a click handler that is clicked before the page has hydrated does not open until the page is loaded again
   (`platforms/README.md`, rule 3).
-- Typed text in a field does not grow when only the root font size is 200%.
-- Popups without `position-area`, such as the calendar and the filter panel, can run off the screen under CSS `zoom` of 1.5 to 2.
+- When only the root font size is larger (200%), the labels, hints and error messages of fields do not grow, except on a page with
+  `data-ak-platform="web"`. They do grow with the large-text preference. What stands in a field grows in both cases.
+- Under the CSS property `zoom` (above 1, measured from 1.1 to 2; the zoom of the browser is not affected) a tall calendar or filter
+  panel that the browser centres runs above and below the screen. Place it beside its control with `position-area`, or cap a centred one
+  with a class of your own (guides of Filters, DatePicker and DateRangePicker).
+- In the sample cart, while a number outside the range is being typed, the total stays at the last valid number (BL-002, planned for
+  2.0.1).
+- A chart of the adapter leaves out what does not fit: a bar chart with one series writes values above its bars only when every value
+  fits, else it shows the value axis; with very many values, such as a month of days on a phone, the axis names every second or third
+  one, or fewer. A server drawing (`renderChartSVG`) estimates text widths and may leave out a name that would overlap. The table of
+  the chart has all.
 - The stand-in font for Arabic, shown until IBM Plex Sans Arabic arrives, was sized only against a font on Linux (planned for 2.0.1).
 
 ## What was not tried
 
 - The automated gate runs in Chromium. It did not run in Firefox or Safari.
-- A real phone was not part of the gate. The phone test of the owner: done by the owner on 2026-12-27 on an iPhone and an Android phone, acceptable on both; there are small points that the owner did not describe, they do not hold the release; models, system versions and a result per page were not noted. The phone test was before the last look fixes. Those fixes were tried in Chromium only, not in Safari or Firefox and not on a phone. The owner looked at before and after pictures of them and approved the look.
+- A real phone was not part of the gate. The phone test of the owner: done by the owner on 2026-12-27 on an iPhone and an Android phone, acceptable on both; there are small points that the owner did not describe, they do not hold the release; models, system versions and a result per page were not noted. The phone test was before all of the last look changes, and these were tried in Chromium only, not in Safari or Firefox and not on a phone. The owner looked at before and after pictures of the ten look fixes and approved them on 2026-12-27. The look changes of the last four points were made after that and were shown to the owner as pictures on 2026-12-28.
 - No screen reader was used, neither in the gate nor in the phone test. The VoiceOver and TalkBack pass is no release condition any more (PD-183).
 - The Angular and Expo kits were checked by their own tests, not on a device.
 - No single reader read the whole release candidate. Who read what is recorded in the repository.
