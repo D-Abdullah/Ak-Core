@@ -5,10 +5,14 @@ html { font-family: var(--font-text); font-variant-numeric: lining-nums; font-sy
 :lang(ar) { line-height: var(--line-height-arabic); font-synthesis: none; }
 :where(em, i, cite, dfn):not(:lang(ar)) { font-synthesis: style; }
 :where(em, i, cite, dfn):lang(ar) { font-style: normal; font-weight: var(--font-weight-semibold); }
-/* a heading has that weight already, so there the emphasis is the lighter one: the difference is what marks it */
-:where(.display-2xl, .display-xl, .display-lg, .overline, [class^="heading-"], [class*=" heading-"]) :where(em, i, cite, dfn):lang(ar) { font-weight: var(--font-weight-regular); }
-/* the light words of a headline in two weights are regular already, so there the emphasis is the heavier one, as in a paragraph */
-:where(.ak-hero__title > span, .ak-answer__claim > span, .ak-follow__title, .ak-acc__claim, .ak-close__naskh, .ak-close__naskh > span) > :where(em, i, cite, dfn):lang(ar) { font-weight: var(--font-weight-semibold); }
+/* text of the medium weight (500) is too near to that: there the emphasis is bold */
+:where(.label, .ak-btn, .ak-tab, .ak-segmented > label, .ak-navitem, .ak-topnav__link, .ak-breadcrumbs [aria-current="page"], .ak-step__label, .ak-table thead th, .ak-grid__name a, .ak-cal th) :where(em, i, cite, dfn):lang(ar) { font-weight: var(--font-weight-bold); }
+/* headings and text of 600 or more have that weight already, so there the emphasis is the lighter one: the difference is what marks it */
+:where(.display-2xl, .display-xl, .display-lg, .overline, [class^="heading-"], [class*=" heading-"], strong, b, tbody th, tfoot th, .ak-accordion summary, .ak-pub-title, .ak-pub-h2, .ak-topnav__brand, .ak-logo, .ak-com-mail__brand, .ak-com-mail__sum > *, .ak-summary__total, .ak-request__facts dd, .ak-floor__size, .ak-price__save, .ak-choice__title, .ak-choicechip:has(> input:checked), .ak-option[aria-selected="true"], .ak-segmented > label:has(> input:checked), .ak-cal [aria-selected="true"] > .ak-cal__day, .ak-month .ak-cal__day[data-day-info="left"] > .ak-month__info, .ak-presets button[aria-pressed="true"], .ak-tab[aria-selected="true"], .ak-navitem:is([aria-current="page"], [aria-current="true"]), .ak-tabbar__item[aria-current="page"], .ak-fab, .ak-page[aria-current="page"], .ak-step[aria-current="step"] .ak-step__label, .ak-toc a[aria-current]:not([aria-current="false"], [aria-current=""]), .ak-treeitem[aria-selected="true"] > .ak-treeitem__row, .ak-grid__group > th, .ak-bulkbar__count, .ak-actionsheet__item[data-cancel], .ak-option mark, .ak-notice__title, .ak-byline__name, .ak-scene__title, .ak-ring > span) :where(em, i, cite, dfn):lang(ar) { font-weight: var(--font-weight-regular); }
+/* a link that stands alone is of the medium weight also inside a heading */
+:where(.ak-link[data-standalone]) :where(em, i, cite, dfn):lang(ar) { font-weight: var(--font-weight-bold); }
+/* the light words of a headline in two weights, and a second line of regular text inside a heavy one, are regular already, so there the emphasis is the heavier one, as in a paragraph */
+:where(.ak-hero__title > span, .ak-answer__claim > span, .ak-follow__title, .ak-acc__claim, .ak-close__naskh, .ak-close__naskh > span, .ak-option__meta, th .caption, .ak-month .ak-cal__day:not([data-day-info="left"]) > .ak-month__info) > :where(em, i, cite, dfn):lang(ar) { font-weight: var(--font-weight-semibold); }
 :where(h1, h2, h3, h4, .display-2xl, .display-xl, .display-lg, [class^="heading-"]) { text-wrap: balance; }
 :where(p, li, dd, blockquote) { text-wrap: pretty; }
 .overline { text-transform: uppercase; }

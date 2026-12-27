@@ -188,6 +188,24 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
   check('TYPE', 'Arabic emphasis in the light words of a headline is heavier than they are', got.length === 5 && got.every((g: any) => g.own >= g.around + 200), got);
   await p.close(); }
 
+// ── And in the text of the components: at 500 or more the emphasis is bold or regular, never a step that the eye cannot see
+{ const w = 'طلباتك <em>المتأخرة</em>';
+  const p = await page('ak-default.css', `<div lang="ar">
+    <details class="ak-accordion"><summary data-case="summary">${w}</summary></details>
+    <span class="ak-choice__body"><span class="ak-choice__title" data-case="choice title">${w}</span></span>
+    <ul class="ak-listbox" role="listbox"><li class="ak-option" role="option" aria-selected="true" data-case="selected option">${w} <span class="ak-option__meta caption" data-case="meta of a selected option">${w}</span></li></ul>
+    <div class="ak-tabs__list" role="tablist"><button type="button" class="ak-tab" role="tab" aria-selected="true" data-case="selected tab">${w}</button><button type="button" class="ak-tab" role="tab" aria-selected="false" data-case="other tab">${w}</button></div>
+    <table class="ak-table"><thead><tr><th scope="col" data-case="table heading">${w}</th></tr></thead><tbody><tr><th scope="row" data-case="row heading">${w}</th></tr></tbody></table>
+    <button type="button" class="ak-btn" data-variant="primary" data-case="button">${w}</button>
+    <div class="ak-field"><label class="ak-field__label label" data-case="field label">${w}</label></div>
+    <fieldset class="ak-segmented"><label data-case="chosen segment"><input type="radio" name="s" checked>${w}</label><label data-case="other segment"><input type="radio" name="s">${w}</label></fieldset>
+    <h3 class="heading-sm"><a class="ak-link" data-standalone href="#x" data-case="link alone in a heading">${w}</a></h3>
+    <p class="body-sm"><strong data-case="strong">${w}</strong></p></div>`, 'dir="rtl"');
+  const got = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-case]')].map((e) => { const em = e.querySelector(':scope > em')!; return { in: e.dataset.case, around: Number(getComputedStyle(e).fontWeight), own: Number(getComputedStyle(em).fontWeight), style: getComputedStyle(em).fontStyle }; }));
+  const lost = got.filter((g: any) => Math.abs(g.own - g.around) < 200 || g.style !== 'normal');
+  check('TYPE', 'Arabic emphasis differs by 200 or more in weight from the component text around it', got.length === 14 && !lost.length, lost);
+  await p.close(); }
+
 // ── PRB-DS-265: the modal dialogs of the cards on a very low screen (320 x 256 is 1280 x 1024 at 400% zoom), with the text of the card and a long one, at 100% and 200% text size. Everything can be scrolled into view,
 //    a control that gets the focus shows, and nothing is wider than the screen. A line of text counts as seen from 70% of its height, a control when all of it shows, or 44 px (a touch target). The Angular confirm dialog: ai/prep/evidence/ds-1.0.1/r1-platforms/ng-proof.mjs
 //    Menu, popover, filter panel (also with its one class), listbox, calendar and the sheets are tested as popovers, and the first five also placed beside their trigger, as a product places them.
