@@ -9,7 +9,7 @@
 | **Licence** | MIT for the whole repository (PD-184, CR-051). Third-party material: [NOTICE.md](NOTICE.md) |
 | **What works today** | The specification as documents, the design system, the agent setup, the checks, the tool that makes and checks the project copy with its sample application |
 | **What does not exist yet** | The kernel, the `ak` tool, CI. Stages AK0 to AK9 and phase B are `PLANNED` and wait for the owner |
-| **Where the work is** | All waves of [the plan](ai/waves/ak-default-2.0-plan.md) are joined. The phone test is done, before all of the last look changes; those were tried in Chromium only, not on a phone. You approved the ten look fixes from pictures on 2026-12-27; the changes of the last four points came after that; you approved them from pictures on 2026-12-28. The release is approved. Next: you merge pull request 35, then sign and publish 2.0.0 ([steps](ai/waves/release-2.0/owner-release.md)). [Task graph](ai/waves/ak-default-2.0.json) |
+| **Where the work is** | All waves of [the plan](ai/waves/ak-default-2.0-plan.md) are joined. The phone test is done, before all of the last look changes; those were tried in Chromium only, not on a phone. You approved the ten look fixes from pictures on 2026-12-27; the changes of the last four points came after that; you approved them from pictures on 2026-12-28. The release is approved. You merged pull request 35 on 2026-12-28, before the release commit. Next: you merge the release pull request, then sign and publish 2.0.0 ([steps](ai/waves/release-2.0/owner-release.md)). [Task graph](ai/waves/ak-default-2.0.json) |
 | **Blockers** | None |
 
 ## Waiting for the owner
@@ -18,7 +18,7 @@ In this order. Agents do not merge, tag or publish.
 
 | # | Step | Where |
 |---|---|---|
-| 1 | Merge pull request 35, when the agent says that it can be merged | GitHub |
+| 1 | Merge the release pull request, when the agent says that it can be merged | GitHub |
 | 2 | Run blocks 0, 1 and 2, one at a time, to sign and publish 2.0.0 | [Release steps](ai/waves/release-2.0/owner-release.md) |
 | 3 | Run the block for `AGENTS.md` and merge the last pull request, which records the publication | The agent gives the block |
 | 4 | Make the private project copy (blocks 3 and 4), alone | [Copy steps](ai/waves/release-2.0/owner-copy.md) |

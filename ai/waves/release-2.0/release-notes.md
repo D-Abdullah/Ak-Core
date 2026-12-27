@@ -49,15 +49,17 @@ Start with its rows marked **Action**.
 - An Angular link with a click handler that is clicked before the page has hydrated does not open until the page is loaded again
   (`platforms/README.md`, rule 3).
 - When only the root font size is larger (200%), the labels, hints and error messages of fields do not grow, except on a page with
-  `data-ak-platform="web"`. They do grow with the large-text preference. What stands in a field grows in both cases.
+  `data-ak-platform="web"`. They do grow with the large-text preference. What stands in a field grows in both cases (BL-103, planned for
+  2.0.1).
+- Arabic `strong` inside text of weight 700 does not stand out by weight: 700 is the heaviest font file (BL-102, planned for 2.0.1).
 - Under the CSS property `zoom` (above 1, measured from 1.1 to 2; the zoom of the browser is not affected) a tall calendar or filter
   panel that the browser centres runs above and below the screen. Place it beside its control with `position-area`, or cap a centred one
-  with a class of your own (guides of Filters, DatePicker and DateRangePicker).
+  with a class of your own (guides of Filters, DatePicker and DateRangePicker; BL-099, planned for 2.0.1).
 - In the sample cart, while a number outside the range is being typed, the total stays at the last valid number (BL-002, planned for
   2.0.1).
 - A chart of the adapter leaves out what does not fit: a bar chart with one series writes values above its bars only when every value
   fits, else it shows the value axis; with very many values, such as a month of days on a phone, the axis names every second or third
-  one, or fewer. A server drawing (`renderChartSVG`) estimates text widths and may leave out a name that would overlap. The table of
+  one, or fewer. A turned name longer than 12 times the text size, or than 40% of the picture, ends in "…". A server drawing (`renderChartSVG`) estimates text widths and may leave out a name that would overlap. The table of
   the chart has all.
 - The stand-in font for Arabic, shown until IBM Plex Sans Arabic arrives, was sized only against a font on Linux (planned for 2.0.1).
 

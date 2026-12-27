@@ -97,6 +97,10 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
   `dfn`, also inside `strong`) stands out from the words around it; the names and values of crowded charts are placed so
   that they do not cover each other, and the table has all; the limit of a tall centred calendar or filter panel under
   CSS `zoom` above 1 is documented, with two ways out.
+- Known limits of 2.0.0, accepted by the owner for 2.0.1 (PD-190, PD-191): the centred calendar or filter panel under CSS
+  `zoom` (BL-099); Arabic `strong` inside text of weight 700 does not stand out by weight, as 700 is the heaviest font
+  file (BL-102); labels, hints and error messages of fields do not grow when only the root font size is 200%, except
+  under `data-ak-platform="web"` (BL-103).
 
 ### Removed
 
