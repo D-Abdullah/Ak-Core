@@ -196,6 +196,8 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
     <ul class="ak-listbox" role="listbox"><li class="ak-option" role="option" aria-selected="true" data-case="selected option">${w} <span class="ak-option__meta caption" data-case="meta of a selected option">${w}</span></li></ul>
     <div class="ak-tabs__list" role="tablist"><button type="button" class="ak-tab" role="tab" aria-selected="true" data-case="selected tab">${w}</button><button type="button" class="ak-tab" role="tab" aria-selected="false" data-case="other tab">${w}</button></div>
     <table class="ak-table"><thead><tr><th scope="col" data-case="table heading">${w}</th></tr></thead><tbody><tr><th scope="row" data-case="row heading">${w}</th></tr></tbody></table>
+    <div class="ak-pricing"><table><tbody><tr><th scope="row" data-case="light row heading of a price table">${w}</th></tr></tbody></table></div>
+    <table class="ak-com-mail__lines"><tbody><tr><th scope="row" data-case="light row heading of a mail">${w}</th></tr><tr class="ak-com-mail__sum"><th scope="row" data-case="sum of a mail">${w}</th></tr></tbody></table>
     <button type="button" class="ak-btn" data-variant="primary" data-case="button">${w}</button>
     <div class="ak-field"><label class="ak-field__label label" data-case="field label">${w}</label></div>
     <fieldset class="ak-segmented"><label data-case="chosen segment"><input type="radio" name="s" checked>${w}</label><label data-case="other segment"><input type="radio" name="s">${w}</label></fieldset>
@@ -203,7 +205,7 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
     <p class="body-sm"><strong data-case="strong">${w}</strong></p></div>`, 'dir="rtl"');
   const got = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-case]')].map((e) => { const em = e.querySelector(':scope > em')!; return { in: e.dataset.case, around: Number(getComputedStyle(e).fontWeight), own: Number(getComputedStyle(em).fontWeight), style: getComputedStyle(em).fontStyle }; }));
   const lost = got.filter((g: any) => Math.abs(g.own - g.around) < 200 || g.style !== 'normal');
-  check('TYPE', 'Arabic emphasis differs by 200 or more in weight from the component text around it', got.length === 14 && !lost.length, lost);
+  check('TYPE', 'Arabic emphasis differs by 200 or more in weight from the component text around it', got.length === 17 && !lost.length, lost);
   await p.close(); }
 
 // ── PRB-DS-265: the modal dialogs of the cards on a very low screen (320 x 256 is 1280 x 1024 at 400% zoom), with the text of the card and a long one, at 100% and 200% text size. Everything can be scrolled into view,
