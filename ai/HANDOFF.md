@@ -4,15 +4,18 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 
 **Leader:** the session `2c6b47af` (since 2026-12-27, 20:30 Cairo). A new session writes its own name here first; a session that no longer stands here stops writing.
 
-## Now (2026-12-27, the owner patch is in, the last fixes before the release commit run)
+## Now (2026-12-28, the last four points are fixed and in their re-check)
 
 - **Active plan:** `~/.claude/plans/pasted-content-id-62c6-you-are-pure-newt.md`, version 2, approved by the owner; T1 to T4 done, T9 and T5 running.
 - **Patch applied:** CR-050 is in as `2efd5734`, pushed, equal to the reviewed patch; hook tests 417 passed. Pull request 35 is open; agents never merge it.
 - **Answers of the owner: 2A, 3A, 4A** (PD-187, PD-188, PD-189). Number PD-186 is kept for the approval row, which is written with the release commit.
-- **Release branch:** `agent/claude/ds2-release` (`f4748170`, worktree `wt-ds2-release`): T5.8, T9 with its fix pass, CR-050. The small findings of the T9 review are closed, provisional until the joined re-check.
-- **Four writers, own worktrees from `f4748170`, briefs in `.scratch/notes/`:** `wt-ds2-fix-look` (`brief-2a-look.md`), `wt-ds2-fix-behaviour` (`brief-2a-behaviour.md`), `wt-ds2-apca-out` (`brief-3a.md`), `wt-ds2-texts-out` (`brief-4a.md`). A new session reads `git log` and `git status` there and gives an unfinished one to a fresh writer.
-- **Order of the owner from here:** (1) join the four into `ds2-release`; build, typecheck, negative, behaviour, copy tests; (2) one re-check by a reviewer that wrote nothing of it; (3) `owner-steps-test.sh` and `rehearse.mjs` again; (4) join `agent/claude/ds2-rel-records` (`c3ca54fd`) and `agent/claude/ds2-rel-texts` (`b4d792d7`) and correct the texts: known limits (ten fixed, BL-005 stays), Lc values and report gone in `CHANGELOG.md`, release notes and `migration.md`; (5) T6.
-- **Stops:** the look, if a fix changes it (pictures in `.scratch/look-2a/`, shown before the release commit); then the merge of pull request 35. Before the merge the owner gets the release commit id and the gate result, to have them reviewed.
+- **Release branch:** `agent/claude/ds2-release` (`9faf226b`, worktree `wt-ds2-release`), pushed. All suites passed on it: negative, behaviour 1339 checks, copy 139, hooks 417, 0 failed (logs in `.scratch/joined.Qg7lId`). Negative and behaviour run again after the last four fixes are joined (`.scratch/notes/joined-suites.sh`).
+- **Look approved by the owner on 2026-12-27.** The newest order of the owner covers the way to the end of the plan; verbatim in `.scratch/notes/owner-message-2026-12-27.md` (only on this laptop).
+- **Texts and records are written, pushed, not joined:** `agent/claude/ds2-rel-texts` (`ba1606ee`) and `agent/claude/ds2-rel-records` (`50524a99`). They are joined only after the last trial. The orchestrator writes the row PD-186, fills in condition O-6 and rebuilds; without that row the build refuses the texts. Every release date is the day of the release commit; the approval stays 2026-12-27. The drafts of T8 are ready in `.scratch/t8-drafts/` (not committed). The new text of pull request 35 is a draft with open places in `.scratch/notes/pr35-body.md`. Since 2026-12-28 one writer per branch corrects them for the last four fixes, on top of `b273c08b`; read `git log` of both branches before going on.
+- **Open release condition O-1:** `agent/claude/ds2-last-four` (`b273c08b`, pushed, not joined, a direct descendant of `ds2-release`) fixes BL-096, BL-097 and BL-098. BL-099 (centred calendar and filter panel under CSS `zoom`) stays a named limit for 2.0.1, confirmed by the owner on 2026-12-28. The first review failed with three major findings; the one fix pass is finished. Running now: the re-check of only those findings (no third round; files in `.scratch/recheck-last-four/`) and the whole behaviour suite (`.scratch/fix-last-four/behaviour-2.txt`). After both pass: build without a change, typecheck, language and links in `wt-ds2-last-four`, then a fast-forward join into `ds2-release`, push, and the other suites. The before and after pictures were sent to the owner on 2026-12-28.
+- **2A is joined.** BL-011 (last row of the command palette) did not reproduce: a test was added, no style change. Looks changed: BL-007 on phones, BL-004 where Arabic emphasis stands in a heading, BL-010 with twelve months on a phone; BL-003, BL-009 and BL-037 only with large text or zoom. New for the backlog: text typed into a field does not grow when only the root font size is 200% (it does with the large-text preference).
+- **Order of the owner from here:** (1) join the last four fixes, suites again; (2) `owner-steps-test.sh` and `rehearse.mjs` again, before the texts; (3) join `agent/claude/ds2-rel-records` and `agent/claude/ds2-rel-texts`; the texts also say that the phone test was before the last look fixes and that those were tried in Chromium only; (4) T6. `ds2-release` is pushed after every joined step.
+- **Stops:** the merge of pull request 35 (the owner gets the release commit id, the gate summary and both verdicts); the blocks 0 to 2 of the release; the last pull request.
 - **At the joins:** the open points of texts and records are in `.scratch/notes/state-while-waiting.md`; the rows that the ten fixes close leave `ai/BACKLOG.md`.
 - **Heavy suites one after the other, with `TMPDIR` on the disk**, in a new folder below `.scratch/`.
 - **Disk space (PD-174):** 109 GB free on 2026-12-27. Under 40 GB free it goes into NEEDS YOU. Kept: `wt-ds2-t2.2b` (one uncommitted file), the calm home page, and every worktree that is not joined.
@@ -21,8 +24,8 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 
 The full list with commands: `.scratch/notes/owner-list.md` (only on this laptop). Every final message writes it out.
 
-1. Nothing is open that work waits for.
-2. Later: the look at the changed pictures, then merge pull request 35, the blocks of `ai/waves/release-2.0/owner-release.md`, the last pull request, then the project copy.
+1. Nothing now. Next: merge pull request 35, when the release commit id, the gate result and both reviews are there.
+2. Later: the blocks of `ai/waves/release-2.0/owner-release.md`, the last pull request, the project copy with the seven global settings.
 3. Nothing waits: the seven global settings, [guide](../tooling/global-settings/README.md).
 
 ## To know while working
