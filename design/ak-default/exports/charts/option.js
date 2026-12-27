@@ -72,6 +72,8 @@ function tooltip(spec, params, rtl) {
 /**
  * The ECharts option of one chart.
  * view.rtl: the categories and the axes run from right to left. view.still: no animation. view.decal: patterns on top of colours.
+ * view.width: the width of the drawing in pixels, and view.textWidth(text): the width of a text in the chart's font. Without the
+ * second one the width of a text is estimated; without the first one the category names are never turned.
  */
 export function buildOption(spec, theme, view = {}) {
   checkSpec(spec);
@@ -110,6 +112,12 @@ export function buildOption(spec, theme, view = {}) {
   const spark = spec.type === 'sparkline', bar = spec.type === 'bar';
   const labelled = bar && spec.series.length === 1; // every bar carries its value, so there is no value axis
   const line = { color: theme.axis, width: theme.gridWidth };
+  // Names that are wider than their place are turned, so that none of them is left out. When even turned names would cover each
+  // other (a month of days on a phone), the library names every second or third one, and the table holds them all.
+  const names = spec.categories.map((name, i) => String(spec.shortCategories?.[i] || name));
+  const measure = view.textWidth ?? ((label) => label.length * theme.fontSize * 0.6);
+  const place = view.width ? (view.width - 16 - (labelled ? 0 : 48)) / names.length : Infinity;
+  const turned = !spark && place >= theme.fontSize * 1.5 && names.some((label) => measure(label) + 8 > place);
   // With several lines each is also named beside its last value, so that the legend is not the only way to tell them apart.
   // The formatter is a function: as a string, braces in a name would be read as a template.
   const named = (s, i) => {
@@ -127,7 +135,7 @@ export function buildOption(spec, theme, view = {}) {
       type: 'category', data: spec.categories, inverse: rtl, show: !spark, boundaryGap: bar,
       axisLine: { lineStyle: line }, axisTick: { show: false },
       // Short names keep more of the axis named on a phone; the tooltip, the status and the table use the full ones.
-      axisLabel: { ...text, hideOverlap: true, formatter: (value, i) => spec.shortCategories?.[i] || value },
+      axisLabel: { ...text, ...(turned ? { interval: 0, rotate: rtl ? -45 : 45 } : { hideOverlap: true }), formatter: (value, i) => spec.shortCategories?.[i] || value },
     },
     yAxis: {
       type: 'value', show: !spark && !labelled, position: rtl ? 'right' : 'left', scale: spark,

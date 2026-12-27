@@ -172,6 +172,15 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
     check(dir === 'rtl' ? 'LR-04' : 'F-02', `${dir === 'rtl' ? 'rtl, scrollbar on the left (inline-end), ' : ''}${name}, ${kind}, ${head ? 'with' : 'no'} header, ${foot ? 'with' : 'no'} footer: ring pixels on top, bottom, left and right at three scroll positions`, sides.flat().every((n) => n >= 90) && ('forcedColors' in media || colour) && (dir === 'rtl' ? bar >= 10 : bar === 0), { sides, colour, bar }); }
   await bars.close(); }
 
+// ── Arabic emphasis has no slant, only a weight, so it must never have the weight of the words around it
+{ const heads = ['display-2xl', 'display-xl', 'display-lg', 'heading-xl', 'heading-lg', 'heading-md', 'heading-sm', 'overline'];
+  const words = 'طلباتك <em>المتأخرة</em>';
+  const p = await page('ak-default.css', `<div lang="ar">${[...heads.map((c) => `<div class="${c}">${words}</div>`), ...['body-md', 'body-sm', 'caption', 'label'].map((c) => `<p class="${c}">${words}</p>`)].join('')}</div>`, 'dir="rtl"');
+  const got = await p.evaluate(() => [...document.querySelectorAll('em')].map((e) => ({ in: e.parentElement!.className, around: getComputedStyle(e.parentElement!).fontWeight, own: getComputedStyle(e).fontWeight, style: getComputedStyle(e).fontStyle })));
+  const lost = got.filter((g: any) => g.own === g.around || g.style !== 'normal');
+  check('TYPE', 'Arabic emphasis differs in weight from its heading or paragraph, without a slant', got.length === 12 && !lost.length, lost);
+  await p.close(); }
+
 // ── PRB-DS-265: the modal dialogs of the cards on a very low screen (320 x 256 is 1280 x 1024 at 400% zoom), with the text of the card and a long one, at 100% and 200% text size. Everything can be scrolled into view,
 //    a control that gets the focus shows, and nothing is wider than the screen. A line of text counts as seen from 70% of its height, a control when all of it shows, or 44 px (a touch target). The Angular confirm dialog: ai/prep/evidence/ds-1.0.1/r1-platforms/ng-proof.mjs
 //    Menu, popover, filter panel (also with its one class), listbox, calendar and the sheets are tested as popovers, and the first five also placed beside their trigger, as a product places them.
@@ -398,6 +407,17 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
   const before = await extra.isVisible(); await group.locator('.ak-choice__title', { hasText: 'Printed copy' }).click(); const after = await extra.isVisible();
   check('T2.1', 'choice card: a press on the card chooses it and only then shows its extra field', !before && after, { before, after }); await p.close(); }
 
+// ── The least width of a field follows the size of the text: at the usual size two typed values of a range stand side by side, with large text one under the other
+for (const [width, size, stacked] of [[320, 100, false], [390, 100, false], [320, 200, true], [390, 200, true]] as const) {
+  const p = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+  await p.goto(`file://${join(DS, 'components', 'Slider', 'preview.html')}`);
+  await p.addStyleTag({ content: `${read('tokens.css')}${read('components/bundle.css')} html { font-size: ${size}% }` });
+  const got = await p.evaluate(() => ({ page: document.documentElement.scrollWidth, rows: [...document.querySelectorAll('.ak-slider__typed')].map((r) => { const [a, b] = [...r.children].map((f) => f.getBoundingClientRect()); return b.top >= a.bottom; }) }));
+  check('FIELD', `${width} px, ${size}% text: the two typed fields of a range are ${stacked ? 'one under the other' : 'side by side'}, with no sideways scroll`,
+    got.rows.length >= 2 && got.rows.every((r: boolean) => r === stacked) && got.page <= width, got);
+  await p.close();
+}
+
 // ── Popups of the form cards at 400% zoom: every option, day and item can be scrolled into the 320 x 256 viewport
 { const styles = read('tokens.css') + read('components/bundle.css');
   for (const [card, sel] of [['Combobox', '.ak-listbox'], ['MultiSelect', '.ak-listbox'], ['DatePicker', '.ak-calpop'], ['DateRangePicker', '.ak-calpop'], ['TimePicker', '.ak-listbox'], ['PhoneInput', '.ak-listbox'], ['SplitButton', '.ak-menu']]) for (const lang of ['ar', 'en']) {
@@ -413,6 +433,32 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
       const out = targets.filter((e) => { e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); return cut(e); });
       return targets.length ? out.map((e) => (e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 20)) : ['no target found']; }, sel);
     check('T2.1', `${card} ${lang}: the popup is fully reachable at 320 x 256`, !lost.length, lost.slice(0, 4)); await p.close(); } }
+
+// ── A menu or a popover under CSS zoom stays on the screen: a screen unit grows with the zoom, so the middle of the screen is also measured as a share of it
+for (const zoom of [1, 1.5, 2]) for (const kind of ['menu', 'popover']) for (const lang of ['ar', 'en']) for (const [width, height] of [[1280, 500], [390, 844]]) {
+  const rows = Array.from({ length: 20 }, (_, i) => `<button type="button" class="ak-menuitem">${i + 1}</button>`).join('');
+  const p = await page('ak-default.css', `<div lang="${lang}"><button type="button" id="t" popovertarget="o">T</button><div class="ak-${kind} body-sm" popover id="o" role="${kind === 'menu' ? 'menu' : 'dialog'}" aria-label="x" style="position-area: block-end span-inline-end">${rows}</div></div>`, `dir="${lang === 'ar' ? 'rtl' : 'ltr'}" style="zoom: ${zoom}"`, {}, width);
+  await p.setViewportSize({ width, height });
+  await p.click('#t');
+  const got = await p.evaluate(() => { const o = document.getElementById('o')!, r = o.getBoundingClientRect(); o.scrollTop = 1e5;
+    const last = o.lastElementChild!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, last: last.bottom }; });
+  check('ZOOM', `${lang}, ${width} x ${height}, zoom ${zoom}: a long ${kind} is on the screen and its last row can be reached`,
+    got.top >= 0 && got.left >= 0 && got.bottom <= height + 0.5 && got.right <= width + 0.5 && got.last <= got.bottom + 0.5, got);
+  await p.close();
+}
+
+// ── The last row of the command palette is whole when the list is at its end, on desktop screens, with few results and with many
+for (const lang of ['ar', 'en']) for (const [width, height] of [[1280, 700], [1440, 900]]) for (const count of [6, 30]) {
+  const rows = Array.from({ length: count }, (_, i) => `<li class="ak-option" role="option" aria-selected="false">${lang === 'ar' ? 'فاتورة مستحقة' : 'Invoice due'} ${i + 1}</li>`).join('');
+  const p = await page('ak-default.css', `<dialog class="ak-palette" lang="${lang}" id="o" aria-label="x"><div class="ak-palette__input"><input aria-label="x"></div><div class="ak-palette__list body-sm" role="listbox" aria-label="x"><ul role="none" class="ak-palette__sub">${rows}</ul></div><div class="ak-palette__foot caption"><span><kbd class="ak-kbd">Esc</kbd></span></div></dialog>`, `dir="${lang === 'ar' ? 'rtl' : 'ltr'}"`, {}, width);
+  await p.setViewportSize({ width, height });
+  const got = await p.evaluate(() => { const d = document.getElementById('o') as HTMLDialogElement; d.showModal(); const list = d.querySelector('.ak-palette__list')!; list.scrollTop = 1e5;
+    const row = [...list.querySelectorAll('.ak-option')].at(-1)!.getBoundingClientRect(), box = list.getBoundingClientRect(), foot = d.querySelector('.ak-palette__foot')!.getBoundingClientRect(), all = d.getBoundingClientRect();
+    return { rowTop: row.top, rowBottom: row.bottom, listTop: box.top, listBottom: box.bottom, footTop: foot.top, footBottom: foot.bottom, bottom: all.bottom }; });
+  check('PALETTE', `${lang}, ${width} x ${height}, ${count} results: the last row shows whole above the key hints`,
+    got.rowTop >= got.listTop && got.rowBottom <= got.listBottom && got.listBottom <= got.footTop + 0.5 && got.footBottom <= got.bottom && got.bottom <= height, got);
+  await p.close();
+}
 
 // ── PRB-DS-266: at 400% zoom (a viewport of 320 × 256 px) every overlay is reached by touch and by keyboard. A page cannot scroll what is fixed on top of it, so each surface
 //    has to fit the screen and scroll by itself. Touch is a real swipe (it does not move what only a script can scroll); the keyboard is Tab and Page Down
@@ -804,6 +850,16 @@ for (const lang of ['en', 'ar']) {
     if (older) await p.evaluate(() => { for (const b of document.querySelectorAll('[commandfor]')) { b.removeAttribute('commandfor'); b.removeAttribute('command'); } }); return { c, p }; };
   const focused = (p: any) => p.evaluate(() => { const a = document.activeElement as HTMLElement, r = a.getBoundingClientRect(), inside = a.closest('dialog, [popover]');
     return { name: a.getAttribute('aria-label') ?? a.textContent!.trim(), inside: inside?.matches('.ak-drawer') ? 'drawer' : inside?.matches('.ak-navpanel') ? 'panel' : '', seen: r.width > 1 && r.top >= -0.5 && r.bottom <= innerHeight + 0.5 && r.left >= -0.5 && r.right <= innerWidth + 0.5 }; });
+  // the name in the top bar is never cut: with large text on a narrow phone it goes to a second line, at the usual size it keeps one
+  for (const [width, size, lines] of [[320, 200, 0], [360, 200, 0], [390, 100, 1], [1280, 100, 1], [1280, 200, 0]]) {
+    const p = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+    await p.goto(`file://${join(DS, 'components', 'TopNav', 'preview.html')}`);
+    await p.addStyleTag({ content: `${read('tokens.css')}${read('components/bundle.css')} html { font-size: ${size}% }` });
+    const got = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>('header .ak-topnav__brand')].map((a) => ({ lang: a.closest('[lang]')!.getAttribute('lang'),
+      shows: a.clientWidth, needs: a.scrollWidth, lines: Math.round(a.getBoundingClientRect().height / parseFloat(getComputedStyle(a).lineHeight)) })));
+    check('T2.2', `${width} px, ${size}% text: the whole name of the top bar shows, in Arabic and English${lines ? ', on one line' : ''}`,
+      got.length >= 2 && got.every((g: any) => g.needs <= g.shows && (!lines || g.lines === lines)), got);
+    await p.close(); }
   { const { c, p } = await open('TopNav', 1280, 800); await p.keyboard.press('Tab'); const skip = await focused(p); await p.keyboard.press('Enter');
     const landed = await p.evaluate(() => document.activeElement?.id);
     check('T2.2', 'the skip link is the first stop, shows when it has the focus and moves the focus to the content', skip.seen && landed === 'topnav-ar-main', { skip, landed }); await c.close(); }

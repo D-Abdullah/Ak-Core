@@ -25,7 +25,7 @@ let ids = 0;
 /** The chart as an SVG string, for a server or a build step. Width and height are the drawing's size in pixels. */
 export function renderChartSVG(spec, { width = 600, height = 240, rtl = false, theme = TOKEN_THEME } = {}) {
   const chart = echarts.init(null, null, { renderer: 'svg', ssr: true, width, height });
-  chart.setOption(buildOption(spec, theme, { rtl, still: true }));
+  chart.setOption(buildOption(spec, theme, { rtl, still: true, width }));
   const svg = chart.renderToSVGString();
   chart.dispose();
   return svg;
@@ -191,6 +191,7 @@ export function mountChart(figure, options = {}) {
   for (const svg of still) svg.style.display = 'none';
   figure.querySelector('.ak-chart__data').before(canvas, empty, hint, status);
   const chart = echarts.init(canvas, null, { renderer: 'svg' });
+  const pen = doc.createElement('canvas').getContext('2d'); // only to measure a category name
 
   let series = 0, point = -1, first = true, rtl = false;
   const forced = view.matchMedia('(forced-colors: active)'), reduced = view.matchMedia('(prefers-reduced-motion: reduce)');
@@ -220,7 +221,8 @@ export function mountChart(figure, options = {}) {
     if (none) return;
     // Only the first drawing moves: a change of mode or size must not replay the chart.
     const calm = !first || reduced.matches || theme.duration === 0 || figure.closest('[data-ak-motion="quiet"],[data-ak-pref-motion="less"]') !== null;
-    chart.setOption(buildOption(spec, forced.matches ? forcedTheme(theme) : theme, { rtl, still: calm, decal: highContrast() }), true);
+    const textWidth = (label) => { pen.font = `${theme.fontSize}px ${theme.fontFamily}`; return pen.measureText(label).width; };
+    chart.setOption(buildOption(spec, forced.matches ? forcedTheme(theme) : theme, { rtl, still: calm, decal: highContrast(), width: chart.getWidth(), textWidth }), true);
     chart.getDom().firstElementChild?.setAttribute('aria-hidden', 'true'); // the name, the sentence and the table say what the drawing shows
     first = false;
   }
