@@ -3,11 +3,12 @@
 # one that a stand-in for ssh reaches, the signing keys are new throwaway keys, and `gh` is a stand-in. Every command runs in an empty
 # environment with a home of its own. Each block goes into an interactive bash and an interactive zsh, as a paste would.
 # Nothing is signed with a real key, pushed or published. The release commit does not exist yet, so the test makes one of its own from HEAD:
-# an approval row, the release constants and the texts. It does not run the design build or the gate on it.
+# an approval row, the release constants, the lists of what is released and the texts. It does not run the design build on it. It starts the
+# gate on it, to see that the gate accepts its state, and ends it after the first step.
 # Usage: bash ai/waves/release-2.0/owner-steps-test.sh            all cases, in bash and in zsh
 #        bash ai/waves/release-2.0/owner-steps-test.sh --mutate   takes out, one at a time, each check line and each protective option of the
-#                                                                  blocks, each refusal of fill.sh after a failed tool and the line of the list
-#                                                                  that sends the agent to fill.sh; a case must then fail
+#                                                                  blocks, the refusals and the patterns of fill.sh and the fill.sh line of the
+#                                                                  list, and changes the order of steps in block 0 and in the list; a case must then fail
 #        KEEP=1 keeps the temporary folder.
 set -uo pipefail
 SELF="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/$(basename -- "${BASH_SOURCE[0]}")"
@@ -156,7 +157,25 @@ echo "| PD-900 | 2027-01-02 | **$SENTENCE.** Row of the test. | test |" >> "$W/s
 TEXTS=(README.md STATUS.md CHANGELOG.md design/README.md design/ak-default/README.md design/ak-default/governance/governance.md
   design/ak-default/governance/migration.md design/ak-default/governance/phone-test.md design/ak-default/governance/qa-report.md
   design/ak-default/source/templates/gov.md.tpl design/ak-default/foundations/06-component-inventory.md
-  design/ak-default/exports/prompt-digest.txt design/ak-default/tokens.json)
+  design/ak-default/exports/prompt-digest.txt design/ak-default/tokens.json ai/waves/release-2.0/release-notes.md)
+sed -i -E 's/(APPROVED \(1\.0\.1\); 2\.0\.0 changes|IMPLEMENTED \(2\.0\.0\),) pending owner approval \(D-07\)/APPROVED (2.0.0)/' "$DS/foundations/06-component-inventory.md"
+sed -i -e '/^git switch agent\//d' -e 's/The `git switch` line below is temporary:.*`main`\.//' "$W/src/README.md"
+sed -i 's/^- A real phone was not part of the gate, and no/- The owner tried three pages on a phone; no/' "$W/src/ai/waves/release-2.0/release-notes.md"
+sed -i 's/^\*\*Not checked\.\*\* A real phone, a/**Phone test of the owner.** Passed on two phones, 2027-01-01.\n\n**Not checked.** A/' "$DS/governance/qa-report.md"
+cat > "$W/lists.mjs" <<'JS'
+// Writes the released names from the built files, or, with a kind, leaves the last name of that kind out.
+import { readFileSync, writeFileSync } from 'node:fs';
+const [folder, without] = process.argv.slice(2), file = `${folder}/source/check-released.json`;
+const list = JSON.parse(readFileSync(file, 'utf8'));
+const before = list.tokens;
+list.version = '2.0.0';
+list.components = readFileSync(`${folder}/foundations/06-component-inventory.md`, 'utf8').split('\n').filter((l) => /^\| [A-Z][A-Za-z0-9]* \| (?!Status)/.test(l)).map((l) => l.split('|')[1].trim());
+list.tokens = [...new Set([...readFileSync(`${folder}/tokens.css`, 'utf8').matchAll(/^\s*(--[a-z0-9-]+)\s*:/gm)].map((m) => m[1]))];
+if (!before.some((name) => list.tokens.includes(name))) throw new Error('the names are not written as in the list of the last release');
+if (without) list[without].pop();
+writeFileSync(file, JSON.stringify(list, null, 1) + '\n');
+JS
+"$AK_TRIAL_NODE" "$W/lists.mjs" "$DS" || exit 2
 for f in "${TEXTS[@]}"; do
   sed -i -e 's/[Nn]ot released yet/released/g' -e 's/[Nn]ot yet released/released/g' -e 's/IMPLEMENTED, not released/APPROVED, released/g' \
     -e 's/has not approved/has approved/g' -e 's/the owner approves the release/the owner approved it/g' -e 's/pending owner approval/approved/g' -e 's/release candidate, approved/released/g' \
@@ -167,7 +186,35 @@ done
 git -C "$W/src" add -A
 (cd "$W/src" && bash tooling/validators/ds-checksums.sh) > "$W/sums.log" 2>&1 || { cat "$W/sums.log"; exit 2; }
 git -C "$W/src" add -A
-git -C "$W/src" commit -q -m "test: the release commit" || exit 2
+list() { sed -n '/^### What the release commit holds/,/^## How to use the blocks/p' "$1" | tr -s ' \n' ' '; } # <owner-release.md>: the list for the agent
+list_order() { # <owner-release.md>: the steps of the list whose order matters, in the order in which it names them
+  list "$1" | awk '{ n = split("commit:Commit|fill:fill.sh <release commit>|gate:tooling/validators/ds-qa-round.sh|review:Independent review", s, "|")
+    for (i = 1; i <= n; i++) { k = index(s[i], ":"); at = index($0, substr(s[i], k + 1)); if (at) print at, substr(s[i], 1, k - 1) } }' | sort -n | cut -d ' ' -f 2 | tr '\n' ' '
+}
+start_gate() { # starts the gate in the clone and ends it after its first step: 0 when that step passed, else the exit code of the gate or 99
+  local out="$W/gate" pid i
+  rm -rf -- "$out" "$W/gate-tmp"; mkdir "$W/gate-tmp"
+  (cd "$W/src" && TMPDIR="$W/gate-tmp" npm_config_offline=true exec setsid bash tooling/validators/ds-qa-round.sh "$out") > "$W/gate.log" 2>&1 &
+  pid=$!
+  for ((i = 0; i < 1200; i++)); do
+    if grep -q '^00-checksums' "$out/SUMMARY.txt" 2> /dev/null; then
+      kill -- "-$pid"; wait "$pid" 2> /dev/null; rm -rf -- "$W/gate-tmp"
+      grep -q '^00-checksums *PASS' "$out/SUMMARY.txt" && return 0; return 99
+    fi
+    kill -0 "$pid" 2> /dev/null || { wait "$pid"; return; }
+    sleep 0.1
+  done
+  kill -- "-$pid"; return 99
+}
+# Commit and gate come in the order of the list, so a list that sends the agent to the gate too early shows here.
+GATE_RC=none
+for step in $(list_order "$HERE/owner-release.md"); do
+  case "$step" in
+    commit) git -C "$W/src" commit -q -m "test: the release commit" || exit 2 ;;
+    gate) start_gate; GATE_RC=$? ;;
+  esac
+done
+[[ -z "$(git -C "$W/src" status --porcelain)" ]] || { echo "the list has no commit" >&2; exit 2; }
 REL="$(git -C "$W/src" rev-parse HEAD)"
 git init -q --bare -b main "$W/origin.git"
 git -C "$W/src" push -q "$W/origin.git" "$REL:refs/heads/main" || exit 2
@@ -190,6 +237,7 @@ variant() { git -C "$W/src" checkout -q --detach "$REL" || exit 2; } # then edit
 seal() { git -C "$W/src" commit -qam "test: variant" || exit 2; VARIANT="$(git -C "$W/src" rev-parse HEAD)"; git -C "$W/src" checkout -q --detach "$REL"; }
 FILLED="$W/filled.md"
 fill "$REL"; fill_rc=$?
+cp "$W/fill.log" "$W/fill-good.log"
 cp "$W/src/.scratch/release-2.0/owner-release.md" "$FILLED" 2> /dev/null || { cat "$W/fill.log"; exit 2; }
 fill_cases() {
   check "fill.sh fills the release commit" "[[ $fill_rc == 0 ]]" "grep -q 'REL=$REL' $FILLED"
@@ -211,13 +259,31 @@ fill_cases() {
     seal; fill "$VARIANT"; local rc=$?
     check "fill.sh refuses a waiting text in $f" "[[ $rc != 0 ]]" "grep -q '^$f:' $W/fill.log"
   done
+  local notes=ai/waves/release-2.0/release-notes.md qa=design/ak-default/governance/qa-report.md
+  for pair in 'README.md:Status: release candidate, pending.' 'README.md:git switch agent/claude/ak-default-2.0' \
+    'README.md:The `git switch` line below is temporary.' "$notes:- A real phone was not part of the gate, and no screen reader was used." \
+    "$qa:**Not checked.** A real phone, a screen reader." "$notes:The owner tried it: <PHONE_RESULT>."; do
+    f="${pair%%:*}"; variant; printf '%s\n' "${pair#*:}" >> "$W/src/$f"; seal; fill "$VARIANT"; rc=$?
+    check "fill.sh refuses in $f: ${pair#*:}" "[[ $rc != 0 ]]" "grep -q '^$f:' $W/fill.log"
+  done
+  variant; sed -i '/^\*\*Phone test of the owner\.\*\*/d' "$W/src/$qa"; seal; fill "$VARIANT"; rc=$?
+  check "fill.sh refuses a QA report without the result of the phone test" "[[ $rc != 0 ]]" "grep -q 'phone test' $W/fill.log"
+  variant; sed -i 's/^\*\*Phone test of the owner\.\*\*.*/**Phone test of the owner.** /' "$W/src/$qa"; seal; fill "$VARIANT"; rc=$?
+  check "fill.sh refuses an empty result of the phone test" "[[ $rc != 0 ]]" "grep -q 'phone test' $W/fill.log"
+  for f in components tokens; do
+    variant; "$AK_TRIAL_NODE" "$W/lists.mjs" "$W/src/design/ak-default" "$f"; seal; fill "$VARIANT"; rc=$?
+    check "fill.sh refuses a list of released names that lacks one of the $f" "[[ $rc != 0 ]]" "grep -q '$f differ' $W/fill.log"
+  done
+  variant; sed -i '0,/| APPROVED (2\.0\.0) |/s//| APPROVED (1.0.1); 2.0.0 changes wait |/' "$W/src/design/ak-default/foundations/06-component-inventory.md"; seal; fill "$VARIANT"; rc=$?
+  check "fill.sh refuses a component that is not approved for 2.0.0" "[[ $rc != 0 ]]" "grep -q 'not APPROVED (2.0.0)' $W/fill.log"
   variant
   printf '\n## [1.0.1] older\n\nAK Default 2.0.0 is not released yet.\n' >> "$W/src/CHANGELOG.md"
   sed -i 's/^## 21\. /## 20b. old\n\nStatus: IMPLEMENTED, not released.\n\n&/' "$W/src/design/ak-default/governance/qa-report.md"
   sed -i 's/^## 1\.0\.1 → 2\.0\.0/## 0.9 → 1.0 (old)\n\n1.0.0 is not released yet.\n\n&/' "$W/src/design/ak-default/governance/migration.md"
   echo '| 0.11.0 | IMPLEMENTED; not released yet |' >> "$W/src/design/ak-default/governance/governance.md"
-  seal; fill "$VARIANT"; local rc=$?
-  check "fill.sh accepts history lines that say what waited then" "[[ $rc == 0 ]]"
+  echo 'AK Default 2.0.0, approved by the owner 2027-01-02 (PD-900), not published yet; the last published version is 1.0.1.' >> "$W/src/STATUS.md"
+  seal; fill "$VARIANT"; rc=$?
+  check "fill.sh accepts history lines that say what waited then, and a status that says approved, not published yet" "[[ $rc == 0 ]]"
 }
 
 tool_cases() { # fill.sh refuses, and writes no page, when a call of awk, sed or cp fails
@@ -228,18 +294,29 @@ tool_cases() { # fill.sh refuses, and writes no page, when a call of awk, sed or
     check "fill.sh refuses when ${spec%%:*} fails (${spec#*:})" "[[ $rc != 0 ]]" "grep -q '^fill: ${spec%%:*} failed' $W/fill.log" "[[ ! -e $out ]]"
   done
 }
-list_says_fill() { # <owner-release.md>: the list for the agent sends it to fill.sh before the review
-  sed -n '/^### What the release commit holds/,/^## How to use the blocks/p' "$1" | tr -s ' \n' ' ' |
-    grep -q -F 'run `bash ai/waves/release-2.0/fill.sh <release commit>` before the review'
+ORDER='commit fill gate review '
+RESULTS=ai/evidence-staging/ds-2.0.0/release/ # where the list and the QA report say that the gate result of the release commit is
+list_cases() {
+  local page="$HERE/owner-release.md" report="$ROOT/design/ak-default/governance/qa-report.md" counts
+  counts="$(grep -o '[0-9]* components and [0-9]* tokens' "$W/fill-good.log")"
+  check "the list for the agent: commit, fill.sh, full gate, review" "[[ '$(list_order "$page")' == '$ORDER' ]]"
+  check "the gate accepts the state in which the list starts it" "[[ $GATE_RC == 0 ]]"
+  check "the list names the counts that fill.sh reads from the built files" "[[ -n '$counts' ]]" "list $page | grep -q -F '$counts'"
+  check "the list and the QA report name one place for the gate of the release commit" "list $page | grep -q -F $RESULTS" "grep -q -F $RESULTS $report"
+  check "the QA report does not say what changed after gate 3" "grep -q '^| Gate 3, commit .56ba032d' $report" "! grep -q 'After it only' $report"
+  check "the list names the row of gate 3, the table of the phone test and the status before publishing" "list $page | grep -q 'row \"Gate 3'" \
+    "list $page | grep -q 'table below \"Result\"'" "list $page | grep -q 'not published yet'"
 }
 
 # ── One case: an origin, a clone, a home with its own Git settings and keys, the state of the stand-in and a folder for the copy.
 BASEDIR="$W/cases"; n=0
+DUMMY=dummy-5f1c # stands for a secret in the Git settings: no output of a block may hold it
 setup() { # [origin.git to copy] [--work]: --work also checks out the files
   local from=${1:-$W/origin.git}
   n=$((n+1)); T="$BASEDIR/$n"; mkdir -p "$T/releases" "$T/github" "$T/home/.ssh"; : > "$T/gh.log"
   export HOME="$T/home"
   settings
+  git config --global http.https://example.invalid/.extraheader "Authorization: $DUMMY"
   cp "$W/key" "$T/home/.ssh/id_rsa"; cp "$W/key.pub" "$T/home/.ssh/id_rsa.pub"
   cut -d ' ' -f 1,2 "$W/key.pub" > "$T/keys"
   cp -a "$from" "$T/origin.git"
@@ -260,12 +337,12 @@ signed_tag() { # <repository> <name> <key> [target]
   git -C "$1" -c gpg.format=ssh -c user.signingkey="$3.pub" tag -f -s "$2" -m test "${4:-$REL}" > /dev/null
 }
 decoy() { # a rule that sends the address of AK-Core, or of the copy, to another repository
-  cp -a "$T/origin.git" "$T/decoy.git"; rm -f "$T/decoy.git/hooks/pre-receive"
-  git config --global "url.$T/decoy.git.${1:-insteadOf}" "${2:-$AKURL}"
+  cp -a "$T/origin.git" "$T/decoy-$DUMMY.git"; rm -f "$T/decoy-$DUMMY.git/hooks/pre-receive"
+  git config --global "url.$T/decoy-$DUMMY.git.${1:-insteadOf}" "${2:-$AKURL}"
 }
 
 block() { # <step>: the ```bash block of the two documents that ends that step; in a mutation run one line of it is left out
-  local doc="$FILLED"; (( $1 >= 3 )) && doc="$HERE/owner-copy.md"
+  local doc="$FILLED"; [[ $1 == [34] ]] && doc="$HERE/owner-copy.md"
   awk -v want="step $1 complete" '/^```bash$/ { on = 1; b = ""; next } on && /^```$/ { on = 0; if (index(b, want)) printf "%s", b; next } on { b = b $0 "\n" }' "$doc" |
     { if [[ "$MUT_STEP" == "$1" ]]; then sed "$MUT_EDIT"; else cat; fi; }
 }
@@ -276,7 +353,7 @@ paste() { # <file with a block> [VAR=value ...]: into an interactive shell; sets
   RC=$?
 }
 EDIT=""; VALUES=""
-run() { # <step 0..4> [VAR=value ...]; EDIT is a sed script for the block, VALUES replaces the lines that the owner types
+run() { # <step 0, 1, 1a, 2, 3 or 4> [VAR=value ...]; EDIT is a sed script for the block, VALUES replaces the lines that the owner types
   local step=$1; shift
   local f="$T/step$step.sh" values="$VALUES"
   if [[ -z "$values" ]]; then
@@ -285,8 +362,9 @@ run() { # <step 0..4> [VAR=value ...]; EDIT is a sed script for the block, VALUE
   { printf '%s\n' "$values"; block "$step" | sed -e "${EDIT:-s/^//}"; } > "$f"
   paste "$f" "$@"
 }
-done_() { [[ "$RC" == 0 && "$(tail -n 1 "$T/out")" == "step $1 complete" ]]; }
-stopped() { [[ "$RC" != 0 ]] && ! grep -q 'complete$' "$T/out"; }
+secret_shown() { grep -q -F -- "$DUMMY" "$T/out" "$T/err"; }
+done_() { ! secret_shown && [[ "$RC" == 0 && "$(tail -n 1 "$T/out")" == "step $1 complete" ]]; }
+stopped() { ! secret_shown && [[ "$RC" != 0 ]] && ! grep -q 'complete$' "$T/out"; }
 at() { # the last traced command holds all the words
   local line w; line="$(grep -E '^\++' "$T/err" | tail -n 1)"
   for w in "$@"; do [[ "$line" == *"$w"* ]] || return 1; done
@@ -304,7 +382,7 @@ made_repo() { grep -q '^gh repo create' "$T/gh.log"; }
 OTHER=ffffffffffffffffffffffffffffffffffffffff
 
 # Git reads only the file of GIT_CONFIG in `git config`, and a remote section named like an address changes where that address leads.
-moved() { git config --global "remote.$1.${2:-url}" "$T/decoy.git"; }
+moved() { git config --global "remote.$1.${2:-url}" "$T/decoy-$DUMMY.git"; }
 other_config() { : > "$T/other-config"; echo "GIT_CONFIG=$T/other-config"; }
 
 # ── Step 0: main, pull, fill.
@@ -317,8 +395,11 @@ cases_0() {
   check "0: a rule that rewrites addresses" stopped 'said "rule that rewrites"' '[[ ! -e $T/repo/.scratch ]]'
   setup "" --work; decoy; run 0 "$(other_config)"
   check "0: the rule is seen although GIT_CONFIG names another file" stopped 'said "rule that rewrites"' '[[ ! -e $T/repo/.scratch ]]'
-  setup "" --work; cp -a "$T/origin.git" "$T/decoy.git"; moved "$AKURL"; run 0
+  setup "" --work; cp -a "$T/origin.git" "$T/decoy-$DUMMY.git"; moved "$AKURL"; run 0
   check "0: a remote named like the address" stopped 'said "named like the address"' '[[ ! -e $T/repo/.scratch ]]'
+  setup "" --work; decoy; mv "$T/home/.gitconfig" "$T/on-main"; settings; git config --global includeIf.onbranch:main.path "$T/on-main"
+  git -C "$T/repo" switch -q -c other; run 0
+  check "0: a rule that Git reads only on main, while another branch is checked out" stopped 'said "rule that rewrites"' '[[ ! -e $T/repo/.scratch ]]'
   setup "" --work; git -C "$T/repo" commit -q --allow-empty -m local; run 0
   check "0: main here is ahead of GitHub" stopped '[[ ! -e $T/repo/.scratch ]]'
   setup "" --work; echo x >> "$T/repo/ai/waves/release-2.0/fill.sh"; run 0
@@ -339,13 +420,13 @@ cases_1() {
     check "1: placeholder ${v%:*} left: stops before it asks anything" stopped '! asked' '! here' '! there'
   done
   setup; decoy; run 1
-  check "1: a rule that rewrites addresses" stopped 'said "rule that rewrites"' '! here' '! there' "! git -C $T/decoy.git rev-parse -q --verify refs/tags/$TAG > /dev/null"
+  check "1: a rule that rewrites addresses" stopped 'said "rule that rewrites"' '! here' '! there' "! git -C $T/decoy-$DUMMY.git rev-parse -q --verify refs/tags/$TAG > /dev/null"
   setup; decoy pushInsteadOf; run 1
-  check "1: a rule that rewrites push addresses" stopped 'said "rule that rewrites"' '! there' "! git -C $T/decoy.git rev-parse -q --verify refs/tags/$TAG > /dev/null"
+  check "1: a rule that rewrites push addresses" stopped 'said "rule that rewrites"' '! there' "! git -C $T/decoy-$DUMMY.git rev-parse -q --verify refs/tags/$TAG > /dev/null"
   setup; decoy; run 1 "$(other_config)"
   check "1: the rule is seen although GIT_CONFIG names another file" stopped 'said "rule that rewrites"' '! here' '! there'
-  setup; cp -a "$T/origin.git" "$T/decoy.git"; moved "$AKURL" pushurl; run 1
-  check "1: a remote named like the address" stopped 'said "named like the address"' '! here' '! there' "! git -C $T/decoy.git rev-parse -q --verify refs/tags/$TAG > /dev/null"
+  setup; cp -a "$T/origin.git" "$T/decoy-$DUMMY.git"; moved "$AKURL" pushurl; run 1
+  check "1: a remote named like the address" stopped 'said "named like the address"' '! here' '! there' "! git -C $T/decoy-$DUMMY.git rev-parse -q --verify refs/tags/$TAG > /dev/null"
   setup; git config --global push.followTags true; git -C "$T/repo" tag -a note -m note "$REL~1"; git -C "$T/origin.git" tag -d note > /dev/null 2>&1; run 1
   check "1: push.followTags: only the one tag goes out" 'done_ 1' there "! git -C $T/origin.git rev-parse -q --verify refs/tags/note > /dev/null"
   setup; git -C "$T/repo" tag "$TAG" "$REL"; run 1
@@ -398,6 +479,22 @@ cases_1() {
   check "1: GitHub shows another object under the tag" stopped there
   setup; run 1 GH_VERIFIED=false
   check "1: GitHub does not verify the signature" stopped there
+  cases_1a
+}
+later() { add_commit ai/DECISIONS.md '| PD-901 | 2027-01-03 | PD-900 is withdrawn. | t |'; }
+cases_1a() { # what a later decision says, after step 1 stopped at it
+  setup "" --work; run 0; check "1a: step 0 before it" 'done_ 0'
+  later; run 1; check "1a: step 1 stops at the later decision" stopped '! here'
+  run 1a; check "1a: shows the added line of the commit that step 1 read" "grep -q '^+| PD-901 .*withdrawn' $T/out" 'done_ 1a' \
+    "grep -q \"block 1 read: $(git -C "$T/origin.git" rev-parse main)\" $T/out"
+  git -C "$T/repo" fetch -q "$T/origin.git" "$REL"; run 1a
+  check "1a: shows it also after another git fetch" 'done_ 1a' "grep -q '^+| PD-901 .*withdrawn' $T/out"
+  : > "$T/keys"; run 1; run 1a
+  check "1a: a step 1 that stops before it reads main leaves no older answer" stopped
+  setup; add_commit ai/HANDOFF.md x; run 1 GH_VERIFIED=false; run 1a
+  check "1a: no difference: refused, not silent" stopped 'said "refused: ai/DECISIONS.md is the same"'
+  setup; later; run 1; EDIT="s/^  REL=.*/  REL=@RELEASE_COMMIT@/"; run 1a; EDIT=""
+  check "1a: placeholder left: stops at its length check" stopped "at 'test 16 ' 40"
 }
 good_1() {
   setup; run 1
@@ -424,7 +521,7 @@ cases_2() {
   check "2: a rule that rewrites addresses" stopped 'said "rule that rewrites"' '! created'
   setup "$W/tagged.git"; decoy; run 2 "$(other_config)"
   check "2: the rule is seen although GIT_CONFIG names another file" stopped 'said "rule that rewrites"' '! created'
-  setup "$W/tagged.git"; cp -a "$T/origin.git" "$T/decoy.git"; moved "$AKURL"; run 2
+  setup "$W/tagged.git"; cp -a "$T/origin.git" "$T/decoy-$DUMMY.git"; moved "$AKURL"; run 2
   check "2: a remote named like the address" stopped 'said "named like the address"' '! created'
   setup; run 2
   check "2: no tag" stopped '! created' '! released'
@@ -479,7 +576,7 @@ cases_3() {
   check "3: a rule that rewrites addresses" stopped 'said "rule that rewrites"' "[[ ! -e \$COPY ]]"
   from_published; decoy; run 3 "$(other_config)"
   check "3: the rule is seen although GIT_CONFIG names another file" stopped 'said "rule that rewrites"' "[[ ! -e \$COPY ]]"
-  from_published; cp -a "$T/origin.git" "$T/decoy.git"; moved "$AKURL"; run 3
+  from_published; cp -a "$T/origin.git" "$T/decoy-$DUMMY.git"; moved "$AKURL"; run 3
   check "3: a remote named like the address" stopped 'said "named like the address"' "[[ ! -e \$COPY ]]"
   from_published; COPY="$T/repo/inside"; run 3
   check "3: copy folder inside AK-Core" stopped "[[ ! -e \$COPY ]]"
@@ -541,8 +638,14 @@ cases_4() {
   check "4: a rule that rewrites addresses" stopped 'said "rule that rewrites"' '! made_repo'
   from_copy; mkdir -p "$T/github/acct"; decoy insteadOf git@github.com:acct/proj.git; run 4 "$(other_config)"
   check "4: the rule is seen although GIT_CONFIG names another file" stopped 'said "rule that rewrites"' '! made_repo'
-  from_copy; cp -a "$T/origin.git" "$T/decoy.git"; moved git@github.com:acct/proj.git pushurl; run 4
+  from_copy; cp -a "$T/origin.git" "$T/decoy-$DUMMY.git"; moved git@github.com:acct/proj.git pushurl; run 4
   check "4: a remote named like the address" stopped 'said "named like the address"' '! made_repo'
+  from_copy; echo "owner $(cat "$W/key.pub")" > "$T/signers"; git config --global gpg.format ssh; git config --global user.signingkey "$T/home/.ssh/id_rsa.pub"
+  git config --global gpg.ssh.allowedSignersFile "$T/signers"
+  v="$(git -C "$COPY" commit-tree -S -m "chore: start the repository" 'HEAD~1^{tree}')"
+  v="$(git -C "$COPY" commit-tree -S -p "$v" -m second 'HEAD^{tree}')"
+  git -C "$COPY" update-ref refs/heads/main "$v"; recheck; git config --global log.showSignature true; run 4
+  check "4: signed commits and log.showSignature: allowed" 'done_ 4' pushed "git -C \$COPY cat-file commit HEAD | grep -q '^gpgsig'"
   from_copy; mkdir -p "$COPY/sub/ai"; echo x > "$COPY/sub/ai/CHANGES-FROM-AK-CORE.md"; git -C "$COPY" add -A; git -C "$COPY" commit -qm sub; recheck; COPY="$COPY/sub"; run 4
   check "4: the folder is a subfolder of a repository" stopped '! made_repo'
   from_copy; git -C "$COPY" checkout -q -b other; run 4
@@ -596,7 +699,7 @@ fixtures() {
 ended=""
 shape_cases() {
   local i b
-  for i in 0 1 2 3 4; do
+  for i in 0 1 1a 2 3 4; do
     b="$(block "$i")"; printf '%s\n' "$b" > "$W/b$i"
     check "block $i: one subshell, pipefail, its own last line, no comment, no placeholder" "[[ -s $W/b$i ]]" \
       "[[ \$(head -n 1 $W/b$i) == '(' && \$(tail -n 1 $W/b$i) == ')' ]]" "grep -q '^  set -euxo pipefail\$' $W/b$i" \
@@ -618,31 +721,42 @@ if [[ "${1:-}" == --mutate ]]; then
     local lines; mapfile -t lines < <(block "$step")
     for k in "${!lines[@]}"; do
       line="${lines[$k]}"
-      [[ "$line" =~ ^\ \ (test|case|cmp|grep|sha256sum|if|git\ diff\ --quiet)\ |verify-tag ]] || continue
+      [[ "$line" =~ ^\ \ (test|case|cmp|grep|sha256sum|if|git\ diff\ --quiet|git\ update-ref)\ |verify-tag ]] || continue
       MUT_STEP=$step MUT_EDIT="$((k+1))d" mutant "$step-$((k+1))" "block $step:${line:0:92}" "cases_$step"
     done
     # `git status` is not one of the first commits and runs a hook only at times, so no case can be sure to see its option go.
     for k in "${!lines[@]}"; do
       line="${lines[$k]}"
-      for cut in 'env -u GIT_CONFIG ' ' --template=' '-c core.hooksPath=/dev/null '; do
+      for cut in 'env -u GIT_CONFIG ' ' --template=' '-c core.hooksPath=/dev/null ' ' --name-only' ' --no-show-signature'; do
         [[ "$line" == *"$cut"* && "$line" != *' status '* ]] || continue
         c=$((c+1))
         MUT_STEP=$step MUT_EDIT="$((k+1))s@$cut@@" mutant "$step-cut$c" "block $step, without '$cut':${line:0:70}" "cases_$step"
       done
     done
+    [[ "$step" == 0 ]] || return 0
+    MUT_STEP=0 MUT_EDIT='/^  git switch main$/{h;d;};/named like the address/G' mutant "0-order" "block 0, main checked out after the check of the settings" cases_0
   }
-  mutate_fill() { # every refusal of fill.sh after a failed tool, one at a time
+  mutate_fill() { # every refusal of fill.sh after a failed tool, each check of the lists and of the phone test, and each line of patterns, one at a time
     local k file="$W/src/ai/waves/release-2.0/fill-mutant.sh"
     for k in $(grep -n -E '\|\| refuse "(awk|sed|cp) failed' "$FILL_SH" | cut -d : -f 1); do
       sed "${k}s/ || refuse \"[a-z]* failed[^\"]*\"//" "$FILL_SH" > "$file"
       FILL_SH="$file" mutant "fill-$k" "fill.sh line $k, without its refusal" tool_cases
     done
+    for k in $(grep -n -E '^WAITS\+=|^if .*differ|^if .*not APPROVED|refuse .*phone test' "$FILL_SH" | cut -d : -f 1); do
+      sed "${k}d" "$FILL_SH" > "$file"
+      FILL_SH="$file" mutant "fill-$k" "fill.sh without line $k: $(sed -n "${k}p" "$FILL_SH" | cut -c1-70)" fill_cases
+    done
   }
   mutate_list() {
-    sed '/before the review/d' "$HERE/owner-release.md" > "$W/list-mutant.md"
-    if list_says_fill "$W/list-mutant.md"; then echo "GREEN the list without its fill.sh line"; else echo "RED   the list without its fill.sh line"; fi
+    local page="$HERE/owner-release.md" what
+    sed '/fill\.sh <release commit>/d' "$page" > "$W/list-0.md"
+    sed 's@tooling/validators/ds-qa-round\.sh@GATE@; s@fill\.sh <release commit>@tooling/validators/ds-qa-round.sh@; s@GATE@fill.sh <release commit>@' "$page" > "$W/list-1.md"
+    sed 's/Independent review/REVIEW/; s/Commit/Independent review/; s/REVIEW/Commit/' "$page" > "$W/list-2.md"
+    for what in '0 without its fill.sh line' '1 with the gate before fill.sh' '2 with the review before the commit'; do
+      if [[ "$(list_order "$W/list-${what%% *}.md")" == "$ORDER" ]]; then echo "GREEN the list ${what#* }"; else echo "RED   the list ${what#* }"; fi
+    done
   }
-  for s in 0 1 2 3 4; do mutate_step "$s" > "$W/mutate-$s.log" & done
+  for s in 0 1 1a 2 3 4; do mutate_step "$s" > "$W/mutate-$s.log" & done
   mutate_fill > "$W/mutate-fill.log" &
   mutate_list > "$W/mutate-list.log" &
   wait
@@ -653,7 +767,7 @@ if [[ "${1:-}" == --mutate ]]; then
   exit
 fi
 
-shape_cases; check "the list for the agent runs fill.sh before the review" "list_says_fill $HERE/owner-release.md"; ended+=" shape"
+shape_cases; list_cases; ended+=" shape"
 fill_cases; tool_cases; ended+=" fill"
 for SH in bash zsh; do
   command -v "$SH" > /dev/null || { result 1 "not installed"; continue; }

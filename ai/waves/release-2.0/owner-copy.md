@@ -19,7 +19,8 @@ one, stop** and do not run the next one. The printed commands hold your two valu
 AK-Core. Never copy a sign-in code.
 
 Both blocks refuse to run while a Git setting rewrites addresses (`url.<base>.insteadOf` or `pushInsteadOf`) or while a Git remote is named like
-the address (`remote.<address>.*`), and print the setting.
+the address (`remote.<address>.*`). They do not print the setting, because it can hold a password or a token: look at it yourself with
+`git config --list --show-origin --name-only`, and do not paste the output into a session.
 
 ## 3. Make the copy, check it, give it its own history
 
@@ -37,9 +38,9 @@ without your hook template; the copy gets no setting for that.
   U=git@github.com:D-Abdullah/Ak-Core.git
   DIR="$(realpath -m -- "${AK_COPY_DIR}")"
   case "$DIR" in *FILL-*) false ;; esac
-  CFG="$(env -u GIT_CONFIG git config --list --show-origin --show-scope)"
-  case "$CFG" in *insteadof=*) grep insteadof= <<< "$CFG"; echo 'refused: a Git rule that rewrites addresses is set, remove it first'; false ;; esac
-  case "$CFG" in *"remote.git@github.com:D-Abdullah/Ak-Core.git."*) grep -F "remote.git@github.com:D-Abdullah/Ak-Core.git." <<< "$CFG"; echo 'refused: a Git remote is named like the address, remove it first'; false ;; esac
+  FOUND="$(env -u GIT_CONFIG git config --list --name-only | awk -v name="remote.$U." '/\.(push)?insteadof$/ { rule = 1 } index($0, name) == 1 { remote = 1 } END { print rule + 0, remote + 0 }')"
+  case "$FOUND" in 1*) echo 'refused: a Git rule that rewrites addresses is set, remove it first'; false ;; esac
+  case "$FOUND" in *1) echo 'refused: a Git remote is named like the address, remove it first'; false ;; esac
   GITDIR="$(git rev-parse --path-format=absolute --git-common-dir)"
   AK="$(dirname "$GITDIR")"
   case "$DIR/" in "$AK/"*) false ;; esac
@@ -96,14 +97,14 @@ visibility back before the first push**.
   case "$R" in */*/*) false ;; ?*/?*) ;; *) false ;; esac
   LOWER="$(tr '[:upper:]' '[:lower:]' <<< "$R")"
   test "$LOWER" != d-abdullah/ak-core
-  CFG="$(env -u GIT_CONFIG git -C "$DIR" config --list --show-origin --show-scope)"
-  case "$CFG" in *insteadof=*) grep insteadof= <<< "$CFG"; echo 'refused: a Git rule that rewrites addresses is set, remove it first'; false ;; esac
-  case "$CFG" in *"remote.git@github.com:${R}.git."*) grep -F "remote.git@github.com:${R}.git." <<< "$CFG"; echo 'refused: a Git remote is named like the address, remove it first'; false ;; esac
+  FOUND="$(env -u GIT_CONFIG git -C "$DIR" config --list --name-only | awk -v name="remote.git@github.com:${R}.git." '/\.(push)?insteadof$/ { rule = 1 } index($0, name) == 1 { remote = 1 } END { print rule + 0, remote + 0 }')"
+  case "$FOUND" in 1*) echo 'refused: a Git rule that rewrites addresses is set, remove it first'; false ;; esac
+  case "$FOUND" in *1) echo 'refused: a Git remote is named like the address, remove it first'; false ;; esac
   TOP="$(git -C "$DIR" rev-parse --show-toplevel)"
   test "$TOP" = "$DIR"
   BRANCH="$(git -C "$DIR" symbolic-ref --short HEAD)"
   test "$BRANCH" = main
-  FIRST="$(git -C "$DIR" log --max-parents=0 --format=%s HEAD)"
+  FIRST="$(git -C "$DIR" log --no-show-signature --max-parents=0 --format=%s HEAD)"
   test "$FIRST" = "chore: start the repository"
   test -f "$DIR/ai/CHANGES-FROM-AK-CORE.md"
   LEFT="$(git -C "$DIR" status --porcelain)"
