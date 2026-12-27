@@ -1,6 +1,6 @@
 # AK-Core status
 
-> **Last updated:** 2026-12-26. One page for the owner; the live state of the agents is [ai/HANDOFF.md](ai/HANDOFF.md).
+> **Last updated:** 2026-12-27. One page for the owner; the live state of the agents is [ai/HANDOFF.md](ai/HANDOFF.md).
 
 | | |
 |---|---|
@@ -8,22 +8,27 @@
 | **Released** | AK Default 1.0.1. Version 2.0.0 is not released yet |
 | **What works today** | The specification as documents, the design system, the agent setup, the checks, the tool that makes and checks the project copy with its sample application |
 | **What does not exist yet** | The kernel, the `ak` tool, CI. Stages AK0 to AK9 and phase B are `PLANNED` and wait for the owner |
-| **Where the work is** | Waves 0 to 4 of [the plan](ai/waves/ak-default-2.0-plan.md) are joined. Next: version 2.0.0 with its changelog, the full check, the last review and the pull request (T5.1 to T5.6). [Task graph](ai/waves/ak-default-2.0.json) |
-| **Blockers** | None |
+| **Where the work is** | All waves of [the plan](ai/waves/ak-default-2.0-plan.md) are joined, the last review is answered and the full check passed. Pull request 35 is open. The release commit is prepared (T5.8) and waits for the phone test and the approval. [Task graph](ai/waves/ak-default-2.0.json) |
+| **Blockers** | None in the work. The release waits for items 1 to 4 below and the approval |
 
 ## Waiting for the owner
 
-No task waits for these.
+Items 1 to 4 come before the approval of the release, in this order. Nothing waits for the others.
 
 | # | Step | Where |
 |---|---|---|
-| 0 | CR-049: review text 1 or 2, `agent-kit/` A, B or C, patch of the hook test yes or no. Recommended: "1, A, yes" | [CR-049](docs/change-requests/CR-049-one-review-form-in-spec.md) |
-| 1 | The third owner patch (working rule 14, disk space) | `docs/change-requests/CR-046-owner-3.patch` |
-| 2 | May the 60 clean and joined worktrees go, although their own branches were never pushed? Recommended: yes, the 2.0 branch on GitHub holds every commit | Answer to the agent |
-| 3 | Should a few more scripts of the agent setup be protected files, so that only a person changes them? Recommended: yes | Answer to the agent |
-| 4 | Bold home page (joined, recommended) or the calm one (`agent/claude/ds2-t1.8-calm`, `e50389e`), PD-168 | Answer to the agent |
-| 5 | Choose the parts of the global settings; check that `/autocompact` shows 200k | [Guide](tooling/global-settings/README.md) |
-| 6 | Two deletions: keep `ai/prep/evidence/`, delete two one-time scripts after 2.0.0 (both recommended) | [File table](ai/waves/ak-default-2.0-file-order.md) |
+| 1 | Phone test, one iPhone and one Android phone, about 30 minutes | [Test page](design/ak-default/governance/phone-test.md) |
+| 2 | Bold home page (joined, recommended) or the calm one (`agent/claude/ds2-t1.8-calm`, `e50389e`), PD-168 | Answer to the agent |
+| 3 | The approved change of the hook test (CR-049) | `docs/change-requests/CR-049-owner.patch` |
+| 4 | The third owner patch (working rule 14, disk space) | `docs/change-requests/CR-046-owner-3.patch` |
+| 5 | Should `tooling/session/` and `ak-plan/plan.mjs` be protected files, so that only a person changes them? Recommended: yes | Answer to the agent |
+| 6 | Two entries of the file list: keep `ai/prep/evidence/`, delete two one-time scripts after 2.0.0 (both recommended) | [File table](ai/waves/ak-default-2.0-file-order.md) |
+| 7 | Remove two old work folders, `wt-ds2-t4.16` and `wt-ds2-t4.7a` (recommended) | Answer to the agent |
+| 8 | Delete 8 GB of test folders of T5.8 (recommended) | Command from the agent |
+| 9 | Delete the older test folders and four Docker images (recommended) | Command from the agent |
+| 10 | Delete the copy of Node 27 that was downloaded by mistake (recommended) | Command from the agent |
+| 11 | Run `/autocompact` and check that it shows 200k | Claude Code |
+| 12 | Choose the parts of the global settings | [Guide](tooling/global-settings/README.md) |
 
 Merge with a merge commit, never with squash.
 
