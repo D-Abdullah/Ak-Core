@@ -181,6 +181,13 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
   check('TYPE', 'Arabic emphasis differs in weight from its heading or paragraph, without a slant', got.length === 12 && !lost.length, lost);
   await p.close(); }
 
+// ── The same in the light words of a headline that has two weights (hero, answer, follow, sign-in and the closing line)
+{ const words = 'طلباتك <em>المتأخرة</em>';
+  const p = await page('ak-default.css', `<div lang="ar"><h1 class="ak-hero__title display-2xl"><span>${words}</span> <strong>اليوم</strong></h1><h2 class="ak-answer__claim"><span class="heading-xl">${words}</span></h2><h2 class="ak-follow__title display-xl">${words}</h2><p class="ak-acc__claim display-lg">${words}</p><p class="ak-close__naskh display-xl"><span>${words}</span></p></div>`, 'dir="rtl"');
+  const got = await p.evaluate(() => [...document.querySelectorAll('em')].map((e) => ({ in: e.closest('h1, h2, p')!.className, around: Number(getComputedStyle(e.parentElement!).fontWeight), own: Number(getComputedStyle(e).fontWeight) })));
+  check('TYPE', 'Arabic emphasis in the light words of a headline is heavier than they are', got.length === 5 && got.every((g: any) => g.own >= g.around + 200), got);
+  await p.close(); }
+
 // ── PRB-DS-265: the modal dialogs of the cards on a very low screen (320 x 256 is 1280 x 1024 at 400% zoom), with the text of the card and a long one, at 100% and 200% text size. Everything can be scrolled into view,
 //    a control that gets the focus shows, and nothing is wider than the screen. A line of text counts as seen from 70% of its height, a control when all of it shows, or 44 px (a touch target). The Angular confirm dialog: ai/prep/evidence/ds-1.0.1/r1-platforms/ng-proof.mjs
 //    Menu, popover, filter panel (also with its one class), listbox, calendar and the sheets are tested as popovers, and the first five also placed beside their trigger, as a product places them.

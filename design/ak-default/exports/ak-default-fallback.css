@@ -1526,6 +1526,8 @@ html { font-family: var(--font-text); font-variant-numeric: lining-nums; font-sy
 :where(em, i, cite, dfn):lang(ar) { font-style: normal; font-weight: var(--font-weight-semibold); }
 /* a heading has that weight already, so there the emphasis is the lighter one: the difference is what marks it */
 :where(.display-2xl, .display-xl, .display-lg, .overline, [class^="heading-"], [class*=" heading-"]) :where(em, i, cite, dfn):lang(ar) { font-weight: var(--font-weight-regular); }
+/* the light words of a headline in two weights are regular already, so there the emphasis is the heavier one, as in a paragraph */
+:where(.ak-hero__title > span, .ak-answer__claim > span, .ak-follow__title, .ak-acc__claim, .ak-close__naskh, .ak-close__naskh > span) > :where(em, i, cite, dfn):lang(ar) { font-weight: var(--font-weight-semibold); }
 :where(h1, h2, h3, h4, .display-2xl, .display-xl, .display-lg, [class^="heading-"]) { text-wrap: balance; }
 :where(p, li, dd, blockquote) { text-wrap: pretty; }
 .overline { text-transform: uppercase; }
