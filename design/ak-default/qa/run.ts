@@ -37,7 +37,6 @@ import { MEDIA_QUERY_SOURCE } from '../source/media-grammar.ts';
 import { cardPath, serve } from './card-page.ts';
 import { faceId, fontsUsed, readFonts } from './gate-fonts.ts';
 import { amountOf, byPlace, fewer, keyOf, valid, worse, type Known } from './gate-known.ts';
-import { contrastReport } from './gate-contrast.ts';
 import { isTemplate, LIMITS, pageSpeed, PROFILE, speedReport } from './gate-speed.ts';
 import { loadSteady } from './gate-load.ts';
 import { FRAMES, JUDGE_TEXTS, measureOnPixels, PAINT, steadyShot } from './gate-text.ts';
@@ -153,7 +152,6 @@ function finish(parts: Part[], also: string[] = []): never {
   mkdirSync(RESULTS, { recursive: true });
   if (!partial.length) put(SECONDS, JSON.stringify(Object.fromEntries(parts.flatMap((p) => p.done.map((u) => [u.page, u.seconds])))));
   put(join(RESULTS, partial.length ? 'partial.json' : 'latest.json'), JSON.stringify({ ...(partial.length ? { partial } : {}), tools, fonts: NO_FONTS || SHIPPED, pages: done, modes: MODES, densities: DENSITIES, counts, ...(Object.keys(speed).length ? { speed } : {}), findings, open }, null, 1));
-  if (!partial.length) put(join(RESULTS, 'contrast-apca.md'), contrastReport()); // APCA values of the colour pairs: information, never a finding
   // the report is written only when the run measured every template, so it never holds a part of them
   const templates = CARDS.filter(isTemplate).sort(); if (templates.length && templates.every((c) => speed[c])) put(join(RESULTS, 'page-speed.md'), speedReport(templates.map((c) => [c, speed[c]])));
   console.log(`\n${done} pages · ${Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(' · ')}`);

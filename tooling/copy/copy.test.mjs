@@ -720,7 +720,7 @@ describe('the licence notice of AK-Core in a copy', () => {
 
   test('a copy that holds APCA code fails', () => {
     const rules = JSON.parse(fs.readFileSync(path.join(here, 'manifest.json'), 'utf8')).check.mustNotContain;
-    for (const code of ['export function apca(a, b) {}\n', 'const y = 0.2126729 * r;\n', "import { calcAPCA } from 'apca-w3';\n"]) {
+    for (const code of ['export function apca(a, b) {}\n', 'const y = 0.2126729 * r;\n', "import { calcAPCA } from 'apca-w3';\n", "import parse from 'colorparsley';\n"]) {
       const copy = made((s) => { s.put('design/ak-default/source/color.ts', code); s.manifest.check.mustNotContain = rules.filter((r) => r.path.startsWith('design/**')); });
       fails(copy, /folders: design\/ak-default\/source\/color\.ts: holds/);
     }
