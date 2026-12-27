@@ -283,6 +283,69 @@ async function tableCases(open: any, check: Check, settle: (p: any) => Promise<u
     await p.close();
   }
 
+  // What the axis names (the texts under the plot) and every other text of the drawing: how many, how many pairs touch, and the gap between level names.
+  const drawing = (p: any, names: string[]) => p.evaluate((names: string[]) => {
+    const chart = (window as any).charts[0].instance, dom = chart.getDom(), box = dom.getBoundingClientRect(), plot = chart.getModel().getComponent('grid').coordinateSystem.getRect();
+    // The corners of a text, so that two turned names are compared as they stand and not by the upright rectangles around them.
+    const corners = (t: any) => { const b = t.getBBox(), m = t.getScreenCTM(); return [[b.x, b.y], [b.x + b.width, b.y], [b.x + b.width, b.y + b.height], [b.x, b.y + b.height]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]); };
+    const meet = (a: number[][], b: number[][]) => [a, b].every((q) => q.every((v, i) => { const w = q[(i + 1) % 4], on = (r: number[][]) => r.map((c) => c[0] * (w[1] - v[1]) + c[1] * (v[0] - w[0])), x = on(a), y = on(b); return Math.max(...x) > Math.min(...y) + 0.5 && Math.max(...y) > Math.min(...x) + 0.5; }));
+    const touching = (l: any[]) => l.reduce((n: number, t: any, i: number) => n + l.slice(i + 1).filter((u: any) => meet(corners(t), corners(u))).length, 0);
+    const all = [...dom.querySelectorAll('svg text')] as any[];
+    const named = all.filter((t) => { const r = t.getBoundingClientRect(); return names.includes(t.textContent) && (r.top + r.bottom) / 2 > box.top + plot.y + plot.height; });
+    const rest = all.filter((t) => !named.includes(t));
+    const rects = named.map((t) => t.getBoundingClientRect()).sort((a, b) => a.left - b.left), level = named.every((t) => Math.abs(t.getScreenCTM().b) < 0.01);
+    const o = chart.getOption();
+    return { named: named.length, level, touch: touching(named), gap: level ? Math.min(...rects.slice(1).map((r, i) => r.left - rects[i].right)) : null,
+      inside: named.every((t) => { const r = t.getBoundingClientRect(); return r.left >= box.left - 1 && r.right <= box.right + 1; }),
+      labelled: !!o.series[0].label?.show, axis: !!o.yAxis[0].show, others: rest.map((t) => t.textContent), othersTouch: touching(rest) };
+  }, names);
+  const sized = async (lang: string, type: string, names: string[], values: string[], widths: number[]) => {
+    const { p, errors } = await open(lang, {}, [figure(type, 'sized', ['Name', 'Total'], names.map((n, i) => [n, values[i]]))]);
+    const got: any[] = [];
+    for (const width of widths) {
+      await p.setViewportSize({ width, height: 800 });
+      await p.waitForTimeout(150); await settle(p);
+      got.push({ width, ...(await drawing(p, names)) });
+    }
+    await p.close();
+    return { got, errors };
+  };
+  const count = (n: number) => Array.from({ length: n }, (_, i) => i);
+  for (const lang of ['en', 'ar'] as const) {
+    // Names that fit neither level with room between them nor at all are turned; none is left out.
+    for (const type of ['bar', 'line']) {
+      const { got, errors } = await sized(lang, type, count(5).map((i) => `${i + 1} Septem`), count(5).map((i) => String(120 + i * 7)), [320, 340, 360, 380, 400, 420, 440, 460]);
+      const bad = got.filter((g) => g.named !== 5 || !g.inside || g.touch);
+      check('T2.3', `${lang}: ${type}: five names of a little less than their place are all named, inside and apart, from 320 to 460 px`, !bad.length && !errors.length, { bad: bad.map(({ others, ...g }) => g), errors });
+    }
+    // Where the values have no room, no bar carries one and the value axis says them.
+    const month = await sized(lang, 'bar', count(31).map((i) => String(i + 1)), count(31).map((i) => String(1200 + i * 7)), [320, 360, 390]);
+    check('T2.3', `${lang}: 320 to 390 px: 31 bars carry no value above them, and a value axis with numbers stands beside them`,
+      month.got.every((g) => !g.labelled && g.axis && g.others.length >= 3 && g.others.includes('0') && !g.others.includes('1,207') && !g.othersTouch) && !month.errors.length,
+      { got: month.got.map((g) => ({ width: g.width, labelled: g.labelled, axis: g.axis, others: g.others.length, touch: g.othersTouch })), errors: month.errors });
+    const values = count(12).map((i) => String(20 + i * 7));
+    const year = await sized(lang, 'bar', count(12).map((i) => String(i + 1)), values, [320]);
+    check('T2.3', `${lang}: 320 px: twelve bars with two digits all carry their value, and no two touch`,
+      !year.got[0].axis && values.every((v) => year.got[0].others.includes(v)) && !year.got[0].othersTouch && !year.errors.length, { ...year.got[0], errors: year.errors });
+    // Long values make the value axis wide: the room for the names is what it leaves.
+    const long = await sized(lang, 'bar', count(5).map((i) => `${i + 1} Septem`), count(5).map((i) => (1234567.5 + i * 100000).toFixed(2)), [380, 390, 400, 420, 440]);
+    check('T2.3', `${lang}: beside a wide value axis, level names keep a gap between them`,
+      long.got.every((g) => g.named === 5 && !g.touch && (!g.level || g.gap >= 4)) && !long.errors.length, { got: long.got.map(({ others, ...g }) => g), errors: long.errors });
+  }
+
+  // Just under one and a half times the text size of room, names that do not fit are skipped: at even distances, never where the library finds an overlap.
+  for (const lang of ['en', 'ar'] as const) {
+    const days = count(31).map((i) => String(i + 1));
+    const { got, errors } = await sized(lang, 'line', days, days.map((d) => String(120 + Number(d) * 7)), [680]);
+    const { p } = await open(lang, {}, [figure('line', 'sized', ['Name', 'Total'], days.map((d) => [d, '1']))]);
+    await p.setViewportSize({ width: 680, height: 800 }); await p.waitForTimeout(150); await settle(p);
+    const shown: number[] = await p.evaluate(() => { const chart = (window as any).charts[0].instance, dom = chart.getDom(), box = dom.getBoundingClientRect(), plot = chart.getModel().getComponent('grid').coordinateSystem.getRect();
+      return [...dom.querySelectorAll('svg text')].filter((t: any) => { const r = t.getBoundingClientRect(); return (r.top + r.bottom) / 2 > box.top + plot.y + plot.height; }).map((t: any) => Number(t.textContent)).sort((a: number, b: number) => a - b); });
+    await p.close();
+    check('T2.3', `${lang}: 680 px: the days that a line chart names are evenly spaced from the first`,
+      shown[0] === 1 && shown.every((d, i) => i === 0 || d - shown[i - 1] === shown[1] - shown[0]) && !errors.length, { shown, named: got[0].named, errors });
+  }
+
   // Long names on a phone: they end in an ellipsis inside the picture, and the bars keep a good part of the height.
   const LONG = {
     en: ['Requests for the reading room and the exhibition', 'Repairs of the lighting on the second floor', 'Questions about the opening hours in summer', 'Loans between the branches of the library', 'Short name'],
