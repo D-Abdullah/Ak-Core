@@ -74,6 +74,13 @@ and `docs/adr/`. Who decided is written there: some rows are an agent's choice. 
 - Page speed is measured compressed; the APCA package is test-only, never fails a build and stays out of the copy ([PD-167](DECISIONS.md)).
 - The bold home page is in; the owner can still pick the calm one, kept on its own branch ([PD-168](DECISIONS.md)).
 
+## Release of 2.0 (2026-12-27)
+
+- Phone test acceptable, home page Bold, two more protected paths, what happens to old files ([PD-182](DECISIONS.md)).
+- The screen-reader pass is no release condition; replaces PD-081 ([PD-183](DECISIONS.md)).
+- The whole repository is open source under MIT; replaces PD-147 ([PD-184](DECISIONS.md)).
+- No APCA code in what is shipped; the code of conduct names GitHub only ([PD-185](DECISIONS.md)).
+
 ## Documents and specification
 
 - Document standards and the Page Map standard live in `docs/standards/` as `PROPOSED` ([PD-126](DECISIONS.md), [CR-037](../docs/change-requests/CR-037-standards-first.md)).

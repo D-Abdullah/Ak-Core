@@ -1,41 +1,25 @@
 # Live state
 
-The one state file of the agents: what is true now, ten lines at most per batch. Plan: [waves/ak-default-2.0-plan.md](waves/ak-default-2.0-plan.md), graph with the status of every task: [waves/ak-default-2.0.json](waves/ak-default-2.0.json). Finished batches with their proofs, limits and backlog: [waves/ak-default-2.0-log.md](waves/ak-default-2.0-log.md). Decisions that still bind: [DECISION-INDEX.md](DECISION-INDEX.md); newest: PD-148 to PD-181. Everything in `prep/` is history.
+The one state file of the agents: what is true now, ten lines at most per batch. Plan: [waves/ak-default-2.0-plan.md](waves/ak-default-2.0-plan.md), graph with the status of every task: [waves/ak-default-2.0.json](waves/ak-default-2.0.json). Finished batches with their proofs, limits and backlog: [waves/ak-default-2.0-log.md](waves/ak-default-2.0-log.md). Decisions that still bind: [DECISION-INDEX.md](DECISION-INDEX.md); newest: PD-148 to PD-185. Everything in `prep/` is history.
 
-**Leader:** the session `577076e9` (since 2026-12-25, 20:15 Cairo). A new session writes its own name here first; a session that no longer stands here stops writing.
+**Leader:** the session `2c6b47af` (since 2026-12-27, 20:30 Cairo). A new session writes its own name here first; a session that no longer stands here stops writing.
 
-## Now (2026-12-27, all waves are joined, the release waits for the owner)
+## Now (2026-12-27, the release is approved and being prepared)
 
-- **Joined and pushed:** waves 0 to 4, all 28 improvements (PD-180), T5.1 to T5.4, T5.6 and T5.7. Gate 3, the full check on `56ba032d`, passed: 14 steps, 151 cards, 1228 behaviour tests, 0 findings (`ai/evidence-staging/ds-2.0.0/gate-3`). Batches with their proofs and limits: the log.
-- **T5.5:** pull request 35 is open; agents never merge it. The phone test and the approval are with the owner.
-- **T5.8, ready and unjoined** (`wt-ds2-t5.8`, branch `agent/claude/ds2-t5.8`, `5d2edb18`, pushed): the part of the release commit that needs no approval, and the owner steps. Two reviews, one fix pass, and the re-check passed: B-1, F1 and F2 are closed. Final check on `5d2edb18`: build, types, 370 negative tests, 1228 behaviour tests, 293 trial cases of the owner steps, checksums, links, language, secrets, 0 failed. It is joined together with the release commit, after the approval sentence, not before. Backlog, minor, for the agent that makes the release commit: `owner-release.md:72` can be read as if a change of `ai/DECISIONS.md` needed no new release commit (block 1 stops anyway); check the dates by hand, `fill.sh` does not refuse a leftover `<DATE>`.
-- **Heavy suites one after the other, with `TMPDIR` on the disk** (a new folder below `.scratch/`): `/tmp` is 62% full of file entries, and a trial gate beside the final check gave false failures in both (3 negative tests, 7 trial cases; all pass in the repeated run).
-- **Order of the release (PD-181):** owner items 1 to 4 below; the approval sentence; an agent makes the release commit on pull request 35 together with T5.8, runs the full gate on that commit, and gets two reviews; the owner merges with a merge commit and runs the blocks of `ai/waves/release-2.0/owner-release.md`; an agent checks the published release; then `owner-copy.md` for the private copy. The list for the agent stands in `owner-release.md`. After the release commit `main` may differ from it only below `ai/`, so owner patches go in before it. The prepared diff is `.scratch/notes/release-commit-simulated.patch`.
-- **For the release:** the approval row in `ai/DECISIONS.md` must begin its decision text with "The release of AK Default 2.0.0 is approved." (form: top of `source/check-approval.ts`); `LAST_RELEASE` names the same version, date and PD number.
-- **Until the phone test result arrives:** the main folder stays on its branch and nothing in its `design/ak-default` changes. So no `seal.sh` there, because it builds that folder; run links, language and secrets by hand.
-- **Disk space (PD-174), a standing rule:** check `df -h /` at the start and before heavy work; under 40 GB free it goes into NEEDS YOU (102 GB free on 2026-12-27). Remove a worktree when its work is pushed and joined, and your own temporary folders; every branch stays. Kept: `wt-ds2-t5.8` (active), `wt-ds2-t4.16` and `wt-ds2-t4.7a` (item 7 below), `wt-ds2-t2.2b` (one uncommitted file), the calm home page, and those that are not joined.
+- **Active plan:** `~/.claude/plans/pasted-content-id-62c6-you-are-pure-newt.md`, version 2, approved by the owner; tasks T1 to T9 with their status. The approval row of the release is written with the release commit, not before.
+- **Joined and pushed:** waves 0 to 4, all 28 improvements (PD-180), T5.1 to T5.4, T5.6 and T5.7. Gate 3 on `56ba032d` passed. Both older owner patches are in (`a24a2c8e`, `b85996b5`). Pull request 35 is open; agents never merge it.
+- **Branch for the preparation:** `agent/claude/ds2-release`, worktree `wt-ds2-release`; it holds T5.8 (`5d2edb18`). T5 (release texts) and T9 (MIT) are joined there. Pull request 35 gets it only after the owner wrote "patch applied" (CR-050).
+- **Order of the owner for the release commit:** T9 changes the archive and the copy tool, so `owner-steps-test.sh` runs again on a state that holds T9, before the texts of T5 are in (it makes its own release texts), or adapted. All cases pass, and one shows `LICENSE` in the archive and the MIT notice in the project copy.
+- **Heavy suites one after the other, with `TMPDIR` on the disk**, in a new folder below `.scratch/`.
+- **Disk space (PD-174):** 111 GB free on 2026-12-27. Under 40 GB free it goes into NEEDS YOU. Kept: `wt-ds2-t2.2b` (one uncommitted file), the calm home page, and every worktree that is not joined.
 
-## Waits for the owner (12)
+## Waits for the owner
 
-Each item in full, with command and recommendation: `.scratch/notes/owner-list.md` (only on this laptop). Every final message to the owner writes the whole list out.
+The full list with commands: `.scratch/notes/owner-list.md` (only on this laptop). Every final message writes it out.
 
-Before the approval sentence:
-
-1. Phone test: [design/ak-default/governance/phone-test.md](../design/ak-default/governance/phone-test.md).
-2. Home page Bold (joined, recommended) or Calm (`agent/claude/ds2-t1.8-calm`, `e50389e`), PD-168.
-3. Hook test, `docs/change-requests/CR-049-owner.patch`.
-4. Working rule 14, disk space, `docs/change-requests/CR-046-owner-3.patch`.
-
-Nothing waits for these:
-
-5. Do `tooling/session/` and `ak-plan/plan.mjs`, which the hooks start, become protected files? Recommended: yes.
-6. Two entries of [the file table](waves/ak-default-2.0-file-order.md): keep `ai/prep/evidence/`, delete two one-time scripts after 2.0.0.
-7. Remove the old worktrees `wt-ds2-t4.16` and `wt-ds2-t4.7a`.
-8. Delete 8 GB of test folders of T5.8.
-9. Delete the older test folders and four Docker images.
-10. Delete the copy of Node 27 that was downloaded by mistake.
-11. Run `/autocompact` and check that it shows 200k.
-12. Choose the parts of the global settings: [guide](../tooling/global-settings/README.md).
+1. The block of CR-050, when it is ready; then "patch applied".
+2. Later: merge pull request 35, the blocks of `ai/waves/release-2.0/owner-release.md`, the last pull request, then the project copy.
+3. Nothing waits: the seven global settings, [guide](../tooling/global-settings/README.md).
 
 ## To know while working
 
