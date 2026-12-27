@@ -2,10 +2,10 @@
 // Checks a fresh project copy that make-copy.mjs wrote. It works the copy out again from AK-Core, at the same commit,
 // and compares every file: none missing, added, changed or with another executable bit. So it fits a copy that nobody
 // has edited yet. Then it checks the content: links, no text of AK-Core's own process, no private path or address,
-// every named path, no leftover folders, the licence notice of
-// AK-Core, executable scripts, both copies of each skill, the checksum list and the
-// origin note. It changes nothing and runs no file of the copy. It does not build the design system or run tests
-// (rehearse.mjs does). A named path is found by its first folder name, so a path written without one is not seen.
+// every named path, no leftover folders, the licence notice of AK-Core, executable scripts, both copies of each
+// skill, the checksum list and the origin note. It changes nothing and runs no file of the copy. It does not build the
+// design system or run tests (rehearse.mjs does). A named path is found by its first folder name, so a path written
+// without one is not seen.
 // With --own-files the copy stands beside files of the folder's owner: then only the files of the copy are checked,
 // and the others are neither reported as added nor checked. If the folder is a repository, a file of the copy that Git
 // ignores there gives a warning, which is not a finding: the copy is whole, but a commit would miss the file.

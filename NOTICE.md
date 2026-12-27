@@ -17,6 +17,38 @@ In the column "Release", **archive** means that it is inside `ak-default-X.Y.Z.t
 
 A product that ships the fonts ships the licence text of each family with them.
 
+## Code of others copied into a check
+
+| What | Where | Licence | Source | Release |
+|---|---|---|---|---|
+| The left/right swap of React Native 0.88.1, `YogaLayoutableShadowNode::swapLeftAndRightInYogaStyleProps`: for a border, written again with the C interface of Yoga. Copyright (c) Meta Platforms, Inc. and affiliates | `ai/prep/evidence/ds-1.0.1/r1-platforms/yoga-proof.cpp` | MIT, text below | [github.com/facebook/react-native, v0.88.1](https://github.com/facebook/react-native/blob/v0.88.1/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp) | repository |
+
+The `LICENSE` of React Native at v0.88.1:
+
+```text
+MIT License
+
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Formulas and tables from publications
 
 All are in `design/ak-default/source/color.ts`, which is in the archive.
@@ -92,6 +124,7 @@ MPL-2.0 (`lightningcss`) and CC-BY-4.0 (`caniuse-lite`). Versions: `tooling/copy
 | Container image `caddy` | Apache-2.0 |
 | Container image `postgres` | PostgreSQL License |
 | Container image `valkey/valkey` | BSD-3-Clause |
+| Container image `grafana/otel-lgtm` 0.44.0, started by the debug kit of the project copy | The [repository of the image](https://github.com/grafana/docker-otel-lgtm): Apache-2.0. Inside it: Grafana, Loki, Tempo and Pyroscope AGPL-3.0-only (each has some folders under other licences); Prometheus, the OpenTelemetry Collector and OpenTelemetry eBPF Instrumentation Apache-2.0; the base, Red Hat Universal Base Image 9, under the [UBI EULA](https://www.redhat.com/licenses/EULA_Red_Hat_Universal_Base_Image_English_20190422.pdf). At start Grafana also downloads its Drilldown apps (AGPL-3.0) from grafana.com |
 | Actions in `design/ak-default/qa/github-actions.example.yml` | MIT |
 | MCP servers `@playwright/mcp` (Apache-2.0) and `@upstash/context7-mcp` (MIT) | As named |
 

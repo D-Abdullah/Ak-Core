@@ -239,7 +239,9 @@
       { "path": "design/ak-default/qa/package.json", "text": "apca-w3" },
       { "path": "design/ak-default/qa/package-lock.json", "text": "apca-w3" },
       { "path": "design/**/*.ts", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"]apca-w3['\"]" },
-      { "path": "design/**/*.mjs", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"]apca-w3['\"]" }
+      { "path": "design/**/*.mjs", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"]apca-w3['\"]" },
+      { "path": "design/**/*.js", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"]apca-w3['\"]" },
+      { "path": "design/**/*.tsx", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"]apca-w3['\"]" }
     ],
     "mustHold": [{ "path": "docs/00-ak-core/LICENSE-AK-Core.txt", "sameAs": "LICENSE" }],
     "onlyReadme": ["ai/evidence", "ai/runs", "ai/reviews"]

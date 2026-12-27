@@ -320,8 +320,11 @@ const CHECKS: (Case | Check)[] = [
     const got = [await run([]), await run([NETWORK_CHANGED]), await run([NETWORK_CHANGED, NETWORK_CHANGED, NETWORK_CHANGED, NETWORK_CHANGED]), await run(['net::ERR_FAILED'])].join(' ');
     return got === '0/1/0 1/2/1 2/3/2 0/1/0' ? '' : `reloads/loads/resets: ${got}, expected 0/1/0 1/2/1 2/3/2 0/1/0`; } },
   { id: 'LIC-1', what: 'the licence in the release archive is the licence of the repository', check: () => { const repo = join(ROOT, '..', '..'), archived = join(ROOT, 'LICENSE');
-    // AK-Core keeps it at its root; a project copy has its own licence there and keeps the notice of AK-Core beside its documents
-    const original = existsSync(join(repo, 'tooling', 'copy', 'manifest.json')) ? join(repo, 'LICENSE') : existsSync(join(repo, 'docs', '00-ak-core')) ? join(repo, 'docs', '00-ak-core', 'LICENSE-AK-Core.txt') : null;
+    // AK-Core keeps it at its root; a project copy has its own licence there and keeps the notice of AK-Core beside its documents.
+    // The gate script of AK-Core tells a copy apart, so a copy that lost its documents still fails. A release archive does not hold it.
+    // Limit: a copy that lost both that script and docs/00-ak-core/ counts as standing alone.
+    const copied = ['docs/00-ak-core', 'tooling/validators/ds-qa-round.sh'].some((p) => existsSync(join(repo, p)));
+    const original = existsSync(join(repo, 'tooling', 'copy', 'manifest.json')) ? join(repo, 'LICENSE') : copied ? join(repo, 'docs', '00-ak-core', 'LICENSE-AK-Core.txt') : null;
     if (!existsSync(archived)) return 'the design system has no LICENSE';
     if (!original) return { note: 'SKIPPED: the design system stands alone here, there is nothing to compare with' };
     return existsSync(original) && readFileSync(original).equals(readFileSync(archived)) ? '' : `LICENSE differs from ${original}, or that file is missing`; } },

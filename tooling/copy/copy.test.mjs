@@ -726,6 +726,15 @@ describe('the licence notice of AK-Core in a copy', () => {
     }
   });
 
+  test('APCA code fails in every kind of script file', () => {
+    const rules = JSON.parse(fs.readFileSync(path.join(here, 'manifest.json'), 'utf8')).check.mustNotContain;
+    for (const kind of ['ts', 'tsx', 'js', 'mjs']) {
+      const file = `design/ak-default/source/contrast.${kind}`;
+      const copy = made((s) => { s.put(file, "import { calcAPCA } from 'apca-w3';\n"); s.manifest.check.mustNotContain = rules.filter((r) => r.path.startsWith('design/**')); });
+      fails(copy, new RegExp(`folders: ${file}: holds`));
+    }
+  });
+
   test('the manifest of AK-Core gives every copy the notice', () => {
     const { copy, check: rules } = JSON.parse(fs.readFileSync(path.join(here, 'manifest.json'), 'utf8'));
     assert.equal(copy.find((c) => c.from === 'LICENSE')?.to, NOTICE);
