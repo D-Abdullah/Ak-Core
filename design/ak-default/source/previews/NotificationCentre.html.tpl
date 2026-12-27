@@ -44,6 +44,7 @@
 /* Notification centre behaviour: mark one or all as read, keep the number on the bell, and announce each new notification once, politely.
    The product loads, renders and saves. The list is newest first: a new notification is announced when the product adds
    its unread row (with its own data-id) above the rows that are there. Older rows added below, and rows already read, are not announced.
+   Rows that come into a list that was empty at the start are the load of the list, so they are counted and not announced.
    The component sends "ak-notices-read" (detail: ids) so that the product can save the change. */
 document.querySelectorAll('[data-ak-component="NotificationCentre"]:not([data-ready])').forEach(function (root) {
   var list = root.querySelector('.ak-notices__body');
@@ -66,9 +67,11 @@ document.querySelectorAll('[data-ak-component="NotificationCentre"]:not([data-re
     if (some.length) root.dispatchEvent(new CustomEvent('ak-notices-read', { bubbles: true, detail: { ids: some.map(function (row) { return row.dataset.id; }) } }));
   };
   rows().forEach(function (row) { seen.add(row.dataset.id); });
+  var loaded = seen.size > 0;
   new MutationObserver(function () {
     var all = rows(), first = all.findIndex(function (row) { return seen.has(row.dataset.id); });
-    var fresh = all.filter(function (row, i) { return !seen.has(row.dataset.id) && row.hasAttribute('data-unread') && (first < 0 || i < first); });
+    var fresh = !loaded ? [] : all.filter(function (row, i) { return !seen.has(row.dataset.id) && row.hasAttribute('data-unread') && (first < 0 || i < first); });
+    loaded = loaded || all.length > 0;
     all.forEach(function (row) { seen.add(row.dataset.id); });
     count();
     if (fresh.length) say(fresh.length === 1 ? root.dataset.akNew.replace('#title', function () { return fresh[0].querySelector('.ak-notice__title a').textContent; }) : root.dataset.akMany.replace('#n', fresh.length));

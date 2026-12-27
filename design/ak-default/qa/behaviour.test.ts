@@ -828,6 +828,41 @@ for (const lang of ['en', 'ar']) {
       const back = await menu.evaluate((b: Element) => b === document.activeElement);
       check('T2.2', `${lang}, 320 × 256, ${name}: the close button and Escape close the menu, and the focus returns to the menu button`, tapped && (await drawer.isHidden()) && back, { tapped, back }); await c.close(); } } }
 
+// ── BL-008: without invoker commands the menu button would open the drawer as a popover. The script of the MobileDrawer card opens it as a modal dialog
+//    instead, so that the page behind it is inert. Where the browser has invoker commands the script does nothing.
+for (const lang of ['en', 'ar']) {
+  const script = [...read('components/MobileDrawer/preview.html').matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
+  const open = async (older: boolean) => { const c = await browser.newContext({ viewport: { width: 390, height: 700 }, reducedMotion: 'reduce' }), p = await c.newPage();
+    if (older) await p.addInitScript(() => { delete (HTMLButtonElement.prototype as any).commandForElement; });
+    await p.goto(`file://${join(DS, 'components', 'TopNav', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+    if (older) await p.evaluate(() => { for (const b of document.querySelectorAll('[commandfor]')) { b.removeAttribute('commandfor'); b.removeAttribute('command'); } });
+    if (script) await p.addScriptTag({ content: script });
+    const at = p.locator(`.pv-panel[lang="${lang}"]`), menu = at.locator('.ak-topnav__menu'), drawer = at.locator('.ak-drawer'), shut = drawer.locator('.ak-drawer__header button'), behind = at.locator('.ak-topnav__brand').first();
+    return { c, p, menu, drawer, shut, behind }; };
+  const free = (l: any) => l.evaluate((e: HTMLElement) => { const had = document.activeElement as HTMLElement; e.focus(); const got = document.activeElement === e; had.focus(); return got; });
+  const focused = (l: any) => l.evaluate((e: Element) => e === document.activeElement);
+  { const { c, p, menu, drawer, shut, behind } = await open(true);
+    await menu.click();
+    const up = { modal: await drawer.evaluate((d: Element) => d.matches(':modal')), close: await focused(shut), behind: await free(behind) };
+    let out = 0; for (let i = 0; i < 12; i++) { await p.keyboard.press('Tab'); if (await p.evaluate(() => document.activeElement !== document.body && !document.activeElement!.closest('.ak-drawer'))) out++; }
+    check('BL-008', `${lang}, without invoker commands: the open drawer is modal, takes the focus, and the page behind it cannot take it`, up.modal && up.close && !up.behind && !out, { ...up, out });
+    const closed: unknown[] = [];
+    for (const way of ['button', 'Escape', 'outside']) {
+      if (!(await drawer.isVisible())) await menu.click();
+      if (way === 'button') await shut.click(); else if (way === 'Escape') await p.keyboard.press('Escape'); else await p.mouse.click(lang === 'ar' ? 8 : 382, 350);
+      const got = { way, gone: await drawer.isHidden(), back: await focused(menu), behind: await free(behind) };
+      if (!(got.gone && got.back && got.behind)) closed.push(got);
+    }
+    check('BL-008', `${lang}, without invoker commands: the close button, Escape and a tap outside close it, the focus returns to the menu button and nothing stays inert`, !closed.length, closed);
+    if (!(await drawer.isVisible())) await menu.click();
+    await p.setViewportSize({ width: 1280, height: 700 }); await p.waitForTimeout(100);
+    const wide = { gone: await drawer.isHidden(), behind: await free(behind), modals: await p.locator('dialog:modal').count() };
+    check('BL-008', `${lang}, without invoker commands: a window that grows past the breakpoint closes the drawer, and nothing stays inert`, wide.gone && wide.behind && !wide.modals, wide); await c.close(); }
+  { const { c, p, menu, drawer } = await open(false); await menu.click();
+    const got = { modal: await drawer.evaluate((d: Element) => d.matches(':modal')), ran: await p.evaluate(() => !!(window as any).akDrawerFallback) };
+    await p.setViewportSize({ width: 1280, height: 700 }); await p.waitForTimeout(100);
+    check('BL-008', `${lang}, with invoker commands: the script stays out of the way`, got.modal && !got.ran && (await drawer.isVisible()), got); await c.close(); } }
+
 // ── T2.2: the phone parts on the web. The floating button stays above a tab bar that a home indicator made taller, a low screen scrolls as one, and tabs can be links
 { const items = Array.from({ length: 12 }, (_, i) => `<p><a href="#" class="ak-link" data-standalone>Item ${i}</a></p>`).join('');
   const screen = `<div id="frame" style="block-size: 100vh; display: grid; grid-template-rows: minmax(0, 1fr)"><div class="ak-scaffold" id="s"><header class="ak-apphead"><h1 class="ak-apphead__title heading-lg">Members</h1></header><main class="ak-scaffold__body" id="b">${items}</main>`
@@ -943,6 +978,38 @@ for (const lang of ['en', 'ar'] as const) {
   check('T3.3', `${lang}: a question that was not prepared gets an honest sample answer that ends by itself`, (await busy.count()) === 0 && other.includes(lang === 'ar' ? 'نموذج' : 'sample') && !other.includes('1042') && (await send.isVisible()), other);
   const known = await ask(lang === 'ar' ? 'ما الذي يستحق الرد غدًا؟' : 'What is due tomorrow?');
   check('T3.3', `${lang}: a prepared question gets its own answer`, known.includes('1042'), known);
+  await p.close(); }
+
+// ── BL-007: on a phone the message box and Stop of the assistant page are on the first screen, at rest and while an answer is written
+for (const lang of ['en', 'ar'] as const) for (const [width, height] of [[390, 844], [360, 640]]) {
+  const p = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateAssistant', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  // the page as a product ships it: the shell alone, so that the first screen is the first screen of the page
+  await p.evaluate((lang: string) => { const shell = document.querySelector(`.pv-panel[lang="${lang}"] [data-ak-component]`)!; document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.body.className = ''; document.body.style.margin = '0'; document.body.replaceChildren(shell); }, lang);
+  const seen = () => p.evaluate(() => { const free = (s: string) => { const e = document.querySelector(s)!, r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight + 0.5 && r.left >= 0 && r.right <= innerWidth + 0.5 && e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); };
+    return { box: free('textarea'), stop: free('[data-stop]'), wide: document.documentElement.scrollWidth - innerWidth }; });
+  const rest = await seen();
+  check('BL-007', `${lang}, ${width} × ${height}: the message box and Stop are on the first screen, without sideways scrolling`, rest.box && rest.stop && rest.wide <= 0, rest);
+  await p.locator('[data-stop]').click(); await p.evaluate(() => scrollTo(0, 0));
+  await p.locator('textarea').fill(lang === 'ar' ? 'ماذا وصل هذا الأسبوع؟' : 'What came in this week?'); await p.locator('textarea').press('Enter');
+  const clear = () => p.evaluate(() => { const last = document.querySelector('[data-log] > .ak-msg:last-child')!.getBoundingClientRect(), form = document.querySelector('.ak-chat__composer')!.getBoundingClientRect(); return { top: Math.round(last.top), bottom: Math.round(last.bottom), form: Math.round(form.top) }; });
+  const writing = { ...(await seen()), last: await clear(), busy: await p.locator('[aria-busy="true"]').count() };
+  check('BL-007', `${lang}, ${width} × ${height}: while an answer is written the box, Stop and the new answer are in sight`, writing.busy === 1 && writing.box && writing.stop && writing.last.top >= 0 && writing.last.bottom <= writing.last.form + 1, writing);
+  await p.locator('[aria-busy="true"]').waitFor({ state: 'detached', timeout: 5000 });
+  const done = await clear();
+  check('BL-007', `${lang}, ${width} × ${height}: the finished answer is not left under the message box`, done.bottom <= done.form + 1, done);
+  // every link and button of the conversation that takes the focus is clear of the composer
+  await p.evaluate(() => scrollTo(0, 0)); const covered: unknown[] = []; let stops = 0;
+  await p.locator('.ak-pagehead__actions a').focus();
+  for (let i = 0; i < 20; i++) { await p.keyboard.press('Tab');
+    const got = await p.evaluate(() => { const a = document.activeElement!; if (!a.closest('[data-log]')) return null; const r = a.getBoundingClientRect(), f = document.querySelector('.ak-chat__composer')!.getBoundingClientRect(); return { name: a.textContent!.trim(), top: r.top, bottom: r.bottom, form: f.top }; });
+    if (got) { stops++; if (got.top < -0.5 || got.bottom > got.form + 0.5) covered.push(got); } }
+  check('BL-007', `${lang}, ${width} × ${height}: no link of the conversation that has the focus is hidden behind the composer`, stops >= 4 && !covered.length, { stops, covered: covered.slice(0, 3) });
+  await p.addStyleTag({ content: 'html { font-size: 200% !important; }' }); await p.evaluate(() => scrollTo(0, 0)); await p.locator('textarea').focus();
+  const big = await p.evaluate(() => { const r = document.querySelector('textarea')!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, view: innerHeight, wide: document.documentElement.scrollWidth - innerWidth, form: document.querySelector('.ak-chat__composer')!.getBoundingClientRect().height }; });
+  check('BL-007', `${lang}, ${width} × ${height}, 200% text: the focused message box is in sight, the composer leaves half the screen free, and nothing scrolls sideways`, big.top >= 0 && big.bottom <= big.view + 0.5 && big.form <= big.view / 2 && big.wide <= 0, big);
+  await p.setViewportSize({ width: 320, height: 256 }); const low = await p.locator('.ak-chat__composer').evaluate((f: Element) => getComputedStyle(f).position);
+  check('BL-007', `${lang}: on a screen too low to read beside it, the composer does not stick`, low === 'static', low);
   await p.close(); }
 
 // The step flow: Back keeps what was typed, an empty field and an unticked box are refused at their place, and a sent request shows its number
@@ -1326,6 +1393,12 @@ for (const lang of ['en', 'ar']) {
     const keys: string[] = [];
     for (const key of ['End', 'Home', 'PageUp', 'PageDown']) { await field.press(key); keys.push(await field.inputValue()); }
     check('T3.7', `${lang}: End, Home, Page Up and Page Down of the quantity field go to the limits`, keys.join() === '10,1,10,1', keys); await p.close(); }
+  { // BL-001: the range error is spoken when it appears, once, and not when the page loads
+    const { p, at } = await open('TemplateCart'), line = at.locator('[data-com-line]').nth(2), field = line.locator('[role="spinbutton"]'), alerts = at.locator('.ak-com-lines').getByRole('alert');
+    const loaded = await alerts.count(), said = await at.locator('[data-com-said]').textContent();
+    await field.fill('25'); await field.press('Tab');
+    const got = { loaded, after: await alerts.count(), text: (await alerts.allInnerTexts()).join(), said: await at.locator('[data-com-said]').textContent() };
+    check('BL-001', `${lang}: a quantity out of range puts its message in one live region, which the loaded page has none of`, loaded === 0 && got.after === 1 && got.text.includes('10') && got.said === said, got); await p.close(); }
   { // what is spoken after removing and after undo
     const { p, at } = await open('TemplateCart'), line = at.locator('[data-com-line]').nth(0), said = at.locator('[data-com-said]');
     await line.locator('[data-com-remove]').click(); const removed = await said.textContent();
@@ -1522,6 +1595,23 @@ for (const lang of ['en', 'ar']) for (const [height, top] of [[900, 840], [900, 
     return { top: r.top, bottom: r.bottom, shows: panel.clientHeight, holds: panel.scrollHeight };
   }, [lang, top] as [string, number]);
   check('BELL', `${lang}, 1280 × ${height}, bell at ${top} px: the panel is on the screen, with all of its list or at least 300 px of it`, got.holds > 300 && got.shows >= Math.min(got.holds - 1, 300) && got.top >= 0 && got.bottom <= height, got);
+  await p.close();
+}
+
+// ── BL-006: rows that come into an empty list are the load of the list, not news. A row that arrives later is news
+for (const lang of ['en', 'ar']) {
+  const p = await browser.newPage();
+  await p.setContent(read('components/NotificationCentre/preview.html').replace(/<li class="ak-notice"[\s\S]*?<\/li>/g, ''));
+  const got = await p.evaluate(async (lang: string) => {
+    const root = document.querySelector(`.pv-panel[lang="${lang}"] [data-ak-variant="bell"]`)!, list = root.querySelector('ul')!, live = root.querySelector('[data-ak-notices-live]')!;
+    const row = (id: string, title: string) => `<li class="ak-notice" data-id="${id}" data-unread><div class="ak-notice__text"><p class="ak-notice__title"><a href="#">${title}</a></p></div></li>`;
+    const later = () => new Promise((done) => setTimeout(done, 20));
+    list.innerHTML = row('a', 'First') + row('b', 'Second'); await later();
+    const load = live.textContent, badge = root.querySelector('.ak-bell__count')!.textContent;
+    list.insertAdjacentHTML('afterbegin', row('c', 'Third')); await later();
+    return { load, badge, news: live.textContent };
+  }, lang);
+  check('BL-006', `${lang}: the first load into an empty list is silent and counted, and a later row is announced`, got.load === '' && got.badge === '2' && !!got.news?.includes('Third'), got);
   await p.close();
 }
 
