@@ -108,3 +108,8 @@ needs the lawyer of the client's market. The texts can be reverted with `git rev
 ## Owner decision
 
 Given on 2026-12-27 (PD-184).
+
+## Note of 2026-12-27
+
+The owner decided that the APCA contrast report and the packages `apca-w3` (restricted licence) and `colorparsley`
+(AGPL v3) are removed, so the checks of the design system no longer download either.

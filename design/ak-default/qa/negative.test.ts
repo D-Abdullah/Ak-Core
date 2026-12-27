@@ -19,7 +19,6 @@ import { LAST_RELEASE, VERSION } from '../source/tokens/release.ts';
 import { emailFiles } from '../source/email.ts';
 import { expoBrandProblems } from '../source/check-exports.ts';
 import { readSettings } from '../source/checks.ts';
-import { contrastReport, contrastRows, lcOf } from './gate-contrast.ts';
 import { loadSteady, NETWORK_CHANGED } from './gate-load.ts';
 import { gateCases } from './gate-cases.ts';
 
@@ -328,9 +327,8 @@ const CHECKS: (Case | Check)[] = [
     if (!existsSync(archived)) return 'the design system has no LICENSE';
     if (!original) return { note: 'SKIPPED: the design system stands alone here, there is nothing to compare with' };
     return existsSync(original) && readFileSync(original).equals(readFileSync(archived)) ? '' : `LICENSE differs from ${original}, or that file is missing`; } },
-  { id: 'APCA-1', what: 'the contrast report holds the APCA values of every pair in every mode', check: () => { const rows = contrastRows(), text = contrastReport(rows);
-    const known = [lcOf('#000000', '#ffffff'), lcOf('#ffffff', '#000000')].join(), whole = rows.length >= 100 && rows.every((r) => Object.values(r.lc).filter(Number.isFinite).length === 4 && text.includes(`| ${r.fg} | ${r.bg} |`));
-    return known === '106,-107.9' && whole ? '' : `black on white and white on black give ${known} (expected 106,-107.9); ${rows.length} rows, ${whole ? 'all' : 'not all'} whole`; } },
+  { id: 'PKG-1', what: 'no restricted or AGPL contrast package comes back to the checks', check: () => { const held = ['package.json', 'package-lock.json'].filter((f) => /apca-w3|colorparsley/.test(readFileSync(join(HERE, f), 'utf8')));
+    return held.length ? `a removed contrast package is named again in ${held.join(' and ')}` : ''; } },
   { id: 'K-13', what: 'an approval that the record of the owner does not hold', check: () => { const file = join(ROOT, '..', '..', 'ai', 'DECISIONS.md'), real = { version: '1.0.1', date: '2026-12-22', decision: 'PD-131' };
     if (!existsSync(file)) { const n = approvalRecordProblems(real, null).length; return n ? `problems without a record: ${n}, expected 0` : { note: 'as expected without a record; SKIPPED the part that reads it: ai/DECISIONS.md is not here' }; }
     const record = readFileSync(file, 'utf8');

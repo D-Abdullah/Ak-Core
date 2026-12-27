@@ -3,7 +3,7 @@
   "tree": "tooling/copy/tree",
   "edition": "tooling/copy/edition",
   "copy": [
-    { "from": "design/ak-default/", "except": ["design/ak-default/SHA256SUMS", "design/ak-default/qa/gate-contrast.ts", "design/ak-default/qa/results/contrast-apca.md"] },
+    { "from": "design/ak-default/", "except": ["design/ak-default/SHA256SUMS"] },
 
     { "from": ".claude/skills/" },
     { "from": "tooling/claude/project/skills/", "except": ["tooling/claude/project/skills/*/check.mjs", "tooling/claude/project/skills/ak-plan/plan.test.mjs"] },
@@ -74,20 +74,9 @@
     { "reason": "the tool that makes the copy, its tests and its guide", "paths": ["tooling/copy/manifest.json", "tooling/copy/*.mjs", "tooling/copy/edition/map.json", "tooling/copy/edition/*.mjs", "docs/copy-guide/"] },
     { "reason": "tests and test data of the scripts, which are copied without them", "paths": ["tooling/copy/scripts/**/*.test.mjs", "tooling/copy/plan/"] },
     { "reason": "builds the page example inside AK-Core; in a project the skeleton is already in place", "paths": ["tooling/copy/page-example/assemble.sh"] },
-    { "reason": "not part of the copy: the APCA report uses a package with a restricted licence", "paths": ["design/ak-default/qa/gate-contrast.ts", "design/ak-default/qa/results/contrast-apca.md"] },
     { "reason": "written new for the files of the copy", "paths": ["design/ak-default/SHA256SUMS"] }
   ],
-  "json": [
-    { "in": "design/ak-default/qa/package.json", "remove": [["devDependencies", "apca-w3"], ["scripts", "contrast"]] },
-    { "in": "design/ak-default/qa/package-lock.json", "remove": [["packages", "", "devDependencies", "apca-w3"], ["packages", "node_modules/apca-w3"], ["packages", "node_modules/colorparsley"]] }
-  ],
   "edits": [
-    { "in": "design/ak-default/qa/tsconfig.json", "find": "\"gate-contrast.ts\", ", "with": "" },
-    { "in": "design/ak-default/qa/run.ts", "pattern": "import \\{ contrastReport \\} from '\\./gate-contrast\\.ts';\\n", "with": "" },
-    { "in": "design/ak-default/qa/run.ts", "pattern": "\\n[^\\n]*contrast-apca\\.md[^\\n]*", "with": "" },
-    { "in": "design/ak-default/qa/negative.test.ts", "pattern": "import \\{ contrastReport[^\\n]*gate-contrast\\.ts';\\n", "with": "" },
-    { "in": "design/ak-default/qa/negative.test.ts", "pattern": "\\n  \\{ id: 'APCA-1',[\\s\\S]*?\\} \\},(?=\\n)", "with": "" },
-
     { "in": ".claude/settings.json", "find": "\"deny\": [", "with": "\"deny\": [\n      \"Edit(/.githooks/**)\",\n      \"Edit(/LICENSE)\"," },
     { "in": ".claude/hooks/guard-bash.sh", "pattern": "# Source: AK-CORE\\.md[^\\n]*", "with": "# Blocks commands that would read secrets, destroy data, or merge or push where only a person may." },
     { "in": ".claude/hooks/guard-bash.sh", "find": "binding controls\n# are the permission rules, CODEOWNERS and branch protection.", "with": "a command can be written in a way\n# that they do not see. On a free private repository no server rule stops a push, so these patterns and the push hook\n# are what there is.", "optional": true },
@@ -233,15 +222,15 @@
     ],
     "mustNotExist": [
       ".claude/worktrees/**", ".scratch/**", "**/node_modules/**", "ai/prep/**", "ai/waves/ak-default*", "ai/evidence-staging/**",
-      "docs/spec/**", "docs/change-requests/**", "design/ak-default/qa/gate-contrast.ts", "design/ak-default/qa/results/contrast-apca.md"
+      "docs/spec/**", "docs/change-requests/**"
     ],
     "mustNotContain": [
-      { "path": "design/ak-default/qa/package.json", "text": "apca-w3" },
-      { "path": "design/ak-default/qa/package-lock.json", "text": "apca-w3" },
-      { "path": "design/**/*.ts", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"]apca-w3['\"]" },
-      { "path": "design/**/*.mjs", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"]apca-w3['\"]" },
-      { "path": "design/**/*.js", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"]apca-w3['\"]" },
-      { "path": "design/**/*.tsx", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"]apca-w3['\"]" }
+      { "path": "design/ak-default/qa/package.json", "pattern": "apca-w3|colorparsley" },
+      { "path": "design/ak-default/qa/package-lock.json", "pattern": "apca-w3|colorparsley" },
+      { "path": "design/**/*.ts", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"](?:apca-w3|colorparsley)['\"]" },
+      { "path": "design/**/*.mjs", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"](?:apca-w3|colorparsley)['\"]" },
+      { "path": "design/**/*.js", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"](?:apca-w3|colorparsley)['\"]" },
+      { "path": "design/**/*.tsx", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"](?:apca-w3|colorparsley)['\"]" }
     ],
     "mustHold": [{ "path": "docs/00-ak-core/LICENSE-AK-Core.txt", "sameAs": "LICENSE" }],
     "onlyReadme": ["ai/evidence", "ai/runs", "ai/reviews"]

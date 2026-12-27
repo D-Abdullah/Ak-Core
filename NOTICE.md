@@ -59,24 +59,8 @@ All are in `design/ak-default/source/color.ts`, which is in the archive.
 | Colour-vision deficiency matrices (severity 1.0) | Machado, Oliveira and Fernandes, 2009, [authors' page](https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html) | Numbers from a published paper; the page states no terms for reuse |
 | Relative luminance and contrast ratio | WCAG 2, W3C | A published formula, written again here |
 
-## The APCA contrast method: test only, restricted
-
-The quality checks of the design system can report contrast with the APCA method. It informs only and decides nothing.
-
-- `apca-w3` 0.1.9 is not part of this repository. `npm ci` in `design/ak-default/qa` downloads it. Its licence is the
-  "Limited W3 License", **not MIT and not an open-source licence**. In the words of its licence file, it is licensed to
-  the W3 "on a limited basis for use in WCAG accessibility guidelines for web content only"; uses not related to web
-  content are excluded, among them "medical, clinical evaluation, human safety related, aerospace, transportation,
-  military applications"; and "Commercial use is prohibited without a written and signed commercial license agreement,
-  except as provided by the W3 cooperative agreement for web content only." The name APCA may be used only for a
-  correct and current implementation. Read the whole `LICENSE.md` of the package before you use it.
-- It installs `colorparsley` 0.1.8, which is under the GNU Affero General Public License v3.
-- The script that calls it, `design/ak-default/qa/gate-contrast.ts`, and its report,
-  `design/ak-default/qa/results/contrast-apca.md`, are in the repository and in the archive. They hold no code of
-  `apca-w3`.
-
-To use AK Default you need none of this. The MIT License of AK-Core gives no right to the APCA method, its code or its
-name.
+Releases 1.0.0 and 1.0.1 also hold an own rewrite of the APCA contrast formula in that file; the MIT License of AK-Core
+gives no right to the APCA method, its code or its name.
 
 ## Packages that are downloaded, not included
 
@@ -92,7 +76,6 @@ installed packages.
 | `echarts` 6.1.0 | Apache-2.0 |
 | `axe-core` 4.10.3 | MPL-2.0 |
 | `esbuild` 0.28.2, `@types/node` 22.19.1 | MIT |
-| `apca-w3` 0.1.9 and its `colorparsley` 0.1.8 | See above |
 | Their dependencies, also | BSD-3-Clause (`zrender`), 0BSD |
 
 The chart files in `design/ak-default/exports/charts/` are our own and do not contain ECharts. A product that bundles
