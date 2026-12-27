@@ -12,7 +12,8 @@ Start with its rows marked **Action**.
   markup of the Hero card again.
 - **Many sizes and layouts change.** Display and heading type has new sizes, and Arabic headlines use IBM Plex Sans Arabic instead of Amiri.
   Tests of your own may need new assertions.
-- **Also act on:** font files and their names, the menu button of TopNav below 1024 px, legends of areas and bars, Angular icons without the
+- **Also act on:** font files and their names, the menu button of TopNav below 1024 px (with a short script for browsers without invoker
+  commands), legends of areas and bars, Angular icons without the
   inlined sprite, and an Expo `AkTheme` that you build yourself. The guide also has rows for copied brand files, charts, Arabic headlines in
   Amiri and builds from the source of the system.
 - No token is removed or renamed.
@@ -31,10 +32,13 @@ Start with its rows marked **Action**.
 
 ## Licence and contrast figures
 
-- AK-Core and AK Default are now released under the MIT License; the archive holds its text in `LICENSE`. The fonts keep their own
+- AK-Core and AK Default are now released under the MIT License; the text is in
+  [`LICENSE`](https://github.com/D-Abdullah/Ak-Core/blob/ak-default-v2.0.0/LICENSE), and the archive holds a copy. The fonts keep their own
   licence (OFL-1.1). The other third-party material is listed in
   [`NOTICE.md`](https://github.com/D-Abdullah/Ak-Core/blob/ak-default-v2.0.0/NOTICE.md) in the root of the repository.
-- The advisory APCA Lc number is no longer in the colour documentation or the build code; the WCAG 2 contrast requirements are unchanged.
+- The advisory APCA Lc values are no longer in the colour documentation or the build code. The separate report `qa/results/contrast-apca.md`
+  and the packages `apca-w3` and `colorparsley`, added while 2.0 was built, are gone too. The WCAG 2 contrast ratios stay the rule and are
+  unchanged.
 
 ## Known limits
 
@@ -44,11 +48,14 @@ Start with its rows marked **Action**.
 - One minor point of that check stays open: it can report a readable text that has its own opacity under a veil (planned for 2.0.1).
 - An Angular link with a click handler that is clicked before the page has hydrated does not open until the page is loaded again
   (`platforms/README.md`, rule 3).
+- Typed text in a field does not grow when only the root font size is 200%.
+- Popups without `position-area`, such as the calendar and the filter panel, can run off the screen under CSS `zoom` of 1.5 to 2.
+- The stand-in font for Arabic, shown until IBM Plex Sans Arabic arrives, was sized only against a font on Linux (planned for 2.0.1).
 
 ## What was not tried
 
 - The automated gate runs in Chromium. It did not run in Firefox or Safari.
-- A real phone was not part of the gate. The phone test of the owner: done by the owner on 2026-12-27 on an iPhone and an Android phone, acceptable on both; there are small points that the owner did not describe, they do not hold the release; models, system versions and a result per page were not noted.
+- A real phone was not part of the gate. The phone test of the owner: done by the owner on 2026-12-27 on an iPhone and an Android phone, acceptable on both; there are small points that the owner did not describe, they do not hold the release; models, system versions and a result per page were not noted. The phone test was before the last look fixes. Those fixes were tried in Chromium only, not in Safari or Firefox and not on a phone. The owner looked at before and after pictures of them and approved the look.
 - No screen reader was used, neither in the gate nor in the phone test. The VoiceOver and TalkBack pass is no release condition any more (PD-183).
 - The Angular and Expo kits were checked by their own tests, not on a device.
 - No single reader read the whole release candidate. Who read what is recorded in the repository.

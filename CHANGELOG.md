@@ -41,9 +41,18 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
 
 ### Changed
 
-- AK-Core and AK Default are now released under the MIT License, and the design system carries its own `LICENSE` file.
+- AK-Core and AK Default are now released under the MIT License, and the design system carries its own `LICENSE` file
+  ([LICENSE](LICENSE), [design/ak-default/LICENSE](design/ak-default/LICENSE)).
   This covers the whole repository (owner decision of 2026-12-27, PD-184; change request CR-051; BR-07) and replaces the
   restricted licence of 2026-12-23. Third-party material keeps its own licence and is listed in `NOTICE.md` in the root.
+- NotificationCentre: while the product loads the list, `aria-busy="true"` on `.ak-notices__body` keeps the rows that
+  come then from being announced.
+- MobileDrawer: in a browser without invoker commands the phone menu is modal only with the short script of the card;
+  without it the drawer is a popover and the page behind it stays reachable.
+- Charts: `buildOption` takes `view.width` and `view.textWidth(text)`. Without the first, category names are never turned;
+  without the second, the width of a name is estimated.
+- Charts: category names that are too wide are turned. A turned name longer than 12 times the text size, or than 40% of
+  the picture, ends in "…".
 - AK Default design system moved to `design/ak-default/` (source of truth, D-02); the 12 files missing from the 1.4.0
   checksum list were restored from byte-identical copies; the 1.4.0 list is kept in `design/ak-default/governance/history/`.
   Version mapping (D-08, 2026-12-08): the internal numbers 1.0.0-rc.1…1.4.0 were renumbered 0.1.0…0.15.0, so "1.4.0" above
@@ -74,9 +83,20 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
 - Change request CR-046 (plan 3.0.5): AK Default 2.0 now, ten light working rules, nine first skills, `docs/STRUCTURE.md`,
   `.scratch/` for temporary work, one live state file `ai/HANDOFF.md`.
 
+### Fixed
+
+- Accessibility and Arabic findings that were open before the release (PD-187): the range error of the sample cart is
+  spoken; a long top bar name wraps instead of being cut; Arabic emphasis shows in headings; the first load of a
+  notification list is not announced (with `aria-busy`); the message box of the assistant page stays in view on a phone;
+  the phone menu is modal in browsers without invoker commands; menus and popovers stay on the screen under CSS `zoom`;
+  a phone chart names all months of a year; the least width of a field follows the text size. A reported cut in the last
+  row of the command palette did not reproduce; a test was added.
+
 ### Removed
 
-- The advisory APCA Lc number is no longer in the colour documentation or the build code; the WCAG 2 contrast requirements are unchanged.
+- The advisory APCA Lc values are no longer in the colour documentation or the build code. The separate report
+  `design/ak-default/qa/results/contrast-apca.md` and the packages `apca-w3` and `colorparsley`, added while 2.0 was
+  built, are gone too. The WCAG 2 contrast ratios stay the rule and are unchanged.
 - The one-use migration tool of CR-029 and its three test and verification scripts: `docs/change-requests/CR-029-tool.mjs`, and
   `cr-029-negative-tests.mjs`, `cr-029-runbook.mjs` and `cr-029-suites.sh` under `ai/prep/evidence/a1/` (owner approval of
   2026-12-23). The maps, patches and logs stay as the record; the scripts stay readable in the git history.
