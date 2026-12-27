@@ -19,7 +19,7 @@ Web header: brand, main links, disclosure panels, language switch and one call t
 | nav aria-label="Main" |  |  |
 | aria-current="page" | link | Underline + primary text. |
 | popovertarget + .ak-navpanel[popover] | panel buttons | Opens and closes without script; the browser reports expanded. A product with its own script uses aria-expanded / aria-controls. |
-| .ak-topnav__menu with commandfor, command="show-modal" and popovertarget | menu button | Opens the MobileDrawer: a modal dialog, or a popover where the browser has no invoker commands. No script. |
+| .ak-topnav__menu with commandfor, command="show-modal" and popovertarget | menu button | Opens the MobileDrawer as a modal dialog. A browser without invoker commands needs the short script of the MobileDrawer card for that; without it the drawer is a popover. |
 | .ak-topnav__keep | an action | Stays in the header below the desktop width (hidden under 400 px when it is a button). |
 | lang / hreflang | language link | Label in the target language. |
 

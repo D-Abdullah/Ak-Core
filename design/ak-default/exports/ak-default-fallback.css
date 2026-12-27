@@ -1524,6 +1524,8 @@ html { font-family: var(--font-text); font-variant-numeric: lining-nums; font-sy
 :lang(ar) { line-height: var(--line-height-arabic); font-synthesis: none; }
 :where(em, i, cite, dfn):not(:lang(ar)) { font-synthesis: style; }
 :where(em, i, cite, dfn):lang(ar) { font-style: normal; font-weight: var(--font-weight-semibold); }
+/* a heading has that weight already, so there the emphasis is the lighter one: the difference is what marks it */
+:where(.display-2xl, .display-xl, .display-lg, .overline, [class^="heading-"], [class*=" heading-"]) :where(em, i, cite, dfn):lang(ar) { font-weight: var(--font-weight-regular); }
 :where(h1, h2, h3, h4, .display-2xl, .display-xl, .display-lg, [class^="heading-"]) { text-wrap: balance; }
 :where(p, li, dd, blockquote) { text-wrap: pretty; }
 .overline { text-transform: uppercase; }
