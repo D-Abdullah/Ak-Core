@@ -4,6 +4,15 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 
 **Leader:** the session `2c6b47af` (since 2026-12-27, 20:30 Cairo). A new session writes its own name here first; a session that no longer stands here stops writing.
 
+## Now (2026-12-28, 01:45 Cairo; newest, wins over the section below)
+
+- **Pull request 35 was merged early by the owner**, at 715f7a22; main is a3f6c5f3. It holds neither the last fixes nor the MIT licence nor the release texts. No revert. Nothing is published. No new work goes to agent/claude/ak-default-2.0.
+- **The last four fixes are joined and BL-099 stays a named limit.** agent/claude/ds2-release is 39014c34, pushed, with the new main merged in. All suites run on it since 01:34 (results in .scratch/joined.HEs7y3); nothing writes into wt-ds2-release until they end.
+- **Not joined:** ds2-rel-records (2a0b0a7d), ds2-rel-texts (b4eb81f4) and ds2-rel-order (this branch: the release steps after the early merge).
+- **Open on this branch:** owner-release.md lines 12, 13, 18, 19 and 70 still name pull request B, and owner-steps-test.sh must push a merge commit as main, as GitHub makes it. The app lost its connection, so the editing tools did not run. After that: .scratch/notes/order-trial.sh runs the trial and the rehearsal.
+- **Questions to the owner** wait for an answer: BL-102 and BL-103, the points of the phone test, old worktrees, GitHub settings. Answers go into DECISIONS.md from PD-191.
+- **Then:** join order, records and texts; a new draft pull request from ds2-release to main; the release commit, the full gate, two reviews; STOP 1.
+
 ## Now (2026-12-28, the last four points are fixed and in their re-check)
 
 - **Active plan:** `~/.claude/plans/pasted-content-id-62c6-you-are-pure-newt.md`, version 2, approved by the owner; T1 to T4 done, T9 and T5 running.

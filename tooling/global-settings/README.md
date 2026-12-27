@@ -18,7 +18,7 @@ Seven small changes to the settings that Claude Code and Codex use in every proj
 
 ## The commands
 
-They work only in a checkout that has this folder: on the 2.0 branch, or on `main` after pull request B is merged. Run them in a terminal, in the top folder of that checkout. Leave `--yes` out to see first what would change.
+They work only in a checkout that has this folder: on `main`, since pull request 35 was merged on 2026-12-28. Run them in a terminal, in the top folder of that checkout. Leave `--yes` out to see first what would change.
 
 ```sh
 node tooling/global-settings/apply.mjs --part reply-style --yes
