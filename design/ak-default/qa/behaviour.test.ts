@@ -1,7 +1,7 @@
 // AK Default — behaviour tests in Chromium for things that no card shows (1.0.1, RC101-01, 02, 04 and 05; RC101-R2-02 and 04, F-02, F-06, RC101-R3-05 and 06, PRB-DS-265). `npm run qa` runs them after run.ts.
 // Usage: node behaviour.test.ts [--tree <another design/ak-default folder>]   (with an older tree: to show that a test failed before its fix)
 // RC101-02 and RC101-05 are about texts: the browser shows what the platform does, and the texts must say the same.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { createRequire } from 'node:module';
@@ -829,14 +829,17 @@ for (const lang of ['en', 'ar']) {
       check('T2.2', `${lang}, 320 × 256, ${name}: the close button and Escape close the menu, and the focus returns to the menu button`, tapped && (await drawer.isHidden()) && back, { tapped, back }); await c.close(); } } }
 
 // ── BL-008: without invoker commands the menu button would open the drawer as a popover. The script of the MobileDrawer card opens it as a modal dialog
-//    instead, so that the page behind it is inert. Where the browser has invoker commands the script does nothing.
-for (const lang of ['en', 'ar']) {
-  const script = [...read('components/MobileDrawer/preview.html').matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
+//    instead, so that the page behind it is inert. Where the browser has invoker commands the script does nothing. The build puts it into every page with the menu.
+{ const cards = readdirSync(join(DS, 'components'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
+  const times = (card: string) => read(`components/${card}/preview.html`).split('window.akDrawerFallback = true').length - 1;
+  const menus = cards.filter((card) => /<dialog class="ak-drawer [^>]*popover/.test(read(`components/${card}/preview.html`)));
+  const wrong = [...menus, 'MobileDrawer'].filter((card) => times(card) !== 1).map((card) => ({ card, times: times(card) }));
+  check('BL-008', 'every built page with a phone menu holds its script exactly once, and so does the card of the drawer', menus.length >= 30 && !wrong.length, { pages: menus.length, wrong: wrong.slice(0, 5) }); }
+for (const card of ['TopNav', 'TemplateCart']) for (const lang of ['en', 'ar']) {
   const open = async (older: boolean) => { const c = await browser.newContext({ viewport: { width: 390, height: 700 }, reducedMotion: 'reduce' }), p = await c.newPage();
     if (older) await p.addInitScript(() => { delete (HTMLButtonElement.prototype as any).commandForElement; });
-    await p.goto(`file://${join(DS, 'components', 'TopNav', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+    await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
     if (older) await p.evaluate(() => { for (const b of document.querySelectorAll('[commandfor]')) { b.removeAttribute('commandfor'); b.removeAttribute('command'); } });
-    if (script) await p.addScriptTag({ content: script });
     const at = p.locator(`.pv-panel[lang="${lang}"]`), menu = at.locator('.ak-topnav__menu'), drawer = at.locator('.ak-drawer'), shut = drawer.locator('.ak-drawer__header button'), behind = at.locator('.ak-topnav__brand').first();
     return { c, p, menu, drawer, shut, behind }; };
   const free = (l: any) => l.evaluate((e: HTMLElement) => { const had = document.activeElement as HTMLElement; e.focus(); const got = document.activeElement === e; had.focus(); return got; });
@@ -845,7 +848,7 @@ for (const lang of ['en', 'ar']) {
     await menu.click();
     const up = { modal: await drawer.evaluate((d: Element) => d.matches(':modal')), close: await focused(shut), behind: await free(behind) };
     let out = 0; for (let i = 0; i < 12; i++) { await p.keyboard.press('Tab'); if (await p.evaluate(() => document.activeElement !== document.body && !document.activeElement!.closest('.ak-drawer'))) out++; }
-    check('BL-008', `${lang}, without invoker commands: the open drawer is modal, takes the focus, and the page behind it cannot take it`, up.modal && up.close && !up.behind && !out, { ...up, out });
+    check('BL-008', `${card}, ${lang}, without invoker commands: the open drawer is modal, takes the focus, and the page behind it cannot take it`, up.modal && up.close && !up.behind && !out, { ...up, out });
     const closed: unknown[] = [];
     for (const way of ['button', 'Escape', 'outside']) {
       if (!(await drawer.isVisible())) await menu.click();
@@ -853,15 +856,15 @@ for (const lang of ['en', 'ar']) {
       const got = { way, gone: await drawer.isHidden(), back: await focused(menu), behind: await free(behind) };
       if (!(got.gone && got.back && got.behind)) closed.push(got);
     }
-    check('BL-008', `${lang}, without invoker commands: the close button, Escape and a tap outside close it, the focus returns to the menu button and nothing stays inert`, !closed.length, closed);
+    check('BL-008', `${card}, ${lang}, without invoker commands: the close button, Escape and a tap outside close it, the focus returns to the menu button and nothing stays inert`, !closed.length, closed);
     if (!(await drawer.isVisible())) await menu.click();
     await p.setViewportSize({ width: 1280, height: 700 }); await p.waitForTimeout(100);
     const wide = { gone: await drawer.isHidden(), behind: await free(behind), modals: await p.locator('dialog:modal').count() };
-    check('BL-008', `${lang}, without invoker commands: a window that grows past the breakpoint closes the drawer, and nothing stays inert`, wide.gone && wide.behind && !wide.modals, wide); await c.close(); }
+    check('BL-008', `${card}, ${lang}, without invoker commands: a window that grows past the breakpoint closes the drawer, and nothing stays inert`, wide.gone && wide.behind && !wide.modals, wide); await c.close(); }
   { const { c, p, menu, drawer } = await open(false); await menu.click();
     const got = { modal: await drawer.evaluate((d: Element) => d.matches(':modal')), ran: await p.evaluate(() => !!(window as any).akDrawerFallback) };
     await p.setViewportSize({ width: 1280, height: 700 }); await p.waitForTimeout(100);
-    check('BL-008', `${lang}, with invoker commands: the script stays out of the way`, got.modal && !got.ran && (await drawer.isVisible()), got); await c.close(); } }
+    check('BL-008', `${card}, ${lang}, with invoker commands: the script stays out of the way`, got.modal && !got.ran && (await drawer.isVisible()), got); await c.close(); } }
 
 // ── T2.2: the phone parts on the web. The floating button stays above a tab bar that a home indicator made taller, a low screen scrolls as one, and tabs can be links
 { const items = Array.from({ length: 12 }, (_, i) => `<p><a href="#" class="ak-link" data-standalone>Item ${i}</a></p>`).join('');
@@ -1598,21 +1601,30 @@ for (const lang of ['en', 'ar']) for (const [height, top] of [[900, 840], [900, 
   await p.close();
 }
 
-// ── BL-006: rows that come into an empty list are the load of the list, not news. A row that arrives later is news
+// ── BL-006: rows that come while the list says that it loads (aria-busy) are the load, not news. Every later row is news, also into an empty list
 for (const lang of ['en', 'ar']) {
-  const p = await browser.newPage();
-  await p.setContent(read('components/NotificationCentre/preview.html').replace(/<li class="ak-notice"[\s\S]*?<\/li>/g, ''));
-  const got = await p.evaluate(async (lang: string) => {
-    const root = document.querySelector(`.pv-panel[lang="${lang}"] [data-ak-variant="bell"]`)!, list = root.querySelector('ul')!, live = root.querySelector('[data-ak-notices-live]')!;
-    const row = (id: string, title: string) => `<li class="ak-notice" data-id="${id}" data-unread><div class="ak-notice__text"><p class="ak-notice__title"><a href="#">${title}</a></p></div></li>`;
-    const later = () => new Promise((done) => setTimeout(done, 20));
-    list.innerHTML = row('a', 'First') + row('b', 'Second'); await later();
-    const load = live.textContent, badge = root.querySelector('.ak-bell__count')!.textContent;
-    list.insertAdjacentHTML('afterbegin', row('c', 'Third')); await later();
-    return { load, badge, news: live.textContent };
-  }, lang);
-  check('BL-006', `${lang}: the first load into an empty list is silent and counted, and a later row is announced`, got.load === '' && got.badge === '2' && !!got.news?.includes('Third'), got);
-  await p.close();
+  const run = async (how: 'loading' | 'loaded and empty' | 'no signal') => {
+    const p = await browser.newPage();
+    await p.setContent(read('components/NotificationCentre/preview.html').replace(/<li class="ak-notice"[\s\S]*?<\/li>/g, ''));
+    const got = await p.evaluate(async ([lang, how]: string[]) => {
+      const root = document.querySelector(`.pv-panel[lang="${lang}"] [data-ak-variant="bell"]`)!, body = root.querySelector('.ak-notices__body')!, list = body.querySelector('ul')!, live = root.querySelector('[data-ak-notices-live]')!;
+      const row = (id: string, title: string) => `<li class="ak-notice" data-id="${id}" data-unread><div class="ak-notice__text"><p class="ak-notice__title"><a href="#">${title}</a></p></div></li>`;
+      const later = () => new Promise((done) => setTimeout(done, 20));
+      const said: string[] = []; new MutationObserver(() => { if (live.textContent) said.push(live.textContent); }).observe(live, { childList: true });
+      if (how !== 'no signal') { body.setAttribute('aria-busy', 'true'); await later(); }
+      // the rows and the end of the load in one step, as a product that renders a response does it
+      if (how === 'loading') list.innerHTML = row('a', 'First') + row('b', 'Second');
+      if (how !== 'no signal') body.removeAttribute('aria-busy');
+      await later();
+      const load = said.length, badge = root.querySelector('.ak-bell__count')!.textContent;
+      list.insertAdjacentHTML('afterbegin', row('c', 'Third')); await later();
+      return { load, badge, said };
+    }, [lang, how]);
+    await p.close(); return got; };
+  const loading = await run('loading');
+  check('BL-006', `${lang}: the load of a list that says it loads is silent and counted, and a later row is announced once`, loading.load === 0 && loading.badge === '2' && loading.said.length === 1 && loading.said[0].includes('Third'), loading);
+  for (const how of ['loaded and empty', 'no signal'] as const) { const got = await run(how);
+    check('BL-006', `${lang}, ${how}: the first notification of an empty list is announced once`, got.said.length === 1 && got.said[0].includes('Third'), got); }
 }
 
 // ── The 2× zoom of the viewer on a phone: twice the fitted width, and both edges can be scrolled to
