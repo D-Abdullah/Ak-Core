@@ -21,8 +21,8 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 
 The full list with commands: `.scratch/notes/owner-list.md` (only on this laptop). Every final message writes it out.
 
-1. Nothing is open that work waits for.
-2. Later: the look at the changed pictures, then merge pull request 35, the blocks of `ai/waves/release-2.0/owner-release.md`, the last pull request, then the project copy.
+1. The release commit waits for one word of the owner, "look approved": the six changed looks were sent as one page on 2026-12-27 (`.scratch/look-2a/changed-looks.html`). Everything before the release commit goes on.
+2. Later: merge pull request 35, the blocks of `ai/waves/release-2.0/owner-release.md`, the last pull request, then the project copy.
 3. Nothing waits: the seven global settings, [guide](../tooling/global-settings/README.md).
 
 ## To know while working
