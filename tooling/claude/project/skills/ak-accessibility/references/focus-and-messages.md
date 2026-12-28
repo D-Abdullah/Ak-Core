@@ -33,21 +33,21 @@ constructor() {
 
 ## A skip link
 
-Only when something repeats before the content, such as a menu. **`href="#main"` alone is wrong here:** the page has `<base href="/">`, so on `/requests` the link leads to `/#main`, the first page. Keep the address and move the focus yourself:
+Only when something repeats before the content, such as a menu. The page example has one (`requests-page.html`, `skip()` in `requests-page.ts`). **`href="#main"` alone is wrong here:** the page has `<base href="/">`, so on `/requests` the link leads to `/#main`, the first page. Write the address of the page into it, and move the focus yourself:
 
 ```html
-<a class="ak-skip-link ak-sr-only" href="#main" (click)="$event.preventDefault(); main.focus()">{{ texts().skip }}</a>
+<a class="ak-skip-link ak-sr-only label" href="requests#main" (click)="$event.preventDefault(); main.focus()">{{ texts().skip }}</a>
 <!-- the menu -->
 <main #main id="main" tabindex="-1"></main>
 ```
 
-It is the first thing that Tab reaches and shows itself only then. `skip` is a new text in both languages. Before the application runs, a press still follows the address.
+It is the first thing that Tab reaches and shows itself only then. `skip` is a new text in both languages.
 
 ## After an error, a removal, a dialog
 
 | What happened | The focus goes to | Where it is written |
 |---|---|---|
-| A send with wrong fields | The first wrong field, so that its message is read with it | `angular-forms-validation.md` of `ak-angular`, also for the case that the focus is there already |
+| A send with wrong fields | The first wrong field, so that its message is read with it | `angular-forms-validation.md` of `ak-angular`, also for the case that the focus is there already (Enter in that field), where only a region says it. The page of the starter has none for this |
 | A row or a card was removed by its own button | The same button of the next row, else of the one before, else the heading of the list | Here |
 | A dialog was closed | The button that opened it; `showModal()` does this, when that button is still there | `angular-cdk-accessibility.md` of `ak-angular` |
 | Content was loaded again after a failure | Nowhere: it stays. Say it instead | Below |

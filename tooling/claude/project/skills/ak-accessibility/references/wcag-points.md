@@ -9,7 +9,7 @@ WCAG 2.2, levels A and AA. This is a choice, not the whole standard: media with 
 | 1.3.5 | Fields about the user say what they take | `autocomplete` with `name`, `email`, `tel`, ... on those fields |
 | 1.4.1 | Colour is not the only sign | Look: status has a word or an icon, a link in text is underlined |
 | 1.4.3 | Text 4.5:1, large text 3:1 | Test, with tokens. Text on a picture: measure by eye and a picker |
-| 1.4.4 | Text to 200 percent without loss | Test for sideways scrolling; cut off text needs the eye. A size in `px` does not grow |
+| 1.4.4 | Text to 200 percent without loss | Zoom the browser and look for cut off text; the test grows the root size only. The text of the design system's buttons is in `px`: it grows with zoom, not with that setting |
 | 1.4.10 | No scrolling both ways at 320 CSS px (a desktop at 400 percent) | Test. A wide table may scroll inside its own box |
 | 1.4.11 | Borders, icons and states 3:1 | Tokens give it; your own drawing and chart: measure |
 | 1.4.12 | Wider line, letter, word and paragraph spacing loses nothing | Test for sideways scrolling; look for cut off text in fixed heights |

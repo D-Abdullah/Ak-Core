@@ -31,7 +31,7 @@ docker compose run --rm --build -v "$PWD/design/ak-default/qa/node_modules/axe-c
 
 It takes under a minute once the images are built. In Arabic and English it runs axe on the empty, filled, failed and refused states (also dark and high contrast), tabs through the page (also in forced colours), looks for sideways scrolling at 320 px, with 200 percent text and with wide spacing, for movement under reduced motion and for text in the other language without `lang`.
 
-**It is written for the one page of the starter.** For your page change `STATES` (the answers of your API and what shows that each state is there), the address in `visit`, the refused field and its test, and the reduced motion test. Without a waiting `ready` the test reads an empty page and passes. `flow-test.sh` does not start this file: add it to the `CMD` of the `page-test` stage in `infra/docker/Dockerfile` only when the owner wants it in every run.
+**It is written for the one page of the starter.** For your page change `STATES` (the answers of your API and what shows that each state is there), the address and the way the language is chosen in `visit`, the refused field and its test, the reduced motion test, and the limit of 40 Tab stops. Without a `ready` that only your filled page shows, it tests an empty page and passes. The language test also fails on a product name or term that stands alone in Latin letters on the Arabic page: that is allowed, give it `lang="en"`. `flow-test.sh` does not start this file: add it to the `CMD` of the `page-test` stage in `infra/docker/Dockerfile` only when the owner wants it in every run.
 
 **See it fail once** on your page: remove one `for` of a label, or one focus ring, and put it back.
 
