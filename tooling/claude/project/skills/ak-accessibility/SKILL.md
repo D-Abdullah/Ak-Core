@@ -32,10 +32,10 @@ docker compose run --rm --build -v "$PWD/design/ak-default/qa/node_modules/axe-c
 It takes about a minute once the images are built. In Arabic and English:
 
 - axe on the empty, filled, failed and refused states, each in light, dark, high contrast and dark high contrast (32 results);
-- Tab, also in forced colours: each control of `CONTROLS` is reached and the picture around it changes. **A changed picture is only a hint:** whether the focus can be seen is also looked at by hand;
+- Tab, also in forced colours: each control of `CONTROLS` is reached and the picture around it changes clearly (at least 100 pixels by more than 40 of 255, so that a ring in the background colour fails). **A changed picture is only a hint:** whether the focus can be seen is also looked at by hand;
 - sideways scrolling at 320 px, with 200 percent text and with wide spacing;
-- under reduced motion, from the press on send to one second after the answer (held for two seconds): nothing runs but a fade of colour or opacity of at most 120 ms. Movement that a script makes by writing styles, a scroll, or one that starts later is looked at by hand;
-- each passage against its nearest `lang`: on Arabic text, Latin letters alone or two Latin words in a row; elsewhere, any Arabic letter. Values in `<bdi>` and the `NAMES` of the file are left out.
+- under reduced motion, from the press on send to one second after the answer (held for two seconds; once a failure, once a success): nothing runs but a fade of colour or opacity of at most 120 ms. Movement that a script makes by writing styles, a scroll, or one that starts later is looked at by hand;
+- each passage of every state against its nearest `lang`: on Arabic text, Latin letters alone or two Latin words in a row, also with punctuation between them; elsewhere, any Arabic letter. Text in `<bdi>` or `dir="auto"` and the `NAMES` of the file are left out, **so a forgotten translation inside them is not seen.**
 
 **It is written for the one page of the starter.** For your page change `CONTROLS` (every control it must have), `STATES` (the answers of your API and what shows that each state is there), `NAMES`, the address and the way the language is chosen in `visit`, the refused field and its test, the reduced motion test, and the limit of 40 Tab stops. Without a `ready` that only your filled page shows, it tests an empty page and passes. A product name or a term in Latin letters on the Arabic page goes into `NAMES` or gets `lang="en"`. `flow-test.sh` does not start this file: add it to the `CMD` of the `page-test` stage in `infra/docker/Dockerfile` only when the owner wants it in every run.
 

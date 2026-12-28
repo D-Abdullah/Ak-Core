@@ -90,7 +90,7 @@ say(text: string): void {
 
 - An icon button has its name from the text file, so it changes with the language. A button with visible text gets **no** `aria-label`.
 - `lang` marks a passage that you know is in the other language, such as the name of the other language in the switch. `dir` alone does not say the language.
-- What a person typed has an unknown language: `<bdi>` or `dir="auto"` for the direction, no `lang`.
+- What a person typed has an unknown language: `<bdi>` or `dir="auto"` for the direction, no `lang`. The test leaves both out, so never put a text of the page itself inside one: a missing translation there is not seen.
 - Proper names and technical terms need no `lang`; mark them when a screen reader of the other language would mangle them.
 
 ---

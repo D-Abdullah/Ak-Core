@@ -29,6 +29,13 @@ const THEMES = {
 const NAMES = [];
 /** The longest fade of colour or opacity that may run under reduced motion, in milliseconds. */
 const FADE_MS = 120;
+/**
+ * A focus is taken as shown when at least FOCUS_PIXELS pixels around the control differ by more than FOCUS_STEP (of
+ * 255) in one channel. A ring of 1 px around the smallest control here has about 190 pixels; a ring in the colour of
+ * the background differs by almost nothing. A faint ring can still pass: the eye decides.
+ */
+const FOCUS_STEP = 40;
+const FOCUS_PIXELS = 100;
 
 let browser;
 before(async () => {
@@ -95,9 +102,32 @@ async function axe(page) {
   assert.deepEqual(found, []);
 }
 
+/** How many pixels of two pictures of the same size differ by more than FOCUS_STEP. */
+const changed = (page, before, after) =>
+  page.evaluate(
+    async ([one, two, step]) => {
+      const pixels = async (data) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const canvas = new OffscreenCanvas(image.width, image.height);
+        const context = canvas.getContext('2d');
+        context.drawImage(image, 0, 0);
+        return context.getImageData(0, 0, image.width, image.height).data;
+      };
+      const [a, b] = [await pixels(one), await pixels(two)];
+      let count = 0;
+      for (let i = 0; i < a.length; i += 4) {
+        if ([0, 1, 2].some((channel) => Math.abs(a[i + channel] - b[i + channel]) > step)) count += 1;
+      }
+      return count;
+    },
+    [before.toString('base64'), after.toString('base64'), FOCUS_STEP],
+  );
+
 /**
  * Tab from the start to the end. Every control of CONTROLS must be reached, and the picture around it must change
- * when it has the focus. A changed picture is only a hint: that the focus is clear is also looked at by hand.
+ * clearly when it has the focus. A changed picture is only a hint: that the focus is clear is also looked at by hand.
  */
 async function walk(page) {
   await page.evaluate(() => document.activeElement?.blur());
@@ -126,7 +156,8 @@ async function walk(page) {
     }
     const box = boxes.find((one) => one.control === at.control);
     if (!box) continue;
-    assert.ok(!box.unfocused.equals(await box.picture()), `no visible focus on ${at.control}`);
+    const count = await changed(page, box.unfocused, await box.picture());
+    assert.ok(count >= FOCUS_PIXELS, `no visible focus on ${at.control}: ${count} pixels changed`);
     reached.add(at.control);
   }
   assert.fail('the focus never leaves the page: a trap, or more than 40 stops');
@@ -149,7 +180,7 @@ const strangers = (page) =>
   page.evaluate((names) => {
     const arabic = /\p{Script=Arabic}/u;
     const latin = /\p{Script=Latin}/u;
-    const phrase = /\p{Script=Latin}{2,}[\s'’-]+\p{Script=Latin}{2,}/u;
+    const phrase = /\p{Script=Latin}{2,}[\p{P}\s]+\p{Script=Latin}{2,}/u;
     const wrong = (element, raw) => {
       const text = names.reduce((rest, name) => rest.replaceAll(name, ''), raw);
       const lang = element.closest('[lang]')?.getAttribute('lang') ?? '';
@@ -167,8 +198,9 @@ const strangers = (page) =>
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const element = node.parentElement;
-      // bdi holds values: names that people typed, IDs and codes. Their language is not known.
-      if (element.closest('script, style, noscript, bdi')) continue;
+      // bdi and dir="auto" hold values: names that people typed, IDs and codes. Their language is not known, so a
+      // forgotten translation inside one of them is not seen.
+      if (element.closest('script, style, noscript, bdi, [dir=auto]')) continue;
       if (wrong(element, node.textContent)) found.push(node.textContent.trim());
     }
     return found;
@@ -177,7 +209,7 @@ const strangers = (page) =>
 /** Notes every movement of each frame, until the page is closed: what runs is kept in `window.moved`. */
 const watch = (page) =>
   page.evaluate((fadeMs) => {
-    const fades = /color$|^opacity$|^box-shadow$/;
+    const fades = /color$|^opacity$/;
     const moved = new Set();
     window.moved = moved;
     const look = () => {
@@ -209,7 +241,7 @@ for (const language of LANGUAGES) {
   test(`${language}: Tab reaches each control and the focus is seen, also in forced colours`, async (t) => {
     for (const forcedColors of ['none', 'active']) {
       const page = await visit(t, language, 'items', { forcedColors });
-      await walk(page);
+      await walk(page).catch((error) => assert.fail(`forced colours ${forcedColors}: ${error.message}`));
       assert.deepEqual(await unreachable(page), [], 'controls taken out of the Tab order');
     }
   });
@@ -236,16 +268,22 @@ for (const language of LANGUAGES) {
     }
   });
 
-  test(`${language}: with reduced motion nothing moves from the press to after the answer`, async (t) => {
+  for (const [outcome, sent, shown] of [
+    ['a failure', () => ({ status: 502, body: '' }), '[role=alert]'],
+    ['a success', () => ({ status: 201, json: item('one') }), '.ak-list__item'],
+  ]) {
+  test(`${language}: with reduced motion nothing moves from the press to after ${outcome}`, async (t) => {
+    let saved = false;
     const page = await visit(t, language, 'empty', { reducedMotion: 'reduce' });
     let answer;
     const held = new Promise((resolve) => {
       answer = resolve;
     });
     await page.route('**/api/v1/pings', async (route) => {
-      if (route.request().method() !== 'POST') return route.fulfill({ json: { items: [] } });
+      if (route.request().method() !== 'POST') return route.fulfill({ json: { items: saved ? [item('one')] : [] } });
       await held;
-      return route.fulfill({ status: 502, body: '' });
+      saved = sent().status === 201;
+      return route.fulfill(sent());
     });
     await page.fill('#label', 'one');
     await watch(page);
@@ -253,15 +291,18 @@ for (const language of LANGUAGES) {
     await page.locator('.ak-spinner').waitFor();
     await sleep(2000);
     answer();
-    await page.locator('[role=alert]').waitFor();
+    await page.locator(shown).waitFor();
     await sleep(1000);
     assert.deepEqual(await page.evaluate(() => [...window.moved]), []);
   });
+  }
 
-  test(`${language}: the title is set and each passage fits its declared language`, async (t) => {
-    const page = await visit(t, language, 'items');
-    assert.ok((await page.title()).trim());
-    assert.equal(await page.locator('html').getAttribute('dir'), language === 'ar' ? 'rtl' : 'ltr');
-    assert.deepEqual(await strangers(page), []);
-  });
+  for (const state of Object.keys(STATES)) {
+    test(`${language}, ${state}: the title is set and each passage fits its declared language`, async (t) => {
+      const page = await visit(t, language, state);
+      assert.ok((await page.title()).trim());
+      assert.equal(await page.locator('html').getAttribute('dir'), language === 'ar' ? 'rtl' : 'ltr');
+      assert.deepEqual(await strangers(page), []);
+    });
+  }
 }
