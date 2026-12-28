@@ -19,7 +19,7 @@ Where records about people are kept or removed, the period and the duties are **
 
 - **Decide:** the five tasks staff do most, who does each, on which screen size. **Data:** none of its own. **Order the menu by task,** not by table.
 - **Never:** an admin page or address reachable before sign-in exists (the starting stack serves everybody); a list that loads all rows; a right hidden in the menu only. `apps/admin` does not exist yet.
-- **First:** one list and one record: `Sidebar`, `TemplateAdminList`, `TemplateAdminDetail`, with loading, empty, error and no access (`TemplateAdminStates`, `TemplateAdminDetailStates`). **Later:** `TemplateDashboard` (only numbers someone acts on), `CommandPalette`, `BulkActionsBar`, saved filters.
+- **First:** one list and one record: `Sidebar`, `TemplateAdminList`, `TemplateAdminDetail`, with loading, empty, error and no access (`TemplateAdminStates`, `TemplateAdminDetailStates`). **Later:** `TemplateDashboard` (first what waits for the reader, then numbers someone acts on), `CommandPalette`, `BulkActionsBar`, saved filters.
 
 ## audit-record-retention-evidence
 
@@ -33,19 +33,19 @@ Where records about people are kept or removed, the period and the duties are **
 - **Decide:** is an employee always a user of the system (usually not), one department or several, who is whose manager, does history matter. **Data:** employee apart from the login (the member of `ak-access-tenancy`), department with `parent_id`, assignment with from and to.
 - **States:** invited, active, left. Leaving closes the access the same moment (`ak-access-tenancy`); the record stays.
 - **Never:** a right that follows from a job title; a loop (two moves at once can make one, so lock that tenant's tree and check inside the transaction); an employee row removed because they left.
-- **First:** departments as a flat list, employees with one department (`Table`, `Combobox`). **Later:** a tree (`TreeView`), managers in approvals, history reports.
+- **First:** departments as a flat list, employees with one department (`Table`; `Select`, or `Combobox` above about 15 departments). **Later:** a tree (`TreeView`, more than two levels), managers in approvals, history reports.
 
 ## file-media-document-lifecycle
 
 - **Decide:** which types, largest size, who sees each file, how long, scanning. **Data:** a row (tenant, owner record, stored key, original name, type, size, state); the bytes elsewhere, normally an object store, a new service.
 - **The stack refuses this today:** the API reads JSON bodies up to 16 kB and no multipart; `Caddyfile.local` sends `X-Frame-Options: DENY`, so a preview in a frame stays empty; the database backup of `ak-recovery` holds no files.
-- **States:** uploading, checking, ready, refused, deleted (`FileUpload`, `Progress`, `MediaViewer`). **Never:** the uploader's name as the path; the type taken from the name or the `Content-Type`; a public address that anyone can guess; SVG or HTML shown from the application's own address; a row deleted and the bytes left (a job removes them, and a clean-up finds orphans).
-- **First:** one type (PDF or image), small, download only, permission checked at each download. **Later:** previews, resizing, versions, direct upload to the store.
+- **States:** uploading, checking, ready, refused, deleted. `FileUpload` shows choosing, progress and a failed file; `Progress` (length unknown) the checking. **Never:** a file served that is not `ready` (waiting or refused); a download that gives anything but the exact stored object that passed its checks (a new upload gets a new key), or without asking the right to the record again; bytes outside private storage or at a public address; the uploader's name as the path; the type taken from the name or the `Content-Type`; SVG or HTML shown from the application's own address; a row deleted and the bytes left (a job removes them, and a clean-up finds orphans).
+- **First:** one type (PDF or image), small, download only. **Later:** previews (`MediaViewer` shows pictures and video, it is no PDF reader), resizing, versions, direct upload to the store.
 
 ## import-export-data-onboarding
 
 - **Decide:** who may, which columns, what an existing record does (refuse, skip, update), the largest file. A move from an old system once: `ak-database`, data-migration-planning.
-- **States:** uploaded, checked with an error for each row, confirmed by a person, running, done with counts (`Stepper`, `DataGrid`). **Data:** the import with its counts, each row's outcome, a key of the source that is unique for each tenant.
+- **States:** uploaded, checked with an error for each row, confirmed by a person, running, done with counts (`Stepper`; the row errors in a `Table`). **Data:** the import with its counts, each row's outcome, a key of the source that is unique for each tenant.
 - **Never:** write before the preview is confirmed; a second run that doubles rows (a job can run twice); an export without its permission or its audit record; one huge query (a statement of the application ends after 5 seconds: read in pages).
 - **CSV opened in a spreadsheet:** a text cell from a person that begins with `=`, `+`, `-`, `@`, tab, carriage return or line feed can run as a formula. Quote each field, double inner quotes, put `'` before such text; not before numbers the server formats itself. It changes the value and is no full protection: say so. Try Arabic text in the owner's own spreadsheet program.
 - **First:** export of one list as CSV; then import with preview. **Later:** XLSX (a package), column mapping, schedules.
@@ -54,7 +54,7 @@ Where records about people are kept or removed, the period and the duties are **
 
 - **Decide:** which system, which direction, who owns the record on a conflict, one account for the installation or one for each customer, what happens while it is down. **Data:** tenant, provider, state (connected, failing, revoked), secret, its end date, last success.
 - **Where a key lives:** one for the installation: an environment setting. One for each tenant: a table, encrypted with a key that is not in the database. Never `setting_values` (yes/no and whole numbers only).
-- **Never:** send a stored secret back to the page (show the last four characters; `Password` to enter a new one); put it in a log, a job payload or an address; call an address the customer typed without limits (`ak-security`).
+- **Never:** process an incoming message before its signature and freshness are checked (`ak-api`); a second business effect for the same tenant, provider and event ID, also when two copies arrive at once and when a retry follows an unclear end; send a stored secret back to the page (show the last four characters; a new one goes into a field of type password with `autocomplete="off"` in `FormField`, not the `Password` card, which is for a person's own password); put it in a log, a job payload or an address; call an address the customer typed without limits (`ak-security`).
 - **First:** one adapter with its fake: success, refusal, slow, down, repeated message (`docs/standards/12-system-patterns.md`, section 5); connect, test, revoke. **Later:** rotation without a gap, a catalogue page.
 
 ## notification-delivery-preferences
@@ -62,7 +62,7 @@ Where records about people are kept or removed, the period and the duties are **
 - **Decide:** which events, who gets each, which channels, what a person may switch off, quiet hours. **Data:** delivery (tenant, event ID, person, channel, state, tries) and preferences; the address is read at send time.
 - **States:** waiting, sent, failed, unknown (no answer: do not simply send again).
 - **Never:** send inside the request (`addToOutbox`); send twice when the job runs again (unique on tenant, event, person, channel, claimed before the send); two handlers for one event (the worker refuses: publish a second event); send to someone who lost access; secret content in a subject line.
-- **First:** one event in the product (`TemplateNotifications`, `NotificationCentre`; the page asks, nothing pushes). **Later:** e-mail (`TemplateEmail`, a provider), preferences (`TemplateSettings`), digests (a scheduled job the project adds).
+- **First:** one event in the product (`TemplateNotifications`, `NotificationCentre`; the page asks, nothing pushes). **Later:** e-mail (`TemplateEmail`: send the files of `design/ak-default/exports/email/`, which have no plain-text version; a provider), preferences (`TemplateSettings`), digests (a scheduled job the project adds).
 
 ## tenant-branding-white-label
 
