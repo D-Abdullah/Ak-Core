@@ -44,6 +44,7 @@
     "codex-task",
     "ak-default-documents",
     "ak-scroll-world",
+    "ak-motion-3d",
     "ak-release-staging",
     "ak-release-production",
     "ak-sync"
@@ -291,6 +292,10 @@
     {"id":"ak-verify-backend","skill":"evidence-capture","file":"SKILL.md","heading":"ak-verify-backend"},
     {"id":"ak-verify-full","skill":"evidence-capture","file":"SKILL.md","heading":"ak-verify-full"},
     {"id":"parallax-and-scroll-storytelling","skill":"ak-scroll-world","file":"SKILL.md","heading":"parallax-and-scroll-storytelling"},
+    {"id":"gsap-motion-engineering","skill":"ak-motion-3d","file":"references/gsap-motion-engineering.md","heading":"gsap-motion-engineering"},
+    {"id":"threejs-scene-engineering","skill":"ak-motion-3d","file":"references/threejs-scene-engineering.md","heading":"threejs-scene-engineering"},
+    {"id":"shader-and-webgl-engineering","skill":"ak-motion-3d","file":"references/shader-and-webgl-engineering.md","heading":"shader-and-webgl-engineering"},
+    {"id":"3d-performance-optimization","skill":"ak-motion-3d","file":"references/3d-performance-optimization.md","heading":"3d-performance-optimization"},
     {"id":"ak-release-staging","skill":"ak-release-staging","file":"SKILL.md"},
     {"id":"ak-release-production","skill":"ak-release-production","file":"SKILL.md"},
     {"id":"ak-sync","skill":"ak-sync","file":"SKILL.md"}

@@ -2,7 +2,7 @@
 // Usage: node tooling/skills/coverage.mjs [--planned] [--list] [--root <folder>] [--map <file>]
 // --planned allows places that are not written yet. Without it every skill, file and heading must exist.
 // Expected: the P0 and P1 entries of catalog Part 4, its P0 and P1 additions (proposed or accepted),
-// the one P2 entry brought forward, and the workflow skills of Part 3.
+// the five P2 and P3 entries brought forward, and the workflow skills of Part 3.
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -10,10 +10,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const CATALOG = 'docs/spec/AK-CORE-CATALOG.md';
 const SOURCE = 'tooling/claude/project/skills';
-const BROUGHT_FORWARD = 'parallax-and-scroll-storytelling';
+const BROUGHT_FORWARD = new Set(['parallax-and-scroll-storytelling', 'gsap-motion-engineering',
+  'threejs-scene-engineering', 'shader-and-webgl-engineering', '3d-performance-optimization']);
 /** A workflow ID whose skill has another name. */
 const ALIAS = { 'ak-change-request': 'change-request' };
-const SKILLS = 46;
+const SKILLS = 47;
 
 /** The expected IDs of the catalog text, each with its kind. */
 export function catalogIds(text) {
@@ -37,7 +38,7 @@ export function catalogIds(text) {
     const priority = cells[additions ? 3 : 2];
     if (!/^P[0-3]$/.test(priority)) continue;
     if (priority === 'P0' || priority === 'P1') add(id(cells[0]), additions ? 'addition' : 'entry');
-    else if (id(cells[0]) === BROUGHT_FORWARD) add(BROUGHT_FORWARD, 'forward');
+    else if (BROUGHT_FORWARD.has(id(cells[0]))) add(id(cells[0]), 'forward');
   }
   for (const kind of ['entry', 'addition', 'forward', 'workflow']) {
     if (![...ids.values()].includes(kind)) problems.push(`no ${kind} ID found in the catalog`);

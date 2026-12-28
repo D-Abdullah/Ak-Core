@@ -143,9 +143,9 @@ const mapWith = (change) => {
 test('every expected ID of the catalog is placed once', () => {
   const report = coverage({ planned: true });
   assert.deepEqual(report.problems, []);
-  assert.equal(report.expected, 245);
-  assert.equal(report.placed, 245);
-  assert.deepEqual(Object.fromEntries(Object.entries(report.counts).map(([k, c]) => [k, c.placed])), { entry: 201, addition: 7, forward: 1, workflow: 36 });
+  assert.equal(report.expected, 249);
+  assert.equal(report.placed, 249);
+  assert.deepEqual(Object.fromEntries(Object.entries(report.counts).map(([k, c]) => [k, c.placed])), { entry: 201, addition: 7, forward: 5, workflow: 36 });
 });
 
 test('a removed ID makes coverage fail', () => {
@@ -169,14 +169,14 @@ test('without --planned an unwritten place fails, and a heading in a code block 
   const places = [...catalogIds(catalog).ids.keys()].map((id) => ({ id, skill: 's0', file: 'SKILL.md', heading: id }));
   const root = temp({
     'docs/spec/AK-CORE-CATALOG.md': catalog,
-    'tooling/skills/map.json': JSON.stringify({ skills: Array.from({ length: 46 }, (_, i) => `s${i}`), places }),
+    'tooling/skills/map.json': JSON.stringify({ skills: Array.from({ length: 47 }, (_, i) => `s${i}`), places }),
     [`${SOURCE}/s0/SKILL.md`]: '## Step `ak-step`\n## entry-one-more\n```\n## more-one\n```\n## parallax-and-scroll-storytelling\n',
   });
   assert.deepEqual(coverage({ root, planned: true }).problems, []);
   const full = coverage({ root });
   assert.deepEqual(full.missing.map((m) => m.split(':')[0]), ['entry-one', 'more-one']);
   assert.equal(full.problems.filter((p) => p.startsWith('not written')).length, 2);
-  assert.equal(full.problems.filter((p) => p.startsWith('no skill')).length, 45);
+  assert.equal(full.problems.filter((p) => p.startsWith('no skill')).length, 46);
 });
 
 const skill = (name, extra = '') => `---\nname: ${name}\ndescription: Use for x. Not for y. Arabic requests count.\n---\n\n${extra}\n`;
