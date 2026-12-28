@@ -146,7 +146,8 @@
       "owns": [
         "tooling/evals/",
         "tooling/claude/project/skills/ak-copy-ar-en/SKILL.md",
-        "tooling/claude/project/skills/ak-angular/references/angular-forms-validation.md"
+        "tooling/claude/project/skills/ak-angular/references/angular-forms-validation.md",
+        "tooling/claude/project/skills/ak-context/SKILL.md"
       ],
       "by": [
         "I"
