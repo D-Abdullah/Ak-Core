@@ -20,6 +20,7 @@ const HERE = {
   'scripts/app/outage-test.sh': 'tooling/copy/skeleton/scripts/app/outage-test.sh',
   '@app/platform': 'tooling/copy/skeleton/libs/kernel/backend/platform/src/settings.ts',
   '.github/workflows/': 'tooling/copy/tree/.github/workflows/README.md',
+  '.github/dependabot.yml': 'tooling/copy/tree/.github/dependabot.yml',
   'private/': 'tooling/copy/tree/private/',
   'tooling/debug-kit/stack.compose.yaml': 'tooling/copy/debug-kit/stack.compose.yaml',
 };
@@ -33,7 +34,9 @@ for (const word of ['logging: *logging', 'service_completed_successfully', 'prof
   if (!compose.includes(word)) found.push(`compose.local.yml no longer holds: ${word.trim()}`);
 }
 if ((docker.match(/^FROM node:/gm) ?? []).length !== 2) found.push('Node no longer stands twice in the Dockerfile');
-if (has('tooling/copy/tree/.github/workflows/ci.yml')) found.push('a copy now gets a workflow; the skill says it has none');
+for (const name of ['ci.yml', 'pull-request-text.yml']) {
+  if (!has(`tooling/copy/tree/.github/workflows/${name}`)) found.push(`a copy no longer gets the workflow ${name}, which the skill describes`);
+}
 for (const p of found) console.log(`FAILED ak-devops: ${p}`);
 if (found.length) process.exitCode = 1;
 else console.log(`OK ak-devops: ${Object.keys(HERE).length} paths are in what a copy gets`);

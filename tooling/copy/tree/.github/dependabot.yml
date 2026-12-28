@@ -1,0 +1,52 @@
+# Weekly update requests, grouped: one for each kind, and at most five open for each. Each one is reviewed like any
+# other change; nothing is merged by itself. The options:
+# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+# Not listed on purpose: design/ak-default/, which has a checksum list and comes from the design system as released.
+version: 2
+updates:
+  # pnpm: the value for it is "npm". The workspace packages are found from the root.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      pnpm:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: docker
+    directory: /infra/docker
+    schedule:
+      interval: weekly
+    groups:
+      docker:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
+    ignore:
+      # The project runs on one major version of Node (.nvmrc and "engines" of package.json).
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: docker-compose
+    directory: /infra/docker
+    schedule:
+      interval: weekly
+    groups:
+      compose:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+      # A new major version of PostgreSQL cannot read the data of the old one: it is a change of its own.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
