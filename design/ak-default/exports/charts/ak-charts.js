@@ -70,9 +70,45 @@ function tornTexts(cell) {
   return texts.filter((t) => /\p{N}/u.test(t)).length > 1 ? texts : null;
 }
 
+// A control shows its value somewhere else than in the text of the cell, so the text says nothing about it ("no value" would be a guess).
+// A button or a hidden field has no value to show; a tick box or a radio button beside a number leaves the number readable.
+const CONTROLS = 'input:not([type="hidden" i], [type="button" i], [type="submit" i], [type="reset" i], [type="image" i]), select, textarea, meter, progress';
+const BLOCKS = /^(address|article|aside|blockquote|caption|dd|details|dialog|div|dl|dt|figcaption|figure|footer|h[1-6]|header|li|main|menu|nav|ol|p|pre|section|summary|table|tbody|td|tfoot|th|thead|tr|ul)$/;
+
+function holdsControl(cell) {
+  const tick = (c) => c.localName === 'input' && /^(checkbox|radio)$/.test(c.type);
+  const found = [...cell.querySelectorAll(CONTROLS)];
+  return found.some((c) => !tick(c)) || (found.length > 0 && !/\p{N}/u.test(cell.textContent));
+}
+
+// True when a sign or a digit of the cell is deleted or hidden, or when a line break or a block stands between a sign and its number:
+// the reader does not see the number that the joined text says. The cell and what is around it may be hidden as a whole (a hidden column).
+function notAsSeen(cell) {
+  const view = cell.ownerDocument.defaultView, styleOf = (el) => view?.getComputedStyle(el);
+  const unseenCell = styleOf(cell)?.visibility === 'hidden';
+  const gone = (el) => el.hidden || /^(del|s|strike)$/.test(el.localName) || styleOf(el)?.display === 'none' || (!unseenCell && /^(hidden|collapse)$/.test(styleOf(el)?.visibility));
+  const block = (el) => { const display = styleOf(el)?.display; return display ? /^(block|flex|grid|list-item|flow-root|table)/.test(display) : BLOCKS.test(el.localName); };
+  const walker = cell.ownerDocument.createTreeWalker(cell, 1 | 4 | 8);
+  let breaks = 0, sign; // the line that the last sign before the number stands on
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (node.nodeType === 1) { if (/^(br|hr)$/.test(node.localName)) breaks++; continue; }
+    if (!/[-+\u2010-\u2015\u2212\p{N}]/u.test(node.data)) continue;
+    let line = cell;
+    for (let el = node.parentElement; el && el !== cell; el = el.parentElement) {
+      if (gone(el)) return true;
+      if (line === cell && block(el)) line = el;
+    }
+    const before = node.data.split(/\p{N}/u)[0];
+    if (/[-+\u2212]/.test(before)) sign = [line, breaks];
+    if (/\p{N}/u.test(node.data)) return sign !== undefined && (sign[0] !== line || sign[1] !== breaks);
+  }
+  return false;
+}
+
 // data-value is written by the product for the chart and wins over the text of the cell; it holds a plain machine number or nothing.
 function readCell(cell) {
-  const seen = tornTexts(cell) ? null : readNumber(cell.textContent), raw = cell.dataset.value?.trim();
+  const seen = tornTexts(cell) || holdsControl(cell) || notAsSeen(cell) ? null : readNumber(cell.textContent), raw = cell.dataset.value?.trim();
   if (raw === undefined) return seen;
   if (raw === '') return { value: null, decimals: 0 };
   if (!/^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(raw) || !Number.isFinite(Number(raw))) return null;

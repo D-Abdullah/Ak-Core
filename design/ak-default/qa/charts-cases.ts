@@ -186,6 +186,52 @@ async function tableCases(open: any, check: Check, settle: (p: any) => Promise<u
   check('T2.3', 'a cell that cannot be read for certain is refused, never turned into a number or into "no data"', !guessed.length, guessed);
   await p.close();
 
+  // BL-013 and BL-014: a form control without data-value is not "no value"; a torn minus sign and a hidden or deleted number are not read
+  {
+    const { p } = await open('en', {}, []);
+    const shell = figure('bar', 'one', ['Month', 'Total'], [['May', '0']]);
+    const ask = (cells: string[], value?: string) => p.evaluate(([cells, html, value]: [string[], string, string | null]) => cells.map((text) => {
+      const box = document.createElement('div'); box.innerHTML = html;
+      const cell = box.querySelector('td')!; cell.innerHTML = text; if (value !== null) cell.dataset.value = value;
+      const spec = (window as any).AKCharts.readSpec(box.firstElementChild);
+      return { text, value: spec.series[0].values[0], refused: !!spec.problems?.length };
+    }), [cells, shell, value ?? null]);
+    const controls = ['<input value="40">', '<input type="text">', '<input type="number" value="40">', '<input type="range" value="40">', '40<input value="50">', '<select><option>40</option></select>', '<select><option>1</option><option selected>2</option></select>',
+      '<textarea>40</textarea>', '<input type="checkbox" checked>', '<input type="radio">', '<span><meter value="0.4"></meter></span>', '<progress value="40" max="100">40%</progress>'];
+    const torn = ['-<br>40', '\u2212<br>\u0664\u0660', '+<br/>5', '-<hr>40', '<div>-</div>40', '<p>\u2212</p><p>40</p>', '<span>\u2212</span><br>40', '-SAR<br>7',
+      '<del>40</del>', '<s>40</s>', '<strike>40</strike>', '<span><del><b>40</b></del></span>', '<span hidden>40</span>', '<b hidden>-40</b>', '<span hidden>-</span>40', '<del>-</del>40', '<del>\u2014</del>'];
+    for (const [id, what, cells] of [['BL-013', 'a form control without data-value is refused', controls], ['BL-014', 'a torn minus sign and a hidden or deleted number are refused', torn]] as const) {
+      const bad = (await ask([...cells])).filter((x: any) => !x.refused || x.value !== null);
+      check(id, what, !bad.length, bad);
+    }
+    const good: [string, number][] = [['40<input type="hidden" value="7">', 40], ['<input type="checkbox"> 40', 40], ['40 <input type="button" value="x">', 40], ['<output>40</output>', 40],
+      ['40<br>', 40], ['EGP<br>40', 40], ['40<br>%', 40], ['<div>-40</div>', -40], ['<p>\u221240</p>', -40], ['<div><span>\u2212</span>40</div>', -40], ['-<!-- -->40', -40],
+      ['<span hidden></span>40', 40], ['40<span hidden> </span>', 40], ['<del></del>40', 40], ['<span class="ak-sr-only">40</span>', 40]];
+    const got = await ask(good.map((g) => g[0]));
+    const lost = good.map(([, want], i) => ({ want, ...got[i] })).filter((x) => x.value !== x.want || x.refused);
+    check('BL-013', 'cells that are right today stay right, beside a hidden or ticked control and around a line break', !lost.length, lost);
+    const own = [...(await ask(['<input value="7">', '<select><option>7</option></select>', '<del>50</del>', '-<br>50'], '40'))].filter((x: any) => x.value !== 40 || x.refused);
+    check('BL-014', 'data-value wins over a control, a deleted number and a torn sign', !own.length, own);
+    await p.close();
+  }
+  // The same with what only the style of the page shows, in a table inside closed details, as a chart has it
+  {
+    const { p } = await open('en', {}, [figure('bar', 'styled', ['Month', 'Total'], [['May', '0']])]);
+    const got = await p.evaluate(() => {
+      const sheet = document.styleSheets[0];
+      for (const rule of ['.t-none { display: none }', '.t-unseen { visibility: hidden }', '.t-block { display: block }', '.t-flat { display: inline }']) sheet.insertRule(rule, sheet.cssRules.length);
+      const figure = document.querySelector('#styled')!, cell = figure.querySelector('td')!;
+      const read = (html: string, own = '') => { cell.innerHTML = html; cell.className = own; const spec = (window as any).AKCharts.readSpec(figure); return { html, own, value: spec.series[0].values[0], refused: !!spec.problems?.length }; };
+      const refused = [read('<span class="t-none">40</span>'), read('<span class="t-unseen">40</span>'), read('<span class="t-none">-</span>40'), read('<span class="t-block">-</span>40')];
+      const good = [read('40'), read('<b>40</b>'), read('<div class="t-flat">-</div>40'), read('40', 't-none'), read('40', 't-unseen')];
+      figure.querySelector('table')!.className = 't-unseen'; good.push(read('<b>40</b>'));
+      return { refused, good };
+    });
+    check('BL-014', 'a number or sign that the style hides or breaks off is refused', got.refused.every((x: any) => x.refused && x.value === null), got.refused);
+    check('BL-014', 'a cell or a table that the page hides as a whole, and an element styled inline, are still read', got.good.every((x: any) => !x.refused && Math.abs(x.value) === 40), got.good);
+    await p.close();
+  }
+
   const head = ['Month', 'Revenue', 'Target'];
   const bad = [
     figure('line', 'comma', head, [['July', '1', '2'], ['August', '3', '12,50']]),
