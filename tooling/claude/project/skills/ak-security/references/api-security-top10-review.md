@@ -17,7 +17,7 @@ Go through the addresses one by one, from the list of section 2 of the skill, an
 
 Three things of this stack that the table hides:
 
-- **Input.** The global pipe checks only a parameter that declares a schema: `@Body({ schema })`, `@Query({ schema })`, `@Param('id', { schema })`. A zod object drops unknown fields; without a schema they all arrive, whatever the TypeScript type says. A pipe of its own (`ParseUUIDPipe`) checks too. A header is checked by hand, as the stock sample does with `idempotency-key`.
+- **Input.** The global pipe checks only a parameter that declares a schema: `@Body({ schema })`, `@Query({ schema })`, `@Param('id', { schema })`. `z.object` drops unknown fields; `z.strictObject`, which the request bodies of the samples use, refuses them with 400; without a schema they all arrive, whatever the TypeScript type says. A pipe of its own (`ParseUUIDPipe`) checks too. A header is checked by hand, as the stock sample does with `idempotency-key`.
 - **Forms of other sites.** `configureHttp` reads only a body that says it is JSON, so a form post of another site arrives empty. An action that needs no body still runs. Once there is a cookie, every change needs the two checks of `ak-access-tenancy` against other sites.
 - **A limit per address.** Behind Caddy, `request.ip` is the address of Caddy. Copy `sourceOf` of the client log handler in `@app/platform`. Its counters live in one process; a limit that must hold counts in Valkey.
 
@@ -35,7 +35,7 @@ A webhook, a "test the connection" button, an import from a link, a picture by a
 | How often | A limit per tenant for the test button and for deliveries; retries through the job queue, which ends |
 | Secrets | A change of the address asks for the stored key again. Otherwise whoever may edit the address receives the key |
 
-The code lives in the module's folder `adapters/`: lint refuses `node:https`, `node:dns` and `node:net` elsewhere. The services use an abstract class of the module, `Outbound`, that offers both the check at saving and the delivery, and `*.module.ts` binds it: `providers: [{ provide: Outbound, useValue: { accepts: checkTyped, deliver } }]`. A TypeScript `interface` cannot stand there: nothing of it is left at run time.
+The code lives in the module's folder `adapters/`: lint refuses `node:https`, `node:dns` and `node:net` elsewhere. The services use an abstract class of the module, `Outbound`, in a file outside `adapters/`, that offers both the check at saving and the delivery, and `*.module.ts` binds it: `providers: [{ provide: Outbound, useValue: { accepts: checkTyped, deliver } }]`. A TypeScript `interface` cannot stand there: nothing of it is left at run time.
 
 ```ts
 // libs/domain/<module>/src/adapters/outbound.ts
@@ -58,7 +58,7 @@ for (const [net, bits] of [['2001::', 23], ['2001:db8::', 32], ['2002::', 16], [
 const globalV6 = new BlockList();
 globalV6.addSubnet('2000::', 3, 'ipv6');
 
-/** True only for the written address of a host on the public internet; a name is not an address. */
+/** True for a written address outside the special ranges above, which does not prove a public host; false for a name. */
 export function isPublicAddress(address: string): boolean {
   const family = isIP(address);
   if (family === 4) return !special.check(address, 'ipv4');

@@ -34,7 +34,7 @@ docker compose exec web grep -o '<script[^>]*>' /srv/index.html
 
 A `<script>` without `src` is inline: the theme script of `apps/web/src/index.html` is one, and Angular adds its own for event replay, which hydration of this version turns on. So `script-src 'self'` alone stops them: the theme and the replay of early clicks break. Allow each inline script by its hash. Angular's `security.autoCsp` writes such hashes but is documented as not usable with server-side rendering; whether it works with the prerendered page of this project is not confirmed. Send the policy first as `Content-Security-Policy-Report-Only`, read the console in both languages and both themes, then enforce it. Never `'unsafe-inline'` for scripts to make it pass.
 
-With the hashes in place one report of `eval` stays: zod tries `new Function` once, inside a `try`, and the page works when that is refused. So `'unsafe-eval'` is not added either. zod's setting `jitless` leaves the try out; it was not tried here.
+With the hashes in place one report of `eval` stays: zod tries `new Function` once, inside a `try`, and the page works when that is refused. So `'unsafe-eval'` is not added either. zod's setting `jitless` leaves the try out, but only when it is set before the first object schema is created, so before the contracts are imported; it was not tried here.
 
 ## The page (Angular)
 

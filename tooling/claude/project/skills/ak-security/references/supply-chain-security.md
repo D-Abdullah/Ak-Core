@@ -33,6 +33,8 @@ docker compose run --rm --build --no-deps tools pnpm audit
 docker compose run --rm --build --no-deps tools pnpm audit signatures
 ```
 
+Both were read in pnpm's source and not run here: if the output is not a clear result, the report says "not checked".
+
 Keep `--build`: the image holds the files as they were when it was built, so without it an old lock file is checked and reads as clean. A command that could not run is "not checked" too. Keep the output with its date: it is the stored result of the next review.
 
 ## An advisory

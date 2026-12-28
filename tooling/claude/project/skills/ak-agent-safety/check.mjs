@@ -241,5 +241,5 @@ else {
   console.log(`OK ak-agent-safety: asked of the guard scripts of a copy: ${REFUSED.length - NOT_ASKED.length} commands refused, ${PASSED.length} passed, `
     + `${EDITS_REFUSED.length} edits refused, ${EDITS_PASSED.length} passed; ${Object.values(SENTENCES).flat().length} sentences of the pages held; `
     + `${Object.keys(broken).length} broken skills and 3 broken guards refused. Not run: the claim on ${NOT_ASKED.join(', ')}; a live session; `
-    + '`claude mcp list`; what the pages say of other tools, other agents and GitHub.');
+    + '`claude mcp list`; which requests open the skill; what the pages say of other tools, other agents and GitHub.');
 }
