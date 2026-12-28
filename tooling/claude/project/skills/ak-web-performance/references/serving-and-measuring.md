@@ -26,7 +26,7 @@ Why this shape:
 - `file` is needed. Without it, the address of an old script after a new release gets the home page (`try_files`) with a year of cache, and the browser keeps HTML as a script.
 - `encode` stands in the block of the static files, so the API answers are not compressed.
 - Fonts and pictures carry no hash in their names, so they get no long cache here.
-- A web server with other blocks (a real 404, addresses that are not prerendered) is the one of `ak-seo`; these two additions fit beside it.
+- This file owns compression and the long cache. The changes of `ak-seo` (real 404, `noindex`, addresses that are not prerendered) leave these lines alone. A new `handle` block that serves files takes its own `encode` line.
 
 Check it, after `docker compose up --build --wait web`:
 
@@ -35,7 +35,7 @@ js=$(curl -s http://127.0.0.1:47810/ | grep -o 'main-[A-Z0-9]*\.js' | head -1)
 curl -s -D - -o /dev/null -H 'Accept-Encoding: zstd, gzip' "http://127.0.0.1:47810/$js" | grep -iE 'content-encoding|cache-control'
 ```
 
-Both lines must appear. Measured on the skeleton: the script went from 652 kB to 174 kB on the wire, the styles from 389 kB to 55 kB. Then run `bash scripts/app/flow-test.sh`.
+Both lines must appear. Bytes sent for the skeleton, plain and with zstd: script 652 kB and 174 kB, styles 389 kB and 55 kB, together 1041 kB and 229 kB. The 172 kB that the build prints is its estimate, not what Caddy sends. Then run `bash scripts/app/flow-test.sh`.
 
 ## Lighthouse CI 0.18.0
 
@@ -70,7 +70,7 @@ npm install --prefix .scratch/tools/lhci-0.18.0 --ignore-scripts @lhci/cli@0.18.
 }
 ```
 
-The sizes are bytes on the wire. The two size limits are our starting numbers, not a standard: with compression the skeleton's script was about 174 kB, the page example's about 215 kB (over the script limit), and an Arabic page needs more font bytes than the warning allows. Never use the upload target `temporary-public-storage`: it publishes the report.
+The sizes are bytes sent. The limits are our starting numbers, not a standard. On the skeleton with these rules and its API answering, the three errors passed and the font warning fired at 361 kB. Never use the upload target `temporary-public-storage`: it publishes the report.
 
 Language: the skeleton has one address, which is Arabic. English has its own address only when the project made one (`ak-seo`); until then measure English in a browser by hand.
 
@@ -82,11 +82,17 @@ After a yes of the owner, as an entry in `.mcp.json` of the project or for one s
 CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=1 npx -y chrome-devtools-mcp@1.17.0 --headless --isolated --no-usage-statistics --no-performance-crux
 ```
 
-The package was tried for AK-Core when it was pinned, started directly and not through `npx`; this `npx` line was not run. Use `performance_start_trace`, then `performance_analyze_insight` for the insight it names.
+Only the package was tried: it was started directly, not through `npx`, on a static build without the API. This `npx` line was not run, and no running stack was traced with it. Use `performance_start_trace`, then `performance_analyze_insight` for the insight it names.
 
 ## The lab of the numbers in SKILL.md
 
-Chrome 159 through Playwright: 390 by 844 px at 2x, 150 ms delay, 1.6 Mbit/s down, CPU slowed 4 times, cold cache, the API off, on the built image of `web`. It is one lab, not a field result.
+2026-12-28, Chrome 159 through Playwright: 390 by 844 px at 2x, 150 ms delay, 1.6 Mbit/s down, CPU slowed 4 times, cold cache. The whole stack of the skeleton ran and answered; a run counted only with the heading of its language, the list shown and no error message. Three runs for each condition and language, median. English is the stored choice on the one address. It is one lab, not a field result.
+
+| Condition | LCP Arabic / English | CLS Arabic / English |
+|---|---|---|
+| As shipped | 4.31 s / 4.30 s | 0.000 / 0.119 |
+| Compression and cache | 0.99 s / 0.98 s | 0.000 / 0.121 |
+| Plus preload of Arabic Regular | 1.36 s / 1.34 s | 0.000 / 0.121 |
 
 ---
 Sources, read on 2026-12-28:

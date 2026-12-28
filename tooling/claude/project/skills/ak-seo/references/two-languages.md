@@ -43,8 +43,9 @@ export class SearchHead {
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
 
-  /** A public page calls this when it is made. */
+  /** A public page calls this when it is made. The structured data of the page before goes. */
   show(page: SearchPage): void {
+    this.dropStructured();
     const root = this.document.documentElement;
     root.lang = page.language;
     root.dir = page.language === 'ar' ? 'rtl' : 'ltr';
@@ -69,8 +70,13 @@ export class SearchHead {
 
   /** A page without these, such as one behind a sign-in, takes away what the page before it wrote. */
   clear(): void {
-    this.document.head.querySelectorAll('link[rel="canonical"], link[rel="alternate"][hreflang], script[type="application/ld+json"]').forEach((link) => link.remove());
+    this.document.head.querySelectorAll('link[rel="canonical"], link[rel="alternate"][hreflang]').forEach((link) => link.remove());
+    this.dropStructured();
     this.meta.removeTag('name="description"');
+  }
+
+  private dropStructured(): void {
+    this.document.head.querySelectorAll('script[type="application/ld+json"]').forEach((script) => script.remove());
   }
 
   /** Writes a link of the head, over the one that is there. */
@@ -104,17 +110,21 @@ export class AboutPage {
 }
 ```
 
-`TEXTS` is the typed text file of the page, as `apps/web/src/app/texts.ts`, with `title` and `description` in both languages. The link to the other language is a `routerLink` to `PATHS[other]` with `hreflang` and `lang`. A page without its own head calls `clear()`, or the links of the page before stay after a move in the browser. `structured()` is for a type that the page really shows. One build serves one `SITE`: a public site per tenant host needs a decision first.
+`TEXTS` is the typed text file of the page, as `apps/web/src/app/texts.ts`, with `title` and `description` in both languages. The link to the other language is a `routerLink` to `PATHS[other]` with `hreflang` and `lang`. A page without its own head calls `clear()`, or the links of the page before stay after a move in the browser. `structured()` is for a type that the page really shows, and is called after `show()`, which takes the data of the page before away. One build serves one `SITE`: a public site per tenant host needs a decision first.
 
 ## The web server: `infra/caddy/Caddyfile.local`
 
-This takes the place of the last `handle` block. Change the two lists of addresses to those of the project. A deployed web server needs the same rules.
+Compression and the long cache belong to `ak-web-performance` ([serving-and-measuring](../../ak-web-performance/references/serving-and-measuring.md)); the changes here leave its lines alone. Two changes; take the lists of addresses from the project. A deployed web server needs the same rules.
+
+In the last `handle` block, replace only the `try_files` line. Only a file that exists is served, never `/index.html` for everything else:
 
 ```caddyfile
-	# A name with the hash of its content never changes its content.
-	@hashed path_regexp ^/(main|chunk|styles|polyfills)-[A-Z0-9]{8}\.(js|css)$
-	header @hashed Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} {path}/index.html =404
+```
 
+Above the last `handle` block:
+
+```caddyfile
 	# Addresses that answer but must not be found by a search engine.
 	@private path /requests /requests/* /account/* /index.csr.html
 	header @private X-Robots-Tag "noindex"
@@ -127,18 +137,8 @@ This takes the place of the last `handle` block. Change the two lists of address
 		file_server
 	}
 
-	handle {
-		root * /srv
-		# Text files are sent compressed; the API is not.
-		encode zstd gzip
-		# Only a file that exists. Never /index.html for everything else.
-		try_files {path} {path}/index.html =404
-		file_server
-	}
-
-	# A missing address answers 404, with a page of its own and without the headers of a file that exists.
+	# A missing address answers 404, with a page of its own.
 	handle_errors 404 {
-		header -Cache-Control
 		header X-Robots-Tag "noindex"
 		root * /srv
 		rewrite * /404.html
@@ -208,16 +208,24 @@ Sitemap: https://www.example.com/sitemap.xml
 
 ## Prove it
 
+A page is kept out by a header or by a tag in the file, so read both, with a GET (`curl -I` has no body):
+
 ```bash
 docker compose up --build --wait web
-for a in /about /en/about /requests /no-such-page; do
+hidden() {
+  curl -s -D - "http://127.0.0.1:47810$1" | tr -d '\r' | grep -ioE '^x-robots-tag:.*|<meta[^>]*>' |
+    grep -iE '^x-robots-tag|name=.robots' | grep -qi noindex
+}
+for a in /requests /no-such-page; do hidden "$a" && echo "ok, kept out: $a" || echo "FAIL, can be found: $a"; done
+for a in /about /en/about; do hidden "$a" && echo "FAIL, hidden: $a" || echo "ok, can be found: $a"; done
+for a in /about /en/about /no-such-page; do
   echo "== $a"
-  curl -s -D - "http://127.0.0.1:47810$a" | tr -d '\r' | grep -oE '^HTTP.*|^X-Robots-Tag.*|<html[^>]*>|<title>[^<]*</title>|<meta name="description"[^>]*>|<link rel="(canonical|alternate)"[^>]*>'
+  curl -s -D - "http://127.0.0.1:47810$a" | tr -d '\r' | grep -oE '^HTTP.*|<html[^>]*>|<title>[^<]*</title>|<meta name="description"[^>]*>|<link rel="(canonical|alternate)"[^>]*>'
 done
 bash scripts/app/flow-test.sh
 ```
 
-Expected: 200, 200, 200 with `noindex`, 404 with `noindex`; the two public pages each with their own language, title, description and canonical.
+Expected: every line `ok`; 200, 200, 404; the two public pages each with their own language, title, description and canonical.
 
 ---
 Sources, read on 2026-12-28 through Context7 and web search, not opened directly (the site could not be fetched):
@@ -230,4 +238,4 @@ Sources, read on 2026-12-28 through Context7 and web search, not opened directly
 - <https://developers.google.com/search/docs/appearance/structured-data/sd-policies>
 - That FAQ boxes ended in 2026 (only a search summary of the update list, not confirmed): <https://developers.google.com/search/updates>
 
-Angular (`Title`, `Meta`; current documentation, tried with 22.3): <https://angular.dev/api/platform-browser/Meta>. Caddy (tried with 2.11.9): <https://caddyserver.com/docs/caddyfile/directives/handle_errors>, <https://caddyserver.com/docs/caddyfile/directives/try_files>.
+Angular (current documentation, tried with 22.3, read 2026-12-28): <https://angular.dev/api/platform-browser/Meta>; what the build renders, and `afterNextRender` not running there: <https://angular.dev/guide/ssr>, <https://angular.dev/api/core/afterNextRender>. Caddy (tried with 2.11.9): <https://caddyserver.com/docs/caddyfile/directives/handle_errors>, <https://caddyserver.com/docs/caddyfile/directives/try_files>.

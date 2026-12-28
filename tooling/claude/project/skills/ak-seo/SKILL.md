@@ -29,11 +29,11 @@ What the skeleton answers today, and what each line needs:
 
 ## angular-seo-rendering
 
-`outputMode` is `static`: a public page is found when the build renders its own file (`RenderMode.Prerender`). `RenderMode.Client` sends an empty page: use it only for pages that must not be found. Text that comes from the API is not in the file: what should be found stands in the build, or the owner decides about a server (`ak-angular`).
+`outputMode` is `static`: a public page is found when the build renders its own file (`RenderMode.Prerender`). What the page has while it is built stands in that file, also what a route resolver returns then; what is fetched only in the browser (`afterNextRender`, where this application calls its API) does not. No API runs while the image is built. Look at the file that is sent, before any script runs: `curl -s`, not the inspector of a browser. `RenderMode.Client` sends an empty page: use it only for pages that must not be found. Text that must be found and changes after the build needs the owner's decision about a server (`ak-angular`).
 
 A second address needs the router, which the skeleton does not have; the page example of the project (`docs/00-ak-core/page-example/`) shows that step. The web server, the 404, `noindex`, `robots.txt` and the sitemap: [two-languages](references/two-languages.md).
 
-**Keep a page out** with the header `X-Robots-Tag: noindex` or a `noindex` meta tag in the sent file, and prove it with `curl -I`. **Do not also block it in `robots.txt`:** then the engine never reads the `noindex`. `noindex` is not protection: a private page has its sign-in and its permission check in the API.
+**Keep a page out** with the header `X-Robots-Tag: noindex` or a robots `noindex` meta tag in the sent file, and prove it with a GET that reads header **and** body (`hidden` in the reference); `curl -I` shows only the header. **Do not also block it in `robots.txt`:** then the engine never reads the `noindex`. `noindex` is not protection: a private page has its sign-in and its permission check in the API.
 
 ## angular-seo-metadata
 

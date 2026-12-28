@@ -18,13 +18,13 @@ Measure, change one thing, measure again the same way. Never report a gain witho
 
 `apps/web/src/app/recorder.ts` reports a visit only above the **Poor** limit, so a page between Good and Poor is silent. Its CLS adds up every shift, which is stricter than the real measure.
 
-**First cause in this project:** `infra/caddy/Caddyfile.local` sends everything uncompressed and without a cache rule. The fix, measured on the skeleton with a slowed phone in the lab, took LCP from 4.3 s to 1.0 s: [serving-and-measuring](references/serving-and-measuring.md). A deployed web server needs the same two things.
+**First cause in this project:** `infra/caddy/Caddyfile.local` sends everything uncompressed and without a cache rule. The fix took the median LCP of the skeleton from 4.3 s to 1.0 s in Arabic and in English (lab, slowed phone, API answering): [serving-and-measuring](references/serving-and-measuring.md). A deployed web server needs the same two things. This skill owns compression and caching; `ak-seo` owns addresses, languages and the real 404.
 
-**Tools.** The skeleton has no speed tool: only the recorder and Playwright. Two were tried with it; install neither without a yes of the owner, always at this version: Lighthouse CI `0.18.0` for budgets on a built page, Chrome DevTools MCP `1.17.0` for a trace and its causes. Commands: the same reference file. A score is not a result: report LCP, CLS and bytes, with the conditions (phone size, network, CPU, number of runs).
+**Tools.** The skeleton has no speed tool: only the recorder and Playwright. Install neither of these without a yes of the owner, always at this version. Lighthouse CI `0.18.0`, for budgets on a page: run here against the running skeleton. Chrome DevTools MCP `1.17.0`, for a trace and its causes: tried only as a package, not through the command given and not against a running stack. Commands: the same reference file. A score is not a result: report LCP, CLS and bytes, with the conditions (phone size, network, CPU, number of runs).
 
 ## angular-bundle-optimization
 
-The skeleton has **no budgets** in `apps/web/angular.json`, so nothing warns when the bundle grows. Its build of 2026-12-28: initial total 1.04 MB (script 652 kB, styles 389 kB; about 172 kB sent when compressed). Add budgets under `architect.build.options`, from **your own** build (read `Initial total` in the build output): warning about 5 % above it, error about 15 % above. Our proposal, not a standard; the owner may set others. For that skeleton:
+The skeleton has **no budgets** in `apps/web/angular.json`, so nothing warns when the bundle grows. Its build of 2026-12-28: initial total 1.04 MB before compression (script 652 kB + styles 389 kB); the build's own estimate of the transfer of both is 172 kB. Bytes really sent by Caddy with zstd are more: script 174 kB + styles 55 kB = 229 kB. Add budgets under `architect.build.options`, from **your own** build (read `Initial total` in the build output): warning about 5 % above it, error about 15 % above. Our proposal, not a standard; the owner may set others. For that skeleton:
 
 ```json
 "budgets": [
@@ -52,7 +52,9 @@ The skeleton serves no pictures and has no tool to make sizes.
 
 `alt=""` is for decoration only; what a picture says goes into `alt` in both languages (`ak-accessibility`). Source and licence are written beside the file (`ak-art-direction`). Film: `ak-scroll-world`.
 
-**Arabic fonts.** The exports hold one file per weight, about 75 kB each; the skeleton's first screen fetches three Arabic weights and two Latin files, about 360 kB, after the styles. They use `font-display: swap` with a fitted fallback, and the measured jump was 0.023. **Do not preload a font by default:** preloading the Arabic Regular made LCP worse in the same lab (about 1.0 s became 1.35 s, three runs each) and did not change the jump. Preload only when a measurement shows a jump that matters: one file, with `crossorigin`, then measure both languages again. Fewer weights on a page is the sure saving.
+**Arabic fonts.** The exports hold one file per weight, about 75 kB each; the skeleton's first screen fetches three Arabic weights and two Latin files, 360 kB sent, only after the styles. They use `font-display: swap` with a fitted fallback, and the Arabic page did not move (CLS 0.000). **Do not preload a font by default:** preloading the Arabic Regular made the median LCP worse (Arabic 0.99 s to 1.36 s, English 0.98 s to 1.34 s, three runs each) and changed no shift. Preload only when a measurement shows a jump that matters: one file, with `crossorigin`, then measure both languages again. Fewer weights on a page is the sure saving.
+
+A visitor whose stored choice is English had CLS 0.12 in the same lab, above Good; our reading is that the sent file is Arabic and switches in the browser. An address per language (`ak-seo`) is the way out; its effect was not measured.
 
 ## Before you say it is faster
 
