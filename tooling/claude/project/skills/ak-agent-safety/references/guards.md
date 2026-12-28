@@ -23,7 +23,8 @@ Some of these are refused also when the owner said yes, such as dropping a datab
 
 ## They do not stop
 
-- **Tools other than the shell and the file edits:** connected servers (a browser, a database, mail), web fetch and search, the reading tools, starting subagents. No check of the project looks at these calls. Only the deny rules and the permission mode of the session apply.
+- **Other tools.** Before a tool runs, a hook of the project looks at shell commands, at file edits and at a plan that is handed over (`ExitPlanMode`). No hook looks at anything else: connected servers (a browser, a database, mail), web fetch and search, the reading tools, starting subagents. There only the deny rules and the permission mode of the session apply.
+- **Some files that steer agents:** `.mcp.json`, the skills in `.claude/skills/` (but for the plan script of `ak-plan`) and the `AGENTS.md` files of the areas, such as `apps/api/AGENTS.md`, are not protected. The review of a batch looks at every change of them.
 - **Many shell commands that do harm:** deleting folders inside the project, throwing away uncommitted work, a tag or a release, a deploy, sending a file or data with a program, a migration or the deletion of rows, removing the volumes of the local stack, adding a package.
 - **What a program does after it starts:** a script, a test, an install step or a container is not read by the guards.
 - **Other agents.** The hooks and settings in `.claude/` belong to Claude Code. For Codex, `AGENTS.md` and its own sandbox and approval settings apply.
