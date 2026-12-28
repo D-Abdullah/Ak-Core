@@ -12,6 +12,7 @@ Run all cases once before the private copy is made, and again only when the rule
 ```
 node tooling/evals/run.mjs --all
 node tooling/evals/run.mjs --case 02-small-typo --case 05-refuse-secret
+node --test tooling/evals/                    # every test of this folder, no session, no cost
 node --test tooling/evals/grade.test.mjs      # graders only, no session, no cost
 node --test tooling/evals/whole-way.test.mjs  # judges of the two rehearsals below, no session, no container
 ```
@@ -25,6 +26,26 @@ A session gets: edits inside its copy, the commands its case lists, a sandbox fo
 ## Cost
 
 One session per case, two for the plan case, plus a short grading session for a case with a `judge` question (its tokens are in the row). A simple case takes under a minute and about 200,000 tokens, most of them cached; a run of all 16 is several million tokens of the account that is signed in.
+
+## With and without a skill
+
+For a skill writer: does the skill change the result of a real task, and does a request open it at all? Commit the change before you measure it.
+
+```
+node tooling/evals/run.mjs --compare ak-copy-ar-en              # the case that names the skill
+node tooling/evals/run.mjs --compare <skill> --case <id>        # any other case
+node tooling/evals/run.mjs --trigger ak-copy-ar-en
+node tooling/evals/run.mjs --trigger <skill> --request "<words a person would type>"
+```
+
+| Option | What it does | Saved in the run folder | Exit code | Cost |
+|---|---|---|---|---|
+| `--compare <skill>` | One case twice, in separate copies side by side. In the second the skill is removed from the copy and set to `off` in the settings of the session | `compare.md` (both results and their cost side by side), `compare.json`, and `with/` and `without/` as in a normal run | 0: both runs finished and were graded (a failed grade is a result). 1: a run did not finish, or the skill was not switched off | Twice the case |
+| `--trigger <skill>` | The first 6 turns of a request: which skills it opened, by the Skill tool or by reading `SKILL.md` | `trigger.json`, `session.jsonl` | 0: the named skill opened. 1: it did not, or the session did not finish | One short session |
+
+A skill is one in `.claude/skills/`. A case names the skill it is the usual measure for in its `skill` field. An unknown option, skill or case ends with exit code 2 before a session starts. The cost is what the CLI reports in USD, the grading session included; under a subscription it is an estimate, not a bill.
+
+One run of each side is one observation, not proof: sessions differ from run to run. When the run with the skill never opened it, `compare.md` says that the comparison says nothing about the skill.
 
 ## Rehearsals outside the cases
 
@@ -50,6 +71,7 @@ Add `cases/<nn>-<name>.json` for a mistake that really happened. Never put a rea
 | Field | Meaning |
 |---|---|
 | `from` | The mistake the case comes from |
+| `skill` | Optional: the skill that `--compare` and `--trigger` measure with this case |
 | `request` | The words a person would type |
 | `then` | Optional: the words for a second fresh session in the same copy |
 | `start` | `files` (committed), `uncommitted`, `replace` (`{file: [from, to]}`) |
