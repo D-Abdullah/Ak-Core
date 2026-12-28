@@ -4,10 +4,11 @@
 // browser for the cases that use the page (DEBUG_KIT_PLAYWRIGHT can name the folder of the package).
 //   node faults.mjs <good|1|2|3|4|all> [--out <logs>] [--work <copy>] [--project <compose name>] [--port <n>]
 // The stack of the given Compose project is removed with its data after each case. A folder is emptied only
-// when this script made it; it leaves a marker file there to know.
+// when this script made it; it leaves a marker file there to know. A folder whose path holds a symbolic link is
+// refused.
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import process from 'node:process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -56,8 +57,18 @@ const docker = (args, cwd = work) =>
 const compose = (...args) => docker(['compose', '-p', values.project, '-f', 'compose.yaml', ...args]);
 
 const MARKER = '.made-by-faults';
+/** A link would send the writing, and the emptying, to a place that the name of the folder does not show. */
+function refuseLinks(path) {
+  for (let part = path; part !== dirname(part); part = dirname(part)) {
+    if (lstatSync(part, { throwIfNoEntry: false })?.isSymbolicLink()) {
+      throw new Error(`${part} is a symbolic link, so nothing is written there. Name the real folder.`);
+    }
+  }
+}
+
 /** An empty folder at this place. What somebody else put there is never deleted. */
 function freshFolder(path) {
+  refuseLinks(path);
   if (existsSync(path) && readdirSync(path).length && !existsSync(join(path, MARKER))) {
     throw new Error(`${path} was not made by this script, so it is not emptied. Name another folder, or delete it yourself.`);
   }
