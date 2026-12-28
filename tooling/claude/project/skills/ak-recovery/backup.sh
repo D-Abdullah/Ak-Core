@@ -15,6 +15,12 @@ root="$(realpath -m -- "${1:-../backups}")"
 case "$root/" in
   "$(pwd -P)"/*) die "$root is inside the project: a dump holds all data and stays outside" ;;
 esac
+# Nor in any Git working tree, where a dump could be committed.
+above="$root"
+while [ "$above" != / ]; do
+  [ ! -e "$above/.git" ] || die "$root is inside the Git working tree $above: give a folder outside it"
+  above="$(dirname -- "$above")"
+done
 mkdir -p "$root"
 folder="$(mktemp -d "$root/$name-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")"
 remote="/tmp/ak-backup-$(basename "$folder")"

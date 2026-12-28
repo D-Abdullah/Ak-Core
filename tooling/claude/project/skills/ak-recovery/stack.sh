@@ -10,6 +10,9 @@ die() {
   exit 1
 }
 
+# Compose also finds the project from a folder below it; a path such as ../backups would then lie inside it.
+[ -f compose.yaml ] || die "run this from the root of the project, where compose.yaml stands"
+
 # The name of the Compose project of this folder and shell.
 project() {
   docker compose config --format json | node -e 'console.log(JSON.parse(require("fs").readFileSync(0, "utf8")).name)'

@@ -23,9 +23,21 @@ old="$(active_database)"
 old_prefix="$(queue_prefix)"
 [ "$new" != "$old" ] || die "$new is the database in use"
 [ "$prefix" != "$old_prefix" ] || die "$prefix is the queue prefix in use"
-[ -z "$(echo "SELECT 1 FROM pg_database WHERE datname = :'name'" | owner_psql postgres -At -v name="$new")" ] || die "a database $new exists"
-[ -z "$(docker compose exec -T valkey valkey-cli --scan --pattern "$prefix:*")" ] || die "the queue has keys with the prefix $prefix"
+# The answers are kept first: a failed question must stop here and never read as "free".
+existing="$(echo "SELECT 1 FROM pg_database WHERE datname = :'name'" | owner_psql postgres -At -v name="$new")" || die "could not ask whether $new exists"
+[ -z "$existing" ] || die "a database $new exists"
+keys="$(docker compose exec -T valkey valkey-cli --scan --pattern "$prefix:*")" || die "could not ask the queue about the prefix $prefix"
+[ -z "$keys" ] || die "the queue has keys with the prefix $prefix"
 
+# From here on something changes. The mark of an earlier recovery from this folder goes first.
+rm -f -- "$folder/restored"
+after_stop() {
+  local code=$?
+  [ "$code" = 0 ] && return
+  echo "Nothing was switched: the settings still name $old. Start the old application again with:" >&2
+  echo "   docker compose start api worker" >&2
+}
+trap after_stop EXIT
 echo "stopping the API and the worker: no new writes and no jobs from here on"
 docker compose stop api worker
 docker compose exec -T postgres sh -c 'exec createdb -U "$POSTGRES_USER" "$1"' sh "$new"
@@ -36,8 +48,11 @@ owner_psql "$new" -q -At <"$here/counts.sql" >"$counts"
 diff "$folder/counts.source" "$counts" || die "the counts differ; do not switch"
 POSTGRES_DB="$new" docker compose run --rm --build --no-deps migrate
 
+# The mark fits this database of this run only: the same random value stands in the database and in the folder.
+token="$(od -An -tx1 -N16 /dev/urandom | tr -d ' \n')"
+echo "COMMENT ON DATABASE :\"name\" IS :'mark';" | owner_psql postgres -q -v name="$new" -v mark="ak-restore:$token"
 marker="$(mktemp "$folder/restored.XXXXXX")"
-printf '%s %s\n' "$new" "$prefix" >"$marker"
+printf '%s %s %s %s\n' "$new" "$prefix" "$(project)" "$token" >"$marker"
 mv -- "$marker" "$folder/restored"
 
 echo

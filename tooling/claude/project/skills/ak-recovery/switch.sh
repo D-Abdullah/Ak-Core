@@ -10,8 +10,15 @@ folder="${1:-}"
 new="${2:-}"
 prefix="${3:-}"
 [ "${4:-}" = "--owner-said-yes" ] || die "the switch needs the owner's yes, given for this database and this loss"
-[ -f "$folder/restored" ] && [ "$(cat "$folder/restored")" = "$new $prefix" ] || die "restore.sh has not restored $new with the prefix $prefix from $folder"
+refused="restore.sh has not restored $new with the prefix $prefix from $folder in this stack"
+[ -f "$folder/restored" ] || die "$refused"
+read -r marked_database marked_prefix marked_project token <"$folder/restored" || die "$refused"
+[ "$marked_database $marked_prefix $marked_project" = "$new $prefix $(project)" ] && [ -n "$token" ] || die "$refused"
 require_running postgres
+# The database itself must carry the value of that run: another one of the same name never does.
+held="$(echo "SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = :'name'" | owner_psql postgres -At -v name="$new")" ||
+  die "could not read the mark of $new"
+[ "$held" = "ak-restore:$token" ] || die "$refused (the database $new does not carry its mark)"
 for service in api worker; do
   [ -z "$(docker compose ps -q --status running "$service")" ] || die "$service is running: run restore.sh again with new names, so that nothing is written in between"
 done

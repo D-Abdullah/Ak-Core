@@ -6,7 +6,7 @@ description: Backups that were proven by a restore, and the way back after a bad
 
 **Always stop for the owner:** switching the application to a restored database, a restore over existing data, any deletion (`down --volumes`, `dropdb`), a new database role, and everything on production. Restore **beside** the old data, never into it.
 
-Use the scripts of this folder; do not type their steps by hand. They stop at the first error, refuse a name that is empty, in use or taken, and delete nothing that was there before. They speak to the `postgres` service of the local stack only. Run them from the root of the project, in a shell with the same settings as the running stack.
+Use the scripts of this folder; do not type their steps by hand. They stop at the first error, refuse a name that is empty, in use or taken, and delete no data that was there before. They speak to the `postgres` service of the local stack only. Run them from the root of the project, in a shell with the same settings as the running stack.
 
 ## backup-disaster-recovery
 
@@ -30,8 +30,8 @@ bash .claude/skills/ak-recovery/backup.sh
 bash .claude/skills/ak-recovery/verify.sh '<the folder that backup.sh printed>' myapp-drill-1
 ```
 
-- `backup.sh [folder]` (default `../backups`) makes a new folder for this run, readable by you only, with the dump and the row counts of the same snapshot. The application keeps running. A failed run leaves every earlier backup as it was.
-- `verify.sh <folder> <new name> [--remove-drill]` restores into a stack of that name, which must own no container, volume or network yet. It compares the counts and starts the API, not the worker, so no event of the dump is sent. Only then it writes `verified`. **Until then the dump is not a backup**; keep the last proven one.
+- `backup.sh [folder]` (default `../backups`; never inside the project or any Git working tree) makes a new folder for this run, readable by you only, with the dump and the row counts of the same snapshot. The application keeps running. A failed run leaves every earlier backup as it was.
+- `verify.sh <folder> <new name> [--remove-drill]` restores into a stack of that name, which must own no container, volume or network yet. It compares the counts and starts the API, not the worker, so no event of the dump is sent. Only then it writes `verified`. **Until then the dump is not a backup**, also after a later drill that failed; keep the last proven one.
 - The stopped drill keeps its volumes. Use `--remove-drill` when the owner said that drills may remove what they made.
 - Write down date, size, how long it took and the result.
 
@@ -63,6 +63,8 @@ In this order, and stop when the harm stops:
    - **Safety switches** that differ from the database in use: set each in the new one (the command is printed).
    - **Work in the old queue** and **sent events that are not finished**: they do not run again by themselves. The owner decides for each: leave it, redo it by hand, or set `published_at` to null (the handler must bear a second run). A new queue prefix leaves the old jobs untouched.
    - **Unsent events**: they run as soon as the worker starts, so outside effects need their idempotency key.
+
+   If it fails after the stop, nothing was switched: `docker compose start api worker` starts the old application again. `switch.sh` accepts only the database that this run restored.
 
    The loss (every write after the dump) is part of what the owner decides. After the yes:
 

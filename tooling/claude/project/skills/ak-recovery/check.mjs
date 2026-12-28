@@ -26,17 +26,19 @@ const files = Object.fromEntries(SCRIPTS.map((name) => [name, read(`tooling/clau
 const TARGETS = { 'verify.sh': '-d "$POSTGRES_DB"', 'restore.sh': '-d "$1"\' sh "$new"' };
 /** What must stand in a script, so that it refuses and never goes on after a failure. */
 const GUARDS = {
-  'stack.sh': ['set -euo pipefail', 'require_same_settings()'],
-  'backup.sh': ['set -euo pipefail', 'mktemp -d "$root/', 'is inside the project'],
+  'stack.sh': ['set -euo pipefail', 'require_same_settings()', '[ -f compose.yaml ] || die'],
+  'backup.sh': ['set -euo pipefail', 'mktemp -d "$root/', 'is inside the project', '[ ! -e "$above/.git" ] || die'],
   'verify.sh': [
     'set -euo pipefail', '[ "$drill" != "$(project)" ]', 'for kind in "ps -a" "volume ls" "network ls"', 'name=^${drill}_',
     'export COMPOSE_PROJECT_NAME="$drill"', 'diff "$folder/counts.source" "$counts" || die', 'up -d --build --wait api\n',
+    'rm -f -- "$folder/verified"',
   ],
   'restore.sh': [
     'set -euo pipefail', '[ -f "$folder/verified" ]', '[ "$new" != "$old" ]', '[ "$prefix" != "$old_prefix" ]',
     'SELECT 1 FROM pg_database', 'docker compose stop api worker', 'diff "$folder/counts.source" "$counts" || die',
+    'rm -f -- "$folder/restored"', 'COMMENT ON DATABASE',
   ],
-  'switch.sh': ['set -euo pipefail', '"--owner-said-yes"', '"$new $prefix"'],
+  'switch.sh': ['set -euo pipefail', '"--owner-said-yes"', '= "$new $prefix $(project)" ]', '[ "$held" = "ak-restore:$token" ]'],
 };
 
 const problems = (set) => {
@@ -51,7 +53,12 @@ const problems = (set) => {
       }
       if (!TARGETS[name] || !line.includes(TARGETS[name])) found.push(`${name}: a restore into a target that was not proven free`);
     }
-    for (const word of GUARDS[name] ?? []) if (!text.includes(word)) found.push(`${name} no longer holds: ${word.trim()}`);
+    // A guard that stands in a comment only does nothing.
+    const code = text.split('\n').filter((line) => !line.trimStart().startsWith('#')).join('\n');
+    for (const word of GUARDS[name] ?? []) if (!code.includes(word)) found.push(`${name} no longer holds: ${word.trim()}`);
+    if (name === 'restore.sh' && !(code.indexOf('rm -f -- "$folder/restored"') < code.indexOf('docker compose stop api worker'))) {
+      found.push(`${name}: the old mark is not removed before the first change`);
+    }
     // Nothing overwrites or deletes; the one removal is that of the drill which this run made, and only on request.
     const commands = name === 'SKILL.md' ? [...text.matchAll(/```bash\n([\s\S]*?)```/g)].map((m) => m[1]).join('\n') : text;
     for (const line of commands.split('\n')) {
@@ -81,6 +88,12 @@ const broken = {
   'a restore that cleans': ['restore.sh', 'pg_restore --exit-on-error', 'pg_restore --clean --exit-on-error'],
   'the skill removes volumes': ['SKILL.md', 'bash .claude/skills/ak-recovery/backup.sh\n', 'docker compose down --volumes\n'],
   'a switch without a yes': ['switch.sh', '"--owner-said-yes"', '""'],
+  'the stop of API and worker commented out': ['restore.sh', '\ndocker compose stop api worker', '\n# docker compose stop api worker'],
+  'the mark of an earlier recovery stays': ['restore.sh', 'rm -f -- "$folder/restored"\n', ''],
+  'the switch does not look into the database': ['switch.sh', '[ "$held" = "ak-restore:$token" ]', 'true'],
+  'the switch takes the mark of another stack': ['switch.sh', '"$new $prefix $(project)"', '"$new $prefix $marked_project"'],
+  'a backup into a Git tree': ['backup.sh', '[ ! -e "$above/.git" ] || die', 'true || die'],
+  'a run from a subfolder': ['stack.sh', '[ -f compose.yaml ] || die', 'true || die'],
 };
 for (const [label, [name, from, to]] of Object.entries(broken)) {
   if (!files[name].includes(from)) found.push(`the case "${label}" no longer applies`);

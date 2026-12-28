@@ -24,6 +24,8 @@ done
 counts="$(mktemp "$folder/counts.restored.XXXXXX")"
 export COMPOSE_PROJECT_NAME="$drill"
 trap 'docker compose stop >/dev/null 2>&1 || true' EXIT
+# The mark of an earlier drill goes before this one starts: after a failed drill the dump does not count as proven.
+rm -f -- "$folder/verified"
 docker compose up -d --wait postgres
 database="$(running_setting postgres POSTGRES_DB)"
 [ "$(owner_psql "$database" -At -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" = 0 ] || die "the drill database is not empty"

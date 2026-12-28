@@ -3,6 +3,7 @@
 # restarted. It never writes over an earlier one. Run from the root of the project:
 #   bash .claude/skills/ak-operations/save-logs.sh
 set -euo pipefail
+. "$(cd "$(dirname "$0")" && pwd)/../ak-recovery/stack.sh"
 umask 077
 
 [ -n "$(docker compose ps -a -q api)" ] || { echo "refused: this folder and shell have no api container; check COMPOSE_PROJECT_NAME" >&2; exit 1; }
