@@ -63,7 +63,7 @@
       "effort": "H",
       "check": "`claude --version` and the stored answers of each test run stand in the document, each point with yes or no.",
       "done": "every point has a tested answer, or the fallback of the risk list is chosen and written down.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T4",
@@ -104,7 +104,7 @@
       "effort": "H",
       "check": "`node tooling/skills/check-all.mjs` finds no fault in this skill.",
       "done": "one fresh review has no blocker or major finding open.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T6",
@@ -954,7 +954,7 @@
       "effort": "H",
       "check": "`node tooling/skills/check-all.mjs` finds no fault in this skill; the test page passes in Arabic and English, at phone and laptop width, with reduced motion and with WebGL off.",
       "done": "one fresh review has no blocker or major finding open.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T42",

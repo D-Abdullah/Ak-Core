@@ -153,7 +153,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: 249 IDs are placed once each.
 
 ### T3 Test how quiet skills behave
-- status: running
+- status: done
 - needs: T1
 - by: agent, strongest model, high
 - files: `docs/standards/skills-loading.md` (new)
@@ -175,7 +175,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: one command gives both results and their cost.
 
 ### T5 Write ak-luxury-finish
-- status: planned
+- status: running
 - needs: T2, T3
 - by: agent, strongest model, high
 - files: `tooling/claude/project/skills/ak-luxury-finish/`
@@ -489,7 +489,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - by: orchestrator, high; two separate reviewers
 - files: `docs/change-requests/CR-053-owner.patch`, `docs/change-requests/CR-053-owner-block.md`
 - purpose: guards BL-066, BL-067, BL-069; quiet skills; workflow of AK-Core; CR-034 settings; rule 10 of `AGENTS.md` (answers in English) and its count of catalog entries (273 instead of 266).
-- steps: write the patch; remove the ten `Write(...)` entries that never match; add a row with the exact name of every quiet skill to "Tool routing" of `CLAUDE.md`, `ak-scroll-world` and `ak-motion-3d` included, because T3 proved that a quiet skill opens only when something names it; test all of it in a throwaway clone, with new cases that allow and refuse; the block stops at the first error.
+- steps: write the patch; remove the ten `Write(...)` entries that never match; add a row with the exact name of every quiet skill to "Tool routing" of `CLAUDE.md`, `ak-scroll-world` and `ak-motion-3d` included, because T3 showed that a quiet skill opens when something names it, and it did not open from its topic alone; test all of it in a throwaway clone, with new cases that allow and refuse; the block stops at the first error.
 - interfaces: the owner runs it on the branch before T40.
 - check: `.claude/hooks/tests/test-hooks.sh` passes in the clone; every old refusal still refuses.
 - done when: both reviewers have no blocker and the owner has the block.
@@ -582,7 +582,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 
 ### T41 Write ak-motion-3d
-- status: planned
+- status: running
 - needs: T2, T3
 - by: agent, strongest model, high
 - files: `tooling/claude/project/skills/ak-motion-3d/`
