@@ -1016,7 +1016,8 @@ const unusedTokens: { name: string; reason: string }[] = []; const unusedFails: 
 // ───────────────────────── domain-terms gate (1.0.0 content pass, CONFLICT-PREP-023; owner 2026-12-13): the term lists and matcher live in
 // checks.ts (domainTermHits). Scope (content round 2, DTC-03): component cards (template source and built preview) and READMEs, foundations,
 // exports, source templates, README.md, design-system.json, qa/aria snapshots, platforms/ (sources and manifests; lock files and node_modules are
-// third-party data and are not scanned) and, when present beside this folder, tooling/claude/claudeai/ (the claude.ai skill).
+// third-party data and are not scanned) and, when present beside this folder, tooling/claude/claudeai/ (the upload guide of claude.ai) and
+// tooling/claude/project/skills/ak-default-documents/ (the skill that is uploaded there).
 // Allowed only in history: governance/ (changelog, migration notes, history) and source/templates/gov.md.tpl. No allowlist of hits.
 const domainFails: string[] = [];
 const domainTermHits = 'off' in SET.domainWords ? () => [] : domainMatcher(SET.domainWords);

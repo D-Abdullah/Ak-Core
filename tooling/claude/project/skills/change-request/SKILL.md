@@ -33,9 +33,9 @@ There are three ends, and only the last changes anything approved. The session t
 
 **Refused:** write `status: refused`, the date and, in English, what the owner said and why. Remove the `- open:` line. Nothing is applied and the approved text stays as it is. Stop.
 
-**Approved:** only from words that the owner really wrote. An agent never writes an approval that nobody gave.
+**Approved:** only from words that the owner really wrote. An agent never writes an approval that nobody gave. A yes to one part: cut the proposed text to that part, and only that is approved, in the owner's words; the rest becomes a change request of its own and stays open.
 
-1. Write `status: approved`, the date and the owner's words in English (say so when you translated them). Do not write a `- approved:` line: that form is for the plan, and the plan check refuses an unknown name.
+1. Write `status: approved`, the date and the owner's words in English (say so when you translated them). Do not write a `- approved:` line: the plan check takes that line only for the master plan, a round, a phase, a feature or a draft, so the yes to a change request stands in its section.
 2. Apply exactly the approved text, nothing more. A dropped requirement keeps its ID with the status `retired`; the ID is never used again.
 3. Remove the `- open:` line, then run the checks: `node scripts/docs/check.mjs` and `node scripts/docs/trace.mjs`. In a project made from the template the plan too: `node scripts/plan/check.mjs`.
 4. Only after the checks passed, set `status: applied` and name the commit. A failed check: it stays `approved`, and you report what failed.

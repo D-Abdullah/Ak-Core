@@ -21,7 +21,8 @@ if (!/^ {2}tools:$/m.test(read('tooling/copy/skeleton/infra/docker/compose.local
 if (!read('tooling/copy/skeleton/infra/docker/Dockerfile').includes('CMD ["pnpm", "verify"]')) found.push('the tools run is no longer pnpm verify');
 if (!read('tooling/copy/edition/files/.claude/hooks/protected-paths.conf').includes('ai/evidence/')) found.push('ai/evidence/ is no longer protected in a copy');
 const skill = read('.claude/skills/evidence-capture/SKILL.md');
-for (const words of ['**Decide before the run**', 'do not store or show its output', 'that the output is not stored and why', 'Never open a log to clean a secret out of it']) {
+for (const words of ['**Decide before the run**', 'do not store or show its output', 'that the output is not stored and why', 'Never open a log to clean a secret out of it',
+  'write it without secret values', 'without that number a test run is not `VERIFIED`']) {
   if (!skill.includes(words)) found.push(`the skill no longer says: ${words}`);
 }
 

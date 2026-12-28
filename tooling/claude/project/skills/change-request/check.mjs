@@ -22,7 +22,8 @@ if (!read('tooling/copy/scripts/plan/rules.mjs').includes('invented approval')) 
 for (const path of ['tooling/copy/scripts/docs/trace.mjs', 'tooling/copy/scripts/plan/check.mjs']) if (!existsSync(new URL(path, repo))) found.push(`gone: ${path}`);
 const skill = read('.claude/skills/change-request/SKILL.md');
 for (const words of ['**No clear answer**', 'nothing is applied. Ask again.', '**Refused:**', 'Nothing is applied and the approved text stays as it is. Stop.',
-  'only from words that the owner really wrote', 'An agent never writes an approval that nobody gave.', 'Only after the checks passed, set `status: applied`']) {
+  'only from words that the owner really wrote', 'An agent never writes an approval that nobody gave.', 'Only after the checks passed, set `status: applied`',
+  'cut the proposed text to that part, and only that is approved', 'the rest becomes a change request of its own and stays open']) {
   if (!skill.includes(words)) found.push(`the skill no longer says: ${words}`);
 }
 
