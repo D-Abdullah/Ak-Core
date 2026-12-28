@@ -504,7 +504,7 @@
       "effort": "M",
       "check": "`node tooling/validators/scan-secrets.mjs` exits 0; each pinned tool has a stored trial with command and result.",
       "done": "each of the twelve is pinned or refused with a reason.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T23",

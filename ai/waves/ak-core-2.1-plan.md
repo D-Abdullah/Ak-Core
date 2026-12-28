@@ -365,7 +365,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: every row has a status word from catalog 1.2 and a reason.
 
 ### T22 Try the useful tools and pin what passes
-- status: running
+- status: done
 - needs: T21, T27
 - by: two agents, sonnet medium
 - files: `tooling/tools/` (new), `.mcp.json`, `tooling/claude/global/plugins.lock.json` (the servers of `.mcp.json`), one sentence in `tooling/claude/project/skills/ak-angular/SKILL.md`, `tooling/copy/skeleton/package.json`, `tooling/copy/skeleton/pnpm-lock.yaml`
