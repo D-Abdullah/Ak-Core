@@ -11,7 +11,7 @@ disable-model-invocation: true
 
 ## 1. Is there a staging? Without one, stop
 
-A new copy has **none**: one local stack, no deploy command, no workflow and images for development, and the template was never tried on a hosted database. The project must have written down, in `docs/13-operations/`:
+A new copy has **none**: one local stack, no deploy command, no deploy workflow and images for development, and the template was never tried on a hosted database. The project must have written down, in `docs/13-operations/`:
 
 | Needed | |
 |---|---|

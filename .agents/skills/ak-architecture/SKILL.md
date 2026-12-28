@@ -25,7 +25,7 @@ Read what exists first: `docs/06-architecture/adr/README.md` (what is already de
 
 - Versions come from the `package.json` files, the Dockerfile and the compose file, exact, with the date read. Never "latest", never from memory.
 - A module row names a folder under `libs/domain` that exists, or says `PLANNED`.
-- A copy has no CI workflow and no production setup. Write them as open, not as existing.
+- A copy has checks on GitHub that have not run there yet, and no deploy job and no production setup. Write these as open, not as existing.
 - A choice without a way back links its ADR. A requirement without a module or a test stays listed as open.
 
 ## What a green lint does not prove

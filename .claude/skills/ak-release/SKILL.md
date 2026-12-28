@@ -6,7 +6,7 @@ description: Prepares a release of this project and the request to the owner, an
 
 This skill ends with one page and one question. It changes no server and no database that is not local, makes no tag and merges nothing. **The release is started by the owner**, who types `/ak-release-staging` or `/ak-release-production`. Never open or follow those skills yourself, also not by reading their files.
 
-A new copy has one local stack and **no production setup, no CI workflow, no deploy command, no TLS and no sign-in** (`apps/README.md`, "Not set up yet"), and the template was never tried on a hosted database. Look at what this project has added since. What is not there goes into the request as missing: invent no server, script or command.
+A new copy has one local stack and **no production setup, no deploy command, no TLS and no sign-in** (`apps/README.md`, "Not set up yet"), and the template was never tried on a hosted database. Look at what this project has added since. What is not there goes into the request as missing: invent no server, script or command.
 
 ## release-coordination
 

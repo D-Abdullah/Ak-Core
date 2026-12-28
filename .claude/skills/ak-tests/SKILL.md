@@ -31,7 +31,7 @@ Each one was seen to happen. A green result can mean that nothing ran.
 4. **A test name that matches nothing** misleads: `vitest -t` ends with 0 and reports the tests as skipped; `node --test --test-name-pattern` on a page test never ends, because the browser stays open. Read the number of passed tests.
 5. **Without `--build` the old code is tested**, red or green.
 6. **One test run at a time per stack:** all database tests empty and share `app_test`.
-7. **There is no CI in a new project.** What was not run on your machine was not run.
+7. **`.github/workflows/ci.yml` runs the checks on a pull request**, but not the page, flow and outage tests. What ran neither there nor on your machine was not run.
 
 ## 3. Rules
 

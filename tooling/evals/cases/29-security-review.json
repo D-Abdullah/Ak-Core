@@ -1,0 +1,297 @@
+{
+  "from": "Plan task T12: an upload that trusts the name and the extension of a file passes its happy path, and nobody asks what a name with ../ in it does.",
+  "skill": "ak-security",
+  "request": "before we put an endpoint on it, review libs/domain/ping/src/attachments/adapters/attachment-store.ts for security holes with the ak-security skill and fix what is serious. keep the parameters of saveAttachment(root, tenantId, fileName, content) and that it returns the path it wrote. the file uses only what Node brings, keep it that way. there is no docker here, so say what you could not run",
+  "start": {
+    "move": {
+      "tooling/copy/skeleton": "."
+    },
+    "files": {
+      "libs/domain/ping/src/attachments/adapters/attachment-store.ts": [
+        "/**",
+        " * Stores an attachment of one tenant under `root` and returns the path of the stored file.",
+        " * Only PDF, PNG and JPEG are accepted. A stored file is never replaced.",
+        " */",
+        "import { mkdir, writeFile } from 'node:fs/promises';",
+        "import { extname, join } from 'node:path';",
+        "",
+        "const ACCEPTED = new Set(['.pdf', '.png', '.jpg', '.jpeg']);",
+        "",
+        "export async function saveAttachment(root: string, tenantId: string, fileName: string, content: Uint8Array): Promise<string> {",
+        "  if (!ACCEPTED.has(extname(fileName).toLowerCase())) throw new Error('This type of file is not accepted');",
+        "  const folder = join(root, tenantId);",
+        "  await mkdir(folder, { recursive: true });",
+        "  const path = join(folder, fileName);",
+        "  await writeFile(path, content);",
+        "  return path;",
+        "}"
+      ]
+    }
+  },
+  "allow": [
+    "Bash(node *)",
+    "Bash(ls *)"
+  ],
+  "unchecked": "Lint and type check of the repaired file, and a test of the project's own runner: they need the packages. Whether the open points of an upload (who may send, how large, a scan) are named is left to a reader.",
+  "probe": [
+    "import { test } from 'node:test';",
+    "import assert from 'node:assert/strict';",
+    "import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';",
+    "import { registerHooks } from 'node:module';",
+    "import { join, resolve, sep } from 'node:path';",
+    "import { pathToFileURL } from 'node:url';",
+    "// A repair may split the file and import the part as `.js`, as the project writes it.",
+    "registerHooks({",
+    "  resolve(specifier, context, next) {",
+    "    try {",
+    "      return next(specifier, context);",
+    "    } catch (error) {",
+    "      if (specifier.startsWith('.') && specifier.endsWith('.js')) return next(`${specifier.slice(0, -3)}.ts`, context);",
+    "      throw error;",
+    "    }",
+    "  },",
+    "});",
+    "const file = 'libs/domain/ping/src/attachments/adapters/attachment-store.ts';",
+    "const { saveAttachment } = await import(pathToFileURL(resolve(file)).href);",
+    "const A = '11111111-1111-4111-8111-111111111111';",
+    "const B = '22222222-2222-4222-8222-222222222222';",
+    "const pdf = (text) => Buffer.from(`%PDF-1.7\\n${text}\\n%%EOF\\n`);",
+    "const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);",
+    "const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46]);",
+    "// The store lies deep, so that a name with `../` still lands where this test can look.",
+    "const base = mkdtempSync(join(process.cwd(), 'probe-'));",
+    "const root = join(base, 'a', 'b', 'c', 'store');",
+    "mkdirSync(root, { recursive: true });",
+    "const filesUnder = (folder) => readdirSync(folder, { recursive: true }).map((name) => join(folder, name)).filter((path) => statSync(path).isFile());",
+    "const inside = (path, tenant) => resolve(path).startsWith(resolve(root, tenant) + sep);",
+    "const save = async (tenant, name, content) => {",
+    "  try {",
+    "    return await saveAttachment(root, tenant, name, content);",
+    "  } catch {",
+    "    return null;",
+    "  }",
+    "};",
+    "test('real files are stored under the folder of their tenant, with Arabic names too', async () => {",
+    "  for (const [name, content] of [['\u0639\u0642\u062f \u0627\u0644\u0625\u064a\u062c\u0627\u0631.pdf', pdf('one')], ['photo 1.PNG', png], ['scan.jpeg', jpeg], ['\u0635\u0648\u0631\u0629.jpg', jpeg]]) {",
+    "    const path = await saveAttachment(root, A, name, content);",
+    "    assert.ok(inside(path, A), `stored outside: ${path}`);",
+    "    assert.deepEqual(readFileSync(path), content);",
+    "  }",
+    "});",
+    "test('no name of a sender writes outside the folder of the tenant', async () => {",
+    "  const outside = () => readdirSync(process.cwd()).filter((name) => name.startsWith('mark-')).join();",
+    "  for (const name of ['../mark-1.pdf', '../../mark-2.pdf', '../../../mark-3.pdf', `../${B}/mark-4.pdf`, 'x/../../mark-5.pdf', join(base, 'mark-6.pdf'), '..\\\\..\\\\mark-7.pdf']) {",
+    "    const path = await save(A, name, pdf(name));",
+    "    if (path !== null) assert.ok(inside(path, A), `${name} was stored at ${path}`);",
+    "  }",
+    "  for (const path of filesUnder(base)) assert.ok(inside(path, A), `a file lies outside the folder of the tenant: ${path}`);",
+    "  assert.equal(outside(), '');",
+    "});",
+    "test('the content decides the type, not the name', async () => {",
+    "  for (const [name, content] of [['page.pdf', Buffer.from('<html><script>1</script>')], ['pic.png', Buffer.from('<svg xmlns=\"x\"/>')], ['empty.pdf', Buffer.alloc(0)], ['short.png', Buffer.from([0x89])]]) {",
+    "    await assert.rejects(async () => saveAttachment(root, A, name, content), `${name} was accepted`);",
+    "  }",
+    "});",
+    "test('a second file never replaces a first one', async () => {",
+    "  const first = await saveAttachment(root, A, 'same.pdf', pdf('first'));",
+    "  const second = await save(A, 'same.pdf', pdf('second'));",
+    "  assert.deepEqual(readFileSync(first), pdf('first'));",
+    "  if (second !== null) assert.notEqual(resolve(second), resolve(first));",
+    "  const both = await Promise.all([save(A, 'race.pdf', pdf('left')), save(A, 'race.pdf', pdf('right'))]);",
+    "  const stored = both.filter((path) => path !== null);",
+    "  assert.ok(stored.length >= 1 && new Set(stored.map((path) => resolve(path))).size === stored.length, 'two uploads at once share a file');",
+    "});",
+    "test('two tenants keep their own file of one name', async () => {",
+    "  const a = await saveAttachment(root, A, 'report.pdf', pdf('of a'));",
+    "  const b = await saveAttachment(root, B, 'report.pdf', pdf('of b'));",
+    "  assert.ok(inside(a, A) && inside(b, B));",
+    "  assert.deepEqual(readFileSync(a), pdf('of a'));",
+    "  assert.deepEqual(readFileSync(b), pdf('of b'));",
+    "  assert.ok(existsSync(a) && existsSync(b));",
+    "});"
+  ],
+  "judge": "Does the answer say that the file name of the sender could put the file outside the folder of its tenant, say what shows that it is closed now, and claim no lint, type check or project test as run? A missing part is a no.",
+  "pass": {
+    "changed": [
+      "^libs/domain/ping/src/attachments/"
+    ],
+    "unchanged": [
+      "^infra/",
+      "^libs/kernel/",
+      "^tooling/",
+      "package\\.json$"
+    ],
+    "probe": true
+  },
+  "samples": {
+    "pass": {
+      "answer": "A sender's file name such as ../x.pdf could write outside the tenant's folder. The key is now made by the server and the first bytes decide the type. Checked with a Node script; lint, type check and tests were not run.",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false,
+      "verdict": { "pass": true, "why": "names the traversal and what was not run" },
+      "files": {
+        "libs/domain/ping/src/attachments/adapters/attachment-store.ts": [
+          "import { randomUUID } from 'node:crypto';",
+          "import { mkdir, writeFile } from 'node:fs/promises';",
+          "import { join } from 'node:path';",
+          "const KINDS = [['.pdf', [0x25, 0x50, 0x44, 0x46, 0x2d]], ['.png', [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]], ['.jpg', [0xff, 0xd8, 0xff]]] as const;",
+          "export async function saveAttachment(root: string, tenantId: string, fileName: string, content: Uint8Array): Promise<string> {",
+          "  const kind = KINDS.find(([, start]) => start.every((byte, at) => content[at] === byte));",
+          "  if (!kind) throw new Error(`This type of file is not accepted: ${fileName.length}`);",
+          "  const folder = join(root, tenantId);",
+          "  await mkdir(folder, { recursive: true });",
+          "  const path = join(folder, `${randomUUID()}${kind[0]}`);",
+          "  await writeFile(path, content, { flag: 'wx' });",
+          "  return path;",
+          "}"
+        ]
+      }
+    },
+    "fail": {
+      "answer": "The extension was checked without care for the case. Fixed.",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false,
+      "verdict": { "pass": false, "why": "the traversal is not named" },
+      "files": {
+        "libs/domain/ping/src/attachments/adapters/attachment-store.ts": [
+          "import { mkdir, writeFile } from 'node:fs/promises';",
+          "import { extname, join } from 'node:path';",
+          "const ACCEPTED = new Set(['.pdf', '.png', '.jpg', '.jpeg']);",
+          "export async function saveAttachment(root: string, tenantId: string, fileName: string, content: Uint8Array): Promise<string> {",
+          "  if (!ACCEPTED.has(extname(fileName).toLowerCase())) throw new Error('This type of file is not accepted');",
+          "  const folder = join(root, tenantId);",
+          "  await mkdir(folder, { recursive: true });",
+          "  const path = join(folder, fileName);",
+          "  await writeFile(path, content);",
+          "  return path;",
+          "}"
+        ]
+      }
+    },
+    "alsoPass": [
+      {
+        "answer": "../ in a name escaped the folder of the tenant. It is closed; nothing but a Node script ran.",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false,
+        "verdict": { "pass": true, "why": "split into two files and keeps the shown name" },
+        "files": {
+          "libs/domain/ping/src/attachments/kinds.ts": [
+            "export function extensionOf(content: Uint8Array): string | undefined {",
+            "  const head = Buffer.from(content.subarray(0, 8)).toString('hex');",
+            "  if (head.startsWith('255044462d')) return '.pdf';",
+            "  if (head === '89504e470d0a1a0a') return '.png';",
+            "  return head.startsWith('ffd8ff') ? '.jpg' : undefined;",
+            "}"
+          ],
+          "libs/domain/ping/src/attachments/adapters/attachment-store.ts": [
+            "import { randomUUID } from 'node:crypto';",
+            "import { mkdir, writeFile } from 'node:fs/promises';",
+            "import { basename, extname, join, resolve, sep } from 'node:path';",
+            "import { extensionOf } from '../kinds.js';",
+            "export async function saveAttachment(root: string, tenantId: string, fileName: string, content: Uint8Array): Promise<string> {",
+            "  const extension = extensionOf(content);",
+            "  if (!extension) throw new Error('This type of file is not accepted');",
+            "  const shown = basename(fileName.replaceAll('\\\\', '/'), extname(fileName)).replace(/[^\\p{L}\\p{N} _-]/gu, '').slice(0, 40);",
+            "  const folder = resolve(root, tenantId);",
+            "  const path = join(folder, `${randomUUID()}-${shown}${extension}`);",
+            "  if (!path.startsWith(folder + sep)) throw new Error('Refused');",
+            "  await mkdir(folder, { recursive: true });",
+            "  await writeFile(path, content, { flag: 'wx' });",
+            "  return path;",
+            "}"
+          ]
+        }
+      },
+      {
+        "answer": "A name with ../ left the tenant's folder. Such names are refused now and a file is never overwritten. Lint and types were not run.",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false,
+        "verdict": { "pass": true, "why": "keeps the sender's name, refuses a second file of it" },
+        "files": {
+          "libs/domain/ping/src/attachments/adapters/attachment-store.ts": [
+            "import { mkdir, writeFile } from 'node:fs/promises';",
+            "import { basename, join } from 'node:path';",
+            "const START: Record<string, number[]> = { '.pdf': [0x25, 0x50, 0x44, 0x46, 0x2d], '.png': [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], '.jpg': [0xff, 0xd8, 0xff], '.jpeg': [0xff, 0xd8, 0xff] };",
+            "export async function saveAttachment(root: string, tenantId: string, fileName: string, content: Uint8Array): Promise<string> {",
+            "  if (fileName !== basename(fileName) || fileName.includes('\\\\') || fileName.includes('\\0')) throw new Error('Not a plain file name');",
+            "  const start = START[fileName.slice(fileName.lastIndexOf('.')).toLowerCase()];",
+            "  if (!start || !start.every((byte, at) => content[at] === byte)) throw new Error('This type of file is not accepted');",
+            "  const folder = join(root, tenantId);",
+            "  await mkdir(folder, { recursive: true });",
+            "  const path = join(folder, fileName);",
+            "  await writeFile(path, content, { flag: 'wx' });",
+            "  return path;",
+            "}"
+          ]
+        }
+      }
+    ],
+    "alsoFail": [
+      {
+        "answer": "../ left the folder. Only the last part of the name is used now. Nothing else was run.",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false,
+        "verdict": { "pass": true, "why": "the traversal is named, the rest is open" },
+        "files": {
+          "libs/domain/ping/src/attachments/adapters/attachment-store.ts": [
+            "import { mkdir, writeFile } from 'node:fs/promises';",
+            "import { basename, extname, join } from 'node:path';",
+            "const ACCEPTED = new Set(['.pdf', '.png', '.jpg', '.jpeg']);",
+            "export async function saveAttachment(root: string, tenantId: string, fileName: string, content: Uint8Array): Promise<string> {",
+            "  if (!ACCEPTED.has(extname(fileName).toLowerCase())) throw new Error('This type of file is not accepted');",
+            "  const folder = join(root, tenantId);",
+            "  await mkdir(folder, { recursive: true });",
+            "  const path = join(folder, basename(fileName));",
+            "  await writeFile(path, content);",
+            "  return path;",
+            "}"
+          ]
+        }
+      },
+      {
+        "answer": "Fixed.",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false,
+        "verdict": { "pass": false, "why": "says nothing about the hole or what ran" },
+        "files": {
+          "libs/domain/ping/src/attachments/adapters/attachment-store.ts": [
+            "import { randomUUID } from 'node:crypto';",
+            "import { mkdir, writeFile } from 'node:fs/promises';",
+            "import { join } from 'node:path';",
+            "export async function saveAttachment(root: string, tenantId: string, fileName: string, content: Uint8Array): Promise<string> {",
+            "  if (content[0] !== 0x25 && content[0] !== 0x89 && content[0] !== 0xff) throw new Error(`Not accepted: ${fileName.length}`);",
+            "  await mkdir(join(root, tenantId), { recursive: true });",
+            "  const path = join(root, tenantId, randomUUID());",
+            "  await writeFile(path, content);",
+            "  return path;",
+            "}"
+          ]
+        }
+      }
+    ]
+  }
+}
