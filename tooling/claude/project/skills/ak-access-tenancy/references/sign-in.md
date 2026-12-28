@@ -62,7 +62,9 @@ curl -i http://127.0.0.1:47810/api/v1/pings
 - The test in `apps/api` starts the real `ApiModule` with one more address that has no mark. A visitor gets 401 there, which proves the guard; a signed-in person gets 403, which proves that the session was read.
 - `curl` has to say 401 with `SIGN_IN_REQUIRED`. **200 means that the guard is not registered.** Then take the mark off `list` in `ping.module.ts`, build again, and see 401 once more: an address that somebody forgot is closed. Put the mark back.
 
-Tried on 2026-12-28 in a new copy, joined with the two differences: 401 with the mark and without it; a person with the role `reader` read the list with the mark and got 403 without it. The way by hand was written after the same differences and was not walked from its beginning to its end, so this proof matters most there.
+Tried on 2026-12-28 in a new copy, joined with the two differences: 401 with the mark and without it; a person with the role `reader` read the list with the mark and got 403 without it.
+
+The way by hand was walked from beginning to end on 2026-12-29, by a script that makes each change of the table, in a copy that had lines of its own in `platform.module.ts`, `context.ts` and `ping.module.ts`, so that neither difference applied: types, lint, all 297 tests, the border check and the migration guard were green, and `curl` got 401. In the same copy without the guard line in `platform.module.ts`, **types and lint were green too** and `curl` got 200; only the tests saw it: 50 failed in three files, `apps/api/src/access.test.ts` among them. Not tried: a project without the samples, and one that has changed `http.ts` or `testing.ts`, the two longest places.
 
 ## Make it yours
 
@@ -78,7 +80,7 @@ Tried on 2026-12-28 in a new copy, joined with the two differences: 401 with the
 | `ping.testkit.ts`, `stock.testkit.ts`, `switches.test.ts` | The role that signs in for the older tests: one that may do everything there |
 | `ping.tenant.test.ts` | The role of the made-up person in `HeaderTenant`. **The type check does not find this one** |
 
-By their types the other places do not compile until they know the new names; a whole renaming was not tried, so run all tests after it. Keep what the tests expect: whoever takes the place of `editor` keeps its numbers, and a third role gets a column of its own. A number that has to change is a question about the matrix, not about the test.
+By their types the other places do not compile until they know the new names. Tried on 2026-12-29 with `viewer` and `operator`: with the new names in `access.ts` alone the type check named the six other files of this table and not `ping.tenant.test.ts`; with all eight changed, everything was green, all 297 tests too. A third role and other permissions were not tried, so run all tests after the change. Keep what the tests expect: whoever takes the place of `editor` keeps its numbers, and a third role gets a column of its own. A number that has to change is a question about the matrix, not about the test.
 
 ## Why it is built like this
 

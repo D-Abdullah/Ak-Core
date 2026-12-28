@@ -127,15 +127,35 @@ A deletion is never a migration: the guard refuses `DELETE`, and a record would 
 
 ## 6. After a restore: delete again
 
-**AK-Core ships no tried function for this.** `removeListed` does not help: it also asks whether a row is still due, and in the backup the row may still wait or be in use, so the person would stay. The project writes a function of its own, before its first real deletion:
+`removeListed` does not help: it also asks whether a row is still due, and in the backup the row may still wait or be in use, so the person would stay. The service gets this method, before the first real deletion:
+
+```ts
+  /**
+   * Only after a restore, never as the normal way: deletes again what stands in the record of a deletion, all of it or
+   * nothing. It does not ask whether a row is due, because the backup may hold it in an older state.
+   */
+  async deleteAgainAfterRestore(recorded: readonly PingId[]): Promise<number> {
+    return this.dataSource.transaction(async (manager) => {
+      const pings = tenantRows(manager, PingRow);
+      let removed = 0;
+      for (let from = 0; from < recorded.length; from += CLEAN_UP_STEP) {
+        removed += await pings.remove({ id: In(recorded.slice(from, from + CLEAN_UP_STEP)) });
+      }
+      return removed;
+    });
+  }
+```
 
 1. It takes the IDs from the record of the deletion (part 5, step 5): only what was really deleted, tenant by tenant. Never the first list: rows of it that had stayed would go too.
-2. It deletes by tenant and recorded ID alone, in small steps, and asks for nothing else. Its name says that it is for after a restore, so that nobody takes it for the normal way.
-3. It compares the number of deleted rows with the number of recorded IDs. A wrong tenant gives 0 without an error. Fewer is right only for rows that the backup does not hold.
-4. Then check that none is left: look up all recorded IDs as the table owner, for all tenants, with `SET LOCAL row_security = off` as in part 5, step 2. Without that line a hosted database shows 0 although the rows are there; with it there may be an error, and then look tenant by tenant.
-5. The yes of the owner for it is part of the yes for the restore (`ak-recovery`). Tell them the number of rows before.
+2. It deletes by tenant and recorded ID alone, and asks for nothing else. No address and no job calls it.
+3. Keep the one transaction. Without it an interrupted run left 198 of 1198 recorded rows, and the next run returned 198: a number that no longer fits the record.
+4. Compare the number of deleted rows with the number of recorded IDs. A wrong tenant gives 0 without an error. Fewer is right only for rows that the backup does not hold.
+5. Then check that none is left: look up all recorded IDs as the table owner, for all tenants, with `SET LOCAL row_security = off` as in part 5, step 2. Without that line a hosted database shows 0 although the rows are there; with it there may be an error, and then look tenant by tenant.
+6. The yes of the owner for it is part of the yes for the restore (`ak-recovery`). Tell them the number of rows before.
 
-Its test uses a backup from before the deletion: the recorded rows go in whatever state the backup has them, the ones that had stayed are still there, the other tenant is unchanged. **Until the function has passed this test, a restore is not finished while recorded people are back:** nobody works with the result, and the owner hears it.
+**Until step 5 finds none, a restore is not finished while recorded people are back:** nobody works with the result, and the owner hears it.
+
+Tried on 2026-12-29 with `pg_dump` and `pg_restore` on PostgreSQL 18.7, invented rows, two tenants, 1198 recorded IDs: exactly these went, also the three that still waited in the backup. Two rows that were opened again before the yes stayed, the other tenant lost nothing, the wrong tenant and a second run deleted 0. A run that was killed in its last step, and one whose last statement was refused after 5 seconds, deleted nothing; the next run deleted all 1198. **Not tried:** several tables with foreign keys (children first, all in this one transaction), a hosted database, and millions of rows, where one transaction holds its locks for long. Run this test with your own table: a backup from before the deletion, the rows that had stayed, the other tenant, an interruption.
 
 ## 7. The test of a deletion
 
