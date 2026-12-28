@@ -29,7 +29,7 @@ The record also says who watches what (errors, waiting events, failed jobs, the 
 
 On the named commit, after its last change. **A result of another commit does not count**, also after "only a text change".
 
-**A migration comes first**, because after `up` of the new commit no old release is left to prove anything. Start the last release on a stack of its own name and port (`ak-devops`), come back to the commit in the same shell, and run `bash scripts/app/schema-first.sh` (your copy of the script of `ak-database`, with the requests that write to your tables). A first release has no old one: write that.
+**A migration comes first**, because after `up` of the new commit no old release is left to prove anything. Start the last release on a stack of its own name and port (`ak-devops`), come back to the commit in the same shell, and run your copy of `schema-first.sh` (`ak-database` says where it goes; put in the requests that write to your tables). A first release has no old one: write that.
 
 ```bash
 docker compose run --rm --build tools

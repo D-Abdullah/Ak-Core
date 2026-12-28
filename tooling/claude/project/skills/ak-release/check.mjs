@@ -126,7 +126,7 @@ export function releaseProblems({ skill, others }) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  declare([...NAMED, 'scripts/app/schema-first.sh', 'docs/14-releases/', 'docs/15-plan/DECISIONS.md']);
+  declare([...NAMED, 'docs/14-releases/', 'docs/15-plan/DECISIONS.md']);
   verdict('ak-release', releaseProblems, {
     ...Object.fromEntries(SENTENCES.map((s) => [`without "${s}"`, without(s)])),
     'ak-release opens the production skill': (f) => ({ ...f, others: [...f.others, { path: 'x.md', text: 'Next, run `ak-release-production`.' }] }),
