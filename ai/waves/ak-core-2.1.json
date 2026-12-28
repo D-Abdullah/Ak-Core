@@ -306,7 +306,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` exits 0.",
       "done": "trigger checks pass and the group review has no blocker.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T15",
@@ -374,7 +374,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` exits 0.",
       "done": "trigger checks pass and the group review has no blocker.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T18",
