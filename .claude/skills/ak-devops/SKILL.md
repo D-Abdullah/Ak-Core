@@ -4,7 +4,7 @@ description: The machinery around the program - the local Docker stack, Dockerfi
 ---
 # ak-devops: the stack, the images, the settings, the checks
 
-Read `apps/README.md` first: it owns the commands, the table of settings, the common faults and "Not set up yet". What exists is one development stack on one machine: `compose.yaml`, which includes `infra/docker/compose.local.yml`, one `infra/docker/Dockerfile` and `infra/caddy/Caddyfile.local`. There is no production setup, no TLS and no CI workflow.
+Read `apps/README.md` first: it owns the commands, the table of settings, the common faults and "Not set up yet". What exists is one development stack on one machine: `compose.yaml`, which includes `infra/docker/compose.local.yml`, one `infra/docker/Dockerfile` and `infra/caddy/Caddyfile.local`. There is no production setup, no TLS and no deploy job.
 
 **Always stops for the owner:** `docker compose down --volumes`, any other removal of a volume or of data, anything that touches production, a paid service, and a new tool or dependency.
 
@@ -45,7 +45,7 @@ A missing or wrong setting stops the process at the start and names it, never it
 
 ## ci-cd-pipeline-engineering
 
-A copy has **no workflow**: `.github/workflows/` holds only a README, and agents do not write there. Prepare the file elsewhere and let a person put it in place. Start from [ci-workflow](references/ci-workflow.md). A pipeline runs the commands of the project, not a second copy of them. A deploy job, a repository secret and a required check are the owner's.
+A copy brings two small workflows in `.github/workflows/`: the checks of the project, and the language of a pull request. They have not run on GitHub yet, and they start no application. Agents do not write there: prepare a change elsewhere and let a person put it in place. What they run, what can be added and the rules: [ci-workflow](references/ci-workflow.md). A pipeline runs the commands of the project, not a second copy of them. A deploy job, a repository secret and a required check are the owner's.
 
 ## container-supply-chain
 
@@ -58,7 +58,7 @@ To raise an image:
 
 A new **major** PostgreSQL cannot read the old volume: stop, and plan it with `ak-recovery`. The Playwright browser follows the lock file, not an image tag.
 
-Known weaknesses of packages: `docker compose run --rm --no-deps tools pnpm audit`. Of images, syft 1.58.0 (software list) and grype 0.124.0 are the tried tools. A copy has neither: the project adds them, after a yes of the owner, with the checksum of the download. Then, for each image with its digest (an image built here: `docker:<name>` instead of `registry:`):
+Known weaknesses of packages: `docker compose run --rm --build --no-deps tools pnpm audit` (`--build`, or an old lock file is checked; it sends the names and versions of the packages to the registry). Of images, syft 1.58.0 (software list) and grype 0.124.0 are the tried tools. A copy has neither: the project adds them, after a yes of the owner, with the checksum of the download. Then, for each image with its digest (an image built here: `docker:<name>` instead of `registry:`):
 
 ```bash
 SYFT_CHECK_FOR_APP_UPDATE=false syft scan 'registry:<image@digest>' -o cyclonedx-json=sbom.cdx.json

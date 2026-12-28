@@ -254,7 +254,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: trigger checks pass and the group review has no blocker.
 
 ### T12 Write ak-security and ak-agent-safety
-- status: running
+- status: done
 - needs: T7
 - by: two agents, sonnet high; two separate reviewers
 - files: `tooling/claude/project/skills/ak-security/`, `tooling/claude/project/skills/ak-agent-safety/`
@@ -387,7 +387,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker.
 
 ### T24 Sample application: refunded amounts
-- status: running
+- status: done
 - needs: T1; starts after T23, which changes the same folder
 - by: agent, sonnet high; two separate reviewers
 - files: `tooling/copy/skeleton/libs/domain/ping/src/stock/`
@@ -398,7 +398,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker.
 
 ### T25 Sample application: logs without secrets and without gaps
-- status: planned
+- status: running
 - needs: T1, T27; starts after T23, which changes files beside `redact.ts`
 - by: agent, sonnet high; two separate reviewers
 - files: `tooling/copy/skeleton/libs/contracts/platform/`, `tooling/copy/skeleton/libs/` files that hold `redact.ts`, `tooling/copy/debug-kit/`
@@ -464,7 +464,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: the pages open on a phone in the same network.
 
 ### T31 Everything a new copy is missing
-- status: running
+- status: done
 - needs: T2
 - by: two agents, sonnet medium
 - files: `tooling/copy/tree/.github/`, `tooling/copy/tree/SECURITY.md`, `tooling/copy/tree/docs/00-ak-core/`, `tooling/copy/tree/.agents/`, `tooling/validators/check-language.mjs`
@@ -475,7 +475,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: a reader without knowledge of AK-Core names the first step from the guide alone.
 
 ### T32 The setup script leaves the owner's permission mode alone
-- status: planned
+- status: done
 - needs: T18
 - by: agent, sonnet high; two separate reviewers
 - files: `tooling/claude/global/settings.baseline.json`, `tooling/install-agent-setup.sh`, `tooling/update-agent-setup.sh`, `tooling/validators/check-agent-setup.sh`, `tooling/tests/test-update-agent-setup.sh`

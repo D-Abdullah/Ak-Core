@@ -263,7 +263,7 @@
       "effort": "H",
       "check": "`node tooling/skills/check-all.mjs` exits 0; the task case of `ak-security` finds a planted fault.",
       "done": "both reviewers have no blocker.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T13",
@@ -553,7 +553,7 @@
       "effort": "H",
       "check": "`pnpm test` in the skeleton passes with the new case.",
       "done": "both reviewers have no blocker.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T25",
@@ -578,7 +578,7 @@
       "effort": "H",
       "check": "`pnpm test` in the skeleton passes, with one new case per fault that failed before.",
       "done": "both reviewers have no blocker.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T26",
@@ -721,7 +721,7 @@
       "effort": "M",
       "check": "`node --test tooling/copy/` passes; `node tooling/copy/make-copy.mjs <folder>` then `node tooling/copy/check-copy.mjs <folder>` exit 0.",
       "done": "a reader without knowledge of AK-Core names the first step from the guide alone.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T32",
@@ -745,7 +745,7 @@
       "effort": "H",
       "check": "`shellcheck` on the four scripts finds nothing new; a search for `disableBypassPermissionsMode` finds only the test that forbids it.",
       "done": "both reviewers have no blocker, and the setup tests stand in the owner block, because only the owner runs that suite.",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T33",

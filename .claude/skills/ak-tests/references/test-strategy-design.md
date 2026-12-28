@@ -15,7 +15,7 @@ A strategy here is one short page in `docs/12-quality/`: the risks of the produc
 |---|---|
 | Vitest 5.1.2 for `libs/` and `apps/api` | A test runner for Angular components |
 | `node --test` with Playwright 1.66.1 for the page, Chromium only | Firefox and WebKit, `@playwright/test` |
-| Database, queue, tenant wall, outage and migration tests of the sample | A coverage tool, a CI workflow |
+| Database, queue, tenant wall, outage and migration tests of the sample | A coverage tool, a workflow that starts the application |
 | Race and load scripts in `tooling/patterns/` | Stored pictures |
 
 Where a row of the right column is needed, propose it to the owner with its cost. Do not add it on the way.
