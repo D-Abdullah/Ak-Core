@@ -45,12 +45,12 @@ Rules that hold for every answer:
 - **The tenant is unknown until the session is found**, but the wall hides the session until the tenant is known. The way through is one row rule for the row whose hash the caller can name. [references/sign-in.md](references/sign-in.md) has it, tested, with each place in the platform that has to change.
 - **With a provider:** authorization code flow with PKCE, run by the API; `state` and `nonce` checked; the redirect address compared exactly. A person is `iss` and `sub` together, never the e-mail address: a provider may give it to somebody else. The tokens stay in the API.
 - **With own passwords:** Argon2id from `node:crypto` (in the pinned Node, no package), at least 19 MiB, 2 passes, 1 lane. The same answer and the same work for "unknown person" and "wrong password". Limits for each account and for each address, counted in Valkey: the limiter of the log address counts in one process only.
-- **A new session ID at each sign-in**, and no old one after a change of rights: `changeMember` ends every session of a person in the transaction that changes their role, removes them or takes them back. Sign-out ends the rows, not only the cookie. Tokens and passwords are stored as a hash and stand in no log. The API writes the path of each request into its log, so the token of an invitation never stands in a path: it goes behind `#` in the link and in the body of the request.
+- **A new session ID at each sign-in**, and no old one after a change of rights: `changeMember` ends every session of a person in the transaction that changes their role, removes them or takes them back. The limit: a session whose opening is not yet committed survives; after a change of the role it works with the new role, after a removal it stays closed (401). Sign-out ends the rows, not only the cookie. Tokens and passwords are stored as a hash and stand in no log. The API writes the path of each request into its log, so the token of an invitation never stands in a path: it goes behind `#` in the link and in the body of the request.
 
 ## 4. authorization-rbac-abac
 
 1. **The matrix first**, in `docs/11-security/`: one row for each address, job and page, one column for each role, visitors included, no empty cell. The owner confirms it. An open cell is "refused" and goes to the owner.
-2. **Closed by default.** One global guard; each address names one permission, `<module>.<thing>.<action>`, or says that it is public. An address without a mark is refused, so a forgotten mark shows at the first try and not in an incident. One mark, on the method: one on the class would also open the method that somebody adds next year, and with two marks the API does not start. `apps/api/src/access.test.ts` lists what the running API answers, and fails for an address without a mark or without a row.
+2. **Closed by default.** One global guard; each address names one permission, `<module>.<thing>.<action>`, or says that it is public. An address without a mark is refused, so a forgotten mark shows at the first try and not in an incident. One mark, on the method: one on the class would also open the method that somebody adds next year, and with two marks the API does not start. `apps/api/src/access.test.ts` lists what the running API answers, and fails for an address without a mark or without a row. It does not see an address that is added in `apps/api/src/main.ts`, the usual place for API docs, and the guard does not stop it: register it in a module, or look at `main.ts` by hand in the review.
 3. **Code asks for a permission, never for a role.** `role === 'admin'` in a service is a fault: the second admin-like role breaks it.
 4. **The rule for one row belongs in the query, not after it:** `tenantRows(manager, NoteRow).one({ id, authorId: currentActor().id })`. Nothing found is `NOT_FOUND`, the same for "not yours", "of another company" and "never existed". `NOT_ALLOWED` (403) is only for an action that the role never has.
 5. **The server decides each time.** A hidden button or a closed page is help for the reader and no protection. A field that a role may not see is left out of the answer by the server.
@@ -78,13 +78,13 @@ Rules that hold for every answer:
 
 ## 6. Safe order of building
 
-Each step is a slice with its test. Nothing is reachable from outside before step 3 is done, and **it is not ready for real customers before step 6**.
+Each step is a slice with its test. Nothing is reachable from outside before step 3 is done and HTTPS stands in front of it, and **it is not ready for real customers before step 6**.
 
 1. The answers of section 3 as ADR, and the matrix, confirmed by the owner.
 2. Members, sessions, the caller of a request, and the guard with a mark on every address: [references/sign-in.md](references/sign-in.md), with its proof that guard and sessions are in use.
 3. Sign-in and sign-out with their limits. In the same slice the checks of the project sign in too, or they fail with 401: `flow-test.sh`, `outage-test.sh`, `page.test.mjs`, the race and load tests.
 4. The pages: a decision for each, sign-in, "not allowed", "session ended". 5. Invitations, other roles, removing a person.
-6. Before the first real customer: HTTPS, a second factor for admins, an end for unused sessions. 7. Support access, only when it was decided.
+6. Before the first real customer: a second factor for admins, an end for unused sessions. 7. Support access, only when it was decided.
 
 ## 7. Check
 

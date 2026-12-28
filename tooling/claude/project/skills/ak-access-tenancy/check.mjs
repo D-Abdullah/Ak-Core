@@ -17,7 +17,7 @@ const ASSETS = 'tooling/claude/project/skills/ak-access-tenancy/assets/';
 const HOMES = [SKELETON, 'tooling/copy/tree/', 'tooling/copy/'];
 const HERE = [
   'apps/README.md', 'apps/', 'libs/domain', 'libs/kernel', 'libs/kernel/backend/platform/README.md', 'apps/api/src/tenant-tables.test.ts',
-  'docs/11-security/', 'libs/domain/ping/src/ping.tenant.test.ts',
+  'docs/11-security/', 'libs/domain/ping/src/ping.tenant.test.ts', 'apps/api/src/main.ts',
 ];
 for (const path of HERE) MAY_BE_MISSING.add(path);
 MAY_BE_MISSING.add('apps/api/src/access.test.ts'); // comes with the example

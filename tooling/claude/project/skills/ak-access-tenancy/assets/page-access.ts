@@ -27,6 +27,8 @@ const decide: CanActivateChildFn = async (route, state) => {
 
   const router = inject(Router);
   const me = await inject(ASK_ME)();
+  // The sign-in page follows `next` only to a path of the own application: it starts with one slash, and no second
+  // slash, backslash, tab or line break follows it. Otherwise that page is an open redirect.
   if (!me) return router.createUrlTree(['/sign-in'], { queryParams: { next: state.url } });
   const open = access === 'signed-in' || (access !== undefined && me.permissions.includes(access.needs));
   return open || router.createUrlTree(['/not-allowed']);

@@ -135,9 +135,10 @@ export async function endSessions(manager: EntityManager, memberId: string): Pro
 
 /**
  * Gives a member of the current tenant another role, removes them or takes them back, and ends their sessions in
- * the same transaction: a cookie that was stolen before does not come back with the person. Says whether there is
- * such a member. It checks no right: the address that calls it does, and until there is one the application has
- * no right to change `members`.
+ * the same transaction: a cookie that was stolen before does not come back with the person. The limit: a session
+ * whose opening is not yet committed survives; after a change of the role it works with the new role, after a
+ * removal it stays closed (401). Says whether there is such a member. It checks no right: the address that calls it
+ * does, and until there is one the application has no right to change `members`.
  */
 export async function changeMember(manager: EntityManager, memberId: string, change: { role?: Role; active?: boolean }): Promise<boolean> {
   const { tenantId } = currentContext();

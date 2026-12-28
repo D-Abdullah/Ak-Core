@@ -83,7 +83,7 @@ By their types the other places do not compile until they know the new names; a 
 ## Why it is built like this
 
 - **The session is found before the tenant is known.** `sessions` has a `tenant_id` and stands behind the wall. The row rule `session_opens` shows, for reading, the one row whose hash was set with `set_config` for this transaction. Whoever has no token names no hash. Do not leave `tenant_id` out of the table, and do not reach for a function with the rights of the owner: a test of the project refuses both.
-- **A removed person is hidden at once, and their sessions are ended.** `active = false` alone only hides them: a person who comes back within the life of a session would bring a stolen cookie back too. So a role or `active` is changed with `changeMember` and with nothing else. It does both in one transaction, and the person signs in again. The role is still read at each request.
+- **A removed person is hidden at once, and their sessions are ended.** `active = false` alone only hides them: a person who comes back within the life of a session would bring a stolen cookie back too. So a role or `active` is changed with `changeMember` and with nothing else. It does both in one transaction, and the person signs in again. The limit: a session whose opening is not yet committed survives; after a change of the role it works with the new role, after a removal it stays closed (401). The role is still read at each request.
 - **The application cannot change `members` yet.** No address does it, so the right is not given, and a test holds that. The slice with invitations and roles gives `INSERT` and `UPDATE (role, active)`, changes that line of the test, and asks the rules of section 4 of the skill before it calls `changeMember`.
 - **The smallest right.** `tenantRows(...).update` writes the tenant column too. So a module that changes one column needs `UPDATE (tenant_id, <column>)` in its `rights`, and not `UPDATE` (tried: without `tenant_id` it is `permission denied`, and another column stays closed). `SELECT`, `INSERT` and `DELETE` can only be given for the whole row: when a column has to stay hidden from the application, it belongs in a table of its own.
 - **A database that is away is 503, not "visitor".** Otherwise a short outage signs everybody out in the eyes of the page.
@@ -105,14 +105,14 @@ response.cookie(SESSION_COOKIE, token, { httpOnly: true, secure: true, sameSite:
 - A phone that opens the laptop by its network address cannot sign in. That needs HTTPS, not a weaker cookie.
 - Safari and Firefox were not tried.
 
-**Not ready for real customers** until three more things stand: HTTPS in front of the web server (the project has none), a second factor for every role that can invite, change roles or see everything, and an end for sessions that nobody uses. `sessions` has only the longest life: the end for unused ones needs a column for the last use, the right to change it, and a test.
+**Not ready for real customers** until three more things stand: HTTPS in front of the web server (the project has none, and without it nothing is reachable from outside at all), a second factor for every role that can invite, change roles or see everything, and an end for sessions that nobody uses. `sessions` has only the longest life: the end for unused ones needs a column for the last use, the right to change it, and a test.
 
 ## The pages
 
 | | What |
 |---|---|
 | Code, tested | `assets/page-access.ts`: a page is public, for whoever is signed in, or for one permission; a page without a decision fails the type check, and is closed when it gets through. `assets/pages.access.test.mjs`: each address as each kind of person, in a real browser |
-| Rule, for you to build | The address `GET /api/v1/me`, which gives the permissions of the person (a visitor gets 401), the function behind `ASK_ME`, the pages `/sign-in` and `/not-allowed`, and what the page does when a call answers 401 in the middle of the work |
+| Rule, for you to build | The address `GET /api/v1/me`, which gives the permissions of the person (a visitor gets 401), the function behind `ASK_ME`, the pages `/sign-in` and `/not-allowed`, and what the page does when a call answers 401 in the middle of the work. `next` may only lead to a path of the own application: it starts with one slash, and no second slash, backslash, tab or line break follows it, otherwise the sign-in page is an open redirect |
 | Never | The page as protection. The API decides at each request, also when the page was open already |
 
 The first version of the web application has one page and no router; the router comes with the second page (`ak-angular`). Then:

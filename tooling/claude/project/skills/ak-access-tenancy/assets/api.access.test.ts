@@ -4,7 +4,8 @@
  * body, so it sees who is let in and not what they get: that is for the access test of each module.
  *
  * It does not see: what `app.use` hangs in without a path, the jobs of the worker, a module that is not in
- * `ApiModule`, a rule for a single row, and whether a row of the matrix is right.
+ * `ApiModule`, a rule for a single row, and whether a row of the matrix is right. Nor an address that is added in
+ * `main.ts`, the usual place for API docs: register it in a module, or look at `main.ts` by hand in the review.
  */
 import { randomUUIDv7 } from 'node:crypto';
 import { Controller, Get, Module } from '@nestjs/common';
