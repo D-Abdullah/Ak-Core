@@ -43,7 +43,7 @@ Then make it yours: give the migration in `sessions.ts` a number above your newe
 - **The session is found before the tenant is known.** `sessions` has a `tenant_id` and stands behind the wall. The row rule `session_opens` shows, for reading, the one row whose hash was set with `set_config` for this transaction. Whoever has no token names no hash. Do not leave `tenant_id` out of the table, and do not reach for a function with the rights of the owner: a test of the project refuses both.
 - **`tenantRows(...).update` writes the tenant column too**, so it fails with `permission denied` on a table where the right is only `UPDATE (revoked_at)`. In the platform use `inTenant` with SQL, as `endSessions` does. In a module give the right to change the whole row.
 - **A database that is away is 503, not "visitor".** Otherwise a short outage signs everybody out in the eyes of the page.
-- **Two checks against other sites:** `SameSite` on the cookie, and `Sec-Fetch-Site`, or `Origin` where an older browser or plain HTTP sends none. Our web server hands the `Host` on unchanged; a proxy in front of it has to do the same.
+- **Two checks against other sites:** `SameSite` on the cookie, and `Sec-Fetch-Site`, or `Origin` where an older browser or plain HTTP sends none. Our web server hands the `Host` on unchanged (tried with the whole stack: own `Origin` passes, a foreign one gets 403); a proxy in front of it has to do the same.
 
 ## The sign-in address, when you write it
 

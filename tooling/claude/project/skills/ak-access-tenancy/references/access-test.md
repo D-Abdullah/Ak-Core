@@ -26,6 +26,8 @@ The rows "colleague" and "same process" are not in the example, because the samp
 3. **Only the refused side.** An address that refuses everybody passes it. Keep the allowed case beside it.
 4. **Never seen red.** Take the repair out, or the mark away, run it, see it fail, put it back.
 
-Without sign-in in the project, a test names its tenant with a resolver of its own, for the test only: `HeaderTenant` in `libs/domain/ping/src/ping.tenant.test.ts`.
+Without sign-in in the project, a test names its tenant with a resolver of its own, for the test only: `HeaderTenant` in `libs/domain/ping/src/ping.tenant.test.ts`. The test kit has to take it: `startTestSystem(tenants)` does; `startStockSystem` does not yet, so give it the same parameter and the same `overrideProvider(TenantResolver)` line.
+
+Tried on 2026-12-28 with a price that a service kept in a `Map` under the ID alone: all 196 tests, lint and types were green. The test "A first, then B" got 200 instead of 404, and passed after the tenant became part of the key.
 
 Two details that cost time: a request with the cookie but without `sec-fetch-site: same-origin` is refused when it changes something (`signInForTest` gives both headers), and tests run on the compiled files, so start them with the command of the project and not with `vitest` alone.
