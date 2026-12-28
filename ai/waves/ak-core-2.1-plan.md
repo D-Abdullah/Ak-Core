@@ -232,7 +232,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: one group review with T8, one fix pass, no blocker.
 
 ### T10 Write ak-tests and ak-accessibility
-- status: running
+- status: done
 - needs: T7
 - by: two agents, sonnet medium
 - files: `tooling/claude/project/skills/ak-tests/`, `tooling/claude/project/skills/ak-accessibility/`

@@ -221,7 +221,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` exits 0.",
       "done": "trigger checks pass and the group review has no blocker.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T11",
