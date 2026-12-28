@@ -32,7 +32,7 @@ function project(page, more = {}) {
 }
 
 const table = (value, name = 'WEB_PORT') => `| Setting | Default | Meaning |\n|---|---|---|\n| \`${name}\` | \`${value}\` | port |\n`;
-const TRUE_PAGE = `Run \`bash scripts/go.sh\`, \`pnpm verify\`, \`docker compose up --build api web\` and \`docker compose run --rm --user "$(id -u):$(id -g)" api node x\`.\n\n${table('47810')}`;
+const TRUE_PAGE = `Run \`bash scripts/go.sh\`, \`pnpm verify\`, \`docker compose up --build api web\` and \`docker compose run --rm --user "$(id -u):$(id -g)" api ls\`.\n\n${table('47810')}`;
 
 const ends = (run, status, pattern) => {
   assert.equal(run.status, status, run.stdout + run.stderr);
@@ -42,7 +42,7 @@ const ends = (run, status, pattern) => {
 test('a true page passes', () => ends(project(TRUE_PAGE)(), 0));
 
 test('each kind of false statement is drift', () => {
-  const run = project(`\`scripts/gone.mjs\` \`node --test scripts/no.mjs\` \`pnpm verfy\` \`docker compose logs worker\`\n\n${table('47800')}`)();
+  const run = project(`\`scripts/gone.mjs\` \`node --test scripts/no.mjs\` \`pnpm run verfy\` \`docker compose logs worker\`\n\n${table('47800')}`)();
   assert.equal(run.status, 1, run.stdout);
   for (const kind of ['path', 'script', 'pnpm', 'service', 'default']) assert.match(run.stdout, new RegExp(`README.md:\\d+: ${kind}: `), kind);
 });
@@ -76,7 +76,8 @@ test('a flag or an operand that it cannot read is reported', () => {
 test('a script of one package is compared with that package', () => {
   const more = { 'apps/web/package.json': '{"name":"@app/web","scripts":{"typecheck":"true"}}' };
   ends(project('`pnpm --filter @app/web typecheck`\n', more)(), 0);
-  ends(project('`pnpm --filter @app/web verify`\n', more)(), 1, /apps\/web\/package.json has no script "verify"/);
+  ends(project('`pnpm --filter @app/web run verify`\n', more)(), 1, /apps\/web\/package.json has no script "verify"/);
+  ends(project('`pnpm --filter @app/web verify`\n', more)(), 2, /verify/);
   ends(project('`pnpm --filter @app/gone typecheck`\n', more)(), 1, /no package.json is named/);
 });
 
@@ -92,6 +93,69 @@ test('an unstarted document is left out in the index only', () => {
 });
 
 test('an ignored line is left out', () => ends(project(`${TRUE_PAGE}\n\`scripts/gone.mjs\` <!-- drift-ignore -->\n`)(), 0));
+
+// What the script does not read to the end is never a pass.
+const YML = (service, value) => `services:\n  ${service}:\n    environment:\n      PORT: \${WEB_PORT:-${value}}\n`;
+const fence = (text) => `${TRUE_PAGE}\n\`\`\`bash\n${text}\n\`\`\`\n`;
+const after_ = (text) => project(`${TRUE_PAGE}\n${text}\n`);
+
+test('the override file counts under every name, and several defaults are not compared', () => {
+  ends(project(TRUE_PAGE, { 'compose.override.yml': YML('api', 1) })(), 2, /several/);
+  ends(project(TRUE_PAGE, { 'docker-compose.override.yaml': YML('api', 1) })(), 2, /several/);
+});
+test('of two main files the one that Compose takes is read, and it says so', () => {
+  ends(project(TRUE_PAGE, { 'docker-compose.yml': YML('worker', 1) })(), 0, /note: .*compose\.yaml/);
+});
+test('an include or services that it does not read are not compared', () => {
+  ends(project(TRUE_PAGE, { 'compose.yaml': 'include:\n  - path: infra/compose.local.yml\n' })(), 2, /include/);
+  ends(project(TRUE_PAGE, { 'infra/compose.local.yml': 'services:\n    api:\n        image: x\n' })(), 2, /services/);
+});
+test('a quoted service key and CRLF files are read', () => {
+  const quoted = { 'infra/compose.local.yml': 'services:\n  "api":\n    environment:\n      PORT: ${WEB_PORT:-47810}\n  web:\n    image: x\n' };
+  ends(project(TRUE_PAGE, quoted)(), 0);
+  ends(project('```bash\r\ndocker compose up worker\r\n```\r\n')(), 1, /"worker"/);
+});
+
+test('a command that goes on in the next line is not compared', () => {
+  for (const text of ['docker compose up api \\\n  worker', 'docker \\\n  compose up worker', 'pnpm \\\n  gone', 'bash \\\n  scripts/gone.sh']) {
+    ends(project(fence(text))(), 2, /next line/);
+  }
+});
+test('every file of node --test and every scaled service is checked, or not compared', () => {
+  ends(after_('`node --test scripts/go.sh scripts/gone.mjs`')(), 1, /gone\.mjs/);
+  ends(after_('`docker compose up --scale gone=2 api`')(), 1, /"gone"/);
+  ends(after_('`docker compose up --scale=gone=2 api`')(), 1, /"gone"/);
+  ends(after_('`node "scripts/gone.mjs"`')(), 1, /gone\.mjs/);
+  for (const text of ['`node --env-file x.env scripts/gone.mjs`', '`node scripts/gone.ts`', '`sh -c "x"`', '`docker-compose up gone`']) {
+    ends(after_(text)(), 2, /cannot compare/);
+  }
+});
+test('a pnpm word that is no script and no known command is not compared', () => {
+  for (const word of ['tsc -b', 'verfy', 'patch-commit x']) ends(after_(`\`pnpm ${word}\``)(), 2, /cannot compare/);
+  ends(after_('`pnpm rm x` and `pnpm self-update`')(), 0);
+});
+
+const rows = (head, row) => `${head}\n${head.replace(/[^|]+/g, '---')}\n${row}\n`;
+test('a settings table is found in any column and header form, or not compared', () => {
+  for (const text of [
+    rows('| Setting | **Default** |', '| `WEB_PORT` | `1` |'),
+    rows('| Meaning | Setting | Default |', '| port | `WEB_PORT` | `1` |'),
+    rows('| Default | Setting |', '| `1` | `WEB_PORT` |'),
+    ' | Setting | Local default |\n |---|---|\n | `WEB_PORT` | `1` |',
+    'Setting | Default\n---|---\n`WEB_PORT` | `1`',
+  ]) ends(after_(text)(), 1, /WEB_PORT is said to be "1"/);
+  for (const text of [
+    rows('| Setting | Default |', '| WEB_PORT | `47810` |'),
+    rows('| Setting | Default |', '| `WEB_PORT` | |'),
+    rows('| What | Setting | Also | Default |', '| x | `WEB_PORT` | `OTHER` | `47810` |'),
+    rows('| Setting | Default | Default |', '| `WEB_PORT` | `47810` | `1` |'),
+  ]) ends(after_(text)(), 2, /cannot compare/);
+});
+
+test('the last line counts what was done', () => {
+  const run = after_('`pnpm run verfy` `pnpm tsc`')();
+  assert.deepEqual(JSON.parse(run.stdout.trim().split('\n').at(-1)), { documents: 1, statements: 7, findings: 1, notCompared: 1 });
+});
 
 test('a check that compared nothing is not a pass', () => {
   ends(project('No code here.\n')(), 2);

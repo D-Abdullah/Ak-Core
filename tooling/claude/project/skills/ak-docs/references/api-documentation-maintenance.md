@@ -17,6 +17,8 @@ The contract is the Zod schema in `libs/contracts/<name>/`: API, worker and page
    **It executes the built package.** Use only a build that you just made from this project's own source, never a `dist/` that came from somewhere else.
 
    A schema that changes values has two shapes: the input (what a caller may send, the default) and the output (`--output`: what it hands on after defaults and transforms, the one to compare for an answer). It ends 0 when every schema is printed in full. It ends 2, printing no shape, when a type has no JSON Schema (a date, a transform on the output side): it names schema and field. Read those in the source and write them by hand.
+
+   Two limits end 0 and are yours to check: a schema inside an exported object or a function is not printed (the export is named as skipped), and `z.coerce` and `z.preprocess` show only the inner type, not what they accept and convert.
 3. Errors: the codes are in `libs/contracts/platform/src/`; say for each what the caller does next.
 4. Each route in the guide: who may call it, what it takes and returns, its errors, and what a second identical call does. Another tenant's ID must be described as the code answers it.
 

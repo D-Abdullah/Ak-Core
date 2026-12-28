@@ -41,6 +41,10 @@ test('every package without a known licence is named', () => {
   assert.equal(r.status, 1, r.stderr);
   for (let i = 0; i < 12; i++) assert.match(r.stdout, new RegExp(`no licence known: p${i}@1\\.0\\.0 `));
 });
+test('a word that says there is none is not a licence', () => {
+  for (const name of ['NONE', 'none', 'N/A', 'undefined', 'null', '', ' ']) assert.equal(run({ [name]: packages(1) }).status, 1, `"${name}"`);
+  assert.equal(run({ Unlicense: packages(1) }).status, 0);
+});
 test('a long group of a known licence is counted, and --all shows it', () => {
   assert.match(run({ MIT: packages(12) }).stdout, /4 more \(--all shows them\)/);
   assert.match(run({ MIT: packages(12) }, '--all').stdout, /p9@1\.0\.0/);

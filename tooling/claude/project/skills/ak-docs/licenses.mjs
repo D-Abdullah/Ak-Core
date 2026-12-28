@@ -11,7 +11,7 @@ import fs from 'node:fs';
 
 const SHOWN = 8;
 /** A group whose name does not say which licence it is. */
-const NO_LICENCE = /^\s*$|unknown|unlicensed|see licen[cs]e|^custom/i;
+const NO_LICENCE = /^\s*(none|n\/a|undefined|null)?\s*$|unknown|unlicensed|see licen[cs]e|^custom/i;
 
 function main(argv) {
   const flags = argv.filter((a) => a.startsWith('--'));

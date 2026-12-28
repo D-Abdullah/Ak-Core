@@ -52,6 +52,14 @@ test('a type without a JSON Schema is named and nothing passes', () => {
   assert.equal(r.stdout, '');
 });
 
+test('an export that is skipped is named', () => {
+  const r = run("export const a = { _zod: 'string' }; export const all = { b: { _zod: 'date' } }; export const page = () => 1; export const MAX = 3;");
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /skipped export all /);
+  assert.match(r.stderr, /skipped export page /);
+  assert.doesNotMatch(r.stderr, /MAX/);
+});
+
 test('a package without a schema, or not built, is refused', () => {
   assert.equal(run('export const x = 1;').status, 2);
   assert.equal(spawnSync('node', [script, path.join(os.tmpdir(), 'no-such-contract')], { encoding: 'utf8' }).status, 2);

@@ -8,14 +8,23 @@ For a project that was copied from AK-Core: what it took, what it changed, wheth
 
 ## 2. What was changed
 
-Take that commit (`git log --reverse --format='%h %s' | head -3`), then list every file of it that was changed, removed or renamed since, wherever it is:
+Find that commit through the file that the copy brought, and check that it holds the whole copy:
+
+```bash
+git log --diff-filter=A --reverse --format='%h %s' -- ai/CHANGES-FROM-AK-CORE.md    # the first line
+git show --name-only --diff-filter=A --format= <that commit> -- AGENTS.md package.json .claude/settings.json design/ak-default/README.md
+```
+
+The second command must name all four. **No such commit** (history rewritten or started later): the comparison is not possible. **Fewer than four** (the copy came in several commits): it is not complete. Say which of the two, and do not report "no change". Then ask the owner for a fresh copy of the named AK-Core commit, made by someone who has AK-Core, into an empty folder, and compare it with the project: `git diff --no-index --stat <fresh copy>/<folder> <folder>`, folder by folder (never the whole project: `node_modules/` and private files).
+
+With a commit that holds the whole copy, list every file of it that was changed, removed or renamed since, wherever it is:
 
 ```bash
 git diff --name-status --diff-filter=MDRT <that commit> HEAD
 git status --short          # changes that are not committed yet
 ```
 
-Pages that the project fills are its own work, not changes of copied parts: `README.md`, `STATUS.md`, `LICENSE`, `ai/HANDOFF.md`, the indexes and documents under `docs/` apart from `docs/standards/`, and `private/`. Each other changed part has one line in the list, with why. A change without a line is a finding; so is a line whose change is gone. If the first commit already holds changes, say that the comparison starts too late: then nothing here proves what was changed before it.
+Pages that the project fills are its own work, not changes of copied parts: `README.md`, `STATUS.md`, `LICENSE`, `ai/HANDOFF.md`, the indexes and documents under `docs/` apart from `docs/standards/`, and `private/`. Each other changed part has one line in the list, with why. A change without a line is a finding; so is a line whose change is gone. If that commit already holds changes, say that the comparison starts too late: nothing here proves what was changed before it.
 
 ## 3. Do the guards stand
 

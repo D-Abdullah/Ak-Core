@@ -3,7 +3,8 @@
 // can be compared with what the programs check. **It runs the built package** (dist/index.js): use it only on a
 // build that this project made itself just now.
 // The input side is what a caller may send; with --output, what the schema hands on after its defaults and changes.
-// Not shown, and left to a person: custom rules such as trim() and refine().
+// Not shown, and left to a person: custom rules such as trim() and refine(); what coerce and preprocess change, where
+// only the inner type shows; schemas inside an exported object or function, whose export is named as skipped.
 // Usage (from the project root): node .claude/skills/ak-docs/contract-shape.mjs [--output] libs/contracts/<name>
 // Exit codes: 0 = every schema printed in full; 2 = it could not run, the package exports no schema, or a type has
 // no JSON Schema: each is named with its field, and nothing is printed.
@@ -24,7 +25,13 @@ async function main(argv) {
   } catch (e) {
     return fail(e.message.split('\n')[0]);
   }
-  const schemas = Object.entries(exported).filter(([, v]) => v && typeof v === 'object' && '_zod' in v);
+  const isSchema = (v) => v !== null && (typeof v === 'object' || typeof v === 'function') && '_zod' in v;
+  const schemas = Object.entries(exported).filter(([, v]) => isSchema(v));
+  for (const [name, v] of Object.entries(exported)) {
+    if (!isSchema(v) && v !== null && (typeof v === 'object' || typeof v === 'function')) {
+      console.error(`contract-shape: skipped export ${name} (not a schema; a schema inside it is not shown)`);
+    }
+  }
   if (!schemas.length) return fail(`${rest[0]} exports no schema`);
   const shapes = {};
   const missing = [];
