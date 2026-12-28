@@ -52,9 +52,28 @@ In the chat show only: the first page (down to "Phases"), the task table from `n
 
 Edit the plan, raise its line `Version:` (a draft of a master plan without one is 0.1), run the check and print the new prompt. The old one is refused by `verify`. While work runs, only `status` lines, `## Log` and `## Result` change without a new version.
 
-## Common mistakes
+## ak-frontend-plan
 
-- Writing the plan first and listing the questions at its end.
-- A question that needs knowledge the owner does not have, or options without consequences.
-- A task whose check is "works" instead of a command and its result.
-- Showing the whole plan in the chat.
+From the page map (`ak-page-map`) and the approved designs, one task per page: application and address, its design or template, its states (empty, loading, error, not allowed), its data as a contract or as mock data, the texts in both languages, and its check. A component that the kit lacks is a task of its own, before the pages that use it. The order of design, data and pages is the one in `AGENTS.md`. Each page is then built with `ak-slice`.
+
+## ak-backlog
+
+The backlog of a copied project is its plan: one task file per item (`node scripts/docs/new.mjs task "<title>" --phase P01`), with where it came from (requirement, finding, client note) and why. No second list: `scripts/plan/check.mjs` refuses one. Order: blockers, then what other tasks need, then value to the user against cost. Approved scope moves back only with the word of the owner. GitHub issues only when the owner asks.
+
+## ak-cycle
+
+One cycle is one wave or phase. Start: [progress-tracking](references/progress-tracking.md), then size the ready tasks. End, on one page: done with its proof; not done with the reason; `node tooling/session/run-log.mjs show` for the slowest and failed slices and repeated mistakes, each repeat with a guard; then the forecast from [estimation-and-sizing](references/estimation-and-sizing.md).
+
+## The other subjects: open only the one you need
+
+| Need | File |
+|---|---|
+| Start a project: goal, limits, who decides | [project-charter](references/project-charter.md) |
+| Cut scope into features and tasks | [work-breakdown-structure](references/work-breakdown-structure.md) |
+| Order of releases and phases | [delivery-roadmap](references/delivery-roadmap.md) |
+| What waits for what | [dependency-management](references/dependency-management.md) |
+| How long it takes | [estimation-and-sizing](references/estimation-and-sizing.md) |
+| What could hurt the product | [product-risk-register](references/product-risk-register.md) |
+| Risks, faults and decisions while work runs | [risk-and-issue-management](references/risk-and-issue-management.md) |
+| Keep the status true | [progress-tracking](references/progress-tracking.md) |
+| Report to the owner or the client | [stakeholder-status-report](references/stakeholder-status-report.md) |

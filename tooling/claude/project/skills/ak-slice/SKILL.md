@@ -10,7 +10,7 @@ One page, one path, real from the screen to the database and back. Then one pass
 
 The page is a row of `docs/09-design/PAGE-MAP.md`, or an approved requirement says it. Neither, but the owner asked for exactly this page: add its row to the page map first (`ak-page-map` names the columns), with `none: asked for by the owner, no requirement yet` under Requirements. Neither, and nobody asked: say so and stop (`ak-page-map` or the owner). **The backend waits for the requirement.** Look for an approved requirement of this page each time, also when its row already stands in the map: a row is not a requirement. While Requirements says `none` or `open`, or names an ID that is not approved, the page stays on mock data. **Which way holds is in the `AGENTS.md` of the project: read it before step 2.** Where it says data and backend first, that is the normal way: the backend of step 4 comes first and the page after its design approval; a page on mock data before that needs the owner's recorded exception, also when the owner asked for the page: without one, stop and say what is missing. Where its "Order of work" has all pages approved on mock data first, such a page is design, and its backend waits until the database design is approved.
 
-Write four lines: who, the one thing they get done, the path (page, call, stored data, what comes back), and the acceptance as Given, When, Then with the requirement IDs. No requirement yet: write "no requirement yet" in their place, never an invented ID. Read `apps/README.md`, the code standard `docs/standards/13-code.md` and the good example `libs/domain/ping` before writing. Leave out: every other role, path and setting.
+Write four lines: who, the one thing they get done, the path (page, call, stored data, what comes back), and the acceptance as Given, When, Then with the requirement IDs. No requirement yet: write "no requirement yet" in their place, never an invented ID. Read `apps/README.md`, the code standard `docs/standards/13-code.md` and the good example `libs/domain/ping` before writing. **The smallest complete change:** this one case works end to end and its failure is said; every file touched is needed by the acceptance. No role, path, option or setting for a later need; another fault is named, not fixed.
 
 Where the request is silent, do not guess in secret. Take the smallest answer and list it under "Chosen" in the hand over:
 
@@ -24,9 +24,13 @@ Where the request is silent, do not guess in secret. Take the smallest answer an
 
 The shape of the request and the answer goes into `libs/contracts/<name>` (schema and type), checked by both sides. A new module: `node scripts/docs/new.mjs module "<title>"`. A page record: `node scripts/docs/new.mjs page "<title>" --app <web, admin or mobile, as chosen above> --req <ID>`; without a requirement leave `--req` out.
 
-## 3. The page, moved and not redrawn
+## 3. ak-frontend-page: the page, moved and not redrawn
 
 Take the finished page of AK Default: the approved one in `design/approved/`, else `design/ak-default/components/<Template>/preview.html` of the template named in the page map.
+
+### design-handoff-analysis: read the design before moving it
+
+Write down its regions and components, the states it shows and those it lacks, each shown value with its field in the contract, what changes at 390 px, and its scripts. A state or field that it lacks is named under "Chosen", not invented in the design.
 
 1. Move its markup with every `ak-` class and `data-ak-component` into the page. Keep one language of the preview; every text goes into the text file of the page in Arabic and English (as `apps/web/src/app/texts.ts`).
 2. Icons come from the sprite (`assets/icons/sprite.svg`), styles from the exports. Your own CSS is layout only.
@@ -34,11 +38,11 @@ Take the finished page of AK Default: the approved one in `design/approved/`, el
 4. A component with an Angular version in `design/ak-default/platforms/angular/` (for mobile `platforms/expo/`) is used. The kit is reference code outside the skeleton: where the app does not have it, or using it would bring a new dependency that nobody approved, keep the `ak-` markup of the design page and name the exception and its reason in the hand over (the page example of step 5 does). A component without an Angular version is built now, in `libs/ui` (mobile `libs/ui-native`), from the `README.md` of its card: only the one this page needs.
 5. The skeleton starts with one page and no router. The second page brings it: `tooling/copy/page-example/` shows the router, the address in the recorder and the rule in `Caddyfile.local`.
 
-## 4. Mock data in one place
+## 4. ak-wire: mock data in one place, then the real call
 
 While the API does not exist, the data of the page is one typed value in `apps/web/src/app/<page>/mock.ts`, of the type of the contract, returned by the one function that will call the API. No sample value anywhere else. The backend step changes that function and deletes `mock.ts`; the page does not change. The plan check names a page that still imports a mock.
 
-Then, only with an approved requirement, the backend: the module with its rule, endpoint and table (`tenant_id` on every table), and the call in one API file as in `apps/web/src/app/api.ts`. Not part of this slice: say "on mock data".
+Then, only with an approved requirement, the backend: the module with its rule, endpoint and table (`tenant_id` on every table), and the call through the one API file, as in `apps/web/src/app/api.ts`: its trace ID, its check of the answer against the contract, its time limit and its error codes; no `fetch` of its own in a page. Not part of this slice: say "on mock data". Table: `ak-database`; endpoint: `ak-api`; module: `ak-backend`; roles: `ak-access-tenancy`; texts: `ak-copy-ar-en`; which tests: `ak-tests`.
 
 ## 5. The happy path test
 
@@ -90,10 +94,3 @@ Chosen: <application, fields, roles, words that the request left open, or none>
 Hardening: <rows done>; not checked: <what and why>
 Backlog: <list or none>
 ```
-
-## Common mistakes
-
-- All layers for all pages before one path works.
-- Drawing the page again instead of moving the finished one.
-- Sample values spread through the template.
-- A permission hidden in the page only, or a second hardening round.
