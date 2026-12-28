@@ -331,7 +331,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: no file names the old places.
 
 ### T19 Improve the existing skills and add the folded steps
-- status: running
+- status: done
 - needs: T7, T18, T22; in order after T44 and T45, which change `ak-art-direction` first
 - by: two agents, sonnet medium
 - files: `tooling/claude/project/skills/` for `ak`, `ak-plan` (without `plan.mjs`), `ak-slice`, `ak-review`, `ak-debug`, `ak-art-direction`, `ak-page-map`, `codex-review`, `codex-task`, `independent-ds-qa`; in `ak-angular` only the part on Angular Aria
@@ -464,7 +464,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: the pages open on a phone in the same network.
 
 ### T31 Everything a new copy is missing
-- status: planned
+- status: running
 - needs: T2
 - by: two agents, sonnet medium
 - files: `tooling/copy/tree/.github/`, `tooling/copy/tree/SECURITY.md`, `tooling/copy/tree/docs/00-ak-core/`, `tooling/copy/tree/.agents/`, `tooling/validators/check-language.mjs`

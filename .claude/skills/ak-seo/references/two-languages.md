@@ -13,7 +13,7 @@ The router comes first (the page example, `docs/00-ak-core/page-example/`). One 
 
 Both go into `ROUTES` of `apps/web/src/app/recorder.ts`. The home page keeps `/`, which is Arabic. An English home at `/en` needs its own route and component work: the first page of the skeleton switches by the stored choice, and a page with a language address must not.
 
-## The head: `apps/web/src/app/search-head.ts`
+## The head: a new file, `apps/web/src/app/search-head.ts`
 
 ```ts
 /**
@@ -151,7 +151,7 @@ Above the last `handle` block:
 
 ## `apps/web/public/`
 
-With the `assets` entry of `SKILL.md`.
+A new folder, copied by the `assets` entry of `SKILL.md`.
 
 `robots.txt`:
 
