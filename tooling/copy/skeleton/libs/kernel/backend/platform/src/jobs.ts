@@ -146,7 +146,7 @@ export class JobRunner implements OnApplicationBootstrap, OnApplicationShutdown 
   async ping(): Promise<void> {
     if (!this.queue) throw new Error('Jobs are not started');
     // Any cheap read will do: it fails at once while the connection is down.
-    await (await this.queue.client).get(`${this.settings.queuePrefix}:health`);
+    await (await this.queue.getBackend().client).get(`${this.settings.queuePrefix}:health`);
   }
 
   private schedule(delay: number): void {

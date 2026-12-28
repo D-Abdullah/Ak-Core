@@ -17,3 +17,5 @@ allowBuilds:
 # bullmq names semver 7.8.5 exactly, which GHSA-rfgr-cjwv-66j6 covers. Remove this once bullmq names a later one.
 overrides:
   'bullmq>semver': 7.8.6
+  'nx>minimatch': 11.0.10
+  '@nx/devkit>minimatch': 11.0.10
