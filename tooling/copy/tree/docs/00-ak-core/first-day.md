@@ -92,4 +92,4 @@ Before you give an agent real client data or secrets, ask whether it may leave y
 
 The full list is in `apps/README.md`, "Not set up yet". A second person joining the project reads [second-developer.md](second-developer.md).
 
-The times of these steps have not been measured.
+The Docker and browser commands on this page have not yet been run on a fresh computer. They are taken from the project's own files. The times of the steps have not been measured.
