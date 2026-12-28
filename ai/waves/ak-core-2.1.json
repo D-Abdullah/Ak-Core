@@ -179,7 +179,7 @@
       "effort": "H",
       "check": "`node tooling/skills/check-all.mjs` exits 0; the task case of each skill passes.",
       "done": "both reviewers have no blocker.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T9",
@@ -242,7 +242,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` exits 0.",
       "done": "trigger checks pass and the group review has no blocker.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T12",
@@ -285,7 +285,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` exits 0.",
       "done": "trigger checks pass and the group review has no blocker.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T14",
