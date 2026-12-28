@@ -43,6 +43,7 @@ docker compose -p drill down
 
 - `--no-acl` is needed: a new server has no role of the application yet, and the restore stops at the first `GRANT`. The `up` runs `migrate`, which creates the role, the rules and the rights.
 - Passed means: every command ended with 0, `diff` is empty, and the new ping turns `done`. The restored database reads and writes as the application. Run a failed or half step again from a **new** drill, not over it.
+- The drill's worker runs the events that the dump holds unsent: never give a drill real provider keys or addresses.
 - Write down date, size, how long it took and the result. `down` keeps the drill's volume, so the next drill finds tables there and fails: ask the owner to let you remove it (`docker compose -p drill down --volumes`).
 
 ## business-continuity-disaster-recovery
@@ -69,10 +70,11 @@ In this order, and stop when the harm stops:
    docker compose stop api worker
    docker compose exec -T postgres sh -c 'createdb -U "$POSTGRES_USER" app_restored'
    docker compose exec -T postgres sh -c 'pg_restore --exit-on-error --single-transaction --no-owner --no-acl -U "$POSTGRES_USER" -d app_restored' < ../backups/app.dump
-   POSTGRES_DB=app_restored QUEUE_PREFIX=restored docker compose up --wait
+   export POSTGRES_DB=app_restored QUEUE_PREFIX=restored
+   docker compose up --wait
    ```
 
-   Both values must stay set for later starts, or the next `up` returns to the old database (a person writes them where the settings live). The new `QUEUE_PREFIX` leaves the old jobs alone; events that were unsent in the dump run **again**, so outside effects need their idempotency key. Switches and settings are those of the dump's time: list them and set each safety switch again. The old database stays until the owner says otherwise.
+   **Every later `docker compose` command needs both values**, the flow test too: one without them puts containers back on the old database. A person writes them where the settings live. The new `QUEUE_PREFIX` leaves the old jobs alone; events that were unsent in the dump run **again**, so outside effects need their idempotency key. Switches and settings are those of the dump's time: list them and set each safety switch again. The old database stays until the owner says otherwise.
 
 After any way back: `bash scripts/app/flow-test.sh` (local), then a problem record (`ak-operations`). A release plan names its way back here (`ak-release`).
 
