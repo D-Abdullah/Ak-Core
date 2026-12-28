@@ -16,9 +16,96 @@ Import the `...WorkerModule`, add the module's `DatabaseParts` to `createDataSou
 
 ## Every night, every hour
 
-**There is no scheduler.** Adding one is a change in `libs/kernel/backend/platform`: ask the owner first. No `setInterval` in a module: it runs once in every worker, and again after every start.
+**There is no scheduler.** Adding one is a change in `libs/kernel/backend/platform`: **stop for the owner** first. No `setInterval` in a module: it runs once in every worker, and again after every start.
 
-A job from a timetable carries no tenant and no trace, and the queue of the events refuses such a job. So the timetable gets its own queue in the platform, and its handler does the work for one tenant after another:
+A job from a timetable carries no tenant and no trace, and the queue of the events refuses such a job. So the timetable gets its own queue in the platform, with its own `Worker`, listeners and closing. In `libs/kernel/backend/platform/src/timetable.ts`:
+
+```ts
+import { isDeepStrictEqual } from 'node:util';
+import { Queue, Worker } from 'bullmq';
+import { connectionOf, RETRY, type JobSettings } from './jobs.js';
+import { log } from './log.js';
+
+/** An ID without `:`, a cron pattern and the time zone it is read in. */
+export interface Timetable {
+  id: string;
+  pattern: string;
+  tz: string;
+}
+
+/** Plans the work if it is not planned yet, runs it when due, and returns what closes both. */
+export async function startTimetable(settings: JobSettings, { id, pattern, tz }: Timetable, work: () => Promise<void>): Promise<() => Promise<void>> {
+  const retry = settings.retry ?? RETRY;
+  const opts = {
+    attempts: retry.attempts,
+    backoff: { type: 'exponential', delay: retry.delayMs, jitter: retry.jitter },
+    removeOnComplete: { age: 3600 },
+    removeOnFail: { age: 604800 },
+  };
+  const connection = { ...connectionOf(settings.valkeyUrl), maxRetriesPerRequest: null };
+  const prefix = settings.queuePrefix;
+  const queue = new Queue(id, { prefix, connection });
+  const report = (error: unknown) => log.error({ code: 'QUEUE_UNAVAILABLE', error }, 'queue.error');
+  queue.on('error', report);
+
+  // Written only when new or changed: writing it again drops a run that came due while no worker ran.
+  const stored = await queue.getJobScheduler(id);
+  if (stored?.pattern !== pattern || stored.tz !== tz || !isDeepStrictEqual(stored.template?.opts, opts)) {
+    await queue.upsertJobScheduler(id, { pattern, tz }, { name: id, opts });
+  }
+
+  const worker = new Worker(id, () => work(), { prefix, connection });
+  worker.on('error', report);
+  worker.on('failed', (job) => {
+    void (async () => {
+      if (!job || !(await job.isFailed())) return;
+      log.error({ code: 'JOB_ABANDONED', topic: id, jobId: job.id, attempts: job.attemptsMade }, 'schedule.abandoned');
+    })().catch(report);
+  });
+  return async () => {
+    await worker.close();
+    await queue.close();
+  };
+}
+```
+
+Three more lines of the platform: `export` before `function connectionOf` in `jobs.ts`; in `index.ts`, `export { startTimetable, type Timetable } from './timetable.js';` and `JobSettings` exported as a value (drop its `type`); in `platform.module.ts`, `JobsModule` exports `JobSettings` too.
+
+**Why it reads first.** With BullMQ 6.3.13, `upsertJobScheduler` replaces the planned run. Called at every start, it removes a run that came due while no worker ran, and that night is lost without a line. `getJobScheduler` answers the stored pattern, zone and template (<https://github.com/taskforcesh/bullmq/blob/v6.3.13/src/classes/queue.ts>). A worker that was down over several runs makes up one of them. A change of the timetable can drop a due run. **A timetable lives in Valkey, not in the code:** to stop one, call `removeJobScheduler(id)` on its queue in the release that drops it.
+
+In the module, a provider of the `...WorkerModule` only:
+
+```ts
+import { Injectable } from '@nestjs/common';
+import type { OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
+import { SINGLE_TENANT_ID } from '@app/contracts-platform';
+import { JobSettings, startTimetable } from '@app/platform';
+import { forEachTenant } from './for-each-tenant.js';
+import { NoteService } from './notes.service.js';
+
+/** The nightly work of the notes. */
+@Injectable()
+export class NotesCleanup implements OnApplicationBootstrap, OnApplicationShutdown {
+  private close?: () => Promise<void>;
+
+  constructor(
+    private readonly settings: JobSettings,
+    private readonly notes: NoteService,
+  ) {}
+
+  async onApplicationBootstrap(): Promise<void> {
+    this.close = await startTimetable(this.settings, { id: 'notes.cleanup', pattern: '0 15 2 * * *', tz: 'UTC' }, () =>
+      forEachTenant([SINGLE_TENANT_ID], () => this.notes.removeOld()),
+    );
+  }
+
+  async onApplicationShutdown(): Promise<void> {
+    await this.close?.();
+  }
+}
+```
+
+With six fields, as here, the first is the seconds. Always name a time zone. Tried on Valkey on 2026-12-29 with a run every 20 seconds: no worker over one due time, or three, gives one run after the start; written at every start, it gives none. `for-each-tenant.ts` of the module:
 
 ```ts
 import { newTraceId } from '@app/contracts-platform';
@@ -42,18 +129,8 @@ export async function forEachTenant(tenants: readonly TenantId[], work: () => Pr
 }
 ```
 
-The throw makes the queue try again, **also for the tenants that succeeded**: the work must bear a second run. The starting application has one tenant (`SINGLE_TENANT_ID`) and no list of tenants; a project with several keeps that list, and no module reads it from the rows of the others.
+The throw makes the queue try again, as `RETRY` of the platform says (10 attempts over more than six minutes), **also for the tenants that succeeded**: the work must bear a second run. The starting application has one tenant (`SINGLE_TENANT_ID`) and no list of tenants; a project with several keeps that list, and no module reads it from the rows of the others.
 
-The timetable itself, set when the worker starts (the same ID again replaces it, so several workers are fine):
+**A night that failed.** After the last attempt the log has `JOB_ABANDONED`: `node tooling/debug-kit/alerts.mjs` reports it (under `payment-failed`, whose runbook speaks of payments) and `errors.mjs` lists it. Both only when somebody runs them, and only while the line is still in the logs (`ak-operations`). **A night that never ran** (no worker since, Valkey emptied) writes nothing. So the project builds: a stored time of the last good run, a check that it is recent, and a message that reaches somebody.
 
-```ts
-await queue.upsertJobScheduler(
-  'notes.cleanup',
-  { pattern: '0 15 2 * * *', tz: 'UTC' },
-  { name: 'notes.cleanup', opts: { attempts: 5, backoff: { type: 'exponential', delay: 1000 }, removeOnComplete: { age: 3600 }, removeOnFail: { age: 604800 } } },
-);
-```
-
-With six fields, as here, the first is the seconds. Always name a time zone. **A timetable lives in Valkey, not in the code:** removing the call does not stop it. Remove it with `queue.removeJobScheduler('notes.cleanup')` in the release that drops it.
-
-Sources: <https://docs.bullmq.io/guide/job-schedulers> (Context7 `/taskforcesh/bullmq`) and <https://docs.nestjs.com/fundamentals/lifecycle-events>, read 2026-12-28.
+Sources: <https://docs.bullmq.io/guide/job-schedulers> (Context7 `/taskforcesh/bullmq`) and <https://docs.nestjs.com/fundamentals/lifecycle-events>, read 2026-12-29.

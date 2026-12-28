@@ -13,7 +13,7 @@ The handler is registered in the worker module, as `PingJobs` in `ping.module.ts
 
 ## A job runs at least once, not exactly once
 
-It runs again after an error (10 attempts, the waits double from 1 s), when a worker dies, and when the lock of a job (30 s) is not renewed because the process was blocked; then two workers can run it **at the same moment**.
+It runs again after an error (10 attempts, the waits double from 1 s), when a worker dies, and when the lock of a job (30 s) is not renewed because the process was blocked; then two workers can run it **at the same moment**. A job whose worker dies twice fails for good, whatever attempts are left (`maxStalledCount` is 1).
 
 - Make the change conditional in the database: `update({ id, status: 'pending' }, ...)` and go on only when it changed a row. Reading first and deciding in the code loses the race.
 - A call to an outside service gets a key of your own record (the ID), so that the service drops the second call. Without that, write the attempt down before the call, and treat "no answer" as unknown, never as failed (the stock sample does).

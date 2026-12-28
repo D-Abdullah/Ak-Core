@@ -18,6 +18,15 @@ export interface SignedHeaders {
   signature: unknown;
 }
 
+/**
+ * The signed headers from `request.headersDistinct`: each must have arrived exactly once. One signature header may
+ * still hold several signatures, while a secret is replaced.
+ */
+export function signedHeaders(distinct: Record<string, string[] | undefined>): SignedHeaders {
+  const one = (name: string) => (distinct[name]?.length === 1 ? distinct[name][0] : undefined);
+  return { id: one('webhook-id'), timestamp: one('webhook-timestamp'), signature: one('webhook-signature') };
+}
+
 /** What the check found. `reason` is for the log, never for the sender. */
 export type Verdict = { ok: true; id: string } | { ok: false; reason: 'headers' | 'too_old' | 'too_new' | 'signature' };
 
@@ -25,7 +34,9 @@ export type Verdict = { ok: true; id: string } | { ok: false; reason: 'headers' 
 export function secretKey(secret: string): Buffer {
   const text = secret.startsWith('whsec_') ? secret.slice('whsec_'.length) : '';
   const key = Buffer.from(text, 'base64');
-  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(text) || key.length < 24) throw new Error('A webhook secret is whsec_ and base64 of 24 bytes or more');
+  // Decoding skips what does not fit, so the key is encoded again and compared, with and without padding.
+  const canonical = key.toString('base64');
+  if ((text !== canonical && text !== canonical.replace(/=+$/, '')) || key.length < 24) throw new Error('A webhook secret is whsec_ and base64 of 24 bytes or more');
   return key;
 }
 

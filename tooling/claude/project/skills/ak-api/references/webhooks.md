@@ -1,6 +1,6 @@
 # Webhooks: receive and send
 
-`webhook-signature.ts` beside this file is the code to copy into the module that owns the messages: `sign`, `verify` and `receive`. It needs `node:crypto` only. The controller, inbox and job below use the platform of the project. Tried on the starting application on 2026-12-29: type check, lint, the calls over HTTP and the database tests. The snippets leave out what the code rules also ask: a comment at the top of each file, `/** ... */` on each export and entity field, and a README in each new library (`ak-backend`). Write the tests of the last section for your own module.
+`webhook-signature.ts` beside this file is the code to copy into the module that owns the messages: `sign`, `verify`, `signedHeaders` and `receive`. It needs `node:crypto` only. The controller, inbox and job below use the platform of the project. Tried on the starting application on 2026-12-29: type check, lint, the calls over HTTP and the database tests. The snippets leave out what the code rules also ask: a comment at the top of each file, `/** ... */` on each export and entity field, and a README in each new library (`ak-backend`). Write the tests of the last section for your own module.
 
 ## Receive
 
@@ -8,16 +8,17 @@ The order, which `receive` keeps: size limit, signature over the raw bytes, time
 
 ### 1. Keep the raw bytes
 
-`configureHttp` reads every body as JSON, so a signature over the parsed object never matches. Change `requestContext` in `libs/kernel/backend/platform/src/http.ts` so that one path gets bytes (a change in a copied part: note it, `ak-docs`):
+`configureHttp` reads every body as JSON, so a signature over the parsed object never matches. **Stop for the owner** first: a change in `libs/kernel/`. After the yes, change `requestContext` in `libs/kernel/backend/platform/src/http.ts` so that the signed addresses, and only they, get bytes (a change in a copied part: note it, `ak-docs`):
 
 ```ts
 const readRaw = express.raw({ type: () => true, limit: BODY_LIMIT });
+const SIGNED_PATHS = new Set(['/api/v1/hooks/shop']);
 // inside the middleware, in place of the call of readBody:
-const read = request.path.startsWith('/api/v1/hooks/') ? readRaw : readBody;
+const read = request.method === 'POST' && SIGNED_PATHS.has(request.path.toLowerCase().replace(/\/$/, '')) ? readRaw : readBody;
 read(request, response, (error?: unknown) => runInContext(context, () => next(error)));
 ```
 
-`BODY_LIMIT` is 16 kB. A sender with larger messages gets 413 and keeps trying: read their largest size first, and raise it for this path only.
+Every signed address is one entry of `SIGNED_PATHS`; a new version of an address is a new entry. The router also takes a slash at the end and capital letters, so the list is matched without them. `BODY_LIMIT` is 16 kB. A sender with larger messages gets 413 and keeps trying: read their largest size first, and raise it for this path only.
 
 ### 2. Controller
 
@@ -31,8 +32,8 @@ export class ShopHookController {
 
   @Post()
   @HttpCode(200)
-  async hook(@Body() body: unknown, @Headers() headers: Record<string, unknown>): Promise<void> {
-    const signed = { id: headers['webhook-id'], timestamp: headers['webhook-timestamp'], signature: headers['webhook-signature'] };
+  async hook(@Body() body: unknown, @Req() request: { headersDistinct: Record<string, string[] | undefined> }): Promise<void> {
+    const signed = signedHeaders(request.headersDistinct); // `headers` would join two of one name into one text
     const fits = (value: unknown) => shopEventSchema.safeParse(value).success;
     const answer = await receive(await this.keys.current(), signed, body, Date.now() / 1000, fits, this.inbox);
     if (answer.status === 200) return;
@@ -70,7 +71,7 @@ run: ({ eventId }) =>
     if (!row) throw new Error('The stored message is missing');
     if (row.doneAt) return;
     await this.apply(manager, shopEventSchema.parse(JSON.parse(row.body))); // database writes only, same manager
-    await tenantRows(manager, HookRow).update({ provider: 'shop', eventId }, { doneAt: new Date(), failedAt: null });
+    await tenantRows(manager, HookRow).update({ provider: 'shop', eventId }, { body: '', doneAt: new Date(), failedAt: null });
   }),
 giveUp: async ({ eventId }) => {
   // It can also come for a job whose work is committed: only an open row is marked.
@@ -81,6 +82,7 @@ giveUp: async ({ eventId }) => {
 - The ID and its outbox event are one commit: a message is never stored without its work. The effect and `done_at` are one commit: two runs of the job give one effect. Two copies at the same moment: one commits, the other gets `repeated`.
 - An effect that is a few database writes and calls nobody may happen inside `accept`'s transaction instead, without a job. The stock sample does this (`PaymentService.message`).
 - An effect that calls another system does not fit in one transaction: store it as pending with our own ID first, as `ak-product-modules` says under "A send to the other system".
+- The body is emptied in the update that sets `done_at`: the ID stays, the content goes. A given up row keeps its body, because running it again needs it: until it has run or somebody drops it, at most 30 days (our choice, agree it with the owner). Whoever runs the service looks at the rows with `failed_at`; the project builds the list and the removal.
 - **A given up job is lost work unless someone looks:** the sender already has its 200. `RETRY` ends after minutes. Show rows with `failed_at` or old rows without `done_at`, and a command that publishes their event again.
 - Messages arrive out of order. Apply by the state of our record, or ask the sender for the current one; never "last message wins".
 - **Tenant:** never a field of the body. It is the tenant of the connection whose secret verified the message; with one account at the sender for the whole installation, the tenant of our own stored record that the message refers to. The sample has one tenant. With more, the connection is found from an ID in the address before any tenant is known: that read across the wall is designed with `ak-access-tenancy`, and the work then runs in `runInContext` with that tenant.

@@ -1,11 +1,12 @@
 // Runs the shared skill check on ak-api, then runs the webhook example with invented data and checks what the skill
-// says about the starting application.
+// says about the starting application and about its own examples. Planted faults must each be refused.
 // Usage: node tooling/claude/project/skills/ak-api/check.mjs
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
+import { createServer, request } from 'node:http';
 import { existsSync, readFileSync } from 'node:fs';
 import { MAY_BE_MISSING, run } from '../ak/check.mjs';
-import { receive, secretKey, sign, verify } from './references/webhook-signature.ts';
+import { receive, secretKey, sign, signedHeaders, verify } from './references/webhook-signature.ts';
 
 const repo = new URL('../../../../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, repo), 'utf8');
@@ -34,7 +35,7 @@ for (const [path, here] of Object.entries(HERE)) {
   MAY_BE_MISSING.add(path);
   if (!existsSync(new URL(here, repo))) found.push(`gone: ${here}`);
 }
-for (const word of ['application/problem+json', 'content/openapi/introduction.md', 'content/http/versioning.md', 'content/faq/global-prefix.md', 'lib/read.js']) MAY_BE_MISSING.add(word);
+for (const word of ['application/problem+json', 'content/openapi/introduction.md', 'content/http/versioning.md', 'content/faq/global-prefix.md', 'lib/read.js', 'tooling/eslint/providers.mjs', 'pnpm-workspace.yaml']) MAY_BE_MISSING.add(word);
 run('ak-api');
 
 // The webhook example, as a project would copy it.
@@ -120,6 +121,41 @@ const cases = {
     for (const bad of ['', 'whsec_', 'whsec_abc', 'plain-text-secret', `whsec_${'!'.repeat(40)}`]) assert.throws(() => secretKey(bad), /whsec_/, bad);
     assert.throws(() => sign([], 'msg_1', NOW, body));
   },
+  'a secret with a wrong base64 form is refused': () => {
+    const text = Buffer.alloc(32, 7).toString('base64');
+    for (const good of [text, text.replace(/=+$/, '')]) assert.equal(secretKey(`whsec_${good}`).length, 32, good);
+    for (const bad of [`${text}A`, `${text}=`, `${Buffer.alloc(24, 7).toString('base64')}A`, `${text.slice(0, -2)}B=`]) {
+      assert.throws(() => secretKey(`whsec_${bad}`), /whsec_/, bad);
+    }
+  },
+  'two real headers of one name are refused, two signatures in one header are not': async () => {
+    const server = createServer(async (incoming, outgoing) => {
+      const parts = [];
+      for await (const part of incoming) parts.push(part);
+      const result = await receive([secret, other], signedHeaders(incoming.headersDistinct), Buffer.concat(parts), NOW, fits, inbox);
+      outgoing.writeHead(result.status).end(result.result);
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const send = (headers) =>
+      new Promise((resolve, reject) => {
+        const call = request({ host: '127.0.0.1', port: server.address().port, method: 'POST', headers }, async (answered) => {
+          let got = '';
+          for await (const part of answered) got += part;
+          resolve(got);
+        });
+        call.on('error', reject);
+        call.end(body);
+      });
+    try {
+      seen.clear();
+      const signed = sign([secret, other], 'msg_h', NOW, body);
+      for (const name of Object.keys(signed)) assert.equal(await send({ ...signed, [name]: [signed[name], signed[name]] }), 'headers', name);
+      assert.equal(seen.size, 0);
+      assert.equal(await send(signed), 'accepted');
+    } finally {
+      server.close();
+    }
+  },
 };
 for (const [name, test] of Object.entries(cases)) {
   try {
@@ -129,25 +165,83 @@ for (const [name, test] of Object.entries(cases)) {
   }
 }
 
-const http = read(`${PLATFORM}http.ts`);
-const ping = read(`${SKELETON}libs/contracts/ping/src/index.ts`);
-const module = read(`${SKELETON}libs/domain/ping/src/ping.module.ts`);
-const manifests = ['apps/api', 'libs/domain/ping', 'libs/kernel/backend/platform'].map((folder) => read(`${SKELETON}${folder}/package.json`)).join();
-const facts = {
-  'the body limit is 16 kB': /^const BODY_LIMIT = '16kb';$/m.test(http),
-  'bodies are read as JSON only': /const readBody = express\.json\(\{ limit: BODY_LIMIT \}\);/.test(http) && !/express\.raw/.test(http),
-  'the prefix is one text': http.includes("setGlobalPrefix('api/v1'"),
-  'the API checks requests and no answers': http.includes('StandardSchemaValidationPipe') && !/StandardSchemaSerializerInterceptor/.test(http + module),
-  'there is no OpenAPI package': !/@nestjs\/swagger/.test(manifests),
-  'the ping sample takes no key': !/idempotency/i.test(module),
-  'the ping list has no page': /pingListSchema = z\.object\(\{ items: z\.array\(pingSchema\) \}\);/.test(ping),
-  'requests are strict': /createPingSchema = z\.strictObject\(/.test(ping),
-  'Zod is 4.6.7 and Nest 12.7.6': manifests.includes('"zod": "4.6.7"') && manifests.includes('"@nestjs/core": "12.7.6"'),
-  'lint allows node:crypto outside adapters': read(`${SKELETON}tooling/eslint/providers.mjs`).includes("'node:crypto'"),
-  'the refusal code of a provider message exists': read(`${SKELETON}libs/contracts/platform/src/catalogue.ts`).includes('PROVIDER_MESSAGE_REFUSED'),
+// What the skill says about the starting application and about its own examples.
+const OWN = 'tooling/claude/project/skills/ak-api/references/';
+const FILES = {
+  http: `${PLATFORM}http.ts`,
+  ping: `${SKELETON}libs/contracts/ping/src/index.ts`,
+  module: `${SKELETON}libs/domain/ping/src/ping.module.ts`,
+  service: `${SKELETON}libs/domain/ping/src/ping.service.ts`,
+  problems: `${SKELETON}libs/contracts/platform/src/index.ts`,
+  catalogue: `${SKELETON}libs/contracts/platform/src/catalogue.ts`,
+  providers: `${SKELETON}tooling/eslint/providers.mjs`,
+  api: `${SKELETON}apps/api/package.json`,
+  domain: `${SKELETON}libs/domain/ping/package.json`,
+  platform: `${SKELETON}libs/kernel/backend/platform/package.json`,
+  webhooks: `${OWN}webhooks.md`,
+  signature: `${OWN}webhook-signature.ts`,
 };
-for (const [fact, holds] of Object.entries(facts)) if (!holds) found.push(`no longer true: ${fact}`);
+/** The pins that each manifest holds, looked at one by one. */
+const PINS = { api: ['zod', '@nestjs/core'], domain: ['@nestjs/core'], platform: ['zod', '@nestjs/core'] };
+const VERSIONS = { zod: '4.6.7', '@nestjs/core': '12.7.6' };
+
+function problemsOf(text) {
+  const { http, ping, module, webhooks } = text;
+  const problems = [];
+  const manifests = Object.fromEntries(Object.keys(PINS).map((name) => [name, JSON.parse(text[name])]));
+  for (const [name, wanted] of Object.entries(PINS)) {
+    for (const dependency of wanted) {
+      const pinned = { ...manifests[name].devDependencies, ...manifests[name].dependencies };
+      if (pinned[dependency] !== VERSIONS[dependency]) problems.push(`no longer pinned: ${dependency} ${VERSIONS[dependency]} in ${FILES[name]}`);
+    }
+  }
+  const examples = [...webhooks.matchAll(/```ts\n([\s\S]*?)```/g)].map((one) => one[1]);
+  const accept = examples.join('\n').match(/transaction\(async \(manager\) => \{\n\s*await tenantRows\(manager, HookRow\)\.insert[^\n]*\n\s*await addToOutbox\(manager, HOOK_RECEIVED[^\n]*\n\s*\}\);/);
+  const facts = {
+    'the body limit is 16 kB': /^const BODY_LIMIT = '16kb';$/m.test(http),
+    'bodies are read as JSON only': /const readBody = express\.json\(\{ limit: BODY_LIMIT \}\);/.test(http) && !/express\.raw/.test(http),
+    'the prefix is one text': http.includes("setGlobalPrefix('api/v1'"),
+    'the API checks requests': /^\s*app\.useGlobalPipes\(new StandardSchemaValidationPipe\(\{ transform: true \}\)\);$/m.test(http),
+    'the API checks no answers': !/StandardSchemaSerializerInterceptor/.test(http + module),
+    'the error form has a code': /problemSchema = z\.object\(\{[^}]*^\s*code: z\.string\(\),$/m.test(text.problems),
+    'there is no OpenAPI package': !Object.values(manifests).some((one) => JSON.stringify(one).includes('@nestjs/swagger')),
+    'lint does not allow the OpenAPI package': !text.providers.includes('@nestjs/swagger'),
+    'the ping sample takes no key': !/idempotency/i.test(module),
+    'the ping list has a largest size': /find\([^\n]*, LIST_SIZE\)/.test(text.service),
+    'the ping list has no cursor': /pingListSchema = z\.object\(\{ items: z\.array\(pingSchema\) \}\);/.test(ping),
+    'requests are strict': /createPingSchema = z\.strictObject\(/.test(ping),
+    'lint allows node:crypto outside adapters': text.providers.includes("'node:crypto'"),
+    'the refusal code of a provider message exists': text.catalogue.includes('PROVIDER_MESSAGE_REFUSED'),
+    'signatures are compared in constant time': text.signature.includes('timingSafeEqual(candidate, expected)'),
+    'an example reads input with a schema, except the raw webhook': examples.every((code) => code.includes('receive(') || !/@(Body|Query)\((?!\{ schema)/.test(code)),
+    'the controller reads each header once': webhooks.includes('signedHeaders(request.headersDistinct)'),
+    'a done message is not applied again': /if \(row\.doneAt\) return;/.test(webhooks),
+    'the ID and its event are one commit': accept !== null,
+  };
+  for (const [fact, holds] of Object.entries(facts)) if (!holds) problems.push(`no longer true: ${fact}`);
+  return { problems, count: Object.keys(facts).length };
+}
+
+/** Each of these, planted in a copy of the texts, is refused. */
+const DAMAGE = [
+  ['http', '  app.useGlobalPipes(', '  // app.useGlobalPipes('],
+  ['problems', '  code: z.string(),\n  traceId: traceIdSchema,', '  traceId: traceIdSchema,'],
+  ['signature', 'timingSafeEqual(candidate, expected)', 'candidate.equals(expected)'],
+  ['webhooks', '    if (row.doneAt) return;\n', ''],
+  ['webhooks', 'await addToOutbox(manager, HOOK_RECEIVED', 'await addToOutbox(this.dataSource.manager, HOOK_RECEIVED'],
+  // The raw body is allowed only where `receive` checks it.
+  ['webhooks', 'const answer = await receive(', 'const answer = await handle('],
+  ['api', '"@nestjs/core": "12.7.6"', '"@nestjs/core": "12.7.7"'],
+];
+
+const text = Object.fromEntries(Object.entries(FILES).map(([name, path]) => [name, read(path)]));
+const { problems, count } = problemsOf(text);
+found.push(...problems);
+for (const [name, from, to] of DAMAGE) {
+  if (!text[name].includes(from)) found.push(`a fault cannot be planted: ${from}`);
+  else if (problemsOf({ ...text, [name]: text[name].replace(from, () => to) }).problems.length <= problems.length) found.push(`a planted fault passed: ${name} with ${to}`);
+}
 
 for (const problem of found) console.log(`FAILED ak-api: ${problem}`);
 if (found.length) process.exitCode = 1;
-else console.log(`OK ak-api: ${Object.keys(cases).length} cases of the webhook example pass, ${Object.keys(facts).length} facts of the skeleton hold`);
+else console.log(`OK ak-api: ${Object.keys(cases).length} cases of the webhook example pass, ${count} facts hold, planted faults are refused`);

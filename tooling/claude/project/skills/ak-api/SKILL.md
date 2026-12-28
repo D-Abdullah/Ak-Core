@@ -6,7 +6,7 @@ description: The contract between this project and whoever calls it - web applic
 
 This skill owns the contract. `ak-backend` builds it, `ak-security` checks it, `ak-docs` keeps the text true. There is no sign-in yet (`ak-access-tenancy`): every address of the stack is open.
 
-**Steps:** write the contract, check it against "What breaks" before a released one changes, build it with `ak-backend` (a whole page: `ak-slice`), then the checks below.
+`ak-backend` and `ak-slice` may wait for a file: read a file of that kind first, then open the skill; when there is none, read its `SKILL.md`. **Steps:** write the contract, check it against "What breaks" before a released one changes, build it with `ak-backend` (a whole page: `ak-slice`), then the checks below.
 
 ## ak-api-contract
 
@@ -27,9 +27,9 @@ Before the code: route, request, answer, each refusal with status and code, who 
 
 ## api-architecture
 
-- Routes under `/api/v1/`; a list answers `{ items }`, never a bare array. Before it can grow, add a cursor and a largest page: the ping sample has neither.
+- Routes under `/api/v1/`; a list answers `{ items }`, never a bare array. The ping sample has a largest size (`LIST_SIZE`); only the cursor is missing, so add one before a list can grow.
 - Errors have one form (`problemSchema`): `type`, `title`, `status`, `code`, `traceId`, no field errors. A new code goes into the catalogue and `ERROR_TITLES` in `libs/contracts/platform`, thrown as `new Refused(code, status)`. Callers branch on `code`, never on `title`.
-- A POST that creates or charges takes an `Idempotency-Key` header, unique per tenant in the database, as in the stock sample. The ping sample takes none: a double send makes two.
+- A POST whose repetition costs money, sends something out or creates what must not exist twice takes an `Idempotency-Key`, unique for each tenant in the database, as in the stock sample. Any other create may go without; say in its contract that a double send makes two. The ping sample is such a create.
 - Tenant and rights come from the server's context, never from body, path or header. The body limit is 16 kB and a statement ends after 5 seconds: long work is a job, answered as pending.
 
 ## api-versioning-and-deprecation

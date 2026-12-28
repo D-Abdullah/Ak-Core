@@ -5,10 +5,12 @@
 ## Rules
 
 1. **The key names the tenant.** The wall of the database does not reach the cache: `cache:<tenant>:<module>.<what>:<id>`, behind the prefix of the installation. If the answer differs by person or language, those are in the key too.
-2. **Every entry ends** (`EX`). The end is how long an old answer may live in the worst case.
-3. **Delete after the commit**, never inside the transaction: a reader would put the old row back before the commit. A reader that was already under way can still do so; rule 2 bounds it.
+2. **Every entry ends** (`EX`). The time starts when the value is written into the cache, not at the change: a slow read that began before the change can write the old value late, and it then lives that long again. Where a hard limit is needed (rights, prices, stock at the sale), do not cache.
+3. **Delete after the commit**, never inside the transaction: a reader would put the old row back before the commit. A reader that was already under way can still do so (rule 2).
 4. **A cache that is down changes nothing but speed.** Short timeout, no waiting in a queue of the client (`enableOfflineQueue: false`, `maxRetriesPerRequest: 1`, `commandTimeout`, as the publisher in `jobs.ts`).
 5. What comes out is input: parse it. A release can change the shape.
+6. A cached copy of personal data outlives its deletion until it ends: delete the key with the row, and keep the time short.
+7. The API container of the starting application has no `VALKEY_URL` and does not wait for Valkey: a cache in the API adds both in `infra/docker/compose.local.yml` and in its settings.
 
 ## Code
 
