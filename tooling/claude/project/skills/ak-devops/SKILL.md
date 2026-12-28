@@ -21,7 +21,7 @@ First start of a clone: Docker with Compose v2, Node as in `.nvmrc`, `jq`; then 
 ## docker-compose-environments
 
 - Two stacks on one machine (second clone, worktree) need their own project name and port, in every command of that shell: `export COMPOSE_PROJECT_NAME=myapp-two WEB_PORT=47820`. Without the name, Compose takes the folder name, and two clones with the same folder name share containers and data.
-- Only the web port is published, on 127.0.0.1. Do not publish the database or the queue to debug: `docker compose exec postgres psql -U app -d app`.
+- Only the web port is published, on 127.0.0.1. Do not publish the database or the queue to debug: `bash .claude/skills/ak-recovery/stack.sh psql` opens the database that the API really uses (after a recovery it is not `app`), and `stack.sh names` shows project, database and page.
 - A new service gets: an image with tag and digest, `logging: *logging`, a health check, and `depends_on` with `service_healthy`, or `service_completed_successfully` for a job that ends. A tool that runs only on demand gets `profiles: ["tools"]`.
 - `docker compose down` keeps the data.
 

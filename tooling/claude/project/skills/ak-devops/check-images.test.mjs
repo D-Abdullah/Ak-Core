@@ -61,6 +61,44 @@ test('a service without a health check is found', () => {
   assert.match(stdout, /service db has no health check/);
 });
 
+// Ways of writing a stack that a reading of lines gets wrong.
+const stack = (services) => ({ 'compose.yaml': `services:\n${services}`, 'infra/docker/Dockerfile': dockerfile });
+const waits = `  api:\n    image: ${pinned}\n${health}`;
+
+test('an unpinned image in a flow mapping is found', () => {
+  const { status, stdout } = run(stack(`  db: { image: "example/db:1.2.3", healthcheck: { test: ["CMD", "true"] } }\n${waits}`));
+  assert.equal(status, 1, stdout);
+  assert.match(stdout, /not pinned by tag and digest: example\/db:1\.2\.3$/m);
+});
+
+test('a pinned image through an alias, and a built image, are no finding', () => {
+  const { status, stdout } = run(stack(`  db:\n    image: &db ${pinned}\n${health}  copy:\n    image: *db\n${health}  own:\n    build: ./infra/docker\n    image: own-name\n${health}`));
+  assert.equal(status, 0, stdout);
+});
+
+for (const [name, check] of [
+  ['test NONE', '    healthcheck:\n      test: ["NONE"]\n'],
+  ['an empty test', '    healthcheck:\n      test: []\n'],
+  ['disable: true', `${health}      disable: true\n`],
+  ['disable alone', '    healthcheck:\n      disable: true\n'],
+]) {
+  test(`a health check with ${name} counts as missing`, () => {
+    const { status, stdout } = run(stack(`  db:\n    image: ${pinned}\n${check}${waits}`));
+    assert.equal(status, 1, stdout);
+    assert.match(stdout, /service db has no health check/);
+  });
+}
+
+test('an image of a profile and of the debug view is checked too', () => {
+  const tool = `  tool:\n    profiles: ["tools"]\n    image: example/tool:1.0.0\n`;
+  const view = 'services:\n  view:\n    image: example/view:2.0.0\n';
+  const { status, stdout } = run({ ...stack(`${waits}${tool}`), 'tooling/debug-kit/stack.compose.yaml': view });
+  assert.equal(status, 1, stdout);
+  assert.match(stdout, /example\/tool:1\.0\.0/);
+  assert.match(stdout, /tooling\/debug-kit\/stack\.compose\.yaml:3: not pinned/);
+  assert.match(stdout, /2 findings/);
+});
+
 test('nothing to check, or a stack that cannot be read, is a failure', () => {
   assert.equal(run({ 'compose.yaml': 'services: [\n' }).status, 2);
   assert.equal(run({}).status, 2);
