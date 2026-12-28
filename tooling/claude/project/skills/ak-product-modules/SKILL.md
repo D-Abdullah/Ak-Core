@@ -67,7 +67,7 @@ Where records about people are kept or removed, the period and the duties are **
 ## tenant-branding-white-label
 
 - **Decide:** what a customer changes (logo, name, colours, domain, sender of mail), and who sets it: we or the customer.
-- **A theme is built, not typed in:** add it to `THEMES` in `design/ak-default/source/tokens/theme.ts`, run `node design/ak-default/source/build.ts` (it fails on poor contrast), add `design/ak-default/exports/brands/<name>.css` to `styles` in `apps/web/angular.json` and set the attributes that its first lines name: `design/ak-default/foundations/01-brand-layer.md`. A colour field in an admin page passes no such check.
+- **A theme is built, not typed in:** add it to `THEMES` in `design/ak-default/source/tokens/theme.ts`, run `node design/ak-default/source/build.ts` (it fails on poor contrast), add `design/ak-default/exports/brands/<name>.css` to `styles` in the `angular.json` of the web application and set the attributes that its first lines name: `design/ak-default/foundations/01-brand-layer.md`. A colour field in an admin page passes no such check.
 - **Never:** CSS or HTML from a customer; the tenant decided by the host name (`ak-access-tenancy`); one customer's logo from a shared cache; a domain live before its ownership is proven and TLS stands.
 - **First:** name, and one of a few themes we prepared. **Later:** logo upload (the files part first), own domain, own mail sender.
 
