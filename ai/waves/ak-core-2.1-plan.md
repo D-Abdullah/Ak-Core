@@ -210,7 +210,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: each skill shows a clear difference or is rewritten once; the results were sent to the owner.
 
 ### T8 Write ak-access-tenancy and ak-database
-- status: running
+- status: done
 - needs: T7, T23
 - by: two agents, strongest model, high; two separate reviewers
 - files: `tooling/claude/project/skills/ak-access-tenancy/`, `tooling/claude/project/skills/ak-database/`
