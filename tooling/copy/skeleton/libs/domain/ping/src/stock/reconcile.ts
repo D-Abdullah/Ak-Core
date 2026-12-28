@@ -13,9 +13,16 @@ export interface MoneyRecord {
    * moved.
    */
   state: string;
+  /**
+   * Whole minor units. The adapter hands over a refund as a positive number; a refund that is not a positive
+   * whole number stops the whole comparison, with the reference in the message.
+   */
   amountMinor: number;
   currency: string;
-  /** The ID that the provider gave a refund. Without it, two refunds of one payment cannot be told apart. */
+  /**
+   * The ID that the provider gave this refund. Needed when one payment can get two refunds of the same amount:
+   * without it such rows cannot be told apart, count as one and are reported as `listed_twice` for a person.
+   */
   refundId?: string;
 }
 
@@ -23,7 +30,10 @@ export interface MoneyRecord {
 export interface Difference {
   reference: string;
   kind: 'only_theirs' | 'only_ours' | 'amount' | 'refund_due' | 'listed_twice' | 'refund_amount';
-  /** With `refund_amount`, in one currency: what has to go back by our record, and what the provider gave back. */
+  /**
+   * With `refund_amount` and `refund_due`, in one currency: `ourMinor` is what has to go back (of what the
+   * provider took by its row of the charge, and without that row by our record), `theirMinor` what it gave back.
+   */
   refund?: { currency: string; ourMinor: number; theirMinor: number };
 }
 
@@ -44,19 +54,36 @@ export function reconcile(ours: readonly MoneyRecord[], theirs: readonly MoneyRe
   };
   /** What the provider gave back of each payment, summed up for each currency. */
   const sumRefunds = (records: readonly MoneyRecord[]) => {
-    const sums = new Map<string, Map<string, number>>();
-    const seen = new Set<string>();
-    for (const { reference, refundId, amountMinor, currency } of records) {
-      const ofPayment = sums.get(reference) ?? new Map<string, number>();
-      const sum = (ofPayment.get(currency) ?? 0) + amountMinor;
-      if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0 || !Number.isSafeInteger(sum)) {
-        throw new Error(`A refund is a positive number of whole minor units: ${reference}`);
-      }
-      const row = JSON.stringify([reference, refundId]);
-      if (seen.has(row)) found.push({ reference, kind: 'listed_twice' });
-      else sums.set(reference, ofPayment.set(currency, sum));
-      seen.add(row);
+    const refused = (reference: string) => new Error(`A refund is a positive number of whole minor units: ${reference}`);
+    // First the rows of one payment, currency and amount together, so that their order decides nothing.
+    const alike = new Map<string, { row: MoneyRecord; rows: number; ids: Set<string> }>();
+    const amountOfId = new Map<string, string>();
+    const doubtful = new Set<string>();
+    for (const row of records) {
+      const { reference, refundId, amountMinor, currency } = row;
+      if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0) throw refused(reference);
+      const same = JSON.stringify([reference, currency, amountMinor]);
+      const group = alike.get(same) ?? { row, rows: 0, ids: new Set<string>() };
+      alike.set(same, group);
+      group.rows++;
+      if (!refundId) continue;
+      group.ids.add(refundId);
+      const id = JSON.stringify([reference, refundId]);
+      // One ID with two amounts: both are added, and a person has to look.
+      if ((amountOfId.get(id) ?? same) !== same) doubtful.add(reference);
+      amountOfId.set(id, same);
     }
+    const sums = new Map<string, Map<string, number>>();
+    for (const { row, rows, ids } of alike.values()) {
+      // As many refunds as there are IDs, one without any. A row more is a repetition, or cannot be told apart.
+      const refunds = Math.max(ids.size, 1);
+      if (rows > refunds) doubtful.add(row.reference);
+      const ofPayment = sums.get(row.reference) ?? new Map<string, number>();
+      const sum = (ofPayment.get(row.currency) ?? 0) + row.amountMinor * refunds;
+      if (!Number.isSafeInteger(sum)) throw refused(row.reference);
+      sums.set(row.reference, ofPayment.set(row.currency, sum));
+    }
+    for (const reference of doubtful) found.push({ reference, kind: 'listed_twice' });
     return sums;
   };
   const [mine, provider] = [index(ours), index(theirs.filter((record) => record.state !== 'refunded'))];
@@ -70,18 +97,24 @@ export function reconcile(ours: readonly MoneyRecord[], theirs: readonly MoneyRe
       found.push({ reference, kind: 'amount' });
     }
     if (!back) {
-      if (our?.state === 'refund_due' && tookMoney(their)) found.push({ reference, kind: 'refund_due' });
+      if (our?.state === 'refund_due' && their && tookMoney(their)) {
+        found.push({ reference, kind: 'refund_due', refund: { currency: their.currency, ourMinor: their.amountMinor, theirMinor: 0 } });
+      }
       continue;
     }
+    // What the provider took: by its row of the charge, and without one by what our record says.
+    const taken = tookMoney(their) ? their : our;
+    const sale = our?.state === 'captured';
     // A sale of which all went back: we count money that we no longer have.
-    if (our?.state === 'captured' && back.size === 1 && back.get(our.currency) === our.amountMinor) {
+    if (sale && back.size === 1 && back.get(taken!.currency) === taken!.amountMinor) {
       found.push({ reference, kind: 'only_ours' });
       continue;
     }
-    // Of a sale nothing is to go back. Of any other payment of ours, all of it, if the money was taken. Our
-    // own list has no state for "it went back" and says `refund_due` for good.
-    const due = our?.state === 'captured' ? undefined : our;
-    for (const currency of new Set([...(due ? [due.currency] : []), ...back.keys()])) {
+    // Of a sale nothing is to go back. Of anything else that was taken, all of it. Our own list has no state
+    // for "it went back" and says `refund_due` for good.
+    const due = sale ? undefined : taken;
+    // Sorted, so that the order of the rows of the provider does not show in the answer.
+    for (const currency of [...new Set([...(due ? [due.currency] : []), ...back.keys()])].sort()) {
       const ourMinor = due?.currency === currency ? due.amountMinor : 0;
       const theirMinor = back.get(currency) ?? 0;
       if (ourMinor !== theirMinor) found.push({ reference, kind: 'refund_amount', refund: { currency, ourMinor, theirMinor } });
