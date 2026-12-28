@@ -13,6 +13,8 @@ A picture is only compared with a picture of the **same image**: same browser ve
 `scripts/app/look.test.mjs`, run in the sample. It needs no new package, and it has no tolerance:
 
 ```js
+// The page as a picture, in both languages on a phone, against a stored one. A stored picture holds only in the
+// image that made it. A missing picture fails; UPDATE_PICTURES=1 writes them again.
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import process from 'node:process';

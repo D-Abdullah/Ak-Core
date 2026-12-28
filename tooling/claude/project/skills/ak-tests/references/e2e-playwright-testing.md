@@ -10,7 +10,7 @@ docker compose run --rm --build page-test
 docker compose run --rm --build page-test node --test scripts/app/page.test.mjs
 ```
 
-The test reaches the built web server at `PAGE_URL`, so bring the stack up again after every change of the page. A new file, say `checkout.test.mjs`, runs only when it is named: add it to the `CMD` of the `page-test` stage in `infra/docker/Dockerfile` (then `flow-test.sh` runs it), or add the cases to `page.test.mjs`. With a name filter, read the count.
+The test reaches the built web server at `PAGE_URL`, so bring the stack up again after every change of the page. A new file, say `checkout.test.mjs`, runs only when it is named: add it to the `CMD` of the `page-test` stage in `infra/docker/Dockerfile` (then `flow-test.sh` runs it), or add the cases to `page.test.mjs`. A new file in `scripts/` needs an opening comment, or the code rules fail the project. One test is picked with `--test-name-pattern=keyboard` before the file name; a pattern that matches nothing never ends (the browser stays open), so stop it with Ctrl+C.
 
 ## Rules that keep a journey true
 

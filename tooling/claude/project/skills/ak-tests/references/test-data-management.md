@@ -17,4 +17,4 @@
 
 ## Values that must be among the data
 
-Arabic text with Arabic digits, mixed Arabic and English (`طلب رقم ١٢ (test)`), the longest allowed text, zero and one row and many rows, two tenants, the same key twice, a time on both sides of midnight in the time zone of the business.
+Arabic text with Arabic digits, Arabic and English mixed in one value, the longest allowed text, zero and one row and many rows, two tenants, the same key twice, a time on both sides of midnight in the time zone of the business.

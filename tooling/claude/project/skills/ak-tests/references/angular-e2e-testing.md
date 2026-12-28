@@ -17,6 +17,8 @@ A new page needs its own such sign. Without it a test is green on a fast machine
 Run in the sample, `scripts/app/directions.test.mjs`:
 
 ```js
+// Both directions, the keyboard, and the page as the build rendered it. The API is answered by the test.
+// Run: docker compose run --rm --build page-test node --test scripts/app/directions.test.mjs
 import assert from 'node:assert/strict';
 import process from 'node:process';
 import { after, before, test } from 'node:test';

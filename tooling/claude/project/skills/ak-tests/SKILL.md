@@ -28,7 +28,7 @@ Each one was seen to happen. A green result can mean that nothing ran.
 1. **Vitest runs the compiled files** (`dist/`), so name a test by a part of its name or folder (`ping.list`), never by its `src/…ts` path: that finds nothing. `vitest related` with a source path says "No affected test files" and **ends with 0**.
 2. **A test file in `apps/web/src` never runs.** The web application is not built into `dist/` by `tsc -b`, and no test runner for components is set up.
 3. **A new file in `scripts/app/` never runs by itself:** the `page-test` image starts `page.test.mjs` only.
-4. **`-t "name"` that matches nothing ends with 0** and reports the tests as skipped. Read the number of passed tests, not the exit code.
+4. **A test name that matches nothing** misleads: `vitest -t` ends with 0 and reports the tests as skipped; `node --test --test-name-pattern` on a page test never ends, because the browser stays open. Read the number of passed tests.
 5. **Without `--build` the old code is tested**, red or green.
 6. **One test run at a time per stack:** all database tests empty and share `app_test`.
 7. **There is no CI in a new project.** What was not run on your machine was not run.
