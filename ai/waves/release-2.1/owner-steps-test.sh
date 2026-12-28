@@ -36,6 +36,17 @@ verdict() { # <folder> <number of mutants>
   (($2 > 0 && green == 0 && crashed == 0 && red == $2))
 }
 
+# One line for each mutant as soon as it ends, so that a stopped run keeps what it has found. The verdict at the end counts.
+as_it_comes() { # <folder> <number of the mutant>
+  local word=CRASHED
+  if [[ -s $1/$2.red ]]; then
+    word=RED
+  elif [[ -f $1/$2.log ]] && grep -q '^SUMMARY pass=[1-9][0-9]* fail=0 ' "$1/$2.log"; then
+    word=GREEN
+  fi
+  printf '%s ended %s %s: %s\n' "$(date +%H:%M:%S)" "$2" "$word" "$(cat "$1/$2.name")"
+}
+
 # ──── mutation run: one inner run of one group for each mutant ────
 if [[ "${1:-}" == --mutate && -z "${AK_TRIAL_W:-}" ]]; then
   M="$(mktemp -d "${TMPDIR:-/tmp}/ak-release-mutants.XXXXXX")" || exit 2
@@ -45,7 +56,10 @@ if [[ "${1:-}" == --mutate && -z "${AK_TRIAL_W:-}" ]]; then
     [[ " ${AK_ONLY:-tag check publish status back copy} " == *" $2 "* ]] || return 0
     count=$((count + 1))
     echo "$1: $3" > "$M/$count.name"
-    AK_MUTANT="$1|$4" AK_GROUPS="$2" SHELLS=bash AK_VERDICT_FILE="$M/$count.red" bash "$SELF" > "$M/$count.log" 2>&1 < /dev/null &
+    {
+      AK_MUTANT="$1|$4" AK_GROUPS="$2" SHELLS=bash AK_VERDICT_FILE="$M/$count.red" bash "$SELF" > "$M/$count.log" 2>&1 < /dev/null
+      as_it_comes "$M" "$count"
+    } &
     running=$((running + 1))
     if ((running >= ${AK_JOBS:-1})); then
       wait -n || true
@@ -106,7 +120,7 @@ if [[ "${1:-}" == --mutate && -z "${AK_TRIAL_W:-}" ]]; then
     mutant release.sh back 'a tag is of this release commit' 's/\[\[ $TAG_RELEASE == "$REL" \]\] ||/true ||/'
     mutant release.sh back 'back keeps a public release without withdraw' 's/\[\[ -z $row || $WITHDRAW == withdraw \]\] ||/true ||/'
     mutant release.sh back 'back wants the right to push' 's/\[\[ $push == true \]\] ||/true ||/'
-    mutant release.sh back 'an empty list is no proof' 's/\[\[ -z $NAMED \]\] || refuse/true || refuse/'
+    mutant release.sh back 'an empty list is no proof' 's/^    \[\[ -z $NAMED \]\] ||$/    true ||/'
     mutant release.sh back 'back removes only titles and files of this release' 's/^    \[\[ -z $UNFIT \]\] ||$/    true ||/'
     mutant release.sh back 'back removes no draft without a tag' 's/^    \[\[ -n ${R\[$line\]} \]\] ||$/    true ||/'
     mutant release.sh back 'back looks again before each removal' 's/^      unchanged$/      :/'
