@@ -199,7 +199,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: all 14 entries have a heading.
 
 ### T7 Try the three skills on real tasks and show both results
-- status: running
+- status: done
 - needs: T4, T5, T6, T42
 - by: orchestrator; the comparison is judged by a fresh reviewer, sonnet high
 - files: `tooling/evals/`, and for the one rewrite `tooling/claude/project/skills/ak-copy-ar-en/SKILL.md`, `tooling/claude/project/skills/ak-context/SKILL.md` and `tooling/claude/project/skills/ak-angular/references/angular-forms-validation.md`

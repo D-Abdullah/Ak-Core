@@ -156,7 +156,7 @@
       "effort": "M",
       "check": "`node tooling/evals/run.mjs --compare ak-angular` saves two results, and the same for the other two; the reviewer names the difference for each.",
       "done": "each skill shows a clear difference or is rewritten once; the results were sent to the owner.",
-      "status": "running",
+      "status": "joined",
       "ownsNote": "Only the cases of the three comparisons"
     },
     {
