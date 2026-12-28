@@ -276,7 +276,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: trigger checks pass and the group review has no blocker.
 
 ### T14 Write ak-architecture and ak-docs
-- status: running
+- status: done
 - needs: T7
 - by: two agents, sonnet medium
 - files: `tooling/claude/project/skills/ak-architecture/`, `tooling/claude/project/skills/ak-docs/`
