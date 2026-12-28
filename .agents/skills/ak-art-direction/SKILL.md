@@ -36,9 +36,11 @@ The page needs photographs, made pictures, drawings, live product scenes or a fi
 
 ## 4. Name two compositions before drawing (distinctive-layout-composition)
 
+First write one line: the page you would draw for this request without steps 1 and 2 (often a cream page, a serif headline and one clay accent; near-black with one bright accent; or numbered sections between hairlines). That is the default AI look. Each thing A or B shares with that line needs a reason from step 1 or 2, else change it.
 One table, A and B: what the first screen is built around, the order of reading, the grid, where contrast is, motion. They must differ in the first and in two more. Test: with words and colours removed, the grey boxes of A and B must not match. Two colourways or two headline sizes are one composition.
 
 **Plan the end of the page too**, although the drawings stop before it: every page ends with one named action and a way to reach the business behind it. No destination is known: ask once. When the owner has none or said not to ask, the end is built with the destination clearly marked as open, in both languages, and the hand over names it. Never an invented address, phone number or price to fill it, not even marked as a sample.
+The mark "open destination" belongs to a draft: the owner sees it, a visitor never. Before a page is published a real way replaces it, or the whole block goes.
 
 ## 5. Draw both
 
@@ -62,10 +64,12 @@ Open every picture. Fix, picture again.
 | Gradient blobs, glow, glass | Remove it: nothing is lost |
 | Accent colour and card borders everywhere | Blur your eyes: no single place wins |
 | Arabic as mirrored English | Spaced letters, English labels inside scenes, a time range that reads backwards |
+| A main action that does not lead | It looks switched off (pale, grey on grey), or the buttons of one page have different shapes |
 | Message or action below the fold | Look at the first 844 px of the phone picture only |
 | Sideways overflow | `file <picture>`: the 320 picture is wider than 320 |
 
-Also set `style="font-size:200%"` on `<html>` once and picture at 320: no cut line. Then remove it.
+Also set `style="font-size:200%"` on `<html>` once and picture at 320: no cut line. Then remove it. Look at the dark mode too.
+Zoom in on every Arabic headline: no mark or dot touches the line above or is cut. Do this again after each change of that headline.
 
 ## 7. Show and stop
 
@@ -82,10 +86,3 @@ Which one? 1. A (recommended): <reason> 2. B 3. Neither: say what is wrong
 ```
 
 Stop. Build no further page and polish neither until the owner picks. Record the pick where the project records decisions; the other one is not built further.
-
-## Common mistakes
-
-- Drawing before there is real content, so the design is shaped around empty boxes.
-- Judging the HTML instead of the picture.
-- Checking only the laptop, only English, or only light mode.
-- Naming a product to imitate. Name the effect you want and why.
