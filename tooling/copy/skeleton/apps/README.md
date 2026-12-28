@@ -10,7 +10,7 @@ A small application that runs from the first day and shows the patterns to follo
 
 page -> API -> database row and outbox event (one transaction) -> queue -> worker -> result on the page.
 
-One trace ID goes all the way. Every table and every job carries `tenant_id`. The sample is called `ping`; delete it once real modules exist.
+One trace ID goes all the way. Every table and every job carries `tenant_id`, and the database shows the API and the worker only the rows of the tenant they work for. The sample is called `ping`; delete it once real modules exist.
 
 A second part of the same sample, `stock`, shows limited stock and money: holds that end, a fake payment provider behind an adapter, switches and settings. It has no page.
 
@@ -45,12 +45,22 @@ Set one in the shell, or in a file `.env` beside `compose.yaml` that Git ignores
 |---|---|---|
 | `WEB_PORT` | `47810` | Port of the page, opened on 127.0.0.1 only |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `app`, `local-only`, `app` | Database of the local stack. They take effect when its volume is first made; the database name is letters, digits, `-` and `_` |
+| `POSTGRES_APP_USER`, `POSTGRES_APP_PASSWORD` | `app_runtime`, `local-app-only` | Database user of the API and the worker. `migrate` sets it up at each start, so a new password works after `docker compose up`. Name: lower case letters, digits and `_`; password: ASCII without spaces |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 | `QUEUE_PREFIX` | `app` | Prefix of the queue keys |
 | `JOB_CONCURRENCY` | `5` | Jobs one worker runs at a time |
 | `OUTBOX_POLL_MS` | `250` | Wait between two looks at the outbox |
 
-Compose fills the rest for the containers; it matters only when a part runs outside Docker: `DATABASE_URL`, `PGUSER`, `PGPASSWORD`, `VALKEY_URL` (`redis://host:port`), `PORT` (API, 3000), `HEALTH_PORT` (worker, 3001), `TEST_DATABASE_URL` (a database ending in `_test`, which the tests empty).
+Compose fills the rest for the containers; it matters only when a part runs outside Docker: `DATABASE_URL`, `PGUSER`, `PGPASSWORD`, `APP_DATABASE_USER` and `APP_DATABASE_PASSWORD` (for `migrate` and the tests: the user that they set up), `VALKEY_URL` (`redis://host:port`), `PORT` (API, 3000), `HEALTH_PORT` (worker, 3001), `TEST_DATABASE_URL` (a database ending in `_test`, which the tests empty).
+
+## The two connections to the database
+
+| Connection | Who uses it | Opened with | What it may do |
+|---|---|---|---|
+| **Owner** (`POSTGRES_USER`) | `migrate`, the tests that prepare a database, and a person with `psql` | `createMigrationSource` | Everything: change tables, set up the other user, see every tenant |
+| **Application** (`POSTGRES_APP_USER`) | The API, the worker and `set-setting.js` | `createDataSource`, then `openForApplication` | Read and write the tables that a module names in its `rights`, and there only rows of the tenant that is set for the transaction. It owns nothing, cannot change a table, and is no superuser |
+
+The API and the worker refuse to start with a user that the row rules do not bind. A database that exists already needs no step of its own: the next `docker compose up --build --wait` runs `migrate`, which creates the user, the row rules and the rights and leaves the data alone. On a server where the owner is not a superuser, it needs the right to create roles (`CREATEROLE`). How work for several tenants passes the wall, and what the wall does not stop: [platform](../libs/kernel/backend/platform/README.md).
 
 ## Layout
 
@@ -60,7 +70,7 @@ Compose fills the rest for the containers; it matters only when a part runs outs
 | `libs/domain/ping` | The sample module: tables, rules, endpoints, job, and the stock sample |
 | `tooling/patterns` | Migration guard, race test and load test |
 | `libs/contracts/` | Shapes that both sides check: see [libs/contracts](../libs/contracts/README.md) |
-| `libs/kernel/backend/platform` | Trace, tenant, log, the client log address, errors, outbox, jobs, health |
+| `libs/kernel/backend/platform` | Trace, tenant and its wall in the database, log, the client log address, errors, outbox, jobs, health |
 | `infra/docker`, `infra/caddy` | Images, the local stack and its web server |
 | `tooling/eslint`, `scripts/app` | The border, provider and log rules and the checks of the stack |
 
@@ -71,7 +81,10 @@ The page takes its look from `design/ak-default/exports/`: style sheets, fonts a
 | You see | Cause and first step |
 |---|---|
 | `port is already allocated` | Another program has the port: set `WEB_PORT` |
-| The database refuses the password | The volume keeps the first password: `docker compose down --volumes` (deletes the data) |
+| The database refuses the password of the owner (`migrate` fails) | The volume keeps the first `POSTGRES_PASSWORD`: set that one again, or `docker compose down --volumes` (deletes the data) |
+| `is not bound by the row rules of the tenants` | The API or the worker got the login of the owner: give it the user of the application (see the two connections) |
+| `permission denied for table` | The module does not name the table, or this right, in its `rights` |
+| `new row violates row-level security policy` | The row has another tenant than the work, or SQL ran outside `inTenant` |
 | `ERR_PNPM_OUTDATED_LOCKFILE` in a build | A `package.json` changed without the lockfile: `docker compose run --rm --user "$(id -u):$(id -g)" lock`, commit `pnpm-lock.yaml` |
 | `ERR_PNPM_IGNORED_BUILDS` | A new package wants to run a script while it installs: read it, then decide in `pnpm-workspace.yaml` |
 | A lint error with "How to fix" | A module border was crossed: the message says what to do |
@@ -92,4 +105,4 @@ The command ends with an error when the build or one run fails, and your shell s
 
 ## Not set up yet
 
-Sign-in and permissions (every request is served, for the one tenant), a database role of its own for the API and the worker (they connect as the owner, a superuser, which row-level security does not bind: add the role before any policy), TLS and a production setup, OpenAPI, row-level security for many tenants, OpenTelemetry spans and metrics, an error tool with source maps, alerts and CI. Do not put this stack on a network that others can reach.
+Sign-in and permissions (every request is served, for the one tenant), TLS and a production setup, OpenAPI, OpenTelemetry spans and metrics, an error tool with source maps, alerts and CI. Do not put this stack on a network that others can reach.

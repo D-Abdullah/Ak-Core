@@ -10,6 +10,8 @@
 
 **Add a module:** import its worker module and add its database part in `src/main.ts`, then add it to `package.json` and `tsconfig.json`.
 
+**Database:** it connects as the user of the application, like the API, and sees one tenant at a time. Only its look at the waiting events covers all of them.
+
 **Run alone:** `docker compose up --build --wait worker`. Several may run at once: each event is published by one of them, and a job may run twice, so every handler must cope with that.
 
 **Common faults:** `outbox.failed` or `queue.error` in the log: the queue is not reachable; events stay in the outbox and are sent later. `No handler for ...`: the module that owns the event is not imported.
