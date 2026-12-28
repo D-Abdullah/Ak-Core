@@ -1,5 +1,6 @@
 # The language of the title, the text and the branch name of a pull request. It runs again when they are edited.
-# The check is the one of the base commit, not the one that the pull request brings. Read only, no secret.
+# The check is the one of the base commit, not the one that the pull request brings; this file itself is the one of the
+# pull request, so a change to it needs a look. Read only, no secret.
 name: pull request text
 
 on:

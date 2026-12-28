@@ -102,4 +102,4 @@ On one Linux laptop, on 2026-12-28, with a package registry answering at 2 to 3 
 
 Installing Docker and the tools under "Get ready to work" was not measured.
 
-Run on that laptop: the commands under "See the page run", the flow test, and lint, types and tests with `docker compose run --rm --build tools`. Not run: a computer without the base images, macOS, Windows, talking to the agent, and the checks on GitHub (`.github/workflows/ci.yml`), which have never run there.
+Run on that laptop: the commands under "See the page run", the flow test, and lint, types and tests with `docker compose run --rm --build tools`. Not run: a computer without the base images, macOS, Windows, talking to the agent, and the checks on GitHub (`ci.yml` and `pull-request-text.yml` in `.github/workflows/`), which have never run there.

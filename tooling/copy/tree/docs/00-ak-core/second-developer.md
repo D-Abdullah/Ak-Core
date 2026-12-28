@@ -10,7 +10,7 @@
    cd <folder>
    ```
 
-3. **Only if this computer already holds a copy of this project** (another clone, or a Git worktree, which is an extra working folder): give this one its own name and port before your first `docker compose` command, or both share containers and data. Set them again in every new terminal:
+3. **Only if this computer already holds a copy of this project** (another clone, or a Git worktree, which is an extra working folder): give this one its own name and port before your first `docker compose` command, or the ports clash, and two folders with the same name share containers and data. Set them again in every new terminal:
 
    ```bash
    export COMPOSE_PROJECT_NAME=myapp-two WEB_PORT=47820
@@ -30,8 +30,8 @@ Do not repeat the one-time setup. If `git grep -n "\[\[FILL[:]"` still lists bla
 
 ## What stays, what goes out, what is shared
 
-- **Stored only on your computer:** your database and queue, your Claude settings for this machine, and your saved agent chats.
-- **Sent out:** what you type to an agent, and what the agent reads, goes to Anthropic (Claude Code) or OpenAI (Codex), even though the chat is also saved on your computer. The full list: [first-day.md, "What leaves your computer"](first-day.md#what-leaves-your-computer).
+- **Stored only on your computer:** your database and queue, and your Claude settings for this machine.
+- **Sent out:** what you type to an agent, and what the agent reads, goes to Anthropic (Claude Code) or OpenAI (Codex). The chat is also saved on your computer, and the provider may keep its own copy for a time. The full list: [first-day.md, "What leaves your computer"](first-day.md#what-leaves-your-computer).
 - **Shared with the team through Git:** code, documents, decisions (`docs/15-plan/DECISIONS.md`) and `ai/HANDOFF.md`, the state of the joined work.
 
 ## Before you start work
