@@ -80,32 +80,6 @@ const due = (before: Date) => ({ createdAt: LessThan(before), status: Not('pendi
     }
     return removed;
   }
-
-  /** Those of the IDs that this tenant still has, due or not. */
-  async stillThere(ids: readonly PingId[]): Promise<PingId[]> {
-    const pings = tenantRows(this.dataSource.manager, PingRow);
-    const there: PingId[] = [];
-    for (let from = 0; from < ids.length; from += CLEAN_UP_STEP) {
-      const step = await pings.find({ id: 'ASC' }, CLEAN_UP_STEP, { id: In(ids.slice(from, from + CLEAN_UP_STEP)) });
-      there.push(...step.map((ping) => ping.id));
-    }
-    return there;
-  }
-
-  /**
-   * Only after a restore, never as the normal way: deletes again what stands in the record of a deletion. It does not
-   * ask whether a row is due, because the backup may hold it in an older state. It fails when one is left.
-   */
-  async deleteAgainAfterRestore(deletedBefore: readonly PingId[]): Promise<number> {
-    const pings = tenantRows(this.dataSource.manager, PingRow);
-    let removed = 0;
-    for (let from = 0; from < deletedBefore.length; from += CLEAN_UP_STEP) {
-      removed += await pings.remove({ id: In(deletedBefore.slice(from, from + CLEAN_UP_STEP)) });
-    }
-    const left = await this.stillThere(deletedBefore);
-    if (left.length > 0) throw new Error(`${left.length} rows that were deleted before the restore are still there`);
-    return removed;
-  }
 ```
 
 ```ts
@@ -145,17 +119,27 @@ COMMIT;
    The second line matters. A table owner whom the row rules bind (hosted database) otherwise reads 0 before and 0 after, and both look like success. With it there is an error; then count tenant by tenant, with `SET LOCAL app.tenant_id = '<tenant>'` in the place of that line.
 3. **Show the owner** each table with its number and one sentence: goes, stays, why. A backup that was tried (`ak-recovery`) is the only way back; say how long it keeps the deleted data.
 4. **After the yes:** `removeListed` with exactly this list and its time. It may delete fewer than the list has: those rows have changed since. They stay; tell the owner, and never fill up with others.
-5. **Write the record of the deletion** at once, also when the run broke off: `stillThere`, asked for each tenant with the whole list of that tenant and never with a mixed one, gives the rows that stayed, and the list without them is what was really deleted. Into a file beside the backups: tenant, these IDs, which request, when, who agreed. No name of the person who was deleted. The first list has no use any more.
+5. **Write the record of the deletion** at once, also when the run broke off: look up which IDs of the list are still in the table, tenant by tenant and never with a mixed list, in a read-only transaction as in step 2. Those rows stayed, and the list without them is what was really deleted. Into a file beside the backups: tenant, these IDs, which request, when, who agreed. No name of the person who was deleted. The first list has no use any more.
 6. **Count again** as in step 2. More rows gone than the record has is a stop.
-7. **A restore brings the deleted people back.** After every restore, before anybody works with the result: `deleteAgainAfterRestore` for each tenant with the IDs of every record. Compare the number that it returns with the number of recorded IDs: a wrong tenant gives 0 without an error. Fewer is right only for rows that the backup does not hold; look those IDs up as the table owner, for all tenants. `removeListed` is wrong here: it asks whether a row is due, and in the backup the row may still wait or be in use, so the person would stay. The yes of the owner for this is part of the yes for the restore (`ak-recovery`); tell them the number of rows before. When the last backup that holds these rows has run out, the record goes too, with the yes of the owner.
+7. **A restore brings the deleted people back.** They go again before anybody works with the result: part 6. When the last backup that holds these rows has run out, the record goes too, with the yes of the owner.
 
 A deletion is never a migration: the guard refuses `DELETE`, and a record would only hide a decision that belongs to the owner.
 
-## 6. The test
+## 6. After a restore: delete again
+
+**AK-Core ships no tried function for this.** `removeListed` does not help: it also asks whether a row is still due, and in the backup the row may still wait or be in use, so the person would stay. The project writes a function of its own, before its first real deletion:
+
+1. It takes the IDs from the record of the deletion (part 5, step 5): only what was really deleted, tenant by tenant. Never the first list: rows of it that had stayed would go too.
+2. It deletes by tenant and recorded ID alone, in small steps, and asks for nothing else. Its name says that it is for after a restore, so that nobody takes it for the normal way.
+3. It compares the number of deleted rows with the number of recorded IDs. A wrong tenant gives 0 without an error. Fewer is right only for rows that the backup does not hold.
+4. Then check that none is left: look up all recorded IDs as the table owner, for all tenants, with `SET LOCAL row_security = off` as in part 5, step 2. Without that line a hosted database shows 0 although the rows are there; with it there may be an error, and then look tenant by tenant.
+5. The yes of the owner for it is part of the yes for the restore (`ak-recovery`). Tell them the number of rows before.
+
+Its test uses a backup from before the deletion: the recorded rows go in whatever state the backup has them, the ones that had stayed are still there, the other tenant is unchanged. **Until the function has passed this test, a restore is not finished while recorded people are back:** nobody works with the result, and the owner hears it.
+
+## 7. The test of a deletion
 
 Two tenants and more rows than one step. A row that becomes due after the list was made stays. A listed row that is no longer due stays. A second run, and the list of another tenant, delete nothing. A row in the bin that is due goes, a newer one stays. No condition, and only the tenant as condition, are refused. All of this was run with the code of this page.
-
-**Not tried yet: `stillThere` and `deleteAgainAfterRestore`.** They were written after that run. Before the first real deletion, test them with a backup from before it: after the restore the recorded rows go in whatever state the backup has them, the ones that had stayed are still there, and the other tenant is unchanged.
 
 TypeORM 1.1 refuses `undefined` and `null` in a condition with an error. Never set `invalidWhereValuesBehavior` to `ignore`: a missing ID would then delete every row of the tenant.
 
