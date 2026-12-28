@@ -52,6 +52,7 @@ PASS all: fill.sh refuses when cp fails (/part)
 PASS all: fill.sh refuses when sed fails (@RELEASE_COMMIT@)
 PASS all: fill.sh refuses when cp fails (/owner-release.md)
 PASS bash: 0: good: pulls main and fills the blocks
+PASS bash: 0: good: main here is from before the merge
 PASS bash: 0: the release commit was never typed
 PASS bash: 0: a shortened commit id
 PASS bash: 0: a rule that rewrites addresses
@@ -105,6 +106,7 @@ PASS bash: 1a: a step 1 that stops before it reads main leaves no older answer
 PASS bash: 1a: no difference: refused, not silent
 PASS bash: 1a: placeholder left: stops at its length check
 PASS bash: 2: good: publishes the two files of the tag
+PASS bash: 2: good: the release archive holds LICENSE with the MIT text
 PASS bash: 2: placeholder TREE left: stops at its length check
 PASS bash: 2: placeholder NOTES left: stops at its length check
 PASS bash: 2: a rule that rewrites addresses
@@ -127,6 +129,7 @@ PASS bash: 2: the published archive differs
 PASS bash: 2: the release stays a draft
 PASS bash: 2: the tag is replaced while publishing
 PASS bash: 3: good: makes the copy with its own history and keeps its id
+PASS bash: 3: good: the copy holds the MIT notice of AK-Core, equal to LICENSE of the release commit, and committed
 PASS bash: 3: folder placeholder left
 PASS bash: 3: the two values were never typed
 PASS bash: 3: a rule that rewrites addresses
@@ -171,6 +174,7 @@ PASS bash: 4: push of the copy refused
 PASS bash: 4: GitHub shows another commit after the push
 PASS bash: 4: the repository turns public after the push
 PASS zsh: 0: good: pulls main and fills the blocks
+PASS zsh: 0: good: main here is from before the merge
 PASS zsh: 0: the release commit was never typed
 PASS zsh: 0: a shortened commit id
 PASS zsh: 0: a rule that rewrites addresses
@@ -224,6 +228,7 @@ PASS zsh: 1a: a step 1 that stops before it reads main leaves no older answer
 PASS zsh: 1a: no difference: refused, not silent
 PASS zsh: 1a: placeholder left: stops at its length check
 PASS zsh: 2: good: publishes the two files of the tag
+PASS zsh: 2: good: the release archive holds LICENSE with the MIT text
 PASS zsh: 2: placeholder TREE left: stops at its length check
 PASS zsh: 2: placeholder NOTES left: stops at its length check
 PASS zsh: 2: a rule that rewrites addresses
@@ -246,6 +251,7 @@ PASS zsh: 2: the published archive differs
 PASS zsh: 2: the release stays a draft
 PASS zsh: 2: the tag is replaced while publishing
 PASS zsh: 3: good: makes the copy with its own history and keeps its id
+PASS zsh: 3: good: the copy holds the MIT notice of AK-Core, equal to LICENSE of the release commit, and committed
 PASS zsh: 3: folder placeholder left
 PASS zsh: 3: the two values were never typed
 PASS zsh: 3: a rule that rewrites addresses
@@ -291,4 +297,4 @@ PASS zsh: 4: GitHub shows another commit after the push
 PASS zsh: 4: the repository turns public after the push
 PASS all: every group of cases ran to its end
 PASS all: the outer settings, which sign every commit, were never used
-SUMMARY pass=293 fail=0 (HEAD ae4fb6ef, simulated release commit on top of it)
+SUMMARY pass=299 fail=0 (HEAD 5304501b, simulated release commit on top of it)

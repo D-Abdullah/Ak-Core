@@ -10,7 +10,7 @@ when an item is done. A finding leaves this file with the commit that fixes it; 
 AK-Core's next stage (AK0 to AK9 are parked): repository tooling, the project copy, the agent setup and the specification.
 
 **Settled.** BL-096 to BL-099 carry the mark **[A11Y/RTL]**, which PD-080 counts as major. BL-096, BL-097 and BL-098 are fixed; the owner
-accepted BL-099 (PD-190), BL-102 and BL-103 (PD-191) by name for 2.0.1 on 2026-12-28.
+accepted BL-099 (PD-190), BL-102 and BL-103 (PD-191) by name for 2.0.1 on 2026-12-28. **Open:** BL-106 and BL-107, found by the reviews of the release commit, wait for the word of the owner.
 
 **State.** "Not re-tried" means the item is taken from its source and was not reproduced when this file was written (2026-12-27). "Read
 in code" means the code was read and still shows it; nothing was run.
@@ -31,6 +31,8 @@ in code" means the code was read and still shows it; nothing was run.
 | BL-104 | Minor: in crowded charts the text boxes of turned names overlap slightly: 31 days at about 640 to 740 px, and five long values at 300 px in Arabic | Leave more room between turned names, or show fewer | The chart cases of the behaviour tests hold these two widths, no boxes overlap | 2.0.1 | Re-check of the last four fixes (BL-098) |
 | BL-105 | Minor: Arabic `em` in a badge inside a selected tab is 400 in text of 500, a difference that is hard to see. No shipped text has it | Give the badge the bold emphasis of other text of 500 | The `TYPE` behaviour test holds the case | 2.0.1 | Re-check of the last four fixes (BL-097) |
 | BL-012 | **[A11Y/RTL]** The Arabic text for "running" in the sample application was not read by a native reader | Have it read and correct it | The reading is recorded | Next stage | LOG (T4.16) |
+| BL-106 | **[A11Y/RTL]** NotificationCentre: when a product ends the loading state and adds a new notification in the same step, the number on the bell is right but a screen reader does not hear it (`DS/source/previews/NotificationCentre.html.tpl:73`). A notification added in a later step is announced | Tell rows that came before the end of loading from rows that came after it, by the order of the changes | A behaviour test in both languages: two rows, end of loading and a third row without a pause; one announcement with the third title, the number is 3 | 2.0.1 | Reviews of the release commit (Codex F-01, confirmed in code) |
+| BL-107 | **[A11Y/RTL]** TemplateAssistant on phones: when an answer ends, the page scrolls to it, also when the keyboard focus is on an earlier link, which can then be out of sight (`DS/source/previews/TemplateAssistant.html.tpl:54`). Read in code | Scroll only while the reader still follows the newest answer | A behaviour test in both languages: a long conversation, focus on an earlier link before the answer ends; the link keeps the focus and stays in sight | 2.0.1 | Reviews of the release commit (Codex F-02) |
 
 ## B. Design system: components, charts, print, themes
 
@@ -53,6 +55,7 @@ in code" means the code was read and still shows it; nothing was run.
 | BL-027 | Missing pieces in the page patterns: the app shell has no variant for the full window, and there is no pattern for a bulk action that fails; the list page template itself has no loading, empty and error state (the copy's page example adds them from TemplateAdminStates). Not re-tried | Decide and add each | Cards for the new states | 2.1.0 | LOG (T4.20) |
 | BL-028 | An Angular link with a click handler that is clicked before hydration does not open until the page is loaded again (Angular itself stops it; `DS/platforms/README.md`, rule 3) | Re-check with each Angular update and remove the rule when it is fixed | The hydration proof of the kit on the new version | 2.0.1 | NOTES |
 | BL-101 | Trivial: the README of TopNav says that a long brand name wraps to a second line; at 320 px and 200% text it is four lines (`DS/source/docs/navigation.ts`) | Say that the name wraps over more lines | The generated README says it | 2.0.1 | Fixes of PD-187 (BL-003) |
+| BL-108 | Minor: the colour guide says 4.5:1 for large text in high contrast, the build asks for 7:1 (`DS/source/templates/color.md.tpl:43`). The colours are right, the sentence is not | Write 7:1 | The guide and the contrast table say the same | 2.0.1 | Reviews of the release commit |
 
 ## C. Platform kits
 
@@ -72,6 +75,8 @@ in code" means the code was read and still shows it; nothing was run.
 | BL-035 | False alarm: a readable text with its own opacity under a veil can be reported as unreadable (`DS/qa/gate-text.ts`; seen up to about 45% above the minimum). No fault is missed by it | Fix the colour sum for this case | A gate case that passes | 2.0.1 | NOTES; LOG (T5.4h) |
 | BL-036 | The comment on the limits in `DS/qa/gate-text.ts` does not name the 2.5% band around the minimum, or a veil that only blurs (nit). Read in code | Add both to the comment | The comment names them | 2.0.1 | LOG (T5.4h) |
 | BL-038 | The system-design and architecture document templates are in no template test, and Chromium cannot take one picture (Table, Arabic, 390 px, light) | Add the templates to the test; find the cause of the picture | The test names them; the picture is written | 2.0.1 | LOG (T4.7) |
+| BL-109 | Minor: the test for evenly spaced days on a line chart also passes when one label is left (`DS/qa/charts-cases.ts:346`) | Ask for several labels up to the end of the month, on the same chart | The test fails with only day 1, and with days 1 and 3 | 2.0.1 | Reviews of the release commit |
+| BL-110 | Minor: the check of old names accepts a token that is removed within the same major version when a deprecation row names it (`DS/source/check-aliases.ts`). No token was removed since 1.0.1 | Compare the version with the rule | A removal from 2.0.0 to 2.0.1 fails, one in 3.0.0 passes | 2.0.1 | Reviews of the release commit |
 
 ## E. What was not tried
 
@@ -97,6 +102,9 @@ in code" means the code was read and still shows it; nothing was run.
 | BL-050 | Limits of the sample: no sign-in, no address for provider messages, no scheduled job for ended holds or daily matching; the guard sees no table size and no SQL outside `libs/`, `apps/` and migrations; whoever can alter tables can alter the settings history; no error tool or metrics; mobile and desktop error reports come with the first such app (PD-180) | Build each with the first product that needs it; keep the list in the sample's README | Each has a test or a line in the README | Next stage | LOG (T4.16, T4.17, T4.18); PD-180 |
 | BL-051 | Code-rules checker (`COPY/code-rules/check.mjs`) missed "generated by" followed by some tool names. Not re-tried against the current pattern | Try the names; extend the pattern | A checker test per name | Next stage | LOG (T4.19) |
 | BL-052 | Not run for the sample: k6 against the real application, CI, a real payment provider, `pnpm build` of it, the Docker commands and `pnpm test` of the page example, dark mode and high contrast there | Run each once | Recorded results | Next stage | LOG (T4.18, T4.20) |
+| BL-111 | Minor: page example: a phone menu that the browser opened by itself stays open when the window gets wide; it can still be closed (`COPY/page-example/files/apps/web/src/app/requests/requests-page.ts:132`) | Close it as in the fallback | The resize test runs with and without native commands | 2.0.1 | Reviews of the release commit |
+| BL-112 | Minor: the test of the menu fallback leaves `closedby="any"` on, so the browser can close the menu instead of the fallback (`COPY/page-example/files/scripts/app/requests.test.mjs:258`) | Remove the attribute in that test | The test fails when the fallback is taken out | 2.0.1 | Reviews of the release commit |
+| BL-113 | Trivial: the copy check has no rule against the removed contrast report of APCA; the file does not exist any more (`COPY/manifest.json`) | Name the path as forbidden | A copy with that file fails | 2.0.1 | Reviews of the release commit |
 
 ## G. Project copy: debug kit and logs
 
@@ -164,3 +172,6 @@ in code" means the code was read and still shows it; nothing was run.
 | BL-092 | `ai/PROGRESS.json`, which the master prompt resumes from, does not exist | Write it when AK0 to AK9 start | The file validates | Next stage | REG PRB-PG-020 |
 | BL-093 | Identity paths remain in older evidence under `ai/prep/` (history is never rewritten) | Owner approves a redaction commit | No home path under `ai/prep/` | Next stage | REG PRB-PG-001 |
 | BL-094 | Errors in history records: stale handoff text, a severity count, source paths to an ignored folder, two reviews called "round 1" (nits) | Owner decides to correct or leave | A commit or an owner record | Next stage | REG PRB-SD-052 to 055 |
+| BL-114 | Minor: the README checks a download against the list inside the archive, not the one that was downloaded beside it (`README.md:134`); and it does not say that the phone test was before the last look fixes (`README.md:149`) | Use `../SHA256SUMS`; add the sentence | An archive with a changed file and a matching inner list fails | 2.0.1 | Reviews of the release commit |
+| BL-115 | Minor, steps of the next release (`ai/waves/release-2.0/owner-release.md`): "the merge commit" although block 1 takes the newest `main`; block 1 does not check that the release commit is in the history of `main`; step 7 lets a gate result of an older commit stand, O-8 does not; the date rule names the approval row, the changelog has the day of the release commit | Correct the four places when the next release is prepared | A squash merge makes block 1 stop; the texts agree | 2.0.1 | Reviews of the release commit |
+| BL-116 | Minor, scripts of the next release: `fill.sh:101` can take the phone result of an older section (there is only one today); `owner-steps-test.sh:797`, only with `--mutate`, can count a crashed group as a success; `owner-copy.md:66` checks the copy before `git add`, so a Git filter of the machine could change a file after the check | Read the result from section 21; check every group; compare the committed files | One test for each of the three | 2.0.1 | Reviews of the release commit |

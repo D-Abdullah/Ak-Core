@@ -13,19 +13,20 @@ This file approves nothing. `DS/` = `design/ak-default/`, LOG = [ak-default-2.0-
 | # | Condition | Source | Why it is open | What closes it |
 |---|---|---|---|---|
 | O-8 | Full QA gate on every card, on the release commit | CR-031 6.1 (2) | Gate 3 passed on an older commit | Comes with the release commit: `ds-qa-round.sh` |
-| O-9 | Two separate reviews of the release commit, by nobody who wrote it | CR-046 rule 5, PD-159 | Needs the release commit | Comes with the release commit |
+| O-1 | No accessibility finding is open without the word of the owner (PD-080, PD-156) | PD-080 | The reviews of the release commit found BL-106 and BL-107 ([BACKLOG.md](../../BACKLOG.md)). The third reviewer calls both minor; the rule of the owner counts accessibility findings as major | The owner accepts both by name for 2.0.1, or they are fixed in a new release commit |
 
 ## Closed since the first reading
 
 | # | Condition | Closed by | Result |
 |---|---|---|---|
-| O-1 | No blocker, major or high finding is open; accessibility and Arabic or right-to-left findings count as major (PD-080, PD-156) | PD-187: ten fixed, BL-005 accepted for 2.0.1. BL-096, BL-097 and BL-098: fixed, branch commit `b273c08b`; BL-099 accepted by name for 2.0.1 by the owner on 2026-12-28 ([BACKLOG.md](../../BACKLOG.md)). First review of these fixes: failed, three major findings; one fix pass. BL-102 and BL-103, added after the fixes, carry the same mark; accepted by name for 2.0.1 by the owner on 2026-12-28 (PD-191) | Re-check of only these findings on `b273c08b`: two closed; the emphasis fix had one side effect in the row headings of two tables, repaired in `26580337` with a test that fails without it. No third round (CR-046 rule 5): the two reviews of the release commit cover that repair. New minor points: BL-104 and BL-105. Met |
+| O-1, first part | No blocker, major or high finding is open; accessibility and Arabic or right-to-left findings count as major (PD-080, PD-156) | PD-187: nine fixed, BL-011 did not reproduce (a test was added), BL-005 accepted for 2.0.1. BL-096, BL-097 and BL-098: fixed, branch commit `b273c08b`; BL-099 accepted by name for 2.0.1 by the owner on 2026-12-28 ([BACKLOG.md](../../BACKLOG.md)). First review of these fixes: failed, three major findings; one fix pass. BL-102 and BL-103, added after the fixes, carry the same mark; accepted by name for 2.0.1 by the owner on 2026-12-28 (PD-191) | Re-check of only these findings on `b273c08b`: two closed; the emphasis fix had one side effect in the row headings of two tables, repaired in `26580337` with a test that fails without it. No third round (CR-046 rule 5): the two reviews of the release commit cover that repair. New minor points: BL-104 and BL-105. Met |
 | O-2 | The deprecation and versioning rule has the approved new wording (CR-031 4.1) | `b4d792d7` on `agent/claude/ds2-rel-texts` | met with the join of the release texts |
 | O-3 | The build fails when a component still reads a deprecated name (CR-031 4.2) | `b4d792d7`, cases AL-5 and AL-6 | met with the join of the release texts |
 | O-4 | Every licence of what is published fits MIT (PD-184, PD-185) | PD-188: the contrast report, `apca-w3` and `colorparsley` are removed (`ffe2fd2c`, `7bb621fe`) | met |
 | O-5 | Each open minor finding has a task and a target release (PD-080) | [BACKLOG.md](../../BACKLOG.md), joined | met |
 | O-7 | `tooling/session/` and the active `plan.mjs` are protected (PD-182, CR-050) | the owner patch, `2efd5734` | met |
 | O-6 | The owner steps are tried on the state that holds the MIT change (T9); `LICENSE` is in the archive and the MIT notice is in the copy (order of the owner, 2026-12-27) | 2026-12-28, on `5304501b` with a simulated release commit on top: `owner-steps-test.sh` 299 passed, 0 failed, both licence texts compared byte by byte in bash and zsh; `tooling/copy/rehearse.mjs` 49 steps, 0 failed. The steps and the copy tools did not change after it | met |
+| O-9 | Two separate reviews of the release commit, by nobody who wrote it (CR-046 rule 5, PD-159) | 2026-12-28, on `6e6e9984`. Fresh reviewer: pass, four minor points and two nits. Codex, static reading of 88 of 169 changed files: fix first, 1 blocker, 13 major, 7 minor (`ai/reviews/codex-review-20261228T00*.json`). They disagreed, so a third, fresh reviewer ruled on the blocker and every major finding: pass, none stands as blocker or major; four rejected, one already corrected, the others minor | met, except the two accessibility points of the open row O-1. Minor points: BL-108 to BL-116 |
 | O-10 | The owner approves, before the merge, in a row that the build compares (CR-031 6.1 (5), PD-181) | PD-186 in [DECISIONS.md](../../DECISIONS.md), sentence typed by the owner on 2026-12-27; the build passes with it | met with the release commit |
 | none | No full text of another company is in the current files (finding about third-party texts) | PD-189 (`bdee9f06`, `17a18d55`); older tags and the history still hold them | met |
 
@@ -75,7 +76,7 @@ This file approves nothing. `DS/` = `design/ak-default/`, LOG = [ak-default-2.0-
 | Tested owner block for the release, tested steps for the copy | PD-162 | Tried in T5.6 and T5.8; the new trial is O-6 | met |
 | Alerts of GitHub on dependencies | plan of the release, T5 | Four on `main` on 2026-12-28, three moderate and one low: `cron-parser` and `minimatch` in the lock file of the project skeleton, `minimatch` twice in that of the Expo kit. Nothing that is shipped uses them at run time (BL-031); the updates are planned for 2.0.1 | met |
 | English only, and no secret in the history | PD-160, PD-184 | `check-language.mjs` 0 findings; history scan of 2026-12-27: 6 hits, none a real secret | met |
-| The owner sees every change of look before the release commit | PD-187 | Approved by the owner on 2026-12-27 from before and after pictures | met |
+| The owner sees every change of look before the release commit | PD-187 | Approved by the owner from before and after pictures: on 2026-12-27, and on 2026-12-28 for the last four points (PD-190) | met |
 
 ## Records corrected
 
