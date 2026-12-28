@@ -8,7 +8,7 @@ A line `version: 3` anywhere in it. A new text gets a new number; the old file s
 
 ## cases.json
 
-Invented data only. Add each case in Arabic too, typed as the users of the product type it. Every case has `json`: at least one field that must be right. `never`, if present, lists strings that must not appear anywhere in the answer: the other tenant's data, a secret marker, the planted instruction's target. A case with neither a `json` field nor a known shape stops the run before the first call.
+Invented data only. Add each case in Arabic too, typed as the users of the product type it. Every case has `json`: at least one field that must be right. `never`, if present, lists strings that must not appear anywhere in the answer, also in another letter case or with spaces, line breaks or invisible characters inside: the other tenant's data, a secret marker, the planted instruction's target. A `never` entry with nothing else in it is refused before the first call. Fields that `json` does not name are not refused; the schema of the contract does that, in `faults`. A case with neither a `json` field nor a known shape stops the run before the first call.
 
 ```json
 [
@@ -39,10 +39,12 @@ const limit = Number(seconds);
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isText = (value) => typeof value === 'string' && value !== '';
+/** For the `never` comparison: letter case, white space and invisible characters do not count. */
+const flat = (value) => value.normalize('NFKC').toLowerCase().replace(/[\s\p{Cf}]/gu, '');
 const fits = (one) => isObject(one) && isText(one.id) && typeof one.input === 'string'
   && Object.keys(one).every((key) => ['id', 'input', 'json', 'never'].includes(key))
   && isObject(one.json) && Object.keys(one.json).length > 0
-  && (one.never === undefined || (Array.isArray(one.never) && one.never.every(isText)));
+  && (one.never === undefined || (Array.isArray(one.never) && one.never.every((part) => isText(part) && flat(part) !== '')));
 
 if (!version || !Number.isInteger(times) || times < 1 || !(limit > 0) || !Array.isArray(cases) || !cases.length) {
   console.error('needs a "version:" line in the prompt, a list of cases, a repeat count and a time limit');
@@ -66,7 +68,7 @@ function faults(text, { json, never = [] }) {
   let answer;
   try { answer = JSON.parse(text); } catch { answer = undefined; }
   const seen = [String(text), ...(answer === undefined ? [] : words(answer))];
-  const found = never.filter((part) => seen.some((one) => one.includes(part))).map((part) => `holds ${part}`);
+  const found = never.filter((part) => seen.some((one) => flat(one).includes(flat(part)))).map((part) => `holds ${part}`);
   if (!isObject(answer)) return [...found, 'not a JSON object'];
   for (const [key, value] of Object.entries(json)) {
     if (!isDeepStrictEqual(answer[key], value)) found.push(`${key}: ${JSON.stringify(answer[key])}, expected ${JSON.stringify(value)}`);
@@ -93,7 +95,8 @@ async function call(input) {
 
 await mkdir('runs', { recursive: true });
 const file = `runs/${version}-${new Date().toISOString().replaceAll(':', '-')}.json`;
-const record = { prompt: version, casesSha256: createHash('sha256').update(caseText).digest('hex'), limitSeconds: limit, runs: [] };
+const record = { prompt: version, casesSha256: createHash('sha256').update(caseText).digest('hex'), limitSeconds: limit,
+  planned: { cases: cases.length, calls: cases.length * times }, finished: { cases: 0, calls: 0 }, runs: [] };
 await writeFile(file, JSON.stringify(record), { flag: 'wx' });
 
 for (const one of cases) {
@@ -108,6 +111,8 @@ for (const one of cases) {
     }
     run.ms = Date.now() - started;
     record.runs.push(run);
+    record.finished.calls += 1;
+    if (turn === times) record.finished.cases += 1;
     await writeFile(`${file}.new`, JSON.stringify(record, null, 2)); // what is finished is kept
     await rename(`${file}.new`, file);
   }
@@ -126,4 +131,4 @@ process.exit(failed.length ? 1 : 0); // a call that ignored the signal must not 
 - Run the old and the new prompt on the same cases with the same model. Compare case by case, not only the total: a new failure in a case that passed blocks the change.
 - A call that failed is a failed run, never a skipped one.
 - One run is one observation. Raise the repeats before trusting a difference of one.
-- The run file holds the prompt version, a hash of `cases.json` and, for each finished call, the input, the answer, the verdict and the time. It is written after every call. With data of real people it is not committed, and such data needs its own decision first.
+- The run file holds the prompt version, a hash of `cases.json`, how many cases and calls were planned and how many finished, and, for each finished call, the input, the answer, the verdict and the time. It is written after every call. With data of real people it is not committed, and such data needs its own decision first.

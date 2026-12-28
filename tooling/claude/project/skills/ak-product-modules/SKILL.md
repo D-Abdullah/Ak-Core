@@ -26,7 +26,7 @@ Where records about people are kept or removed, the period and the duties are **
 - **Decide:** which actions, who reads the record, how long, whether reading sensitive data counts too. **Data:** tenant, actor ID, action, target ID, time, trace ID, the names of changed fields; old and new value only for fields that name no person.
 - **The log is not this record:** its lines have no actor, and Docker keeps three files of 10 MB for each service.
 - **Never:** a change saved without its record (same transaction); the application able to change or remove a record (`rights`: `SELECT`, `INSERT`); names, e-mail or free text in a table that only grows. Copy the refusing triggers from `libs/kernel/backend/platform/src/runtime-settings.ts`, `TRUNCATE` too. They refuse the clean-up after the retention time as well: the way to remove old records is its own decision, taken before the first row.
-- **First:** one action recorded and listed on the record's page (`Timeline`). **Later:** search over all, export, a chain of hashes. A table owner can still change it: do not call it tamper proof.
+- **First:** one action recorded and listed on the record's page (`Timeline`, whose card wants the name of the person and no raw field names: the page translates the stored IDs and field names). **Later:** search over all, export, a chain of hashes. A table owner can still change it: do not call it tamper proof.
 
 ## employee-organization-structure
 
@@ -37,10 +37,10 @@ Where records about people are kept or removed, the period and the duties are **
 
 ## file-media-document-lifecycle
 
-- **Decide:** which types, largest size, who sees each file, how long, scanning. **Data:** a row (tenant, owner record, stored key, original name, type, size, state); the bytes elsewhere, normally an object store, a new service.
+- **Decide:** which types, largest size, who sees each file, how long, scanning. **Data:** a row (tenant, owner record, stored key, original name, type, size, state, a checksum or the object's version, so that a later upload to the same key is noticed); the bytes elsewhere, normally an object store, a new service.
 - **The stack refuses this today:** the API reads JSON bodies up to 16 kB and no multipart; `Caddyfile.local` sends `X-Frame-Options: DENY`, so a preview in a frame stays empty; the database backup of `ak-recovery` holds no files.
 - **States:** uploading, checking, ready, refused, deleted. `FileUpload` shows choosing, progress and a failed file; `Progress` (length unknown) the checking. **Never:** a file served that is not `ready` (waiting or refused); a download that gives anything but the exact stored object that passed its checks (a new upload gets a new key), or without asking the right to the record again; bytes outside private storage or at a public address; the uploader's name as the path; the type taken from the name or the `Content-Type`; SVG or HTML shown from the application's own address; a row deleted and the bytes left (a job removes them, and a clean-up finds orphans).
-- **First:** one type (PDF or image), small, download only. **Later:** previews (`MediaViewer` shows pictures and video, it is no PDF reader), resizing, versions, direct upload to the store.
+- **First:** one type (PDF or image), small, download only. A signed download link outlives a lost right: serve through the API, or keep the link very short. **Later:** previews (`MediaViewer` shows pictures and video, it is no PDF reader), resizing, versions, direct upload to the store.
 
 ## import-export-data-onboarding
 
@@ -54,8 +54,10 @@ Where records about people are kept or removed, the period and the duties are **
 
 - **Decide:** which system, which direction, who owns the record on a conflict, one account for the installation or one for each customer, what happens while it is down. **Data:** tenant, provider, state (connected, failing, revoked), secret, its end date, last success.
 - **Where a key lives:** one for the installation: an environment setting. One for each tenant: a table, encrypted with a key that is not in the database. Never `setting_values` (yes/no and whole numbers only).
-- **Never:** process an incoming message before its signature and freshness are checked (`ak-api`); a second business effect for the same tenant, provider and event ID, also when two copies arrive at once and when a retry follows an unclear end; send a stored secret back to the page (show the last four characters; a new one goes into a field of type password with `autocomplete="off"` in `FormField`, not the `Password` card, which is for a person's own password); put it in a log, a job payload or an address; call an address the customer typed without limits (`ak-security`).
-- **First:** one adapter with its fake: success, refusal, slow, down, repeated message (`docs/standards/12-system-patterns.md`, section 5); connect, test, revoke. **Later:** rotation without a gap, a catalogue page.
+- **Never:** process an incoming message before its signature and freshness are checked (`ak-api`); take its tenant from the body (it is the tenant of the connection whose secret verified the message); let one tenant, provider and event ID take effect twice, or be lost: the ID is stored, unique, in the same transaction as its effect, so that two copies give one effect and a retry after an unclear end completes it; send a stored secret back to the page (show the last four characters; a new one goes into a field of type password with `autocomplete="off"` in `FormField`, not the `Password` card, which is for a person's own password); put it in a log, a job payload or an address; call an address the customer typed without limits (`ak-security`).
+- **First:** one adapter with its fake: success, refusal, slow, down, repeated message (`docs/standards/12-system-patterns.md`, sections 4 and 5); connect, test, revoke. **Later:** rotation without a gap, a catalogue page.
+
+- **A send to the other system** has no common transaction: store it as pending with our own ID first (the provider's key, where it takes one), then done or failed. No answer is unknown: settle it by asking the provider or by matching, else by a person; never send it again under a new key.
 
 ## notification-delivery-preferences
 

@@ -21,7 +21,7 @@ const kit = read('design/ak-default/platforms/expo/src/index.ts');
 // The whole list of exports: a part that is added or removed changes what the skill may say.
 const EXPORTS = ['AkBrand', 'AkButton', 'AkCheckbox', 'AkSwitch', 'AkTextField', 'AkTheme', 'AkThemeProvider', 'controlBorderWidth', 'textStyle', 'useAkTheme'];
 const names = [...kit.matchAll(/export\s*\{([^}]*)\}/g)].flatMap((m) => m[1].split(',')).map((n) => n.trim().replace(/^type\s+/, '')).filter(Boolean).sort();
-if (names.join() !== EXPORTS.join() || /export\s*(\*|default|const|function|class)/.test(kit)) found.push(`the Expo kit exports other things: ${names.join(', ')}`);
+if (names.join() !== EXPORTS.join() || /export\s*(\*|default|const|let|(async\s+)?function|class)/.test(kit)) found.push(`the Expo kit exports other things: ${names.join(', ')}`);
 for (const card of ['TabBar', 'BottomSheet', 'ActionSheet', 'SafeAreaScaffold', 'PermissionPriming', 'TemplateAppHome', 'TemplateAppStates']) {
   if (!has(`design/ak-default/components/${card}/preview.html`)) found.push(`no preview of the card ${card}`);
 }
