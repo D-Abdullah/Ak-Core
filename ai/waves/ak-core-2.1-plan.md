@@ -343,7 +343,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: the group review has no blocker.
 
 ### T20 Write ak-scroll-world
-- status: running
+- status: done
 - needs: T2, T3
 - by: agent, sonnet medium
 - files: `tooling/claude/project/skills/ak-scroll-world/`
