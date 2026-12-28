@@ -35,4 +35,3 @@ body:
     id: output
     attributes:
       label: Output or pictures
-      render: text

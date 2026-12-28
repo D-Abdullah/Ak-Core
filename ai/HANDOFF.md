@@ -4,20 +4,19 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 
 **Leader:** the session `ebf50772` (since 2026-12-28; the session `2c6b47af` has ended). A new session writes its own name here first; a session that no longer stands here stops writing.
 
-## Now (2026-12-28, 2.0.0 is published; the last pull request is next)
+## Now (2026-12-28, 2.0.0 is published; the steps of the owner are left)
 
 - **AK Default 2.0.0 is published** (2026-12-28, 02:57 UTC): [release](https://github.com/D-Abdullah/Ak-Core/releases/tag/ak-default-v2.0.0), tag `ak-default-v2.0.0` on the merge commit `3b8acde2b8ae9329e8335c330235fb65315092c6` (pull request 36). SHA-256 of `ak-default-2.0.0.tar.gz`: `18ee3689056785d8fe5d8f46ba0828af4945ea3812d684d52a7e9e85bc58df02`.
 - **Checked after a real download (T7 done):** GitHub shows the signature as valid; two files; 896 checksums pass; the design tree is the one that the gate tested; `LICENSE` in the archive and the licence on GitHub are MIT; the notes are the reviewed ones. In the unpacked archive, outside the repository: `npm ci`, build, typecheck and the browser check of Button and Dialog pass, and the build changes no file.
-- **Active plan:** `~/.claude/plans/pasted-content-id-62c6-you-are-pure-newt.md`, version 2; T1 to T7 and T9 done, **T8 waits for the owner (STOP 3)**. Orders of the owner: `.scratch/notes/owner-message-2026-12-27.md` (laptop only); newer rules: Sonnet for subagents except reviews, push after each step, English only.
-- **T8 is written on `agent/claude/ds2-published`** (worktree `wt-ds2-published`): records say published, PD-195 to PD-197, the two one-time scripts are gone, contributing files and `.github/` templates, CR-052, graph closed. Checks passed: links, secrets, language, root files, task graph, 76 copy tests. The independent review comes before the merge.
-- **STOP 3:** the owner runs the `AGENTS.md` block first, then merges the last pull request with a merge commit.
+- **Active plan:** `~/.claude/plans/pasted-content-id-62c6-you-are-pure-newt.md`, version 2; T1 to T7 and T9 done; **T8 is done when this text is on `main`**. Orders of the owner: `.scratch/notes/owner-message-2026-12-27.md` (laptop only); newer rules: Sonnet for subagents except reviews, push after each step, English only.
+- **T8, the last pull request** (branch `agent/claude/ds2-published`): records say published, PD-195 to PD-197, the two one-time scripts are gone, contributing files and `.github/` templates, CR-052, graph closed. Two independent reviews passed, one of the whole diff and one of the CR-052 patch. Before its merge the owner runs the `AGENTS.md` block on that branch (STOP 3); the merge is a merge commit.
 - **END:** the final list with the cleanup block, the GitHub clicks (`github-settings.md`; the tag ruleset for `ak-default-v*` restricts updates and deletions, never creation), blocks 3 and 4 of `waves/release-2.0/owner-copy.md`, and the seven global settings.
-- **Cleanup block (PD-193), without `--force`, all branches stay:** `worktrees.md` lists the folders; read their state again first. Three commits are on no branch (`4671ea6d` in `review-rc101`, `460d77a3`, `3615de07`) and get a local branch first. `wt-ds2-t2.2b`, the calm home page and the Kilo folder stay. `wt-ds2-fix-behaviour` has 44 uncommitted built files that nobody compared yet: it stays out until then.
+- **Cleanup block (PD-193), without `--force`, all branches stay:** `.scratch/notes/cleanup-after-2.0.0.sh` (laptop only), tried in a throwaway clone; it runs after the last merge. It gives three loose commits a branch and copies ignored review results to `.scratch/kept-from-worktrees/` first. `wt-ds2-t2.2b`, the calm home page, the Kilo folder and `wt-ds2-fix-behaviour` (44 uncommitted built files, not compared) stay.
 - **Four alerts on `main`** (3 moderate, 1 low): development and test packages in two lock files, nothing shipped uses them at run time (BL-031); update planned for 2.0.1. Disk: 104 GB free on 2026-12-28.
 
 ## Waits for the owner
 
-Every final message writes the list out. Nothing waits now. Later: the `AGENTS.md` block and the last merge; the cleanup block; the GitHub clicks; blocks 3 and 4 for the private copy; the seven global settings ([guide](../tooling/global-settings/README.md)).
+Every final message writes the list out. After the last merge: the cleanup block; the GitHub clicks; blocks 3 and 4 for the private copy; the seven global settings ([guide](../tooling/global-settings/README.md)); `/autocompact` shows 200k. The same list: [STATUS.md](../STATUS.md).
 
 ## To know while working
 
@@ -26,5 +25,4 @@ Every final message writes the list out. Nothing waits now. Later: the `AGENTS.m
 - Decided for all sample pages: request 1042 is "Confirm the reading room floor plan", 1045 "Update the records policy" (due 5 March), the paid request 1051 "Annual report review" (949.50); times are in UTC+02:00.
 - Reviews: Codex when it answers, otherwise a fresh `independent-reviewer` at once (PD-159); Codex has usage again: it answered two reviews on 2026-12-26 (09:23 and 09:26 UTC, `codex-cli` 0.179.0), so it is the first choice again for what Claude wrote. Agents are Sonnet (PD-165). Release bar: no blocker, major or high finding open (PD-156).
 - Briefs `.scratch/notes/brief-*.md`, points of the owner `.scratch/notes/points/<nn>.md` (never in Git), run log `.scratch/notes/run-log.md`. Backups of all local branches: `~/ak-core-backups/`.
-- New backlog, minor: the Bash guard needs about 20 ms per command line, so a command of 450 lines or more can pass its limit of 10 seconds; `gh api graphql -F query=@file` and a direct `PATCH` of `git/refs/heads/main` pass it. A changed date in `ai/CHANGES-FROM-AK-CORE.md` of a copy is not noticed. Shop pages: typing `25` key by key leaves the total at the price for 2; the range error of the quantity field has no live region.
 - `/tmp` can run out of file entries (`df -i /tmp`) while it has free space; Chromium then crashes in the middle of a suite. Read why a test failed before you count it as "fails on the old code".
