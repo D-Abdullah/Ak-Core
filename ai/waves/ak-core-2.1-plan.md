@@ -210,7 +210,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: each skill shows a clear difference or is rewritten once; the results were sent to the owner.
 
 ### T8 Write ak-access-tenancy and ak-database
-- status: planned
+- status: running
 - needs: T7, T23
 - by: two agents, strongest model, high; two separate reviewers
 - files: `tooling/claude/project/skills/ak-access-tenancy/`, `tooling/claude/project/skills/ak-database/`
@@ -243,7 +243,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: trigger checks pass and the group review has no blocker.
 
 ### T11 Write ak-web-performance and ak-seo
-- status: running
+- status: done
 - needs: T7
 - by: agent, sonnet medium
 - files: `tooling/claude/project/skills/ak-web-performance/`, `tooling/claude/project/skills/ak-seo/`
@@ -265,7 +265,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker.
 
 ### T13 Write ak-product, ak-requirements and ak-research
-- status: running
+- status: done
 - needs: T7
 - by: two agents, sonnet medium
 - files: `tooling/claude/project/skills/ak-product/`, `tooling/claude/project/skills/ak-requirements/`, `tooling/claude/project/skills/ak-research/`
