@@ -6,7 +6,7 @@
  *   node apps/api/dist/set-setting.js <key> <true|false|number> --who <name> --reason <why>
  */
 import 'reflect-metadata';
-import { commonSettings, configureLog, inSingleTenant, readSettings, RuntimeSettings, SettingRefused } from '@app/platform';
+import { commonSettings, configureLog, inSingleTenant, openForApplication, readSettings, RuntimeSettings, SettingRefused } from '@app/platform';
 import { appDataSource } from './database.js';
 import { REGISTRY } from './settings-registry.js';
 
@@ -28,7 +28,7 @@ function whoAndWhy(words: string[]): { who: string; reason: string } {
   return { who: found.get('--who') ?? '', reason: found.get('--reason') ?? '' };
 }
 
-const dataSource = await appDataSource(env.DATABASE_URL).initialize();
+const dataSource = await openForApplication(appDataSource(env.DATABASE_URL));
 try {
   const settings = new RuntimeSettings(dataSource, REGISTRY);
   await inSingleTenant(async () => {

@@ -7,14 +7,17 @@ import type { DataSource } from 'typeorm';
 import { newTraceId, SINGLE_TENANT_ID, tenantIdSchema } from '@app/contracts-platform';
 import { runInContext } from './context.js';
 import { buildRegistry, integerSetting, RuntimeSettings, SettingRefused, settingsDatabase, switchSetting } from './runtime-settings.js';
-import { emptyTestDatabase } from './testing.js';
+import { emptyTestDatabase, openTestApplication } from './testing.js';
 
 const feature = switchSetting({ key: 'test.feature', default: true, canBeOff: true, whenUnreadable: false, stops: 'the feature' });
 const guard = switchSetting({ key: 'test.guard', default: true, canBeOff: false, whenUnreadable: true, stops: 'nothing' });
 const size = integerSetting({ key: 'test.size', default: 10, min: 1, max: 20, whenUnreadable: 2, what: 'a size' });
 const outsider = switchSetting({ key: 'test.feature', default: true, canBeOff: true, whenUnreadable: false, stops: 'x' });
 
+/** The owner of the tables: it writes past the program and looks at the history. */
 let dataSource: DataSource;
+/** The user of the application, as whom the settings are read and changed. */
+let app: DataSource;
 let settings: RuntimeSettings;
 const tenantId = SINGLE_TENANT_ID;
 const other = tenantIdSchema.parse('01900000-0000-7000-8000-000000000002');
@@ -35,7 +38,8 @@ beforeAll(async () => {
   const url = process.env.TEST_DATABASE_URL;
   if (!url) throw new Error('TEST_DATABASE_URL is not set. Run the tests with: docker compose run --rm --build tools');
   dataSource = await emptyTestDatabase(url, settingsDatabase);
-  settings = new RuntimeSettings(dataSource, buildRegistry([feature, guard, size]));
+  app = await openTestApplication(url, settingsDatabase);
+  settings = new RuntimeSettings(app, buildRegistry([feature, guard, size]));
 });
 
 beforeEach(async () => {
@@ -44,6 +48,7 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
+  await app?.destroy();
   await dataSource?.destroy();
 });
 

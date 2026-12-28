@@ -62,4 +62,8 @@ class CreatePings1798156800001 implements MigrationInterface {
 }
 
 /** What this module brings to the database. */
-export const pingDatabase: DatabaseParts = { entities: [PingRow], migrations: [CreatePings1798156800001] };
+export const pingDatabase: DatabaseParts = {
+  entities: [PingRow],
+  migrations: [CreatePings1798156800001],
+  rights: { pings: ['SELECT', 'INSERT', 'UPDATE'] },
+};

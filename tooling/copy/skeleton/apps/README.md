@@ -10,7 +10,7 @@ A small application that runs from the first day and shows the patterns to follo
 
 page -> API -> database row and outbox event (one transaction) -> queue -> worker -> result on the page.
 
-One trace ID goes all the way. Every table and every job carries `tenant_id`. The sample is called `ping`; delete it once real modules exist.
+One trace ID goes all the way. Every table and every job carries `tenant_id`, and the database shows the API and the worker only the rows of the tenant they work for. The sample is called `ping`; delete it once real modules exist.
 
 A second part of the same sample, `stock`, shows limited stock and money: holds that end, a fake payment provider behind an adapter, switches and settings. It has no page.
 
@@ -45,12 +45,26 @@ Set one in the shell, or in a file `.env` beside `compose.yaml` that Git ignores
 |---|---|---|
 | `WEB_PORT` | `47810` | Port of the page, opened on 127.0.0.1 only |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `app`, `local-only`, `app` | Database of the local stack. They take effect when its volume is first made; the database name is letters, digits, `-` and `_` |
+| `POSTGRES_APP_USER`, `POSTGRES_APP_PASSWORD` | `app_runtime`, `local-app-only` | Database user of the API and the worker. `migrate` sets it up at each start, so a new password works after `docker compose up`. Name: lower case letters, digits and `_`; password: ASCII without spaces |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 | `QUEUE_PREFIX` | `app` | Prefix of the queue keys |
 | `JOB_CONCURRENCY` | `5` | Jobs one worker runs at a time |
 | `OUTBOX_POLL_MS` | `250` | Wait between two looks at the outbox |
 
-Compose fills the rest for the containers; it matters only when a part runs outside Docker: `DATABASE_URL`, `PGUSER`, `PGPASSWORD`, `VALKEY_URL` (`redis://host:port`), `PORT` (API, 3000), `HEALTH_PORT` (worker, 3001), `TEST_DATABASE_URL` (a database ending in `_test`, which the tests empty).
+Compose fills the rest for the containers; it matters only when a part runs outside Docker: `DATABASE_URL`, `PGUSER`, `PGPASSWORD`, `APP_DATABASE_USER` and `APP_DATABASE_PASSWORD` (`migrate` sets up this user; the tests set up one of their own, with the same password and the name `<APP_DATABASE_USER>_test`, and leave the installed one alone), `VALKEY_URL` (`redis://host:port`), `PORT` (API, 3000), `HEALTH_PORT` (worker, 3001), `TEST_DATABASE_URL` (a database ending in `_test`, which the tests empty).
+
+## The two connections to the database
+
+| Connection | Who uses it | Opened with | What it may do |
+|---|---|---|---|
+| **Owner** (`POSTGRES_USER`) | `migrate`, the tests that prepare a database, and a person with `psql` | `createMigrationSource` | Change tables and set up the other user. A superuser, as in the local stack, sees every tenant; any other owner is bound by the row rules too |
+| **Application** (`POSTGRES_APP_USER`) | The API, the worker and `set-setting.js` | `createDataSource`, then `openForApplication` | Read and write the tables that a module names in its `rights`, and there only rows of the tenant that is set for the transaction. It owns nothing, cannot change a table, and is no superuser |
+
+The API and the worker refuse to start with a user that the row rules do not bind. A database that exists already needs no step of its own: the next `docker compose up --build --wait` runs `migrate`, which creates the user, the row rules and the rights and leaves the data alone. On a server where the owner is not a superuser, it needs the right to create roles (`CREATEROLE`).
+
+**An owner that is not a superuser** (usual with a hosted database) no longer sees the rows of the tenants after this `migrate`, because the row rules are forced for the owner too. `psql` shows 0 rows and no error; `pg_dump` stops with an error. Make backups with a superuser or with a login that has `BYPASSRLS`, which is never the login of the API or the worker. A release from before the row rules, which runs as the owner, then lists nothing and cannot write. The way back to it, as the owner, for each table with a `tenant_id`: `ALTER TABLE <table> NO FORCE ROW LEVEL SECURITY`. The next `migrate` of the new release forces the rules again.
+
+How work for several tenants passes the wall, and what the wall does not stop: [platform](../libs/kernel/backend/platform/README.md).
 
 ## Layout
 
@@ -60,7 +74,7 @@ Compose fills the rest for the containers; it matters only when a part runs outs
 | `libs/domain/ping` | The sample module: tables, rules, endpoints, job, and the stock sample |
 | `tooling/patterns` | Migration guard, race test and load test |
 | `libs/contracts/` | Shapes that both sides check: see [libs/contracts](../libs/contracts/README.md) |
-| `libs/kernel/backend/platform` | Trace, tenant, log, the client log address, errors, outbox, jobs, health |
+| `libs/kernel/backend/platform` | Trace, tenant and its wall in the database, log, the client log address, errors, outbox, jobs, health |
 | `infra/docker`, `infra/caddy` | Images, the local stack and its web server |
 | `tooling/eslint`, `scripts/app` | The border, provider and log rules and the checks of the stack |
 
@@ -71,7 +85,12 @@ The page takes its look from `design/ak-default/exports/`: style sheets, fonts a
 | You see | Cause and first step |
 |---|---|
 | `port is already allocated` | Another program has the port: set `WEB_PORT` |
-| The database refuses the password | The volume keeps the first password: `docker compose down --volumes` (deletes the data) |
+| The database refuses the password of the owner (`migrate` fails) | The volume keeps the first `POSTGRES_PASSWORD`: set that one again, or `docker compose down --volumes` (deletes the data) |
+| `is not bound by the row rules of the tenants` | The API or the worker got the login of the owner: give it the user of the application (see the two connections) |
+| `it starts with a stored value of app.…` | The user, the database or the server gives every new connection a value that a row rule reads: a tenant (`app.tenant_id`) or the way of the relay (`app.outbox_relay`). The message has the statement that takes it away. Other stored `app.…` values may stay |
+| `has rights that no module declares` | Everybody (`PUBLIC`) may use a table or a view of the project: take the right back with the statement of the message, or name a table in `rights`. What an extension brought, such as the views of `pg_stat_statements`, is not looked at |
+| `permission denied for table` | The module does not name the table, or this right, in its `rights` |
+| `new row violates row-level security policy` | The row has another tenant than the work, or SQL ran outside `inTenant` |
 | `ERR_PNPM_OUTDATED_LOCKFILE` in a build | A `package.json` changed without the lockfile: `docker compose run --rm --user "$(id -u):$(id -g)" lock`, commit `pnpm-lock.yaml` |
 | `ERR_PNPM_IGNORED_BUILDS` | A new package wants to run a script while it installs: read it, then decide in `pnpm-workspace.yaml` |
 | A lint error with "How to fix" | A module border was crossed: the message says what to do |
@@ -92,4 +111,4 @@ The command ends with an error when the build or one run fails, and your shell s
 
 ## Not set up yet
 
-Sign-in and permissions (every request is served, for the one tenant), a database role of its own for the API and the worker (they connect as the owner, a superuser, which row-level security does not bind: add the role before any policy), TLS and a production setup, OpenAPI, row-level security for many tenants, OpenTelemetry spans and metrics, an error tool with source maps, alerts and CI. Do not put this stack on a network that others can reach.
+Sign-in and permissions (every request is served, for the one tenant), TLS and a production setup, OpenAPI, OpenTelemetry spans and metrics, an error tool with source maps, alerts and CI. Do not put this stack on a network that others can reach.

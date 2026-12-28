@@ -232,7 +232,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: one group review with T8, one fix pass, no blocker.
 
 ### T10 Write ak-tests and ak-accessibility
-- status: planned
+- status: running
 - needs: T7
 - by: two agents, sonnet medium
 - files: `tooling/claude/project/skills/ak-tests/`, `tooling/claude/project/skills/ak-accessibility/`
@@ -243,7 +243,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: trigger checks pass and the group review has no blocker.
 
 ### T11 Write ak-web-performance and ak-seo
-- status: planned
+- status: running
 - needs: T7
 - by: agent, sonnet medium
 - files: `tooling/claude/project/skills/ak-web-performance/`, `tooling/claude/project/skills/ak-seo/`
@@ -265,7 +265,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker.
 
 ### T13 Write ak-product, ak-requirements and ak-research
-- status: planned
+- status: running
 - needs: T7
 - by: two agents, sonnet medium
 - files: `tooling/claude/project/skills/ak-product/`, `tooling/claude/project/skills/ak-requirements/`, `tooling/claude/project/skills/ak-research/`
@@ -287,7 +287,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: trigger checks pass and the group review has no blocker.
 
 ### T15 Write ak-devops, ak-operations and ak-recovery
-- status: planned
+- status: running
 - needs: T7
 - by: two agents, sonnet medium
 - files: `tooling/claude/project/skills/ak-devops/`, `tooling/claude/project/skills/ak-operations/`, `tooling/claude/project/skills/ak-recovery/`
@@ -376,7 +376,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: each of the twelve is pinned or refused with a reason.
 
 ### T23 Sample application: a real wall between tenants
-- status: running
+- status: done
 - needs: T1
 - by: agent, strongest model, high; two separate reviewers
 - files: `tooling/copy/skeleton/infra/`, `tooling/copy/skeleton/apps/`, `tooling/copy/skeleton/tooling/eslint/`, `tooling/copy/skeleton/scripts/app/`, `tooling/copy/skeleton/libs/kernel/backend/platform/`, `tooling/copy/skeleton/libs/domain/ping/` (the connection and the migrations stand there)
@@ -502,7 +502,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker and the block is ready for T46.
 
 ### T34 Update package for projects made from 2.0.0
-- status: running
+- status: done
 - needs: T2
 - by: agent, strongest model, high; two separate reviewers
 - files: `tooling/update-copy/` (new)
@@ -637,7 +637,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: one fresh review has no blocker or major finding open after one fix pass.
 
 ### T45 Prove one luxury page, from a short request to the end
-- status: planned
+- status: running
 - needs: T44, T7, T20, T41
 - by: a new agent as the maker and a fresh reviewer, both strongest model, high; led by the orchestrator
 - files: only for the one round of corrections: `tooling/claude/project/skills/` for `ak-art-direction`, `ak-luxury-finish`, `ak-scroll-world`, `ak-motion-3d`
