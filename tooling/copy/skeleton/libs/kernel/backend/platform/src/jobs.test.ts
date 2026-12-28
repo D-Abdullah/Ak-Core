@@ -5,7 +5,7 @@
 import { randomUUIDv7 } from 'node:crypto';
 import { connect, createServer } from 'node:net';
 import type { Socket } from 'node:net';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Queue, Worker } from 'bullmq';
 import { z } from 'zod';
 import { newTraceId, SINGLE_TENANT_ID } from '@app/contracts-platform';
@@ -41,7 +41,7 @@ afterAll(async () => {
 });
 
 /** A runner with keys of its own and one handler for the topic `test`. */
-function start(handler: { run?: () => Promise<void>; giveUp?: () => Promise<void> }, settings: Partial<JobSettings> = {}) {
+function start(handler: { run?: (payload: unknown) => Promise<void>; giveUp?: () => Promise<void> }, settings: Partial<JobSettings> = {}) {
   const prefix = `test-${randomUUIDv7()}`;
   const registry = new JobRegistry();
   registry.register({
@@ -94,6 +94,27 @@ describe('a job', () => {
     await until(published);
     await new Promise((resolve) => setTimeout(resolve, 500));
     expect(runs).toBe(1);
+  });
+
+  it('runs once when the publishing of a batch breaks off behind it', async ({ onTestFinished }) => {
+    const context = { tenantId: SINGLE_TENANT_ID, traceId: newTraceId() };
+    for (const name of ['first', 'second']) await runInContext(context, () => addToOutbox(app.manager, 'test', { name }));
+    const add = Queue.prototype.add;
+    const sent: string[] = [];
+    const spy = vi.spyOn(Queue.prototype, 'add').mockImplementation(function (this: Queue, topic, data, options) {
+      sent.push((data as { payload: { name: string } }).payload.name);
+      return sent.length === 2 ? Promise.reject(new Error('planted')) : add.call(this, topic, data, options);
+    });
+    onTestFinished(() => spy.mockRestore());
+
+    const runs: string[] = [];
+    start({ run: async (payload) => void runs.push((payload as { name: string }).name) });
+    await until(published);
+    await until(() => runs.includes('second'));
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    // The whole batch goes out again; the queue drops the first event, whose ID it has already.
+    expect(sent).toEqual(['first', 'second', 'first', 'second']);
+    expect(runs).toEqual(['first', 'second']);
   });
 
   it('is given up later when the module could not be told at once', async () => {

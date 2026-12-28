@@ -11,7 +11,7 @@
 | Need | Use |
 |---|---|
 | Read or write rows of a tenant | `tenantRows(manager, Entity)`, never the repository itself |
-| Give the application its rights on a new table | name the table in `rights` of the module's `DatabaseParts`, with only what it needs; without that the application gets `permission denied` |
+| Give the application its rights on a new table | name the table in `rights` of the module's `DatabaseParts`, with only what it needs; without that the application gets `permission denied`. For the key use an identity column or a UUID; a `serial` column needs a right on its sequence, which cannot be declared |
 | Run SQL of your own for one tenant, inside the platform or a test | `inTenant(manager, work)` |
 | Tell others that something happened | `addToOutbox(manager, topic, ids)` in the same transaction as the change |
 | Handle such an event | register a handler in `JobRegistry`; `run` must cope with running twice, and `giveUp` records a failure for good |
@@ -23,9 +23,9 @@
 
 ## The wall between tenants
 
-`tenantRows` adds the tenant in the code. The database checks it again, so that code that forgets the tenant finds nothing: every table in the schema `public` with a `tenant_id` has the row rule `tenant_wall`, for reading and for writing, forced for the owner too. `inTenant` sets the tenant of `currentContext()` with `set_config(…, true)`, which ends with the transaction, so nothing stays on a connection of the pool. With no tenant set, no row is seen and none can be written.
+`tenantRows` adds the tenant in the code. The database checks it again, so that code that forgets the tenant finds nothing: every table in the schema `public` with a `tenant_id` has the row rule `tenant_wall`, for reading and for writing, forced for the owner too. `inTenant` sets the tenant of `currentContext()` with `set_config(…, true)`, which ends with the transaction, so nothing stays on a connection of the pool. Inside a running transaction the earlier tenant comes back when the work has ended; never start two such calls on one transaction at the same time. With no tenant set, no row is seen and none can be written.
 
-`setUpApplicationRole` creates the user, the rules and the rights. `migrate` runs it after the migrations, each time, and it changes only what differs. Do not write row rules or `GRANT` into a migration: the migration guard refuses them, and the name of the user is a setting. After a migration that you ran by hand, run `migrate` once more.
+`setUpApplicationRole` creates the user, the rules and the rights. `migrate` runs it after the migrations, each time, and it changes only what differs. Do not write row rules or `GRANT` into a migration: the migration guard refuses them, and the name of the user is a setting. After a migration that you ran by hand, run `migrate` once more. A module that takes a row rule away, or a way back to an older release, needs `DROP POLICY <rule> ON <table>` by hand first, because `migrate` stops on a rule that no module declares.
 
 | Work for many tenants | How it passes the wall |
 |---|---|

@@ -3,24 +3,29 @@
  * database that exists already gets it, what is refused, and the narrow way of the relay through the wall.
  * apps/api/src/tenant-wall.test.ts tries the wall itself with the tables of the installation.
  */
-import { randomUUIDv7 } from 'node:crypto';
+import { randomBytes, randomUUIDv7 } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { DataSource, EntityManager } from 'typeorm';
+import { DataSource } from 'typeorm';
+import type { EntityManager } from 'typeorm';
 import { newTraceId, SINGLE_TENANT_ID, tenantIdSchema } from '@app/contracts-platform';
-import { openForApplication, readApplicationRole, setUpApplicationRole } from './app-role.js';
+import { openForApplication, setUpApplicationRole } from './app-role.js';
 import { runInContext } from './context.js';
 import { createDataSource, createMigrationSource, inTenant, tenantRows } from './database.js';
 import type { DatabaseParts } from './database.js';
 import { addToOutbox, OutboxEvent, outboxDatabase, relayOutbox } from './outbox.js';
 import { settingsDatabase } from './runtime-settings.js';
-import { emptyTestDatabase, openTestApplication } from './testing.js';
+import { applicationUrl, emptyTestDatabase, openTestApplication, testApplicationRole } from './testing.js';
 
 const MODULES = [outboxDatabase, settingsDatabase];
 const MINE = SINGLE_TENANT_ID;
 const OTHER = tenantIdSchema.parse('01900000-0000-7000-8000-000000000002');
-/** Users of this file alone; they belong to the whole server, so they are removed before and after. */
-const SPARE = { user: 'wall_test_spare', password: 'first-pass/word%40' };
-const SPARE_OWNER = { user: 'wall_test_owner', password: 'owner-password' };
+/**
+ * Users of this run alone. A user belongs to the whole server, where others may have users too: so the names
+ * are new for each run, `beforeAll` sees that nobody has them, and only these are removed.
+ */
+const RUN = randomBytes(6).toString('hex');
+const SPARE = { user: `wall_test_${RUN}_spare`, password: 'first-pass/word%40' };
+const SPARE_OWNER = { user: `wall_test_${RUN}_owner`, password: 'owner-password' };
 
 const url = process.env.TEST_DATABASE_URL ?? '';
 let owner: DataSource;
@@ -35,14 +40,17 @@ const addressOf = ({ user, password }: { user: string; password: string }) => {
 };
 const policies = () => owner.query('SELECT oid, polname, polrelid FROM pg_policy ORDER BY oid') as Promise<unknown[]>;
 const mayDo = async (table: string, right: string) => {
-  const [answer] = (await owner.query('SELECT has_table_privilege($1, $2, $3) AS may', [readApplicationRole().user, table, right])) as { may: boolean }[];
+  const [answer] = (await owner.query('SELECT has_table_privilege($1, $2, $3) AS may', [testApplicationRole().user, table, right])) as { may: boolean }[];
   return answer?.may;
 };
 
+const exists = async (user: string) => ((await owner.query('SELECT 1 FROM pg_roles WHERE rolname = $1', [user])) as unknown[]).length > 0;
+
+let namesAreOurs = false;
 async function removeSpareUsers(): Promise<void> {
+  if (!namesAreOurs) return;
   for (const { user } of [SPARE, SPARE_OWNER]) {
-    const found = (await owner.query('SELECT 1 FROM pg_roles WHERE rolname = $1', [user])) as unknown[];
-    if (found.length === 0) continue;
+    if (!(await exists(user))) continue;
     await owner.query(`REASSIGN OWNED BY ${user} TO CURRENT_USER`);
     await owner.query(`DROP OWNED BY ${user}`);
     await owner.query(`DROP ROLE ${user}`);
@@ -53,11 +61,13 @@ beforeAll(async () => {
   if (!url) throw new Error('TEST_DATABASE_URL is not set. Run the tests with: docker compose run --rm --build tools');
   owner = await emptyTestDatabase(url, ...MODULES);
   app = await openTestApplication(url, ...MODULES);
+  for (const { user } of [SPARE, SPARE_OWNER]) if (await exists(user)) throw new Error(`${user} exists already and is not ours`);
+  namesAreOurs = true;
 });
 
 beforeEach(async () => {
   await removeSpareUsers();
-  await setUpApplicationRole(owner, readApplicationRole(), MODULES);
+  await setUpApplicationRole(owner, testApplicationRole(), MODULES);
   await owner.query('TRUNCATE outbox_events');
 });
 
@@ -65,6 +75,31 @@ afterAll(async () => {
   await app?.destroy();
   if (owner) await removeSpareUsers();
   await owner?.destroy();
+});
+
+describe('the users of these tests', () => {
+  it('are removed without touching one with a similar name', async () => {
+    const neighbour = `${SPARE.user}_2`;
+    await setUpApplicationRole(owner, SPARE, MODULES);
+    await owner.query(`CREATE ROLE ${neighbour}; CREATE TABLE of_neighbour (id int); ALTER TABLE of_neighbour OWNER TO ${neighbour}`);
+    try {
+      await removeSpareUsers();
+      expect([await exists(SPARE.user), await exists(neighbour)]).toEqual([false, true]);
+      expect(await owner.query("SELECT tableowner AS name FROM pg_tables WHERE tablename = 'of_neighbour'")).toEqual([{ name: neighbour }]);
+    } finally {
+      await owner.query(`DROP TABLE of_neighbour; DROP ROLE ${neighbour}`);
+    }
+  });
+
+  it('are not the installed user, whose password stays as it is', async () => {
+    const installed = process.env['APP_DATABASE_USER'] ?? '';
+    const stored = () => owner.query('SELECT rolname, rolpassword FROM pg_authid WHERE rolname = $1', [installed]) as Promise<unknown[]>;
+    const before = await stored();
+    await (await emptyTestDatabase(url, ...MODULES)).destroy();
+    expect(await stored()).toEqual(before);
+    expect(testApplicationRole().user).not.toBe(installed);
+    expect(decodeURIComponent(new URL(applicationUrl(url)).username)).toBe(testApplicationRole().user);
+  });
 });
 
 describe('the user of the application', () => {
@@ -128,10 +163,10 @@ describe('a database that exists already', () => {
   });
 
   it('loses a right that nobody declares, and gets back a rule that somebody changed', async () => {
-    const { user } = readApplicationRole();
+    const { user } = testApplicationRole();
     await owner.query(`GRANT DELETE, TRUNCATE ON outbox_events TO ${user}`);
     await owner.query('ALTER POLICY tenant_wall ON outbox_events USING (true)');
-    await setUpApplicationRole(owner, readApplicationRole(), MODULES);
+    await setUpApplicationRole(owner, testApplicationRole(), MODULES);
     expect([await mayDo('outbox_events', 'DELETE'), await mayDo('outbox_events', 'TRUNCATE')]).toEqual([false, false]);
     await as(() => addToOutbox(app.manager, 'test', {}), OTHER);
     expect(await as(() => inTenant(app.manager, (m) => m.query('SELECT 1 FROM outbox_events')))).toEqual([]);
@@ -186,19 +221,61 @@ describe('what is refused', () => {
   it('a row rule that no module declares, and rights on something that is not a table', async () => {
     await owner.query('CREATE POLICY left_open ON outbox_events USING (true)');
     try {
-      await expect(setUpApplicationRole(owner, readApplicationRole(), MODULES)).rejects.toThrow('left_open');
+      await expect(setUpApplicationRole(owner, testApplicationRole(), MODULES)).rejects.toThrow('left_open');
     } finally {
       await owner.query('DROP POLICY left_open ON outbox_events');
     }
     const more = (parts: Partial<DatabaseParts>): DatabaseParts[] => [...MODULES, { entities: [], migrations: [], rights: {}, ...parts }];
     await owner.query('CREATE VIEW all_events AS SELECT * FROM outbox_events');
     try {
-      await expect(setUpApplicationRole(owner, readApplicationRole(), more({ rights: { all_events: ['SELECT'] } }))).rejects.toThrow('not a table');
+      await expect(setUpApplicationRole(owner, testApplicationRole(), more({ rights: { all_events: ['SELECT'] } }))).rejects.toThrow('not a table');
     } finally {
       await owner.query('DROP VIEW all_events');
     }
     const stray = { table: 'migrations', name: 'stray', command: 'SELECT', using: 'true' } as const;
-    await expect(setUpApplicationRole(owner, readApplicationRole(), more({ rowRules: [stray] }))).rejects.toThrow('stray');
+    await expect(setUpApplicationRole(owner, testApplicationRole(), more({ rowRules: [stray] }))).rejects.toThrow('stray');
+  });
+
+  it.each([
+    ['of the user', () => `ROLE ${SPARE.user}`, 'app.tenant_id'],
+    ['of the user in this database', (database: string) => `ROLE ${SPARE.user} IN DATABASE ${database}`, 'app.outbox_relay'],
+    ['of the database', (database: string) => `DATABASE ${database}`, 'app.outbox_relay'],
+  ])('a stored value %s that opens the wall from the start', async (_, place, name) => {
+    await setUpApplicationRole(owner, SPARE, MODULES);
+    const target = place(new URL(url).pathname.slice(1));
+    const start = () => openForApplication(createDataSource(addressOf(SPARE), ...MODULES));
+    await owner.query(`ALTER ${target} SET ${name} = '${name === 'app.tenant_id' ? OTHER : 'on'}'`);
+    try {
+      await expect(setUpApplicationRole(owner, SPARE, MODULES)).rejects.toThrow(`ALTER ${target} RESET ${name}`);
+      await expect(start()).rejects.toThrow(`ALTER ${target} RESET ${name}`);
+    } finally {
+      await owner.query(`ALTER ${target} RESET ${name}`);
+    }
+    await setUpApplicationRole(owner, SPARE, MODULES);
+    await (await start()).destroy();
+  });
+
+  it('a connection that brings the way of the relay with it', async () => {
+    const source = new DataSource({ type: 'postgres', url: applicationUrl(url), extra: { options: '-c app.outbox_relay=on' } });
+    await expect(openForApplication(source)).rejects.toThrow('app.outbox_relay already');
+  });
+
+  it.each([
+    ['a view', 'SELECT ON all_events', 'SELECT on all_events'],
+    ['one column of a view', 'SELECT (topic) ON all_events', 'SELECT (topic) on all_events'],
+    ['more of a table than declared', 'DELETE ON outbox_events', 'DELETE on outbox_events'],
+    ['more columns than declared', 'UPDATE (topic) ON outbox_events', 'UPDATE (topic) on outbox_events'],
+  ])('%s that is open to everybody', async (_, grant, named) => {
+    await owner.query('CREATE VIEW all_events AS SELECT * FROM outbox_events');
+    await owner.query(`GRANT ${grant} TO PUBLIC`);
+    try {
+      await expect(setUpApplicationRole(owner, testApplicationRole(), MODULES)).rejects.toThrow(`no module declares: ${named}.`);
+      await owner.query(`REVOKE ${grant} FROM PUBLIC, ${testApplicationRole().user}`);
+      await setUpApplicationRole(owner, testApplicationRole(), MODULES);
+    } finally {
+      await owner.query(`REVOKE ${grant} FROM PUBLIC`);
+      await owner.query('DROP VIEW all_events');
+    }
   });
 
   it('a program that starts as the owner', async () => {
@@ -234,17 +311,15 @@ describe('the relay', () => {
   });
 
   it('closes its way through the wall before it handles the first event', async () => {
-    let seenAfter: unknown;
+    let relay: EntityManager | undefined;
     const watched = {
-      transaction: (work: (manager: EntityManager) => Promise<number>) =>
-        app.transaction(async (manager) => {
-          const count = await work(manager);
-          seenAfter = await manager.query("SELECT current_setting('app.outbox_relay') AS looks");
-          return count;
-        }),
+      transaction: (work: (manager: EntityManager) => Promise<number>) => app.transaction((manager) => work((relay = manager))),
     } as unknown as DataSource;
-    expect(await relayOutbox(watched, async () => {})).toBe(2);
-    expect(seenAfter).toEqual([{ looks: 'off' }]);
+    const seen: unknown[] = [];
+    // Asked while the event is handled, on the connection of the relay itself.
+    const look = async () => void seen.push(await relay?.query("SELECT current_setting('app.outbox_relay') AS looks, count(*)::int AS events FROM outbox_events"));
+    expect(await relayOutbox(watched, look)).toBe(2);
+    expect(seen).toEqual([[{ looks: 'off', events: 0 }], [{ looks: 'off', events: 0 }]]);
   });
 
   it('changes nothing while it looks, and never the event of another tenant', async () => {

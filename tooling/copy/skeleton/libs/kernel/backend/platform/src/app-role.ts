@@ -3,7 +3,7 @@
  * calls `setUpApplicationRole` after the migrations, each time: it works for a new database and for one that
  * is years old, and it changes only what differs. Three things hold afterwards. The user may log in and
  * nothing more, and owns nothing. Every table with a `tenant_id` shows and takes only rows of the tenant that
- * `inTenant` has set. A table that no module names in its `rights` is closed.
+ * `inTenant` has set. A table or view that no module names in its `rights` is closed.
  * It does not protect against SQL that an attacker gets the application to run: such SQL can set a tenant too.
  */
 import { createHash, createHmac, pbkdf2Sync, randomBytes } from 'node:crypto';
@@ -70,10 +70,35 @@ async function setUpLogin(manager: EntityManager, { user, password }: Applicatio
   if (!found) await manager.query(`CREATE ROLE ${quoted(user)} NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`);
   await manager.query(`ALTER ROLE ${quoted(user)} LOGIN PASSWORD '${scramVerifier(password)}'`);
 
+  const stored = await storedSettings(manager, user);
+  if (stored) throw new Error(`The database user ${user} cannot be the user of the application: ${stored}`);
+
   await manager.query(`GRANT USAGE ON SCHEMA public TO ${quoted(user)}`);
   const [may] = await manager.query<{ create: boolean }[]>(`SELECT has_schema_privilege($1, 'public', 'CREATE') AS "create"`, [user]);
   // Databases that were made before PostgreSQL 15 let everybody create tables there.
   if (may?.create) throw new Error(`The database user ${user} may create tables. As the owner: REVOKE CREATE ON SCHEMA public FROM PUBLIC`);
+}
+
+/**
+ * A tenant or the way of the relay that every new connection of the user would start with, and how to take it
+ * away. PostgreSQL keeps such values for a user, for a database, for both together or for everybody.
+ */
+async function storedSettings(manager: EntityManager, user: string): Promise<string | undefined> {
+  const found = await manager.query<{ name: string; owner: string }[]>(
+    `SELECT split_part(setting, '=', 1) AS name,
+            CASE WHEN s.setrole = 0 AND s.setdatabase <> 0 THEN format('DATABASE %I', current_database())
+                 ELSE concat('ROLE ', CASE WHEN s.setrole = 0 THEN 'ALL' ELSE quote_ident($1) END,
+                             CASE WHEN s.setdatabase <> 0 THEN format(' IN DATABASE %I', current_database()) END) END AS owner
+     FROM pg_db_role_setting s CROSS JOIN unnest(s.setconfig) AS setting
+     WHERE s.setrole IN (0, (SELECT oid FROM pg_roles WHERE rolname = $1))
+       AND s.setdatabase IN (0, (SELECT oid FROM pg_database WHERE datname = current_database()))
+       AND lower(setting) LIKE 'app.%'
+     ORDER BY 1, 2`,
+    [user],
+  );
+  if (found.length === 0) return undefined;
+  const names = [...new Set(found.map((one) => one.name))].join(', ');
+  return `it starts with a stored value of ${names}. Take it away: ${found.map((one) => `ALTER ${one.owner} RESET ${one.name}`).join('; ')}`;
 }
 
 /** What PostgreSQL stores for a password. Made here, so that the password itself is never in a statement or a log. */
@@ -137,12 +162,66 @@ async function grantRights(manager: EntityManager, user: string, modules: readon
     if (!tables.some((one) => one.name === table)) throw new Error(`A module asks for rights on ${table}, which is not a table`);
     if (rights.length > 0) await manager.query(`GRANT ${rights.join(', ')} ON ${quoted(table)} TO ${quoted(user)}`);
   }
+  await refuseUndeclaredRights(manager, user, modules);
+}
+
+/** Something that a user may do with a table, a view or one column of it. */
+export interface HeldRight {
+  /** With its schema when that is not `public`. */
+  relation: string;
+  /** Written as in `rights`, a column in brackets. */
+  right: string;
+}
+
+/**
+ * Everything that a user may do with tables and views, also through PUBLIC, the role that everybody has.
+ * Sequences are not in it: they hold no row of a tenant.
+ */
+export function rightsOf(manager: EntityManager, user: string): Promise<HeldRight[]> {
+  return manager.query<HeldRight[]>(
+    `WITH relations AS (
+       SELECT c.oid, CASE WHEN n.nspname = 'public' THEN c.relname ELSE concat(n.nspname, '.', c.relname) END AS relation
+       FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+       WHERE n.nspname NOT IN ('pg_catalog', 'information_schema') AND c.relkind IN ('r', 'p', 'f', 'm', 'v')
+         AND has_schema_privilege($1, n.oid, 'USAGE')
+     )
+     SELECT relation, "right" FROM relations
+     CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER', 'MAINTAIN']) AS "right"
+     WHERE has_table_privilege($1, oid, "right")
+     UNION ALL
+     SELECT relation, format('%s (%s)', "right", a.attname) FROM relations
+     JOIN pg_attribute a ON a.attrelid = oid AND NOT a.attisdropped
+     CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'REFERENCES']) AS "right"
+     WHERE has_column_privilege($1, oid, a.attnum, "right") AND NOT has_table_privilege($1, oid, "right")
+     ORDER BY 1, 2`,
+    [user],
+  );
+}
+
+/** Fails when more is open than the modules name. What PUBLIC may do is not taken away: others may live on it. */
+async function refuseUndeclaredRights(manager: EntityManager, user: string, modules: readonly DatabaseParts[]): Promise<void> {
+  const declared = new Set(
+    modules.flatMap((module) => Object.entries(module.rights)).flatMap(([table, rights]) => rights.flatMap(oneByOne).map((right) => `${table} ${right}`)),
+  );
+  const more = (await rightsOf(manager, user)).filter(({ relation, right }) => !declared.has(`${relation} ${right}`));
+  if (more.length === 0) return;
+  const list = more.map(({ relation, right }) => `${right} on ${relation}`).join(', ');
+  throw new Error(
+    `The database user ${user} has rights that no module declares: ${list}. They come from PUBLIC, which is everybody, or from a grant outside the schema public. ` +
+      `As the owner, for each: REVOKE <right> ON <table or view> FROM PUBLIC, ${user}`,
+  );
+}
+
+/** `UPDATE (a, b)` is a right on two columns. */
+function oneByOne(right: string): string[] {
+  const [, kind, columns] = /^(\w+) \((.+)\)$/.exec(right) ?? [];
+  return kind && columns ? columns.split(',').map((column) => `${kind} (${column.trim()})`) : [right];
 }
 
 /**
  * Opens the connection of a running program, and refuses a user whom the row rules do not bind: a superuser,
- * one that may bypass them, or the owner of a table. A wrong login then stops the program at its start; it
- * would otherwise work well and have no wall.
+ * one that may bypass them, or the owner of a table; and one that has a tenant or the way of the relay from
+ * the start. A wrong login then stops the program at its start; it would otherwise work well and have no wall.
  */
 export async function openForApplication(dataSource: DataSource): Promise<DataSource> {
   await dataSource.initialize();
@@ -156,6 +235,13 @@ export async function openForApplication(dataSource: DataSource): Promise<DataSo
     if (user?.unbound !== false) {
       throw new Error(`The database user ${user?.name} is not bound by the row rules of the tenants. Use the user of the application, see apps/README.md`);
     }
+    const stored = await storedSettings(dataSource.manager, user.name);
+    if (stored) throw new Error(`The database user ${user.name} cannot be the user of the application: ${stored}`);
+    // The same from the address of the database or from the configuration of the server.
+    const [start] = await dataSource.query<{ given: boolean }[]>(
+      "SELECT concat(current_setting('app.tenant_id', true), current_setting('app.outbox_relay', true)) <> '' AS given",
+    );
+    if (start?.given !== false) throw new Error('A new connection has app.tenant_id or app.outbox_relay already: take it out of the address or of postgresql.conf');
     return dataSource;
   } catch (error) {
     await dataSource.destroy();

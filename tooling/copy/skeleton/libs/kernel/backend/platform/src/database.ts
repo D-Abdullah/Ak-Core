@@ -29,7 +29,10 @@ export interface RowRule {
 export interface DatabaseParts {
   entities: (new () => object)[];
   migrations: (new () => MigrationInterface)[];
-  /** The tables that the application uses, each with only the rights that it needs. */
+  /**
+   * The tables that the application uses, each with only the rights that it needs. For the key use an identity
+   * column or a UUID; a `serial` column needs a right on its sequence, which cannot be declared.
+   */
   rights: Record<string, readonly Right[]>;
   /** Only for work that has to see several tenants; each one is a hole in the wall, so keep it small. */
   rowRules?: readonly RowRule[];
@@ -89,17 +92,41 @@ export interface TenantOwned {
 
 const inTransaction = (manager: EntityManager): boolean => manager.queryRunner?.isTransactionActive === true;
 
+// Row rules on, because the connection for migrations has them off and then refuses to read past them.
+// MATERIALIZED makes PostgreSQL read the earlier values before it sets the new ones.
+const ENTER_TENANT = `
+  WITH before AS MATERIALIZED (SELECT coalesce(current_setting('app.tenant_id', true), '') AS tenant, current_setting('row_security') AS rules)
+  SELECT tenant, rules, set_config('app.tenant_id', $1, true), set_config('row_security', 'on', true) FROM before`;
+
 /**
  * Runs the work for one tenant, in the running transaction or in one of its own. The tenant is set for the
- * transaction only, so the next request on the same connection of the pool does not inherit it.
+ * transaction only, so the next request on the same connection of the pool does not inherit it. In a running
+ * transaction the earlier tenant comes back when the work has ended. Calls on one transaction must therefore
+ * wait for each other: two at the same time would change the tenant under each other.
  */
 async function asTenant<Result>(manager: EntityManager, tenantId: TenantId, work: (manager: EntityManager) => Promise<Result>): Promise<Result> {
-  const run = async (running: EntityManager): Promise<Result> => {
-    // Row rules on, because the connection for migrations has them off and then refuses to read past them.
-    await running.query("SELECT set_config('app.tenant_id', $1, true), set_config('row_security', 'on', true)", [tenantId]);
-    return work(running);
-  };
-  return inTransaction(manager) ? run(manager) : manager.transaction(run);
+  if (!inTransaction(manager)) {
+    return manager.transaction(async (running) => {
+      await running.query(ENTER_TENANT, [tenantId]);
+      return work(running);
+    });
+  }
+
+  const [before] = await manager.query<{ tenant: string; rules: string }[]>(ENTER_TENANT, [tenantId]);
+  const putBack = () =>
+    manager.query("SELECT set_config('app.tenant_id', $1, true), set_config('row_security', $2, true)", [before?.tenant, before?.rules]);
+
+  let result: Result;
+  try {
+    result = await work(manager);
+  } catch (error) {
+    // After a refused statement this one is refused too. Only a rollback can follow then, and it puts the
+    // earlier values back by itself, also when it goes back to a savepoint. The first error is the one to tell.
+    await putBack().catch(() => undefined);
+    throw error;
+  }
+  await putBack();
+  return result;
 }
 
 /**

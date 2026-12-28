@@ -23,7 +23,7 @@ export { localErrorTarget, useErrorTarget, type ErrorReport, type ErrorTarget } 
 export { timed, type StepEvent } from './spans.js';
 export { configureHttp, FrameworkLog, TenantResolver } from './http.js';
 export { CLIENT_LOG_LIMITS, clientLogs, type ClientLogLimits } from './client-logs.js';
-export { openForApplication, readApplicationRole, setUpApplicationRole, type ApplicationRole } from './app-role.js';
+export { openForApplication, readApplicationRole, rightsOf, setUpApplicationRole, type ApplicationRole, type HeldRight } from './app-role.js';
 export {
   createDataSource,
   createMigrationSource,
@@ -40,6 +40,6 @@ export {
 } from './database.js';
 export { addToOutbox, outboxDatabase, OutboxEvent, relayOutbox } from './outbox.js';
 export { JobRegistry, JobRunner, RETRY, type JobHandler, type JobSettings, type Retry } from './jobs.js';
-export { applicationUrl, emptyTestDatabase, openTestApplication } from './testing.js';
+export { applicationUrl, emptyTestDatabase, openTestApplication, testApplicationRole } from './testing.js';
 export { checkHealth, serveHealth, type Checks, type Health } from './health.js';
 export { JobsModule, PlatformModule } from './platform.module.js';

@@ -7,7 +7,7 @@ import { randomUUIDv7 } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DataSource } from 'typeorm';
 import type { EntityManager } from 'typeorm';
-import { emptyTestDatabase } from '@app/platform';
+import { applicationUrl, emptyTestDatabase } from '@app/platform';
 import { APP_DATABASES } from './database.js';
 
 const MINE = '01900000-0000-7000-8000-00000000000a';
@@ -27,13 +27,7 @@ beforeAll(async () => {
   const url = process.env.TEST_DATABASE_URL;
   if (!url) throw new Error('TEST_DATABASE_URL is not set. Run the tests with: docker compose run --rm --build tools');
   owner = await emptyTestDatabase(url, ...APP_DATABASES);
-  // Without a user of its own the application runs as the owner: these tests must fail then, not be skipped.
-  const username = process.env.APP_DATABASE_USER ?? process.env.PGUSER;
-  const password = process.env.APP_DATABASE_PASSWORD ?? process.env.PGPASSWORD;
-  const address = new URL(url);
-  address.username = username ?? '';
-  address.password = password ?? '';
-  app = await new DataSource({ type: 'postgres', url: address.href, extra: { max: 1 } }).initialize();
+  app = await new DataSource({ type: 'postgres', url: applicationUrl(url), extra: { max: 1 } }).initialize();
 });
 
 beforeEach(async () => {

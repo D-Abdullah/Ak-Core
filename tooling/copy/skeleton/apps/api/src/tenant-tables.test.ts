@@ -4,7 +4,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { DataSource } from 'typeorm';
-import { emptyTestDatabase, readApplicationRole, setUpApplicationRole } from '@app/platform';
+import { emptyTestDatabase, rightsOf, setUpApplicationRole, testApplicationRole } from '@app/platform';
 import { APP_DATABASES } from './database.js';
 
 /** Both sides of the rule, written out here a second time on purpose: a change of it has to be made twice. */
@@ -46,15 +46,8 @@ const open = () =>
     [OWN_ROWS],
   );
 
-/** The tables, views and sequences on which the user of the application has any right, also through PUBLIC. */
-const reachable = () =>
-  names(
-    `SELECT c.oid::regclass::text AS name FROM pg_class c
-     WHERE c.relnamespace NOT IN ('pg_catalog'::regnamespace, 'information_schema'::regnamespace) AND c.relkind IN ('r', 'p', 'f', 'm', 'v')
-       AND (has_table_privilege($1, c.oid, 'SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER')
-         OR has_any_column_privilege($1, c.oid, 'SELECT, INSERT, UPDATE, REFERENCES')) ORDER BY 1`,
-    [readApplicationRole().user],
-  );
+/** The tables and views on which the user of the application has any right, also through PUBLIC. */
+const reachable = async () => [...new Set((await rightsOf(owner.manager, testApplicationRole().user)).map((one) => one.relation))].sort();
 
 describe('the tables of this installation', () => {
   it('are all behind the wall when they have a tenant', async () => {
@@ -82,7 +75,7 @@ describe('the tables of this installation', () => {
     await owner.query('CREATE TABLE forgotten (id int, tenant_id uuid NOT NULL)');
     try {
       expect(await open()).toEqual(['forgotten']);
-      await setUpApplicationRole(owner, readApplicationRole(), APP_DATABASES);
+      await setUpApplicationRole(owner, testApplicationRole(), APP_DATABASES);
       expect(await open()).toEqual([]);
       expect(await reachable()).not.toContain('forgotten');
     } finally {

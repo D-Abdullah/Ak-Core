@@ -4,8 +4,20 @@
  */
 import { DataSource } from 'typeorm';
 import { openForApplication, readApplicationRole, setUpApplicationRole } from './app-role.js';
+import type { ApplicationRole } from './app-role.js';
 import { createDataSource } from './database.js';
 import type { DatabaseParts } from './database.js';
+
+/**
+ * The user of the application in the tests: the installed name with `_test` behind it. A user belongs to the
+ * whole server, so the tests would otherwise set a new password for a program that is running beside them.
+ */
+export function testApplicationRole(): ApplicationRole {
+  const { user, password } = readApplicationRole();
+  // PostgreSQL cuts a longer name, and the cut name could be the installed one.
+  if (user.length > 58) throw new Error('APP_DATABASE_USER has more than 58 characters, which leaves no room for the _test of the tests');
+  return { user: `${user}_test`, password };
+}
 
 /**
  * Creates the database if needed, removes everything in it, runs the migrations of the modules and sets up
@@ -29,13 +41,13 @@ export async function emptyTestDatabase(url: string, ...modules: DatabaseParts[]
   );
   for (const { signature } of functions) await dataSource.query(`DROP FUNCTION ${signature} CASCADE`);
   await dataSource.runMigrations();
-  await setUpApplicationRole(dataSource, readApplicationRole(), modules);
+  await setUpApplicationRole(dataSource, testApplicationRole(), modules);
   return dataSource;
 }
 
-/** The address of the same database for the user of the application. */
+/** The address of the same database for the user of the application in the tests. */
 export function applicationUrl(url: string): string {
-  const { user, password } = readApplicationRole();
+  const { user, password } = testApplicationRole();
   const address = new URL(url);
   address.username = user;
   address.password = encodeURIComponent(password);
