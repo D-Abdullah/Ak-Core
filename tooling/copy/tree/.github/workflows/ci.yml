@@ -1,0 +1,56 @@
+# The checks of this project on GitHub: the table "Checks" of AGENTS.md, then `pnpm verify`.
+# Rights are read only, no secret is used, and every action is pinned to a full commit with its version beside it.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One run for each branch. A newer push stops the older run of a pull request, never a run of main: each run of main
+# checks the language of its own push only.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Secrets
+        run: node tooling/validators/scan-secrets.mjs
+
+      - name: Links
+        run: node tooling/validators/check-references.mjs
+
+      - name: Documents
+        run: node scripts/docs/check.mjs
+
+      # Since the start of the pull request or of the push. The first push of a branch has no earlier commit (only
+      # zeros), so then every file and every commit is checked. The name of the branch of a pull request is not seen.
+      - name: Language
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "${BASE//0/}" ]; then
+            node tooling/validators/check-language.mjs --base "$BASE"
+          else
+            node tooling/validators/check-language.mjs --all
+          fi
+
+      # `pnpm verify` (lint, types, tests, module borders) in the `tools` service of the local stack: its tests need
+      # PostgreSQL and Valkey, which the service starts with the local defaults.
+      - name: Verify
+        run: docker compose run --rm --build tools
