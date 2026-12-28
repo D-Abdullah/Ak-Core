@@ -38,9 +38,10 @@ The order is the same for both libraries, and the code in the references follows
 
 1. **One question decides:** is `--motion-duration-signature` greater than 0 here? This covers the system setting, the setting of the page and the quiet level.
 2. **One file names the library,** loaded with `import()` from `afterRenderEffect`. Nothing of it runs on the server or in the first load.
-3. **CSS holds the stage** with `position: sticky`, and its way is in the page from the first paint. The scene only reads the scroll and never changes it.
+3. **CSS holds the stage** with `position: sticky`, and its way is in the page from the first paint. The scene only reads the scroll. Nothing is held when nothing moves: the reference lists the cases.
 4. **One `AbortController` ends everything:** listeners, observers, loads, triggers, the memory of the graphics chip.
 5. **3D draws on demand:** no frame at rest, none off screen, a limit on pixels, a guard that steps down and then gives up.
+   **A fault ends at the still page:** recorded with `Recorder.report()`, never an alert, because nothing is missing.
 6. **Time, distance and easing come from the tokens.** A movement that follows the scroll has no duration.
 7. **Direction:** `x` is physical. Turn it by the direction of the page, and build again when the language changes.
 
@@ -52,10 +53,12 @@ Run the production build in a real browser. Read the numbers and look at the pic
 |---|---|
 | Arabic and English, 390 and 1280 px, start, middle, end | You looked at every picture; text readable at each point; nothing sticks out |
 | Less movement, by the system and by `data-ak-pref-motion="reduce"` | No library in the requests, every text visible, no long empty way |
-| Low window, 844 x 390 | Every text readable, nothing held |
+| 844 x 390, 390 x 600, letters at 200 %, zoom 90 % | Every text readable; held only where the scene runs |
 | WebGL off | No request for three.js or the model, no error, the still picture stays |
+| Model answers 404, connection cut, library cut | Still page, no alert, one line in the log |
+| Library comes late, the reader is there already | No text vanishes, nothing is held |
 | Out and in 20 times, also while loading | One canvas, one trigger, no error; after leaving 0 shapes and 0 pictures in memory |
-| Context lost and back | Still picture, then the same picture as before |
+| Context lost and back, twice, and while it loads | Still picture, then the same picture as before |
 | Rest and off screen | 0 frames |
 | Wheel, touch, keyboard | The page moves exactly as far as without the scene |
 | Jump below the scene before it has loaded | The text under the eyes does not move |

@@ -41,16 +41,29 @@ For comparison: version 1.0 of the asset guidelines of Khronos for shops (2020) 
 A list of phone models is old on the day it is written. `failIfMajorPerformanceCaveat` does not help either: Chromium still gave a context while the processor played the graphics chip. So the scene looks at its own frames:
 
 ```ts
-/** Watches the time between two frames and says when the picture must get smaller, or the scene must go. */
+/** Judges the speed of a scene by its own frames, not by the name of the device. */
+
+/** Watches the time between two frames: draw smaller, go back to the full size, or give the scene up. */
 export class FrameGuard {
   private gaps: number[] = [];
   private skipped = 0;
   private reductions = 0;
+  private atFullSize = 0;
+  private capped = false;
 
-  /** Slower than 40 frames per second in the middle of 20 frames is too slow. */
-  constructor(private readonly limit = 25, private readonly samples = 20, private readonly maxReductions = 2) {}
+  /**
+   * Over `slow` milliseconds in the middle of 20 frames the picture gets smaller. Over `cap` the scene goes.
+   * Between them lies the 33 ms of a battery saver: a limit of the device that no smaller picture can change.
+   */
+  constructor(
+    private readonly slow = 25,
+    private readonly cap = 36,
+    private readonly samples = 20,
+    private readonly maxReductions = 2,
+  ) {}
 
-  add(gap: number): 'fine' | 'smaller' | 'stop' {
+  /** Takes one gap and answers what to do now. */
+  add(gap: number): 'fine' | 'smaller' | 'full' | 'stop' {
     if (this.skipped < 3) {
       this.skipped++; // The first frames of a movement also pay for the work of the page.
       return 'fine';
@@ -59,9 +72,19 @@ export class FrameGuard {
     if (this.gaps.length < this.samples) return 'fine';
     const middle = this.gaps.sort((a, b) => a - b)[this.samples >> 1] ?? 0;
     this.gaps = [];
-    if (middle <= this.limit) return 'fine';
+    if (middle <= (this.capped ? this.cap : this.slow)) return 'fine';
+
     this.skipped = 0;
-    return this.reductions++ < this.maxReductions ? 'smaller' : 'stop';
+    if (this.reductions === 0) this.atFullSize = middle;
+    if (this.reductions < this.maxReductions) {
+      this.reductions++;
+      return 'smaller';
+    }
+    if (middle > this.cap) return 'stop';
+    this.capped = true;
+    if (this.atFullSize > this.cap) return 'fine'; // Smaller did help: stay there.
+    this.reductions = 0;
+    return 'full';
   }
 
   /** The movement has ended: the next gap is waiting time, not work. The samples so far still count. */
@@ -71,7 +94,15 @@ export class FrameGuard {
 }
 ```
 
-Slower than 25 ms in the middle of 20 frames: three quarters of the side length, twice at most. Still too slow: the canvas goes and the still picture stays. Checked without a graphics chip: from 1280 x 800 to 960 x 600 to 720 x 450, then the scene gave up after about 80 frames (seven movements), without an error.
+Slower than 25 ms in the middle of 20 frames: three quarters of the side length, twice at most. What comes then depends on the gap:
+
+| Gap after two steps down | Meaning | Then |
+|---|---|---|
+| Over 36 ms | Too slow | The canvas goes and the still picture stays |
+| 25 to 36 ms, and at full size it was not over 36 ms either | A limit of the device, not a lack of speed | Back to the full size; the scene stays |
+| 25 to 36 ms, and at full size it was over 36 ms | The smaller picture did help | It stays small |
+
+The second row is there for the battery saver. An iPhone in Low Power Mode calls `requestAnimationFrame` 30 times a second, one frame in 33 ms, and WebKit calls that intended (https://bugs.webkit.org/show_bug.cgi?id=215745, 2020). No smaller picture changes it, and the scene runs well. 36 ms is a house limit just above it. Tried with frames that were held back to 33.3 and to 50 ms, not on a phone: the first keeps the scene at its full size, the second loses it. The third row follows from the code and was not tried. Without a graphics chip the picture went from 1280 x 800 to 960 x 600 to 720 x 450, and then the scene gave up, without an error.
 
 The start values are chosen by width and by a coarse pointer (`PHONE` and `DESKTOP` in `hero.ts`). They are only a guess; the guard corrects it.
 
@@ -80,14 +111,16 @@ The start values are chosen by width and by a coarse pointer (`PHONE` and `DESKT
 | Case | What the reader gets | Loaded |
 |---|---|---|
 | Less movement, by the system or by the page | Still picture, all text, no long way to scroll | nothing of GSAP or three.js |
-| No WebGL 2 | Still picture, all text, the GSAP scene | nothing of three.js |
-| The model is missing or broken | Still picture; the error goes to the `ErrorHandler` | three.js |
+| No WebGL 2 | Still picture, all text | nothing of three.js |
+| The model is missing, or the connection is cut | Still picture, all text, no alert; one line in the log | three.js |
+| A library does not load | Still picture, all text, nothing held, no alert; one line in the log | what came through |
+| GSAP comes when the reader is there already | All text stays visible, nothing held | the library stays idle |
 | Too slow | Still picture after the attempt | everything |
-| Context lost | Still picture until it comes back | nothing new |
-| Low window, or text taller than the window | All text, nothing held or animated by GSAP | the library stays idle |
-| No JavaScript | The prerendered page, all text visible; the held stage keeps its long way | nothing |
+| Context lost, also while loading | Still picture until it comes back | nothing new |
+| Low window, or text taller than the window | All text, nothing held, nothing animated by GSAP | the library stays idle |
+| No JavaScript | The prerendered page, all text visible, nothing held | nothing |
 
-Every row was tried.
+Every row was tried, in Chromium only. The proof page had a stand-in for the recorder, with the same `report()`, `handleError()` and `crashId`; so look once in your own page that the line arrives in the log.
 
 ## 5. Measure it yourself
 

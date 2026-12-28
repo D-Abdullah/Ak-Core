@@ -8,9 +8,9 @@ One scene, moved by the scroll, over a still picture that is already a finished 
 |---|---|---|---|
 | `three` | 0.188.0 (r188) | MIT | the page |
 | `@types/three` | 0.188.0 | MIT | the build |
-| `@gltf-transform/core`, `/extensions`, `/functions` | 4.5.1 | MIT | your machine, for section 3 |
-| `meshoptimizer` | 1.3.0 | MIT | your machine, for section 3 |
-| `sharp` | 0.35.6 | Apache-2.0 | your machine, for section 3 |
+| `@gltf-transform/core`, `/extensions`, `/functions` | 4.5.1 | MIT | the tool folder of section 3 |
+| `meshoptimizer` | 1.3.0 | MIT | the tool folder of section 3 |
+| `sharp` | 0.35.6 | Apache-2.0 | the tool folder of section 3 |
 
 Source: npm, read 2026-12-28. A dependency that runs in the product needs a decision record (`docs/standards/06-adr.md`) with version, licence and weight, and only the owner approves it. Then, from the project root, with the lockfile in the same commit:
 
@@ -19,11 +19,15 @@ pnpm --filter @app/web add --save-exact three@0.188.0
 pnpm --filter @app/web add --save-dev --save-exact @types/three@0.188.0
 ```
 
+**"Does not meet the minimumReleaseAge constraint":** pnpm refuses versions that are too young, so that a bad version can be found before you install it. pnpm 11 has a limit of 1 day by itself, and the project may set a longer one (https://pnpm.io/settings/dependency-resolution). 0.188.0 came out on 2026-12-21. A project without a limit of its own took it on 2026-12-28; with a limit of 14 days pnpm refused it (both tried). Then wait until it is old enough, or take the newest version that is, with the same number for `@types/three`, and run every check again: the code here ran with 0.188.0 only. Never lower the limit and never add an exception for it, although the message offers one.
+
 three.js has no stable major version: every release may change something. Read the migration guide before a new version (https://github.com/mrdoob/three.js/wiki/Migration-Guide). The MIT licence wants its notice in every copy, and the build of the starter application takes it out. `"extractLicenses": false` in the build options of `apps/web/angular.json` keeps it in the shipped file (tried). Older examples on the web are often wrong for r188: `Clock` gave way to `Timer` (r183), `PCFSoftShadowMap` is deprecated in `WebGLRenderer` (r182), and ambient and hemisphere light are brighter on shiny surfaces (r188).
 
 ## 2. Files and where they lie
 
 ```
+apps/web/src/app/scene/                     the code of this reference
+scripts/models/                             the tool of section 3
 apps/web/public/assets/3d/hero-wide.webp    still picture, 1600 x 1000
 apps/web/public/assets/3d/hero-narrow.webp  still picture, 780 x 1688
 apps/web/public/assets/3d/arch.glb          the model
@@ -39,10 +43,28 @@ Keep them under `/assets/`. The web server of the project answers a missing file
 
 ## 3. Make the model small
 
-A model from a designer is raw material. Run this once on your machine, always from the original (a second run on its own output loses quality again), and commit the result:
+A model from a designer is raw material. This small tool prepares it. It belongs to the project and never to the application: its packages stay in a folder of their own with a lockfile of their own, so nothing of them reaches the product. `scripts/models/package.json`:
+
+```json
+{
+  "name": "models",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "sharp": "0.35.6"
+  }
+}
+```
+
+`scripts/models/compress-model.mjs`:
 
 ```js
-// node compress-model.mjs <in.glb> <out.glb> [largest texture side, default 1024]
+// Makes a 3D model small for the web. A tool of the project: no part of the application imports it.
+// Run it from the project root: node scripts/models/compress-model.mjs <in.glb> <out.glb> [largest texture side, default 1024]
 import { statSync } from 'node:fs';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
@@ -70,6 +92,15 @@ for (const mesh of model.getRoot().listMeshes()) for (const part of mesh.listPri
 console.log(`${statSync(input).size} -> ${statSync(output).size} bytes, ${triangles} triangles`);
 ```
 
+From the project root:
+
+```bash
+pnpm --dir scripts/models install --ignore-workspace
+node scripts/models/compress-model.mjs <original.glb> apps/web/public/assets/3d/arch.glb
+```
+
+Without `--ignore-workspace` pnpm would install the project and not this folder. No package here needs an install script. Commit the two files, the lockfile of the folder and the small model. Always start from the original, because a second run on its own output loses quality again; keep the original where the project keeps its raw material.
+
 Measured on the arch of the test page: 1,806,400 bytes to 86,932 (2,160 triangles, one picture of 1024 x 1024).
 
 - **Meshopt** for the shape: its decoder is 7 KB on the wire. Draco needs a WebAssembly file of 66 KB and its own path on the server.
@@ -81,15 +112,19 @@ Measured on the arch of the test page: 1,806,400 bytes to 86,932 (2,160 triangle
 ## 4. The component: still picture first
 
 ```ts
-import { afterRenderEffect, ChangeDetectionStrategy, Component, ElementRef, ErrorHandler, inject, input, signal, viewChild } from '@angular/core';
+/** The hero of the page: a still picture and text, complete as they are, and a 3D scene over the picture when the device can. */
+import { afterRenderEffect, ChangeDetectionStrategy, Component, ElementRef, inject, input, signal, viewChild } from '@angular/core';
+import { Recorder } from '../recorder';
 import { milliseconds, motionAllowed, onMotionChange, whenPageIsQuiet } from './motion';
 import type { Quality } from './hero-stage';
 
+/** One screen of text beside the scene. */
 export interface Chapter { title: string; text: string }
 
 const PHONE: Quality = { pixelRatio: 1.5, maxPixels: 1_000_000, octaves: 2, shadowSize: 512 };
 const DESKTOP: Quality = { pixelRatio: 2, maxPixels: 3_700_000, octaves: 4, shadowSize: 1024 };
 
+/** Shows the picture first and the scene later. Every fault ends at the picture. */
 @Component({
   selector: 'app-hero',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -107,8 +142,10 @@ const DESKTOP: Quality = { pixelRatio: 2, maxPixels: 3_700_000, octaves: 4, shad
       <div class="hero__text">
         @for (chapter of chapters(); track $index) {
           <div class="hero__chapter">
-            @if ($first) { <h1>{{ chapter.title }}</h1> } @else { <h2>{{ chapter.title }}</h2> }
-            <p>{{ chapter.text }}</p>
+            <div class="hero__words">
+              @if ($first) { <h1>{{ chapter.title }}</h1> } @else { <h2>{{ chapter.title }}</h2> }
+              <p>{{ chapter.text }}</p>
+            </div>
           </div>
         }
       </div>
@@ -125,7 +162,7 @@ export class Hero {
   private readonly section = viewChild.required<ElementRef<HTMLElement>>('section');
   private readonly stageBox = viewChild.required<ElementRef<HTMLElement>>('stage');
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
-  private readonly errors = inject(ErrorHandler);
+  private readonly recorder = inject(Recorder);
 
   constructor() {
     // First: may there be movement at all? The canvas is only in the page when the answer is yes.
@@ -153,7 +190,8 @@ export class Hero {
         this.start(canvas, stop.signal).catch((error: unknown) => {
           if (stop.signal.aborted) return;
           this.wanted.set(false); // The still picture stays, and the page is complete with it.
-          this.errors.handleError(error);
+          // Recorded, but no message to the reader: nothing is missing. handleError() would show the crash alert.
+          this.recorder.report({ code: 'CLIENT_ASSET_FAILED', component: 'HeroScene', error });
         });
       },
     });
@@ -173,8 +211,15 @@ export class Hero {
     const box = this.stageBox().nativeElement;
     const small = matchMedia('(max-width: 47.99rem), (pointer: coarse)').matches;
 
+    // The page scrolls as always; the scene only reads how far it is.
+    const progress = () => {
+      const { top, height } = section.getBoundingClientRect();
+      const way = height - box.offsetHeight;
+      return way > 0 ? Math.min(1, Math.max(0, -top / way)) : 0;
+    };
+
     const stage = await createStage({
-      canvas, context, signal,
+      canvas, context, signal, progress,
       model: '/assets/3d/arch.glb',
       quality: small ? PHONE : DESKTOP,
       settle: milliseconds(section, '--motion-duration-signature'),
@@ -182,12 +227,7 @@ export class Hero {
       onTooSlow: () => this.wanted.set(false),
     });
 
-    // The page scrolls as always; the scene only reads how far it is.
-    const follow = () => {
-      const box = section.getBoundingClientRect();
-      const way = box.height - this.stageBox().nativeElement.offsetHeight;
-      stage.setProgress(way > 0 ? Math.min(1, Math.max(0, -box.top / way)) : 0);
-    };
+    const follow = () => stage.setProgress(progress());
     window.addEventListener('scroll', follow, { passive: true, signal });
 
     const size = new ResizeObserver(() => {
@@ -214,18 +254,23 @@ export class Hero {
 .hero__canvas { opacity: 0; transition: opacity var(--motion-duration-reveal) var(--motion-easing-enter); }
 .hero__canvas.is-live { opacity: 1; }
 .hero__text { grid-area: 1 / 1; position: relative; }
-.hero__chapter { box-sizing: border-box; min-block-size: 100svh; display: grid; align-content: end; justify-items: start; gap: 12px; padding: 24px clamp(20px, 6vw, 96px) 88px;
-  background: linear-gradient(to top, rgb(10 14 22 / 0.82), rgb(10 14 22 / 0) 60%); }
+.hero__chapter { min-block-size: 100svh; display: grid; align-content: end; }
+/* The veil belongs to the words and moves with them. It is soft at both ends, so no edge crosses the picture. */
+.hero__words { display: grid; justify-items: start; gap: 12px; padding: 120px clamp(20px, 6vw, 96px) 88px;
+  background: linear-gradient(to top, rgb(10 14 22 / 0), rgb(10 14 22 / 0.72) 88px calc(100% - 120px), rgb(10 14 22 / 0)); }
 /* Without movement nothing needs a long way: the chapters stand close together. */
-@media (prefers-reduced-motion: reduce) { .hero__chapter:not(:first-child) { min-block-size: auto; padding-block-start: 48px; } }
-:root:is([data-ak-pref-motion='reduce'], [data-ak-motion='quiet']) .hero__chapter:not(:first-child) { min-block-size: auto; padding-block-start: 48px; }
+@media (prefers-reduced-motion: reduce) { .hero__chapter:not(:first-child) { min-block-size: 0; } }
+:root:is([data-ak-pref-motion='reduce'], [data-ak-motion='quiet']) .hero__chapter:not(:first-child) { min-block-size: 0; }
 ```
 
 - **Order:** the still picture and all text are in the prerendered HTML. After the page has loaded and the browser is free: ask for WebGL 2, then load three.js, then the model, then compile, then draw, and only then show the canvas. A device without WebGL 2 downloads nothing of it (checked).
+- **It opens where the reader is.** `createStage` asks for the progress before the first picture. Without that, somebody who has scrolled on while it loaded sees the camera fly through the whole way.
+- **Every fault ends at the still picture, without an alert.** A missing model, a cut connection or a library that does not load goes to `Recorder.report()` of the starter application (`apps/web/src/app/recorder.ts`): recorded, not shown. `ErrorHandler` would show the reader the red alert for a broken page.
 - **The canvas is decoration:** `aria-hidden="true"`. The picture carries the `alt`, the text lies in the page and never in the canvas.
 - **No scene code on the server:** `afterRenderEffect` runs in the browser only, and only `hero-stage.ts` and `hero-haze.ts` name three.js. In `hero.ts` it is `import type`, which leaves no trace in the build.
 - **`section`, not the window,** gives the progress. The page scrolls as always; the scene only reads how far it is.
 - **Direction:** the camera path is the same in Arabic and English, because a place has no reading direction. The text side changes through the CSS. Look at both: the text must not cover the subject.
+- **The veil behind the text** belongs to the words and moves with them, soft at both ends. A dark area for each chapter shows a hard line across the picture where two of them meet.
 
 **The still picture comes out of the scene,** so that nobody sees the change. While you make it, return `renderer`, `scene` and `camera` from `createStage` and put the result on `window` as `stage`. Then run this in the page through Playwright, once per size, and take the three out again:
 
@@ -252,8 +297,10 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createHaze } from './hero-haze';
 import { FrameGuard } from './frame-guard';
 
+/** What a device may cost: the start values, which the guard corrects. */
 export interface Quality { pixelRatio: number; maxPixels: number; octaves: 0 | 2 | 4; shadowSize: number }
 
+/** What the scene needs from the component. */
 export interface StageOptions {
   canvas: HTMLCanvasElement;
   context: WebGL2RenderingContext;
@@ -262,6 +309,8 @@ export interface StageOptions {
   /** How long the camera takes to catch up with the scroll, from the motion tokens. */
   settle: number;
   signal: AbortSignal;
+  /** How far the reader is, from 0 to 1. Asked when the scene shows itself, so that it never opens with a flight. */
+  progress(): number;
   /** true: the canvas shows a correct picture. false: show the still picture. */
   onLive(live: boolean): void;
   /** Even the smallest picture is too slow on this device. */
@@ -330,6 +379,20 @@ export async function createStage(options: StageOptions) {
     camera.updateProjectionMatrix();
   }
 
+  /** A new size clears the canvas, and perhaps no other frame follows: draw in the same step. */
+  function resizeAndDraw(): void {
+    resize();
+    if (!lost && !ended) renderer.render(scene, camera);
+  }
+
+  /** The whole picture at the place where the reader is, and only then the canvas instead of the still picture. */
+  function show(): void {
+    current = target = options.progress();
+    last = 0;
+    draw(performance.now());
+    onLive(true);
+  }
+
   function draw(now: number): void {
     frame = 0;
     const gap = last ? now - last : 1000 / 60;
@@ -345,7 +408,10 @@ export async function createStage(options: StageOptions) {
       const verdict = guard.add(gap);
       if (verdict === 'smaller') {
         step *= 0.75;
-        resize();
+        resizeAndDraw();
+      } else if (verdict === 'full') {
+        step = 1;
+        resizeAndDraw();
       } else if (verdict === 'stop') {
         options.onTooSlow();
         return;
@@ -389,8 +455,7 @@ export async function createStage(options: StageOptions) {
     if (ended) return;
     lost = false;
     renderer.shadowMap.needsUpdate = true;
-    renderer.render(scene, camera);
-    onLive(true);
+    if (ready) show(); // Back before the model is there: the end of the loading shows it.
   }, { signal });
 
   // Our own fetch, because it can be stopped when the reader leaves.
@@ -431,9 +496,7 @@ export async function createStage(options: StageOptions) {
   await renderer.compileAsync(scene, camera); // Compiling in the first frame would stop the page.
   signal.throwIfAborted();
   ready = true;
-  current = target; // Someone who is already further down gets the right picture, not a flight.
-  draw(performance.now());
-  onLive(true);
+  if (!lost) show(); // Lost while it loaded: the still picture stays until the context is back.
 
   return {
     setProgress(value: number): void {
@@ -448,14 +511,12 @@ export async function createStage(options: StageOptions) {
       last = 0;
       guard.pause();
     },
-    resize(): void {
-      resize();
-      if (!lost && !ended) renderer.render(scene, camera); // A new size clears the canvas: draw in the same step.
-    },
+    resize: resizeAndDraw,
     dispose,
   };
 }
 
+/** The way in for the component: progress, visible or not, a new size, the end. */
 export type Stage = Awaited<ReturnType<typeof createStage>>;
 
 /** Frees what `scene.remove()` leaves in the memory of the graphics card. */
@@ -481,7 +542,7 @@ export function disposeTree(root: Object3D): void {
 - **Light:** one hemisphere light for the sky and one directional light that throws the shadow. Nothing that throws a shadow moves, so the shadow is drawn once. Fog hides the end of the world and ties model and sky together.
 - **Camera:** two curves, one for the place and one for the point it looks at. The progress is eased by the time between frames, so it is equally fast at 60 and 120 Hz. `settle` comes from `--motion-duration-signature`.
 - **Many equal things** are one `InstancedMesh`. Seven arches, floor and sky are 3 draw calls and 16,082 triangles.
-- **Picture size:** never `setPixelRatio`; the manual of three.js advises strongly against it. Work out the size of the buffer and pass `false` to `setSize`, so that CSS keeps the size on the page (https://threejs.org/manual/pages/responsive.html).
+- **Picture size:** never `setPixelRatio`; the manual of three.js advises strongly against it. Work out the size of the buffer and pass `false` to `setSize`, so that CSS keeps the size on the page (https://threejs.org/manual/pages/responsive.html). A new size clears the canvas, so `resizeAndDraw` draws in the same step: if the camera has just arrived, no other frame would follow and the canvas would stay black.
 - **Loading:** `GLTFLoader` cannot be stopped. A `fetch` of your own with the signal can.
 
 ## 6. Clean up
@@ -492,7 +553,9 @@ Checked through `renderer.info.memory`: 3 shapes and 4 pictures before, 0 and 0 
 
 ## 7. The context can be lost
 
-The system can take the graphics chip away, mostly on phones and after sleep. three.js stops the default action and builds its own state again. The page must do the rest, as in the code: show the still picture on `webglcontextlost`; on `webglcontextrestored` ask for the shadow again, draw, and show the canvas. Checked with the extension `WEBGL_lose_context`: the picture after it equals the picture before it.
+The system can take the graphics chip away, mostly on phones and after sleep. three.js stops the default action and builds its own state again. The page must do the rest, as in the code: show the still picture on `webglcontextlost`; on `webglcontextrestored` ask for the shadow again, draw, and show the canvas. Both can also happen while the model still loads, so the canvas appears only when two things are true: everything is `ready`, and the context is not `lost`.
+
+Checked with the extension `WEBGL_lose_context`: lost and given back, lost twice with another window size between, lost while it loads and given back before or after the model, and lost while the page is left. The still picture stays as long as it must, and the picture after it equals the one before.
 
 ## 8. A strict content policy
 
