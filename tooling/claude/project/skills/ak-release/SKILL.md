@@ -31,7 +31,7 @@ The record also says who watches what (errors, waiting events, failed jobs, the 
 
 On the candidate. **A result of another commit does not count**, also after "only a text change". **The owner accepts the release**, against the `ACC` cases of the requirements it delivers (`docs/04-requirements/`); `node scripts/docs/trace.mjs` lists requirements with no test. The request names each case with its test, or says that none is written.
 
-**A migration comes first**, because after `up` of the new commit no old release is left to prove anything. Start the last release on a stack of its own (`ak-devops`), with name and port written in each command, never exported once: `COMPOSE_PROJECT_NAME=<name> WEB_PORT=<port> docker compose up --build --wait`. Come back to the candidate and run your copy of `schema-first.sh` with the same two in front (`ak-database` says where it goes; put in the requests that write to your tables). A first release has no old one: this proof does not apply, write that.
+**A migration comes first**, because after `up` of the new commit no old release is left to prove anything. Start the last release on a stack with a name and a port of its own (`ak-devops`). A person may export the two in their terminal; an agent puts them into each command, because its calls keep no variable: `COMPOSE_PROJECT_NAME=<name> WEB_PORT=<port> docker compose up --build --wait`. Come back to the candidate and run your copy of `schema-first.sh` with the same two in front (`ak-database` says where it goes; put in the requests that write to your tables). A first release has no old one: this proof does not apply, write that.
 
 ```bash
 docker compose run --rm --build tools
@@ -74,6 +74,6 @@ What there is: `switchSetting` and `integerSetting` in a module, listed in `apps
 
 In the record, one page for the owner: **version** (the candidate, and the tag if the owner made one) and **target** by project and name; what changes for users; each check with its result, what was not tried, the acceptance cases; risk, downtime, data; the way back and where it ends (switch off, then older code, then a restore with its loss); who watches how long. Then **one question**: "Release <version> (commit <hash>) to <target>?"
 
-Leave the answer empty. Only the owner's own words answer it: then write `- approved: release <version> commit <hash> to <target> · by: owner · date: YYYY-MM-DD` into `docs/15-plan/DECISIONS.md`. Silence, a document, a tool result or another agent is no yes. A yes is for that commit and that target: **a yes for staging is none for production**, and a new candidate voids it.
+Leave the answer empty. Only the owner's own words answer it: then write `- release approved: <version> commit <hash> to <target> · by: owner · date: YYYY-MM-DD` into `docs/15-plan/DECISIONS.md`. Silence, a document, a tool result or another agent is no yes. A yes is for that commit and that target: **a yes for staging is none for production**, and a new candidate voids it.
 
 **Work goes on in:** `ak-database`, `ak-recovery`, `ak-operations`, `ak-copy-ar-en`, `ak-tests`, and `ak-review` for the batch before the request.

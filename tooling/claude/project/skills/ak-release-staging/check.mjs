@@ -6,7 +6,8 @@
 import { behind, declare, facts, inCopy, inOrder, missingSentences, ownerBroken, ownerProblems, swap, verdict, without } from '../ak-release/check.mjs';
 
 const NAMED = ['scripts/app/flow-test.sh'];
-const YES = 'ask "Release <version> (commit <hash>) to <target>?", wait, and write the line only from their answer';
+const YES = 'Not there: ask "Release <version> (commit <hash>) to <target>?", wait, write the line only from their answer and commit it';
+const FIRST = 'Nothing runs there and no record is `released`: a first release, say so in the question, and ask the owner whether really nothing runs there; "cannot be seen" is not "nothing runs". After a `stopped` record, the reading of part 4 replaces this comparison.';
 const SENTENCES = [
   'It is a yes to no step', '**The release is not yours**', "run only what the project's `AGENTS.md` allows", 'Every other step you show as a command, and the owner runs it',
   'A new copy has **none**', 'the template was never tried on a hosted database',
@@ -15,8 +16,8 @@ const SENTENCES = [
   'every check in it **passed on `<commit>`**, with its number of tests. One that failed, is missing, was skipped or ran no test: stop.',
   'git diff --no-renames --name-only <commit> HEAD', 'shows only `docs/14-releases/` and `docs/15-plan/`, and `git status --porcelain` is empty',
   'The steps build from `<commit>`, not from HEAD', 'the target says which project, environment and version it is',
-  'it shows production, or it differs from what is written: stop', 'the newest record `released` to staging',
-  '`- approved: release <version> commit <hash> to <target> · by: owner · date: YYYY-MM-DD`', YES, 'A new candidate voids it',
+  'It cannot, it shows production, or it differs from what is written: stop', 'the newest record `released` to staging', FIRST,
+  '`- release approved: <version> commit <hash> to <target> · by: owner · date: YYYY-MM-DD`', YES, 'uncommitted, a second start takes it for a new candidate', 'A new candidate voids it',
   '**target, version, what happens, what can stop, the way back.** Then wait', 'One yes covers that one step',
   'also when a command runs it on its way', 'is run by the pipeline or the owner, never by you', 'never go round a guard',
   'Failed or not run: stop.', 'write what runs now, which migrations are in, which step failed and what was not tried', '**Started a second time:**',
@@ -47,7 +48,10 @@ verdict('ak-release-staging', problems, {
   'a failed step goes on': swap('Failed or not run: stop.', 'Failed or not run: go on.'),
   'all steps on one yes': swap('One yes covers that one step', 'One yes covers all steps'),
   'no question': without('ask "Release <version> (commit <hash>) to <target>?", '),
-  'no wait for the answer': without('wait, and write'),
+  'no wait for the answer': without('wait, '),
+  'the agent writes the yes': swap('Not there: ask "Release', 'Not there: write it yourself, or ask "Release'),
+  'a running version that is not seen': swap('It cannot, it shows production', 'It cannot be seen: take the newest record. It shows production'),
+  'the yes stays uncommitted': without(' and commit it'),
   'the steps before the yes': swap('## 2. Before the first change', '## 3. Each step that changes something\n\nRun them.\n\n## 2. Before the first change'),
   'the question behind the steps': (f) => ({ ...f, skill: `${f.skill.replace(YES, 'go on')}\n${YES}\n` }),
 });

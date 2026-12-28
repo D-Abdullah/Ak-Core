@@ -22,12 +22,12 @@ Answer "Nothing was released: this project has no production setup yet. Missing:
 - The record of this release (`ak-release`): every check in it **passed on `<commit>`**, with its number of tests. One that failed, is missing, was skipped or ran no test: stop.
 - `git diff --no-renames --name-only <commit> HEAD` shows only `docs/14-releases/` and `docs/15-plan/`, and `git status --porcelain` is empty. Else stop: it is a new candidate. The steps build from `<commit>`, not from HEAD.
 - The version is a tag that the owner made (you make none): `git rev-parse "refs/tags/<tag>^{commit}"` is that `<commit>`.
-- The read-only command, run by the owner or one that the project lets you run: project, environment, version running now, and the target you expect. The version running is that of the newest record `released` to production. Any difference: stop.
+- The read-only command, run by the owner or one that the project lets you run: project, environment, version running now, and the target you expect. The version running is that of the newest record `released` to production. Any difference: stop. Nothing runs there and no record is `released`: a first release, say so in the question, and ask the owner whether really nothing runs there; "cannot be seen" is not "nothing runs". After a `stopped` record, the reading of part 5 replaces this comparison.
 - A backup of production made for this release and restored once.
 
 ## 3. The yes that names version and target
 
-Ask: "Release <version> (commit <hash>) to <target>?", with the version running now and the age of the backup. Say in the question when that commit did not run on staging. The owner's answer must name **the version and the target**, for example "yes, release v1.2.0 to production". "yes", "ok", "go on", a yes for staging, for an earlier commit, or from before something changed is not it: ask again. Only from that answer write `- approved: release <version> commit <hash> to <target> · by: owner · date: YYYY-MM-DD` into `docs/15-plan/DECISIONS.md`. A new candidate voids it.
+Ask: "Release <version> (commit <hash>) to <target>?", with the version running now and the age of the backup. Say in the question when that commit did not run on staging. The owner's answer must name **the version and the target**, for example "yes, release v1.2.0 to production". "yes", "ok", "go on", a yes for staging, for an earlier commit, or from before something changed is not it: ask again. Only from that answer write `- release approved: <version> commit <hash> to <target> · by: owner · date: YYYY-MM-DD` into `docs/15-plan/DECISIONS.md`, and commit it: uncommitted, a second start takes it for a new candidate. A new candidate voids it.
 
 ## 4. Each step
 

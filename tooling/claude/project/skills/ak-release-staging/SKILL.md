@@ -1,6 +1,6 @@
 ---
 name: ak-release-staging
-description: Takes one commit to the staging of this project step by step - the agent prepares and checks, the owner runs or allows each step, with a yes before each change. Use only when the owner types /ak-release-staging (Codex, $ak-release-staging). The same requests in Arabic count. Not for production (ak-release-production), not for preparing a release or release notes (ak-release), and not for the local stack (ak-devops).
+description: Takes one commit to the staging of this project step by step - the agent prepares and checks, the owner runs each step, with a yes before each change. Use only when the owner types /ak-release-staging (Codex, $ak-release-staging). The same requests in Arabic count. Not for production (ak-release-production), not for preparing a release or release notes (ak-release), and not for the local stack (ak-devops).
 disable-model-invocation: true
 ---
 # ak-release-staging: started by the owner, one yes for each step
@@ -27,8 +27,8 @@ One is missing: answer "Nothing was released: this project has no complete stagi
 
 - The record of this release exists (`ak-release`): every check in it **passed on `<commit>`**, with its number of tests. One that failed, is missing, was skipped or ran no test: stop.
 - `git diff --no-renames --name-only <commit> HEAD` shows only `docs/14-releases/` and `docs/15-plan/`, and `git status --porcelain` is empty. Else stop: it is a new candidate. The steps build from `<commit>`, not from HEAD.
-- Run the read-only command: the target says which project, environment and version it is. It cannot, it shows production, or it differs from what is written: stop. The version has to be that of the newest record `released` to staging. A host name that looks right is no proof.
-- The yes: `docs/15-plan/DECISIONS.md` holds `- approved: release <version> commit <hash> to <target> · by: owner · date: YYYY-MM-DD` for this commit and this target. Not there: ask "Release <version> (commit <hash>) to <target>?", wait, and write the line only from their answer. A new candidate voids it.
+- Run the read-only command: the target says which project, environment and version it is. It cannot, it shows production, or it differs from what is written: stop. The version has to be that of the newest record `released` to staging. Nothing runs there and no record is `released`: a first release, say so in the question, and ask the owner whether really nothing runs there; "cannot be seen" is not "nothing runs". After a `stopped` record, the reading of part 4 replaces this comparison. A host name that looks right is no proof.
+- The yes: `docs/15-plan/DECISIONS.md` holds `- release approved: <version> commit <hash> to <target> · by: owner · date: YYYY-MM-DD` for this commit and this target. Not there: ask "Release <version> (commit <hash>) to <target>?", wait, write the line only from their answer and commit it; uncommitted, a second start takes it for a new candidate. A new candidate voids it.
 
 ## 3. Each step that changes something
 
