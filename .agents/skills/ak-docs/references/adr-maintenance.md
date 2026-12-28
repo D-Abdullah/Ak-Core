@@ -8,9 +8,9 @@ Making the decision is `ak-architecture`. When one is needed, and what each part
 node scripts/docs/new.mjs adr "The database refuses overlapping bookings"
 ```
 
-It takes the next number, writes `docs/06-architecture/adr/ADR-0001-....md` from the template and adds the line to that folder's `README.md`. The title is the decision as a sentence. It stays `proposed` until the owner accepts; the approval is written into `docs/15-plan/DECISIONS.md`.
+It takes the next number, writes `docs/06-architecture/adr/ADR-NNNN-<title>.md` from the template and adds the line to that folder's `README.md`. The title is the decision as a sentence. It stays `proposed` until the owner accepts; the approval is written into `docs/15-plan/DECISIONS.md`.
 
-**Trap:** the next number is read from the files of your branch only. Two branches can both make `ADR-0007`. Look for this after a merge; renumber the newer one, with its index line and every link to it, before anybody cites it.
+**Trap:** the next number is read from the files of your branch only. Two branches can both take the same number. Look for this after a merge; renumber the newer one, with its index line and every link to it, before anybody cites it.
 
 ## Keep it current
 

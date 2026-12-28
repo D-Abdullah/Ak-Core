@@ -15,7 +15,7 @@ Group by feature, not by kind: no folders `components/`, `services/`, `models/`.
 
 ## The first shared component
 
-`libs/ui` needs five things. Without the first tag `pnpm lint` refuses the import, and without the fourth step the build stops with "not found in TypeScript compilation".
+`libs/ui` holds only a README at the start and needs five things. Without the first tag `pnpm lint` refuses the import, and without the fourth step the build stops with "not found in TypeScript compilation".
 
 1. `libs/ui/package.json`, with the exact version of Angular that the web application has:
 
