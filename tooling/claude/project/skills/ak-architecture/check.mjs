@@ -20,7 +20,7 @@ const HERE = Object.fromEntries([
     'libs/domain/ping/src/stock/payment-provider.ts', 'libs/contracts/ping', 'libs/contracts/ping/src/index.ts',
     'libs/kernel/backend/platform', 'libs/kernel/backend/platform/src/index.ts', 'apps/api', 'apps/worker',
     'apps/worker/src/main.ts', 'scripts/app/border-test.mjs', 'tooling/eslint/module-borders.mjs',
-    'tooling/eslint/providers.mjs',
+    'tooling/eslint/providers.mjs', 'libs/domain/', 'apps/api/src', 'apps/worker/src', 'libs/kernel', 'libs/contracts',
   ]),
   ...from(TREE, [
     'libs/domain', 'libs/ui', 'libs/api-client', 'libs/ui-native', 'libs/', 'docs/04-requirements/',

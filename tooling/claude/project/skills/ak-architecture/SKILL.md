@@ -16,7 +16,7 @@ Read what exists first: `docs/06-architecture/adr/README.md` (what is already de
    - **What matters most:** drivers with requirement IDs and weights, sum 100. No ID yet: write the reason, never invent an ID.
    - **Options:** at least two that could win, and "do nothing" when possible.
    - **Decision; consequences** (at least one bad, and the cost of undoing it); **guard** (the lint line or test that fails when it is broken, or "none" with the reason); **look again** (a date or an event that somebody will notice).
-3. Status stays `proposed`. Only the owner accepts. An accepted record is replaced by a new one, not edited.
+3. Status stays `proposed`. Only the owner accepts. An accepted record is replaced by a new one; what may then change in the old one: `ak-docs`, [adr-maintenance](../ak-docs/references/adr-maintenance.md).
 4. Ask the owner one numbered question, recommendation first. When the choice cannot be undone in a day, do not build on it before the answer.
 
 ## ak-docs-trd
