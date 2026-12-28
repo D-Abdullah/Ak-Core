@@ -222,4 +222,10 @@ class CreateStock1798387200001 implements MigrationInterface {
 export const stockDatabase: DatabaseParts = {
   entities: [StockItemRow, HoldRow, PaymentRow, ProviderMessageRow],
   migrations: [CreateStock1798387200001],
+  rights: {
+    stock_items: ['SELECT', 'INSERT', 'UPDATE'],
+    stock_holds: ['SELECT', 'INSERT', 'UPDATE'],
+    stock_payments: ['SELECT', 'INSERT', 'UPDATE'],
+    stock_provider_messages: ['SELECT', 'INSERT'],
+  },
 };
