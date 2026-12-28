@@ -58,7 +58,7 @@ To raise an image:
 
 A new **major** PostgreSQL cannot read the old volume: stop, and plan it with `ak-recovery`. The Playwright browser follows the lock file, not an image tag.
 
-Known weaknesses of packages: `docker compose run --rm --no-deps tools pnpm audit`. Of images, syft 1.58.0 (software list) and grype 0.124.0 are the tried tools. A copy has neither: the project adds them, after a yes of the owner, with the checksum of the download. Then, for each image with its digest (an image built here: `docker:<name>` instead of `registry:`):
+Known weaknesses of packages: `docker compose run --rm --build --no-deps tools pnpm audit` (`--build`, or an old lock file is checked; it sends the names and versions of the packages to the registry). Of images, syft 1.58.0 (software list) and grype 0.124.0 are the tried tools. A copy has neither: the project adds them, after a yes of the owner, with the checksum of the download. Then, for each image with its digest (an image built here: `docker:<name>` instead of `registry:`):
 
 ```bash
 SYFT_CHECK_FOR_APP_UPDATE=false syft scan 'registry:<image@digest>' -o cyclonedx-json=sbom.cdx.json

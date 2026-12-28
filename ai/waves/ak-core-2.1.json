@@ -263,7 +263,7 @@
       "effort": "H",
       "check": "`node tooling/skills/check-all.mjs` exits 0; the task case of `ak-security` finds a planted fault.",
       "done": "both reviewers have no blocker.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T13",
@@ -553,7 +553,7 @@
       "effort": "H",
       "check": "`pnpm test` in the skeleton passes with the new case.",
       "done": "both reviewers have no blocker.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T25",
@@ -578,7 +578,7 @@
       "effort": "H",
       "check": "`pnpm test` in the skeleton passes, with one new case per fault that failed before.",
       "done": "both reviewers have no blocker.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T26",
