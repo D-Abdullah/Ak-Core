@@ -1,8 +1,9 @@
 /**
  * The log address of pages and other clients. It is public: anybody can post to it, so it limits how often and
  * how much, takes only the exact format (a field over its limit is first brought inside it), and writes each
- * line as the word of a client, never as a fact. It stores nothing and answers without content. Its limits are counted in the memory of one API process, and
- * they hold for the lines of clients, not for the line that the API writes about every other request.
+ * line as the word of a client, never as a fact. It stores nothing and answers without content. Its limits are
+ * counted in the memory of one API process, and they hold for the lines of clients, not for the line that the
+ * API writes about every other request.
  */
 import { isIPv6 } from 'node:net';
 import express from 'express';
