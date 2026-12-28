@@ -35,7 +35,7 @@ A webhook, a "test the connection" button, an import from a link, a picture by a
 | How often | A limit per tenant for the test button and for deliveries; retries through the job queue, which ends |
 | Secrets | A change of the address asks for the stored key again. Otherwise whoever may edit the address receives the key |
 
-The code lives in the module's folder `adapters/`: lint refuses `node:https`, `node:dns` and `node:net` elsewhere. The services use an interface of the module that offers both the check at saving and the delivery, and `*.module.ts` binds it: `providers: [{ provide: Outbound, useValue: { accepts: checkTyped, deliver } }]`.
+The code lives in the module's folder `adapters/`: lint refuses `node:https`, `node:dns` and `node:net` elsewhere. The services use an abstract class of the module, `Outbound`, that offers both the check at saving and the delivery, and `*.module.ts` binds it: `providers: [{ provide: Outbound, useValue: { accepts: checkTyped, deliver } }]`. A TypeScript `interface` cannot stand there: nothing of it is left at run time.
 
 ```ts
 // libs/domain/<module>/src/adapters/outbound.ts
@@ -58,6 +58,7 @@ for (const [net, bits] of [['2001::', 23], ['2001:db8::', 32], ['2002::', 16], [
 const globalV6 = new BlockList();
 globalV6.addSubnet('2000::', 3, 'ipv6');
 
+/** True only for the written address of a host on the public internet; a name is not an address. */
 export function isPublicAddress(address: string): boolean {
   const family = isIP(address);
   if (family === 4) return !special.check(address, 'ipv4');

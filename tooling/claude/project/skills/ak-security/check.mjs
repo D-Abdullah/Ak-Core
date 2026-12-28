@@ -388,5 +388,6 @@ if (found.length) process.exitCode = 1;
 else {
   console.log(`OK ak-security: ${Object.keys(facts).length} statements about files of the skeleton, ${Object.values(SENTENCES).flat().length} sentences `
     + `of the pages, ${DAMAGE.length} damaged pages refused, ${Object.keys(trials).length} examples run over servers of this machine. `
-    + 'Not run: type check and lint of the examples, TLS and a name outside this machine, the stack, a browser, the audit commands.');
+    + 'Not run by this check: type check and lint of the examples, the stack, a browser (tried by hand in a copy, 2026-12-28). '
+    + 'Never tried: TLS and a name outside this machine, the audit commands.');
 }

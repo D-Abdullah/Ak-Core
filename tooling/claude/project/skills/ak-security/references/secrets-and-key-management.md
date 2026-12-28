@@ -53,6 +53,7 @@ export function keysFrom(setting: string): Keys {
 
 const boundTo = (tenantId: string, recordId: string) => Buffer.from(JSON.stringify([tenantId, recordId]));
 
+/** Seals with the current key, whose name leads the answer. Only this tenant and record open it again. */
 export function seal(keys: Keys, tenantId: string, recordId: string, secret: string): string {
   const key = keys.byId.get(keys.current);
   if (!key) throw new Error('The current key is missing');
