@@ -626,7 +626,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 
 ### T44 Extend ak-art-direction with pictures and the luxury route
-- status: running
+- status: done
 - needs: T43
 - by: agent, sonnet high; review by the strongest model
 - files: `tooling/claude/project/skills/ak-art-direction/`
