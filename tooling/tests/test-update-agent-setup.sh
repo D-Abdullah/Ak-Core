@@ -18,7 +18,7 @@ upd; chk "refuses a home without an install (exit 65)" test $? = 65
 "$I" --home "$H" > "$S/i.out" 2>&1 || { echo "fresh install into the test home failed:"; tail -5 "$S/i.out"; exit 2; }
 echo '{"owner":"state"}' > "$S/cj"; jq -s '.[0] + .[1]' "$H/.claude.json" "$S/cj" > "$S/cj2" && cat "$S/cj2" > "$H/.claude.json"
 cp "$H/.claude.json" "$S/claude.json.before"
-jq '.sandbox.failIfUnavailable = true' "$H/.claude/settings.json" > "$S/s" && cat "$S/s" > "$H/.claude/settings.json"
+jq '.sandbox.enabled = true | .sandbox.failIfUnavailable = true' "$H/.claude/settings.json" > "$S/s" && cat "$S/s" > "$H/.claude/settings.json"
 
 upd; rc=$?
 chk "no change in the repository -> nothing to update (exit 0)" bash -c '[[ $1 == 0 ]] && grep -q "nothing to update" "$2"' _ "$rc" "$S/u.out"
@@ -33,7 +33,7 @@ chk "backup holds the previous version with its mode" bash -c '[[ -f "$1/.claude
 chk "backup holds the previous manifest at its real path" test -f "$B/.config/ak-setup/manifest.sha256"
 chk "manifest records the new hash" bash -c 'grep -q "^$(sha256sum < "$1" | cut -d" " -f1)  $2/.claude/CLAUDE.md$" "$2/.config/ak-setup/manifest.sha256"' _ "$H/.claude/CLAUDE.md" "$H"
 chk "home .claude.json untouched" cmp -s "$S/claude.json.before" "$H/.claude.json"
-chk "owner sandbox setting kept" bash -c 'jq -e ".sandbox.failIfUnavailable == true" "$1" >/dev/null' _ "$H/.claude/settings.json"
+chk "owner sandbox setting kept" bash -c 'jq -e ".sandbox.enabled == true and .sandbox.failIfUnavailable == true" "$1" >/dev/null' _ "$H/.claude/settings.json"
 upd; chk "second update -> nothing to update" grep -q "nothing to update" "$S/u.out"
 
 printf 'owner edit\n' >> "$H/.claude/CLAUDE.md"; cp "$H/.claude/CLAUDE.md" "$S/edited"
@@ -48,13 +48,13 @@ chk "test setup: managed file restored to its recorded bytes" upd_restore
 
 mkdir -p "$R/tooling/claude/global/rules"; printf '# test rule\n' > "$R/tooling/claude/global/rules/test-rule.md"
 printf 'copy\t644\t.claude/rules/test-rule.md\ttooling/claude/global/rules/test-rule.md\n' >> "$R/tooling/agent-setup.inventory"
-jq '.permissions.deny += ["Bash(test-update-deny *)"] | .permissions.disableBypassPermissionsMode = "disable"' \
+jq '.permissions.deny += ["Bash(test-update-deny *)"]' \
   "$R/tooling/claude/global/settings.baseline.json" > "$S/b" && cat "$S/b" > "$R/tooling/claude/global/settings.baseline.json"
 cp -p "$H/.claude/settings.json" "$S/settings.before"; cp -p "$H/.config/ak-setup/manifest.sha256" "$S/manifest.before"
 upd; rc=$?
 chk "new inventory file is created" bash -c '[[ $1 == 0 ]] && cmp -s "$2" "$3"' _ "$rc" "$R/tooling/claude/global/rules/test-rule.md" "$H/.claude/rules/test-rule.md"
-chk "settings gain the new deny rule and the bypass lock" bash -c 'jq -e "(.permissions.deny | index(\"Bash(test-update-deny *)\")) and .permissions.disableBypassPermissionsMode == \"disable\"" "$1" >/dev/null' _ "$H/.claude/settings.json"
-chk "settings keep the owner's sandbox setting after the merge" bash -c 'jq -e ".sandbox.failIfUnavailable == true" "$1" >/dev/null' _ "$H/.claude/settings.json"
+chk "settings gain the new deny rule" bash -c 'jq -e ".permissions.deny | index(\"Bash(test-update-deny *)\")" "$1" >/dev/null' _ "$H/.claude/settings.json"
+chk "settings keep the owner's sandbox setting after the merge" bash -c 'jq -e ".sandbox.enabled == true and .sandbox.failIfUnavailable == true" "$1" >/dev/null' _ "$H/.claude/settings.json"
 chk "home .claude.json still untouched" cmp -s "$S/claude.json.before" "$H/.claude.json"
 # Undo (Codex F-08, re-review F-11): restores what the update wrote, file by file, and never discards a later change.
 ts="$(sed -n 's|^== apply (backup: .*/backups/\([0-9TZ]*\))$|\1|p' "$S/u.out")"
@@ -108,6 +108,91 @@ sed -i '1d' "$H/.config/ak-setup/manifest.sha256"
 upd; rc=$?
 chk "manifest-only drift is repaired" bash -c '[[ $1 == 0 ]] && grep -q "manifest repaired" "$2"' _ "$rc" "$S/u.out"
 upd; chk "after the repair -> nothing to update" grep -q "nothing to update" "$S/u.out"
+
+# T32: no script sets, adds, changes, removes or demands the owner's lock of the bypass permission mode; a new install
+# has the sandbox off (PD-027, PD-059); an owner's own sandbox value stays. This is the only place that names the key.
+export AK_TEST_LOCK_KEY=disableBypassPermissionsMode   # jq reads it as env.AK_TEST_LOCK_KEY
+absent() { grep -q "$@"; [[ $? == 1 ]]; }   # only "nothing found" counts: an error of the search (exit 2) is a failure
+holds() { jq -e "$1" "$2" >/dev/null; }   # holds <jq condition> <file>
+only_this_test() { # the search succeeds and finds the key in this test and in no other file below tooling/
+  local found
+  found="$(grep -rlF -- "$AK_TEST_LOCK_KEY" "$REPO/tooling")" && [[ "$found" == "$REPO/tooling/tests/test-update-agent-setup.sh" ]]
+}
+chk "no other file below tooling/ names $AK_TEST_LOCK_KEY" only_this_test
+# Each case gives the owner's settings.json a value, adds a new deny rule to the baseline so that the updater rewrites
+# the file, and checks that the rule arrived, the owner's value is as before and the output does not name the key.
+kn=0
+kept() { # kept <update exit status> <the new rule> <jq condition>
+  [[ "$1" == 0 ]] && holds "(.permissions.deny | index(\"$2\") != null) and ($3)" "$H/.claude/settings.json" \
+    && absent -F -- "$AK_TEST_LOCK_KEY" "$S/u.out"
+}
+keeps() { # keeps <name> <jq change that makes the owner's value> <jq condition that must hold after the update>
+  local rule rc; kn=$((kn+1)); rule="Bash(test-keeps-$kn *)"
+  jq "$2" "$H/.claude/settings.json" > "$S/s" && cat "$S/s" > "$H/.claude/settings.json"
+  jq ".permissions.deny += [\"$rule\"]" "$R/tooling/claude/global/settings.baseline.json" > "$S/b" \
+    && cat "$S/b" > "$R/tooling/claude/global/settings.baseline.json"
+  upd; rc=$?
+  chk "$1" kept "$rc" "$rule" "$3"
+}
+keeps "update adds no $AK_TEST_LOCK_KEY where the owner has none" 'del(.permissions[env.AK_TEST_LOCK_KEY])' \
+  '.permissions | has(env.AK_TEST_LOCK_KEY) | not'
+keeps "update keeps the owner's value \"disable\"" '.permissions[env.AK_TEST_LOCK_KEY] = "disable"' \
+  '.permissions[env.AK_TEST_LOCK_KEY] == "disable"'
+keeps "update keeps another value of the owner" '.permissions[env.AK_TEST_LOCK_KEY] = "owner-value"' \
+  '.permissions[env.AK_TEST_LOCK_KEY] == "owner-value"'
+keeps "update keeps a sandbox that the owner switched off" '.sandbox.enabled = false | .sandbox.allowUnsandboxedCommands = true' \
+  '.sandbox.enabled == false and .sandbox.allowUnsandboxedCommands == true'
+keeps "update adds no sandbox section where the owner has none" 'del(.sandbox)' 'has("sandbox") | not'
+keeps "update keeps a deny rule and a hook of the owner's own" '.permissions.deny += ["Bash(owner-own *)"] | .hooks.Stop = [{"hooks":[]}]' \
+  '(.permissions.deny | index("Bash(owner-own *)") != null) and .hooks.Stop == [{"hooks":[]}]'
+
+# A settings file that jq would read with a loss, or cannot merge, is refused and nothing in the home changes: not the
+# settings, not the manifest and not the managed file for which an update is waiting.
+cp -p "$H/.claude/settings.json" "$S/settings.good"
+printf '\n- change that waits for the refused updates\n' >> "$R/tooling/claude/global/CLAUDE.global.md"
+jq '.permissions.deny += ["Bash(test-waiting *)"]' "$R/tooling/claude/global/settings.baseline.json" > "$S/b" \
+  && cat "$S/b" > "$R/tooling/claude/global/settings.baseline.json"
+cp -p "$H/.config/ak-setup/manifest.sha256" "$S/manifest.good"; cp -p "$H/.claude/CLAUDE.md" "$S/claude.md.good"
+untouched() { # untouched <update exit status> <text that the refusal must hold>
+  [[ "$1" == 65 ]] && grep -qF -- "$2" "$S/u.out" && absent -F -- "OWNER-MARKER" "$S/u.out" \
+    && cmp -s "$S/settings.bad" "$H/.claude/settings.json" && cmp -s "$S/manifest.good" "$H/.config/ak-setup/manifest.sha256" \
+    && cmp -s "$S/claude.md.good" "$H/.claude/CLAUDE.md"
+}
+refuses() { # refuses <name> <text of the owner's settings.json> <text that the refusal must hold>
+  local rc; printf '%s\n' "$2" > "$H/.claude/settings.json"; cp "$H/.claude/settings.json" "$S/settings.bad"
+  upd; rc=$?
+  chk "$1" untouched "$rc" "$3"
+}
+refuses "two permissions objects are refused" \
+  '{"permissions":{"deny":["Bash(owner-own *)"]},"permissions":{"deny":[]}}' "each name once"
+refuses "a repeated name deeper down is refused" '{"permissions":{"deny":["Bash(owner-own *)"],"deny":[]}}' "each name once"
+refuses "two documents one after the other are refused" \
+  '{"permissions":{"deny":["Bash(owner-own *)"]}} {"permissions":{"deny":[]}}' "each name once"
+refuses "permissions that is not an object is refused" '{"permissions":["OWNER-MARKER"]}' "permissions in "
+refuses "deny that is not a list is refused, and its value is not shown" \
+  '{"permissions":{"deny":"OWNER-MARKER"}}' "permissions.deny in "
+cat "$S/settings.good" > "$H/.claude/settings.json"
+upd; rc=$?; chk "with a normal settings file the waiting update goes through" bash -c '[[ $1 == 0 ]] && cmp -s "$2" "$3"' _ \
+  "$rc" "$R/tooling/claude/global/CLAUDE.global.md" "$H/.claude/CLAUDE.md"
+
+# Substitutes for bwrap (the probe), claude and codex (version lines), so that the cases below start no real program.
+mkdir -p "$S/bin"; for c in claude codex bwrap; do printf '#!/bin/sh\necho "0.0.0 (test substitute)"\n' > "$S/bin/$c"; chmod 755 "$S/bin/$c"; done
+HN="$S/new-home"; mkdir -m 700 "$HN"
+PATH="$S/bin:$PATH" "$I" --home "$HN" > "$S/n.out" 2>&1; rc=$?
+installed() { [[ "$1" == 0 ]] && holds "$2" "$3"; }   # installed <install exit status> <jq condition> <settings>
+chk "a new install sets no $AK_TEST_LOCK_KEY" installed "$rc" '.permissions | has(env.AK_TEST_LOCK_KEY) | not' "$HN/.claude/settings.json"
+chk "a new install has the sandbox off and no unsandboxed commands" installed "$rc" \
+  '.sandbox.enabled == false and .sandbox.allowUnsandboxedCommands == false and .sandbox.failIfUnavailable == false' "$HN/.claude/settings.json"
+HS="$S/sandbox-home"; mkdir -m 700 "$HS"
+PATH="$S/bin:$PATH" "$I" --home "$HS" --sandbox-hardened > "$S/n.out" 2>&1; rc=$?
+chk "--sandbox-hardened installs the sandbox on and required" installed "$rc" \
+  '.sandbox.enabled == true and .sandbox.failIfUnavailable == true and .sandbox.allowUnsandboxedCommands == false' "$HS/.claude/settings.json"
+jq 'del(.permissions[env.AK_TEST_LOCK_KEY])' "$HN/.claude/settings.json" > "$S/s" && cat "$S/s" > "$HN/.claude/settings.json"   # a home without the lock
+PATH="$S/bin:$PATH" "$R/tooling/validators/check-agent-setup.sh" --claude-only --home "$HN" --project "$R" "$S/ev" > "$S/v.out" 2>&1
+chk "the check reports AC-10 and finds no auto or bypass default" grep -qE '^AC-10 +(MANUAL|PENDING) ' "$S/v.out"
+chk "the check demands no $AK_TEST_LOCK_KEY" absent -iE -- "$AK_TEST_LOCK_KEY|bypass disabled" "$S/v.out"
+chk "sandbox off without a committed record is still no pass (AC-05 FAIL)" grep -qE '^AC-05 +FAIL +.*sandbox disabled' "$S/v.out"
+
 chk "no work dir left in the home" bash -c '! ls -d "$1"/.ak-setup-update.* >/dev/null 2>&1' _ "$H"
 
 echo "SUMMARY steps=$n pass=$((n - bad)) fail=$bad"

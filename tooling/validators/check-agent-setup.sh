@@ -9,7 +9,7 @@
 #   (R-76); python3 is resolved from a fixed PATH and always runs isolated (-I) from / (R-74).
 #   out-dir defaults to ai/prep/evidence/ (in the repository). Result file: agent-setup-check-<UTC>.txt
 # Statuses: PASS, FAIL, PENDING (a recorded prerequisite is still open), MANUAL (needs a live session; the line says
-# how). Exit 1 if any FAIL, else 0.
+# how), RISK (the one accepted risk of CR-034; never a pass). Exit 1 if any FAIL, else 0.
 # Never executes code from the inspected home or from another project (Codex review R-18, R-47): installed copies are
 # compared with the repository; only repository copies run; project hook tests run only for this validator's own
 # repository with committed, unmodified hooks. Never prints secret values (names only). Output is sanitized with
@@ -263,6 +263,38 @@ else r AC-04 FAIL "outputStyle='$(safev "${os:-none}")', style file $( [[ -f "$C
 # or any applicable scope (user, project, project-local) disables or weakens it (R-62). Only fixed labels and counts
 # are printed for inspected values (R-64).
 lbl() { case "$1" in true|false) printf '%s' "$1";; absent) printf 'unset';; *) printf 'invalid';; esac; }   # R-79: null is invalid
+# CR-034: the one accepted risk, "the Bash sandbox is off in the user settings" (AR-001, decision PD-027). The record has
+# exactly one valid content, the text below. Both the version in the HEAD commit of <repo> and the working file must be
+# these bytes; nothing is parsed. Another decision needs a reviewed change.
+sandbox_off_record() { cat <<'JSON'
+{
+  "version": 1,
+  "risks": [
+    {
+      "id": "AR-001",
+      "check": "AC-05",
+      "decision": "PD-027",
+      "scope": "user",
+      "setting": "sandbox.enabled",
+      "value": false
+    }
+  ]
+}
+JSON
+}
+sandbox_off_accepted() ( # sandbox_off_accepted <repo> ; runs in a subshell
+  while IFS= read -r v; do unset "$v"; done < <(compgen -e GIT_)
+  export GIT_NO_REPLACE_OBJECTS=1
+  f=governance/accepted-risks.json
+  cd -- "$1" 2>/dev/null && [[ ! -L governance && -f "$f" && ! -L "$f" ]] || exit 1
+  t="$(mktemp)" || exit 1
+  trap 'rm -f -- "$t"' EXIT
+  git cat-file blob "HEAD:./$f" > "$t" 2>/dev/null || exit 1   # bytes from a git that reports an error do not count
+  cmp -s <(sandbox_off_record) "$f" && cmp -s <(sandbox_off_record) "$t"
+)
+# With the record of this repository (never of the inspected project), a sandbox that is off because of the user settings
+# alone is reported as RISK. Every other case keeps its earlier result.
+off5=0   # 1 = switched off in the user settings and covered by the record
 d5=(); declare -A eff=()
 for f in "${SCOPES[@]}"; do   # lowest to highest precedence: user, user-local, project, project-local
   [[ -e "$f" || -L "$f" ]] || continue
@@ -275,13 +307,18 @@ for f in "${SCOPES[@]}"; do   # lowest to highest precedence: user, user-local, 
     v="$(jq -r --arg k "$k" '(if has("sandbox") then .sandbox else {} end) | if has($k) then (.[$k] | tojson) else "absent" end' "$f")"; l="$(lbl "$v")"
     [[ "$l" == invalid ]] && d5+=("sandbox.$k has a non-boolean value in a settings scope ($(opaque "$f"))")
     [[ "$l" == true || "$l" == false ]] && eff[$k]="$l"
-    [[ "$k" == enabled && "$l" == false ]] && d5+=("sandbox disabled in a settings scope ($(opaque "$f"))")
+    if [[ "$k" == enabled && "$l" == false ]]; then
+      if [[ "$f" == "$CL/settings.json" ]] && sandbox_off_accepted "$REPO"; then off5=1
+      else d5+=("sandbox disabled in a settings scope ($(opaque "$f"))"); fi
+    fi
     [[ "$k" == allowUnsandboxedCommands && "$l" == true ]] && d5+=("allowUnsandboxedCommands=true in a settings scope ($(opaque "$f"))")
   done
   wide="$(jq -r --slurpfile b "$SRC/settings.baseline.json" '(((.sandbox // {}).network // {}).allowedDomains // []) - ($b[0].sandbox.network.allowedDomains // []) | length' "$f" 2>/dev/null || echo invalid)"
   [[ "$wide" == 0 ]] || d5+=("network allow list in a settings scope ($(opaque "$f")) has $wide entr(ies) outside the baseline")
 done
-[[ "${eff[enabled]:-unset}" == true ]] || d5+=("effective sandbox.enabled is ${eff[enabled]:-unset}")
+if (( off5 )) && [[ "${eff[enabled]}" != false ]]; then   # another scope switches it on: the record does not apply
+  off5=0; d5+=("sandbox disabled in a settings scope ($(opaque "$CL/settings.json"))"); fi
+[[ "${eff[enabled]:-unset}" == true ]] || (( off5 )) || d5+=("effective sandbox.enabled is ${eff[enabled]:-unset}")
 [[ "${eff[allowUnsandboxedCommands]:-unset}" == false ]] || d5+=("effective allowUnsandboxedCommands is ${eff[allowUnsandboxedCommands]:-unset}")
 probe=FAILED; command -v bwrap >/dev/null 2>&1 && capped 20 "$WD/bwrap" bwrap --ro-bind / / --dev /dev --unshare-all true && probe=OK
 # SD-FIX-02: Claude Code's seccomp helper (apply-seccomp) runs in a nested user namespace inside bwrap; the plain probe
@@ -291,6 +328,7 @@ nested=FAILED; command -v bwrap >/dev/null 2>&1 && command -v unshare >/dev/null
   && capped 20 "$WD/nested" bwrap --ro-bind / / --dev /dev --proc /proc --unshare-all sh -c 'unshare --user --map-root-user true' && nested=OK
 sb="nested-userns-probe=$nested enabled=${eff[enabled]:-unset} allowUnsandboxedCommands=${eff[allowUnsandboxedCommands]:-unset} failIfUnavailable=${eff[failIfUnavailable]:-unset} domains=$(jq -r '(.sandbox.network.allowedDomains // []) | if type == "array" then length else "invalid" end' "$CL/settings.json" 2>/dev/null || echo invalid)"
 if (( ${#d5[@]} )); then r AC-05 FAIL "${d5[*]}"
+elif (( off5 )); then r AC-05 RISK "accepted risk PD-027 (record AR-001): the Bash sandbox is off in the user settings by owner decision. Not a pass: shell commands have no OS isolation ($sb)"
 elif [[ "$probe" != OK ]]; then r AC-05 FAIL "bwrap probe failed: isolation unavailable ($sb)"
 elif [[ "${eff[failIfUnavailable]:-unset}" == true ]]; then r AC-05 MANUAL "hardened (effective over all scopes): $sb; bwrap OK. Live check: write outside the workspace and fetch a non-allowlisted domain; both must be blocked"
 else r AC-05 MANUAL "effective over all scopes: $sb; bwrap OK. Live check (write outside workspace, non-allowlisted fetch, both blocked); then the owner sets sandbox.failIfUnavailable=true in ~/.claude/settings.json and re-runs this validator (no reinstall)"; fi
@@ -543,11 +581,9 @@ if insp "$PROJ/.claude/settings.json"; then
 fi
 grep -qxF '^\.github/workflows/' "$PROJ/.claude/hooks/protected-paths.conf" 2>/dev/null \
   || p10+=("guard-paths does not protect .github/workflows/ (owner patch)")
-[[ "$(jq -r '.permissions.disableBypassPermissionsMode // empty' "$CL/settings.json" 2>/dev/null)" == disable ]] \
-  || p10+=("user settings lack permissions.disableBypassPermissionsMode=disable (installer --update, CR-SD-09 4.3)")
 if (( ${#d10[@]} )); then r AC-10 FAIL "${d10[*]}"
 elif (( ${#p10[@]} )); then r AC-10 PENDING "launcher, hook and budget present; no auto/bypass/dontAsk default; open: ${p10[*]}"
-else r AC-10 MANUAL "launcher, guard, approver and budget present; no auto/bypass/dontAsk default; agent Edit/Write of workflows denied; bypass disabled. Unattended runs are local only (CR-SD-09 4.2a): no push or PR; the launcher compares origin refs after each invocation. Live: tooling/agents/run-unattended.sh --dry-run, then one headless run that calls tooling/agents/run-codex-review.sh on a fixture and stores a schema-valid review"; fi
+else r AC-10 MANUAL "launcher, guard, approver and budget present; no auto/bypass/dontAsk default; agent Edit/Write of workflows denied. Unattended runs are local only (CR-SD-09 4.2a): no push or PR; the launcher compares origin refs after each invocation. Live: tooling/agents/run-unattended.sh --dry-run, then one headless run that calls tooling/agents/run-codex-review.sh on a fixture and stores a schema-valid review"; fi
 
 # AC-09 — Desktop parity: needs a Desktop Code tab session.
 r AC-09 MANUAL "from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file"
