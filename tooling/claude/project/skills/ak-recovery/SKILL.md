@@ -4,7 +4,9 @@ description: Backups that were proven by a restore, and the way back after a bad
 ---
 # ak-recovery: a backup counts only after a restore was tried
 
-**Always stop for the owner:** a restore over existing data, any deletion (`down --volumes`, `dropdb`), a new database role, and everything on production. Restore **beside** the old data, never into it.
+**Always stop for the owner:** switching the application to a restored database, a restore over existing data, any deletion (`down --volumes`, `dropdb`), a new database role, and everything on production. Restore **beside** the old data, never into it.
+
+Use the scripts of this folder; do not type their steps by hand. They stop at the first error, refuse a name that is empty, in use or taken, and delete nothing that was there before. They speak to the `postgres` service of the local stack only. Run them from the root of the project, in a shell with the same settings as the running stack.
 
 ## backup-disaster-recovery
 
@@ -17,42 +19,29 @@ The owner decides two numbers: **how much may be lost** (time between backups) a
 | Queue (Valkey volume), settings of the machine and its secrets | No |
 | Code | Git |
 
-A dump holds every tenant's data: keep it outside the project folder, never in Git or an image, readable by few, a copy on another machine.
+A dump holds every tenant's data: never in the project folder, Git or an image; a copy on another machine.
 
-**Login.** The local owner is a superuser and can dump. A managed database whose owner is not one needs a separate login with `BYPASSRLS` (`apps/README.md`); without it `pg_dump` stops with "affected by row-level security policy". The owner creates it, never the login of the API: `CREATE ROLE backup_reader LOGIN BYPASSRLS IN ROLE pg_read_all_data;`, then `\password backup_reader`.
+**A managed database** whose owner is not a superuser needs a login with `BYPASSRLS` for dumps (`apps/README.md`), never the login of the API. The owner creates it: `CREATE ROLE backup_reader LOGIN BYPASSRLS IN ROLE pg_read_all_data;`, then `\password backup_reader`. The scripts do not cover such a database: a project writes its own with the same rules.
 
 ## backup-and-restore-validation
 
-Drill on your own local stack, from the root of the project. `drill` is a second stack with its own volume: check with `docker compose ls -a` that the name is free. Writers stop so that both counts mean the same moment.
-
 ```bash
-docker compose stop api worker
-(umask 077 && mkdir -p ../backups)
-docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -At -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < .claude/skills/ak-recovery/counts.sql > ../backups/counts.source
-(umask 077 && docker compose exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > ../backups/app.dump)
-docker compose up -d --wait
-docker compose -p drill up -d --wait postgres
-docker compose -p drill exec -T postgres sh -c 'pg_restore --exit-on-error --single-transaction --no-owner --no-acl -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < ../backups/app.dump
-docker compose -p drill exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -At -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < .claude/skills/ak-recovery/counts.sql > ../backups/counts.restored
-diff ../backups/counts.source ../backups/counts.restored
-WEB_PORT=47811 docker compose -p drill up --build --wait
-curl -sS -X POST http://127.0.0.1:47811/api/v1/pings -H 'content-type: application/json' -d '{"label":"restore drill"}'
-curl -sS http://127.0.0.1:47811/api/v1/pings
-docker compose -p drill down
+bash .claude/skills/ak-recovery/backup.sh
+bash .claude/skills/ak-recovery/verify.sh '<the folder that backup.sh printed>' myapp-drill-1
 ```
 
-- `--no-acl` is needed: a new server has no role of the application yet, and the restore stops at the first `GRANT`. The `up` runs `migrate`, which creates the role, the rules and the rights.
-- Passed means: every command ended with 0, `diff` is empty, and the new ping turns `done`. The restored database reads and writes as the application. Run a failed or half step again from a **new** drill, not over it.
-- The drill's worker runs the events that the dump holds unsent: never give a drill real provider keys or addresses.
-- Write down date, size, how long it took and the result. `down` keeps the drill's volume, so the next drill finds tables there and fails: ask the owner to let you remove it (`docker compose -p drill down --volumes`).
+- `backup.sh [folder]` (default `../backups`) makes a new folder for this run, readable by you only, with the dump and the row counts of the same snapshot. The application keeps running. A failed run leaves every earlier backup as it was.
+- `verify.sh <folder> <new name> [--remove-drill]` restores into a stack of that name, which must own no container, volume or network yet. It compares the counts and starts the API, not the worker, so no event of the dump is sent. Only then it writes `verified`. **Until then the dump is not a backup**; keep the last proven one.
+- The stopped drill keeps its volumes. Use `--remove-drill` when the owner said that drills may remove what they made.
+- Write down date, size, how long it took and the result.
 
 ## business-continuity-disaster-recovery
 
 | Loss | Way on | What it costs |
 |---|---|---|
-| Database | New server, restore as above, start the release that made the dump | Writes since the dump |
-| Queue only | Start Valkey again. Events already marked as sent are **not sent again**; find them with `tooling/debug-kit/stuck-work.sql` | Waiting jobs; a developer decides how to redo each |
-| Machine | New machine: code from Git, secrets from their store, dump from the other machine | As the database, plus set-up time |
+| Database, or wrong data in it | The recovery order below (step 4) | Writes since the dump |
+| Machine | Code from Git, secrets from their store, dump from the other machine; start the release that made the dump with no worker, then the order below | As the database, plus set-up time |
+| Queue only | Start Valkey again. Events marked as sent are **not sent again**; find them (`tooling/debug-kit/stuck-work.sql`), the owner decides what runs again | Waiting jobs |
 | A secret leaked | Change it first, then `ak-security` | |
 
 Per loss, record who decides, how users are told, how work goes on by hand, and the date it was last practised.
@@ -62,20 +51,28 @@ Per loss, record who decides, how users are told, how work goes on by hand, and 
 In this order, and stop when the harm stops:
 
 1. **Switch the part off** (`ak-operations`, `ak-incident` step 4). Loses nothing.
-2. **Code back.** Build the last good tag from a second checkout, under the **same project name**: `docker compose -p <name> up --build --wait` (`docker compose ls` shows it). A folder of another name otherwise starts an empty database. Not tried here.
+2. **Code back.** Build the last good tag from a second checkout, under the **same project name** (`docker compose ls`; `-p <name>`), or an empty database starts. Not tried here.
 3. **Database.** No command undoes a migration; `migrate` only goes forward, and the migration guard keeps changes such that the old code still runs. An old `migrate` stops on a row rule it does not know ("declare it or drop it"): the owner runs `DROP POLICY <rule> ON <table>`. A release from before the tenant wall: see `apps/README.md`.
-4. **When that does not work** (data is wrong or gone): restore into a new database beside the old one. All writes since the dump are lost, so the owner decides, with the list of what is lost. On the local stack:
+4. **When that does not work** (data is wrong or gone), restore beside the old database. The order matters:
 
    ```bash
-   docker compose stop api worker
-   docker compose exec -T postgres sh -c 'createdb -U "$POSTGRES_USER" app_restored'
-   docker compose exec -T postgres sh -c 'pg_restore --exit-on-error --single-transaction --no-owner --no-acl -U "$POSTGRES_USER" -d app_restored' < ../backups/app.dump
-   export POSTGRES_DB=app_restored QUEUE_PREFIX=restored
-   docker compose up --wait
+   bash .claude/skills/ak-recovery/restore.sh '<proven backup folder>' app_recovery_1 recovery1
    ```
 
-   **Every later `docker compose` command needs both values**, the flow test too: one without them puts containers back on the old database. A person writes them where the settings live. The new `QUEUE_PREFIX` leaves the old jobs alone; events that were unsent in the dump run **again**, so outside effects need their idempotency key. Switches and settings are those of the dump's time: list them and set each safety switch again. The old database stays until the owner says otherwise.
+   It stops the API and the worker (no new writes, no jobs), restores into the new database, compares the counts and shows three things. Act on them **before** the switch:
+   - **Safety switches** that differ from the database in use: set each in the new one (the command is printed).
+   - **Work in the old queue** and **sent events that are not finished**: they do not run again by themselves. The owner decides for each: leave it, redo it by hand, or set `published_at` to null (the handler must bear a second run). A new queue prefix leaves the old jobs untouched.
+   - **Unsent events**: they run as soon as the worker starts, so outside effects need their idempotency key.
+
+   The loss (every write after the dump) is part of what the owner decides. After the yes:
+
+   ```bash
+   bash .claude/skills/ak-recovery/switch.sh '<the same folder>' app_recovery_1 recovery1 --owner-said-yes
+   export POSTGRES_DB=app_recovery_1 QUEUE_PREFIX=recovery1
+   ```
+
+   **Every later `docker compose` command needs both values**; one without them puts containers back on the old database. A person writes them where the settings live. The old database stays. A second try needs new names.
 
 After any way back: `bash scripts/app/flow-test.sh` (local), then a problem record (`ak-operations`). A release plan names its way back here (`ak-release`).
 
-Sources, read 2026-12-28: <https://www.postgresql.org/docs/18/backup-dump.html>, <https://www.postgresql.org/docs/18/app-pgdump.html>, <https://www.postgresql.org/docs/18/continuous-archiving.html>.
+Sources, read 2026-12-28: <https://www.postgresql.org/docs/18/backup-dump.html>, <https://www.postgresql.org/docs/18/app-pgdump.html>, <https://www.postgresql.org/docs/18/app-psql.html>, <https://www.postgresql.org/docs/18/continuous-archiving.html>.
