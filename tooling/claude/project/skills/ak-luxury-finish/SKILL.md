@@ -32,7 +32,7 @@ Remove or join whatever has no answer to "what would the visitor miss?":
 - a section that says again what another one said; a call to action that repeats the first, unless it is the one that ends the page
 - a second primary button on one screen; a status tag used as decoration; a promise that every competitor makes ("careful work", "on time")
 
-A fact or a real promise (a time, a price, a way of working) is no decoration: it stays, or its removal is named in the hand over. Add two things only. First, if no real thing is left to look at, put **one real object of the product** in the first screen, such as the document, the screen or the photograph that the customer gets. Invented data in it is marked as a sample. No such object: ask the owner, never invent proof. Second, a missing end: every page ends with one named action and a way to reach the business behind it. No destination is known: ask once. When the owner has none or said not to ask, build the end with the destination clearly marked as open, in both languages, and name it in the hand over. Never an invented address, phone number or price to fill it, not even marked as a sample.
+A fact or a real promise (a time, a price, a way of working) is no decoration: it stays, or its removal is named in the hand over. Add two things only. First, if no real thing is left to look at, put **one real object of the product** in the first screen, such as the document, the screen or the photograph that the customer gets. Invented data in it is marked as a sample. No such object: ask the owner, never invent proof. Second, a missing end: every page ends with one named action and a way to reach the business behind it. No destination is known: ask once. When the owner has none or said not to ask, build the end with the destination clearly marked as open, in both languages, and name it in the hand over. Never an invented address, phone number or price to fill it, not even marked as a sample. The open mark is for a draft, which the owner sees and a visitor never: before publishing, a real way replaces it or the whole block goes.
 
 Check: a new picture. The one idea is the first thing seen, and the phone page is not longer than before, not counting an end that was missing.
 
@@ -67,7 +67,7 @@ With reduced motion nothing travels and nothing is missing; short fades of colou
 
 ## 7. The Arabic page is an original
 
-Look at it as if there were no English page. The title is written for Arabic (skill `ak-copy-ar-en`), and its stress is weight or colour, never slant, letter spacing or capitals. No dot or mark is cut, also with the text at 200 %. Lines with vowel marks get so much line height, from a token such as `--line-height-arabic`, that no mark touches the line above: zoom in on each of them. Arrows, progress and drawers turn; logos, photographs, phone numbers and clocks do not (a second picture file that was planned mirrored is fine).
+Look at it as if there were no English page. The title is written for Arabic (skill `ak-copy-ar-en`), and its stress is weight or colour, never slant, letter spacing or capitals. No dot or mark is cut, also with the text at 200 %. Lines with vowel marks get so much line height, from a token such as `--line-height-arabic`, that no mark touches the line above: zoom in on each of them, and again after each change of a headline. Arrows, progress and drawers turn; logos, photographs, phone numbers and clocks do not (a second picture file that was planned mirrored is fine).
 
 ## 8. Measure again, then let someone else look
 

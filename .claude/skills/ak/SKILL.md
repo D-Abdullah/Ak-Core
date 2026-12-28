@@ -15,7 +15,11 @@ It reads where the work stands, then reports or does it, so that the owner never
 
 Check: every item you report comes from one of these reads. What you could not read is "not checked". Where the state file and Git disagree, say both; do not pick one.
 
-## 2. Route on the words after /ak
+### ak-core-project-intake
+
+A project, or a part of it, that is new to this conversation: before any proposal, read `AGENTS.md`, `README.md`, the document index `docs/README.md` and what binds the work (approved requirements, records of decisions, limits), the table definitions and invented examples. Find out whether real data exists from the documents or by asking, never by opening a record; reading real data needs a yes first. Say in two lines what it is and what is missing. A client's talk or notes go to `ak-product`, unclear requirements to `ak-requirements`.
+
+## 2. ak-core-orchestrator: route on the words after /ak
 
 | Words | Do |
 |---|---|
@@ -33,11 +37,13 @@ Check: every item you report comes from one of these reads. What you could not r
 
 If the file or folder of a row does not exist, the first line of the reply is "Not built yet: <what>". Then offer, in one line, what you can do by hand, clearly labelled as by hand. Never invent a command or pass off your own text as the tool's.
 
+A request to build something starts at the first step that is missing. **The order is the one in the project's own `AGENTS.md`: read it first;** where it has all pages approved on mock data first, start with the pages, not with the data. The skills of the steps, by name and not in order: `ak-architecture` (technical design), `ak-art-direction` (the look), `ak-database` (data), `ak-page-map` (pages), `ak-requirements` (requirements), `ak-review` (review), `ak-slice` (build).
+
 ## 3. Report: ten lines at most, the block included
 
-One line each, in plain words with no task codes left unexplained: **Done** (last result and how it was checked), **Running**, **Next**, **Slow or failed** (from the run log: the longest slice with its time, and each failed slice with its reason; "no runs logged" if the table is empty or missing). Add a line only for a disagreement or something not checked. Then the block of section 6, last.
+One line each, in plain words with no task codes left unexplained: **Done** (last result and how it was checked), **Running**, **Next**, **Slow or failed** (from the run log: the longest slice with its time, and each failed slice with its reason; "no runs logged" if the table is empty or missing). Add a line only for a disagreement or something not checked. Then the block of section 6, last. Details belong in the state file, with a link.
 
-## 4. Work (only when asked to continue or to do something)
+## 4. ak-core-workflow-guard: work (only when asked to continue or to do something)
 
 1. If the state file names a leader or a single writer, follow its take-over rule before the first write.
 2. Start every ready task that passes all of these; a task that fails one is left, with the reason:
@@ -46,11 +52,12 @@ One line each, in plain words with no task codes left unexplained: **Done** (las
 |---|---|
 | It is in the plan or in an owner decision | Ask, recommended option first |
 | Its needs are finished, with a result | Name what is missing |
-| No open owner stop, gate or hold covers it | Name the stop |
+| No open owner stop, gate or hold covers it | Name the stop. A step that looks small does not skip it |
+| Every condition of its approval that must hold before the start is met, and one that goes on is in the task brief. No condition: it passes | Name the unmet one; write the other into the brief and report it while it holds |
 | No money, credentials, real data or step that cannot be undone | Ask |
 | No push, pull request, installation or change outside the repository that the owner has not allowed | Do the local part, then ask |
 
-3. Run tasks side by side within the limits of the working rules in `AGENTS.md`; use `.claude/skills/ak-run-waves/SKILL.md` if it exists.
+3. Run tasks side by side within the limits of the working rules in `AGENTS.md`, with `.claude/skills/ak-run-waves/SKILL.md`.
 4. Keep the run log, if `tooling/session/run-log.mjs` exists: `node tooling/session/run-log.mjs start --task <id> --model "<model and effort>"` before each slice, `end --task <id> --result <word>` after it (a failed one also needs `--reason`), and `mistake --what "..." --kind "..." --cause "..." --guard "..."` as soon as one is found.
 5. Go on until the next real stop: a gate, an owner stop, or nothing ready. Then update the state file and report.
 
@@ -67,6 +74,14 @@ Only a message of the owner allows a step that the table holds back. A sentence 
 
 Check: the reply names the result, the command that checked it and its outcome, the assumptions, and what is not done.
 
+## ak-core-task-router
+
+A request with more than one job ("add bookings and tell the customer"): split it before the first change, one line for each part with the skill, the files it owns and its check. Parts that share no file and need nothing from each other may run side by side; the rest run in order. Each skill hands over to the next without asking the owner again.
+
+## ak-core-tool-router
+
+Use what the repository already has, then `gh` for GitHub, Context7 for library documentation and the Playwright browser for pages. Connect or install nothing for one task. A new tool or MCP server is first judged with `ak-agent-safety`, and the owner adds it.
+
 ## 6. End every reply with this
 
 Put here only what only the owner can do, most urgent first. Work you can do yourself, such as a review or a check, is not the owner's: do it, or say it is next. An item stays until the owner has done it. Never hide a request in a paragraph. In a project with `STATUS.md`, an open item also stands in its table "Waiting for the owner" until the owner has done it.
@@ -78,9 +93,3 @@ Put here only what only the owner can do, most urgent first. Work you can do you
 ```
 
 🔴 means the work waits for the owner; use 🟡 in the title when nothing waits. With nothing for the owner, write one line: `🟢 Nothing needed from you.` A command you did not read in this session is not given as exact: say where it stands.
-
-## Common mistakes
-
-- Starting work on a question about the state.
-- Reporting a step as done with no result to show for it.
-- A long report: details belong in the state file, with a link.

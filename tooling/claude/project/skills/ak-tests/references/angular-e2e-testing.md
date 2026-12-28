@@ -14,7 +14,7 @@ A new page needs its own such sign. Without it a test is green on a fast machine
 
 ## The three looks of one page
 
-Run in the sample, `scripts/app/directions.test.mjs`:
+Run in the sample. A project does not have this file; save yours as `scripts/app/directions.test.mjs`:
 
 ```js
 // Both directions, the keyboard, and the page as the build rendered it. The API is answered by the test.

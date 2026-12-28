@@ -91,7 +91,7 @@ Open [references/deletion.md](references/deletion.md) before the first line. In 
 bash scripts/app/schema-first.sh && docker compose run --rm --build tools pnpm exec vitest run migration tenant
 ```
 
-`schema-first.sh` is your copy of the script of this skill, with the requests that write to your table: guard, then the new schema under the release that still runs, then that release must write and finish a row. Only after it `docker compose up --build --wait`. The whole suite runs once for the pull request. This is high-risk work: two reviewers. Say in the hand over: each step and its release, how far the way back goes, both plans of a query, what waits for the owner.
+First copy `schema-first.sh` of this skill to the path in this command and put in the requests that write to your table. It runs: guard, then the new schema under the release that still runs, then that release must write and finish a row. Only after it `docker compose up --build --wait`. The whole suite runs once for the pull request. This is high-risk work: two reviewers. Say in the hand over: each step and its release, how far the way back goes, both plans of a query, what waits for the owner.
 
 An agent that reads a database gets a connection that only reads (a role with `SELECT` alone, statements in a read-only transaction), on local data without real people: what it reads goes to the model. No such tool is installed; adding one is a yes of the owner (`ak-agent-safety`).
 

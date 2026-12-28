@@ -13,7 +13,7 @@ Prepare and look with the owner. **Act through the API or the service.** A test 
 
 ## Example
 
-Run in the sample. `libs/domain/ping/src/ping.list.test.ts`:
+Run in the sample. A project does not have this file; save yours as `libs/domain/ping/src/ping.list.test.ts`:
 
 ```ts
 /** The list against a real PostgreSQL: empty, Arabic, and a second tenant that must not be seen. */
