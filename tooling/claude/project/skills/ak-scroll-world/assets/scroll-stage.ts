@@ -19,6 +19,8 @@ export interface Scene {
   readonly id: string;
   readonly title: string;
   readonly text: string;
+  /** The second of the film at which the camera rests on this scene. Without it the film runs evenly. */
+  readonly at?: number;
 }
 
 /** The files of the journey. Without a phone film a phone keeps the still page. */
@@ -77,7 +79,7 @@ const LESS_MOTION = '(prefers-reduced-motion: reduce)';
   `,
   styles: `
     .world { display: grid; position: relative; }
-    .world__stage { grid-area: 1 / 1; position: sticky; inset-block-start: 0; block-size: 100svh; overflow: clip; }
+    .world__stage { grid-area: 1 / 1; position: sticky; inset-block-start: 0; block-size: 100lvh; overflow: clip; }
     .world__picture, .world__film { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
     .world__film { visibility: hidden; }
     .world[data-stage='film'] .world__film { visibility: visible; }
@@ -116,6 +118,7 @@ export class ScrollStage {
   private watch(): void {
     const world = this.world().nativeElement;
     const less = matchMedia(LESS_MOTION);
+    const phone = matchMedia(PHONE);
     let near = false;
     let stop: (() => void) | undefined;
 
@@ -127,6 +130,14 @@ export class ScrollStage {
         stop = this.play(world);
       }
     };
+    // A phone and a wide window have their own film. The scroll position stays where it is.
+    const otherWidth = (): void => {
+      const { film, filmPhone } = this.film();
+      if (film === filmPhone) return;
+      stop?.();
+      stop = undefined;
+      decide();
+    };
     // The film starts to load when the story is near, never before.
     const watcher = new IntersectionObserver(
       (all) => {
@@ -137,9 +148,11 @@ export class ScrollStage {
     );
     watcher.observe(world);
     less.addEventListener('change', decide);
+    phone.addEventListener('change', otherWidth);
     this.destroyRef.onDestroy(() => {
       watcher.disconnect();
       less.removeEventListener('change', decide);
+      phone.removeEventListener('change', otherWidth);
       stop?.();
     });
   }
@@ -155,6 +168,16 @@ export class ScrollStage {
     let frame = 0;
     let shown = Number.NaN; // the time on screen; not a number until the first frame
 
+    const end = (): void => {
+      if (until.aborted) return;
+      ended.abort();
+      cancelAnimationFrame(frame);
+      this.stage.set('still');
+      screen.removeAttribute('src');
+      screen.load();
+      if (address) URL.revokeObjectURL(address);
+    };
+
     // One step for each frame, and none while the browser still looks for the last one asked for.
     const step = (): void => {
       frame = 0;
@@ -162,7 +185,7 @@ export class ScrollStage {
       const box = world.getBoundingClientRect();
       const way = box.height - innerHeight;
       const part = way > 0 ? Math.min(1, Math.max(0, -box.top / way)) : 0;
-      const wanted = part * Math.max(0, screen.duration - 0.05);
+      const wanted = this.secondAt(world, way, part, Math.max(0, screen.duration - 0.05));
       if (Math.abs(wanted - shown) < 0.02) return;
       shown = Number.isNaN(shown) ? wanted : shown + (wanted - shown) * 0.35;
       screen.currentTime = shown;
@@ -174,31 +197,49 @@ export class ScrollStage {
     const start = async (): Promise<void> => {
       if (!source) return;
       const answer = await fetch(source, { signal: until });
-      if (!answer.ok) return;
+      if (!answer.ok) return end();
       const bytes = await answer.blob();
       if (until.aborted) return;
       address = URL.createObjectURL(bytes);
+      // A damaged file can fail at any second, also long after the first frame.
+      screen.addEventListener('error', end, { signal: until });
       screen.src = address;
       screen.muted = true; // the attribute alone does not mute a video that a script put in the page
       // A phone in low power mode refuses to play. Then the poster stays, which is the finished still page.
       await screen.play();
-      screen.pause();
       if (until.aborted) return;
+      screen.pause();
       screen.addEventListener('seeked', () => { this.stage.set('film'); ask(); }, { signal: until });
       addEventListener('scroll', ask, { passive: true, signal: until });
       addEventListener('resize', ask, { passive: true, signal: until });
       ask();
     };
-    start().catch(() => this.stage.set('still'));
+    start().catch(end);
 
-    return () => {
-      ended.abort();
-      cancelAnimationFrame(frame);
-      this.stage.set('still');
-      screen.removeAttribute('src');
-      screen.load();
-      if (address) URL.revokeObjectURL(address);
-    };
+    return end;
+  }
+
+  /**
+   * The second of the film for a share of the way through the story. Between two scenes with a time the film
+   * runs evenly from one to the other, measured at the places where the scenes really stand.
+   */
+  private secondAt(world: HTMLElement, way: number, part: number, last: number): number {
+    const top = world.getBoundingClientRect().top;
+    const places = world.querySelectorAll('.world__scene');
+    let from = { part: 0, second: 0 };
+    let to = { part: 1, second: last };
+    for (const [i, { at }] of this.scenes().entries()) {
+      if (at === undefined) continue;
+      const place = way > 0 ? Math.min(1, ((places[i]?.getBoundingClientRect().top ?? top) - top) / way) : 0;
+      const rest = { part: place, second: Math.min(last, Math.max(0, at)) };
+      if (place <= part) from = rest;
+      else {
+        to = rest;
+        break;
+      }
+    }
+    if (to.part <= from.part) return from.second;
+    return from.second + ((part - from.part) / (to.part - from.part)) * (to.second - from.second);
   }
 }
 

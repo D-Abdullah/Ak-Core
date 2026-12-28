@@ -8,7 +8,7 @@ A marketing hero where the scroll moves a camera through one place. The still pa
 **Border:** this skill leads for the page with a scrolled film; `ak-luxury-finish` leads for the finish of a page, `ak-motion-3d` for code of motion and 3D (where the project has them).
 
 ## 1. Decide if the page earns it
-All five must be yes. One no: use the free way out, the scroll sequence `.ak-follow` of the home template (plain CSS), and stop.
+All five must be yes. One no: use the free way out and stop: the scroll sequence `.ak-follow` (plain CSS) of `design/ak-default/components/TemplateWebHome/`.
 
 | Question | Why |
 |---|---|
@@ -22,8 +22,7 @@ It takes the place of the signature moment `landing-hero`, never beside `.ak-fol
 
 ## 2. Write the story and the still page (parallax-and-scroll-storytelling)
 For each scene: what the visitor learns, a title and one sentence, in Arabic and in English (`ak-copy-ar-en`). Copy `.claude/skills/ak-scroll-world/assets/scroll-stage.ts` beside the page and build with stills first:
-
-- Every word is HTML from the server: one `h1`, each scene an `li`, one button on the first screen.
+- Every word is HTML from the server: one `h1`, each scene an `li`, one button on the first screen. One stage per page.
 - Put `data-ak-motion="expressive"` on an area around it. Without it the film never loads.
 - Give the element after the story the `id` named in `after`, and `tabindex="-1"`.
 - Films and posters go to `<app>/public/`; add `"assets": [{ "glob": "**/*", "input": "public" }]` to the build options of the app's `angular.json`. The starter app has no such folder.
@@ -31,43 +30,45 @@ For each scene: what the visitor learns, a title and one sentence, in Arabic and
 Check: with JavaScript off the whole story can be read and the button works. This is the page that search engines, slow phones and people who ask for less motion get.
 
 ## 3. Draw the camera path as one take
-One continuous shot of 12 to 15 seconds: no cuts, so no seams to hide and no connecting clips to pay for. Note the second at which the camera rests on each scene. No text or logo in the picture: one film serves both directions, and it is never mirrored. Keep the subject in the middle half, so the panel fits on the right (Arabic) and on the left (English). People, brands and real buildings only with permission.
+One continuous shot of 12 to 15 seconds: no cuts, so no seams to hide and no connecting clips to pay for. The camera rests once for each scene, the first rest at second 0. No text or logo in the picture: one film serves both directions, and it is never mirrored. Keep the subject in the middle half, so the panel fits on the right (Arabic) and on the left (English). People, brands and real buildings only with permission.
 
-## 4. Ask before every spend
-No paid generation, upscale or retry without the owner's yes to this one line. A yes covers that line, once. Take the price from the service on the same day and write the date; older prices in `.claude/skills/ak-scroll-world/references/sources.md` are not an offer.
+## 4. Ask before anything leaves this machine
+No upload, paid call, plan, top-up or publishing without the owner's yes to this one line. Free credits and free trials count as paid. Only a read-only price or balance call, which sends no file, may come first; if the price shows only by generating, ask the owner. A yes covers that line, once: a retry is a new line.
 
 ```
-<stage>: <model, size, seconds>, <price> on <date> of <balance>, because <one reason>
+<stage>: <service>, <model, size, seconds>, <price and currency> of <balance> on <date>, sends <each file, or words only>, because <reason>
 ```
 
 | Stage | What | Go on when |
 |---|---|---|
 | 1 | One wide still: the first frame, sets light and material | the owner likes the still page with it |
-| 2 | One cheap, small trial of the whole path | path, speed and rests are right |
+| 2 | One cheap, small trial of the whole path, then encoded and measured (step 5) | path and rests are right, and it is within the limits |
 | 3 | The final wide take, from the approved still | no jump, no melting object, no letters |
 | 4 | The phone take, 9:16. Without it phones keep the still page | the subject is whole at 390 px |
 
-Send the service only what the picture needs: no client name, private photo or unreleased fact. No service, money or yes: a film that the owner shot goes through steps 5 and 6. No film at all: `.ak-follow`.
+Send only what the picture needs: no client name, private photo or unreleased fact. Older prices in `.claude/skills/ak-scroll-world/references/sources.md` are not an offer. A film that the owner shot skips this step. No film at all: `.ak-follow`.
 
-## 5. Encode
-`-g 8` puts a full picture every 8 frames, so a jump to any moment is quick. Cut the poster from the encoded film, so nothing moves when the film takes over.
+## 5. Encode, on this machine
+Run `ffmpeg -version` first; if it is missing, ask the owner before installing it. Read the colour tag: `ffmpeg -hide_banner -i final.mp4`, the `Video:` line. Write it as `<colour>` below: `bt709` or `smpte170m`, the same for film and poster. No tag (no such word there): find out what made the file, or make both, show the owner and record the choice; never assume in silence. A `bt2020` (HDR) source: ask for a standard one.
 
 ```bash
-ffmpeg -i final.mp4 -an -vf "scale=1280:-2" -c:v libx264 -preset slow -crf 26 -g 8 -keyint_min 8 -sc_threshold 0 -pix_fmt yuv420p -movflags +faststart world.mp4
-ffmpeg -i final-phone.mp4 -an -vf "scale=720:-2" -c:v libx264 -preset slow -crf 27 -g 8 -keyint_min 8 -sc_threshold 0 -pix_fmt yuv420p -movflags +faststart world-phone.mp4
-ffmpeg -i world.mp4 -frames:v 1 poster.png
+ffmpeg -i final.mp4 -an -vf "setparams=colorspace=<colour>:color_primaries=<colour>:color_trc=<colour>,scale=1280:-2" -c:v libx264 -preset slow -crf 26 -g 8 -keyint_min 8 -sc_threshold 0 -pix_fmt yuv420p -movflags +faststart world.mp4
+ffmpeg -i world.mp4 -frames:v 1 -update 1 poster.png
 ffmpeg -i poster.png -c:v libwebp -quality 75 poster.webp
 ```
 
-Repeat the last two lines for the phone film. Limits: **wide film 3 MB, phone film 1.5 MB, first picture 150 KB.** Over a limit: shorten the take, then raise `-crf`. Never a row of single pictures instead.
+For the phone: the same from `final-phone.mp4`, with `scale=720:-2` and `-crf 27`, to `world-phone.mp4` and `poster-phone.webp`. Limits: **wide film 3 MB, phone film 1.5 MB, first picture 150 KB.** Measure the trial at these widths; the longer, finer final will be heavier. Over a limit: shorten the take, raise `-crf` (look at the result), then `-r 24`, a smaller width, `-g 16` (check the scrolling again), a calmer scene with less fine detail; for the poster a lower `-quality`. Still over: keep the still page. The limits are not raised to fit.
+
+**Scene times:** find the second where the picture holds for each scene, by eye in a player, check it with `ffmpeg -ss <second> -i world.mp4 -frames:v 1 -update 1 rest.png`, and give it as `at` on the scene. Between scenes the film runs evenly. Without `at` the whole film runs evenly, which fits only when the rests are evenly spaced in the film and the scenes equally high. Both films need the same rest times.
 
 ## 6. Keep these when you change the component
 - The server sends the poster with `fetchpriority="high"` and no film; the load starts in the browser when the story is near.
 - The page scrolls as always: no caught wheel, no smooth scrolling. One seek at a time.
-- The still page stays with less motion, another level, save data, a 2G or 3G line, a refusal to play, a failed load.
+- The still page stays with less motion, another level, save data, a 2G or 3G line, a refusal to play, a failed load or a damaged film.
+- The stage is `100lvh` (covers a hidden address bar), the scenes `100svh`. Under 768 px is a phone; a phone held sideways is wider and takes the wide film.
 - On destroy: stop the load and the listeners, give the object address back.
-- Text stands on an opaque panel and is never faded out. The skip link keeps the page's own address: a bare `#id` leaves the page because of `<base href="/">`.
-- The film is hidden from screen readers and takes no focus. A content policy needs `media-src blob:`.
+- Text stands on an opaque panel and is never faded out. The skip link keeps the page's own address: a bare `#id` leaves the page because of `<base href="/">`. It drops a trailing slash (`/en/` gives `/en#after`), so the server answers both with the same page, also without JavaScript.
+- The film is hidden from screen readers and takes no focus. A content policy needs `media-src blob:`, and `connect-src` for the film's host.
 
 ## 7. Prove it
 In a real browser, with the film you ship:
@@ -76,12 +77,13 @@ In a real browser, with the film you ship:
 |---|---|
 | Film blocked, JavaScript off | all scenes, the `h1` and the button are there |
 | Reduced motion | no request for the film |
+| Poster, then the film's first frame | no visible step in colour or place |
 | Arabic and English, 390 and 1280 px | button whole on the first screen, no sideways scroll, panel never covers the subject at a rest |
 | Scroll down and up, fast | the film follows and comes to rest |
 | Leave and return ten times | memory and video elements do not climb (click inside the page: a test tool's handles keep elements alive) |
 | Skip link by keyboard, 200 % text | same address, lands after the story; no cut line |
 | Slowed phone profile | largest picture is the poster, 2.5 s or less; layout shift 0.1 or less |
-| Real iPhone and Android | no white flashes; low power mode shows the still page |
+| Real iPhone and Android | no white flashes, no strip under the film as the address bar hides; low power mode shows the still page |
 
 An emulated phone does not count for the last row.
 
