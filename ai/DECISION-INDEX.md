@@ -80,6 +80,7 @@ and `docs/adr/`. Who decided is written there: some rows are an agent's choice. 
 - The screen-reader pass is no release condition; replaces PD-081 ([PD-183](DECISIONS.md)).
 - The whole repository is open source under MIT; replaces PD-147 ([PD-184](DECISIONS.md)).
 - No APCA code, report or package in the product; the stored results of old gates keep their reports; replaces the test-only rule of PD-167 and PD-185 ([PD-188](DECISIONS.md)). The code of conduct names GitHub only ([PD-185](DECISIONS.md)).
+- The release of 2.0.0 has the approval of the owner; merge, tag and publishing stay steps of the owner ([PD-186](DECISIONS.md)).
 - Ten accessibility and Arabic findings are fixed before the release, the temporary Arabic font waits for 2.0.1 ([PD-187](DECISIONS.md)).
 - No full texts of other companies in the current files; links, dates and facts stay ([PD-189](DECISIONS.md)).
 - BL-099, BL-102 and BL-103 are named limits of 2.0.0, target 2.0.1 ([PD-190, PD-191](DECISIONS.md)); the small points of the phone test come later ([PD-192](DECISIONS.md)).

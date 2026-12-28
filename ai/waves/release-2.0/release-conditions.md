@@ -12,10 +12,8 @@ This file approves nothing. `DS/` = `design/ak-default/`, LOG = [ak-default-2.0-
 
 | # | Condition | Source | Why it is open | What closes it |
 |---|---|---|---|---|
-| O-6 | The owner steps are tried on the state that holds the MIT change (T9); `LICENSE` is in the archive and the MIT notice is in the copy | order of the owner, 2026-12-27 | The result of the last trial is not written here yet | to complete: result of the last trial |
 | O-8 | Full QA gate on every card, on the release commit | CR-031 6.1 (2) | Gate 3 passed on an older commit | Comes with the release commit: `ds-qa-round.sh` |
 | O-9 | Two separate reviews of the release commit, by nobody who wrote it | CR-046 rule 5, PD-159 | Needs the release commit | Comes with the release commit |
-| O-10 | The owner approves, before the merge, in a row that the build compares | CR-031 6.1 (5), PD-181 | The approval was given on 2026-12-27; its row PD-186 is written with the release commit | Comes with the release commit |
 
 ## Closed since the first reading
 
@@ -27,6 +25,8 @@ This file approves nothing. `DS/` = `design/ak-default/`, LOG = [ak-default-2.0-
 | O-4 | Every licence of what is published fits MIT (PD-184, PD-185) | PD-188: the contrast report, `apca-w3` and `colorparsley` are removed (`ffe2fd2c`, `7bb621fe`) | met |
 | O-5 | Each open minor finding has a task and a target release (PD-080) | [BACKLOG.md](../../BACKLOG.md), joined | met |
 | O-7 | `tooling/session/` and the active `plan.mjs` are protected (PD-182, CR-050) | the owner patch, `2efd5734` | met |
+| O-6 | The owner steps are tried on the state that holds the MIT change (T9); `LICENSE` is in the archive and the MIT notice is in the copy (order of the owner, 2026-12-27) | 2026-12-28, on `5304501b` with a simulated release commit on top: `owner-steps-test.sh` 299 passed, 0 failed, both licence texts compared byte by byte in bash and zsh; `tooling/copy/rehearse.mjs` 49 steps, 0 failed. The steps and the copy tools did not change after it | met |
+| O-10 | The owner approves, before the merge, in a row that the build compares (CR-031 6.1 (5), PD-181) | PD-186 in [DECISIONS.md](../../DECISIONS.md), sentence typed by the owner on 2026-12-27; the build passes with it | met with the release commit |
 | none | No full text of another company is in the current files (finding about third-party texts) | PD-189 (`bdee9f06`, `17a18d55`); older tags and the history still hold them | met |
 
 ## Release bar of CR-031, section 6
