@@ -164,7 +164,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: every point has a tested answer, or the fallback of the risk list is chosen and written down.
 
 ### T4 Comparison with and without a skill
-- status: running
+- status: done
 - needs: T1
 - by: agent, sonnet medium
 - files: `tooling/evals/`

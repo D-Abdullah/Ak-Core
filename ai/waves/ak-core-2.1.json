@@ -83,7 +83,7 @@
       "effort": "M",
       "check": "`node --test tooling/evals/` passes; a compare run on `ak-copy-ar-en` saves two results.",
       "done": "one command gives both results and their cost.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T5",
