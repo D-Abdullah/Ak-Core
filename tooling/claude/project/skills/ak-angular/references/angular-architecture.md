@@ -7,11 +7,33 @@
 | A page and all that only it uses | `apps/web/src/app/<page>/`: `<page>-page.ts`, `.html`, `<page>.data.ts` (its calls), `<page>.texts.ts`, `mock.ts` while there is no API |
 | Calls to the API | `apps/web/src/app/api.ts`: trace ID, time limit, check of the answer, one error type |
 | Shape of a request and its answer | `libs/contracts/<name>`, shared with the API |
-| A component that two pages use | `libs/ui`, tagged `platform:web`. Not there at the start: make it with the first such component |
+| A component that two pages use | `libs/ui`. Not there at the start: see "The first shared component" |
 | Business rules | The API (`libs/domain/<name>`). The page never decides what is allowed |
 | Errors, logs of the page | `apps/web/src/app/recorder.ts`, the only file that may use `console` |
 
-Group by feature, not by kind: no folders `components/`, `services/`, `models/`. The borders are checked by `pnpm lint` (rule `app/module-borders`): the web application imports contracts and other web or shared code, nothing of the backend.
+Group by feature, not by kind: no folders `components/`, `services/`, `models/`. The borders are checked by `pnpm lint` (rule `app/module-borders`): an application imports only packages with the tag `type:domain`, `type:kernel` or `type:contracts`, and the web application of those only the ones for the web or shared ones, nothing of the backend.
+
+## The first shared component
+
+`libs/ui` needs five things. Without the first tag `pnpm lint` refuses the import, and without the fourth step the build stops with "not found in TypeScript compilation".
+
+1. `libs/ui/package.json`, with the exact version of Angular that the web application has:
+
+   ```json
+   {
+     "name": "@app/ui",
+     "private": true,
+     "type": "module",
+     "exports": { ".": "./src/index.ts" },
+     "dependencies": { "@angular/core": "22.3.4" },
+     "nx": { "tags": ["type:kernel", "platform:web"] }
+   }
+   ```
+
+2. The line `  - libs/ui` under `packages` in `pnpm-workspace.yaml`.
+3. `"@app/ui": "workspace:*"` in the `dependencies` of `apps/web/package.json`. Then write the lockfile again with the service `lock` of the compose file.
+4. In `apps/web/tsconfig.app.json`: `"rootDir": "../.."`, and `"../../libs/ui/src/**/*.ts"` added to `include`.
+5. The component in `libs/ui/src/`, exported from `index.ts` there, and imported from `@app/ui`.
 
 ## Three layers in a page
 
@@ -45,4 +67,4 @@ No store library. When one seems needed, say which of the four places failed, an
 - Angular does not catch what a method throws that you call yourself, for example in a timer: catch it or let it reach the browser, where the recorder listens too.
 
 ---
-Sources, Angular 22.3.4, read on 2026-12-28: <https://angular.dev/style-guide>, <https://angular.dev/guide/di/creating-and-using-services>, <https://angular.dev/best-practices/error-handling>, and the code standard `docs/standards/13-code.md`.
+Sources, Angular 22.3.4, read on 2026-12-28: <https://angular.dev/style-guide>, <https://angular.dev/guide/di/creating-and-using-services>, <https://angular.dev/best-practices/error-handling>, and the code standard `docs/standards/13-code.md`. The five steps were tried in a copy: `pnpm lint`, the type check, both builds and the page in a browser. With `platform:web` as the only tag, `pnpm lint` failed.

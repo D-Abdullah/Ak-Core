@@ -1,6 +1,6 @@
 # angular-forms-validation: a form that people can finish
 
-Two ways, both tried in a browser. Same behaviour, same look, one contract.
+Two ways; what was tried in a browser stands at the end. Same behaviour, same look, one contract.
 
 | | Way 1: native inputs and signals | Way 2: Signal Forms |
 |---|---|---|
@@ -43,7 +43,7 @@ export const createVisitSchema = z.strictObject({
 export type CreateVisit = z.infer<typeof createVisitSchema>;
 ```
 
-It stands in `libs/contracts/<name>` and is imported as `@app/contracts-<name>`. `createVisit` below is a function of `apps/web/src/app/api.ts`, `PageLanguage` is `language.ts` of the page example (`tooling/copy/page-example/`), `VISIT_TEXTS` holds the texts with `wrong: { name, email, people }`.
+It stands in `libs/contracts/<name>` and is imported as `@app/contracts-<name>`. `createVisit` below stands in `visit.data.ts` beside the form and goes through the one function `call` of `apps/web/src/app/api.ts`, which has to be exported for that. `PageLanguage` is `language.ts` of the page example (`tooling/copy/page-example/`), `VISIT_TEXTS` holds the texts with `wrong: { name, email, people }`.
 
 ## Way 1: native inputs and signals
 
@@ -52,8 +52,8 @@ It stands in `libs/contracts/<name>` and is imported as `@app/contracts-<name>`.
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
 import { ApiError } from '../api';
 import { PageLanguage } from '../language';
-import { createVisit } from './visit.api';
 import { createVisitSchema, VISIT_NAME_MAX } from './visit.contract';
+import { createVisit } from './visit.data';
 import { VISIT_TEXTS } from './visit.texts';
 
 /** What the person typed, before it is checked. A number is text until then. */
@@ -207,9 +207,9 @@ import { form, FormField, FormRoot, validateStandardSchema } from '@angular/form
 import type { FieldTree } from '@angular/forms/signals';
 import { ApiError } from '../api';
 import { PageLanguage } from '../language';
-import { createVisit } from './visit.api';
 import { createVisitSchema } from './visit.contract';
 import type { CreateVisit } from './visit.contract';
+import { createVisit } from './visit.data';
 import { VISIT_TEXTS } from './visit.texts';
 
 const EMPTY: CreateVisit = { name: '', email: '', people: 1 };
@@ -259,6 +259,8 @@ export class VisitFields {
       },
       onInvalid: (field) => {
         this.tried.set(true);
+        this.failure.set(undefined);
+        this.sent.set(false);
         const first = field().errorSummary()[0]?.fieldTree;
         if (first) this.focusAfterRender(first);
       },
@@ -311,7 +313,7 @@ What to know:
 - `[formField]` owns `value`, `disabled`, `maxlength` and the other limits of the input: writing them beside it fails the build (NG8022). Say them in the schema function.
 - A checkbox binds to a boolean only. `<select multiple>` does not compile with a list; use checkboxes.
 - The schema function runs **once**. What depends on another field goes into `when`, `applyWhen` or `disabled(path, ({ valueOf }) => ...)`, not into an `if`.
-- All plain rules run, not only the first one that fails. Server checks (`validateAsync`, `validateHttp`) run after the plain ones pass; meanwhile `valid()` and `invalid()` are **both** false. `validateHttp` goes past `api.ts`; use `validateAsync` with a function of `api.ts`.
+- All plain rules run, not only the first one that fails. Server checks (`validateAsync`, `validateHttp`) run after the plain ones pass; meanwhile `valid()` and `invalid()` are **both** false. `validateHttp` goes past `api.ts`; use `validateAsync` with a function of the data file.
 - A disabled, hidden or read-only field is not checked, and its value stays in the model. `hidden` does not hide it: write the `@if` too.
 - `type="date"` gives a `Date` at midnight UTC. Build limits with `Date.UTC(...)`.
 - `action` returns `undefined` when all went well, or `{ kind, fieldTree }` to put an error on a field; that error goes away when the person edits the field. A thrown error rejects: catch what you expect.
@@ -319,30 +321,46 @@ What to know:
 
 ### A control of our own
 
-It works with `[(value)]` and with `[formField]`, which also hands over `min`, `max`, `touched`, `disabled` and `errors` when the control has an input of that name. A control with `value` must not have `checked`; an on/off control implements `FormCheckboxControl` with `checked = model(false)`.
+It works with `[(value)]` and with `[formField]`, which also hands over `min`, `max`, `touched`, `disabled` and `errors` when the control has an input of that name. The other way the control must speak itself: without the output `touch` leaving it does not count, so its error shows only after a try to send, and without `focus()` the focus does not come to it after a failed send. A control with `value` must not have `checked`; an on/off control implements `FormCheckboxControl` with `checked = model(false)`.
 
 ```ts
+import { Component, ElementRef, input, model, output, viewChild } from '@angular/core';
+import type { FormValueControl } from '@angular/forms/signals';
+
 /** A number with two buttons. The parent binds it with [(value)] or [formField]. */
 @Component({
   selector: 'app-stepper',
+  host: { '(focusout)': 'leave($event)' },
   template: `
-    <button type="button" [attr.aria-label]="lessLabel()" (click)="step(-1)">−</button>
+    <button #first type="button" [attr.aria-label]="lessLabel()" (click)="step(-1)">−</button>
     <output>{{ value() }}</output>
     <button type="button" [attr.aria-label]="moreLabel()" (click)="step(1)">+</button>
   `,
 })
 export class Stepper implements FormValueControl<number> {
   readonly value = model(1);
-  readonly touched = model(false);
   readonly min = input<number>();
   readonly max = input<number>();
   readonly lessLabel = input.required<string>();
   readonly moreLabel = input.required<string>();
+  /** Tells the form that the person has left the control. */
+  readonly touch = output();
+  private readonly first = viewChild.required<ElementRef<HTMLButtonElement>>('first');
+
+  /** The form calls this when the focus goes to the first wrong field. */
+  focus(options?: FocusOptions): void {
+    this.first().nativeElement.focus(options);
+  }
 
   protected step(by: number): void {
     const next = this.value() + by;
     this.value.set(Math.min(this.max() ?? next, Math.max(this.min() ?? next, next)));
-    this.touched.set(true);
+  }
+
+  /** Going from one button to the other is not leaving. */
+  protected leave(event: FocusEvent): void {
+    const host = event.currentTarget as HTMLElement;
+    if (!host.contains(event.relatedTarget as Node | null)) this.touch.emit();
   }
 }
 ```
@@ -352,4 +370,4 @@ export class Stepper implements FormValueControl<number> {
 Send it empty; send it with one wrong field; change the language while errors show; let the API refuse the name; take the network away, then send again without a change. By keyboard only, on a phone width, in both languages. These cases go beside `scripts/app/page.test.mjs`.
 
 ---
-Sources, Angular 22.3.4, read on 2026-12-28: <https://angular.dev/guide/forms/signals/overview>, <https://angular.dev/guide/forms/signals/models>, <https://angular.dev/guide/forms/signals/form-submission>, <https://angular.dev/guide/forms/signals/validation>, <https://angular.dev/guide/forms/signals/async-operations>, <https://angular.dev/guide/forms/signals/custom-controls>. The examples were compiled and used in a browser. Different from the docs on purpose: `aria-busy` where they disable the button, and way 1 first.
+Sources, Angular 22.3.4, read on 2026-12-28: <https://angular.dev/guide/forms/signals/overview>, <https://angular.dev/guide/forms/signals/models>, <https://angular.dev/guide/forms/signals/form-submission>, <https://angular.dev/guide/forms/signals/validation>, <https://angular.dev/guide/forms/signals/async-operations>, <https://angular.dev/guide/forms/signals/custom-controls>. The examples were compiled. Tried in a browser by keyboard, 390 pixels wide, both ways: an empty field passed, sent empty, one field corrected, all corrected, on its way, no answer, a wrong field sent after that, the name refused, the name changed, sent. The Stepper with `[formField]`: moving between its buttons, leaving it, and the focus on request. From the guides and not tried: groups, lists of rows, checks on the server while typing. Different from the docs on purpose: `aria-busy` where they disable the button, and way 1 first.

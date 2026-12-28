@@ -9,7 +9,7 @@ The Angular CDK gives keyboard, focus and layers without a look. What a componen
 | Need | Part | Remember |
 |---|---|---|
 | Dialog over the page | `Dialog` of `@angular/cdk/dialog` | Example below |
-| List to choose from, always open | `cdkListbox`, `cdkOption` of `@angular/cdk/listbox` | Arrow keys, letters to jump, `aria-selected`. It brings no look |
+| List to choose from, always open | `cdkListbox`, `cdkOption` of `@angular/cdk/listbox` | Arrow keys, letters to jump, `aria-selected`. It brings no look. With a start value and options from `@for`, the build without optimisation reports "Listbox has selected values that do not match any of its options"; the choice works, and the cause is not known yet |
 | Menu of actions | `cdkMenu`, `cdkMenuTriggerFor` of `@angular/cdk/menu` | For actions, not for links of a page |
 | Something that floats at a button | `Overlay` of `@angular/cdk/overlay` | Give more than one position; choose what happens on scroll |
 | Arrow keys in our own list | `FocusKeyManager` (focus moves) or `ActiveDescendantKeyManager` (focus stays in the field) | Give it the direction with `withHorizontalOrientation` |

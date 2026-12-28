@@ -1,7 +1,7 @@
 ---
 name: ak-angular
 description: Angular as this project uses it - components, signals, forms, routes, prerendered pages, hydration, Arabic and English, the CDK and a security look, exact for the pinned version. Use for "write an Angular component", "build this form in Angular", "add a route", "signal or observable", "why does the view not update", "hydration mismatch NG0500", "window is not defined in the build", "review this Angular code". The same requests in Arabic count. Not for a whole slice from the page to the data (ak-slice), not for the look (ak-default-design-system), not for loading speed (ak-web-performance), and not for React, Expo or the API.
-paths: "**/apps/web/src/**/*.ts, **/apps/web/src/**/*.html, **/apps/admin/src/**/*.ts, **/apps/admin/src/**/*.html, **/apps/web/angular.json, **/apps/admin/angular.json, **/libs/ui/**/*.ts, **/libs/ui/**/*.html"
+paths: "**/apps/web/src/**/*.ts, **/apps/web/src/**/*.html, **/apps/admin/src/**/*.ts, **/apps/admin/src/**/*.html, **/apps/web/angular.json, **/apps/admin/angular.json, **/apps/web/src/styles.css, **/apps/web/package.json, **/libs/ui/**/*.ts, **/libs/ui/**/*.html"
 ---
 
 # ak-angular: Angular as this project uses it
@@ -56,11 +56,20 @@ docker compose run --rm --build tools pnpm lint
 docker compose up --build --wait web
 ```
 
-The first finds wrong types in templates too. The third is the real build: a use of `window` in the first render and an address without a rule fail there and nowhere else. Then open the page:
+The first finds wrong types in templates too. The third is the release build: it stops at an address without a rule, and it must keep working. **But it hides faults.** With `window` in `ngOnInit` or in an `effect` it ends well and says nothing, and its page writes no NG0500 to the console. So build once more without optimisation, and put that build into the running web server:
 
-- Both languages, 390 and 1280 pixels wide, by keyboard only.
-- The console is empty. A warning with `NG0` is a fault, also when the page looks right.
-- The states: loading, empty, failed, full.
+```bash
+docker compose run --build --name angular-plain tools pnpm --filter @app/web exec ng build --optimization=false --output-path dist/plain
+docker cp angular-plain:/repo/apps/web/dist/plain/browser/. - | docker compose cp - web:/srv
+docker rm angular-plain
+```
+
+1. **Its output has no line with `Error:`.** It ends with success also when there is one, such as `ReferenceError: window is not defined`.
+2. **Its console is empty** on every changed page, errors and warnings. A mismatch of the first render comes as a warning, `[recorded] CLIENT_UNCAUGHT` with `NG0500`, not as an error of the page.
+3. Both languages, 390 and 1280 pixels wide, by keyboard only.
+4. The states: loading, empty, failed, full.
+
+Then bring the release build back: `docker compose up --wait --force-recreate --no-deps web`.
 
 A change of behaviour gets its case beside the page tests of the project (`page.test.mjs`, started by `flow-test.sh`): a real browser against the running stack.
 

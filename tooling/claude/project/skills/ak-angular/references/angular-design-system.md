@@ -6,7 +6,7 @@ The look is finished: AK Default. An Angular component carries its markup and ad
 
 1. **The kit** `design/ak-default/platforms/angular/` has Button, TextField, choice controls, Tabs, Dialog and Toast. It is reference code outside the application and brings `@angular/cdk` and `@angular/forms`. Use it when the project has taken it in.
 2. **Otherwise the markup** of the component card or the finished page: copy it with every `ak-` class and `data-ak-component`, and bind to it.
-3. **Used on two pages:** a component of our own in `libs/ui`, from the `README.md` of its card, with the same markup inside.
+3. **Used on two pages:** a component of our own in `libs/ui` (first time: the steps in `angular-architecture.md`), from the `README.md` of its card, with the same markup inside.
 
 Never redraw a component, and add no other component library and no utility-class framework.
 

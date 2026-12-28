@@ -10,7 +10,7 @@ Everything in the browser can be read and changed by its user. **What is allowed
 | `bypassSecurityTrust` | Switches the protection off | Remove it. If it must stay: a fixed value, or one checked in the same method, with a comment |
 | `nativeElement.` with `innerHTML`, `insertAdjacentHTML`, `document.write` | Goes past Angular | A template. Focus, size and `showModal()` are fine |
 | `[src]` of an `<iframe>`, `<script>`, `<object>` | An address of code cannot be cleaned | A fixed address |
-| `[href]`, `window.open`, `location` with a value from the API or the address | Leads away | Check that it starts with `https://` or with one `/` |
+| `[href]`, `window.open`, `location` with a value from the API or the address | Leads away | Never judge by how it begins: `/\evil.example` and `https://app.example.evil.example` pass such a check. A place on our site: `innerPath` in `angular-standalone-and-routing.md`. Another site: `new URL(value)`, then `protocol` is `https:` **and** `hostname` is in a fixed list |
 | A template made from text, a `Compiler` in the browser | Runs what a person typed | Never |
 | `localStorage`, `sessionStorage` | Every script of the page reads it | No token, no personal data. The language is fine |
 | A key, a password, an inner address in `apps/web` | It is in the delivered file | It belongs to the API |
@@ -43,4 +43,4 @@ Only after `outputMode` was changed on purpose: set `allowedHosts` to the real n
 `node tooling/validators/scan-secrets.mjs`, the search above over the change, and one try with text such as `<img src=x onerror=alert(1)>` in every field that is shown again.
 
 ---
-Sources, Angular 22.3.4, read on 2026-12-28: <https://angular.dev/best-practices/security>, <https://angular.dev/guide/ssr>. The rules for a CSP come from the guide; none was tried with our page.
+Sources, Angular 22.3.4, read on 2026-12-28: <https://angular.dev/best-practices/security>, <https://angular.dev/guide/ssr>. The rules for a CSP come from the guide; none was tried with our page. `innerPath` was tried in a browser; the list of hosts was not.

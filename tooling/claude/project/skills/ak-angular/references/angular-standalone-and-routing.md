@@ -57,7 +57,20 @@ export const needsSession: CanActivateFn = (_route, state) =>
   signedIn() || inject(Router).createUrlTree(['/sign-in'], { queryParams: { next: state.url } });
 ```
 
-- A guard returns the address to go to; do not call `navigate` and return false. `next` is read back only when it starts with one `/` and not with `//`.
+- A guard returns the address to go to; do not call `navigate` and return false.
+- **An address with a guard needs `RenderMode.Client`**, or the build runs the guard: `angular-ssr-hybrid-rendering.md`.
+- `next` comes from the address, so anyone can write it. Looking at how it begins is not enough: a browser reads `/\evil.example` as another site. Compare the origin, then go there with the router only, `router.navigateByUrl(innerPath(next))`:
+
+```ts
+/** The value as a path of this site, or the home page when it leads anywhere else. */
+export function innerPath(value: string): string {
+  const url = URL.canParse(value, location.origin) ? new URL(value, location.origin) : undefined;
+  const stays = url?.origin === location.origin && !url.pathname.startsWith('//');
+  return stays ? url.pathname + url.search + url.hash : '/';
+}
+```
+
+  Call it after the press of the button: `location` is not there in the build.
 - Unsaved text: `canDeactivate` for moves inside the application. Closing the tab needs `beforeunload`.
 - Data is loaded by the page, which shows its own waiting state. A resolver keeps the old page in view with no sign of life.
 
@@ -66,4 +79,4 @@ export const needsSession: CanActivateFn = (_route, state) =>
 The router does not move the focus. Give the heading or `<main>` `tabindex="-1"` and focus it after the render; details in the skill `ak-accessibility`. For the place of the scroll: `withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })`.
 
 ---
-Sources, Angular 22.3.4, read on 2026-12-28: <https://angular.dev/guide/routing/define-routes>, <https://angular.dev/guide/routing/route-guards>, <https://angular.dev/guide/routing/read-route-state>, <https://angular.dev/guide/routing/navigate-to-routes>, and `tooling/copy/page-example/`. The examples were compiled; the guard was not tried in a browser.
+Sources, Angular 22.3.4, read on 2026-12-28: <https://angular.dev/guide/routing/define-routes>, <https://angular.dev/guide/routing/route-guards>, <https://angular.dev/guide/routing/read-route-state>, <https://angular.dev/guide/routing/navigate-to-routes>, and `tooling/copy/page-example/`. The examples were compiled. Tried in a browser: the guard, signing in and the way back, and `next` with seven values (`/\evil.example`, the same with a tab, `//evil.example`, `/.//evil.example`, `https://evil.example`, `javascript:alert(1)`, and a good path with a query).

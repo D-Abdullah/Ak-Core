@@ -10,8 +10,8 @@ The browser gets finished HTML, and Angular takes it over instead of drawing it 
 | NG0505, no hydration information | `provideClientHydration()` is missing on one side. Both sides here use `appConfig`: something replaced it |
 | NG0506, not stable after 10 seconds | A pending task that never ends: a `resource`, a resolver or `PendingTasks` whose promise stays open. The development build writes its name to the console. Work that goes on for ever (timer, socket, poll) starts in `afterNextRender` |
 | NG0504 | `ngSkipHydration` on an element that is no component |
-| The page flickers, or typed text is gone | It was drawn again: look for the codes in the console of a development build |
-| A press before the start does nothing | Clicks are kept and played back; **keys are not**. A native `<button>`, `<a href>` or `<form>` works before that |
+| The page flickers, or typed text is gone | It was drawn again: look for the codes in the console of the build without optimisation, see "Find it" |
+| A press before the start does nothing | A click, an `(input)` and a plain `(keydown)` are kept and played back after the start; **a key with a name, such as `(keydown.enter)`, is not**. Typed text stays. A native `<button>`, `<a href>` or `<form>` needs no such handler |
 
 ## Usual causes of a mismatch
 
@@ -29,10 +29,10 @@ The browser gets finished HTML, and Angular takes it over instead of drawing it 
 
 ## Find it
 
-1. Build for development and open the page: the released build shows short codes without the place. `ng build --configuration development` or `ng serve` in `apps/web`.
-2. The error shows what was expected and what was found. The first one counts.
+1. Open the build without optimisation; section 3 of `SKILL.md` has the commands. The release build writes **nothing** to the console, because the recorder is silent there. This project has no configuration `development` and no target for `ng serve`: both stop with an error.
+2. The warning `[recorded] CLIENT_UNCAUGHT` shows what was expected and what was found. The first one counts.
 3. Compare the source of the page (`curl`) with the DOM after the start.
-4. Halve the template until it is gone. Then repair the cause, and keep a browser test that fails on any error in the console, as `scripts/app/page.test.mjs` collects `pageerror`.
+4. Halve the template until it is gone. Then repair the cause, and open the same build again. A test that collects only `pageerror`, as `scripts/app/page.test.mjs` does, never sees a mismatch: it must read the warnings of the console, and of this build.
 
 For a fault without a known cause open the skill `ak-debug`.
 
@@ -51,4 +51,4 @@ For a fault without a known cause open the skill `ak-debug`.
 Also `hydrate on interaction`, `idle`, `hover`, `timer(...)`, `hydrate when condition()` and `hydrate never`. The placeholder shows when the part is not in the first HTML. Whether it is worth it: skill `ak-web-performance`.
 
 ---
-Sources, Angular 22.3.4, read on 2026-12-28: <https://angular.dev/guide/hydration>, <https://angular.dev/guide/incremental-hydration>, <https://angular.dev/guide/ssr>. `hydrate on viewport` was tried in a browser; the faults in the tables were not made on purpose, they come from the guides.
+Sources, Angular 22.3.4, read on 2026-12-28: <https://angular.dev/guide/hydration>, <https://angular.dev/guide/incremental-hydration>, <https://angular.dev/guide/ssr>. `hydrate on viewport` was tried in a browser; Made on purpose and looked at in both builds: a table without `<tbody>` (NG0500), `window` in `ngOnInit`, `localStorage` in an `effect`, and a click, input and keys before the start. The other rows come from the guides.
