@@ -172,7 +172,8 @@ refuses "permissions that is not an object is refused" '{"permissions":["OWNER-M
 refuses "deny that is not a list is refused, and its value is not shown" \
   '{"permissions":{"deny":"OWNER-MARKER"}}' "permissions.deny in "
 cat "$S/settings.good" > "$H/.claude/settings.json"
-upd; chk "with a normal settings file the waiting update goes through" test $? = 0
+upd; rc=$?; chk "with a normal settings file the waiting update goes through" bash -c '[[ $1 == 0 ]] && cmp -s "$2" "$3"' _ \
+  "$rc" "$R/tooling/claude/global/CLAUDE.global.md" "$H/.claude/CLAUDE.md"
 
 # Substitutes for bwrap (the probe), claude and codex (version lines), so that the cases below start no real program.
 mkdir -p "$S/bin"; for c in claude codex bwrap; do printf '#!/bin/sh\necho "0.0.0 (test substitute)"\n' > "$S/bin/$c"; chmod 755 "$S/bin/$c"; done

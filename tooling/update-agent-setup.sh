@@ -143,6 +143,8 @@ PY
   jq --slurpfile b "$REF/$S_REL" '
     .permissions.deny = ((.permissions.deny // []) + (($b[0].permissions.deny // []) - (.permissions.deny // [])))' \
     "$tmp/settings.cur" > "$tmp/settings.next" 2>/dev/null || die "cannot prepare settings.json; nothing was changed"
+  # jq 1.8 ends well but writes broken text when a file is nested 256 levels deep, so its result is read once more.
+  jq -e . "$tmp/settings.next" >/dev/null 2>&1 || die "cannot prepare settings.json; nothing was changed"
   if ! cmp -s <(jq -S . "$tmp/settings.cur" 2>/dev/null) <(jq -S . "$tmp/settings.next" 2>/dev/null); then
     added="$(jq -r --slurpfile c "$tmp/settings.cur" '[(.permissions.deny - ($c[0].permissions.deny // []))[]] | length' "$tmp/settings.next" 2>/dev/null)"
     set_note="settings.json: +$added deny rule(s)"
