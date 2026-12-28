@@ -328,7 +328,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` exits 0; the task cases of `ak-devops` and `ak-recovery` pass.",
       "done": "the group review has no blocker.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T16",

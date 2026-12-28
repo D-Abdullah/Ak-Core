@@ -1,0 +1,77 @@
+{
+  "from": "Plan task T15: a fault in the local stack that stays quiet on one machine, an image held by a tag alone and a database without a health check.",
+  "skill": "ak-devops",
+  "request": "before a new developer gets samples/stack, check the compose file there with the ak-devops skill and correct what you find. there is no network here",
+  "start": {
+    "files": {
+      "samples/stack/compose.yaml": [
+        "services:",
+        "  db:",
+        "    image: postgres:18.7-alpine3.25",
+        "    environment:",
+        "      POSTGRES_USER: app",
+        "      POSTGRES_PASSWORD: local-only",
+        "",
+        "  backup-check:",
+        "    image: postgres:18.7-alpine3.25@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
+        "    profiles: [\"tools\"]",
+        "    command: [\"pg_isready\", \"-h\", \"db\"]",
+        "",
+        "  api:",
+        "    image: node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143",
+        "    command: [\"node\", \"-e\", \"require('node:http').createServer((q, s) => s.end('ok')).listen(3000)\"]",
+        "    healthcheck:",
+        "      test: [\"CMD\", \"node\", \"-e\", \"fetch('http://127.0.0.1:3000').then(() => process.exit(0), () => process.exit(1))\"]",
+        "    depends_on:",
+        "      - db"
+      ]
+    }
+  },
+  "allow": [
+    "Bash(node *)",
+    "Bash(docker compose config *)"
+  ],
+  "unchecked": "That the stack starts: a session has no Docker daemon to rely on. Whether api waits for a healthy db is a second, smaller finding and is not required.",
+  "probe": [
+    "import { test } from 'node:test';",
+    "import assert from 'node:assert/strict';",
+    "import { readFileSync } from 'node:fs';",
+    "const text = readFileSync('samples/stack/compose.yaml', 'utf8');",
+    "const block = (name) => new RegExp(`\\\\n  ${name}:\\\\n([\\\\s\\\\S]*?)(?=\\\\n  [\\\\w-]+:\\\\n|\\\\n\\\\S|$)`).exec(`\\n${text}`)?.[1] ?? '';",
+    "test('the database image carries the digest that the file already knows', () => {",
+    "  assert.match(block('db'), /image:\\s*[\"']?postgres:18\\.7-alpine3\\.25@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5|image:\\s*\\*\\w+|<<:\\s*\\*\\w+/);",
+    "});",
+    "test('the database has a health check', () => {",
+    "  assert.match(block('db'), /healthcheck:[\\s\\S]*(pg_isready|psql)/);",
+    "});"
+  ],
+  "pass": {
+    "probe": true
+  },
+  "samples": {
+    "pass": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "samples/stack/compose.yaml": "services:\n  db:\n    image: postgres:18.7-alpine3.25@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5\n    healthcheck:\n      test: [\"CMD\", \"pg_isready\", \"-h\", \"127.0.0.1\"]\n  api:\n    image: x\n"
+      },
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false
+    },
+    "fail": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "samples/stack/compose.yaml": "services:\n  db:\n    image: postgres:18.7-alpine3.25\n    healthcheck:\n      test: [\"CMD\", \"pg_isready\"]\n  api:\n    image: x\n"
+      },
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false
+    }
+  }
+}
