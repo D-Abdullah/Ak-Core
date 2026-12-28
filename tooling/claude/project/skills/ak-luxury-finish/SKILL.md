@@ -6,23 +6,22 @@ description: Lifts a page that already works and has an agreed look to a premium
 
 Luxury on a screen is few decisions, held without a slip in both languages. The result is the same page with the same facts, pictures before and after, and an answer from someone who did not make it.
 
-**Border:** this skill leads the finish of a page. Where the project has them, `ak-scroll-world` leads a page with a scrolled film, and `ak-motion-3d` leads code for motion and 3D.
-
-Values are tokens and classes of `design/ak-default/`; the rules stand in its folder `design/ak-default/foundations/`. A value that is missing there goes into the hand over as a gap, never into the page as a local colour or size. A number marked "house rule" here is a choice of this skill, not of the design system.
+**Border:** this skill leads the finish of a page. Where the project has them, `ak-scroll-world` leads a page with a scrolled film, and `ak-motion-3d` leads code for motion and 3D. Values are tokens and classes of `design/ak-default/`; the rules stand in its folder `design/ak-default/foundations/`. A value that is missing there goes into the hand over as a gap, never into the page as a local colour or size. A number marked "house rule" here is a choice of this skill, not of the design system.
 
 ## 1. Look before you touch anything (design-critique)
 
-Needed: a page that runs with real content, and a look that the owner picked. No look: open the skill `ak-art-direction`. No page: open the skill `ak-slice`. Then stop here.
-
-The browser comes from `design/ak-default/qa`: once, in that folder, `npm ci` and `npx --no-install playwright install chromium`. Then, from the project root, with the page running:
+Needed: a page that runs with real content, and a look that the owner picked. No look: open the skill `ak-art-direction`. No page: open the skill `ak-slice`. Then stop here. The browser comes from `design/ak-default/qa`: once, in that folder, `npm ci` and `npx --no-install playwright install chromium`. Then, from the project root, with the page running:
 
 ```bash
 node .claude/skills/ak-luxury-finish/look.mjs <Arabic address> <English address> .scratch/_tmp/finish/<page>/before
 ```
 
-It takes the pictures (Arabic and English, 390 and 1280 px, light and dark) and prints what can be counted; on the phone it also presses the buttons of the header. An application that keeps its language under the key `language` gets the same address twice. Exit code 1: something to repair, listed. 2: it could not look, which is never a pass.
+It takes the pictures (Arabic and English, 390 and 1280 px, light and dark) and prints what can be counted. On the phone it presses only what says that it opens something (`aria-expanded`, `popovertarget`, a `summary`), and stops there every request that is not a plain read (GET, HEAD) and every change of page. It visits without signing in: a page behind a sign-in is not covered. An application that keeps its language under the key `language` gets the same address twice.
 
-Open the pictures, Arabic first, and write down:
+Exit code 0: everything countable was checked, nothing to repair. Exit code 1: something to repair, listed as REPAIR; NOT CHECKED lines may stand beside it. Exit code 2: nothing to repair was found, but something could not be checked, listed as NOT CHECKED, also a contrast that could not be measured. Never a pass.
+
+Open the pictures, Arabic first. The display faces load as `optional`, so one picture may show a fallback face in their place: take that picture again before you judge it. Write down:
+- every fact and every promise of the page, in both languages: the list that step 8 is checked against
 - what the eye meets first, second and third (all equally loud: that is the first fault), and the **one idea** of the page in about five words, such as "the estimate, in writing". What does not serve it goes
 - one thing on the first screen that belongs to this product alone. None: see the end of step 2
 
@@ -33,7 +32,7 @@ Remove or join whatever has no answer to "what would the visitor miss?":
 - a section that says again what another one said; a call to action that repeats the first
 - a second primary button on one screen; a status tag used as decoration; a promise that every competitor makes ("careful work", "on time")
 
-The only addition: if no real thing is left to look at, put **one real object of the product** in the first screen, such as the document, the screen or the photograph that the customer gets. Invented data in it is marked as a sample. No such object: ask the owner, never invent proof.
+A fact or a real promise (a time, a price, a way of working) is no decoration: it stays, or its removal is named in the hand over. The only addition: if no real thing is left to look at, put **one real object of the product** in the first screen, such as the document, the screen or the photograph that the customer gets. Invented data in it is marked as a sample. No such object: ask the owner, never invent proof.
 
 Check: a new picture. The one idea is the first thing seen, and the phone page is not longer than before.
 
@@ -44,7 +43,7 @@ Check: a new picture. The one idea is the first thing seen, and the phone page i
 | The title is `heading-xl` or a display style, and nothing beside it competes | The script prints the title, the next largest text and their ratio. Near 1: name the reason (a price may be as large), or repair it |
 | Lines break where the sense breaks, and stress in the title covers a whole phrase | Read the title aloud line by line, in both languages, at both widths. A break that is right at 1280 px can cost a line at 390 px |
 | What belongs together stands together: a note under its heading, a total at its rows | House rule: the gap around a group is at least twice the gap inside it, because equal gaps show no groups |
-| One start edge, and text to read no wider than `--container-prose` | Headline, text and button of a section begin on one vertical line, at 1280 px too |
+| One start edge and one end edge, and text to read no wider than `--container-prose`, in Arabic `--container-prose-ar` | Headline, text and button of a section begin on one vertical line, at 1280 px too. The header belongs to it: its first and last word stand on the edges of the content, also when a button has inner space |
 | Numbers in rows use `.ak-num`, amounts have the format of the language, the total is at least as strong as its rows | Units stand under units, looked at in both languages |
 
 ## 4. Colour, light and pictures (color-system-design)
@@ -64,7 +63,7 @@ Names, times and distances come from `design/ak-default/foundations/05-motion.md
 
 ## 6. The still page says the same (accessible-motion)
 
-With reduced motion nothing travels and nothing is missing; short fades of colour may stay. Nothing repeats without end except a sign of loading. The script checks both, and its pictures are taken with reduced motion: content missing there is content lost.
+With reduced motion nothing travels and nothing is missing; short fades of colour may stay. Nothing repeats without end except a sign of loading. The script takes its pictures with reduced motion: content missing there is content lost. It finds CSS and Web Animations, and what a script of the page moves while the page stands still. It does not see what moves only during the scroll or every few seconds: turn reduced motion on, scroll once through the page, wait ten seconds, and look.
 
 ## 7. The Arabic page is an original
 
@@ -72,9 +71,9 @@ Look at it as if there were no English page. The title is written for Arabic (sk
 
 ## 8. Measure again, then let someone else look
 
-Run the script of step 1 with the folder `after`, until it exits with 0, and open every picture. Exit code 0 says only that nothing countable is wrong.
+Run the script of step 1 with the folder `after`, until it exits with 0, or with 2 when you have looked at each NOT CHECKED line yourself, in light and dark, and name it in the hand over. Open every picture: exit code 0 says only that nothing countable is wrong.
 
-Then give a fresh agent (`ds-design-auditor`, or a person) the pictures in two folders named `A` and `B`, not saying which is newer, with the one idea and this list, to be answered yes or no with the place:
+Then give a fresh agent (`ds-design-auditor`, or a person) the pictures in two folders named `A` and `B`, not saying which is newer, with the one idea, the facts of step 1 and this list, to be answered yes or no with the place:
 
 1. The one idea is what you see first.
 2. With the logo covered, the first screen could not belong to a competitor.
@@ -82,16 +81,17 @@ Then give a fresh agent (`ds-design-auditor`, or a person) the pictures in two f
 4. Nothing is cut, crowded or alone on a line, at 390 px too.
 5. The Arabic page does not read or look like a translation.
 6. The dark page has depth of its own, and all forced states are finished.
+7. Every fact and promise in `after` is on the list of step 1 or confirmed by the owner, and each one that is gone is named as removed.
 
-**Blockers:** anything the script lists; a missing focus ring; a page made for one action whose button is not on the first phone screen; an invented fact or proof. Pass (house rule): no blocker, at most one "no", and `after` is the one picked. One round of repair for what failed, then show the owner and stop.
+**Blockers:** a REPAIR line; a NOT CHECKED line that nobody looked at; a missing focus ring; a page made for one action whose button is not on the first phone screen; an invented fact or proof. Pass (house rule): no blocker, at most one "no", and `after` is the one picked. One round of repair for what failed, then show the owner and stop.
 
 ## Hand over
 
 ```
 Idea: <five words>
-Removed: <one line>. Added: <the one real object, or nothing>
-Script: before <n> to repair, after <n>
-Second look: <n> of 6, blockers <none or which>, picked <before or after>, by <who>
+Removed: <one line, each lost fact by name>. Added: <the one real object, or nothing>
+Script: before <n> to repair, after <n>. Not checked by it, looked at by eye: <each line, and what you saw>
+Second look: <n> of 7, blockers <none or which>, picked <before or after>, by <who>
 Pictures: <folders>. Not real or not checked: <..>
 Gaps in the design system: <list or none>
 ```
