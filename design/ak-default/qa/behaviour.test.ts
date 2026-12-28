@@ -1844,4 +1844,88 @@ for (const card of ['NotificationCentre', 'StickyActionBar', 'TabBar', 'TopNav']
   await p.close();
 }
 
+// ── BL-002: while the typed quantity is out of range, the field, the total, the message and what a screen reader hears tell one story:
+//    the last number before the field was touched is the one that counts
+for (const lang of ['en', 'ar']) {
+  const p = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateCart', 'preview.html')}`);
+  await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const at = p.locator(`.pv-panel[lang="${lang}"]`), line = at.locator('[data-com-line]').nth(2), field = line.locator('[role="spinbutton"]'), error = line.locator('.ak-field__error');
+  const digits = async (l: any) => (await l.innerText()).replace(/[^0-9.]/g, '');
+  const state = async () => ({ value: await field.inputValue(), now: await field.getAttribute('aria-valuenow'), heard: await field.getAttribute('aria-valuetext'), bad: (await field.getAttribute('aria-invalid')) === 'true',
+    error: await error.isVisible(), total: await digits(at.locator('.ak-actionbar [data-com-total]')), amount: await digits(line.locator('[data-com-amount]')), said: (await at.locator('[data-com-said]').textContent())!.replace(/[^0-9.]/g, '') });
+  const type = async (text: string) => { await field.focus(); await field.press('Control+a'); await field.pressSequentially(text); };
+  await type('25'); const typing = await state();
+  check('BL-002', `${lang}: 25 typed key by key leaves the total at the number before, and the spoken value is what the field shows`,
+    typing.value === '25' && typing.now === '1' && typing.total === '949.50' && typing.amount === '150' && typing.heard === '25' && !typing.error && typing.said.includes('949.50'), typing);
+  await field.press('Tab'); const left = await state();
+  check('BL-002', `${lang}: after the field is left the message stands, and the total still counts the number before`, left.value === '25' && left.now === '1' && left.total === '949.50' && left.bad && left.error && left.heard === '25', left);
+  await type('26'); const other = await state();
+  check('BL-002', `${lang}: another number out of range is heard as it stands, and the message waits until the field is left`, other.value === '26' && other.heard === '26' && other.total === '949.50' && !other.error, other);
+  await field.press('Backspace'); const fixed = await state();
+  check('BL-002', `${lang}: a correction takes the message away and counts at once`, fixed.value === '2' && fixed.now === '2' && fixed.total === '1104.75' && fixed.amount === '300' && !fixed.bad && !fixed.error && fixed.heard === null, fixed);
+  await field.pressSequentially('5'); await field.press('Tab'); const again = await state();
+  check('BL-002', `${lang}: the same wrong number typed again is marked again, and the total counts the number before`, again.value === '25' && again.now === '1' && again.total === '949.50' && again.bad && again.error, again);
+  await type('4'); await field.press('Tab'); await type('25'); const kept = await state();
+  await field.press('ArrowUp'); const stepped = await state();
+  check('BL-002', `${lang}: after a number was accepted it is the one that stays, and a step starts from it`, kept.total === '1415.25' && kept.now === '4' && stepped.value === '5' && stepped.total === '1570.50' && !stepped.bad && stepped.heard === null, { kept, stepped });
+  await type('10'); const ten = await state();
+  check('BL-002', `${lang}: a number whose first digit is valid too counts when it is whole`, ten.value === '10' && ten.now === '10' && !ten.bad && ten.amount === '1,500'.replace(',', ''), ten);
+  await p.close();
+}
+
+// ── BL-106: rows that the product adds after it has ended the loading, in the same step, are news: one announcement
+for (const lang of ['en', 'ar']) {
+  const run = async (how: 'one' | 'two' | 'drawn again' | 'moved') => {
+    const p = await browser.newPage();
+    await p.setContent(read('components/NotificationCentre/preview.html').replace(/<li class="ak-notice"[\s\S]*?<\/li>/g, ''));
+    const got = await p.evaluate(async ([lang, how]: string[]) => {
+      const root = document.querySelector(`.pv-panel[lang="${lang}"] [data-ak-variant="bell"]`)!, body = root.querySelector('.ak-notices__body')!, list = body.querySelector('ul')!, live = root.querySelector('[data-ak-notices-live]')!;
+      const row = (id: string, title: string) => `<li class="ak-notice" data-id="${id}" data-unread><div class="ak-notice__text"><p class="ak-notice__title"><a href="#">${title}</a></p></div></li>`;
+      const later = () => new Promise((done) => setTimeout(done, 20));
+      const said: string[] = []; new MutationObserver(() => { if (live.textContent) said.push(live.textContent); }).observe(live, { childList: true });
+      body.setAttribute('aria-busy', 'true'); await later();
+      list.innerHTML = row('a', 'First') + row('b', 'Second');
+      body.removeAttribute('aria-busy');
+      if (how === 'one' || how === 'two') list.insertAdjacentHTML('afterbegin', row('c', 'Third'));
+      if (how === 'two') list.insertAdjacentHTML('afterbegin', row('d', 'Fourth'));
+      if (how === 'drawn again') list.innerHTML = row('a', 'First') + row('b', 'Second');
+      if (how === 'moved') list.prepend(list.lastElementChild!);
+      await later();
+      return { badge: root.querySelector('.ak-bell__count')!.textContent, said };
+    }, [lang, how]);
+    await p.close(); return got; };
+  const one = await run('one');
+  check('BL-106', `${lang}: a row added after the end of loading, in the same step, is announced once, and the number counts it`, one.badge === '3' && one.said.length === 1 && one.said[0].includes('Third') && !one.said[0].includes('First'), one);
+  const two = await run('two');
+  check('BL-106', `${lang}: two such rows are one announcement that says 2`, two.badge === '4' && two.said.length === 1 && two.said[0].includes('2') && !two.said[0].includes('Third'), two);
+  for (const how of ['drawn again', 'moved'] as const) { const got = await run(how);
+    check('BL-106', `${lang}: the loaded rows ${how} after the end of loading stay silent`, got.badge === '2' && got.said.length === 0, got); }
+}
+
+// ── BL-107: on a phone the assistant page follows a finished answer only while the reader follows the newest one
+for (const lang of ['en', 'ar'] as const) {
+  const run = async (how: 'earlier link' | 'near link' | 'scrolled up' | 'scrolled up, blurred' | 'at the end') => {
+    const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateAssistant', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+    await p.evaluate(([lang, long]: [string, boolean]) => { const shell = document.querySelector(`.pv-panel[lang="${lang}"] [data-ak-component]`)!; document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.body.className = ''; document.body.style.margin = '0'; document.body.replaceChildren(shell);
+      const log = shell.querySelector('[data-log]')!; log.querySelector('[aria-busy="true"]')!.remove(); (shell.querySelector('[data-stop]') as HTMLElement).hidden = true; (shell.querySelector('[data-send]') as HTMLElement).hidden = false;
+      const old = [...log.children]; if (long) for (let i = 0; i < 4; i++) log.append(...old.map((m) => m.cloneNode(true))); }, [lang, how !== 'near link'] as [string, boolean]);
+    await p.locator('textarea').fill(lang === 'ar' ? 'ما الذي يستحق الرد غدًا؟' : 'What is due tomorrow?'); await p.locator('textarea').press('Enter');
+    await p.evaluate((how: string) => { const links = document.querySelectorAll<HTMLElement>('[data-log] .ak-msg:not([aria-busy]) a');
+      if (how === 'earlier link') links[0].focus();
+      if (how === 'near link') links[links.length - 1].focus();
+      if (how.startsWith('scrolled up')) { if (how.endsWith('blurred')) (document.activeElement as HTMLElement).blur(); scrollTo(0, 0); } }, how);
+    const look = () => p.evaluate(() => { const a = document.activeElement as HTMLElement, r = a.getBoundingClientRect(), last = document.querySelector('[data-log] > .ak-msg:last-child')!.getBoundingClientRect(), form = document.querySelector('.ak-chat__composer')!.getBoundingClientRect();
+      return { y: Math.round(scrollY), focus: a.tagName, name: a.textContent!.trim().slice(0, 40), top: Math.round(r.top), bottom: Math.round(r.bottom), form: Math.round(form.top), last: Math.round(last.bottom) }; });
+    const before = await look(), pending = await p.locator('[aria-busy="true"]').count();
+    await p.locator('[aria-busy="true"]').waitFor({ state: 'detached', timeout: 5000 });
+    const after = await look(); await p.close(); return { before, after, pending }; };
+  for (const how of ['earlier link', 'near link'] as const) { const { before, after, pending } = await run(how);
+    check('BL-107', `${lang}: focus on a link (${how}) when the answer ends: the link keeps the focus and stays in sight`, pending === 1 && after.focus === 'A' && after.name === before.name && after.top >= 0 && after.bottom <= after.form + 1 && after.y === before.y, { before, after }); }
+  for (const how of ['scrolled up', 'scrolled up, blurred'] as const) { const { before, after, pending } = await run(how);
+    check('BL-107', `${lang}: a reader who ${how} stays where they are when the answer ends`, pending === 1 && before.y === 0 && after.y === 0, { before, after }); }
+  const end = await run('at the end');
+  check('BL-107', `${lang}: a reader at the end is taken along to the finished answer`, end.pending === 1 && end.after.y > end.before.y && end.after.last <= end.after.form + 1 && end.after.focus === 'TEXTAREA', end);
+}
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

@@ -50,8 +50,12 @@ document.querySelectorAll('[data-ak-component="TemplateAssistant"]').forEach(fun
   }
   function answer(message, question) {
     var found = Array.prototype.find.call(page.querySelectorAll('[data-reply]'), function (t) { return t.dataset.reply === question; });
+    // the reader follows the answer while its end is in sight above the message box and the focus is not on something else in the log
+    var end = message.getBoundingClientRect().bottom, at = document.activeElement;
+    var follows = end > 0 && end <= form.getBoundingClientRect().top + 1 && !(log.contains(at) && !message.contains(at));
     fill(message, found || $('[data-reply-other]'));
-    finish(message); writing = null; busy(false); said.textContent = said.dataset.retried; reveal(message);
+    finish(message); writing = null; busy(false); said.textContent = said.dataset.retried;
+    if (follows) reveal(message);
   }
   stop.addEventListener('click', function () {
     clearTimeout(timer);
@@ -73,7 +77,8 @@ document.querySelectorAll('[data-ak-component="TemplateAssistant"]').forEach(fun
     log.append(question, writing);
     var reply = writing;
     field.value = ''; said.textContent = ''; busy(true); stop.focus(); reveal(reply);
-    timer = setTimeout(function () { var had = document.activeElement === stop; answer(reply, text); if (had) field.focus(); }, 1500);
+    // the focus leaves the hidden Stop button for the message box without moving the page
+    timer = setTimeout(function () { var had = document.activeElement === stop; answer(reply, text); if (had) field.focus({ preventScroll: true }); }, 1500);
   });
   field.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!send.hidden) form.requestSubmit(); }

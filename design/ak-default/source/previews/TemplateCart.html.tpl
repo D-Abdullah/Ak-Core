@@ -132,6 +132,8 @@ document.querySelectorAll('[data-com-cart]').forEach(function (cart) {
     if (bad) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-valuetext', input.value); }
     else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-valuetext'); }
   }
+  // the last number the reader has finished: while the field holds no number of the range, this one is counted again
+  cart.querySelectorAll('[role="spinbutton"]').forEach(function (input) { input.kept = Number(input.getAttribute('aria-valuenow')); });
   function count(input, value) {
     var changed = value !== Number(input.getAttribute('aria-valuenow'));
     input.setAttribute('aria-valuenow', value);
@@ -143,7 +145,7 @@ document.querySelectorAll('[data-com-cart]').forEach(function (cart) {
   // a number from the buttons or the keys is kept inside the range and replaces whatever was typed
   function choose(input, value) {
     value = Math.min(limit(input, 'max'), Math.max(limit(input, 'min'), value));
-    input.value = value; mark(input, false); count(input, value);
+    input.value = input.kept = value; mark(input, false); count(input, value);
   }
   cart.addEventListener('click', function (e) {
     var button = e.target.closest('button');
@@ -170,11 +172,15 @@ document.querySelectorAll('[data-com-cart]').forEach(function (cart) {
     if (next === undefined) return;
     e.preventDefault(); choose(input, next);
   });
-  // while typing, a valid number counts at once; the message waits until the field is left, so that half a number is not an error
+  // while typing, a valid number counts at once; the message waits until the field is left, so that half a number is not an error.
+  // Text that is no number of the range counts nothing: the total goes back to the finished number, so "25" never leaves the price of "2" behind
   cart.addEventListener('input', function (e) {
     var input = e.target;
-    if (input.getAttribute('role') !== 'spinbutton' || !valid(input)) return;
-    mark(input, false); count(input, Number(typed(input)));
+    if (input.getAttribute('role') !== 'spinbutton') return;
+    if (valid(input)) { mark(input, false); count(input, Number(typed(input))); return; }
+    count(input, input.kept);
+    // a screen reader hears what the field shows, not the number that is counted
+    input.setAttribute('aria-valuetext', input.value);
   });
   // a value that is no number of the range stays as typed, is marked, and is not counted
   cart.addEventListener('change', function (e) {
@@ -182,6 +188,10 @@ document.querySelectorAll('[data-com-cart]').forEach(function (cart) {
     if (input.getAttribute('role') !== 'spinbutton') return;
     input.value = typed(input);
     if (valid(input)) choose(input, Number(input.value)); else mark(input, true);
+  });
+  // the browser sends no change when the field is left with the same text as last time, so the message is put back here
+  cart.addEventListener('focusout', function (e) {
+    if (e.target.getAttribute('role') === 'spinbutton' && !valid(e.target)) mark(e.target, true);
   });
 });
 </script>
