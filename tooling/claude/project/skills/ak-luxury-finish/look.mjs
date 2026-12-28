@@ -131,14 +131,22 @@ async function open(lang, width, options = {}) {
   await context.addInitScript((l) => { try { localStorage.setItem('language', l); } catch { /* a page without storage */ } }, lang);
   await context.addInitScript(prepare, SIGNS);
   const page = await context.newPage();
-  const answer = await page.goto(asked, { waitUntil: 'load' }).catch((error) => stop(`the page did not open: ${error.message.split('\n')[0]}`));
+  const broken = (error) => stop(`the page did not open: ${error.message.split('\n')[0]}`);
+  const answer = await page.goto(asked, { waitUntil: 'load' }).catch(broken);
   if (answer && !answer.ok()) stop(`the page answered ${answer.status()}: ${page.url()}`);
   await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {
     if (!noisy.has(lang)) console.log(`${lang}: the page keeps asking its server for more; looked at 5 s after it had loaded`);
     noisy.add(lang);
   });
   stay(page, asked);
-  await page.evaluate(() => document.fonts.ready);
+  // A face with "font-display: optional" is not used on a first visit when it comes late. The second load has it at hand.
+  const late = await page.evaluate(() => document.fonts.ready.then((all) => [...all].some((f) => f.display === 'optional' && f.status === 'loaded')));
+  if (late) {
+    await page.reload({ waitUntil: 'load' }).catch(broken);
+    await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
+    stay(page, asked);
+    await page.evaluate(() => document.fonts.ready);
+  }
   const html = await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir]);
   if (html[0].slice(0, 2) !== lang || (lang === 'ar') !== (html[1] === 'rtl')) stop(`${page.url()} says lang="${html[0]}" dir="${html[1]}", but ${lang} was asked for`);
   return page;

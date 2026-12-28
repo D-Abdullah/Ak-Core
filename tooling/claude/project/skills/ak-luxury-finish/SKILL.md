@@ -20,7 +20,7 @@ It takes the pictures (Arabic and English, 390 and 1280 px, light and dark) and 
 
 Exit code 0: everything countable was checked, nothing to repair. Exit code 1: something to repair, listed as REPAIR; NOT CHECKED lines may stand beside it. Exit code 2: nothing to repair was found, but something could not be checked, listed as NOT CHECKED, also a contrast that could not be measured. Never a pass.
 
-Open the pictures, Arabic first. The display faces load as `optional`, so one picture may show a fallback face in their place: take that picture again before you judge it. Write down:
+Open the pictures, Arabic first. They show the display face, which a first visit on a slow line does not get (`font-display: optional`). Write down:
 - every fact and every promise of the page, in both languages: the list that step 8 is checked against
 - what the eye meets first, second and third (all equally loud: that is the first fault), and the **one idea** of the page in about five words, such as "the estimate, in writing". What does not serve it goes
 - one thing on the first screen that belongs to this product alone. None: see the end of step 2
