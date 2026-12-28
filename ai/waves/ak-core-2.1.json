@@ -980,7 +980,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` finds no fault in this skill.",
       "done": "it passes the rules for every skill.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T43",
