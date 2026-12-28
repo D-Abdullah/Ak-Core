@@ -350,7 +350,21 @@ export async function inspect(folder, { restore = [], settled = [] } = {}) {
   const text = noteText(note, head, version, r.open);
   r.noteWrite = text === note.text ? undefined : [NOTE, { data: Buffer.from(text), executable: noteFile.executable }, idOf(noteFile, project.modes)];
   r.writes = [...r.update, ...r.add, ...(r.noteWrite ? [r.noteWrite] : [])];
-  r.uncommitted = project.inGit ? uncommitted(root, r.writes, tracked) : [];
+  // Everything that the update has to do with, each with "a file stands there now". The owner block writes as well.
+  const involved = [
+    ...r.writes.map(([rel, , now]) => [rel, now !== null]), ...r.block.map((b) => [b.rel, b.now !== null]),
+    ...r.conflicts.map((c) => [c.rel, c.now.kind === 'file']), ...r.removed.map((m) => [m.rel, true]),
+  ];
+  const changed = project.inGit ? notCommitted(root) : [];
+  // With nothing to write and no owner block, there is nothing to refuse.
+  r.uncommitted = project.inGit && (r.writes.length || r.block.length) ? inTheWay(involved, changed, tracked) : [];
+  // What holds the new version already is not named: it may be what a run that stopped has written.
+  r.aside = changed.filter((rel) => {
+    if (r.uncommitted.includes(rel)) return false;
+    const ours = next.get(rel);
+    const now = ours && lookup(root, rel, dirs);
+    return !(now && now.kind === 'file' && same(now, ours));
+  }).sort();
   r.notWritable = notWritable(root, r.writes.map(([rel]) => rel));
   return r;
 }
@@ -389,13 +403,26 @@ function hasBullmq5(file) {
   } catch { return false; }
 }
 
-/** The files to be written that stand on disk and that Git does not hold as they are now, ignored ones included. */
-function uncommitted(root, writes, tracked) {
+/** The paths of the project that differ from its last commit, staged or not, new ones included, ignored ones not. */
+function notCommitted(root) {
   const prefix = git(root, 'rev-parse', '--show-prefix').out.replace(/\n$/, '');
   const r = git(root, 'status', '--porcelain=v1', '-z', '--untracked-files=all', '--no-renames', '--', '.');
   if (r.status !== 0) throw new Stop(`Git cannot say what is not committed in the project: ${r.err}`);
-  const changed = new Set(r.out.split('\0').filter(Boolean).map((l) => l.slice(3 + prefix.length)));
-  return writes.filter(([rel, , now]) => changed.has(rel) || (now !== null && !tracked.has(rel))).map(([rel]) => rel);
+  return [...new Set(r.out.split('\0').filter(Boolean).map((l) => l.slice(3 + prefix.length).replace(/\/$/, '')))];
+}
+
+/** What is not committed at, above or below a path of the update, and each of its files that Git ignores. */
+function inTheWay(involved, changed, tracked) {
+  const found = new Set();
+  for (const [rel, onDisk] of involved) {
+    if (onDisk && !tracked.has(rel)) found.add(rel);
+    const b = fold(rel);
+    for (const path of changed) {
+      const a = fold(path);
+      if (a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`)) found.add(path);
+    }
+  }
+  return [...found].sort();
 }
 
 // ---- the owner block

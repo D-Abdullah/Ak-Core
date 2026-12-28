@@ -423,6 +423,74 @@ export function planCopy(...a) { const p = realPlan(...a); p.targets.set('../cli
   });
 });
 
+describe('uncommitted work in a file that the update has to do with', () => {
+  /** --apply ends with 2, names exactly these files and writes nothing. */
+  const names = (root, rels, ...args) => {
+    const before = snapshot(root);
+    const r = apply(root, ...args);
+    untouched(root, r, /^Nothing was written\.\n[^\n]*not committed/)(before);
+    assert.deepEqual(r.stderr.trim().split('\n').slice(2).map((l) => l.trim()), rels);
+  };
+  /** A project with committed work of both sides in docs/both.md, then `then` as work that is not committed. */
+  const dirty = (then) => { const root = project((p) => put(p, 'docs/both.md', 'team\n')); then(root); return root; };
+
+  for (const [what, then, rel] of [
+    ['a change in a file in conflict', (p) => put(p, 'docs/both.md', 'team, half done\n'), 'docs/both.md'],
+    ['a staged change in a file in conflict', (p) => { put(p, 'docs/both.md', 'team, staged\n'); git(p, 'add', 'docs/both.md'); }, 'docs/both.md'],
+    ['a removed file in conflict', (p) => fs.rmSync(path.join(p, 'docs/both.md')), 'docs/both.md'],
+    ['a removed file that the update would change', (p) => fs.rmSync(path.join(p, 'docs/update.md')), 'docs/update.md'],
+    ['an untracked file where the update adds one', (p) => put(p, 'docs/new.md', 'team\n'), 'docs/new.md'],
+    ['an untracked folder where the update adds a file', (p) => put(p, 'docs/new.md/x.md', 'team\n'), 'docs/new.md/x.md'],
+    ['an untracked file where the update needs a folder', (p) => put(p, 'docs/deep', 'team\n'), 'docs/deep'],
+    ['a change in a file that AK-Core removed', (p) => put(p, 'docs/dropped.md', 'team\n'), 'docs/dropped.md'],
+    ['a change in a file of the owner block', (p) => put(p, SETTINGS, json({ ...settings1, model: 'team' })), SETTINGS],
+  ]) {
+    test(`--apply refuses and names ${what}`, () => {
+      const root = dirty(then);
+      const r = run(root);
+      assert.ok(r.stdout.includes(`--apply refuses until Git holds these as they are:\n  ${rel}\n`), r.all);
+      names(root, [rel]);
+    });
+  }
+
+  test('work in files that the update leaves alone does not stop it, and is named', () => {
+    const root = project((p) => put(p, 'docs/mine.md', 'mine\n'));
+    put(root, 'docs/mine.md', 'mine, half done\n');
+    put(root, 'docs/own.md', 'own\n');
+    git(root, 'rm', '-q', 'docs/gone.md');
+    const list = /\nNOT COMMITTED, and not written by this run[^\n]*\n {2}docs\/gone\.md\n {2}docs\/mine\.md\n {2}docs\/own\.md\n/;
+    assert.match(run(root).stdout, list);
+    const r = apply(root);
+    status(r, 0);
+    assert.match(r.stdout, list);
+    assert.equal(read(root, 'docs/mine.md'), 'mine, half done\n');
+    assert.ok(!there(root, 'docs/gone.md'));
+  });
+
+  test('a second start does not name what the first one wrote before it stopped, and does name later work', () => {
+    const stopped = () => {
+      const root = project();
+      status(runWith("fs.renameSync = (...a) => { if (a[1].endsWith('CHANGES-FROM-AK-CORE.md')) throw new Error('stopped'); return real(...a); };", root, '--apply'), 1);
+      return root;
+    };
+    const root = stopped();
+    const r = apply(root);
+    status(r, 0);
+    assert.doesNotMatch(r.stdout, /NOT COMMITTED/);
+    const other = stopped();
+    put(other, 'docs/update.md', 'update 2 and more\n');
+    names(other, ['docs/update.md']);
+  });
+
+  test('a later --apply that has only the owner block left refuses work in one of its files', () => {
+    const root = project();
+    status(apply(root), 0);
+    commit(root);
+    put(root, SETTINGS, json({ ...settings1, model: 'team' }));
+    names(root, [SETTINGS]);
+  });
+});
+
 describe('a failure in the middle', () => {
   test('names what was written and what was not, and a second run does the rest', () => {
     const root = project();
