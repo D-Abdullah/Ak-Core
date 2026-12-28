@@ -269,12 +269,16 @@ if [[ -n "$AK_MUTANT" ]]; then
   cp "$W/mutated" "$f"
   case "$f" in *.sh) bash -n "$f" || exit 2 ;; *) node --check "$f" || exit 2 ;; esac
 fi
-git -C "$W/src" add -A && git -C "$W/src" commit -q -m "test: the release folder" || exit 2
+git -C "$W/src" add -A && git -C "$W/src" commit -q --allow-empty -m "test: the release folder" || exit 2 # empty when HEAD holds it already
 PRE="$(git -C "$W/src" rev-parse HEAD)" # before the approvals: main of GitHub before the merge
 DS="$W/src/design/ak-default"
 sed -i -e "s/^export const VERSION: string = '[^']*'/export const VERSION: string = '2.0.1'/" \
   -e "s/^export const LAST_RELEASE = {[^}]*}/export const LAST_RELEASE = { version: '2.0.1', date: '2027-01-02', decision: 'PD-900' }/" \
   -e "s/^export const RELEASE_STATUS: string = '[^']*'/export const RELEASE_STATUS: string = 'APPROVED by the owner 2027-01-02 (PD-900)'/" "$DS/source/tokens/release.ts"
+# What HEAD may hold of the real release already (rows, the entry of the change list, the QA section) is taken out, so that each is there once.
+sed -i -e '/The release of AK Default 2\.0\.1 is approved/d' -e '/The release of AK-Core 2\.1\.0 is approved/d' "$W/src/ai/DECISIONS.md"
+awk '/^## \[/ { skip = index($0, "## [2.1.0]") == 1 } !skip' "$W/src/CHANGELOG.md" > "$W/changes" && cp "$W/changes" "$W/src/CHANGELOG.md" || exit 2
+awk '/^## / { skip = index($0, "## 22. ") == 1 } !skip' "$DS/governance/qa-report.md" > "$W/report" && cp "$W/report" "$DS/governance/qa-report.md" || exit 2
 {
   echo '| PD-900 | 2027-01-02 | **The release of AK Default 2.0.1 is approved.** Row of the test. | test |'
   echo '| PD-901 | 2027-01-02 | **The release of AK-Core 2.1.0 is approved.** Row of the test. | test |'
@@ -313,7 +317,7 @@ for f in README.md STATUS.md design/README.md design/ak-default/README.md design
 done
 git -C "$W/src" add -A || exit 2
 (cd "$W/src" && bash tooling/validators/ds-checksums.sh) > "$W/sums.log" 2>&1 || { cat "$W/sums.log"; exit 2; }
-git -C "$W/src" add -A && git -C "$W/src" commit -q -m "test: the release commit" || exit 2
+git -C "$W/src" add -A && git -C "$W/src" commit -q --allow-empty -m "test: the release commit" || exit 2
 if wants copy; then # the copy cases need a copy that passes its own check
   if ! { node "$W/src/tooling/copy/make-copy.mjs" "$W/probe" && node "$W/src/tooling/copy/check-copy.mjs" "$W/probe"; } > "$W/probe.log" 2>&1; then
     echo "NOTE check-copy does not pass on a copy of this commit ($(tail -n 1 "$W/probe.log")): the copy cases run with a stand-in for check-copy"
@@ -609,7 +613,7 @@ check_cases() {
   variant; echo '| PD-902 | 2027-01-03 | The release of AK-Core 2.1.0 is approved. | test |' >> "$W/src/ai/DECISIONS.md"; seal; refused "two approval rows of AK-Core" 'must hold one row, not 2'
   variant; sed -i 's/\*\*The release of AK-Core 2\.1\.0 is approved\.\*\*/The release of AK-Core 2.1.0 is approved? No./' "$W/src/ai/DECISIONS.md"; seal; refused "an approval that is a question" 'must hold one row, not 0'
   variant; sed -i '/^| PD-900 |/d' "$W/src/ai/DECISIONS.md"; seal; refused "no approval row of the design system" 'has no such row'
-  variant; git -C "$W/src" checkout -q "$PRE" -- "$ds/source/tokens/release.ts"; seal; refused "the design system is still at 2.0.0" 'the release commit of the design system is missing'
+  variant; sed -i -e "/^export const \(VERSION\|LAST_RELEASE\)/ s/2\.0\.1/2.0.0/" "$W/src/$ds/source/tokens/release.ts"; seal; refused "the design system is still at 2.0.0" 'the release commit of the design system is missing'
   variant; echo 0.0.0 > "$W/src/VERSION"; seal; refused "VERSION is another" 'VERSION of the release commit says'
   variant; sed -i 's/^## \[2\.1\.0\] — 2027-01-02/## [2.1.0] — 2027-01-03/' "$W/src/CHANGELOG.md"; seal; refused "another date in the change list (BL-115)" 'must carry the date of its approval row'
   variant; sed -i 's/^## \[2\.1\.0\].*/## [Unreleased]/' "$W/src/CHANGELOG.md"; seal; refused "no heading in the change list" 'must hold one heading'
