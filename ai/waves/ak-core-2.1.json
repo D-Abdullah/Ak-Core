@@ -745,7 +745,7 @@
       "effort": "H",
       "check": "`shellcheck` on the four scripts finds nothing new; a search for `disableBypassPermissionsMode` finds only the test that forbids it.",
       "done": "both reviewers have no blocker, and the setup tests stand in the owner block, because only the owner runs that suite.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T33",

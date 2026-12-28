@@ -475,7 +475,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: a reader without knowledge of AK-Core names the first step from the guide alone.
 
 ### T32 The setup script leaves the owner's permission mode alone
-- status: planned
+- status: running
 - needs: T18
 - by: agent, sonnet high; two separate reviewers
 - files: `tooling/claude/global/settings.baseline.json`, `tooling/install-agent-setup.sh`, `tooling/update-agent-setup.sh`, `tooling/validators/check-agent-setup.sh`, `tooling/tests/test-update-agent-setup.sh`
