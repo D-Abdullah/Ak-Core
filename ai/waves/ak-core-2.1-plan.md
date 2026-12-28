@@ -131,7 +131,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 ## Tasks
 
 ### T1 Record the order and prepare the branch
-- status: planned
+- status: done
 - needs: none
 - by: orchestrator
 - files: `docs/change-requests/CR-053-skills-and-setup.md`, `docs/change-requests/INDEX.md`, `ai/DECISIONS.md`, `ai/waves/ak-core-2.1-plan.md`, `ai/waves/ak-core-2.1.json`, `ai/HANDOFF.md`
@@ -142,7 +142,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: that search was clean and the first commit is pushed on the branch.
 
 ### T2 Scripts for copies, coverage and all checks
-- status: planned
+- status: running
 - needs: T1
 - by: agent, sonnet medium
 - files: `tooling/skills/` (new)
@@ -153,7 +153,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: 245 IDs are placed once each.
 
 ### T3 Test how quiet skills behave
-- status: planned
+- status: running
 - needs: T1
 - by: agent, strongest model, high
 - files: `docs/standards/skills-loading.md` (new)
@@ -164,7 +164,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: every point has a tested answer, or the fallback of the risk list is chosen and written down.
 
 ### T4 Comparison with and without a skill
-- status: planned
+- status: running
 - needs: T1
 - by: agent, sonnet medium
 - files: `tooling/evals/`
@@ -417,7 +417,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: each run has a stored result and the payment part is named as not run.
 
 ### T27 Close the four security alerts
-- status: planned
+- status: running
 - needs: T1
 - by: agent, sonnet medium
 - files: `tooling/copy/skeleton/pnpm-lock.yaml`, `design/ak-default/platforms/expo/package-lock.json`

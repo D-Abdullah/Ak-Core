@@ -23,7 +23,7 @@
       "effort": "M",
       "check": "`node tooling/waves/check-graph.mjs ai/waves/ak-core-2.1.json --ready` prints `GRAPH OK`; `node tooling/validators/check-language.mjs` exits 0; before the first push, a search for the name of any client in the new files and commit messages finds nothing. The names to search for stand in `~/.claude/plans/private-notes-backup.md` on the laptop and are never written into a file of the repository.",
       "done": "that search was clean and the first commit is pushed on the branch.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T2",
@@ -43,7 +43,7 @@
       "effort": "M",
       "check": "`node --test tooling/skills/` passes, with one case where a removed ID makes it fail; `node tooling/skills/coverage.mjs --planned` exits 0.",
       "done": "245 IDs are placed once each.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T3",
@@ -63,7 +63,7 @@
       "effort": "H",
       "check": "`claude --version` and the stored answers of each test run stand in the document, each point with yes or no.",
       "done": "every point has a tested answer, or the fallback of the risk list is chosen and written down.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T4",
@@ -83,7 +83,7 @@
       "effort": "M",
       "check": "`node --test tooling/evals/` passes; a compare run on `ak-copy-ar-en` saves two results.",
       "done": "one command gives both results and their cost.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T5",
@@ -608,7 +608,7 @@
       "effort": "M",
       "check": "`pnpm install --frozen-lockfile` and `npm ci` exit 0; `pnpm why cron-parser` shows the fixed version.",
       "done": "the fixed versions stand in both files; GitHub closes the alerts after the merge.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T28",
