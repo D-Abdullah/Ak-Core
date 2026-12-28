@@ -51,6 +51,8 @@ Only when no process of the older release runs any more; it would go on adding e
 
 ```sql
 -- Fills label_key in the rows from before the column, in steps, and can be started again at any time.
+-- An owner whom the row rules bind gets an error now, instead of "0 rows, all done".
+SET row_security = off;
 DO $$
 DECLARE
   filled bigint;
@@ -124,7 +126,7 @@ class CheckLabelKey1798600000001 implements MigrationInterface {
 Usual with a hosted database, and **invisible on your machine and in the tests**, where the owner is one. The row rules bind that owner too, so in `migrate` these stop with `query would be affected by row-level security policy`: a fill (`UPDATE`), and `VALIDATE` of a foreign key. Adding columns, `VALIDATE` of a `CHECK` and building indexes work.
 
 - By hand, as the owner, for each table that the change touches, the other table of a foreign key too: `ALTER TABLE pings NO FORCE ROW LEVEL SECURITY`. Then `migrate`, which forces the rules again at its end. In between only the owner sees all rows; the API and the worker stay bound. A script like the one above needs the same, and one more `migrate` after it.
-- **Never answer the message with `row_security = on`.** The fill then changes 0 rows and reports success, and `VALIDATE` marks a foreign key as valid although rows point at nothing. Both were seen.
+- **Never answer the message with `row_security = on`.** The fill then changes 0 rows, the count of empty rows says 0 too, and `VALIDATE` marks a foreign key as valid although rows point at nothing. Both were seen.
 
 ## Sources
 

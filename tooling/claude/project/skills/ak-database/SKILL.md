@@ -68,11 +68,11 @@ A refusal is read, never worked around: `[…] a new required column needs a def
 docker compose exec -T postgres sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < .claude/skills/ak-database/audit.sql
 ```
 
-It reads only the catalog. `FAULT` is corrected; `LOOK` needs a reason that somebody can say (one stands in the starting application: payments of a hold). Then by hand: which rule of the data model stands only in the code? What do two requests at the same moment do: is the row read with `one(where, true)` in the transaction that changes it? Before a new rule: count the rows that break it, as the owner of the tables, for all tenants.
+It reads only the catalog. `FAULT` is corrected; `LOOK` needs a reason that somebody can say (one stands in the starting application: payments of a hold). Then by hand: which rule of the data model stands only in the code? What do two requests at the same moment do: is the row read with `one(where, true)` in the transaction that changes it? Before a new rule: count the rows that break it for all tenants, as the owner and after `SET row_security = off`: an owner whom the row rules bind then gets an error, and not a false 0.
 
 ## data-migration-planning
 
-Moving data in from another system. One plan on paper first: source, who stops writing there and when, order of tables, what counts as the same record, what happens to rows that do not fit, the way back.
+Moving data in from another system. This part is a plan, not a tried script: rehearse it before you trust it. On paper first: source, who stops writing there and when, order of tables, what counts as the same record, what happens to rows that do not fit, the way back.
 
 1. Load into a schema of its own that the application cannot reach (`CREATE SCHEMA intake`, by hand in `psql`: the guard refuses it in a migration), all columns as `text`, with the ID of the old system.
 2. List what does not fit, with the reason, and give it to the owner. Nothing is dropped or repaired in silence. Usual with Arabic data: digits `٠-٩` are no number for PostgreSQL, invisible direction marks in phone numbers, one name in two spellings.

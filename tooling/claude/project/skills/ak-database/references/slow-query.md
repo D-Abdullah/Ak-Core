@@ -20,7 +20,7 @@ Measured on 400,000 rows, half of them of one tenant (PostgreSQL 18.7, 2026-12-2
 |---|---|
 | Compare without case | A column with the finished form (`email_key`), written by the code, and `=` on it. In a new table also `GENERATED ALWAYS AS (lower(email)) STORED`; without the word `STORED` it cannot have an index |
 | First letters | The same with `COLLATE "C"`, and `Between(key, key + '\u{10FFFF}')` through `tenantRows`; `Like` cannot use the index |
-| Letters in the middle, full text | Fine without an index while a tenant has some ten thousand rows: the index on `tenant_id` narrows it. More: a decision with the owner, for example a table with one row for each word |
+| Letters in the middle, full text | Fine without an index while a tenant has some ten thousand rows: the index on `tenant_id` narrows it (20,000 rows of one tenant among 400,000: 10 ms). More: a decision with the owner, for example a table with one row for each word |
 | A key inside `jsonb` | Its own column |
 | A closed list of states | `text` with a `CHECK`, no enum type |
 
