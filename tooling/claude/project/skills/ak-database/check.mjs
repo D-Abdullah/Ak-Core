@@ -20,17 +20,19 @@ const HERE = {
   'docs/07-data/README.md': 'tooling/copy/tree/docs/07-data/README.md',
 };
 for (const path of Object.keys(HERE)) MAY_BE_MISSING.add(path);
-// Files that a person of the project makes: the data model, and the record of a clean-up.
-MAY_BE_MISSING.add('docs/07-data/DATA-MODEL.md').add('libs/migration-cleanups.json');
+// Files that a person of the project makes: the data model, the record of a clean-up, and copies of two files of the skill.
+MAY_BE_MISSING.add('docs/07-data/DATA-MODEL.md').add('libs/migration-cleanups.json').add('scripts/app/schema-first.sh').add('infra/scripts/fill-label-key.sql');
 
-const FILES = ['SKILL.md', 'references/change-in-steps.md', 'references/slow-query.md', 'references/deletion.md', 'audit.sql', 'plan.sql'];
+const FILES = ['SKILL.md', 'references/change-in-steps.md', 'references/slow-query.md', 'references/deletion.md', 'audit.sql', 'plan.sql', 'fill.sql', 'schema-first.sh'];
 const MUST_SAY = {
-  'SKILL.md': ['Always stop for the owner', 'binds new and changed rows at once', 'as the application, not as `app`', 'Never take over what TypeORM would generate', 'to be confirmed by a professional', 'read, never worked around'],
-  'references/change-in-steps.md': ['Two releases', 'SET row_security = off;', 'Never answer the message with `row_security = on`', '--no-deps migrate', 'The way back'],
-  'references/slow-query.md': ['LEAKPROOF', 'Never fill or measure on real data', 'BYPASSRLS'],
-  'references/deletion.md': ['always stops for the owner', 'to be confirmed by a professional', 'A restore brings the deleted people back', "throw new Error('remove needs a condition')", 'Backups keep everything'],
-  'audit.sql': ['BEGIN TRANSACTION READ ONLY;', 'proleakproof'],
-  'plan.sql': ['SET LOCAL ROLE', 'ROLLBACK;'],
+  'SKILL.md': ['Always stop for the owner', 'binds new and changed rows at once', 'as the application, not as `app`', 'Never take over what TypeORM would generate', 'to be confirmed by a professional', 'read, never worked around', 'stops every insert', 'ON CONFLICT (tenant_id, old_id) DO NOTHING'],
+  'references/change-in-steps.md': ['Two releases', 'Never answer the message with `row_security = on`', 'schema-first.sh && docker compose up', 'The way back', 'ALTER COLUMN label DROP NOT NULL', 'One transaction, never single statements', 'ALTER TABLE orders FORCE ROW LEVEL SECURITY;\nALTER TABLE lines FORCE ROW LEVEL SECURITY;\nCOMMIT;'],
+  'references/slow-query.md': ['LEAKPROOF', 'Never fill or measure on real data', 'BYPASSRLS', '< .scratch/plan.sql', "sh -ec 'pg_dump"],
+  'references/deletion.md': ['always stops for the owner', 'to be confirmed by a professional', 'A restore brings the deleted people back', "every((key) => key === 'tenantId')", 'Backups keep everything', 'Never use the code of a rule for a list', '{ ...due(before), id: In(approved.slice(', 'not `@DeleteDateColumn`', 'SET LOCAL row_security = off;'],
+  'audit.sql': ['BEGIN TRANSACTION READ ONLY;', 'proleakproof', '[0:i.indnkeyatts - 1]', 'unnest(l.conkey, l.confkey)', 'pg_stat_progress_create_index'],
+  'plan.sql': ['BEGIN TRANSACTION READ ONLY;', 'SET LOCAL ROLE', 'ROLLBACK;'],
+  'fill.sql': ['SET row_security = off;', 'AND id > done', 'RAISE EXCEPTION'],
+  'schema-first.sh': ['set -euo pipefail', '--no-deps migrate ||', '= 201 ]', 'exit 1'],
 };
 
 function problems(texts) {
@@ -38,42 +40,89 @@ function problems(texts) {
   for (const [file, words] of Object.entries(MUST_SAY)) for (const word of words) if (!texts[file].includes(word)) found.push(`${file} no longer says: ${word}`);
   // No block that a person copies deletes data or a database, or takes the wall away.
   for (const [file, text] of Object.entries(texts)) {
-    for (const [, block] of text.matchAll(/```(?:bash|sql)\n([\s\S]*?)```/g)) {
+    const code = file.endsWith('.md') ? [...text.matchAll(/```(?:bash|sql)\n([\s\S]*?)```/g)].map((found) => found[1]) : [text];
+    for (const block of code) {
       if (/dropdb|--volumes|down -v|\bDROP\b|\bTRUNCATE\b|\bDELETE FROM\b|DISABLE ROW LEVEL/i.test(block)) found.push(`${file}: a block deletes data or opens the wall`);
     }
   }
   return found;
 }
 
+// What the skill says about the skeleton. Each fact is read from the code, never from a comment, with its exact value.
+const HOMES = {
+  compose: `${SKELETON}infra/docker/compose.local.yml`,
+  database: `${SKELETON}libs/kernel/backend/platform/src/database.ts`,
+  packages: `${SKELETON}libs/kernel/backend/platform/package.json`,
+};
+const withoutComments = (code) => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+const settings = (yaml) => yaml.replace(/^\s*#.*$/gm, '');
+/** The code of one exported function, up to the next blank line. */
+const body = (code, name) => new RegExp(`export const ${name} = [\\s\\S]*?(?=\\n\\s*\\n|$)`).exec(withoutComments(code))?.[0] ?? '';
+/** One service of the Compose file, without the others. */
+const service = (yaml, name) => new RegExp(`^  ${name}:\\n(?:(?: {4}.*)?\\n)*`, 'm').exec(settings(yaml))?.[0] ?? '';
+const FACTS = {
+  'PostgreSQL 18.7': (s) => /^ {4}image: postgres:18\.7-alpine/m.test(service(s.compose, 'postgres')),
+  'TypeORM 1.1.4': (s) => JSON.parse(s.packages).dependencies?.typeorm === '1.1.4',
+  'statements above 500 ms are logged': (s) => /^ {6}- log_min_duration_statement=500$/m.test(service(s.compose, 'postgres')),
+  'the log holds no value of a statement': (s) => /^ {6}- log_parameter_max_length=0$/m.test(service(s.compose, 'postgres')),
+  'the limit is 5 seconds': (s) => /^const TIMEOUT_MS = 5000;$/m.test(withoutComments(s.database)),
+  'a statement of the application has the limit': (s) => /\{[^}]*\bstatement_timeout: TIMEOUT_MS\b/.test(body(s.database, 'createDataSource')),
+  'a migration waits that long for a lock': (s) => /\{[^}]*\block_timeout: TIMEOUT_MS\b/.test(body(s.database, 'createMigrationSource')),
+  'a statement of a migration has no limit': (s) => body(s.database, 'createMigrationSource') !== '' && !body(s.database, 'createMigrationSource').includes('statement_timeout'),
+  'migrations run with row_security=off': (s) => /\boptions: '-c row_security=off'/.test(body(s.database, 'createMigrationSource')),
+  'tenantRows cannot delete yet': (s) => /^ {4}update:/m.test(withoutComments(s.database)) && !/^ {4}(?:remove|delete):/m.test(withoutComments(s.database)),
+  'the user of the application is app_runtime': (s) => /^ {4}PGUSER: \$\{POSTGRES_APP_USER:-app_runtime\}$/m.test(settings(s.compose)),
+};
+const untrue = (sources) => Object.keys(FACTS).filter((fact) => !FACTS[fact](sources));
+
 run('ak-database');
 const texts = Object.fromEntries(FILES.map((file) => [file, read(`${OWN}${file}`)]));
 const found = problems(texts);
 for (const path of Object.values(HERE)) if (!existsSync(new URL(path, repo))) found.push(`gone: ${path}`);
-
-// What the skill says about the skeleton is still so.
-const compose = read(`${SKELETON}infra/docker/compose.local.yml`);
-const database = read(`${SKELETON}libs/kernel/backend/platform/src/database.ts`);
-const facts = {
-  'PostgreSQL 18.7': compose.includes('image: postgres:18.7-'),
-  'TypeORM 1.1.4': read(`${SKELETON}libs/kernel/backend/platform/package.json`).includes('"typeorm": "1.1.4"'),
-  'statements above 500 ms are logged': compose.includes('log_min_duration_statement=500'),
-  '5 seconds for a statement and for a lock': database.includes('TIMEOUT_MS = 5000') && database.includes('lock_timeout: TIMEOUT_MS'),
-  'migrations run with row_security=off': database.includes('row_security=off'),
-  'tenantRows cannot delete yet': !/^ {4}remove:/m.test(database),
-  'the user of the application is app_runtime': compose.includes('POSTGRES_APP_USER:-app_runtime'),
-};
-for (const [fact, holds] of Object.entries(facts)) if (!holds) found.push(`no longer true in the skeleton: ${fact}`);
+const sources = Object.fromEntries(Object.entries(HOMES).map(([name, path]) => [name, read(path)]));
+for (const fact of untrue(sources)) found.push(`no longer true in the skeleton: ${fact}`);
 
 const change = (file, from, to) => ({ ...texts, [file]: texts[file].replaceAll(from, to) });
 const broken = {
-  'a fill that can report success for nothing': change('references/change-in-steps.md', 'SET row_security = off;', ''),
+  'a fill that can report success for nothing': change('fill.sql', 'SET row_security = off;', ''),
+  'a fill that never ends': change('fill.sql', 'AND id > done', ''),
   'a deletion without the owner': change('references/deletion.md', 'always stops for the owner', 'is done at once'),
-  'a remove without a condition': change('references/deletion.md', "throw new Error('remove needs a condition')", 'return 0'),
+  'a remove with the tenant alone': change('references/deletion.md', "Object.keys(where).every((key) => key === 'tenantId')", 'Object.keys(where).length === 0'),
+  'a list that takes what is due now': change('references/deletion.md', 'id: In(approved.slice(', 'other: In(approved.slice('),
+  'counts that say 0 for a bound role': change('references/deletion.md', 'SET LOCAL row_security = off;', ''),
+  'a plan that may write': change('plan.sql', 'BEGIN TRANSACTION READ ONLY;', 'BEGIN;'),
   'a plan that keeps its changes': change('plan.sql', 'ROLLBACK;', 'COMMIT;'),
   'a block that deletes a database': change('references/slow-query.md', 'createdb', 'dropdb'),
   'an audit that may write': change('audit.sql', 'BEGIN TRANSACTION READ ONLY;', 'BEGIN;'),
+  'an audit that counts INCLUDE columns': change('audit.sql', '[0:i.indnkeyatts - 1]', ''),
+  'rules lifted and not put back': change('references/change-in-steps.md', 'ALTER TABLE lines FORCE ROW LEVEL SECURITY;\n', ''),
+  'a script that goes on after an error': change('schema-first.sh', 'set -euo pipefail', 'set -u'),
 };
 for (const [label, text] of Object.entries(broken)) if (problems(text).length <= problems(texts).length) found.push(`a broken skill passed (${label})`);
+
+// The skeleton changed in one place: exactly the facts that this makes untrue are reported.
+const LOG = 'log_min_duration_statement=500';
+const swaps = [
+  ['PostgreSQL 18.7', 'compose', 'image: postgres:18.7-', 'image: postgres:19.0-'],
+  ['TypeORM 1.1.4', 'packages', '"typeorm": "1.1.4"', '"typeorm": "1.1.40"'],
+  ['statements above 500 ms are logged', 'compose', LOG, `${LOG}0`],
+  ['statements above 500 ms are logged', 'compose', `- ${LOG}`, `# - ${LOG}`],
+  ['the log holds no value of a statement', 'compose', 'log_parameter_max_length=0', 'log_parameter_max_length=-1'],
+  ['the limit is 5 seconds', 'database', 'const TIMEOUT_MS = 5000;', 'const TIMEOUT_MS = 50000;'],
+  ['a statement of the application has the limit', 'database', '{ statement_timeout: TIMEOUT_MS, max: 10 }', '{ max: 10 }'],
+  ['a migration waits that long for a lock', 'database', 'lock_timeout: TIMEOUT_MS, ', ''],
+  ['a statement of a migration has no limit', 'database', '{ lock_timeout: TIMEOUT_MS,', '{ lock_timeout: TIMEOUT_MS, statement_timeout: TIMEOUT_MS,'],
+  ['migrations run with row_security=off', 'database', ", options: '-c row_security=off'", ''],
+  ['tenantRows cannot delete yet', 'database', '\n    update: async', '\n    remove: async () => 0,\n    update: async'],
+  ['the user of the application is app_runtime', 'compose', 'PGUSER: ${POSTGRES_APP_USER:-app_runtime}', 'PGUSER: ${POSTGRES_USER:-app}'],
+];
+for (const [fact, home, from, to] of swaps) {
+  if (!sources[home].includes(from)) found.push(`the trial of a fact finds nothing to change: ${fact}`);
+  const now = untrue({ ...sources, [home]: sources[home].replace(from, to) });
+  if (now.join() !== fact) found.push(`a changed skeleton gave "${now.join(', ')}" and not "${fact}"`);
+}
+for (const fact of Object.keys(FACTS)) if (!swaps.some(([name]) => name === fact)) found.push(`no trial for the fact: ${fact}`);
+
 for (const p of found) console.log(`FAILED ak-database: ${p}`);
 if (found.length) process.exitCode = 1;
-else console.log(`OK ak-database: the paths are in a copy, ${Object.keys(facts).length} facts of the skeleton hold, ${Object.keys(broken).length} broken skills are refused`);
+else console.log(`OK ak-database: the paths are in a copy, ${Object.keys(FACTS).length} facts of the skeleton hold, ${swaps.length} changed skeletons and ${Object.keys(broken).length} broken skills are refused`);

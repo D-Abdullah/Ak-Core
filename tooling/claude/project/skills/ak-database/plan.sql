@@ -1,6 +1,7 @@
 -- Shows the plan of one query as the application gets it, behind the row rules, and changes nothing.
--- How to run it: references/slow-query.md of the skill ak-database. Put your query in the place of the sample.
--- It ends with ROLLBACK, because EXPLAIN ANALYZE really runs the statement.
+-- How to run it: references/slow-query.md of the skill ak-database. Work on a copy of this file and put your query
+-- in the place of the sample. EXPLAIN ANALYZE really runs the statement, so the transaction is read only: a statement
+-- that writes is refused. For such a one write EXPLAIN alone, without the brackets; it then plans and runs nothing.
 \set ON_ERROR_STOP on
 \if :{?tenant}
 \else
@@ -11,7 +12,7 @@
   \set app_user app_runtime
 \endif
 
-BEGIN;
+BEGIN TRANSACTION READ ONLY;
 SET LOCAL ROLE :"app_user";
 -- The time limit of the API and the worker.
 SET LOCAL statement_timeout = '5s';

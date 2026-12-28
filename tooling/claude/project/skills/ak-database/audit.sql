@@ -1,5 +1,5 @@
 -- Reads the catalog of PostgreSQL and lists what breaks the rules of this project. It changes nothing and reads
--- no row of a table. Run it as the owner, see the skill ak-database, part data-integrity-review.
+-- no row of a table. Run it as the role that owns the tables, see the skill ak-database, part data-integrity-review.
 -- level: FAULT = correct it; LOOK = right only with a reason that somebody can say.
 BEGIN TRANSACTION READ ONLY;
 
@@ -10,7 +10,10 @@ WITH tables AS (
   WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p') AND c.relname <> 'migrations'
     AND NOT EXISTS (SELECT FROM pg_depend d WHERE d.classid = 'pg_class'::regclass AND d.objid = c.oid AND d.deptype = 'e')
 ), indexes AS (
-  SELECT t.name AS table_name, t.tenant, i.*, i.indexrelid::regclass::text AS name, i.indkey::int2[] AS keys
+  -- Only the key columns: a column after INCLUDE is carried along and compares nothing.
+  SELECT t.name AS table_name, t.tenant, i.indexrelid, i.indclass, i.indisunique, i.indisprimary, i.indisvalid, i.indisready,
+         i.indexrelid::regclass::text AS name, (i.indkey::int2[])[0:i.indnkeyatts - 1] AS keys,
+         EXISTS (SELECT FROM pg_stat_progress_create_index p WHERE p.datname = current_database() AND p.index_relid = i.indexrelid) AS is_building
   FROM tables t JOIN pg_index i ON i.indrelid = t.oid
 ), links AS (
   SELECT t.name AS table_name, t.tenant, other.tenant AS other_tenant, k.*
@@ -23,17 +26,25 @@ WITH tables AS (
   UNION ALL
   SELECT 'FAULT', table_name, 'tenant_id may be NULL: such a row belongs to nobody and nobody sees it' FROM columns WHERE attname = 'tenant_id' AND NOT attnotnull
   UNION ALL
-  SELECT 'FAULT', name, 'unique without tenant_id: one tenant learns what another one has'
+  SELECT 'FAULT', name, 'unique without tenant_id among its key columns: one tenant learns what another one has'
   FROM indexes WHERE indisunique AND NOT indisprimary AND tenant IS NOT NULL AND NOT tenant = ANY (keys)
   UNION ALL
-  SELECT 'FAULT', name, 'an index build that failed: queries do not use it, every write pays for it' FROM indexes WHERE NOT indisvalid
+  SELECT 'LOOK', name, 'primary key without tenant_id, and no part of it is a uuid or an identity column: a value that people choose can be taken by one tenant only'
+  FROM indexes i WHERE indisprimary AND tenant IS NOT NULL AND NOT tenant = ANY (keys) AND NOT EXISTS (
+    SELECT FROM columns c WHERE c.table_name = i.table_name AND c.attnum = ANY (i.keys) AND (c.typname = 'uuid' OR c.attidentity <> ''))
   UNION ALL
-  SELECT 'FAULT', format('%s.%s', table_name, conname), 'foreign key without tenant_id: a row can point at another tenant'
-  FROM links WHERE tenant IS NOT NULL AND other_tenant IS NOT NULL AND NOT tenant = ANY (conkey)
+  SELECT 'LOOK', name, 'this index is being built right now: look again when the build has ended' FROM indexes WHERE NOT indisvalid AND is_building
+  UNION ALL
+  SELECT 'FAULT', name, 'not valid, and nobody builds it now: the build failed, queries do not use it' || CASE WHEN indisready THEN ', every write pays for it' ELSE '' END
+  FROM indexes WHERE NOT indisvalid AND NOT is_building
+  UNION ALL
+  SELECT 'FAULT', format('%s.%s', table_name, conname), 'foreign key that does not lead from tenant_id to tenant_id: a row can point at another tenant'
+  FROM links l WHERE tenant IS NOT NULL AND other_tenant IS NOT NULL AND NOT EXISTS (
+    SELECT FROM unnest(l.conkey, l.confkey) AS pair (own, other) WHERE pair.own = l.tenant AND pair.other = l.other_tenant)
   UNION ALL
   SELECT 'LOOK', format('%s.%s', table_name, conname), 'no index starts with the columns of this foreign key: deleting the other row reads the whole table'
   FROM links l WHERE NOT EXISTS (
-    SELECT FROM pg_index i WHERE i.indrelid = l.conrelid AND i.indisvalid AND i.indpred IS NULL
+    SELECT FROM pg_index i WHERE i.indrelid = l.conrelid AND i.indisvalid AND i.indpred IS NULL AND i.indnkeyatts >= cardinality(l.conkey)
       AND (i.indkey::int2[])[0:cardinality(l.conkey) - 1] @> l.conkey)
   UNION ALL
   SELECT 'FAULT', format('%s.%s', t.name, k.conname), 'NOT VALID: old rows were never checked, the last step is missing'
@@ -41,8 +52,11 @@ WITH tables AS (
   UNION ALL
   SELECT 'FAULT', format('%s.%s', table_name, attname), 'timestamp without a time zone: use timestamptz' FROM columns WHERE typname = 'timestamp'
   UNION ALL
-  SELECT 'FAULT', format('%s.%s', table_name, attname), typname || ' is not exact or depends on a setting: money is bigint in the smallest unit'
-  FROM columns WHERE typname IN ('float4', 'float8', 'money')
+  SELECT 'LOOK', format('%s.%s', table_name, attname), typname || ' is not exact: right for a measured value such as a latitude, never for money'
+  FROM columns WHERE typname IN ('float4', 'float8')
+  UNION ALL
+  SELECT 'FAULT', format('%s.%s', table_name, attname), 'the type money depends on a setting of the server: use bigint in the smallest unit'
+  FROM columns WHERE typname = 'money'
   UNION ALL
   SELECT 'FAULT', format('%s.%s', table_name, attname), 'serial: the application has no right on its sequence, use an identity column or a UUID'
   FROM columns c WHERE attidentity = '' AND EXISTS (

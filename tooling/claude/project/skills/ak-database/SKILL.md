@@ -54,7 +54,8 @@ The guard and its page `tooling/patterns/README.md` own the rules. It reads the 
 1. **A rule with `NOT VALID` binds new and changed rows at once.** Put into the release that adds the column, it breaks the release that still runs. Rule one release later, after the fill; in the same release only when a true default already fills the rows that the old release writes.
 2. **`DEFAULT uuidv7()` or `clock_timestamp()` in `ADD COLUMN` rewrites the whole table** and passes. A literal and `now()` do not.
 3. **A plain `CREATE INDEX` passes and stops all writes** until it is built. Large table: `CONCURRENTLY`, alone in its migration.
-4. **An owner who is no superuser** (hosted database) is bound by the row rules: a fill and the check of a foreign key fail there, and only there. The way is in the reference, last part.
+4. **A table owner that is no superuser** (hosted database) is bound by the row rules: a fill and the check of a foreign key fail there, and only there. The way is in the reference, last part.
+5. **A column that is no longer written, but still `NOT NULL`, stops every insert.** `DROP NOT NULL` runs before that release.
 
 A refusal is read, never worked around: `[…] a new required column needs a default` means steps, not a default that is untrue. Only a removal can get a record, and the record is a decision of the owner. Row rules and `GRANT` go into `rowRules` and `rights`. Never edit a migration that has run; after one that you ran by hand, run `migrate` once more. A lock that is not free within 5 seconds ends the migration: run it again at a quieter moment, do not raise the limit.
 
@@ -68,16 +69,16 @@ A refusal is read, never worked around: `[…] a new required column needs a def
 docker compose exec -T postgres sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < .claude/skills/ak-database/audit.sql
 ```
 
-It reads only the catalog. `FAULT` is corrected; `LOOK` needs a reason that somebody can say (one stands in the starting application: payments of a hold). Then by hand: which rule of the data model stands only in the code? What do two requests at the same moment do: is the row read with `one(where, true)` in the transaction that changes it? Before a new rule: count the rows that break it for all tenants, as the owner and after `SET row_security = off`: an owner whom the row rules bind then gets an error, and not a false 0.
+It reads only the catalog. "Owner" is a person here; the role that owns the tables is the "table owner". `FAULT` is corrected; `LOOK` needs a reason that somebody can say (one stands in the starting application: payments of a hold). Then by hand: which rule of the data model stands only in the code? What do two requests at the same moment do: is the row read with `one(where, true)` in the transaction that changes it? Before a new rule: count the rows that break it for all tenants, after `SET row_security = off`: a role that the row rules bind then gets an error, and not a false 0.
 
 ## data-migration-planning
 
 Moving data in from another system. This part is a plan, not a tried script: rehearse it before you trust it. On paper first: source, who stops writing there and when, order of tables, what counts as the same record, what happens to rows that do not fit, the way back.
 
-1. Load into a schema of its own that the application cannot reach (`CREATE SCHEMA intake`, by hand in `psql`: the guard refuses it in a migration), all columns as `text`, with the ID of the old system.
+1. Load into a schema of its own that the application cannot reach (`CREATE SCHEMA intake`, by hand in `psql`: the guard refuses it in a migration), all columns as `text`, with the ID of the old system. A row without that ID, or with one that comes twice, goes to the list of step 2: nothing could tell later what became of it.
 2. List what does not fit, with the reason, and give it to the owner. Nothing is dropped or repaired in silence. Usual with Arabic data: Arabic digits are no number for PostgreSQL, invisible direction marks in phone numbers, one name in two spellings.
-3. Move with `INSERT … SELECT`, tenant by tenant, in one transaction. Keep the old ID in a unique column (`tenant_id, old_id`) with `ON CONFLICT DO NOTHING`, so that a second run adds nothing.
-4. Compare source and target: rows, sum of each amount by currency, oldest and newest date, ten records by eye. Rows moved plus rows refused equals rows loaded.
+3. Move with `INSERT … SELECT`, tenant by tenant, in one transaction. Each moved row carries its `old_id` (only rows that people add later have none), with `UNIQUE (tenant_id, old_id)`, and `ON CONFLICT (tenant_id, old_id) DO NOTHING`, always with these columns: without them a clash with another unique rule, such as the e-mail address, is swallowed too. Now it stops the run, and the row goes to the list.
+4. Account for **each** old ID, not for sums alone: new, there already and the same, there already and **changed**, or refused with its reason. Compare column by column with `IS NOT DISTINCT FROM`. A changed one is not written over: the owner decides. Every ID is in exactly one group; then compare sums by currency and ten records by eye.
 5. Rehearse on a second database and write the time down. For the real run: backup tried (`ak-recovery`), yes of the owner. The `intake` schema holds personal data: its end is part of the plan.
 
 ## data-retention-and-deletion
@@ -87,12 +88,10 @@ Open [references/deletion.md](references/deletion.md) before the first line. In 
 ## Check and hand over
 
 ```bash
-docker compose run --rm --build tools node tooling/patterns/migration-guard.mjs
-docker compose run --rm --build --no-deps migrate
-docker compose run --rm --build tools pnpm exec vitest run migration tenant
+bash scripts/app/schema-first.sh && docker compose run --rm --build tools pnpm exec vitest run migration tenant
 ```
 
-The second line brings the new schema under the release that still runs: use the application once now, before `docker compose up --build --wait`. The whole suite runs once for the pull request. This is high-risk work: two reviewers. Say in the hand over: each step and its release, how far the way back goes, both plans of a query, what waits for the owner.
+`schema-first.sh` is your copy of the script of this skill, with the requests that write to your table: guard, then the new schema under the release that still runs, then that release must write and finish a row. Only after it `docker compose up --build --wait`. The whole suite runs once for the pull request. This is high-risk work: two reviewers. Say in the hand over: each step and its release, how far the way back goes, both plans of a query, what waits for the owner.
 
 An agent that reads a database gets a connection that only reads (a role with `SELECT` alone, statements in a read-only transaction), on local data without real people: what it reads goes to the model. No such tool is installed; adding one is a yes of the owner (`ak-agent-safety`).
 

@@ -1,6 +1,6 @@
 # A slow query: plan first, as the application, then the index
 
-**The one thing to know here:** the plan that you get with `psql` is not the plan that the API gets. The owner of the local stack is a superuser, and no row rule holds for it. Behind the wall PostgreSQL may use an index for a condition only when the operator is marked `LEAKPROOF`; otherwise it reads every row of the tenant, or the whole table, and compares afterwards. An index can look perfect in your test and never be used.
+**The one thing to know here:** the plan that you get with `psql` is not the plan that the API gets. The table owner of the local stack is a superuser, and no row rule holds for it. Behind the wall PostgreSQL may use an index for a condition only when the operator is marked `LEAKPROOF`; otherwise it reads every row of the tenant, or the whole table, and compares afterwards. An index can look perfect in your test and never be used.
 
 Measured on 400,000 rows, half of them of one tenant (PostgreSQL 18.7, 2026-12-28):
 
@@ -35,10 +35,15 @@ PostgreSQL logs each statement above 500 ms, without its values: `docker compose
 Never fill or measure on real data. The structure alone, with the row rules and rights:
 
 ```bash
-docker compose exec -T postgres sh -c 'createdb -U "$POSTGRES_USER" app_plan && pg_dump -U "$POSTGRES_USER" --schema-only "$POSTGRES_DB" | psql -X -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d app_plan'
+docker compose exec -T postgres sh -ec 'pg_dump -U "$POSTGRES_USER" --schema-only --file /tmp/app_plan.sql "$POSTGRES_DB"
+createdb -U "$POSTGRES_USER" app_plan
+psql -X -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d app_plan -f /tmp/app_plan.sql
+rm /tmp/app_plan.sql' && echo "the structure is there"
 ```
 
-Then invented rows, in the shape of the real ones: as many as expected in three years, one large tenant beside many small ones, the rare state really rare. For the sample, in a file `fill.sql`:
+The dump goes into a file first: in a pipe a dump that failed would leave an empty database and look like a success.
+
+Then invented rows, in the shape of the real ones: as many as expected in three years, one large tenant beside many small ones, the rare state really rare. For the sample, in a file `.scratch/rows.sql`:
 
 ```sql
 INSERT INTO pings (id, tenant_id, label, status, trace_id, created_at)
@@ -51,18 +56,21 @@ VACUUM ANALYZE pings;
 ```
 
 ```bash
-docker compose exec -T postgres sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d app_plan' < fill.sql
+docker compose exec -T postgres sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d app_plan' < .scratch/rows.sql
 ```
 
 Without `ANALYZE` the planner guesses, and the plan says nothing.
 
 ## 3. The plan, as the application
 
-Copy `plan.sql` of this skill, put your query into it, and run it. It changes to the user of the application, sets a tenant as `inTenant` does, and rolls back:
+Put your query into a copy of `plan.sql` and run the copy. It changes to the user of the application, sets a tenant as `inTenant` does, and can only read:
 
 ```bash
-docker compose exec -T postgres sh -c 'psql -X -U "$POSTGRES_USER" -d app_plan' < .claude/skills/ak-database/plan.sql
+cp .claude/skills/ak-database/plan.sql .scratch/plan.sql
+docker compose exec -T postgres sh -c 'psql -X -U "$POSTGRES_USER" -d app_plan' < .scratch/plan.sql
 ```
+
+`EXPLAIN ANALYZE` really runs a statement, and a rollback does not take back everything (the next number of an identity column is used up). So a statement that writes is refused there. For such a one write plain `EXPLAIN` without `ANALYZE`, also in the copy: it shows the plan and runs nothing.
 
 Another tenant or user: `psql … -v tenant=<uuid> -v app_user=<name>`. Try the large tenant, a small one, and one without rows.
 
