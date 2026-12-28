@@ -44,7 +44,7 @@ The script runs the guard, then builds and runs only `migrate`, while the API an
 Only when no process of the older release runs any more; it would go on adding empty rows.
 
 - **Small table, and the guard knows the function:** the first migration of release 2, before the one with the rule: `UPDATE pings SET label_key = lower(label) WHERE label_key IS NULL`. Not in release 1: the old release still adds empty rows after it.
-- **Large table, or a function that the guard refuses** (`normalize`): `fill.sql` of this skill. One `UPDATE` of a whole large table holds all its rows until it ends, and the API gives up after 5 seconds. Copy it to `infra/scripts/`, put in your table and your value, then:
+- **Large table, or a function that the guard refuses** (`normalize`): `fill.sql` of this skill. One `UPDATE` of a whole large table holds all its rows until it ends, and the API gives up after 5 seconds. Copy it to `infra/scripts/` under a name of your own (`fill-label-key.sql` below), put in your table and your value, then:
 
 ```bash
 docker compose exec -T postgres sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < infra/scripts/fill-label-key.sql
@@ -137,4 +137,4 @@ WHERE relnamespace = 'public'::regnamespace AND relkind IN ('r', 'p') AND relnam
 
 ## Sources
 
-Read on 2026-12-28: <https://www.postgresql.org/docs/18/sql-altertable.html> (defaults without a rewrite, `NOT VALID`, locks), <https://www.postgresql.org/docs/18/ddl-rowsecurity.html> (`row_security`, owner), TypeORM 1.1.4, `apps/website/docs/migrations/`. The part about a table owner without superuser was tried on a second database of the local stack, with a role of its own, not with a hosted service.
+Read on 2026-12-28: <https://www.postgresql.org/docs/18/sql-altertable.html> (defaults without a rewrite, `NOT VALID`, locks), <https://www.postgresql.org/docs/18/ddl-rowsecurity.html> (`row_security`, owner), TypeORM 1.1.4, <https://github.com/typeorm/typeorm/tree/1.1.4/apps/website/docs/migrations>. The part about a table owner without superuser was tried on a second database of the local stack, with a role of its own, not with a hosted service.
