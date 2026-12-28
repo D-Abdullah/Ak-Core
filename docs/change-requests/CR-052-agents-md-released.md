@@ -6,7 +6,7 @@
 | Title | Two sentences of the current state in `AGENTS.md` are no longer true after the release of 2.0.0 |
 | Date | 2026-12-28 |
 | Author | Claude Code (agent) |
-| Status | Waits as an owner patch: `CR-052-owner.patch`; the owner approves it by running the block |
+| Status | Owner patch `CR-052-owner.patch`. The owner approves it by running the block on the branch of this change; it is applied when `AGENTS.md` says "is released" |
 | Class | process |
 | Sources | T8 of the plan of the 2.0.0 release; [the release](https://github.com/D-Abdullah/Ak-Core/releases/tag/ak-default-v2.0.0) |
 | Impacted IDs | none; `AGENTS.md`, a protected file |
