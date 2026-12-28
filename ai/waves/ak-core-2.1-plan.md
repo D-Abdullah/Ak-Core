@@ -87,6 +87,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 5. A trigger check: three requests that must open it, two that must not.
 6. One task case for skills that can break things: `ak-access-tenancy`, `ak-database`, `ak-backend`, `ak-security`, `ak-devops`, `ak-recovery`, `ak-release`, `ak-release-staging`, `ak-release-production`, `ak-sync`.
 7. One fresh review per group, one fix pass, blockers only. The writer never reviews.
+8. A skill whose work continues in another one names that skill, so that a large request passes through several skills without the owner (PD-214). Each brief names the skills that its task needs.
 
 ### Bases to adapt (licences read on 2026-12-28)
 | Base | Use |
@@ -118,7 +119,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 4. The quality group works: tests, accessibility, speed, search, security (T10, T11, T12)
 5. All 47 skills exist and the script finds every catalog ID (T13, T14, T15, T16, T17, T18, T19)
 6. Beside phases 1 to 5: tools, sample application, design system 2.0.1, copy setup, guards, update package (T21, T22, T23, T24, T25, T26, T27, T28, T29, T30, T31, T32, T33, T34, T35, T36)
-7. A trial copy carries everything and a 2.0.0 copy can be updated (T37)
+7. The right skills open without their names (T46), a trial copy carries everything and a 2.0.0 copy can be updated (T37)
 8. Documents up to date (catalog, README, guides, CHANGELOG), phone look, full gate, release blocks (T38, T39, T40)
 
 ## Today
@@ -488,12 +489,17 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - status: planned
 - needs: T3, T8, T9, T10, T11, T12, T13, T14, T17, T16, T19, T20, T41, T22, T31, T32
 - by: orchestrator, high; two separate reviewers
-- files: `docs/change-requests/CR-053-owner.patch`, `docs/change-requests/CR-053-owner-block.md`
+- files: `docs/change-requests/CR-053-owner.patch`, `docs/change-requests/CR-053-owner-block.md`; for the texts of a copied project `tooling/copy/edition/`
 - purpose: guards BL-066, BL-067, BL-069; quiet skills; workflow of AK-Core; CR-034 settings; rule 10 of `AGENTS.md` (answers in English) and its count of catalog entries (273 instead of 266).
-- steps: write the patch; remove the ten `Write(...)` entries that never match; add a row with the exact name of every quiet skill to "Tool routing" of `CLAUDE.md`, `ak-scroll-world` and `ak-motion-3d` included, because T3 showed that a quiet skill opens when something names it, and it did not open from its topic alone; test all of it in a throwaway clone, with new cases that allow and refuse; the block stops at the first error.
-- interfaces: the owner runs it on the branch before T40.
+- steps: write the patch; remove the ten `Write(...)` entries that never match; write the routing text described below, because T3 showed that a quiet skill opens when something names it, and it did not open from its topic alone; test all of it in a throwaway clone, with new cases that allow and refuse; the block stops at the first error.
+- routing text (PD-214), in this repository and in what a copied project gets:
+  - "Tool routing" of `CLAUDE.md` has a row with the exact name of every skill that Claude may open, not only the quiet ones, and one for each connected tool and subagent that matters. The need stands in the short words of a normal person, without a term that only a developer knows where that is possible. Codex gets the same table through `AGENTS.md` or a file that it names.
+  - One working rule above the table: before work, read the table, open every skill that fits, in the right order, and say in one short line which ones are used and why; look again when the work changes its kind; never ask the owner which skill or tool to use; if none fits, say so and work with the general rules; if a tool is missing or fails, say it and use the next best one.
+  - The orchestrator names the skills in each brief, and a subagent looks in the table too.
+  - The limits stay: spending, sending files of the owner to a service, deletion, merge, release, production and secrets need a yes. The three skills that only the owner starts stay so; the agent says when one of them is the next step.
+- interfaces: T46 tests the text first and may correct rows; then the owner gets the block and runs it on the branch before T40.
 - check: `.claude/hooks/tests/test-hooks.sh` passes in the clone; every old refusal still refuses.
-- done when: both reviewers have no blocker and the owner has the block.
+- done when: both reviewers have no blocker and the block is ready for T46.
 
 ### T34 Update package for projects made from 2.0.0
 - status: planned
@@ -535,7 +541,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 ### T37 Proof with a trial copy and a trial update
 - status: planned
-- needs: T8, T9, T10, T11, T12, T13, T14, T17, T16, T19, T20, T41, T43, T44, T45, T22, T26, T30, T31, T33, T34
+- needs: T8, T9, T10, T11, T12, T13, T14, T17, T16, T19, T20, T41, T43, T44, T45, T46, T22, T26, T30, T31, T33, T34
 - by: agent, sonnet medium; result read by the orchestrator
 - files: `ai/evidence-staging/`
 - purpose: what a real project will get.
@@ -577,6 +583,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
   - On the final commit run once more, because T37 ran before the block and the phone fixes: `check-all.mjs`, `coverage.mjs`, the hook tests, the copy tests, one new copy with `check-copy.mjs`, one trial update from `ak-default-v2.0.0`; and the full design gate once. A later commit makes these results void, and they run again.
   - Draft pull request, with the results and the tested commit in its text. Blocks for merge, two signed tags, two releases, the tag rule, and the laptop (turn off claude.ai skills, move seven caveman skills to a backup folder, install pnpm 11.29.1, refresh the laptop skills, back up and remove the laptop copies of `change-request`, `evidence-capture`, `ak-default-design-system` and `ak-default-documents` because a laptop copy wins over the one of the project, setup tests); cleanup block for own worktrees.
   - Prepare the text for the Claude Code Project of AK-Core with the new state, in `.scratch/notes/claude-project-2.1.md`. The owner saves it after the release.
+  - The final report gives the owner the number of T46 that passed, the requests that still miss, and what to say in those cases; and the plain sentence of T45 on its level.
 - interfaces: stops here; merge, tags and releases belong to the owner. Only the tested commit is released: the tag block stops when the files of the merge commit differ from it.
 - check: on the final commit pass `node tooling/skills/check-all.mjs`, `node tooling/skills/coverage.mjs`, `.claude/hooks/tests/test-hooks.sh`, `node --test tooling/copy/`, `node tooling/copy/make-copy.mjs <folder>` with `node tooling/copy/check-copy.mjs <folder>`, the trial update, and `tooling/validators/ds-qa-round.sh <folder>`; `gh pr checks` shows no failure.
 - done when: the draft pull request is open and every block was tried in a throwaway clone or marked as not tried.
@@ -635,10 +642,27 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - by: a new agent as the maker and a fresh reviewer, both strongest model, high; led by the orchestrator
 - files: only for the one round of corrections: `tooling/claude/project/skills/` for `ak-art-direction`, `ak-luxury-finish`, `ak-scroll-world`, `ak-motion-3d`
 - purpose: we have seen a project made from AK-Core produce a top-level luxury website once, before the release (PD-213).
-- steps: in a fresh copy that carries the routing lines of 2.1.0, a new agent gets only a short request in plain words for the home page of an invented, neutral brand, and no hint which skill to use; a complete page in Arabic and English, phone and laptop, one signature moment, complete without WebGL and with reduced motion; free-licence pictures only, nothing paid, no Higgsfield; a fresh reviewer compares pictures of it, the maker not named, with three current, well-regarded luxury websites opened the same day, and says for first impression, type, space, pictures, motion, Arabic and phone which is stronger and why; where our page is clearly weaker because of a skill, that skill is corrected once and that part of the page is made again. One round only.
+- steps: in a fresh copy that carries the routing lines of 2.1.0, a new agent gets only a short request in plain words for the home page of an invented, neutral brand, and no hint which skill to use; its report lists which skills opened by themselves (PD-214); the copy carries the rows and the rule of T33 as a draft; a complete page in Arabic and English, phone and laptop, one signature moment, complete without WebGL and with reduced motion; free-licence pictures only, nothing paid, no Higgsfield; a fresh reviewer compares pictures of it, the maker not named, with three current, well-regarded luxury websites opened the same day, and says for first impression, type, space, pictures, motion, Arabic and phone which is stronger and why; where our page is clearly weaker because of a skill, that skill is corrected once and that part of the page is made again. One round only.
 - interfaces: nothing of the three sites is copied, and none of their pictures is committed; the page and its pictures stay in `.scratch/_tmp/`; the address for the phone and the table go into the look of T39, and nothing waits for the owner before that.
 - check: the page has pictures in both languages, both widths, with reduced motion and with WebGL off, no axe finding, and opens from another device in the network; the table answers all seven points for all three sites; `git status --short` shows nothing of the page.
 - done when: the page, the table and a plain sentence on whether it is at that level, and what is missing if not, are ready for T39. Passed checks alone do not make it luxury.
+
+
+### T46 Test that the right skill opens without its name
+- status: planned
+- needs: T33
+- by: led by the orchestrator; the requests by an agent, sonnet medium, that has not read the descriptions of the skills; the runs and corrections by another agent, sonnet high; review by a fresh reviewer, strongest model; a hook gets two reviewers
+- files: `tooling/evals/routing/` (new), the descriptions in `tooling/claude/project/skills/`, the rows in the patch and the block of T33, the entry of the request file in `tooling/validators/check-language.allow.json`
+- purpose: the owner writes or dictates in any way and never names a skill or a tool (PD-214).
+- steps:
+  - In a fresh copy with the block of T33 applied, not in this repository. The table stands in `CLAUDE.md`. Two models: the one of the main conversation of the owner, and Sonnet.
+  - About 100 short requests: two for each skill that Claude may open, one of them in Egyptian Arabic as people write or dictate it (vague, spelling mistakes, English terms mixed in), and ten that need no skill or only a simple answer; ten larger ones that need two or more skills are among them. The writer gets only what each skill is for. No request names a skill.
+  - Count only which skills open and in which order; stop each run there. Store the requests as a test case that runs again when a skill or a row changes.
+  - Below the pass mark: correct rows and descriptions, repeat only the failed requests and ten that passed. If it still misses: a small hook that puts the table before the agent at each request of the owner, in the owner block. Two rounds at most, then the real number is reported.
+  - The same requests once with Codex if it has usage left and an allowed way exists; otherwise the result says "not tested with Codex".
+- interfaces: the owner gets the block of T33 only after this task, so that it is run once; a changed row or a new hook is reviewed again before that.
+- check: `node tooling/evals/routing/run.mjs` (made by this task) shows for each of the two models that the right skill opens in at least 95 of 100, no skill that costs or changes something opens wrongly, and no request ends with a question about which skill to use.
+- done when: the numbers of both models, the requests that still miss and what the owner should say in those cases are stored for the final report, also when the mark was not reached.
 
 
 ## Catalog after the release
@@ -670,7 +694,7 @@ P0 and P1 are written in every group; P2 and P3 stay `PLANNED`, except the five 
 Sum: 208 of P0 and P1 (the 201 and seven additions) plus five of P2 and P3 are written, 213 in all; 60 stay planned; 2 stay proposed; none is dropped.
 
 ## Size
-45 tasks, about 93 slices: 44 for skills, 16 for tools, 33 for setup, sample application, design system and release. An earlier report puts one simple comparison run at about 200,000 tokens, so only 3 skills are compared twice and 10 get a task case; the others get the short trigger check. If your usage limit is reached, the state file says where to go on.
+46 tasks, about 96 slices: 47 for skills, 16 for tools, 33 for setup, sample application, design system and release. An earlier report puts one simple comparison run at about 200,000 tokens, so only 3 skills are compared twice and 10 get a task case; the others get the short trigger check. If your usage limit is reached, the state file says where to go on.
 
 ## Not checked, or not provable here
 - How well a skill works in a real project after weeks; three comparisons are a sign, not a proof.
@@ -743,3 +767,4 @@ Approvals and progress, one line each, newest last.
 approved: version 2, 568e5c5f4c37, 2026-12-28, by the prompt of the owner
 changed: 2026-12-28, by the owner in the conversation (PD-209 to PD-212): the skills for a cinematic home page first, new tasks T41 to T43, 47 skills, 249 IDs, `bullmq` 6 in T27. The numbers above are the new ones; the approved text is in the plan file on the laptop.
 changed: 2026-12-28, by the owner in the conversation (PD-213): new tasks T44 (two reference files in `ak-art-direction`) and T45 (one full proof page before the release); T19, T37 and T39 follow them. Still 47 skills and 249 IDs.
+changed: 2026-12-28, by the owner in the conversation (PD-214): the routing text in T33 covers every skill, tool and subagent; new task T46 tests it with about 100 requests before T37; rule 8 for skills. Still 47 skills and 249 IDs.

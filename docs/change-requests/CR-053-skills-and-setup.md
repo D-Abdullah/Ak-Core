@@ -8,7 +8,7 @@
 | Author | Claude Code (agent) |
 | Status | PROPOSED. The owner ordered the change with the plan of 2.1.0; the diff below is applied by task T38. The part for protected files is an owner patch of its own (`CR-053-owner.patch`, task T33) |
 | Class | scope, spec-text, process |
-| Sources | PD-198 to PD-213; [the plan of 2.1.0](../../ai/waves/ak-core-2.1-plan.md) |
+| Sources | PD-198 to PD-214; [the plan of 2.1.0](../../ai/waves/ak-core-2.1-plan.md) |
 | Impacted IDs | catalog 1.4 and 1.5, table of additions in Part 2, Part 3 (36 workflow skills); no requirement ID changes |
 
 ## Reason
@@ -25,6 +25,9 @@ The five are `parallax-and-scroll-storytelling` (in `ak-scroll-world`) and, by t
 By the addition of the owner of the same day (PD-213), `ak-art-direction` also gets two reference files, one for planning
 pictures and one for the order of work of a luxury page, and one full proof page is built before the release. This adds no
 skill and no ID: 47 and 249 stay.
+
+By a second addition of that day (PD-214), nobody has to know the name of a skill: "Tool routing" covers every skill that
+Claude may open and each tool and subagent that matters, with one working rule above it, here and in copied projects.
 
 ## Changes
 
@@ -87,11 +90,14 @@ count tables change in the same task (T38), from the result of `coverage.mjs`, n
 
 - New: `tooling/skills/` (map, coverage check, copies), 30 skills, checked tools, an update package for copies of 2.0.0.
 - The 60 entries of P2 and P3 that are left, and two proposed additions of P2, stay in the catalog as they are.
+- `CLAUDE.md` and `AGENTS.md` get the routing table and its rule, by the owner patch of T33; a stored test of about 100
+  requests shows whether the right skill opens (T46).
 - No ID is renamed or removed. No requirement, gate or date of the stages AK0 to AK9 changes.
 
 ## Risk and rollback
 
 - An ID could get lost inside a larger skill. `coverage.mjs` fails when an ID has no place or two places.
+- A request could open a wrong skill. The test counts it; skills that cost or change something must never open wrongly.
 - Rollback: revert the commit of T38. The skills go on working without the catalog text.
 
 ## Options
