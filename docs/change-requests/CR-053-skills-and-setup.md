@@ -15,8 +15,12 @@
 
 The catalog names 266 specialist and 36 workflow skills, and asks for one record and one folder for each ID (sections
 1.4 and 1.5). The names of the skills are loaded in every turn, and section 1.3 allows at most 12 visible skills. One
-folder per ID is therefore not usable. The plan places 245 IDs in 46 skills: the 201 entries of P0 and P1, the seven
-additions of P0 and P1, `parallax-and-scroll-storytelling`, and the 36 workflow skills.
+folder per ID is therefore not usable. The plan places 249 IDs in 47 skills: the 201 entries of P0 and P1, the seven
+additions of P0 and P1, five entries of P2 and P3 that the owner brought forward, and the 36 workflow skills.
+
+The five are `parallax-and-scroll-storytelling` (in `ak-scroll-world`) and, by the change of the owner of 2026-12-28
+(PD-209), `gsap-motion-engineering`, `threejs-scene-engineering`, `shader-and-webgl-engineering` and
+`3d-performance-optimization` (in the new skill `ak-motion-3d`).
 
 ## Changes
 
@@ -77,8 +81,8 @@ count tables change in the same task (T38), from the result of `coverage.mjs`, n
 
 ## Impact
 
-- New: `tooling/skills/` (map, coverage check, copies), 29 skills, checked tools, an update package for copies of 2.0.0.
-- The 65 entries of P2 and P3 that are left, and two proposed additions of P2, stay in the catalog as they are.
+- New: `tooling/skills/` (map, coverage check, copies), 30 skills, checked tools, an update package for copies of 2.0.0.
+- The 60 entries of P2 and P3 that are left, and two proposed additions of P2, stay in the catalog as they are.
 - No ID is renamed or removed. No requirement, gate or date of the stages AK0 to AK9 changes.
 
 ## Risk and rollback
@@ -88,8 +92,8 @@ count tables change in the same task (T38), from the result of `coverage.mjs`, n
 
 ## Options
 
-1. **One record per skill with `covers` (recommended, ordered by the owner).** 46 names.
-2. One record per ID, as today: 245 names in every turn, against the load limit of section 1.3.
+1. **One record per skill with `covers` (recommended, ordered by the owner).** 47 names.
+2. One record per ID, as today: 249 names in every turn, against the load limit of section 1.3.
 3. A ready skill pack from outside: refused by the owner.
 
 ## Verification

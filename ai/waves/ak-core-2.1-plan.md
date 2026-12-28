@@ -6,15 +6,15 @@ Version: 2 | Size: large | Date: 2026-12-28
 AK Default 2.0.0 is published and one project copy is in use. A copy today gets 13 skills, no GitHub checks, no update alerts, no first-day guide and no way to receive later improvements. 201 catalog entries of priority P0 and P1 are only names. The owner ordered on 2026-12-28 to close all of that in one release; this ends the "parked" state for this scope only.
 
 ## Goal
-Anyone can copy AK-Core and start a real project with 46 strong skills, checked tools and no missing setup.
+Anyone can copy AK-Core and start a real project with 47 strong skills, checked tools and no missing setup.
 The result is AK-Core 2.1.0 (tag `ak-core-v2.1.0`) with the design system patch 2.0.1 (tag `ak-default-v2.0.1`), and an update package for copies made from 2.0.0.
 
 ## Scope
-- In: 29 new skills and 17 existing ones, holding 245 IDs: all 201 entries (75 P0, 126 P1), the seven "proposed additions" of priority P0 and P1 (1 P0, 6 P1), `parallax-and-scroll-storytelling` (P2) and all 36 workflow skills of catalog Part 3.
+- In: 30 new skills and 17 existing ones, holding 249 IDs: all 201 entries (75 P0, 126 P1), the seven "proposed additions" of priority P0 and P1 (1 P0, 6 P1), five entries brought forward from P2 and P3 (`parallax-and-scroll-storytelling`, `gsap-motion-engineering`, `threejs-scene-engineering`, `shader-and-webgl-engineering`, `3d-performance-optimization`) and all 36 workflow skills of catalog Part 3.
 - In: every free tool of catalog Parts 6 to 10 inspected; those that pass a trial are pinned.
 - In: complete project copy, sample application and logs, stronger guards, small design system faults, four security alerts, old texts, permission lock, update package.
 - Out: the 30 kernel modules, the kernel, the `ak` command line tool, phase B, the control panel, CR-036, team tools, print, mobile kits, any film or paid credit, Renovate, Cosign, any skill pack or skill plugin.
-- Out, stay in the catalog: the 65 entries of P2 and P3 (except `parallax-and-scroll-storytelling`), and the two P2 additions `ak-core-skill-harvest` and `ak-core-speed-audit`, which stay proposed.
+- Out, stay in the catalog: the 60 entries of P2 and P3 that are not brought forward, and the two P2 additions `ak-core-skill-harvest` and `ak-core-speed-audit`, which stay proposed.
 - Never: BL-036, BL-064, BL-074.
 
 ## Approach
@@ -22,7 +22,7 @@ A thin slice first: three skills, each tried on a real task with and without the
 
 One source for every skill: `tooling/claude/project/skills/<name>/`. A script makes the copies in `.claude/skills/` and, for Codex, in `.agents/skills/`. Both are real files, because the copy tool refuses links. A second script reads a map of all catalog IDs and fails when one has no place.
 
-Refused: one skill per catalog entry (245 names in every turn); a skill pack (owner's decision); `disable-model-invocation` for the quiet skills (Claude could not open them); copying new files over a project by hand (it would destroy the project's own changes).
+Refused: one skill per catalog entry (249 names in every turn); a skill pack (owner's decision); `disable-model-invocation` for the quiet skills (Claude could not open them); copying new files over a project by hand (it would destroy the project's own changes).
 
 ### Shared files and joins
 - Only the orchestrator runs `sync.mjs` and writes `.claude/skills/`, `.agents/skills/` and `tooling/copy/manifest.json`, once per join. A writer edits only the source of its skill or its own folder, and names the manifest rule it needs in its report.
@@ -32,7 +32,7 @@ Refused: one skill per catalog entry (245 names in every turn); a skill pack (ow
 ### Models
 | Work | Model |
 |---|---|
-| Orchestrator, T3, `ak-luxury-finish` in T5, T6, T8, T23, T34, both reviews of every high-risk task, the final review in T40 | strongest model, high |
+| Orchestrator, T3, T5 (`ak-luxury-finish`), T41 (`ak-motion-3d`), T6, T8, T23, T34, both reviews of every high-risk task, the final review in T40 | strongest model, high |
 | Writers of the other high-risk tasks: T12, T16, T24, T25, T32, T35 | sonnet, high |
 | All other writers, readers and group reviews | sonnet, medium or low as the task says |
 
@@ -41,7 +41,7 @@ Refused: one skill per catalog entry (245 names in every turn); a skill pack (ow
 |---|---|
 | Always visible (10) | `ak`, `ak-plan`, `ak-run-waves`, `ak-art-direction`, `ak-slice`, `ak-luxury-finish`, `ak-copy-ar-en`, `ak-debug`, `ak-review`, `ak-default-design-system` |
 | By file type, `paths` (2) | `ak-angular`, `ak-backend` |
-| Name only (31), `skillOverrides` in `.claude/settings.json` | `ak-context`, `ak-agent-safety`, `ak-research`, `ak-product`, `ak-requirements`, `change-request`, `ak-release`, `ak-recovery`, `ak-architecture`, `ak-api`, `ak-page-map`, `ak-prototype`, `independent-ds-qa`, `ak-seo`, `ak-web-performance`, `ak-tests`, `ak-accessibility`, `ak-database`, `ak-apps`, `ak-security`, `ak-access-tenancy`, `ak-operations`, `ak-devops`, `ak-ai-engineering`, `ak-docs`, `ak-product-modules`, `evidence-capture`, `codex-review`, `codex-task`, `ak-default-documents`, `ak-scroll-world` |
+| Name only (32), `skillOverrides` in `.claude/settings.json` | `ak-context`, `ak-agent-safety`, `ak-research`, `ak-product`, `ak-requirements`, `change-request`, `ak-release`, `ak-recovery`, `ak-architecture`, `ak-api`, `ak-page-map`, `ak-prototype`, `independent-ds-qa`, `ak-seo`, `ak-web-performance`, `ak-tests`, `ak-accessibility`, `ak-database`, `ak-apps`, `ak-security`, `ak-access-tenancy`, `ak-operations`, `ak-devops`, `ak-ai-engineering`, `ak-docs`, `ak-product-modules`, `evidence-capture`, `codex-review`, `codex-task`, `ak-default-documents`, `ak-scroll-world`, `ak-motion-3d` |
 | Only the owner starts them (3), `disable-model-invocation: true` | `ak-release-staging`, `ak-release-production`, `ak-sync` |
 
 `daily-report` stays on the laptop and out of the project; its two entries (progress-tracking, stakeholder-status-report) go to `ak-plan`.
@@ -97,7 +97,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 | `trailofbits/skills`, CC-BY-SA-4.0 | Ideas only, no text |
 
 ## Risks
-- A quiet skill is never opened by Claude. Met by T3 before 31 skills depend on it; if it fails, those skills are named in the table "Tool routing" of `CLAUDE.md`, in the owner block.
+- A quiet skill is never opened by Claude. Met by T3 before 32 skills depend on it; if it fails, those skills are named in the table "Tool routing" of `CLAUDE.md`, in the owner block.
 - A skill sounds good and changes nothing. Met by the comparisons in T7; a skill without an effect is rewritten or shortened.
 - The tenant change breaks the sample application. Met by a test that reads another tenant's row and two reviewers.
 - The update script destroys work in a real project. Met by "show first", a refusal on every file that was changed, deleted, moved or already there, and tests on a trial copy and inside a larger repository; it never runs on the real project here.
@@ -112,10 +112,10 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 ## Phases
 1. The scripts and the tests of the skill settings run (T1, T2, T3, T4)
-2. Three skills work and both results are shown to the owner (T5, T6, T7)
+2. Three skills work and both results are shown to the owner (T42, T6, T7); before that the three skills for a cinematic home page (T5, T41, T20, T43)
 3. The backend group works: access, database, backend, API (T8, T9)
 4. The quality group works: tests, accessibility, speed, search, security (T10, T11, T12)
-5. All 46 skills exist and the script finds every catalog ID (T13, T14, T15, T16, T17, T18, T19, T20)
+5. All 47 skills exist and the script finds every catalog ID (T13, T14, T15, T16, T17, T18, T19)
 6. Beside phases 1 to 5: tools, sample application, design system 2.0.1, copy setup, guards, update package (T21, T22, T23, T24, T25, T26, T27, T28, T29, T30, T31, T32, T33, T34, T35, T36)
 7. A trial copy carries everything and a 2.0.0 copy can be updated (T37)
 8. Documents up to date (catalog, README, guides, CHANGELOG), phone look, full gate, release blocks (T38, T39, T40)
@@ -131,7 +131,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 ## Tasks
 
 ### T1 Record the order and prepare the branch
-- status: planned
+- status: done
 - needs: none
 - by: orchestrator
 - files: `docs/change-requests/CR-053-skills-and-setup.md`, `docs/change-requests/INDEX.md`, `ai/DECISIONS.md`, `ai/waves/ak-core-2.1-plan.md`, `ai/waves/ak-core-2.1.json`, `ai/HANDOFF.md`
@@ -142,29 +142,29 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: that search was clean and the first commit is pushed on the branch.
 
 ### T2 Scripts for copies, coverage and all checks
-- status: planned
+- status: done
 - needs: T1
 - by: agent, sonnet medium
 - files: `tooling/skills/` (new)
 - purpose: no hand-made twins, no lost catalog entry, one command for all skills.
-- steps: `sync.mjs` writes `.claude/skills/` and `.agents/skills/` from the source and never touches the protected `plan.mjs`; `map.json` gives each of the 245 IDs (201 entries, 7 additions, 1 brought forward from P2, 36 workflow skills) its skill, file and heading; `coverage.mjs` compares the map with the catalog, including its table of additions, and with the headings; `check-all.mjs` runs `checkSkill` on every skill; name the manifest rules for `tooling/skills/` and `.agents/skills/` in the report.
+- steps: `sync.mjs` writes `.claude/skills/` and `.agents/skills/` from the source and never touches the protected `plan.mjs`; `map.json` gives each of the 249 IDs (201 entries, 7 additions, 5 brought forward from P2 and P3, 36 workflow skills) its skill, file and heading; `coverage.mjs` compares the map with the catalog, including its table of additions, and with the headings; `check-all.mjs` runs `checkSkill` on every skill; name the manifest rules for `tooling/skills/` and `.agents/skills/` in the report.
 - interfaces: `coverage.mjs --planned` allows skills that are not written yet; without it nothing may be missing. The orchestrator runs `sync.mjs` and adds the rules at the join.
 - check: `node --test tooling/skills/` passes, with one case where a removed ID makes it fail; `node tooling/skills/coverage.mjs --planned` exits 0.
-- done when: 245 IDs are placed once each.
+- done when: 249 IDs are placed once each.
 
 ### T3 Test how quiet skills behave
-- status: planned
+- status: running
 - needs: T1
 - by: agent, strongest model, high
 - files: `docs/standards/skills-loading.md` (new)
-- purpose: the official documentation leaves three points out; 31 skills depend on them.
+- purpose: the official documentation leaves three points out; 32 skills depend on them.
 - steps: in a throwaway repository outside this checkout, with one skill, test: does a `name-only` skill open by its name and when another skill names it; what does a `paths` skill cost before a file matches, and can it open without a match; which one wins when the laptop and the project have a skill of the same name; does Codex read the skills in `.agents/skills/` and obey `agents/openai.yaml` with `allow_implicit_invocation: false`.
 - interfaces: the result decides the text of the settings in T33.
 - check: `claude --version` and the stored answers of each test run stand in the document, each point with yes or no.
 - done when: every point has a tested answer, or the fallback of the risk list is chosen and written down.
 
 ### T4 Comparison with and without a skill
-- status: planned
+- status: running
 - needs: T1
 - by: agent, sonnet medium
 - files: `tooling/evals/`
@@ -174,16 +174,16 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - check: `node --test tooling/evals/` passes; a compare run on `ak-copy-ar-en` saves two results.
 - done when: one command gives both results and their cost.
 
-### T5 Write ak-luxury-finish and ak-context
+### T5 Write ak-luxury-finish
 - status: planned
 - needs: T2, T3
-- by: two agents, strongest model for `ak-luxury-finish`, sonnet medium for `ak-context`
-- files: `tooling/claude/project/skills/ak-luxury-finish/`, `tooling/claude/project/skills/ak-context/`
-- purpose: the first two skills of the thin slice.
-- steps: check every number of the draft against the design tokens and drop what cannot be shown; write `ak-context` for start, recovery, handover and budget; no overlap with `ak`.
-- interfaces: `ak-luxury-finish` uses only tokens of `design/ak-default/`.
-- check: `node tooling/skills/check-all.mjs` exits 0 with both skills in the list.
-- done when: both pass the rules for every skill.
+- by: agent, strongest model, high
+- files: `tooling/claude/project/skills/ak-luxury-finish/`
+- purpose: the finish of a page; first in the fast lane of the owner (PD-209).
+- steps: check every number of the draft against the design tokens and drop what cannot be shown; say when `ak-scroll-world` or `ak-motion-3d` leads instead.
+- interfaces: `ak-luxury-finish` uses only tokens of `design/ak-default/`, and nothing that a copy of `ak-default-v2.0.0` lacks.
+- check: `node tooling/skills/check-all.mjs` finds no fault in this skill.
+- done when: one fresh review has no blocker or major finding open.
 
 ### T6 Write ak-angular
 - status: planned
@@ -198,10 +198,10 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 ### T7 Try the three skills on real tasks and show both results
 - status: planned
-- needs: T4, T5, T6
+- needs: T4, T5, T6, T42
 - by: orchestrator; the comparison is judged by a fresh reviewer, sonnet high
 - files: `tooling/evals/cases/`
-- purpose: proof before 26 more skills are written in this form.
+- purpose: proof before 25 more skills are written in this form.
 - steps: finish one sample page (`ak-luxury-finish`), resume a broken-off task (`ak-context`), build one Angular form (`ak-angular`), each with and without; show the owner both results and go on.
 - interfaces: lessons go into the brief of every later skill writer.
 - check: `node tooling/evals/run.mjs --compare ak-angular` saves two results, and the same for the other two; the reviewer names the difference for each.
@@ -337,18 +337,19 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - steps: `ak-slice` the smallest complete change; `ak-review` no "done" without fresh proof, and the step `review-findings-triage`; `ak-angular` the result of T22: how to use Angular Aria if it was accepted, otherwise that it was refused, why, and what to use instead; `ak-debug` a repeated mistake becomes an automatic check; `ak-art-direction` the test against the default AI look; the two Codex skills become quiet instead of closed; checks for the three skills that have none. `ak-slice` and `ak-run-waves` stand at 99 lines, so shorten before adding.
 - interfaces: headings carry the workflow IDs of `map.json`.
 - check: `node tooling/skills/check-all.mjs` exits 0; `node tooling/skills/coverage.mjs --planned` finds all 36 workflow IDs and the seven additions.
+- last skill task: whichever skill task joins last (T8 to T19, T42) also runs `coverage.mjs` without `--planned` and `check-all.mjs` on all 47 skills; both exit 0. These two checks came from T20.
 - done when: the group review has no blocker.
 
-### T20 Write ak-scroll-world, the last skill
+### T20 Write ak-scroll-world
 - status: planned
-- needs: T8, T9, T10, T11, T12, T13, T14, T16, T17, T19
+- needs: T2, T3
 - by: agent, sonnet medium
 - files: `tooling/claude/project/skills/ak-scroll-world/`
 - purpose: one optional cinematic page, complete without its film.
 - steps: open `scroll-stage.ts` of the draft in a browser with a short test film made for free; test without film, with reduced motion, on phone width, in both directions; write the limits (3 MB wide, 1.5 MB phone, 150 KB first picture, never beside the hero sequence, free fallback `.ak-follow`); any spend needs the owner's yes to one line with model, price and reason.
-- interfaces: no film is stored in the repository.
-- check: `node tooling/skills/coverage.mjs` exits 0 without `--planned`; the browser check shows a complete page with the film blocked.
-- done when: 46 skills pass `check-all.mjs`.
+- interfaces: no film is stored in the repository; it needs nothing that a copy of `ak-default-v2.0.0` lacks; it names the skill that leads for finish and for code of motion.
+- check: `node tooling/skills/check-all.mjs` finds no fault in this skill; the browser check shows a complete page with the film blocked.
+- done when: one fresh review has no blocker or major finding open.
 
 ### T21 Inspect every free tool of the catalog
 - status: planned
@@ -396,7 +397,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 ### T25 Sample application: logs without secrets and without gaps
 - status: planned
-- needs: T1
+- needs: T1, T27
 - by: agent, sonnet high; two separate reviewers
 - files: `tooling/copy/skeleton/libs/contracts/platform/`, `tooling/copy/skeleton/libs/` files that hold `redact.ts`, `tooling/copy/debug-kit/`
 - purpose: BL-053, BL-055, BL-056.
@@ -417,15 +418,15 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: each run has a stored result and the payment part is named as not run.
 
 ### T27 Close the four security alerts
-- status: planned
+- status: running
 - needs: T1
 - by: agent, sonnet medium
-- files: `tooling/copy/skeleton/pnpm-lock.yaml`, `design/ak-default/platforms/expo/package-lock.json`
-- purpose: cron-parser 5.10.1 and minimatch 11.0.10 in the skeleton; minimatch 11.0.8 and 11.0.1 in the Expo kit.
-- steps: update only these packages; settle whether they run in a product (GitHub says "runtime", BL-031 says no) and report it; T38 writes it into the backlog.
-- interfaces: T22 changes the skeleton lock file only after this task; T30 rebuilds the design checksums.
-- check: `pnpm install --frozen-lockfile` and `npm ci` exit 0; `pnpm why cron-parser` shows the fixed version.
-- done when: the fixed versions stand in both files; GitHub closes the alerts after the merge.
+- files: `tooling/copy/skeleton/pnpm-lock.yaml`, `design/ak-default/platforms/expo/package-lock.json`, `design/ak-default/platforms/expo/package.json`, `tooling/copy/skeleton/pnpm-workspace.yaml`, `tooling/copy/skeleton/libs/kernel/backend/platform/package.json`, `tooling/copy/skeleton/libs/kernel/backend/platform/src/jobs.ts`, `tooling/copy/UPDATE-2.1.md` (new)
+- purpose: cron-parser 5.10.1 and minimatch 11.0.10 in the skeleton; minimatch 11.0.10 in the Expo kit, because 11.0.8 has an advisory of its own.
+- steps: the lock files alone cannot close an alert, so (PD-210): `bullmq` 6.3.13 with `ioredis` 5.11.1 declared and one line in `jobs.ts`, overrides for minimatch, both lock files again; `UPDATE-2.1.md` tells a project how to move old repeatable jobs to Job Schedulers before it takes `bullmq` 6; settle whether they run in a product (GitHub says "runtime", BL-031 says no) and report it; T38 writes it into the backlog.
+- interfaces: T22 changes the skeleton lock file only after this task; T25 changes the same folder only after this task; T30 rebuilds the design checksums; T34 shows `UPDATE-2.1.md` to the project.
+- check: `pnpm install --frozen-lockfile` and `npm ci` exit 0; `pnpm why cron-parser` shows the fixed version; the outage test, the border test and the web build pass. If one fails because of the upgrade, that alert stays open with a written reason and the other three fixes join.
+- done when: the fixed versions stand in both lock files; GitHub closes the alerts after the merge.
 
 ### T28 Design system: behaviour faults
 - status: planned
@@ -484,11 +485,11 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 ### T33 One block for all protected files
 - status: planned
-- needs: T3, T16, T19, T20, T22, T31, T32
+- needs: T3, T8, T9, T10, T11, T12, T13, T14, T17, T16, T19, T20, T41, T22, T31, T32
 - by: orchestrator, high; two separate reviewers
 - files: `docs/change-requests/CR-053-owner.patch`, `docs/change-requests/CR-053-owner-block.md`
 - purpose: guards BL-066, BL-067, BL-069; quiet skills; workflow of AK-Core; CR-034 settings; rule 10 of `AGENTS.md` (answers in English) and its count of catalog entries (273 instead of 266).
-- steps: write the patch; remove the ten `Write(...)` entries that never match; add skills to "Tool routing" of `CLAUDE.md`; test all of it in a throwaway clone, with new cases that allow and refuse; the block stops at the first error.
+- steps: write the patch; remove the ten `Write(...)` entries that never match; add a row with the exact name of every quiet skill to "Tool routing" of `CLAUDE.md`, `ak-scroll-world` and `ak-motion-3d` included, because T3 proved that a quiet skill opens only when something names it; test all of it in a throwaway clone, with new cases that allow and refuse; the block stops at the first error.
 - interfaces: the owner runs it on the branch before T40.
 - check: `.claude/hooks/tests/test-hooks.sh` passes in the clone; every old refusal still refuses.
 - done when: both reviewers have no blocker and the owner has the block.
@@ -504,7 +505,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
   - A new file of ours whose path already exists in the project with other content is a conflict and is never overwritten.
   - A file that the project deleted or moved is reported, and is created again only after a yes for that file.
   - The project may have joined the copy into a larger repository, at its root or in a subfolder. Files that did not come from AK-Core are never touched.
-  - Protected files come out as one block that the owner runs. It includes the skill visibility settings for `.claude/settings.json` and keeps the project's own entries there. Without these settings all 46 skills show in the project, so the report says it until the block has run.
+  - Protected files come out as one block that the owner runs. It includes the skill visibility settings for `.claude/settings.json` and keeps the project's own entries there. Without these settings all 47 skills show in the project, so the report says it until the block has run.
 - interfaces: run from an AK-Core checkout at the new release tag: `update-copy.mjs --project <folder> [--apply] [--restore <file>]`; `--restore` is the yes for one deleted file; exit 0 clean, 1 conflicts left, 2 usage.
 - check: `node --test tooling/update-copy/` passes, with cases for changed, deleted, moved and uncommitted files, a symlink, a new file whose path is taken, a larger repository (root and subfolder), and the owner block on settings that the project had changed.
 - done when: both reviewers have no blocker.
@@ -533,14 +534,14 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 ### T37 Proof with a trial copy and a trial update
 - status: planned
-- needs: T20, T22, T26, T30, T31, T33, T34
+- needs: T8, T9, T10, T11, T12, T13, T14, T17, T16, T19, T20, T41, T43, T22, T26, T30, T31, T33, T34
 - by: agent, sonnet medium; result read by the orchestrator
 - files: `ai/evidence-staging/`
 - purpose: what a real project will get.
 - steps: a new copy with the full rehearsal; a copy from tag `ak-default-v2.0.0` with five changed files, one deleted and one added, then the update: show, apply, run its owner block inside the trial copy, run again; count the skills Claude and Codex list in both.
 - interfaces: works in a throwaway clone with the block of T33 applied, so it does not wait for the owner; the real project is not touched.
 - check: `node tooling/copy/rehearse.mjs <empty folder>` passes all steps; after the update the changed files are byte for byte the same and the deleted file is still missing.
-- done when: both copies hold 46 skills with the visibility of the table above, and pass `check-copy.mjs`.
+- done when: both copies hold 47 skills with the visibility of the table above, and pass `check-copy.mjs`.
 
 ### T38 Bring the documents up to date
 - status: planned
@@ -549,7 +550,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - files: `docs/spec/AK-CORE-CATALOG.md`, the eight other files in `docs/spec/` that say 266, `README.md`, `CHANGELOG.md`, `docs/` guides, `ai/BACKLOG.md`
 - purpose: catalog, guides and change list say what exists.
 - steps: a script writes the status, place, version, licence and last check of each entry from `map.json` and the inspection; the seven additions move from "proposed" into their groups, so the catalog counts 273 entries (76 P0, 132 P1, 65 of P2 and P3) wherever a current document says 266; correct status words outside 1.2 and the missing tool rows; in the backlog explain the two version lines, close finished rows and file new ones from BL-118 (this task is the only one that edits the backlog).
-- interfaces: P2 and P3 keep `PLANNED`, except `parallax-and-scroll-storytelling`; the two P2 additions keep `PROPOSED`; a skill is `VERIFIED` only with a stored trigger check and a passed review.
+- interfaces: P2 and P3 keep `PLANNED`, except the five that are brought forward; the two P2 additions keep `PROPOSED`; a skill is `VERIFIED` only with a stored trigger check and a passed review.
 - check: `node tooling/skills/coverage.mjs`, `node tooling/validators/check-references.mjs` and `node tooling/validators/check-language.mjs` exit 0.
 - done when: a second run of the script changes nothing.
 
@@ -573,14 +574,51 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - steps:
   - Check that the owner applied the block of T33 and that the fixes of T39 are joined. Review of the whole difference, one fix pass. Commit the state file and the review record. This is the final commit.
   - On the final commit run once more, because T37 ran before the block and the phone fixes: `check-all.mjs`, `coverage.mjs`, the hook tests, the copy tests, one new copy with `check-copy.mjs`, one trial update from `ak-default-v2.0.0`; and the full design gate once. A later commit makes these results void, and they run again.
-  - Draft pull request, with the results and the tested commit in its text. Blocks for merge, two signed tags, two releases, the tag rule, and the laptop (turn off claude.ai skills, move seven caveman skills to a backup folder, install pnpm 11.29.1, refresh the laptop skills, setup tests); cleanup block for own worktrees.
+  - Draft pull request, with the results and the tested commit in its text. Blocks for merge, two signed tags, two releases, the tag rule, and the laptop (turn off claude.ai skills, move seven caveman skills to a backup folder, install pnpm 11.29.1, refresh the laptop skills, back up and remove the laptop copies of `change-request`, `evidence-capture`, `ak-default-design-system` and `ak-default-documents` because a laptop copy wins over the one of the project, setup tests); cleanup block for own worktrees.
   - Prepare the text for the Claude Code Project of AK-Core with the new state, in `.scratch/notes/claude-project-2.1.md`. The owner saves it after the release.
 - interfaces: stops here; merge, tags and releases belong to the owner. Only the tested commit is released: the tag block stops when the files of the merge commit differ from it.
 - check: on the final commit pass `node tooling/skills/check-all.mjs`, `node tooling/skills/coverage.mjs`, `.claude/hooks/tests/test-hooks.sh`, `node --test tooling/copy/`, `node tooling/copy/make-copy.mjs <folder>` with `node tooling/copy/check-copy.mjs <folder>`, the trial update, and `tooling/validators/ds-qa-round.sh <folder>`; `gh pr checks` shows no failure.
 - done when: the draft pull request is open and every block was tried in a throwaway clone or marked as not tried.
 
+
+### T41 Write ak-motion-3d
+- status: planned
+- needs: T2, T3
+- by: agent, strongest model, high
+- files: `tooling/claude/project/skills/ak-motion-3d/`
+- purpose: code of motion and 3D for a cinematic home page; the four entries `gsap-motion-engineering`, `threejs-scene-engineering`, `shader-and-webgl-engineering`, `3d-performance-optimization`, each with one reference file whose heading holds the ID.
+- steps: read the official documentation and licence terms of GSAP and three.js of today and write versions and dates; GSAP and ScrollTrigger (pinned and scrubbed scenes, cleanup in Angular, no scroll hijacking, resize, fonts, both directions); three.js (compressed models and textures, light, scroll camera, disposal, lost context, nothing on the server); shaders only where they serve the design, with a cheap version for phones; budgets with numbers for a mid-range phone, pixel ratio limit, pause off screen, a still picture first, a complete page without WebGL and with reduced motion; prove it with one test page in `.scratch/_tmp/`.
+- interfaces: `ak-luxury-finish` leads for the finish, `ak-scroll-world` for the film page, this skill for code of motion and 3D; no rule stands twice. No code of GSAP in the repository, no library in the skeleton: the skill says how a project installs a pinned version. Nothing that a copy of `ak-default-v2.0.0` lacks. Free assets only.
+- check: `node tooling/skills/check-all.mjs` finds no fault in this skill; the test page passes in Arabic and English, at phone and laptop width, with reduced motion and with WebGL off.
+- done when: one fresh review has no blocker or major finding open.
+
+
+### T42 Write ak-context
+- status: planned
+- needs: T2, T3
+- by: agent, sonnet medium
+- files: `tooling/claude/project/skills/ak-context/`
+- purpose: start, recovery, handover and budget of a session; it was half of T5.
+- steps: write the skill; no overlap with `ak`.
+- interfaces: it does not hold back the fast lane.
+- check: `node tooling/skills/check-all.mjs` finds no fault in this skill.
+- done when: it passes the rules for every skill.
+
+
+### T43 Hand over the three skills for early use
+- status: planned
+- needs: T5, T20, T41
+- by: orchestrator
+- files: `docs/standards/README.md`
+- purpose: the owner uses the three skills in a project before 2.1.0 is out; due 2026-12-29 12:00 Cairo time.
+- steps: put the three folders into a fresh throwaway copy of `ak-default-v2.0.0` and open each one by name; push; show one block with the commit, the three paths, one copy command that never overwrites a folder, and the two routing lines for `ak-scroll-world` and `ak-motion-3d`; name `skills-loading.md` in the index of the standards.
+- interfaces: nothing waits for it except T37.
+- check: each of the three opens by its name in the throwaway copy; the copy command refuses a folder that is already there.
+- done when: the owner has the block.
+
+
 ## Catalog after the release
-P0 and P1 are written in every group; P2 and P3 stay `PLANNED`. "Tools" names what is in use or on trial; a trial can still end in "refused".
+P0 and P1 are written in every group; P2 and P3 stay `PLANNED`, except the five brought forward. "Tools" names what is in use or on trial; a trial can still end in "refused".
 
 | Group | P0 + P1 | Skills | Tools | After the release |
 |---|---|---|---|---|
@@ -588,7 +626,7 @@ P0 and P1 are written in every group; P2 and P3 stay `PLANNED`. "Tools" names wh
 | B Product | 18 | `ak-product`, `ak-requirements`, `ak-research`, `ak-plan` | none needed | 18 written, 2 planned |
 | C Project and delivery | 10 | `ak-plan`, `change-request`, `ak-release` | gh | 10 written, 1 planned |
 | D Architecture | 15 | `ak-architecture`, `ak-api`, `ak-research`, `ak-review` | Nx, ESLint; trial: TypeScript language server | 15 written, 2 planned |
-| E Creative direction and UI | 21 | `ak-art-direction`, `ak-luxury-finish`, `ak-default-design-system`, `ak-page-map`, `ak-prototype`, `ak-slice`, `ak-copy-ar-en`, `independent-ds-qa`, `ak-scroll-world` | Playwright, axe-core; trial: Chrome DevTools MCP | 22 written, 5 planned |
+| E Creative direction and UI | 21 | `ak-art-direction`, `ak-luxury-finish`, `ak-default-design-system`, `ak-page-map`, `ak-prototype`, `ak-slice`, `ak-copy-ar-en`, `independent-ds-qa`, `ak-scroll-world`, `ak-motion-3d` | Playwright, axe-core; trial: Chrome DevTools MCP | 26 written, 1 planned |
 | F Angular | 17 | `ak-angular`, `ak-seo`, `ak-web-performance`, `ak-tests` | Angular CDK; trial: Angular Aria | 17 written, 1 planned |
 | G Node.js and NestJS | 10 | `ak-backend`, `ak-api`, `ak-security`, `ak-operations` | TypeScript, Vitest | 10 written, 3 planned |
 | H Data | 11 | `ak-database`, `ak-backend`, `ak-recovery` | PostgreSQL, Valkey; trial: read-only PostgreSQL MCP, testcontainers | 11 written, 2 planned |
@@ -605,10 +643,10 @@ P0 and P1 are written in every group; P2 and P3 stay `PLANNED`. "Tools" names wh
 | S Other stacks | 3 | `ak-architecture`, `ak-api` | none needed | 3 written, 8 planned |
 | T Growth and cost | 7 | `ak-devops`, `ak-security`, `ak-release`, `ak-web-performance`, `ak-recovery`, `ak-default-design-system` | GitHub usage page | 7 written, 4 planned |
 
-Sum: 208 of P0 and P1 (the 201 and seven additions) plus one of P2 are written, 209 in all; 64 stay planned; 2 stay proposed; none is dropped.
+Sum: 208 of P0 and P1 (the 201 and seven additions) plus five of P2 and P3 are written, 213 in all; 60 stay planned; 2 stay proposed; none is dropped.
 
 ## Size
-40 tasks, about 85 slices: 36 for skills, 16 for tools, 33 for setup, sample application, design system and release. An earlier report puts one simple comparison run at about 200,000 tokens, so only 3 skills are compared twice and 10 get a task case; the others get the short trigger check. If your usage limit is reached, the state file says where to go on.
+43 tasks, about 89 slices: 40 for skills, 16 for tools, 33 for setup, sample application, design system and release. An earlier report puts one simple comparison run at about 200,000 tokens, so only 3 skills are compared twice and 10 get a task case; the others get the short trigger check. If your usage limit is reached, the state file says where to go on.
 
 ## Not checked, or not provable here
 - How well a skill works in a real project after weeks; three comparisons are a sign, not a proof.
@@ -679,3 +717,4 @@ All files are English. Skills accept requests in Arabic. Changed pages are check
 Approvals and progress, one line each, newest last.
 
 approved: version 2, 568e5c5f4c37, 2026-12-28, by the prompt of the owner
+changed: 2026-12-28, by the owner in the conversation (PD-209 to PD-212): the skills for a cinematic home page first, new tasks T41 to T43, 47 skills, 249 IDs, `bullmq` 6 in T27. The numbers above are the new ones; the approved text is in the plan file on the laptop.

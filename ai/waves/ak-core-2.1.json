@@ -23,7 +23,7 @@
       "effort": "M",
       "check": "`node tooling/waves/check-graph.mjs ai/waves/ak-core-2.1.json --ready` prints `GRAPH OK`; `node tooling/validators/check-language.mjs` exits 0; before the first push, a search for the name of any client in the new files and commit messages finds nothing. The names to search for stand in `~/.claude/plans/private-notes-backup.md` on the laptop and are never written into a file of the repository.",
       "done": "that search was clean and the first commit is pushed on the branch.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T2",
@@ -43,7 +43,7 @@
       "effort": "M",
       "check": "`node --test tooling/skills/` passes, with one case where a removed ID makes it fail; `node tooling/skills/coverage.mjs --planned` exits 0.",
       "done": "245 IDs are placed once each.",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T3",
@@ -63,7 +63,7 @@
       "effort": "H",
       "check": "`claude --version` and the stored answers of each test run stand in the document, each point with yes or no.",
       "done": "every point has a tested answer, or the fallback of the risk list is chosen and written down.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T4",
@@ -83,28 +83,27 @@
       "effort": "M",
       "check": "`node --test tooling/evals/` passes; a compare run on `ak-copy-ar-en` saves two results.",
       "done": "one command gives both results and their cost.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T5",
       "wave": 2,
-      "title": "Write ak-luxury-finish and ak-context",
+      "title": "Write ak-luxury-finish",
       "needs": [
         "T2",
         "T3"
       ],
       "after": [],
       "owns": [
-        "tooling/claude/project/skills/ak-luxury-finish/",
-        "tooling/claude/project/skills/ak-context/"
+        "tooling/claude/project/skills/ak-luxury-finish/"
       ],
       "by": [
         "C"
       ],
       "risk": "N",
       "effort": "H",
-      "check": "`node tooling/skills/check-all.mjs` exits 0 with both skills in the list.",
-      "done": "both pass the rules for every skill.",
+      "check": "`node tooling/skills/check-all.mjs` finds no fault in this skill.",
+      "done": "one fresh review has no blocker or major finding open.",
       "status": "planned"
     },
     {
@@ -135,7 +134,8 @@
       "needs": [
         "T4",
         "T5",
-        "T6"
+        "T6",
+        "T42"
       ],
       "after": [],
       "owns": [
@@ -430,19 +430,11 @@
     },
     {
       "id": "T20",
-      "wave": 5,
-      "title": "Write ak-scroll-world, the last skill",
+      "wave": 2,
+      "title": "Write ak-scroll-world",
       "needs": [
-        "T8",
-        "T9",
-        "T10",
-        "T11",
-        "T12",
-        "T13",
-        "T14",
-        "T16",
-        "T17",
-        "T19"
+        "T2",
+        "T3"
       ],
       "after": [],
       "owns": [
@@ -453,8 +445,8 @@
       ],
       "risk": "N",
       "effort": "M",
-      "check": "`node tooling/skills/coverage.mjs` exits 0 without `--planned`; the browser check shows a complete page with the film blocked.",
-      "done": "46 skills pass `check-all.mjs`.",
+      "check": "`node tooling/skills/check-all.mjs` finds no fault in this skill; the browser check shows a complete page with the film blocked.",
+      "done": "one fresh review has no blocker or major finding open.",
       "status": "planned"
     },
     {
@@ -548,7 +540,8 @@
       "wave": 0,
       "title": "Sample application: logs without secrets and without gaps",
       "needs": [
-        "T1"
+        "T1",
+        "T27"
       ],
       "after": [],
       "owns": [
@@ -599,16 +592,21 @@
       "after": [],
       "owns": [
         "tooling/copy/skeleton/pnpm-lock.yaml",
-        "design/ak-default/platforms/expo/package-lock.json"
+        "design/ak-default/platforms/expo/package-lock.json",
+        "design/ak-default/platforms/expo/package.json",
+        "tooling/copy/skeleton/pnpm-workspace.yaml",
+        "tooling/copy/skeleton/libs/kernel/backend/platform/package.json",
+        "tooling/copy/skeleton/libs/kernel/backend/platform/src/jobs.ts",
+        "tooling/copy/UPDATE-2.1.md"
       ],
       "by": [
         "C"
       ],
       "risk": "N",
       "effort": "M",
-      "check": "`pnpm install --frozen-lockfile` and `npm ci` exit 0; `pnpm why cron-parser` shows the fixed version.",
-      "done": "the fixed versions stand in both files; GitHub closes the alerts after the merge.",
-      "status": "planned"
+      "check": "`pnpm install --frozen-lockfile` and `npm ci` exit 0; `pnpm why cron-parser` shows the fixed version; the outage test, the border test and the web build pass. If one fails because of the upgrade, that alert stays open with a written reason and the other three fixes join.",
+      "done": "the fixed versions stand in both lock files; GitHub closes the alerts after the merge.",
+      "status": "running"
     },
     {
       "id": "T28",
@@ -732,9 +730,18 @@
       "title": "One block for all protected files",
       "needs": [
         "T3",
+        "T8",
+        "T9",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14",
+        "T17",
         "T16",
         "T19",
         "T20",
+        "T41",
         "T22",
         "T31",
         "T32"
@@ -822,7 +829,19 @@
       "wave": 5,
       "title": "Proof with a trial copy and a trial update",
       "needs": [
+        "T8",
+        "T9",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14",
+        "T17",
+        "T16",
+        "T19",
         "T20",
+        "T41",
+        "T43",
         "T22",
         "T26",
         "T30",
@@ -840,7 +859,7 @@
       "risk": "N",
       "effort": "M",
       "check": "`node tooling/copy/rehearse.mjs <empty folder>` passes all steps; after the update the changed files are byte for byte the same and the deleted file is still missing.",
-      "done": "both copies hold 46 skills with the visibility of the table above, and pass `check-copy.mjs`.",
+      "done": "both copies hold 47 skills with the visibility of the table above, and pass `check-copy.mjs`.",
       "status": "planned"
     },
     {
@@ -914,6 +933,70 @@
       "effort": "H",
       "check": "on the final commit pass `node tooling/skills/check-all.mjs`, `node tooling/skills/coverage.mjs`, `.claude/hooks/tests/test-hooks.sh`, `node --test tooling/copy/`, `node tooling/copy/make-copy.mjs <folder>` with `node tooling/copy/check-copy.mjs <folder>`, the trial update, and `tooling/validators/ds-qa-round.sh <folder>`; `gh pr checks` shows no failure.",
       "done": "the draft pull request is open and every block was tried in a throwaway clone or marked as not tried.",
+      "status": "planned"
+    },
+    {
+      "id": "T41",
+      "wave": 2,
+      "title": "Write ak-motion-3d",
+      "needs": [
+        "T2",
+        "T3"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-motion-3d/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "H",
+      "check": "`node tooling/skills/check-all.mjs` finds no fault in this skill; the test page passes in Arabic and English, at phone and laptop width, with reduced motion and with WebGL off.",
+      "done": "one fresh review has no blocker or major finding open.",
+      "status": "planned"
+    },
+    {
+      "id": "T42",
+      "wave": 2,
+      "title": "Write ak-context",
+      "needs": [
+        "T2",
+        "T3"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-context/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node tooling/skills/check-all.mjs` finds no fault in this skill.",
+      "done": "it passes the rules for every skill.",
+      "status": "planned"
+    },
+    {
+      "id": "T43",
+      "wave": 2,
+      "title": "Hand over the three skills for early use",
+      "needs": [
+        "T5",
+        "T20",
+        "T41"
+      ],
+      "after": [],
+      "owns": [
+        "docs/standards/README.md"
+      ],
+      "by": [
+        "I"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "each of the three opens by its name in the throwaway copy; the copy command refuses a folder that is already there.",
+      "done": "the owner has the block.",
       "status": "planned"
     }
   ]
