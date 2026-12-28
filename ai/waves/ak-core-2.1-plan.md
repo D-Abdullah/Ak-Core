@@ -145,7 +145,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - status: done
 - needs: T1
 - by: agent, sonnet medium
-- files: `tooling/skills/` (new)
+- files: `tooling/skills/` (new); for the fix pass after its review also `check-copy.mjs`, `copy.test.mjs`, `manifest.json` and `manifest.mjs` in `tooling/copy/`, and `.agents/skills/ak-plan/plan.mjs`
 - purpose: no hand-made twins, no lost catalog entry, one command for all skills.
 - steps: `sync.mjs` writes `.claude/skills/` and `.agents/skills/` from the source and never touches the protected `plan.mjs`; `map.json` gives each of the 249 IDs (201 entries, 7 additions, 5 brought forward from P2 and P3, 36 workflow skills) its skill, file and heading; `coverage.mjs` compares the map with the catalog, including its table of additions, and with the headings; `check-all.mjs` runs `checkSkill` on every skill; name the manifest rules for `tooling/skills/` and `.agents/skills/` in the report.
 - interfaces: `coverage.mjs --planned` allows skills that are not written yet; without it nothing may be missing. The orchestrator runs `sync.mjs` and adds the rules at the join.
