@@ -10,10 +10,10 @@ import type { INestApplicationContext } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import {
   configureHttp,
-  createDataSource,
   emptyTestDatabase,
   FrameworkLog,
   JobsModule,
+  openTestApplication,
   outboxDatabase,
   PlatformModule,
   TenantResolver,
@@ -27,17 +27,20 @@ function setting(name: string): string {
   return value;
 }
 
-/** An empty, migrated test database, and its address. */
+/** An empty, migrated test database, its address and the connection of its owner. */
 export async function freshDatabase(): Promise<{ url: string; dataSource: DataSource }> {
   const url = setting('TEST_DATABASE_URL');
   return { url, dataSource: await emptyTestDatabase(url, outboxDatabase, pingDatabase) };
 }
 
-/** The API on a free port, and a worker that starts when asked. */
+/**
+ * The API on a free port, and a worker that starts when asked, both as the user of the application. The
+ * `dataSource` that comes back is the one of the owner: it sees every tenant.
+ */
 export async function startTestSystem(tenants?: TenantResolver) {
   const { url, dataSource } = await freshDatabase();
 
-  @Module({ imports: [PlatformModule.forRoot(dataSource), PingApiModule] })
+  @Module({ imports: [PlatformModule.forRoot(await openTestApplication(url, outboxDatabase, pingDatabase)), PingApiModule] })
   class TestApiModule {}
   const builder = Test.createTestingModule({ imports: [TestApiModule] });
   if (tenants) builder.overrideProvider(TenantResolver).useValue(tenants);
@@ -53,7 +56,7 @@ export async function startTestSystem(tenants?: TenantResolver) {
     async startWorker(): Promise<INestApplicationContext> {
       @Module({
         imports: [
-          PlatformModule.forRoot(await createDataSource(url, outboxDatabase, pingDatabase).initialize()),
+          PlatformModule.forRoot(await openTestApplication(url, outboxDatabase, pingDatabase)),
           JobsModule.forRoot({
             valkeyUrl: setting('VALKEY_URL'),
             // Its own keys, so that the running worker does not take the jobs of a test.
@@ -73,6 +76,7 @@ export async function startTestSystem(tenants?: TenantResolver) {
     async close(): Promise<void> {
       await worker?.close();
       await api.close();
+      await dataSource.destroy();
     },
   };
 }

@@ -8,6 +8,7 @@ import { Column, Entity, IsNull, PrimaryColumn } from 'typeorm';
 import type { DataSource, EntityManager, MigrationInterface, QueryRunner } from 'typeorm';
 import type { TenantId } from '@app/contracts-platform';
 import { currentContext, runInContext } from './context.js';
+import { inTenant } from './database.js';
 import type { DatabaseParts } from './database.js';
 import { log } from './log.js';
 
@@ -68,14 +69,27 @@ class CreateOutbox1798156800000 implements MigrationInterface {
   }
 }
 
+// True only while the relay looks for work, see `relayOutbox`.
+const RELAY_LOOKS = "((published_at IS NULL) AND (current_setting('app.outbox_relay'::text, true) = 'on'::text))";
+
 /** What the outbox brings to the database. */
-export const outboxDatabase: DatabaseParts = { entities: [OutboxEvent], migrations: [CreateOutbox1798156800000] };
+export const outboxDatabase: DatabaseParts = {
+  entities: [OutboxEvent],
+  migrations: [CreateOutbox1798156800000],
+  rights: { outbox_events: ['SELECT', 'INSERT', 'UPDATE (published_at)'] },
+  // The relay finds the waiting events of all tenants and locks them. PostgreSQL asks for a rule for changes
+  // before it locks a row; this one lets nothing be changed.
+  rowRules: [
+    { table: 'outbox_events', name: 'relay_reads', command: 'SELECT', using: RELAY_LOOKS },
+    { table: 'outbox_events', name: 'relay_locks', command: 'UPDATE', using: RELAY_LOOKS, check: 'false' },
+  ],
+};
 
 /** Writes an event for the current tenant and trace. Call it with the manager of the running transaction. */
 export async function addToOutbox(manager: EntityManager, topic: string, payload: object): Promise<void> {
   const { tenantId, traceId } = currentContext();
   const id = randomUUIDv7();
-  await manager.insert(OutboxEvent, { id, tenantId, traceId, topic, payload });
+  await inTenant(manager, (running) => running.insert(OutboxEvent, { id, tenantId, traceId, topic, payload }));
   // Written before the commit on purpose: `trace` then shows an event that was added and never published.
   log.info({ topic, eventId: id }, 'outbox.added');
 }
@@ -84,11 +98,12 @@ export async function addToOutbox(manager: EntityManager, topic: string, payload
 export type Publish = (event: OutboxEvent) => Promise<void>;
 
 /**
- * Publishes waiting events, oldest first, and returns how many. This is the one read across all tenants:
- * each event is then handled in the context of its own tenant.
+ * Publishes waiting events, oldest first, and returns how many. This is the one read across all tenants, and
+ * the database allows it for waiting events only: each event is then handled in the context of its own tenant.
  */
 export async function relayOutbox(dataSource: DataSource, publish: Publish): Promise<number> {
   return dataSource.transaction(async (manager) => {
+    await manager.query("SELECT set_config('app.outbox_relay', 'on', true)");
     // SKIP LOCKED lets several workers relay at once without publishing the same rows.
     const events = await manager.find(OutboxEvent, {
       where: { publishedAt: IsNull() },
@@ -96,10 +111,11 @@ export async function relayOutbox(dataSource: DataSource, publish: Publish): Pro
       take: BATCH,
       lock: { mode: 'pessimistic_write', onLocked: 'skip_locked' },
     });
+    await manager.query("SELECT set_config('app.outbox_relay', 'off', true)");
     for (const event of events) {
       await runInContext(event, async () => {
         await publish(event);
-        await manager.update(OutboxEvent, { id: event.id }, { publishedAt: new Date() });
+        await inTenant(manager, (running) => running.update(OutboxEvent, { id: event.id }, { publishedAt: new Date() }));
         log.info({ topic: event.topic, eventId: event.id }, 'outbox.published');
       });
     }

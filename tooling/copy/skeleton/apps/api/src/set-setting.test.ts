@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { DataSource } from 'typeorm';
-import { emptyTestDatabase, settingsDatabase } from '@app/platform';
+import { applicationUrl, emptyTestDatabase, settingsDatabase } from '@app/platform';
 import { REGISTRY } from './settings-registry.js';
 
 const command = fileURLToPath(new URL('./set-setting.js', import.meta.url));
@@ -14,7 +14,7 @@ const key = [...REGISTRY.values()].find((one) => one.kind === 'switch' && one.ca
 const url = process.env.TEST_DATABASE_URL ?? '';
 let dataSource: DataSource;
 
-const run = (...words: string[]) => spawnSync(process.execPath, [command, ...words], { encoding: 'utf8', env: { ...process.env, DATABASE_URL: url } });
+const run = (...words: string[]) => spawnSync(process.execPath, [command, ...words], { encoding: 'utf8', env: { ...process.env, DATABASE_URL: applicationUrl(url) } });
 const stored = async () => (await dataSource.query('SELECT value, changed_by, reason FROM setting_values')) as unknown[];
 
 beforeAll(async () => {

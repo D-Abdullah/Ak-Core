@@ -51,8 +51,8 @@ class FailHalfway1700000000004 implements MigrationInterface {
 }
 
 /** An index that takes longer than a running program lets a statement run. */
-export const slowIndex: DatabaseParts = { entities: [], migrations: [BuildIndex1700000000001] };
+export const slowIndex: DatabaseParts = { entities: [], migrations: [BuildIndex1700000000001], rights: {} };
 /** A unique rule on a filled table: the index first, the rule in the next migration. */
-export const twoSteps: DatabaseParts = { entities: [], migrations: [BuildPlain1700000000002, UseIndex1700000000003] };
+export const twoSteps: DatabaseParts = { entities: [], migrations: [BuildPlain1700000000002, UseIndex1700000000003], rights: {} };
 /** A migration that fails after it has made a table. */
-export const failing: DatabaseParts = { entities: [], migrations: [FailHalfway1700000000004] };
+export const failing: DatabaseParts = { entities: [], migrations: [FailHalfway1700000000004], rights: {} };

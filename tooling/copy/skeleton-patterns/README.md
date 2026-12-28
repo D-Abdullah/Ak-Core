@@ -30,7 +30,7 @@ k6 run --no-usage-report -e BASE_URL=http://127.0.0.1:47810 tooling/patterns/loa
 
 **What the guard allows:** `CREATE TABLE`, indexes that are not unique, `ADD COLUMN` without a rule, `DROP NOT NULL`, `SET DEFAULT`, `NOT VALID` then `VALIDATE CONSTRAINT`, `CREATE UNIQUE INDEX CONCURRENTLY` then `USING INDEX`, backfills `WHERE column IS NULL`, `INSERT`, types, sequences, extensions, views, comments, and functions and triggers on tables of the same migration. A unique, check or foreign key rule may stand on a table that the same migration creates. The SQL is written out in `up`, as `runner.query` calls or through a helper of the same file. A file with a migration only declares: a test or a script keeps its migrations in a file beside it.
 
-Everything else is refused, row-level security and grants too: allowing a new form is a reviewed change of the guard.
+Everything else is refused, row-level security and grants too: allowing a new form is a reviewed change of the guard. Row rules and rights are declared in the module (`rowRules` and `rights` of its `DatabaseParts`); `migrate` sets them up after the migrations.
 
 **An index on a table that has rows:** a plain `CREATE INDEX` passes, but it stops all writes to the table until it is built. On a large table use `CREATE INDEX CONCURRENTLY`. PostgreSQL refuses that inside a transaction, so the migration says so and holds this one statement, with a name for the index:
 
