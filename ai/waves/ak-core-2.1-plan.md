@@ -320,7 +320,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: trigger checks pass and the group review has no blocker.
 
 ### T18 Move the shared skills into the project
-- status: planned
+- status: done
 - needs: T2, T3
 - by: agent, sonnet medium
 - files: `tooling/claude/project/skills/ak-default-design-system/`, `tooling/claude/project/skills/change-request/`, `tooling/claude/project/skills/evidence-capture/`, `tooling/claude/project/skills/ak-default-documents/`, `tooling/claude/global/skills/`, `tooling/claude/claudeai/`, `tooling/install-agent-setup.sh`

@@ -401,7 +401,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` and `node tooling/validators/check-references.mjs` exit 0; `shellcheck tooling/install-agent-setup.sh` finds nothing new.",
       "done": "no file names the old places.",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T19",

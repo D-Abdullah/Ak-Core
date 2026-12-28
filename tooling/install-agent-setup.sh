@@ -92,6 +92,10 @@ REQ_CLAUDE=("copy 644 .claude/CLAUDE.md $G/CLAUDE.global.md" "copy 644 .claude/o
   "gen 755 .config/ak-setup/bin/keyring-exec.sh $G/bin/keyring-exec.sh" "gen 600 .config/ak-setup/keyring-exec.allow.json $G/keyring-exec.allow.json"
   "copy 644 .config/ak-setup/plugins.lock.json $G/plugins.lock.json" "gen-nm 600 .claude/settings.json $G/settings.baseline.json"
   "gen-nm 600 .claude.json $G/mcp.user.json" "copy-nm 644 .claude/skills/daily-report/config.json $G/skills/daily-report/config.json")
+# The skills that the laptop shares with every project: their source is the project's.
+for s in ak-default-design-system change-request evidence-capture ak-default-documents; do
+  REQ_CLAUDE+=("copy 644 .claude/skills/$s/SKILL.md tooling/claude/project/skills/$s/SKILL.md")
+done
 while IFS= read -r -d '' f; do
   r="${f#"$REPO/$G/skills/daily-report/"}"; [[ "$r" == config.json ]] && continue
   REQ_CLAUDE+=("copy 644 .claude/skills/daily-report/$r $G/skills/daily-report/$r")

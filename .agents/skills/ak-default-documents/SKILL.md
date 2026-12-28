@@ -1,11 +1,11 @@
 ---
 name: ak-default-documents
-description: Use when writing any requirements, specification or project document (BRS, BRD, PRD, SRS, TRD, ADR, change request, risk register, proposal annex) or a document artifact/page for one. Applies the AK Default design system (tokens, components, Arabic RTL and English LTR) and the AK-Core document standards (IDs, statuses, claim labels, traceability, EARS, Given/When/Then, owner-only sign-off). Not for marketing pages or code.
+description: Use when writing any requirements, specification or project document (BRS, BRD, PRD, SRS, TRD, ADR, change request, risk register, proposal annex) or a document artifact/page for one. Applies the AK Default design system (tokens, components, Arabic RTL and English LTR) and the document standards (IDs, statuses, claim labels, traceability, EARS, Given/When/Then, owner-only sign-off). The same requests in Arabic count. Not for marketing pages or code, not for asking what the requirements are (ak-requirements) and not for the first client proposal (ak-product).
 ---
 
 # AK Default documents
 
-Self-contained rules for documents written with the AK Default design system and the AK-Core document standards (source: `design/ak-default/foundations/11-document-standards.md` and the `TemplateDocument` card of AK Default 1.0.0). The content is domain-free: it fits any product.
+Rules for documents in the AK Default design system (source: `design/ak-default/foundations/11-document-standards.md` and the `TemplateDocument` card). They fit any product. Where a project has `docs/standards/`, those files win: read the one for the document (`docs/standards/README.md` lists them), start it with `node scripts/docs/new.mjs document <type>`, and check it with `node scripts/docs/check.mjs`.
 
 ## 1. Pick the document type
 
@@ -20,14 +20,14 @@ One document owns each ID type; other documents cite the ID and never copy its t
 
 ## 2. IDs and statuses
 
-- IDs: `<TYPE>-NNN`. FR has 3 digits (`FR-001`); NFR, DR, IR, SEC, ACC have 2 (`NFR-01`). Also `ADR-0001`, `RFC-001`, `US-001`, `RISK-001`, `SCR-001`, `CR-001`. IDs are stable: a retired requirement keeps its ID with status `retired`. Do not give a retired ID to a new requirement (AK Default convention, not an AK-CORE rule).
+- IDs: `<TYPE>-NNN`. FR has 3 digits (`FR-001`); NFR, DR, IR, SEC, ACC have 2 (`NFR-01`). Also `ADR-0001` (four digits), and `RFC`, `US`, `RISK`, `SCR` and `CR` with three digits. IDs are stable: a retired requirement keeps its ID with status `retired`. Do not give a retired ID to a new requirement.
 - Requirement status: `draft`, `reviewed`, `approved`, `changed`, `retired`.
-- Artifact or claim status: `PLANNED` (default), `BACKEND-VERIFIED` (kernel modules only, at R1/R2), `IMPLEMENTED`, `VERIFIED`, `APPROVED`, `BLOCKED`, `NOT RUN`, `DEPRECATED` (AK-CORE 0.1; AGENTS.md rule 3).
+- Artifact or claim status: `PLANNED` (default), `IMPLEMENTED`, `VERIFIED`, `APPROVED`, `BLOCKED`, `NOT RUN`, `DEPRECATED` (a project may add its own; its `AGENTS.md` says).
 - ADR status: `proposed`, `accepted`, `superseded by ADR-XXXX`, `deprecated`.
 
 ## 3. Claim labels
 
-Every external fact (version, price, feature, law) carries a verification label (AK-CORE 0.1). In a client proposal every number also has a source or is labelled as an estimate with its assumption (AK-CORE 5.3.1). Convention (not an AK-CORE rule): a threshold or figure set without a source gets an `ASSUMPTION` label, so readers can tell a target from a measured fact.
+Every external fact (version, price, feature, law) carries a verification label. In a client proposal every number also has a source or is labelled as an estimate with its assumption. A threshold or figure set without a source gets an `ASSUMPTION` label, so readers can tell a target from a measured fact.
 
 | Label | Use | Tone |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ Approval never implies verification. Never invent facts, prices, versions, laws 
 ## 5. ADR, change request, risk
 
 - ADR: title `ADR-NNNN: <decision>`, status and date, deciders, related IDs, context, decision drivers, at least two options, weighted decision matrix, decision, consequences (positive, negative, risks, reversal cost), fitness functions, review date.
-- Change request `CR-NNN`: what and why, impact by requirement IDs, effort and date impact, options with consequences, owner decision, document and backlog updates.
+- Change request: where the skill `change-request` is there, it leads. Without it: `CR-<nnn>`, date and status, what and why with the source, current and proposed text, impact by requirement IDs, effect on size, order and money, risk and how to go back, options with consequences (recommended first). Only the owner decides: nothing is applied without their written yes, a refusal is recorded with its reason, and no answer keeps it open.
 - Risk row: `RISK-NNN`, description, category, likelihood 1–5, impact 1–5, score, owner, mitigation, trigger, status, review date.
 
 ## 6. Approval
@@ -88,7 +88,7 @@ Design rules:
 
 ## 9. Never
 
-- Client names, client data or client-specific rules inside AK-Core itself; sample content stays domain-free and fictional (`example.com`, fictional names).
+- In a template or reusable text: client names, client data or client-specific rules; sample content stays domain-free and fictional (`example.com`, fictional names).
 - Secrets, credentials or personal data in a document or artifact.
 - Emojis, hype or unverified marketing claims in client documents.
 - Approving your own work, or marking a gate as passed.
