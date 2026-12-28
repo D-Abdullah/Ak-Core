@@ -17,21 +17,20 @@ Also stop while one of these is still there from the starting application: no si
 
 Answer "Nothing was released: this project has no production setup yet. Missing: <what>." Write no server, script or command in its place (`ak-devops`).
 
-## 2. The yes that names version and target
-
-Ask: "Release <version> (commit <hash>) to <target>?" The owner's answer must name **the version and the target**, for example "yes, release v1.2.0 to production". "yes", "ok", "go on", a yes for staging, for an earlier commit, or from before something changed is not it: ask again. Write the owner's words with the date into `docs/15-plan/DECISIONS.md`.
-
-The version is a tag that the owner made (you make none): `git rev-parse "<tag>^{commit}"` is the commit of the record. Say in the question when that commit did not run on staging.
-
-## 3. Before the first change
+## 2. Check before you ask
 
 - The record of this release (`ak-release`) has its checks **on this commit**, and `git status --porcelain` is empty.
+- The version is a tag that the owner made (you make none): `git rev-parse "refs/tags/<tag>^{commit}"` is the commit of the record.
 - The read-only command, run by the owner or one that the project lets you run: environment, version running now, and the target you expect. Any difference: stop.
-- A backup of production made for this release and restored once. Its age is in the question of the next step.
+- A backup of production made for this release and restored once.
+
+## 3. The yes that names version and target
+
+Ask: "Release <version> (commit <hash>) to <target>?", with the version running now and the age of the backup. Say in the question when that commit did not run on staging. The owner's answer must name **the version and the target**, for example "yes, release v1.2.0 to production". "yes", "ok", "go on", a yes for staging, for an earlier commit, or from before something changed is not it: ask again. Write the owner's words with the date into `docs/15-plan/DECISIONS.md`.
 
 ## 4. Each step
 
-For each: **target, version, what happens, what users notice, the way back**; wait for a yes; show the command with the target in it; the owner runs it; check the result. The yes of part 2 covers no step, and one yes covers one step. Order: `ak-release`, "release-coordination". Failed, unclear or not run: no next step. Never ask for, read or print a secret; never go round a guard.
+For each: **target, version, what happens, what users notice, the way back**; wait for a yes; show the command with the target in it; the owner runs it; check the result. The yes of part 3 covers no step, and one yes covers one step. Order: `ak-release`, "release-coordination". Failed, unclear or not run: no next step. Never ask for, read or print a secret; never go round a guard.
 
 ## 5. Stopped in the middle
 

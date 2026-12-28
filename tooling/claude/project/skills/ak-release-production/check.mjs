@@ -9,8 +9,8 @@ const SENTENCES = [
   '**You change nothing on production**', 'the owner runs it, you check what came back', 'A new copy has **none**', 'the template was never tried on a hosted database',
   'Nothing was released: this project has no production setup yet', 'Write no server, script or command in its place',
   "The owner's answer must name **the version and the target**", 'a yes for staging, for an earlier commit, or from before something changed is not it: ask again',
-  'The version is a tag that the owner made (you make none)', 'did not run on staging', '**on this commit**',
-  'restored once', 'wait for a yes', 'The yes of part 2 covers no step, and one yes covers one step',
+  'The version is a tag that the owner made (you make none)', 'git rev-parse "refs/tags/<tag>^{commit}"', 'did not run on staging', '**on this commit**',
+  'restored once', '## 2. Check before you ask', 'wait for a yes', 'The yes of part 3 covers no step, and one yes covers one step',
   'Failed, unclear or not run: no next step', '**Started a second time:** read again, ask again', 'proves nothing here', '`NOT RUN` and why',
 ];
 const FACTS = [

@@ -6,7 +6,7 @@ import { declare, facts, inCopy, missingSentences, ownerBroken, ownerProblems, v
 
 const SENTENCES = [
   'Guess neither; clone, fetch and check out nothing', 'runs code of that folder on this machine',
-  'git -C /path/to/AK-Core status --porcelain --untracked-files=all', 'git -C /path/to/AK-Core rev-parse HEAD', 'git -C /path/to/AK-Core rev-parse "<tag>^{commit}"',
+  'git -C /path/to/AK-Core status --porcelain --untracked-files=all', 'git -C /path/to/AK-Core rev-parse HEAD', 'git -C /path/to/AK-Core rev-parse "refs/tags/<tag>^{commit}"',
   'the second and third print the same hash', 'Do not repair that folder', 'a branch of its own with `git status --porcelain` empty',
   'It writes nothing in the project', 'THIS CHECKOUT IS NOT A RELEASE', 'comes **before** the new `migrate` runs', '## 3. Write, after a yes',
   'never to silence it', 'only when the owner asks for that file', 'Delete nothing on your own', 'The documents of the project are its own',

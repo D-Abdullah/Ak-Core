@@ -14,7 +14,7 @@ The owner names a folder with a checkout or clone of AK-Core, and a **release ta
 ```bash
 git -C /path/to/AK-Core status --porcelain --untracked-files=all
 git -C /path/to/AK-Core rev-parse HEAD
-git -C /path/to/AK-Core rev-parse "<tag>^{commit}"
+git -C /path/to/AK-Core rev-parse "refs/tags/<tag>^{commit}"
 git -C /path/to/AK-Core ls-files "*update-copy.mjs"
 ```
 
@@ -39,7 +39,7 @@ Ask: "Apply <tag> to this project: <n> files, <m> conflicts?" Then the same comm
 - Delete nothing on your own that AK-Core no longer has. The documents of the project are its own.
 - Exit 1 with "Stopped in the middle": it lists written and not written. Remove the cause; the same command does the rest.
 
-**Protected files** (rules, hooks, settings, workflows): the report prints an owner block. Show it and what it changes; the owner reads it and runs it in their own terminal. Never run it, and never write those files another way.
+**Protected files** (rules, hooks, settings, workflows): the report prints an owner block. Show it and what it changes; the owner reads it and runs it in their own terminal. Never run it, and never write those files another way. A step that a guard refuses is the owner's too: show the command.
 
 ## 4. Check, then report
 
