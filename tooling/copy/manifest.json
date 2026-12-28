@@ -6,6 +6,7 @@
     { "from": "design/ak-default/", "except": ["design/ak-default/SHA256SUMS"] },
 
     { "from": ".claude/skills/" },
+    { "from": ".agents/skills/" },
     { "from": "tooling/claude/project/skills/", "except": ["tooling/claude/project/skills/*/check.mjs", "tooling/claude/project/skills/ak-plan/plan.test.mjs"] },
     { "from": ".claude/agents/" },
     { "from": ".claude/output-styles/" },
@@ -71,6 +72,7 @@
     { "reason": "checks of the machine setup, of AK-Core releases and one-off scripts", "paths": ["tooling/validators/README.md", "tooling/validators/scan-secrets.allow.json", "tooling/validators/check-language.allow.json", "tooling/validators/apply-crs.sh", "tooling/validators/check-agent-setup.sh", "tooling/validators/ds-codex-audit.sh", "tooling/validators/tests/ds-codex-audit.test.mjs", "tooling/validators/inventory.mjs"] },
     { "reason": "the setup of the owner's machine and its tests", "paths": ["tooling/claude/README.md", "tooling/claude/claudeai/", "tooling/claude/global/", "tooling/claude/project/README.md", "tooling/claude/project/agents/", "tooling/claude/project/output-styles/", "tooling/claude/project/settings.delta.json", "tooling/codex/", "tooling/global-settings/", "tooling/lib/", "tooling/tests/", "tooling/agent-setup.inventory", "tooling/install-agent-setup.sh", "tooling/update-agent-setup.sh", "tooling/undo-agent-setup.sh", "tooling/backup-agent-setup.sh"], "except": ["tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs"] },
     { "reason": "checks of the skills themselves; check-copy compares the two copies of each skill", "paths": ["tooling/claude/project/skills/*/check.mjs", "tooling/claude/project/skills/ak-plan/plan.test.mjs"] },
+    { "reason": "the build tools of the skills: they copy the skills to both agents and compare them with the catalog of AK-Core", "paths": ["tooling/skills/"] },
     { "reason": "the trial runs that measure AK-Core", "paths": ["tooling/evals/"] },
     { "reason": "the tool that makes the copy, its tests and its guide", "paths": ["tooling/copy/manifest.json", "tooling/copy/*.mjs", "tooling/copy/edition/map.json", "tooling/copy/edition/*.mjs", "docs/copy-guide/"] },
     { "reason": "tests and test data of the scripts, which are copied without them", "paths": ["tooling/copy/scripts/**/*.test.mjs", "tooling/copy/plan/"] },
@@ -93,8 +95,8 @@
     { "in": "tooling/review/review.test.mjs", "find": "'ai/prep/evidence/codex-selftest/runs/a.log', ", "with": "" },
     { "in": "tooling/agents/run-codex-task.sh", "pattern": " \\(AK-CORE\\.md 23\\.3, task mode\\)", "with": "" },
 
-    { "in": [".claude/skills/ak-art-direction/SKILL.md", "tooling/claude/project/skills/ak-art-direction/SKILL.md"], "pattern": "after the gate `DATA_FROZEN`\\. Not passed:", "with": "after the owner has approved the database design. Not approved yet:" },
-    { "in": [".claude/skills/ak-prototype/SKILL.md", "tooling/claude/project/skills/ak-prototype/SKILL.md"], "pattern": "after `DATA_FROZEN`,", "with": "after the owner has approved the database design," },
+    { "in": [".claude/skills/ak-art-direction/SKILL.md", ".agents/skills/ak-art-direction/SKILL.md", "tooling/claude/project/skills/ak-art-direction/SKILL.md"], "pattern": "after the gate `DATA_FROZEN`\\. Not passed:", "with": "after the owner has approved the database design. Not approved yet:" },
+    { "in": [".claude/skills/ak-prototype/SKILL.md", ".agents/skills/ak-prototype/SKILL.md", "tooling/claude/project/skills/ak-prototype/SKILL.md"], "pattern": "after `DATA_FROZEN`,", "with": "after the owner has approved the database design," },
     { "in": ["**/skills/ak-debug/SKILL.md"], "find": "(the folder `debug-kit` under `tooling` in a copied project; its source here is `tooling/copy/debug-kit/`)", "with": "(`tooling/copy/debug-kit/`)" },
     { "in": ["**/skills/ak/SKILL.md"], "pattern": " \\((?:there|in a copy|in a copied project): `scripts/(?:report|plan)/`\\)", "with": "" },
     { "in": ["**/skills/ak-plan/plan.mjs"], "pattern": " \\(in AK-Core: toolin[^)]*\\)", "with": "" },

@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "main lets the command node --test tooling/skills/ run the tests: Node takes a folder as a module.",
+  "main": "skills.test.mjs"
+}

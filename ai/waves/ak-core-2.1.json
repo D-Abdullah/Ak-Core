@@ -43,7 +43,7 @@
       "effort": "M",
       "check": "`node --test tooling/skills/` passes, with one case where a removed ID makes it fail; `node tooling/skills/coverage.mjs --planned` exits 0.",
       "done": "245 IDs are placed once each.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T3",

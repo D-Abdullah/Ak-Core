@@ -1,0 +1,123 @@
+// Proves that no ID of the catalog is lost: every ID has one place (a skill, a file, a heading) in map.json.
+// Usage: node tooling/skills/coverage.mjs [--planned] [--list] [--root <folder>] [--map <file>]
+// --planned allows places that are not written yet. Without it every skill, file and heading must exist.
+// Expected: the P0 and P1 entries of catalog Part 4, its P0 and P1 additions (proposed or accepted),
+// the one P2 entry brought forward, and the workflow skills of Part 3.
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const CATALOG = 'docs/spec/AK-CORE-CATALOG.md';
+const SOURCE = 'tooling/claude/project/skills';
+const BROUGHT_FORWARD = 'parallax-and-scroll-storytelling';
+/** A workflow ID whose skill has another name. */
+const ALIAS = { 'ak-change-request': 'change-request' };
+const SKILLS = 46;
+
+/** The expected IDs of the catalog text, each with its kind. */
+export function catalogIds(text) {
+  const ids = new Map();
+  const problems = [];
+  const add = (id, kind) => (ids.has(id) ? problems.push(`the catalog names ${id} twice`) : ids.set(id, kind));
+  let part = 0;
+  let additions = false;
+  for (const line of text.split('\n')) {
+    const heading = /^(#{1,6}) (.*)$/.exec(line);
+    if (heading) {
+      if (heading[1] === '#') part = Number(/^Part (\d+)/.exec(heading[2])?.[1] ?? 0);
+      additions = /^(Proposed|Accepted) additions/.test(heading[2]);
+      continue;
+    }
+    if (!line.startsWith('|')) continue;
+    const cells = line.split('|').slice(1, -1).map((c) => c.trim());
+    const id = (cell) => /^`([a-z0-9-]+)`$/.exec(cell ?? '')?.[1];
+    if (part === 3 && /^\d+$/.test(cells[0]) && id(cells[1])) add(id(cells[1]), 'workflow');
+    if (part !== 4 || !id(cells[0])) continue;
+    const priority = cells[additions ? 3 : 2];
+    if (!/^P[0-3]$/.test(priority)) continue;
+    if (priority === 'P0' || priority === 'P1') add(id(cells[0]), additions ? 'addition' : 'entry');
+    else if (id(cells[0]) === BROUGHT_FORWARD) add(BROUGHT_FORWARD, 'forward');
+  }
+  for (const kind of ['entry', 'addition', 'forward', 'workflow']) {
+    if (![...ids.values()].includes(kind)) problems.push(`no ${kind} ID found in the catalog`);
+  }
+  return { ids, problems };
+}
+
+/** The headings of a markdown text; lines in a fenced block are not headings. */
+function headings(text) {
+  let fence = '';
+  return text.split('\n').flatMap((line) => {
+    const mark = /^ *(```|~~~)/.exec(line)?.[1];
+    if (mark) fence = fence === mark ? '' : fence || mark;
+    return !mark && !fence ? (/^#{1,6} +(.*?) *$/.exec(line)?.slice(1) ?? []) : [];
+  });
+}
+
+/** True when `part` stands in `text` as a whole name: "ak-review" is not found in "ak-review-pack". */
+const holds = (text, part) => text.split(part).slice(0, -1).some((head, i, all) => {
+  const start = all.slice(0, i).reduce((n, s) => n + s.length + part.length, 0) + head.length;
+  return !/[\w-]/.test(text[start - 1] ?? '') && !/[\w-]/.test(text[start + part.length] ?? '');
+});
+
+export function coverage({ root = REPO, map = join(root, 'tooling/skills/map.json'), planned = false } = {}) {
+  const { ids, problems } = catalogIds(readFileSync(join(root, CATALOG), 'utf8'));
+  const { skills, places } = JSON.parse(readFileSync(map, 'utf8'));
+  if (new Set(skills).size !== SKILLS || skills.length !== SKILLS) problems.push(`map.json must name ${SKILLS} different skills, it names ${new Set(skills).size}`);
+
+  const placed = new Set();
+  const missing = [];
+  const counts = {};
+  for (const { id, skill, file, heading } of places) {
+    if (placed.has(id)) { problems.push(`placed twice: ${id}`); continue; }
+    placed.add(id);
+    const kind = ids.get(id);
+    if (!kind) { problems.push(`not in the catalog: ${id}`); continue; }
+    if (!skills.includes(skill)) problems.push(`${id}: unknown skill ${skill}`);
+    if (!/^([a-z0-9-]+\/)?[A-Za-z0-9-]+\.md$/.test(file ?? '')) { problems.push(`${id}: not a markdown file of the skill: ${file}`); continue; }
+    // A skill that carries the ID as its own name needs no heading.
+    const own = skill === id || ALIAS[id] === skill;
+    if (!own && !heading) { problems.push(`${id}: no heading`); continue; }
+    if (heading && kind !== 'entry' && kind !== 'forward' && !holds(heading, id)) problems.push(`${id}: the heading of a ${kind} step must hold the ID`);
+
+    const path = join(root, SOURCE, skill, file);
+    const text = existsSync(path) ? readFileSync(path, 'utf8') : null;
+    const written = text !== null && (heading
+      ? headings(text).some((h) => holds(h, heading))
+      : new RegExp(`^---\\n(?:(?!---\\n).*\\n)*?name: ${skill}\\n`).test(text));
+    counts[kind] ??= { placed: 0, written: 0 };
+    counts[kind].placed++;
+    if (written) counts[kind].written++;
+    else missing.push(`${id}: ${skill}/${file}${heading ? `, heading "${heading}"` : ''}`);
+  }
+  for (const id of ids.keys()) if (!placed.has(id)) problems.push(`not placed: ${id}`);
+
+  if (!planned) {
+    for (const line of missing) problems.push(`not written: ${line}`);
+    for (const skill of skills) if (!existsSync(join(root, SOURCE, skill, 'SKILL.md'))) problems.push(`no skill: ${skill}`);
+  }
+  return { problems, missing, counts, expected: ids.size, placed: placed.size };
+}
+
+function main(args) {
+  const options = {};
+  let list = false;
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--planned') options.planned = true;
+    else if (args[i] === '--list') list = true;
+    else if (args[i] === '--root' && args[i + 1]) options.root = resolve(args[++i]);
+    else if (args[i] === '--map' && args[i + 1]) options.map = resolve(args[++i]);
+    else throw new Error(`unknown argument: ${args[i]}`);
+  }
+  const { problems, missing, counts, expected, placed } = coverage(options);
+  for (const line of problems) console.log(`FAIL ${line}`);
+  if (list) for (const line of missing) console.log(`TODO ${line}`);
+  for (const [kind, c] of Object.entries(counts)) console.log(`${kind}: ${c.placed} placed, ${c.written} written`);
+  console.log(`${problems.length ? 'FAILED' : 'OK'} coverage: ${expected} IDs expected, ${placed} placed, ${missing.length} not written, ${problems.length} problem(s)`);
+  process.exitCode = problems.length ? 1 : 0;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  try { main(process.argv.slice(2)); } catch (error) { console.log(`FAILED coverage: ${error.message}`); process.exitCode = 2; }
+}

@@ -142,7 +142,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: that search was clean and the first commit is pushed on the branch.
 
 ### T2 Scripts for copies, coverage and all checks
-- status: running
+- status: done
 - needs: T1
 - by: agent, sonnet medium
 - files: `tooling/skills/` (new)
