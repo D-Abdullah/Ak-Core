@@ -130,7 +130,7 @@
       "effort": "H",
       "check": "`node tooling/skills/check-all.mjs` exits 0; every reference file has a source and a date.",
       "done": "all 14 entries have a heading.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T7",
@@ -980,7 +980,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` finds no fault in this skill.",
       "done": "it passes the rules for every skill.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T43",
