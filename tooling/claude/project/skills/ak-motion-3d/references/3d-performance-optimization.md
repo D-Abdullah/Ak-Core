@@ -99,10 +99,10 @@ Slower than 25 ms in the middle of 20 frames: three quarters of the side length,
 | Gap after two steps down | Meaning | Then |
 |---|---|---|
 | Over 36 ms | Too slow | The canvas goes and the still picture stays |
-| 25 to 36 ms, and at full size it was not over 36 ms either | A limit of the device, not a lack of speed | Back to the full size; the scene stays |
+| 25 to 36 ms, and at full size it was not over 36 ms either | Most likely a limit of the device, not a lack of speed | Back to the full size; the scene stays |
 | 25 to 36 ms, and at full size it was over 36 ms | The smaller picture did help | It stays small |
 
-The second row is there for the battery saver. An iPhone in Low Power Mode calls `requestAnimationFrame` 30 times a second, one frame in 33 ms, and WebKit calls that intended (https://bugs.webkit.org/show_bug.cgi?id=215745, 2020). No smaller picture changes it, and the scene runs well. 36 ms is a house limit just above it. Tried with frames that were held back to 33.3 and to 50 ms, not on a phone: the first keeps the scene at its full size, the second loses it. The third row follows from the code and was not tried. Without a graphics chip the picture went from 1280 x 800 to 960 x 600 to 720 x 450, and then the scene gave up, without an error.
+The second row is there for the battery saver. An iPhone in Low Power Mode calls `requestAnimationFrame` 30 times a second, one frame in 33 ms, and WebKit calls that intended (https://bugs.webkit.org/show_bug.cgi?id=215745, 2020). No smaller picture changes it, and the scene runs well. 36 ms is a house limit just above it. Tried with frames that were held back to 33.3 and to 50 ms, not on a phone: the first keeps the scene at its full size, the second loses it. The guard cannot tell this limit from a phone whose processor is too slow for the scene: such a phone also stays at 30 pictures a second, over the budget of 16.7 ms. So measure the processor time on a real phone with the battery saver off, and make the scene lighter when it is the cause. The third row follows from the code and was not tried. Without a graphics chip the picture went from 1280 x 800 to 960 x 600 to 720 x 450, and then the scene gave up, without an error.
 
 The start values are chosen by width and by a coarse pointer (`PHONE` and `DESKTOP` in `hero.ts`). They are only a guess; the guard corrects it.
 
