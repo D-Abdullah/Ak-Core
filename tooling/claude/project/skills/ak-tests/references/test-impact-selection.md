@@ -31,7 +31,7 @@ Each `vitest run`, `pnpm` and `node` above stands behind `docker compose run --r
 
 ## Faster inside one module
 
-`vitest related` follows static imports, but only between compiled files. Name the built file:
+`vitest related` follows static imports, but only between compiled files. Name the built file, which the build writes under `dist/`:
 
 ```bash
 docker compose run --rm --build tools pnpm exec vitest related libs/domain/ping/dist/ping.service.js --run
