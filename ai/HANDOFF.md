@@ -9,8 +9,8 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 - **Active plan:** `~/.claude/plans/pasted-content-id-62c6-you-are-pure-newt.md`, version 2, approved; T1 to T4 and T9 done, T5 to T8 left. The newest order of the owner wins over it; the older one is in `.scratch/notes/owner-message-2026-12-27.md` (only on this laptop).
 - **Pull request 35 was merged early by the owner**, at `715f7a22`; `main` is `a3f6c5f3`. It holds neither the last fixes nor the MIT License nor the release texts. No revert. Nothing is published. No new work goes to `agent/claude/ak-default-2.0`.
 - **Answers of the owner** (PD-191 to PD-194, on `agent/claude/ds2-rel-records`): BL-102 and BL-103 stay named limits for 2.0.1; the points of the phone test come later; which old folders go; four GitHub settings. No more questions until STOP 1.
-- **Release branch:** `agent/claude/ds2-release`, worktree `wt-ds2-release`. On `39014c34` negative passed; behaviour and the other suites run, results in `.scratch/joined.uEggE3`. Nothing writes into that worktree until they end.
-- **Order of the joins:** `ds2-rel-order` (this branch); the trial and the rehearsal (`.scratch/notes/order-trial.sh`); `ds2-rel-records`; `ds2-rel-texts`, with the points of `.scratch/notes/state-while-waiting.md`. Push after each step.
+- **Release branch:** `agent/claude/ds2-release`, worktree `wt-ds2-release`. On `39014c34` all suites passed: negative, behaviour 1423 checks, hooks 417, copy, edition, links, language, secrets, root (logs in `.scratch/joined.HEs7y3` and `.scratch/joined.uEggE3`). `ds2-rel-order` (`5304501b`) is joined and pushed.
+- **Running since 02:03 Cairo:** the trial, then the rehearsal, on `5304501b` in `wt-ds2-rel-order` (`.scratch/notes/order-trial.sh`; logs `trial-final.log` and `rehearse-final.log` beside it). Nothing writes into that worktree until they end. **Then join** `ds2-rel-records` (`31678200`) and `ds2-rel-texts` (`482104be`), both corrected and pushed, no conflicts expected, with the points of `.scratch/notes/state-while-waiting.md`. Push after each step.
 - **Then T6:** a new draft pull request from `ds2-release` to `main`; the approval row PD-186 (given 2026-12-27; every release date is the day of the release commit), the release commit, `fill.sh`, the full gate, two independent reviews. Fix only a blocker, major or high finding.
 - **Stops:** 1, the merge of the new pull request (the owner gets the release commit id, the gate summary, both verdicts, the number and the command); 2, the blocks 0 to 2 of `ai/waves/release-2.0/owner-release.md`; 3, the last pull request with the `AGENTS.md` block. Drafts of T8: `.scratch/t8-drafts/` (not committed before 2.0.0 is published).
 - **Heavy suites one after the other, with `TMPDIR` on the disk**, in a new folder below `.scratch/`. Disk: 104 GB free on 2026-12-28; under 40 GB it goes into NEEDS YOU.
@@ -20,7 +20,7 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 
 The full list with commands: `.scratch/notes/owner-list.md` (only on this laptop). Every final message writes it out.
 
-1. Nothing now. Next: STOP 1, the merge of the new pull request.
+1. Nothing blocks. Open: is the Arabic for "Running check…" in the sample application of the copy right (BL-012, `texts.ts` line 42)? Next: STOP 1, the merge of the new pull request.
 2. Later: the blocks of the release, the last pull request, the project copy with the seven global settings ([guide](../tooling/global-settings/README.md)), the GitHub settings, the cleanup block.
 
 ## To know while working
