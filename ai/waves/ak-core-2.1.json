@@ -976,7 +976,7 @@
       "effort": "H",
       "check": "`node tooling/skills/check-all.mjs` finds no fault in this skill; the test page passes in Arabic and English, at phone and laptop width, with reduced motion and with WebGL off.",
       "done": "one fresh review has no blocker or major finding open.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T42",
@@ -1019,7 +1019,7 @@
       "effort": "M",
       "check": "each of the three opens by its name in the throwaway copy; the copy command refuses a folder that is already there.",
       "done": "the owner has the block.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T44",
