@@ -1,0 +1,507 @@
+// Tests of update-copy.mjs on a small made-up AK-Core with two versions, made with the real copy tool.
+// Run: node --test tooling/update-copy/update-copy.test.mjs
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after, describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { planCopy } from '../copy/manifest.mjs';
+import { changedEntries, sameEntries, snapshot } from '../copy/snapshot.mjs';
+import { mergeJson } from './lib.mjs';
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const temps = [];
+const temp = (name = 'ak-update-test-') => { const d = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), name))); temps.push(d); return d; };
+after(() => temps.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
+const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+const git = (dir, ...args) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { env, encoding: 'utf8' });
+const put = (root, rel, text, mode = 0o644) => {
+  const file = path.join(root, rel);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, text);
+  fs.chmodSync(file, mode);
+};
+const read = (root, rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+const there = (root, rel) => fs.lstatSync(path.join(root, rel), { throwIfNoEntry: false }) !== undefined;
+const commit = (root, what = 'work') => { git(root, 'add', '-A'); git(root, 'commit', '-qm', what); };
+
+const NOTE = 'ai/CHANGES-FROM-AK-CORE.md';
+const SETTINGS = '.claude/settings.json';
+const GUARD = '.claude/hooks/protected-paths.conf';
+const DAY = '2026-01-02';
+const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
+const settings1 = { permissions: { allow: ['Read'], deny: ['Edit(/LICENSE)', 'Bash(old)'] }, effortLevel: 'medium', hooks: { Stop: [{ hooks: ['stop.sh'] }] } };
+const settings2 = { permissions: { allow: ['Read'], deny: ['Edit(/LICENSE)', 'Bash(new)'] }, effortLevel: 'medium', hooks: { Stop: [{ hooks: ['stop.sh'] }], Start: [{ hooks: ['start.sh'] }] }, skillOverrides: { 'ak-a': 'name-only', 'ak-b': 'name-only' } };
+
+const FIRST = {
+  'AGENTS.md': 'agents 1\n', [SETTINGS]: json(settings1), '.claude/hooks/guard.sh': '#!/bin/sh\n# 1\n',
+  '.claude/skills/ak-a/SKILL.md': 'a 1\n', '.claude/skills/ak-b/SKILL.md': 'b 1\n',
+  'docs/same.md': 'same\n', 'docs/update.md': 'update 1\n', 'docs/mine.md': 'mine 1\n', 'docs/both.md': 'both 1\n',
+  'docs/gone.md': 'gone 1\n', 'docs/moved.md': 'moved, a text of some length\n', 'docs/dropped.md': 'dropped\n',
+  'scripts/run.sh': '#!/bin/sh\necho 1\n', 'scripts/later.sh': '#!/bin/sh\necho later\n',
+  'libs/platform/package.json': json({ dependencies: { bullmq: '5.81.6' } }),
+};
+const SECOND = {
+  'AGENTS.md': 'agents 2\n', [SETTINGS]: json(settings2), '.claude/hooks/guard.sh': '#!/bin/sh\n# 2\n',
+  'docs/update.md': 'update 2\n', 'docs/both.md': 'both 2\n', 'docs/gone.md': 'gone 2\n',
+  'docs/new.md': 'new\n', 'docs/deep/er/new.md': 'deep\n', 'scripts/run.sh': '#!/bin/sh\necho 2\n',
+  'libs/platform/package.json': json({ dependencies: { bullmq: '6.3.13' } }),
+};
+const RUNS = new Set(['.claude/hooks/guard.sh', 'scripts/run.sh']);
+
+/** A made-up AK-Core with the real tools and two commits, and the copy as its first version made it. */
+let made;
+function core() {
+  if (made) return made;
+  const root = temp();
+  const tools = ['tooling/copy/manifest.mjs', 'tooling/skills/sync.mjs', 'tooling/waves/lib.mjs', 'tooling/update-copy/lib.mjs', 'tooling/update-copy/update-copy.mjs'];
+  for (const rel of tools) put(root, rel, read(repo, rel));
+  const files = 'tooling/copy/edition/files/';
+  put(root, 'copy/edition/map.json', json({ files: [{ source: 'note.tpl', target: NOTE }, { source: 'guard.conf', target: GUARD }] }));
+  put(root, 'copy/edition/files/note.tpl', read(repo, `${files}${NOTE}.tpl`));
+  put(root, 'copy/edition/files/guard.conf', read(repo, `${files}${GUARD}`));
+  put(root, 'tooling/copy/manifest.json', json({
+    tree: 'copy/tree', edition: 'copy/edition',
+    leave: [{ reason: 'tools', paths: ['tooling/', 'copy/edition/map.json'] }, { reason: 'read', paths: ['VERSION'] }],
+    origin: [{ in: NOTE, find: '[[FILL: commit hash]]', with: '{commit}, version {version}' }, { in: NOTE, find: '[[FILL: date]]', with: '{date}' }],
+  }));
+  put(root, 'VERSION', '1.0.0\n');
+  for (const [rel, text] of Object.entries(FIRST)) put(root, `copy/tree/${rel}`, text, RUNS.has(rel) ? 0o755 : 0o644);
+  git(root, 'init', '-q', '-b', 'main');
+  commit(root, 'one');
+  const one = git(root, 'rev-parse', 'HEAD').trim();
+  const first = planCopy(root, path.join(root, 'tooling/copy/manifest.json'), DAY).targets;
+  put(root, 'VERSION', '2.0.0\n');
+  for (const [rel, text] of Object.entries(SECOND)) put(root, `copy/tree/${rel}`, text, RUNS.has(rel) ? 0o755 : 0o644);
+  fs.chmodSync(path.join(root, 'copy/tree/scripts/later.sh'), 0o755);
+  fs.rmSync(path.join(root, 'copy/tree/docs/dropped.md'));
+  commit(root, 'two');
+  const second = planCopy(root, path.join(root, 'tooling/copy/manifest.json'), DAY).targets;
+  made = { root, one, two: git(root, 'rev-parse', 'HEAD').trim(), first, second };
+  return made;
+}
+
+/** A project in Git made from the first version; `change` is the work of its team, committed. */
+function project(change = () => {}, { at = '', init = true, name } = {}) {
+  const top = temp(name);
+  const root = path.join(top, at);
+  for (const [rel, file] of core().first) put(root, rel, file.data, file.executable ? 0o755 : 0o644);
+  if (init) { git(top, 'init', '-q', '-b', 'main'); commit(top, 'copy'); }
+  change(root, top);
+  if (init && git(top, 'status', '--porcelain')) commit(top);
+  return root;
+}
+const run = (root, ...args) => {
+  const r = spawnSync(process.execPath, [path.join(core().root, 'tooling/update-copy/update-copy.mjs'), '--project', root, ...args], { encoding: 'utf8', env });
+  return { ...r, all: r.stdout + r.stderr };
+};
+const apply = (root, ...args) => run(root, '--apply', ...args);
+const blockOf = (r) => r.stdout.match(/^node --input-type=module - <<'AK_OWNER_BLOCK'\n[\s\S]*?^AK_OWNER_BLOCK$/m)?.[0];
+const shell = (block) => { const r = spawnSync('bash', ['-c', block], { encoding: 'utf8', env }); return { ...r, all: r.stdout + r.stderr }; };
+const status = (r, code) => assert.equal(r.status, code, r.all);
+/** Refused with this message, and nothing in the folder is different. */
+const untouched = (root, r, message) => (before) => { status(r, 2); assert.match(r.all, message); assert.ok(sameEntries(before, snapshot(root)), 'something was written'); };
+const refuses = (root, message, ...args) => { const before = snapshot(root); untouched(root, run(root, ...args), message)(before); };
+const outside = () => { const dir = temp(); put(dir, 'keep.md', 'keep\n'); return dir; };
+
+describe('the three versions of a file', () => {
+  test('without --apply nothing at all is written, the index of Git included', () => {
+    const root = project();
+    fs.utimesSync(path.join(root, 'docs/same.md'), new Date(), new Date());
+    const index = fs.readFileSync(path.join(root, '.git/index'));
+    const before = snapshot(root);
+    const r = run(root);
+    status(r, 0);
+    assert.match(r.stdout, /^Nothing was written\. /);
+    assert.ok(sameEntries(before, snapshot(root)));
+    assert.ok(index.equals(fs.readFileSync(path.join(root, '.git/index'))));
+  });
+
+  test('a project without own work becomes the new version, and the second run writes nothing', () => {
+    const root = project();
+    status(apply(root), 0);
+    const block = blockOf(run(root));
+    status(shell(block), 0);
+    commit(root);
+    assert.match(run(root).stdout, /NO LONGER PART OF AK-CORE[^\n]*\n {2}docs\/dropped\.md/);
+    status(apply(root, '--settled', 'docs/dropped.md'), 0);
+    for (const [rel, file] of core().second) {
+      assert.ok(file.data.equals(fs.readFileSync(path.join(root, rel))), rel);
+      assert.equal(Boolean(fs.statSync(path.join(root, rel)).mode & 0o100), file.executable, rel);
+    }
+    assert.ok(there(root, 'docs/dropped.md'), 'a file that AK-Core removed must stay');
+    commit(root);
+    const before = snapshot(root);
+    const r = apply(root);
+    assert.match(r.stdout, /^Nothing to write/);
+    assert.ok(sameEntries(before, snapshot(root)));
+  });
+
+  test('changed, removed, moved and added files of the project stay byte for byte', () => {
+    const root = project((p) => {
+      put(p, 'docs/mine.md', 'mine, by the team\r\n');
+      put(p, 'docs/both.md', 'both, by the team\n');
+      fs.rmSync(path.join(p, 'docs/gone.md'));
+      fs.renameSync(path.join(p, 'docs/moved.md'), path.join(p, 'docs/place.md'));
+      put(p, 'docs/own.md', 'own\n');
+    });
+    const before = snapshot(root);
+    const r = apply(root);
+    status(r, 1);
+    const changed = changedEntries(before, snapshot(root));
+    for (const rel of ['docs/mine.md', 'docs/both.md', 'docs/place.md', 'docs/own.md', 'docs/gone.md', 'docs/moved.md']) assert.ok(!JSON.stringify([...changed]).includes(`"${rel}"`), rel);
+    assert.ok(!there(root, 'docs/gone.md') && !there(root, 'docs/moved.md'));
+    assert.equal(read(root, 'docs/update.md'), 'update 2\n');
+    assert.match(r.stdout, /docs\/moved\.md is now docs\/place\.md/);
+    assert.match(r.stdout, /docs\/both\.md: what AK-Core changed since your copy\n {2}@@[^\n]*\n {2}-both 1\n {2}\+both 2/);
+    assert.match(r.stdout, / 2 {2}yours: at places/, 'own.md and the new place of the moved file');
+  });
+
+  test('an executable bit counts as a change on both sides', () => {
+    const root = project((p) => { fs.chmodSync(path.join(p, 'scripts/run.sh'), 0o644); });
+    const r = apply(root);
+    status(r, 1);
+    assert.equal(read(root, 'scripts/run.sh'), '#!/bin/sh\necho 1\n');
+    assert.match(r.stdout, /scripts\/run\.sh\n[^\n]*run as a program/);
+    assert.equal(fs.statSync(path.join(root, 'scripts/later.sh')).mode & 0o777, 0o755);
+  });
+
+  test('a conflict is named until a person settles it, and later work on an updated file is no conflict', () => {
+    const root = project((p) => put(p, 'docs/both.md', 'team\n'));
+    status(apply(root), 1);
+    commit(root);
+    put(root, 'docs/update.md', 'update 2 and more by the team\n');
+    fs.rmSync(path.join(root, 'docs/new.md'));
+    commit(root);
+    let r = apply(root);
+    status(r, 1);
+    assert.match(r.stdout, /^Nothing to write: 1 file needs your decision/);
+    assert.equal(read(root, 'docs/update.md'), 'update 2 and more by the team\n');
+    assert.ok(!there(root, 'docs/new.md'), 'a new file that the team has deleted came back');
+    r = apply(root, '--settled', 'docs/both.md');
+    status(r, 0);
+    commit(root);
+    status(run(root), 0);
+    assert.equal(read(root, 'docs/both.md'), 'team\n');
+    refuses(root, /--settled: not in conflict/, '--settled', 'docs/both.md');
+  });
+
+  test('a removed file comes back only when it is named', () => {
+    const root = project((p) => { for (const f of ['gone', 'moved']) fs.rmSync(path.join(p, `docs/${f}.md`)); });
+    status(apply(root, '--restore', 'docs/gone.md'), 0);
+    assert.equal(read(root, 'docs/gone.md'), 'gone 2\n');
+    assert.ok(!there(root, 'docs/moved.md'));
+    refuses(root, /--restore: not a file/, '--restore', '../outside.md');
+    refuses(root, /--restore: not a file/, '--restore', 'docs/same.md');
+  });
+});
+
+describe('a path that is taken', () => {
+  for (const [what, make] of [
+    ['a file', (p) => put(p, 'docs/new.md', 'team\n')],
+    ['a folder', (p) => put(p, 'docs/new.md/x.md', 'team\n')],
+    ['a link', (p) => fs.symlinkSync('same.md', path.join(p, 'docs/new.md'))],
+    ['a broken link', (p) => fs.symlinkSync('/nowhere/at-all', path.join(p, 'docs/new.md'))],
+    ['a name in other case', (p) => put(p, 'docs/NEW.md', 'team\n')],
+    ['a file where a folder is needed', (p) => put(p, 'docs/deep', 'team\n')],
+    ['a folder name in other case', (p) => put(p, 'docs/Deep/x.md', 'team\n')],
+  ]) {
+    test(`by ${what} is a conflict and nothing is written there`, () => {
+      const root = project(make);
+      const before = [...snapshot(root)].filter(([rel]) => /^docs\/(new|deep)/i.test(rel));
+      status(apply(root), 1);
+      const now = [...snapshot(root)].filter(([rel]) => /^docs\/(new|deep)/i.test(rel));
+      const fresh = what.includes('folder') && what !== 'a folder' ? ['docs/new.md'] : ['docs/deep', 'docs/deep/er', 'docs/deep/er/new.md'];
+      assert.deepEqual(now.filter(([rel]) => !fresh.includes(rel)), before);
+    });
+  }
+
+  test('by the same content is nothing to do', () => {
+    const root = project((p) => put(p, 'docs/new.md', 'new\n'));
+    status(apply(root), 0);
+  });
+
+  test('by a parent folder that is a link: no write leaves the project', () => {
+    const away = outside();
+    put(away, 'update.md', 'update 1\n');
+    const root = project((p) => {
+      fs.rmSync(path.join(p, 'docs'), { recursive: true });
+      fs.symlinkSync(away, path.join(p, 'docs'));
+    });
+    const before = snapshot(away);
+    const r = apply(root);
+    status(r, 1);
+    assert.match(r.stdout, /docs is a link/);
+    assert.ok(sameEntries(before, snapshot(away)));
+  });
+
+  test('by a repository of its own inside the project', () => {
+    const root = project((p) => { fs.mkdirSync(path.join(p, 'docs/.git')); });
+    const r = apply(root);
+    status(r, 1);
+    assert.match(r.stdout, /docs is a Git repository of its own/);
+    assert.equal(read(root, 'docs/update.md'), 'update 1\n');
+  });
+
+  test('by a link in the place of a file that AK-Core changed', () => {
+    const away = outside();
+    const root = project((p) => { fs.rmSync(path.join(p, 'docs/update.md')); fs.symlinkSync(path.join(away, 'keep.md'), path.join(p, 'docs/update.md')); });
+    status(apply(root), 1);
+    assert.equal(read(away, 'keep.md'), 'keep\n');
+  });
+});
+
+describe('Git and the origin note', () => {
+  test('refuses when a file that it would write is not committed, and names it', () => {
+    const root = project();
+    put(root, 'docs/update.md', 'half done\n');
+    commit(root);
+    put(root, 'docs/update.md', 'update 1\n');
+    put(root, 'docs/mine.md', 'other work, not in the way\n');
+    assert.match(run(root).stdout, /NOT COMMITTED[^\n]*\n {2}docs\/update\.md\n/);
+    refuses(root, /not committed[^\n]*\n {2}docs\/update\.md$/m, '--apply');
+    git(root, 'add', 'docs/update.md');
+    git(root, 'commit', '-qm', 'back');
+    status(apply(root), 0);
+    assert.equal(read(root, 'docs/mine.md'), 'other work, not in the way\n');
+  });
+
+  test('refuses a project without Git, or one that Git does not hold, and still shows the plan', () => {
+    const bare = project(undefined, { init: false });
+    refuses(bare, /not committed to Git/, '--apply');
+    assert.match(run(bare).stdout, /NOT IN GIT/);
+    const top = temp();
+    git(top, 'init', '-q');
+    put(top, '.gitignore', 'project/\n');
+    fs.cpSync(bare, path.join(top, 'project'), { recursive: true });
+    refuses(path.join(top, 'project'), /not committed to Git/, '--apply');
+  });
+
+  test('a project in a folder of a larger repository, and one at the root of it: the rest is not touched', () => {
+    const root = project((p, top) => { put(top, 'docs/update.md', 'update 1\n'); put(top, 'other/x.md', 'x\n'); }, { at: 'apps/shop' });
+    const top = path.resolve(root, '../..');
+    const rest = () => [...snapshot(top)].filter(([rel]) => !rel.startsWith('apps/shop/'));
+    const before = rest();
+    status(apply(root), 0);
+    assert.deepEqual(rest(), before);
+    assert.equal(read(root, 'docs/update.md'), 'update 2\n');
+    commit(top);
+    put(root, 'docs/update.md', 'x');
+    commit(top);
+    const other = project((p) => { for (let i = 0; i < 5; i++) put(p, `service/${i}.md`, `${i}\n`); });
+    const r = apply(other);
+    status(r, 0);
+    assert.match(r.stdout, / 5 {2}yours: at places/);
+  });
+
+  test('uncommitted work is seen in a folder of a larger repository too', () => {
+    const root = project(undefined, { at: 'apps/shop' });
+    git(root, 'rm', '-q', '--cached', 'docs/update.md');
+    refuses(root, /not committed[^\n]*\n {2}docs\/update\.md$/m, '--apply');
+  });
+
+  for (const [what, change, message] of [
+    ['missing', (p) => fs.rmSync(path.join(p, NOTE)), /is missing in the project/],
+    ['a link', (p) => { const f = path.join(p, NOTE); const away = path.join(outside(), 'note.md'); fs.renameSync(f, away); fs.symlinkSync(away, f); }, /is missing in the project \(.* is a link\)/],
+    ['without its line', (p) => put(p, NOTE, '# Changes\n'), /does not hold the one line/],
+    ['naming two commits', (p) => put(p, NOTE, read(p, NOTE).repeat(2)), /does not hold the one line/],
+    ['naming an unknown commit', (p) => put(p, NOTE, read(p, NOTE).replace(/[0-9a-f]{40}/, 'a'.repeat(40))), /not in the history/],
+    ['with an edited list of open files', (p) => put(p, NOTE, `${read(p, NOTE)}\nOpen from the update (base ${core().one}): \`docs/same.md\` and more.\n`), /edited line/],
+    ['with an open file that is not ours', (p) => put(p, NOTE, `${read(p, NOTE)}\nOpen from the update (base ${core().one}): \`../x.md\`.\n`), /never came from AK-Core/],
+  ]) test(`stops when the note is ${what}`, () => refuses(project(change), message, '--apply'));
+
+  test('stops at a commit that exists but is not in the history of this checkout: its code must not run', () => {
+    const { root: source } = core();
+    git(source, 'checkout', '-q', '--orphan', 'other');
+    git(source, 'commit', '-qm', 'other');
+    const other = git(source, 'rev-parse', 'HEAD').trim();
+    git(source, 'checkout', '-q', 'main');
+    refuses(project((p) => put(p, NOTE, read(p, NOTE).replace(/[0-9a-f]{40}/, other))), /not in the history/, '--apply');
+  });
+
+  test('keeps the lines that the team added to the note', () => {
+    const line = '| 2026-02-03 | `docs/mine.md` | ours |\n';
+    const root = project((p) => { fs.appendFileSync(path.join(p, NOTE), line); put(p, 'docs/both.md', 'team\n'); });
+    status(apply(root), 1);
+    const text = read(root, NOTE);
+    assert.ok(text.endsWith(line));
+    assert.match(text, new RegExp(`commit ${core().two}, version 2\\.0\\.0, copied on ${DAY}`));
+    assert.match(text, new RegExp(`\\n\\nOpen from the update \\(base ${core().one}\\): [^\\n]*\`docs/both\\.md\`[^\\n]*\\.\\n\\n`));
+  });
+
+  test('stops when the checkout of AK-Core is not clean', () => {
+    const { root: source } = core();
+    const root = project();
+    put(source, 'stray.txt', 'x');
+    try { refuses(root, /not committed/, '--apply'); } finally { fs.rmSync(path.join(source, 'stray.txt')); }
+  });
+
+  test('a wrong call is a usage error', () => {
+    const r = spawnSync(process.execPath, [path.join(core().root, 'tooling/update-copy/update-copy.mjs'), '--apply'], { encoding: 'utf8', env });
+    status({ ...r, all: r.stdout + r.stderr }, 2);
+    status(run(path.join(os.tmpdir(), 'no-such-folder-here')), 2);
+    status(run(project(), '--force'), 2);
+    status(run(project(), '--help'), 0);
+  });
+});
+
+describe('a failure in the middle', () => {
+  test('names what was written and what was not, and a second run does the rest', () => {
+    const root = project();
+    const hook = path.join(temp(), 'hook.mjs');
+    fs.writeFileSync(hook, `import fs from 'node:fs';
+const real = fs.renameSync;
+let n = 0;
+fs.renameSync = (...a) => { if (++n === 3) throw Object.assign(new Error('ENOSPC: disk is full'), { code: 'ENOSPC' }); return real(...a); };
+`);
+    const r = spawnSync(process.execPath, ['--import', hook, path.join(core().root, 'tooling/update-copy/update-copy.mjs'), '--project', root, '--apply'], { encoding: 'utf8', env });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    const [, written, left] = r.stderr.match(/\nWRITTEN: 2 files\n([\s\S]*)\nNOT WRITTEN: \d+ files\n([\s\S]*)\nRemove/);
+    const names = (t) => t.split('\n').map((l) => l.trim());
+    const now = git(root, 'status', '--porcelain', '-uall').split('\n').filter(Boolean).map((l) => l.slice(3));
+    assert.deepEqual(now.sort(), names(written).sort(), 'no temporary file and no other file');
+    assert.equal(names(left).at(-1), NOTE);
+    status(apply(root), 0);
+    for (const rel of names(left)) if (rel !== NOTE) assert.ok(core().second.get(rel).data.equals(fs.readFileSync(path.join(root, rel))), rel);
+  });
+
+  test('a folder without the right to write stops the run before the first write', { skip: process.getuid?.() === 0 }, () => {
+    const root = project();
+    fs.chmodSync(path.join(root, 'scripts'), 0o555);
+    try { refuses(root, /No right to write in/, '--apply'); } finally { fs.chmodSync(path.join(root, 'scripts'), 0o755); }
+  });
+});
+
+describe('the owner block', () => {
+  const own = { ...settings1, permissions: { allow: ['Read', 'Bash(team)'], deny: ['Bash(old)', 'Edit(/LICENSE)'] }, model: 'team', skillOverrides: { 'ak-b': 'off', 'team-skill': 'name-only' } };
+
+  test('the script itself never writes a protected file and says that all skills still show', () => {
+    const root = project();
+    const r = apply(root);
+    for (const rel of ['AGENTS.md', SETTINGS, '.claude/hooks/guard.sh']) assert.equal(read(root, rel), FIRST[rel], rel);
+    assert.match(r.stdout, /Until the owner block has run, all 2 skills show in full/);
+    assert.match(run(root).stdout, /Until the owner block has run, all 2 skills show in full/);
+    status(shell(blockOf(r)), 0);
+    commit(root);
+    assert.doesNotMatch(run(root).stdout, /Until the owner block|OWNER BLOCK/);
+  });
+
+  test('joins settings that the project has changed, makes a backup, and may run twice', () => {
+    const root = project((p) => put(p, SETTINGS, JSON.stringify(own)));
+    const r = apply(root);
+    const block = blockOf(r);
+    const first = shell(block);
+    status(first, 0);
+    const now = JSON.parse(read(root, SETTINGS));
+    assert.deepEqual(now.permissions, { allow: ['Read', 'Bash(team)'], deny: ['Edit(/LICENSE)', 'Bash(new)'] });
+    assert.deepEqual(now.skillOverrides, { 'ak-b': 'off', 'team-skill': 'name-only', 'ak-a': 'name-only' });
+    assert.equal(now.model, 'team');
+    assert.deepEqual(now.hooks, settings2.hooks);
+    const backup = first.stdout.match(/Backup of \d+ file\(s\): (\S+)/)[1];
+    assert.equal(read(backup, SETTINGS), JSON.stringify(own));
+    const before = snapshot(root);
+    const second = shell(block);
+    status(second, 0);
+    assert.match(second.stdout, /Already done/);
+    assert.ok(sameEntries(before, snapshot(root)));
+    // The value of ak-b differs on purpose; it is the choice of the project and needs one word of a person.
+    commit(root);
+    status(apply(root, '--settled', SETTINGS), 0);
+    commit(root);
+    status(run(root), 0);
+  });
+
+  for (const rel of [SETTINGS, 'AGENTS.md']) {
+    test(`refuses when ${rel} has changed since the block was made`, () => {
+      const root = project();
+      const block = blockOf(apply(root));
+      fs.appendFileSync(path.join(root, rel), '\n');
+      const before = snapshot(root);
+      untouched(root, shell(block), /Changed since this block was made/)(before);
+    });
+  }
+
+  test('refuses a protected file that became a link', () => {
+    const root = project();
+    const away = outside();
+    const block = blockOf(apply(root));
+    put(away, 'AGENTS.md', FIRST['AGENTS.md']);
+    fs.rmSync(path.join(root, 'AGENTS.md'));
+    fs.symlinkSync(path.join(away, 'AGENTS.md'), path.join(root, 'AGENTS.md'));
+    status(shell(block), 2);
+    assert.equal(read(away, 'AGENTS.md'), FIRST['AGENTS.md']);
+  });
+
+  test('a protected file that both changed is a conflict and is not in the block', () => {
+    const root = project((p) => put(p, 'AGENTS.md', 'team\n'));
+    const r = apply(root);
+    status(r, 1);
+    assert.doesNotMatch(blockOf(r), /AGENTS\.md/);
+    status(shell(blockOf(r)), 0);
+    assert.equal(read(root, 'AGENTS.md'), 'team\n');
+    commit(root);
+    assert.match(run(root).stdout, /CONFLICTS[^\n]*\n {2}AGENTS\.md/, 'the block must not close the conflict');
+  });
+
+  test('settings that are no JSON are a conflict and stay as they are', () => {
+    const root = project((p) => put(p, SETTINGS, '{ // team\n}\n'));
+    const r = apply(root);
+    status(r, 1);
+    assert.match(r.stdout, /not valid JSON/);
+    assert.match(r.stdout, /Until the conflict in \.claude\/settings\.json is solved, all 2 skills/);
+    status(shell(blockOf(r)), 0);
+    assert.equal(read(root, SETTINGS), '{ // team\n}\n');
+  });
+
+  test('a removed protected file comes back only by its name, and only through the block', () => {
+    const root = project((p) => fs.rmSync(path.join(p, 'AGENTS.md')));
+    assert.doesNotMatch(blockOf(run(root)), /AGENTS\.md/);
+    const r = apply(root, '--restore', 'AGENTS.md');
+    assert.ok(!there(root, 'AGENTS.md'));
+    status(shell(blockOf(r)), 0);
+    assert.equal(read(root, 'AGENTS.md'), 'agents 2\n');
+  });
+
+  test('a rule that the project added to its own guard is kept too', () => {
+    const root = project((p) => fs.appendFileSync(path.join(p, GUARD), '^docs/update\\.md$\n'));
+    const r = apply(root);
+    assert.equal(read(root, 'docs/update.md'), 'update 1\n');
+    assert.match(blockOf(r), /docs\/update\.md/);
+  });
+
+  test('names with a line break, a quote or a leading dash break neither the block nor the commands', () => {
+    const root = project((p) => {
+      put(p, "docs/-x'\nAK_OWNER_BLOCK\ntouch hacked\n", FIRST['docs/moved.md']);
+      fs.rmSync(path.join(p, 'docs/moved.md'));
+    }, { name: "ak it's\nAK_OWNER_BLOCK\n$(touch hacked) \u202e-" });
+    const r = apply(root);
+    status(r, 0);
+    assert.match(r.stdout, /docs\/moved\.md is now "docs\/-x'\\nAK_OWNER_BLOCK\\ntouch hacked\\n"/);
+    assert.match(blockOf(r), /^[\x20-\x7e\n]*$/);
+    status(shell(blockOf(r)), 0);
+    assert.equal(read(root, 'AGENTS.md'), 'agents 2\n');
+    commit(root);
+    const command = r.stdout.match(/^ {2}(node [\s\S]*? --apply --restore docs\/moved\.md)$/m)[1];
+    status(shell(command), 0);
+    assert.equal(read(root, 'docs/moved.md'), FIRST['docs/moved.md']);
+    assert.ok(!there(process.cwd(), 'hacked') && !there(root, 'hacked'));
+  });
+});
+
+test('the report says when the guide for bullmq applies', () => {
+  assert.match(run(project()).stdout, /has bullmq 5[\s\S]*tooling\/copy\/UPDATE-2\.1\.md[\s\S]*libs\/platform\/package\.json/);
+  const root = project((p) => put(p, 'libs/platform/package.json', json({ dependencies: { bullmq: '6.3.13' } })));
+  assert.doesNotMatch(run(root).stdout, /bullmq/);
+});
+
+test('joining JSON: what both changed stays with the project and is named', () => {
+  const join = (was, ours, theirs) => { const clashes = []; return [mergeJson(was, ours, theirs, clashes), clashes]; };
+  assert.deepEqual(join({ a: 1 }, { a: 2 }, { a: 3 }), [{ a: 3 }, ['a']]);
+  assert.deepEqual(join({ a: 1 }, { a: 2 }, {}), [{}, ['a']]);
+  assert.deepEqual(join({ a: 1, b: 1 }, { b: 1 }, { a: 1, b: 2 }), [{ b: 2 }, []]);
+  assert.deepEqual(join({ h: [{ x: 1 }] }, { h: [{ x: 2 }] }, { h: [{ x: 3 }] }), [{ h: [{ x: 3 }] }, ['h']]);
+  assert.deepEqual(join({ h: [{ x: 1 }] }, { h: [{ x: 1 }, { y: 1 }] }, { h: [{ x: 3 }] }), [{ h: [{ x: 3 }, { y: 1 }] }, []]);
+  assert.deepEqual(join(undefined, { a: 1 }, { b: 1 }), [{ b: 1, a: 1 }, []]);
+});
