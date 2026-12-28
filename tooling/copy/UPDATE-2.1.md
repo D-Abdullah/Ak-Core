@@ -18,8 +18,9 @@ const connection = { host: url.hostname, port: Number(url.port || 6379),
   username: decodeURIComponent(url.username), password: decodeURIComponent(url.password) };
 const queue = new Queue('events', { connection, prefix: process.env.QUEUE_PREFIX ?? 'app' }); // as the application
 
-// 1. Find. Write the output down: it is what you need to go back.
-const old = await queue.getRepeatableJobs();
+// 1. Find the old jobs, without the new ids. Write the output down: it is what you need to go back.
+const ids = ['report-daily', 'sync-hourly']; // every new id of step 2
+const old = (await queue.getRepeatableJobs()).filter((job) => !ids.includes(job.key));
 console.log(old);
 // 2. Write the new schedulers. `data` is what the worker reads (jobs.ts): tenant, trace ID (32 hex) and payload.
 const data = { tenantId: '01900000-0000-7000-8000-000000000001', traceId: '1'.repeat(32), payload: {} };
@@ -38,7 +39,8 @@ console.log((await queue.getRepeatableJobs()).map(({ key, next }) => ({ key, nex
 await queue.close();
 ```
 
-The skeleton publishes no Valkey port, so run it in the worker container, once for each queue and never twice:
+The skeleton publishes no Valkey port, so run it in the worker container, once for each queue. After an error,
+correct the script and run it again: the new ids in `ids` are never removed.
 `docker compose cp move-jobs.mjs worker:/repo/libs/kernel/backend/platform/` and then
 `docker compose exec -w /repo/libs/kernel/backend/platform worker node move-jobs.mjs`.
 
