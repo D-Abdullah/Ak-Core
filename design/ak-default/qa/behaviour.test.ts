@@ -1935,4 +1935,57 @@ for (const lang of ['en', 'ar'] as const) {
   check('BL-107', `${lang}, 640 × 400: a reader at the message box still sees it when the answer has arrived`, low.pending === 1 && low.after.focus === 'TEXTAREA' && low.after.top >= 0 && low.after.bottom <= 400, low);
 }
 
+// ── BL-103: the label, the hint, the error and the counter of a field, and the legend of a group of fields, follow the root font size, with and without a platform.
+//    At the usual size nothing changes and a smaller root never goes below it, as for what stands in the field
+for (const lang of ['ar', 'en']) for (const [platform, density] of [['', 'default'], ['', 'compact'], ['', 'touch'], ['web', ''], ['admin', ''], ['app', '']]) {
+  const word = lang === 'ar' ? 'رقم الجوال' : 'Mobile number', ar = lang === 'ar' ? 1 : 0;
+  const p = await page('ak-default.css', `<div lang="${lang}"><div class="ak-field"><label class="ak-field__label label" for="a">${word} <span class="ak-field__optional">${word}</span></label><div class="ak-control"><input id="a"></div>
+    <p class="ak-field__hint caption">${word}</p><p class="ak-field__hint body-sm">${word}</p><p class="ak-field__hint body-md">${word}</p><p class="ak-field__error caption"><span>${word}</span></p><div class="ak-field__meta"><span class="ak-field__counter caption">0 / 80</span></div></div>
+    <fieldset class="ak-fieldset"><legend class="label">${word}</legend></fieldset></div>`, `dir="${lang === 'ar' ? 'rtl' : 'ltr'}"${platform ? ` data-ak-platform="${platform}"` : ''}${density ? ` data-ak-density="${density}"` : ''}`, {}, 390);
+  const usual = [[13, 14], [13, 14], [12, 13], [14, 15], [16, 17], [12, 13], [12, 13], [13, 14]].map((x) => x[ar]); // label, optional, hints (caption, body-sm, body-md), error, counter, legend
+  for (const [root, times] of [[100, 1], [50, 1], [200, 2]]) {
+    const got: number[] = await p.evaluate((size: number) => { document.documentElement.style.fontSize = `${size}%`;
+      return [...document.querySelectorAll('.ak-field__label, .ak-field__optional, .ak-field__hint, .ak-field__error, .ak-field__counter, legend')].map((e) => parseFloat(getComputedStyle(e).fontSize)); }, root);
+    check('BL-103', `${lang}, ${platform || 'no platform'}${density ? `, ${density}` : ''}, root font size ${root}%: the texts of a field are ${times === 1 ? 'their usual size' : 'twice as large'}`,
+      got.length === usual.length && got.every((v, i) => Math.abs(v - usual[i] * times) < 0.01), { got, want: usual.map((v) => v * times) });
+  }
+  await p.close();
+}
+
+// ── BL-103: the cards with fields at 320 px with 200% text: every text of a field is twice as large, inside the screen, not cut by a box around it and not covered.
+//    The class of a hint also dims the lead, the kicker or a note of a page (.body-lg, .overline, or no type class outside a field): those are not hints of a field
+{ const cards = readdirSync(join(DS, 'components')).filter((c) => { try { return /ak-field__(label|hint|error)/.test(read(`components/${c}/preview.html`)); } catch { return false; } }).sort();
+  const SEL = '.ak-field__label, .ak-field__error, .ak-field__counter, .ak-field__hint:is(.caption, .body-sm, .body-md), :is(.ak-field, .ak-fieldset) .ak-field__hint:not(.body-lg, .overline), legend:not(.ak-sr-only)';
+  check('BL-103', `cards with a field: ${cards.length}`, cards.length >= 10, cards);
+  for (const card of cards) { const p = await cardPage(card, 320, 800);
+    await p.addStyleTag({ content: 'body, .pv-panel { margin: 0 !important; padding: 0 !important; border: 0 !important; } .pv-dirs { grid-template-columns: minmax(0, 1fr) !important; }' });
+    for (const lang of ['ar', 'en']) {
+      const got = await p.evaluate(([sel, lang]: string[]) => {
+        const all = [...document.querySelectorAll<HTMLElement>(sel)].filter((e) => e.closest('[lang]')!.getAttribute('lang') === lang && !e.closest('.ak-sr-only') && e.checkVisibility({ visibilityProperty: true }));
+        document.documentElement.style.fontSize = ''; const before = all.map((e) => parseFloat(getComputedStyle(e).fontSize));
+        document.documentElement.style.fontSize = '200%';
+        const small: string[] = [], lost: string[] = [];
+        all.forEach((e, i) => {
+          const name = `${e.className || e.tagName} "${e.textContent!.trim().slice(0, 30)}"`;
+          const now = parseFloat(getComputedStyle(e).fontSize);
+          if (Math.abs(now - 2 * before[i]) > 0.01) small.push(`${name}: ${before[i]} to ${now}`);
+          e.scrollIntoView({ block: 'center', inline: 'nearest' });
+          const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+          for (let t = walk.nextNode(); t; t = walk.nextNode()) { if (!t.textContent!.trim() || t.parentElement!.closest('.ak-sr-only')) continue;
+            const range = document.createRange(); range.selectNodeContents(t);
+            for (const r of range.getClientRects()) { if (r.width < 1) continue;
+              let out = r.left < -0.5 || r.right > innerWidth + 0.5;
+              for (let a: HTMLElement | null = t.parentElement; a && a !== document.body; a = a.parentElement) { const c = getComputedStyle(a); if (!/hidden|clip/.test(c.overflowX)) continue; const k = a.getBoundingClientRect(); if (r.left < k.left - 0.5 || r.right > k.right + 0.5) out = true; }
+              const over = [0.1, 0.5, 0.9].map((f) => document.elementFromPoint(r.left + r.width * f, r.top + r.height / 2)).find((h) => h && !e.contains(h) && !h.contains(e));
+              const inDialog = !!e.closest('[role="dialog"], dialog');
+              if (out || (over && !inDialog)) lost.push(`${name}: ${out ? 'cut' : `under ${over!.tagName}.${over!.className}`}`); } }
+        });
+        document.documentElement.style.fontSize = '';
+        return { count: all.length, small, lost: [...new Set(lost)] };
+      }, [SEL, lang]);
+      check('BL-103', `${card}, ${lang}, 320 px: the ${got.count} texts of its fields are twice as large at 200% text`, !got.small.length, { wrong: got.small.length, first: got.small.slice(0, 4) });
+      check('BL-103', `${card}, ${lang}, 320 px with 200% text: no text of a field is cut or covered`, !got.lost.length, { wrong: got.lost.length, first: got.lost.slice(0, 4) });
+    }
+    await p.close(); } }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

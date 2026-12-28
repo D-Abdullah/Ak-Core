@@ -23,6 +23,9 @@ import { loadSteady, NETWORK_CHANGED } from './gate-load.ts';
 import { gateCases } from './gate-cases.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+// BL-033: an option that this file does not know ends the run
+{ const known = ['--old', '--case', '--jobs'], args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i += 2) if (!known.includes(args[i]) || args[i + 1] === undefined || args[i + 1].startsWith('--')) { console.error(`negative.test.ts: ${known.includes(args[i]) ? `${args[i]} needs a value` : `unknown option: ${args[i]}`} (known: ${known.join(', ')})`); process.exit(2); } }
 const opt = (k: string) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? undefined : process.argv[i + 1]; };
 const OLD = opt('old'), WANTED = opt('case')?.split(','), JOBS = Number(opt('jobs') ?? Math.max(1, Math.min(12, availableParallelism() - 4)));
 if (!Number.isInteger(JOBS) || JOBS < 1) { console.error('negative.test.ts: --jobs needs a whole number above 0'); process.exit(2); }
@@ -628,6 +631,12 @@ const REVIEW: (Case | Check | Build)[] = [
     const name = /README, section "([^"]+)"/.exec(readFileSync(join(d, 'exports', 'prompt-digest.txt'), 'utf8'))?.[1];
     const section = readFileSync(join(d, 'README.md'), 'utf8').split(/^## /m).find((s) => s.startsWith(`${name}\n`)) ?? '';
     return /prompt-digest\.txt/.test(section) && /delimited data/.test(section) ? '' : `section "${name}" ${section ? 'does not say it' : 'does not exist'}`; }) },
+  // BL-033: an unknown option or a stray word of the runner and of this file is refused with exit code 2 and its name
+  { id: 'BL-033a', what: 'an option that run.ts does not know', args: `${D} --visuals`, setup: card(FINE), expect: { stop: /unknown option: --visuals / } },
+  { id: 'BL-033b', what: 'a second card name without a comma', args: `${D} Button`, setup: card(FINE), expect: { stop: /unknown option: Button / } },
+  { id: 'BL-033c', what: 'an option written with =', args: `${D} --jobs=2`, setup: card(FINE), expect: { stop: /unknown option: --jobs=2 / } },
+  // --case nosuch stands behind it, so that a file that accepts the unknown option still ends at once
+  { id: 'BL-033d', what: 'an option that negative.test.ts does not know', check: async () => { const r = await node(['negative.test.ts', '--cases', 'x', '--case', 'nosuch'], HERE); return r.status === 2 && /unknown option: --cases /.test(r.stderr) ? '' : `exit ${r.status}, ${r.stderr.slice(0, 200)}`; } },
 ];
 const GATE = gateCases({ files: FILES, root: ROOT, here: HERE, node, card, rule });
 const LIST: (Case | Check | Build)[] = [...CASES, ...GATE.cases, ...PARTS, ...CHECKS, ...BUILDS, ...REVIEW, OWN, CUT, ...GATE.checks];
