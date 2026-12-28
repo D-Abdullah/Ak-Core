@@ -194,6 +194,9 @@ check_phone_result() { # read from the one section of this version, so that the 
   [[ -n "${result//[[:space:]]/}" ]] || refuse "the section of $DS_VERSION in qa-report.md does not tell the result of the phone test"
   [[ $result != *$'\n'* && $result =~ ^Passed([^A-Za-z]|$) ]] ||
     refuse "the result of the phone test of $DS_VERSION in qa-report.md does not open with \"Passed\", or there is more than one"
+  # A result can open with "Passed" and go on otherwise: the whole paragraph is printed for a reader.
+  say 'read this, the result of the phone test as qa-report.md has it:'
+  awk '/^\*\*Phone test of the owner\.\*\*/ { on = 1 } on && !NF { exit } on' "$TMP/part"
 }
 
 check_checksums() { # the list of the design system names each file of the release commit once, none is missing and none is too many
@@ -287,11 +290,19 @@ check_records() { # right before the tags are pushed: main as it is now still re
   done
 }
 
-approvals_stand() { # on main as it is now: both approvals are there and no later row withdraws one
+record_unchanged() { # while a release is still to be published: main holds the decisions of the release commit, byte for byte
+  local mine theirs
   fetch_main
-  git show "$MAIN:ai/DECISIONS.md" > "$TMP/main.decisions" || refuse 'main holds no ai/DECISIONS.md'
-  node "$TMP/rel/checks.mjs" "$TMP/rel" "$DS_VERSION" "$CORE_VERSION" "$TMP/main.decisions" ||
-    refuse 'an approval is gone or withdrawn on main: nothing more is published. Tell the agent'
+  mine="$(git rev-parse --verify "$REL:ai/DECISIONS.md")"
+  theirs="$(git rev-parse --verify -q "$MAIN:ai/DECISIONS.md" || true)"
+  if [[ $mine != "$theirs" ]]; then
+    git show "$mine" > "$TMP/decisions.release"
+    : > "$TMP/decisions.main"
+    if [[ -n $theirs ]]; then git show "$theirs" > "$TMP/decisions.main"; fi
+    echo 'ai/DECISIONS.md, the lines that differ ("<" the release commit, ">" main now):' >&2
+    diff "$TMP/decisions.release" "$TMP/decisions.main" >&2 || true
+    refuse 'ai/DECISIONS.md on main is not the one of the release commit, so nothing more is published. Tell the agent. Either the change leaves main again and you run block 2 again, or you take the way back (block 4)'
+  fi
 }
 
 # ──── tags ────
@@ -390,12 +401,14 @@ state_of() { # <line>: ROWS = the rows of its tag, STATE = none, draft, public o
   ROWS="$(awk -F '\t' -v tag="$tag" '$2 == tag' <<< "$RELEASES")"
   by_name "$tag"
   if [[ -z $ROWS ]]; then
-    [[ -z $NAMED ]] || refuse "GitHub finds a release under $tag that its list does not show. Look at the Releases page of the repository, then run block 3 again"
+    [[ -z $NAMED ]] ||
+      refuse "GitHub finds a release under $tag that its list does not show. GitHub can lag: wait a minute, then run the same block again. If it stays so, look at the Releases page of the repository"
     STATE=none
     return
   fi
   found="$(awk -F '\t' -v id="$NAMED" '$1 == id' <<< "$ROWS")"
-  [[ -n $found ]] || refuse "the list of GitHub shows a release under $tag, and asking by that name does not give it. Run block 3 again"
+  [[ -n $found ]] ||
+    refuse "the list of GitHub shows a release under $tag, and asking by that name does not give it. GitHub can lag: wait a minute, then run the same block again"
   if [[ $ROWS == *$'\n'* ]]; then
     STATE=several
   elif [[ "$(cut -f 3 <<< "$ROWS")" == true ]]; then
@@ -495,9 +508,9 @@ verify_release() { # <line>: title, text and files of the release on GitHub; a m
   say "the files of the release $tag are those of its tag"
 }
 
-look_again() { # right before a publication: the approvals, both tags and both releases are still what was verified
+look_again() { # right before a publication: the decisions on main, both tags and both releases are still what was verified
   local line
-  approvals_stand
+  record_unchanged
   read_tags
   for line in core ds; do
     [[ ${R[$line]} == "${L[$line]}" ]] || refuse "the tag ${TAG[$line]} on GitHub is no longer the one that was verified. Nothing more is published"
@@ -575,7 +588,7 @@ cmd_tag() {
 }
 
 cmd_publish() {
-  local line latest
+  local line latest public=0
   check_settings
   load_key
   check_right
@@ -596,12 +609,14 @@ cmd_publish() {
     fi
   done
   check_github_tags
-  approvals_stand
   list_releases
   for line in core ds; do
     state_of "$line"
     [[ $STATE != several ]] || refuse "GitHub has more than one release or draft named ${TAG[$line]}. Look at them on the Releases page, or run back"
+    if [[ $STATE == public ]]; then public=$((public + 1)); fi
   done
+  # With both public this run only compares: the record is not looked at, the agent writes into it after the release.
+  if ((public < 2)); then record_unchanged; fi
   build_assets
   for line in core ds; do
     state_of "$line"
@@ -623,6 +638,8 @@ cmd_publish() {
     gh release edit "${TAG[$line]}" --repo "$HOST_REPO" --draft=false "--latest=$latest"
     list_releases
     state_of "$line"
+    [[ $STATE != draft ]] ||
+      refuse "GitHub does not show the release ${TAG[$line]} as public yet. GitHub can lag: wait a minute, then run the same block again. Nothing more is published"
     [[ $STATE == public && "$(cut -f 1,2,4- <<< "$ROWS")" == "$(cut -f 1,2,4- <<< "${SEEN[$line]}")" ]] ||
       refuse "the release ${TAG[$line]} that is public now is not the one that was verified. Nothing more is published"
     SEEN[$line]="$ROWS"

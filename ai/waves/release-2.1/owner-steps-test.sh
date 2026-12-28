@@ -115,6 +115,22 @@ if [[ "${1:-}" == --mutate && -z "${AK_TRIAL_W:-}" ]]; then
     mutant copy.sh copy 'the copy is checked by check-copy' '/check-copy.mjs" "$WORK"/d'
     mutant copy.sh copy 'the script is the one of the tag' '/here is not the one of the tag/d'
     mutant copy.sh copy 'the copy is built beside its target' 's/^WORK=.*/WORK="$DIR"/'
+    mutant owner-copy.md copy 'the block checks the signature before it runs anything of the tag' '/ssh-keygen -Y verify/d'
+    mutant owner-copy.md copy 'the block takes only the tag of that name' '/is not the tag ak-core-v2.1.0/d'
+    mutant checks.mjs check 'the newest approval row counts' 's/\.at(-1)/.at(0)/g'
+    mutant checks.mjs check 'a withdrawal counts only after the newest approval' 's/number(row) <= number(newest) ||//'
+    mutant checks.mjs check 'the two approval rows are never read as a withdrawal' 's/counting.includes(row) ||//'
+    mutant checks.mjs check 'release.ts names the newest approval' '/but release.ts names/d'
+    mutant checks.mjs check 'the other rows are printed' 's/for (const line of toRead) console.log(line);/;/'
+    mutant release.sh check 'the phone paragraph is printed' '/on \&\& !NF { exit }/d'
+    mutant release.sh publish 'the record is the one of the release commit before anything is made' 's/^  if ((public < 2)); then record_unchanged; fi$/  :/'
+    mutant release.sh publish 'the record is looked at again before each publication' '/^look_again() {/,/^}/s/^  record_unchanged$/  :/'
+    mutant release.sh publish 'with both public the record is not looked at' 's/((public < 2))/((public < 3))/'
+    mutant release.sh publish 'a release that is not public yet: GitHub can lag' 's/^    \[\[ $STATE != draft \]\] ||$/    true ||/'
+    mutant release.sh back 'a last look before the tags are removed' 's/^  unchanged$/  :/'
+    mutant release.sh back 'what is left after a removal was proven before' 's/.*grep -qxF -- "$row" <<< .*/          :/'
+    mutant release.sh back 'only a clear "not found" counts' 's/if \[\[ "$(cat "$TMP\/view.err")" != .release not found. \]\]; then/if false; then/'
+    mutant release.sh status 'status names a title or file that is not of this release' '/^cmd_status() {/,/^}/s/if \[\[ -n $UNFIT \]\]; then odd=.*fi$/:/'
   }
   # Without a mutant, because a second check stands behind it: "the tag is on the checked commit" in tag. A tag that exists is on the commit that
   # both tags stand on (common_commit), and a new tag is made on that commit.
@@ -328,7 +344,7 @@ if [[ -n "$AK_MUTANT" ]]; then
   sed -e "${AK_MUTANT#*|}" "$f" > "$W/mutated" || exit 2
   if cmp -s "$W/mutated" "$f"; then echo "the mutant changed nothing" >&2; exit 2; fi
   cp "$W/mutated" "$f"
-  case "$f" in *.sh) bash -n "$f" || exit 2 ;; *) node --check "$f" || exit 2 ;; esac
+  case "$f" in *.sh) bash -n "$f" || exit 2 ;; *.mjs) node --check "$f" || exit 2 ;; esac
 fi
 git -C "$W/src" add -A && git -C "$W/src" commit -q --allow-empty -m "test: the release folder" || exit 2 # empty when HEAD holds it already
 PRE="$(git -C "$W/src" rev-parse HEAD)" # before the approvals: main of GitHub before the merge
@@ -587,8 +603,10 @@ shape_cases() {
   check "page: the date of the change list is the date of the approval row, as checks.mjs asks (BL-115)" \
     "grep -q -F 'date of the AK-Core approval row' $page" "grep -q -F 'the date of its approval row' $HERE/checks.mjs"
   check "copy page: it runs the copy.sh of the tag and names its last line" "grep -q -F 'bash \"\$S/copy.sh\" \"\${AK_COPY_DIR}\"' $HERE/owner-copy.md" \
-    "grep -q -F 'git show \"FETCH_HEAD:ai/waves/release-2.1/copy.sh\"' $HERE/owner-copy.md" \
+    "grep -q -F 'git show \"\${O}:ai/waves/release-2.1/copy.sh\"' $HERE/owner-copy.md" \
     "grep -q -F 'Expected last line: \`copy complete\`' $HERE/owner-copy.md" "grep -q \"^echo 'copy complete'\$\" $HERE/copy.sh"
+  check "copy page: the block checks the signature of the tag before it takes a file from it" \
+    "awk '/ssh-keygen -Y verify/ { seen = 1 } /git show .*release-2[.]1/ { n++; if (!seen) bad = 1 } END { exit !(n == 2 && !bad) }' $HERE/owner-copy.md"
   for f in release.sh copy.sh owner-release.md owner-copy.md; do
     check "$f uses no force option, no git -c and no --output" "! grep -q -E -- '--force|--clobber|git (-C [^ ]+ )?-c |--output|git archive [^|]* -o |find .*(-exec|-delete)' $HERE/$f"
   done
@@ -620,7 +638,11 @@ shape_cases() {
   check "page: before block 1 it says that a pushed tag or a public release cannot be called back" \
     "sed -n '/^## 1\./q;p' $page | tr '\\n' ' ' | grep -q 'cannot be called back from those who have it'"
   check "page: the owner's step of the order table names block 0" "grep -q '^| 5 |.*block 0' $page"
-  check "page: it says when a new release commit needs a new word of the owner" "tr '\\n' ' ' < $page | grep -q 'say the two sentences again'"
+  check "page: it says when a new release commit needs a new word of the owner" "tr '\\n' ' ' < $page | grep -q 'say the two sentences again'" \
+    "tr '\\n' ' ' < $page | grep -q 'the content is unchanged'" "tr '\\n' ' ' < $page | grep -q 'cannot see this difference'"
+  check "page: until publish complete nothing that changes the decisions is merged" \
+    "tr '\\n' ' ' < $page | grep -q -F 'merge nothing into \`main\` that changes \`ai/DECISIONS.md\`'"
+  check "page: the agent runs the real check of a copy on the release commit" "grep -q -F 'node tooling/copy/check-copy.mjs' $page"
   check "release.sh and the page send a stop to the same place" "grep -q 'STOPPED:.*run block 3.*table' $HERE/release.sh" "grep -q 'what the table says' $page"
   check "SECURITY.md says nothing that the release makes false" "! grep -q -E 'has no release of product code|is .0\\.0\\.0.' $ROOT/SECURITY.md" \
     "grep -q 'ak-core-v' $ROOT/SECURITY.md"
@@ -693,9 +715,9 @@ check_cases() {
   check "check refuses: a script that is not the one of the commit" "stopped 'is not the one of commit'"
   git -C "$W/src" checkout -q HEAD -- "$FOLDER/release.sh"
 
-  variant; sed -i '/^| PD-901 |/d' "$W/src/ai/DECISIONS.md"; seal; refused "no approval row of AK-Core" 'must hold one row, not 0'
-  variant; echo '| PD-902 | 2027-01-03 | The release of AK-Core 2.1.0 is approved. | test |' >> "$W/src/ai/DECISIONS.md"; seal; refused "two approval rows of AK-Core" 'must hold one row, not 2'
-  variant; sed -i 's/\*\*The release of AK-Core 2\.1\.0 is approved\.\*\*/The release of AK-Core 2.1.0 is approved? No./' "$W/src/ai/DECISIONS.md"; seal; refused "an approval that is a question" 'must hold one row, not 0'
+  variant; sed -i '/^| PD-901 |/d' "$W/src/ai/DECISIONS.md"; seal; refused "no approval row of AK-Core" 'must hold a row whose decision starts'
+  variant; echo '| PD-902 | 2027-01-03 | The release of AK-Core 2.1.0 is approved. | test |' >> "$W/src/ai/DECISIONS.md"; seal; refused "a newer approval row of AK-Core whose date the change list does not carry" 'the date of its approval row'
+  variant; sed -i 's/\*\*The release of AK-Core 2\.1\.0 is approved\.\*\*/The release of AK-Core 2.1.0 is approved? No./' "$W/src/ai/DECISIONS.md"; seal; refused "an approval that is a question" 'must hold a row whose decision starts'
   variant; sed -i '/^| PD-900 |/d' "$W/src/ai/DECISIONS.md"; seal; refused "no approval row of the design system" 'has no such row'
   variant; sed -i -e "/^export const \(VERSION\|LAST_RELEASE\)/ s/2\.0\.1/2.0.0/" "$W/src/$ds/source/tokens/release.ts"; seal; refused "the design system is still at 2.0.0" 'the release commit of the design system is missing'
   variant; echo 0.0.0 > "$W/src/VERSION"; seal; refused "VERSION is another" 'VERSION of the release commit says'
@@ -768,6 +790,45 @@ check_cases() {
   variant; echo '| PD-902 | 2027-01-03 | The old home page is withdrawn. Row PD-12 is cancelled. | test |' >> "$W/src/ai/DECISIONS.md"
   echo '| PD-903 | 2027-01-03 | The work on page 4 is stopped. | test |' >> "$W/src/ai/DECISIONS.md"; seal
   passes "later rows that withdraw something else and name no release"
+  # Only clear words refuse; the other later rows that name an approval or a release are printed for a reader.
+  variant; echo '| PD-902 | 2027-01-03 | AK-Core 2.1.0: the plan to cancel the newsletter stands. | test |' >> "$W/src/ai/DECISIONS.md"; seal
+  passes "a harmless row that names the release and has the word cancel"
+  variant; sed -i 's/^\(| PD-901 .*approved\.\*\*\).*/\1 Not released yet: the owner does the merge, the tags and AK Default 2.0.1 (PD-900). | test |/' "$W/src/ai/DECISIONS.md"; seal
+  passes "the approval row of AK-Core says Not released yet and names the design system"
+  variant; sed -i 's/^\(| PD-901 .*approved\.\*\*\).*/\1 The way back would withdraw AK Default 2.0.1 (PD-900) too. | test |/' "$W/src/ai/DECISIONS.md"; seal
+  passes "an approval row of this release is never read as a withdrawal"
+  variant; echo '| PD-902 | 2027-01-03 | PD-901 no longer stands. | test |' >> "$W/src/ai/DECISIONS.md"
+  echo '| PD-903 | 2027-01-03 | AK Default 2.0.1 is on hold. | test |' >> "$W/src/ai/DECISIONS.md"; seal
+  passes "rows in other words that name an approval or a release"
+  check "check: such rows are printed in full under one line" "said 'read these rows, they name an approval of this release'" \
+    "said '| PD-902 | 2027-01-03 | PD-901 no longer stands. | test |'" "said '| PD-903 | 2027-01-03 | AK Default 2.0.1 is on hold. | test |'"
+  for line in 'The owner takes PD-901 back.' 'The approval of AK Default 2.0.1 is rescinded.' 'AK-Core 2.1.0 is retracted.'; do
+    variant; echo "| PD-902 | 2027-01-03 | $line | test |" >> "$W/src/ai/DECISIONS.md"; seal
+    refused "the row \"$line\"" 'withdraws an approval'
+  done
+  # The owner approves again: new rows beside the old ones, and the newest of each line counts.
+  approve_again() {
+    echo '| PD-960 | 2027-01-05 | **The release of AK Default 2.0.1 is approved.** Said again. | test |' >> "$W/src/ai/DECISIONS.md"
+    echo '| PD-961 | 2027-01-05 | **The release of AK-Core 2.1.0 is approved.** Said again. | test |' >> "$W/src/ai/DECISIONS.md"
+  }
+  follow_ds() {
+    sed -i -e "/LAST_RELEASE = /s/2027-01-02/2027-01-05/" -e "/LAST_RELEASE = /s/PD-900/PD-960/" \
+      -e "/RELEASE_STATUS/s/2027-01-02 (PD-900)/2027-01-05 (PD-960)/" "$W/src/$ds/source/tokens/release.ts"
+  }
+  follow_changes() { sed -i 's/^## \[2\.1\.0\] — 2027-01-02/## [2.1.0] — 2027-01-05/' "$W/src/CHANGELOG.md"; }
+  variant; approve_again; follow_ds; follow_changes; sealed; passes "new approval rows beside the old ones: the newest of each line counts"
+  variant; echo '| PD-950 | 2027-01-04 | **PD-901 is withdrawn.** | test |' >> "$W/src/ai/DECISIONS.md"; approve_again; follow_ds; follow_changes; sealed
+  passes "a withdrawal before the newest approval does not count"
+  variant; approve_again; follow_ds; follow_changes; echo '| PD-962 | 2027-01-06 | **PD-961 is withdrawn.** | test |' >> "$W/src/ai/DECISIONS.md"; sealed
+  refused "a withdrawal after the newest approval" 'withdraws an approval'
+  variant; approve_again; follow_changes; seal
+  refused "a newer approval of the design system that release.ts does not name" 'the newest approval of AK Default 2.0.1 is PD-960'
+  variant; approve_again; follow_ds; sealed; refused "a change list with the date of the older approval row" 'the date of its approval row'
+  # The phone result is printed whole: a result can open with Passed and go on otherwise.
+  variant; sed -i '/^## 22\. /,$ s/^\*\*Phone test of the owner\.\*\*.*/**Phone test of the owner.** Passed, but the Arabic page failed.\nA second line of the paragraph./' "$W/src/$qa"; sealed
+  passes "a result that opens with Passed"
+  check "check: it prints the whole paragraph of the phone test under read this" "said 'read this'" "said 'Passed, but the Arabic page failed.'" \
+    "said 'A second line of the paragraph.'"
   variant; printf 'AK-Core itself has no release of product code (`VERSION` is `0.0.0`).\n' >> "$W/src/SECURITY.md"; seal
   refused "a SECURITY.md that still says that there is no release" 'SECURITY.md:'
   gate_summary "$W/src/$GATE_FILE" "$REL"
@@ -949,7 +1010,27 @@ publish_cases() {
   setup "$W/tagged.git"; run publish 'GH_ON_EDIT=[[ $1 != ak-default-v2.0.1 ]] || { rm releases/ak-core-v2.1.0/assets/ak-core-2.1.0.sha256; echo x > releases/ak-core-v2.1.0/assets/ak-core-2.1.0.sha256; }'
   check "publish: a file of the other draft is replaced during the first publication" "stopped 'is no longer the one that was verified'" "is_draft $CT"
   setup "$W/tagged.git"; withdraw_on_main; run publish
-  check "publish: the approval was withdrawn on main after the tags: nothing becomes public" "stopped 'gone or withdrawn'" nothing_public
+  check "publish: the approval was withdrawn on main after the tags: nothing becomes public" "stopped 'is not the one of the release commit'" nothing_public
+  # While a release is still to be published, the record on main is the one of the release commit, whatever the new row says.
+  for x in 'The release of AK-Core 2.1.0 is stopped by the owner.' 'Do not publish AK-Core 2.1.0.' 'PD-901 no longer stands.' \
+    'AK-Core 2.1.0 waits: a fault was found.'; do
+    setup "$W/tagged.git"; add_commit ai/DECISIONS.md "| PD-902 | 2027-01-03 | $x | test |"; run publish
+    check "publish: after the tags main gets the row \"$x\": it is shown, no draft, nothing public" \
+      "stopped 'is not the one of the release commit'" "said '$x'" "no_release $CT" "no_release $DT"
+  done
+  setup "$W/tagged.git"; add_commit ai/DECISIONS.md '| PD-902 | 2027-01-03 | A later row. | test |'
+  git -C "$T/origin.git" update-ref refs/heads/later refs/heads/main; git -C "$T/origin.git" update-ref refs/heads/main "$MERGE"
+  # shellcheck disable=SC2016
+  run publish 'GH_ON_EDIT=[[ $1 != ak-default-v2.0.1 ]] || git -C origin.git update-ref refs/heads/main refs/heads/later'
+  check "publish: a row lands on main during the first publication: the second stays a draft" \
+    "stopped 'is not the one of the release commit'" "is_public $DT" "is_draft $CT"
+  git -C "$T/origin.git" update-ref refs/heads/main "$MERGE"; run publish
+  check "publish: when the row has left main again, block 2 finishes" "done_ publish" "is_public $CT"
+  setup "$W/published/origin.git" "$W/published/releases"; withdraw_on_main; run publish
+  check "publish: both releases are public: the record is not looked at, the files are compared" "done_ publish"
+  # shellcheck disable=SC2016
+  setup "$W/tagged.git"; run publish 'GH_ON_EDIT=[[ $1 != ak-default-v2.0.1 ]] || echo true > releases/ak-default-v2.0.1/draft'
+  check "publish: GitHub does not show the release as public yet: it says that GitHub can lag" "stopped 'GitHub can lag'" "is_draft $CT"
   # The list is read again after the first publication only; the second publication is then the last step.
   # shellcheck disable=SC2016
   setup "$W/tagged.git"; run publish 'GH_ON_EDIT=[[ $1 != ak-core-v2.1.0 ]] || echo changed >> releases/ak-default-v2.0.1/assets/ak-default-2.0.1.tar.gz'
@@ -970,7 +1051,7 @@ publish_cases() {
   setup "$W/tagged.git"; run publish GH_PAGE=1
   check "publish: more releases than one page of the list" "done_ publish" "is_public $CT" "is_public $DT"
   setup "$W/tagged.git"; run publish GH_EMPTY=1
-  check "publish: a list that comes back empty is not believed" "stopped 'its list does not show'" nothing_public
+  check "publish: a list that comes back empty is not believed" "stopped 'its list does not show'" "said 'GitHub can lag: wait a minute, then run the same block again'" nothing_public
   setup "$W/tagged.git"; run publish GH_NOPUSH=1
   check "publish: a login without the right to push" "stopped 'no right to push'" "! called 'release create'"
   setup "$W/origin.git"; add_commit tooling/later.sh x; x="$(git -C "$T/origin.git" rev-parse main)"
@@ -1022,6 +1103,10 @@ status_cases() {
   check "status: a login without the right to push" "stopped 'no right to push'" "! said 'next:'"
   setup "$W/origin.git"; mkdir -p "$T/releases/$CT/assets"; echo true > "$T/releases/$CT/draft"; echo 'AK-Core 2.1.0' > "$T/releases/$CT/title"; run status
   check "status: a draft without a tag: it points to GitHub, not to a block that refuses" "done_ status" "said 'without its tag'" "! said 'next: run tag'" "! said 'next: run publish'"
+  setup "$W/tagged.git"; run publish "GH_FAIL=release edit"; echo other > "$T/releases/$CT/title"; run status
+  check "status: a draft with another title is named" "done_ status" "said 'next: the release ak-core-v2.1.0 has the title \"other\"'" "! said 'next: run publish'"
+  setup "$W/tagged.git"; run publish "GH_FAIL=release edit"; echo x > "$T/releases/$DT/assets/extra.txt"; run status
+  check "status: a draft with a file of somebody else is named" "done_ status" "said 'next: the release ak-default-v2.0.1 has the file \"extra.txt\"'" "! said 'next: run publish'"
   setup "$W/tagged.git"; run publish "GH_FAIL=release edit"; hook "$T/origin.git" pre-receive 'exit 1'; run back; run status
   check "status: after a way back that stopped it does not point to publish" "done_ status" "said 'the way back was started'" "! said 'next: run publish'"
   rm -- "$T/origin.git/hooks/pre-receive"; run back; run status
@@ -1076,6 +1161,18 @@ back_cases() {
   run back "GH_ON_DELETE=$MOVE_DS; git -C origin.git update-ref refs/tags/ak-core-v2.1.0 refs/heads/main"
   check "back: a tag that is replaced during the removals is not removed" "stopped 'no longer the one that was verified'" "there_release $DT" both_there
   setup "$W/tagged.git"; run publish "GH_FAIL=release edit"
+  cp -a "$T/releases/$CT" "$T/releases/$CT~2"; echo 99 > "$T/releases/$CT~2/id"
+  # shellcheck disable=SC2016
+  run back 'GH_ON_DELETE=[[ $1 != ak-core-v2.1.0 || ! -d releases/ak-core-v2.1.0 ]] || echo false > releases/ak-core-v2.1.0/draft'
+  check "back: the second draft of one name becomes public during the first removal: it is not removed" \
+    "stopped 'changed since it was looked at'" "is_public $CT" both_there
+  setup "$W/tagged.git"; run publish "GH_FAIL=release edit"
+  # shellcheck disable=SC2016
+  run back 'GH_ON_DELETE=[[ $1 != ak-default-v2.0.1 ]] || git -C origin.git update-ref refs/tags/ak-core-v2.1.0 refs/heads/main'
+  check "back: a tag is replaced after the last removal: the tags are not removed" "stopped 'no longer the one that was verified'" both_there
+  setup "$W/tagged.git"; run back "GH_FAIL=release view"
+  check "back: an answer that is not \"not found\" is no proof that there is no release" "stopped 'gave no clear answer'" both_there
+  setup "$W/tagged.git"; run publish "GH_FAIL=release edit"
   hook "$T/origin.git" post-receive 'mkdir -p "$GH_STATE/releases/ak-core-v2.1.0/assets" && echo true > "$GH_STATE/releases/ak-core-v2.1.0/draft"'
   run back
   check "back: something appears again after the removals: no success" "stopped 'is left'"
@@ -1094,7 +1191,8 @@ back_cases() {
 copy_run() { # [VAR=value ...]
   {
     printf 'AK_COPY_DIR="%s"\nAK_COPY_REPO="%s"\n' "$COPY" "$NAME"
-    awk '/^```bash$/ { on = 1; b = ""; hit = 0; next } on && /^```$/ { on = 0; if (hit) printf "%s", b; next } on { b = b $0 "\n"; if (index($0, "copy.sh")) hit = 1 }' "$HERE/owner-copy.md"
+    # The page of the release folder under test, so that a planted fault in the page is run too.
+    awk '/^```bash$/ { on = 1; b = ""; hit = 0; next } on && /^```$/ { on = 0; if (hit) printf "%s", b; next } on { b = b $0 "\n"; if (index($0, "copy.sh")) hit = 1 }' "$W/src/$FOLDER/owner-copy.md"
   } > "$T/step.sh"
   paste_ "$T/step.sh" "$@"
 }
@@ -1145,6 +1243,14 @@ copy_cases() {
   check "copy: there is no release" "stopped 'release not found'" "[[ ! -e \$COPY ]]"
   from_published; git -C "$T/origin.git" tag -d "$CT" > /dev/null; signed_tag "$T/origin.git" "$CT" "$W/other-key" "$MERGE"; copy_run
   check "copy: the tag is signed with another key" "stopped 'is not signed with your key'" "[[ ! -e \$COPY ]]"
+  from_published
+  # shellcheck disable=SC2016
+  add_commit ai/waves/release-2.1/copy.sh 'echo ran > "$HOME/ran"; exit 0' replace
+  git -C "$T/origin.git" tag -d "$CT" > /dev/null; signed_tag "$T/origin.git" "$CT" "$W/other-key" main; copy_run
+  check "copy: a tag that another key signed: the block runs nothing of it" "stopped 'is not signed with your key'" "[[ ! -e $T/home/ran ]]"
+  from_published; signed_tag "$T/origin.git" another-name "$W/key" "$MERGE"
+  git -C "$T/origin.git" update-ref "refs/tags/$CT" "$(git -C "$T/origin.git" rev-parse refs/tags/another-name)"; copy_run
+  check "copy: a tag object of another name under this one is refused" "stopped 'is not the tag ak-core-v2.1.0'" "[[ ! -e \$COPY ]]"
   from_published; copy_run GH_VERIFIED=false
   check "copy: GitHub does not verify the tag" "stopped 'does not verify'" "[[ ! -e \$COPY ]]"
   from_published; mkdir "$COPY"; echo mine > "$COPY/mine.txt"; copy_run

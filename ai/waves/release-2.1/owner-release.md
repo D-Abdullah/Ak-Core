@@ -28,11 +28,11 @@ The names stand in [names.sh](names.sh). Agents do not merge, tag or publish: yo
 | File | What it holds |
 |---|---|
 | `VERSION` | `2.1.0` |
-| `ai/DECISIONS.md` | One row for each approval of the owner. The decision text starts `The release of AK-Core 2.1.0 is approved.` and `The release of AK Default 2.0.1 is approved.` No later row withdraws one |
-| `DS/source/tokens/release.ts` | `VERSION` and `LAST_RELEASE.version` `2.0.1`, and `RELEASE_STATUS` = `APPROVED by the owner <date> (<PD>)` of the design system row |
+| `ai/DECISIONS.md` | A row for each approval of the owner. The decision text starts `The release of AK-Core 2.1.0 is approved.` and `The release of AK Default 2.0.1 is approved.` A new approval is a new row with a higher PD number; the old row stays. The newest row of each line counts, and no row after it withdraws it |
+| `DS/source/tokens/release.ts` | `VERSION` and `LAST_RELEASE.version` `2.0.1`, and `RELEASE_STATUS` = `APPROVED by the owner <date> (<PD>)`. `LAST_RELEASE` and the status name the **newest** design system row |
 | `DS/source/check-released.json` | `version` `2.0.1`, every component and every token that the built files hold |
 | `DS/foundations/06-component-inventory.md` | Built. Every row says `APPROVED (2.0.1)` |
-| `CHANGELOG.md` | One heading `## [2.1.0] — <date>`, whose section names `AK Default 2.0.1`. **`<date>` is the date of the AK-Core approval row**, not the day of the release commit |
+| `CHANGELOG.md` | One heading `## [2.1.0] — <date>`, whose section names `AK Default 2.0.1`. **`<date>` is the date of the AK-Core approval row** (the newest one), not the day of the release commit |
 | `ai/waves/release-2.1/notes-ak-core.md`, `notes-ak-default.md` | The release texts: the first line is the title, no marked place is left (`TO-FILL`, `TODO`, `FILL`, `<NUMBER>`) |
 | `DS/governance/qa-report.md` | Exactly one section that starts `## 22. ` (`DS_QA_SECTION` in `names.sh`), whose heading names `2.0.1`, with one paragraph `**Phone test of the owner.**` whose result opens with `Passed`. A result in another section does not count |
 | `DS/SHA256SUMS` | Names every file of `DS/` once, and fits each |
@@ -43,19 +43,23 @@ In this order:
 1. Bring the newest `main` into the branch if it moved, then commit. This is the release commit; its id goes to the owner.
 2. `bash ai/waves/release-2.1/release.sh check <release commit>`. Until the gate has run, the only refusal is the missing gate result.
 3. `tooling/validators/ds-qa-round.sh ai/evidence-staging/ds-2.0.1/release/` on the release commit. A result of another commit is refused.
-4. `check` again. Its last line is `check complete`.
-5. Independent review, push, and tell the owner the id.
+4. `check` again. Its last line is `check complete`. Read the rows and the phone result that it prints under "read this" and "read these rows".
+5. The real check of a copy, on a checkout of the release commit: `node tooling/copy/make-copy.mjs <new folder outside the repository>`, then
+   `node tooling/copy/check-copy.mjs <that folder>`. It must report 0 findings.
+6. Independent review, push, and tell the owner the id, with the words of "When your approval is needed again".
 
 **Which check counts when.** `check` counts before the merge: it reads the release commit and the gate result, and does not look at `main` or at
 GitHub. After the merge block 1 counts: it looks at both, again, before it signs and before it pushes.
 
 The gate result stays where the gate wrote it, or goes into a later commit that changes nothing outside `ai/evidence-staging/`. Block 1 reads it
 from your folder or from `main`. After the release commit and until the tags are pushed, nothing outside `ai/` changes, and `ai/DECISIONS.md`
-and `ai/waves/release-2.1/` do not change either. A fix before that makes a new release commit: all five steps again.
+and `ai/waves/release-2.1/` do not change either. A fix before that makes a new release commit: all six steps again.
 
-**When your approval is needed again.** The two sentences of step 2 are for the content that you saw. If a new release commit differs from that
-content in anything but the entries of the table above (a date, a status line, a waiting line, a release text, the lists and checksums that follow
-from them), say the two sentences again, and the agent writes new approval rows. A new release commit that changes only those entries needs none.
+**When your approval is needed again.** The two sentences of step 2 are for the content that you saw. With each new release commit id the agent
+tells you one of two things: "the content is unchanged", or, in plain words, what changed. Unchanged means that only the entries of the table
+above differ (a date, a status line, a waiting line, a release text, the lists and checksums that follow from them). If something else changed,
+say the two sentences again: the agent writes new approval rows below the old ones. The script cannot see this difference: it checks that the
+rows are there, not what you saw when you said the sentences.
 
 ## How to use the blocks
 
@@ -68,6 +72,11 @@ the address of the repository. The setting is not printed, because it can hold a
 
 The scripts look again before each push, publication and removal that what they verified is still there. Between that look and the step a moment
 passes, in which another person who may push could change GitHub: nothing locks it out.
+
+**From block 1 until `publish complete`, merge nothing into `main` that changes `ai/DECISIONS.md`.** While a release is still to be published,
+block 2 compares the file on `main` with the one of the release commit, byte for byte, before it publishes, and shows the lines that differ. If
+that happened: either a new pull request takes the change out of `main` again and you run block 2 again, or you take the way back (block 4). Once
+both releases are public the record is not compared any more, and the agent writes into it.
 
 You need a `gh` login that may push to the repository: only that one sees drafts. The tags are signed with the key `~/.ssh/id_rsa.pub`, which
 must be registered on GitHub as a signing key. Git must be set to sign with an SSH key; if block 1 says it is not, run
@@ -130,7 +139,7 @@ Expected last line: `publish complete`.
 
 The block builds the files from the tags and makes both releases as **drafts**, which only people who may push can see. It downloads them and
 compares every file with the tags. Only when both fit does it publish them, the design system first and then AK-Core. Before each publication it
-looks again at the approvals on `main`, the two tags and the two releases; a difference after the first publication stops the second. At the end
+looks again at `ai/DECISIONS.md` on `main`, the two tags and the two releases; a difference after the first publication stops the second. At the end
 both are ordinary releases, neither a pre-release, and AK-Core is the latest one, or the block says what is not so. Running it again goes on where
 it stopped: a draft gets the files that are missing, a public release is only compared.
 
@@ -160,6 +169,7 @@ the release commit; it compares no files.
 | `next: the way back was started` | Run block 4 again, the one that you ran |
 | `next:` names a release or draft without its tag, one that this release does not make, or two of one name | Look at it on the Releases page of the repository. Remove it there if it is not wanted, and run block 3 again. Tell the agent |
 | `next: a release is public and a tag is missing` | Tell the agent |
+| Block 2 stopped because `ai/DECISIONS.md` on `main` is not the one of the release commit | Block 3 does not look at this. Take the change out of `main` again and run block 2, or run block 4. Tell the agent |
 | `REFUSED:` | Tags differ, or are not of this release commit. Do not go on; tell the agent |
 
 If a block refuses twice for the same reason, stop and tell the agent.
@@ -229,3 +239,7 @@ If you made a rule for `ak-default-v*` after 2.0.0, add `ak-core-v*` to it inste
 The blocks of this page run in [owner-steps-test.sh](owner-steps-test.sh) in `bash` and in `zsh`, against a local repository with a throwaway key
 and stand-ins for `ssh` and `gh`. No block has run against GitHub, and no real key signed anything. The check of a copy (`check-copy.mjs`) is a
 stand-in in that test: the real one has to pass on the release commit before you release.
+
+Asked of the real GitHub on 2026-12-28 with `gh` 2.92.0, reading only: `gh release view` of a release that is not there prints `release not found`
+and exits 1; of one that is there it gives a number under `databaseId`; a missing tag reference gives 404; the login that releases has the right to
+push.
