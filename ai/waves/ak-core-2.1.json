@@ -447,7 +447,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` finds no fault in this skill; the browser check shows a complete page with the film blocked.",
       "done": "one fresh review has no blocker or major finding open.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T21",
