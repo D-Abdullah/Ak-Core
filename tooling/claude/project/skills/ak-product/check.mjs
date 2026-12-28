@@ -8,7 +8,7 @@ const repo = new URL('../../../../../', import.meta.url);
 const has = (path) => existsSync(new URL(path, repo));
 
 // Files of a copied project that the person or a script makes there.
-for (const path of ['ai/INTAKE.md', 'docs/01-client/received/', 'docs/01-client/CLIENT-FILE.md', 'private/', 'docs/15-plan/DECISIONS.md',
+for (const path of ['ai/INTAKE.md', 'docs/01-client/received/', 'docs/01-client/CLIENT-FILE.md', 'docs/02-business/README.md', 'private/', 'docs/15-plan/DECISIONS.md',
   'scripts/docs/new.mjs', 'scripts/docs/check.mjs']) MAY_BE_MISSING.add(path);
 
 run('ak-product');
@@ -19,7 +19,7 @@ for (const path of ['tooling/copy/tree/docs/01-client/received/README.md', 'tool
   if (!has(path)) found.push(`gone from the copy: ${path}`);
 }
 for (const [, file] of skill.matchAll(/\]\((references\/[^)]+)\)/g)) if (!has(`.claude/skills/ak-product/${file}`)) found.push(`a link to a missing file: ${file}`);
-for (const word of ['**The owner\'s, never yours:**', '[[OPEN:', '**Nothing is sent by you**', 'stay both', 'private/', 'check-language.allow.json']) {
+for (const word of ['**The owner\'s, never yours:**', '[[OPEN:', '**Nothing is sent by you**', 'stay both', 'private/', 'check-language.allow.json', 'docs/02-business/MARKET-<code>.md', 'waiting for a professional', 'the word `assumption`']) {
   if (!skill.includes(word)) found.push(`the skill no longer says: ${word}`);
 }
 for (const p of found) console.log(`FAILED ak-product: ${p}`);

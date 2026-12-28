@@ -6,6 +6,8 @@ description: From a first talk with a client to the client file (the proposal), 
 
 The order: intake, then the client file, then `ak-requirements`. A subject below the two steps: open only its file.
 
+**Every result of this skill, from a subject file alone too, has a dated source or the word `assumption`.** A link to a dated study or intake line without names is enough. A conclusion on law, tax or personal data stays `waiting for a professional` (skill `ak-research`, "ak-core-research-guard").
+
 ## Where client material lives
 
 | What | Place |
@@ -20,14 +22,15 @@ All of this stays in the private project. No client name or client data goes int
 ## ak-intake: from the talk to what we know
 
 1. Put the material in its place, then read all of it. A screenshot or voice note that you cannot read or hear is listed as not read.
-2. Write `ai/INTAKE.md`, each line marked **said** (who, when), **assumed** or **open**:
+2. Write `ai/INTAKE.md`, each line marked **said** (who, date), **assumption** or **open**:
    - the problem and what happens today, the goals, the users, who decides what;
    - in scope, named as out, and dates the client depends on;
    - money, personal data, permissions, languages, outside services, law;
    - what the client must deliver, and whether their contract limits the development tools.
 3. **Two statements that cannot both be true stay both**, side by side with their source. Never pick the later or the likelier one.
 4. A number the client did not give stays open: no baseline, target, budget or load of your own.
-5. Name the tier, with the reason. The owner confirms it:
+5. Name the markets (where it is sold and whose law applies) and read each profile, `docs/02-business/MARKET-<code>.md`, linked from `docs/02-business/README.md`. Take the facts that matter into the intake with source, read date and state of confirmation. No profile, or one read more than six months ago: `ak-research`, and until then an open question.
+6. Name the tier, with the reason. The owner confirms it:
 
 | Tier | Fits | Documents after the client file |
 |---|---|---|
@@ -35,7 +38,7 @@ All of this stays in the private project. No client name or client data goes int
 | Standard (default) | A commercial product, normal personal data, payments through a provider | BRS, PRD, SRS, TRD |
 | Enterprise | Sensitive data, money held for others, several companies in one system, legal duties | The same, plus data classes, recovery plan, proof of compliance |
 
-6. Ask what changes the tier, the scope or the offer (which questions count: `ak-requirements`, "requirements-elicitation"). Each open one is also a line `- open: all <question>` under "Open questions" in `docs/15-plan/DECISIONS.md`.
+7. Ask what changes the tier, the scope or the offer (which questions count: `ak-requirements`, "requirements-elicitation"). Each open one is also a line `- open: all <question>` under "Open questions" in `docs/15-plan/DECISIONS.md`.
 
 ## ak-client-proposal: the client file
 
@@ -70,5 +73,5 @@ node scripts/docs/check.mjs
 
 ## Done
 
-- Each line of the intake is said, assumed or open; contradictions show both sides.
+- Each line of the intake is said, assumption or open; contradictions show both sides.
 - The client file passes its checklist, or the failing lines are named. Next: `ak-requirements`.

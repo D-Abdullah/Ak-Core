@@ -1,5 +1,7 @@
 # stakeholder-mapping
 
+Each line of the result has a dated source or the word `assumption` ([the rule](../SKILL.md)).
+
 `STK-NN`, section 3 of the BRS standard (`docs/standards/02-brs.md`): role, interest, decision rights.
 
 - **One decider for each kind of decision:** scope, money, design and brand, texts in each language, law and privacy, acceptance, going live. Two people who both "decide" is an open question.

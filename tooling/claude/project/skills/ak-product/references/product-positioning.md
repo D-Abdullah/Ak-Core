@@ -1,5 +1,7 @@
 # product-positioning
 
+Each line of the result has a dated source or the word `assumption` ([the rule](../SKILL.md)).
+
 Four lines: for whom, what they do today, what is better with this product, and what shows it. They feed the one-line promise and the summary of the client file (`docs/standards/01-client-file.md`, sections 1 and 2).
 
 - Compare with what the users really do today, not only with other software.

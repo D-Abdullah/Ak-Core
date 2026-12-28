@@ -4,7 +4,11 @@ description: Turns what the client and the owner want into requirements exact en
 ---
 # ak-requirements: two builders must build the same thing
 
-Read first: the intake and client file, received files, `docs/15-plan/DECISIONS.md`. Never ask what is written there. Start a document with `node scripts/docs/new.mjs document brs` (or `prd`, `srs`); its form is `docs/standards/02-brs.md`, `03-prd.md`, `04-srs.md`, its layout `ak-default-documents`. A Lite project has no BRS or SRS: `docs/standards/README.md`, section 6.
+Read first: the intake (its market facts keep source, date and state of confirmation) and client file, received files, `docs/15-plan/DECISIONS.md`. Never ask what is written there. Start a document with `node scripts/docs/new.mjs document brs` (or `prd`, `srs`); its form is `docs/standards/02-brs.md`, `03-prd.md`, `04-srs.md`, its layout `ak-default-documents`.
+
+A conclusion on law, tax or personal data stays `waiting for a professional`, in a rule or a row too (skill `ak-research`, "ak-core-research-guard").
+
+**A Lite project has no BRS or SRS** (`docs/standards/README.md`, section 6): a business rule is a line "Rules" in its `FEAT` row of the PRD, a requirement and its `ACC-NN` cases are that `FEAT` row itself, and a measurable requirement that differs from the default is a line in section 2 of the TRD, with its `ACC` case in the `FEAT` row.
 
 ## requirements-elicitation: ask what changes the build
 
@@ -39,7 +43,6 @@ Ask when two answers give a different screen, table, permission, bill or text. A
 - **A number replaces the word.** For "fast", "easy", "secure", "many": ask what happens today and when it becomes a complaint; then write metric, threshold, how measured, where, with how much data. No number from the client: a proposed one, marked `proposed`, with its open question. Never as their wish.
 - Each `Must` row has a good, a failing and, where roles matter, a forbidden case in Given, When, Then: another user's record, and another tenant's when there are several.
 - **The tools read a row only when the line starts with the ID** (`| FR-001 |`, a heading or a list item). An ID in running text is not defined. An `ACC` line names its `FR`, so tests are found.
-- `node scripts/docs/trace.mjs` reads `docs/04-requirements/` only: with no SRS it finds no requirement. Say so; do not copy rows there to please it.
 
 ## requirements-prioritization, scope-control: what is in, and what arrives later
 
@@ -55,8 +58,14 @@ Documents are English. An Arabic term in the glossary, and the client's own word
 
 ```bash
 node scripts/docs/check.mjs
-node scripts/docs/trace.mjs
+node scripts/docs/trace.mjs    # not in a Lite project
 node tooling/validators/check-language.mjs
+```
+
+Lite: `trace.mjs` reads `docs/04-requirements/` only, so check by hand. List the IDs with the command below, then answer both ways: has each `FEAT` row an `ACC` case, and does each `ACC` case stand in a `FEAT` row? Name every gap; do not copy rows into an SRS folder to please the script.
+
+```bash
+grep -nE '(FEAT|ACC)-[0-9]+' docs/03-product/PRD.md
 ```
 
 Then the checklist of the document's standard, answered by a reviewer that did not write it (`ak-review`). Sign-off stays empty: only the owner approves. Next: `ak-page-map`.

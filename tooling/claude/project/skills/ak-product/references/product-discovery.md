@@ -1,5 +1,7 @@
 # product-discovery
 
+Each line of the result has a dated source or the word `assumption` ([the rule](../SKILL.md)).
+
 Before any feature, answer these from the client's material. An answer that is not there is **open**, not filled in.
 
 | Question | Goes to |

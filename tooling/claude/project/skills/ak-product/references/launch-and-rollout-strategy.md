@@ -1,5 +1,7 @@
 # launch-and-rollout-strategy
 
+Each line of the result has a dated source or the word `assumption` ([the rule](../SKILL.md)).
+
 It is section 16 of the PRD standard (release) and, with a peak, section 8 of the client file standard. It plans; the release itself belongs to `ak-release`.
 
 | Line | Must say |

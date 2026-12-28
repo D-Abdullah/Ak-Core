@@ -1,5 +1,7 @@
 # user-research-planning
 
+Each line of the result has a dated source or the word `assumption` ([the rule](../SKILL.md)).
+
 A plan of one page: the decision that waits for the answer, what we must learn, whom we ask, how, and what answer would change the decision. No such answer: do not run the study.
 
 - Ask about the last real time ("how did you book it last week?") and watch the task being done. "Would you use it?" proves nothing.

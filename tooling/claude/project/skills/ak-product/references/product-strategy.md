@@ -1,5 +1,7 @@
 # product-strategy
 
+Each line of the result has a dated source or the word `assumption` ([the rule](../SKILL.md)).
+
 One page that links each goal (`BG`) to its capabilities and to the release that brings them. It adds no new requirement and holds no task.
 
 - **First release:** the smallest set with which one user group gets one goal done from start to end.
