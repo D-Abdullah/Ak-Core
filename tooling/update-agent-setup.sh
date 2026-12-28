@@ -19,7 +19,8 @@
 #      after the write; new manifest last. Each write is journaled first with the digest and mode of the prepared
 #      bytes (<UTC>.journal); tooling/undo-agent-setup.sh reverses exactly those writes and skips any file whose bytes or
 #      mode differ (CR-SD-09 rev 3).
-# Exit: 0 done (or nothing to do); 64 usage; 65 refused (owner-edited file, no install, unsafe path); 1 failure.
+# Exit: 0 done (or nothing to do); 64 usage; 65 refused (owner-edited file, unclear settings.json, no install, unsafe
+#   path); 1 failure.
 set -uo pipefail
 umask 077
 export LC_ALL=C
@@ -28,7 +29,7 @@ while (( $# )); do
   case "$1" in
     --dry-run) DRY=1;;
     --home) [[ $# -ge 2 && -n "$2" ]] || { echo "--home needs a directory" >&2; exit 64; }; HOME_ARG="$2"; shift;;
-    -h|--help) sed -n '2,22p' "$0"; exit 0;;
+    -h|--help) sed -n '2,23p' "$0"; exit 0;;
     *) echo "unknown argument: $1" >&2; exit 64;;
   esac; shift
 done
@@ -103,12 +104,47 @@ set_note=""; manual=""
 if [[ -f "$H/$S_REL" && ! -L "$H/$S_REL" ]]; then
   cp -- "$H/$S_REL" "$tmp/settings.cur" || die "cannot snapshot $H/$S_REL; nothing was changed"
   SET_PRE="$(sha256sum < "$tmp/settings.cur" | cut -d' ' -f1)"
-  jq -e . "$tmp/settings.cur" >/dev/null 2>&1 || die "$H/$S_REL is not valid JSON; nothing was changed" 65
+  # jq keeps only the last of two equal names, without a word, and with the first one the owner's own rules would be
+  # lost. So the file is read once before anything is prepared from it: exactly one JSON object, no name twice at any
+  # depth, and the merged parts of the expected type. Nothing of the file is printed.
+  "$PY" -I - "$tmp/settings.cur" >/dev/null 2>&1 <<'PY'
+import json, sys
+
+def once(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("a name is there twice")
+    return obj
+
+def refuse(_):
+    raise ValueError("not a JSON number")
+
+try:
+    with open(sys.argv[1], encoding="utf-8-sig") as handle:
+        settings = json.load(handle, object_pairs_hook=once, parse_constant=refuse)
+except (ValueError, RecursionError):
+    sys.exit(3)
+if not isinstance(settings, dict):
+    sys.exit(3)
+permissions = settings.get("permissions", {})
+if not isinstance(permissions, dict):
+    sys.exit(4)
+deny = permissions.get("deny", [])
+if not isinstance(deny, list) or not all(isinstance(rule, str) for rule in deny):
+    sys.exit(5)
+PY
+  case $? in
+    0) ;;
+    3) die "$H/$S_REL is not one JSON object with each name once (a repeated name, a second object or broken text); nothing was changed. Correct the file so that it holds one object and each name once, then run this update again." 65;;
+    4) die "permissions in $H/$S_REL is not an object; nothing was changed. Correct it, then run this update again." 65;;
+    5) die "permissions.deny in $H/$S_REL is not a list of text rules; nothing was changed. Correct it, then run this update again." 65;;
+    *) die "cannot check $H/$S_REL; nothing was changed";;
+  esac
   jq --slurpfile b "$REF/$S_REL" '
     .permissions.deny = ((.permissions.deny // []) + (($b[0].permissions.deny // []) - (.permissions.deny // [])))' \
-    "$tmp/settings.cur" > "$tmp/settings.next" || die "cannot prepare settings.json"
-  if ! cmp -s <(jq -S . "$tmp/settings.cur") <(jq -S . "$tmp/settings.next"); then
-    added="$(jq -r --slurpfile c "$tmp/settings.cur" '[(.permissions.deny - ($c[0].permissions.deny // []))[]] | length' "$tmp/settings.next")"
+    "$tmp/settings.cur" > "$tmp/settings.next" 2>/dev/null || die "cannot prepare settings.json; nothing was changed"
+  if ! cmp -s <(jq -S . "$tmp/settings.cur" 2>/dev/null) <(jq -S . "$tmp/settings.next" 2>/dev/null); then
+    added="$(jq -r --slurpfile c "$tmp/settings.cur" '[(.permissions.deny - ($c[0].permissions.deny // []))[]] | length' "$tmp/settings.next" 2>/dev/null)"
     set_note="settings.json: +$added deny rule(s)"
     ACT[$S_REL]=settings; PRE[$S_REL]="$SET_PRE"
   fi
@@ -128,7 +164,7 @@ for r in "${replaces[@]}"; do say "replace  ~/$r"; done
 [[ -n "$set_note" ]] && say "merge    ~/$S_REL ($set_note)"
 for r in "${gone[@]}"; do say "left     ~/$r (no longer in the inventory; not deleted)"; done
 say "unchanged: $same managed file(s)"
-[[ -z "$manual" ]] || { say "manual review (baseline settings that differ and are not applied by the update):"; printf '%s\n' "$manual" | sed 's/^/  /'; }
+[[ -z "$manual" ]] || { say "manual review (baseline settings that differ and are not applied by the update; your values stay; a stricter value of yours is fine):"; printf '%s\n' "$manual" | sed 's/^/  /'; }
 # Desired manifest: the reference manifest re-rooted to this home, keeping the recorded line of every KEEP file.
 # Any difference from the live manifest is an update action (retired files, an interrupted earlier update) (F-09).
 { while IFS= read -r line; do sha="${line%%  *}"; p="${line#*  }"; r="${p#"$REF"/}"

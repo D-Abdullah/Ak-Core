@@ -251,4 +251,4 @@ say "next (owner): claude (log in) · codex login · gh auth login"
 say "              set the daily-report fields in ~/.claude/skills/daily-report/config.json"
 say "              store secrets: secret-tool store --label \"ak-setup NAME\" service ak-setup account NAME"
 if (( HARDEN )); then say "              tooling/validators/check-agent-setup.sh (the sandbox is on and required)"
-else say "              tooling/validators/check-agent-setup.sh (the sandbox is off, PD-027: AC-05 is RISK with the owner's record, else FAIL)"; fi
+else say "              tooling/validators/check-agent-setup.sh (the sandbox is off, PD-027: AC-05 is RISK when governance/accepted-risks.json is committed in this repository, else FAIL)"; fi
