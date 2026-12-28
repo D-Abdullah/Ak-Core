@@ -298,7 +298,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: the group review has no blocker.
 
 ### T16 Write ak-release and the three skills only the owner starts
-- status: running
+- status: done
 - needs: T15, T34
 - by: agent, sonnet high; two separate reviewers
 - files: `tooling/claude/project/skills/ak-release/`, `tooling/claude/project/skills/ak-release-staging/`, `tooling/claude/project/skills/ak-release-production/`, `tooling/claude/project/skills/ak-sync/`

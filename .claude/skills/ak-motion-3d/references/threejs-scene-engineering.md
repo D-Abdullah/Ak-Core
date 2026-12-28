@@ -25,6 +25,8 @@ three.js has no stable major version: every release may change something. Read t
 
 ## 2. Files and where they lie
 
+None of these is there at the start; this work makes them:
+
 ```
 apps/web/src/app/scene/                     the code of this reference
 scripts/models/                             the tool of section 3

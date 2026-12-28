@@ -25,7 +25,7 @@ What the skeleton answers today, and what each line needs:
 | Every address, also `/robots.txt`, `/sitemap.xml` and `/no-such-page`, answers **200 with the home page** | Real files, and 404 for what does not exist |
 | No meta description, canonical or `hreflang` | Written for each public page, in each language |
 | One address for both languages: the server sends Arabic; English comes from a button and storage | An address per language, or English is not found |
-| `apps/web/public/` is not copied | `"assets": [{ "glob": "**/*", "input": "public" }]` in `apps/web/angular.json` |
+| A new folder `apps/web/public/` is not copied | `"assets": [{ "glob": "**/*", "input": "public" }]` in `apps/web/angular.json` |
 
 ## angular-seo-rendering
 
