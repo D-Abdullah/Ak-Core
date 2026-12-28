@@ -387,7 +387,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker.
 
 ### T24 Sample application: refunded amounts
-- status: planned
+- status: running
 - needs: T1; starts after T23, which changes the same folder
 - by: agent, sonnet high; two separate reviewers
 - files: `tooling/copy/skeleton/libs/domain/ping/src/stock/`
