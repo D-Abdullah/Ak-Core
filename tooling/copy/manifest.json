@@ -178,6 +178,9 @@
     "about": "Files that may hold Arabic for tooling/validators/check-language.mjs: product content, samples, test data and received files only. `*` stays inside one folder, `**` crosses folders. Only added lines count. Add the files of the product that hold its texts; never add a whole tree such as docs/ or tooling/. A wildcard cannot say three digits, so any file named like T0<something>-<something>.md in the folder of a phase passes as a task. A feature README passes as a whole file, also outside its part for the client: keep the rest of it in English yourself.",
     "add": [
       { "path": "docs/01-client/received/**", "reason": "Received files are kept as they came" },
+      { "path": "docs/01-client/CLIENT-FILE.md", "reason": "Product content: the file for the client in the client's language" },
+      { "path": "docs/01-client/NEW-WISHES.md", "reason": "The words of the client are kept as they came" },
+      { "path": "docs/15-plan/features/*/CLIENT-NOTES.md", "reason": "The words of the client are kept as they came" },
       { "path": "docs/01-client/REPORT-ar.md", "reason": "Product content: the client report in Arabic" },
       { "path": "docs/01-client/report.json", "reason": "Product content: what the client report said last" },
       { "path": "docs/14-releases/reports/*/REPORT-ar.md", "reason": "Product content: kept copies of the client report in Arabic" },
