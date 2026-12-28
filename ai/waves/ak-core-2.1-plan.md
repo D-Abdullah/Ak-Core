@@ -637,7 +637,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: one fresh review has no blocker or major finding open after one fix pass.
 
 ### T45 Prove one luxury page, from a short request to the end
-- status: running
+- status: done
 - needs: T44, T7, T20, T41
 - by: a new agent as the maker and a fresh reviewer, both strongest model, high; led by the orchestrator
 - files: only for the one round of corrections: `tooling/claude/project/skills/` for `ak-art-direction`, `ak-luxury-finish`, `ak-scroll-world`, `ak-motion-3d`

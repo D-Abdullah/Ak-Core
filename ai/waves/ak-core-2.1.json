@@ -1071,7 +1071,7 @@
       "effort": "H",
       "check": "Pictures in both languages and widths, with reduced motion and with WebGL off; no axe finding; the table answers seven points for three sites; `git status --short` shows nothing of the page.",
       "done": "the page, the table and a plain sentence on its level are ready for T39.",
-      "status": "running",
+      "status": "joined",
       "ownsNote": "Only for the one round of corrections; the page stays in .scratch/_tmp/"
     },
     {
