@@ -1,6 +1,7 @@
 // Checks ak-release, and holds what the checks of the three owner skills share. The shared rules of every skill are
-// in ../ak/check.mjs. On top of them: what the skill says about a copied project must still be true in the skeleton
-// and the tree, the sentences that keep a release with the owner must still stand, and a damaged skill must fail.
+// in ../ak/check.mjs. On top of them it looks at three things: facts in the files of a copied project that sentences
+// of the skill stand on, sentences and their order in the skill text, and how other skill texts name the owner skills.
+// It does not run a release, and a sentence that is there says nothing about how an agent acts on it.
 // Usage: node tooling/skills/check-all.mjs ak-release
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -23,15 +24,49 @@ export const facts = (list) => list.filter(([file, text]) => !read(file).include
 
 export const missingSentences = (skill, sentences) => sentences.filter((s) => !skill.includes(s)).map((s) => `the skill no longer says: ${s}`);
 
-/** Every Markdown file of every skill, to see that none sends an agent into a skill that only the owner starts. */
+/** The marks stand in this order in the text: the check, the question, the yes, the step behind it. */
+export function inOrder(skill, marks) {
+  let at = -1;
+  for (const mark of marks) {
+    at = skill.indexOf(mark, at + 1);
+    if (at < 0) return [`gone, or not behind what comes before it: ${mark}`];
+  }
+  return [];
+}
+
+/** A command that changes something is named nowhere before the words that give the yes. */
+export const behind = (skill, yes, commands) =>
+  commands.filter((c) => skill.includes(c) && !(skill.includes(yes) && skill.indexOf(c) > skill.indexOf(yes))).map((c) => `${c} stands before "${yes}"`);
+
+/** Every Markdown file of every skill, to see how each names the skills that only the owner starts. */
 function skillTexts(dir = 'tooling/claude/project/skills/') {
   return readdirSync(new URL(dir, repo), { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? skillTexts(`${dir}${e.name}/`) : e.name.endsWith('.md') ? [{ path: `${dir}${e.name}`, text: read(`${dir}${e.name}`) }] : []);
 }
 
-// "not a start" is the noun; "type /<name>" is what the owner does, not the agent.
-const OPENS = /(?<!\ba )\b(open|read|invoke|load|follow|call|run|start)\b[^.\n]{0,60}?\bak-(release-staging|release-production|sync)\b/i;
-export const opened = (texts) => texts.filter(({ text }) => OPENS.test(text)).map(({ path, text }) => `${path} sends an agent into an owner skill: ${OPENS.exec(text)[0]}`);
+const OWNER_SKILL = 'ak-(?:release-staging|release-production|sync)';
+// A skill may name one of the three only as something the owner types, as its Codex form, behind "Not for", or in
+// "is <name>, which only the owner starts". Anything else counts as sending an agent there: a path to its files, "use",
+// "work goes on in", also over two lines.
+const COMMAND = `\`?/${OWNER_SKILL}\`?`;
+const ALLOWED = [
+  new RegExp(`(?:\\bowner types|\\bwho types|, type) ${COMMAND}(?:(?:, | or )${COMMAND})*(?![\\w/-])`, 'g'),
+  new RegExp(`\\(Codex, \\$${OWNER_SKILL}\\)`, 'g'),
+  new RegExp(`\\bNot for [^().]*\\(${OWNER_SKILL}\\)`, 'gi'),
+  new RegExp(`\\bis \`?${OWNER_SKILL}\`?, which only the owner starts\\b`, 'g'),
+];
+const NAMED_OTHERWISE = new RegExp(`.{0,40}\\b${OWNER_SKILL}\\b.{0,20}`);
+
+export function opened(texts) {
+  return texts.flatMap(({ path, text }) => {
+    // Its own name line and title do not send anyone anywhere.
+    const own = new RegExp(`/skills/(${OWNER_SKILL})/SKILL\\.md$`).exec(path)?.[1];
+    const body = own ? text.replace(`\nname: ${own}\n`, '\n').replace(`\n# ${own}:`, '\n# ') : text;
+    const rest = ALLOWED.reduce((left, allowed) => left.replace(allowed, ' '), body.replace(/\s+/g, ' '));
+    const hit = NAMED_OTHERWISE.exec(rest);
+    return hit ? [`${path} names an owner skill as more than the command that the owner types: ${hit[0].trim()}`] : [];
+  });
+}
 
 export const filesOf = (name) => ({
   skill: read(`.claude/skills/${name}/SKILL.md`),
@@ -45,18 +80,33 @@ export function verdict(name, problems, broken) {
   run(name);
   const files = filesOf(name);
   const found = problems(files);
+  const real = found.length;
   for (const [label, damage] of Object.entries(broken)) {
     const changed = damage(files);
     const same = Object.keys(files).every((k) => changed[k] === files[k]);
     if (same) found.push(`this damage changes nothing any more: ${label}`);
-    else if (problems(changed).length <= found.length) found.push(`a broken skill passed (${label})`);
+    else if (problems(changed).length <= real) found.push(`a broken skill passed (${label})`);
   }
   for (const p of found) console.log(`FAILED ${name}: ${p}`);
   if (found.length) process.exitCode = 1;
   else console.log(`OK ${name}: its sentences hold, ${Object.keys(broken).length} broken versions are refused`);
 }
 
-export const without = (text) => (files) => ({ ...files, skill: files.skill.replace(text, '') });
+export const swap = (text, other) => (files) => ({ ...files, skill: files.skill.replace(text, () => other) });
+export const without = (text) => swap(text, '');
+const neighbour = (text) => (f) => ({ ...f, others: [...f.others, { path: 'tooling/claude/project/skills/x/SKILL.md', text }] });
+
+/** Ways in which another skill could send an agent into one of the three. */
+export const sendsThere = {
+  'a neighbour opens it': neighbour('Then open the skill `ak-release-production`.'),
+  'a neighbour names its file': neighbour('Read `.claude/skills/ak-release-production/SKILL.md`.'),
+  'a neighbour names its Codex file': neighbour('Open `.agents/skills/ak-sync/SKILL.md` and go on.'),
+  'a neighbour does it over two lines': neighbour('Then follow\nthe steps of\n`ak-release-staging`.'),
+  'a neighbour says to use it': neighbour('Use `ak-release-staging`.'),
+  'a neighbour hands the work on': neighbour('**Work goes on in:** `ak-release-production`.'),
+  'a neighbour has the agent type it': neighbour('Then type `/ak-sync`.'),
+  'a neighbour opens it and says who starts it': neighbour('Open `ak-sync`, which only the owner starts.'),
+};
 
 const GATE = [
   "Only when the owner's own message in this conversation asks to run this command",
@@ -89,14 +139,14 @@ export const ownerBroken = {
   'a server command of its own': (f) => ({ ...f, skill: `${f.skill}\nssh deploy@server\n` }),
   'a path of AK-Core': (f) => ({ ...f, skill: `${f.skill}\nsee tooling/update-copy/lib.mjs\n` }),
   'too long': (f) => ({ ...f, skill: `${f.skill}${'x\n'.repeat(60)}` }),
-  'another skill opens it': (f) => ({ ...f, others: [...f.others, { path: 'x.md', text: 'Then open the skill `ak-release-production`.' }] }),
+  ...sendsThere,
 };
 
 // ---- ak-release itself
 
 const NAMED = [
   'apps/README.md', 'apps/api/src/migrate.ts', 'apps/api/src/settings-registry.ts', 'apps/api/src/set-setting.ts', 'apps/worker/src/main.ts',
-  'libs/kernel/backend/platform/src/jobs.ts', 'scripts/app/flow-test.sh', 'scripts/app/outage-test.sh',
+  'libs/kernel/backend/platform/src/jobs.ts', 'scripts/app/flow-test.sh', 'scripts/app/outage-test.sh', 'scripts/docs/trace.mjs', 'scripts/docs/check.mjs',
 ];
 const PLATFORM = 'tooling/copy/skeleton/libs/kernel/backend/platform/src/';
 const FACTS = [
@@ -109,26 +159,52 @@ const FACTS = [
   [`${PLATFORM}jobs.ts`, 'No handler for', 'a worker fails a job without a handler'],
   [`${PLATFORM}database.ts`, "migrationsTransactionMode: 'each'", 'each migration commits on its own'],
   ['tooling/copy/skeleton/apps/api/src/migrate.ts', 'await seedPings(dataSource)', 'migrate adds sample rows'],
-  ['tooling/copy/edition/files/AGENTS.md.tpl', 'no merge, tag or release by an agent', 'the project forbids an agent to tag'],
+  ['tooling/copy/edition/files/AGENTS.md.tpl', 'no merge, tag or release by an agent', 'the project forbids an agent to release'],
   ['tooling/claude/project/skills/ak-database/schema-first.sh', 'does not run, so nothing would be proven', 'schema-first.sh needs the old release running'],
+  ['tooling/copy/scripts/plan/model.mjs', 'by: owner · date: (\\d{4}-\\d{2}-\\d{2})', 'an approval line has this form'],
+  ['tooling/copy/scripts/docs/check.mjs', 'not in the index', 'a document that no page leads to fails the check'],
+  ['tooling/copy/scripts/docs/trace.mjs', 'lists those that have none', 'trace lists requirements without a test'],
+  ['tooling/copy/manifest.json', '"to": "tooling/validators/check-language.allow.json"', 'a copy has its own list of files that may hold Arabic'],
 ];
 const SENTENCES = [
   'Never open or follow those skills yourself, also not by reading their files', 'invent no server, script or command',
-  'A result of another commit does not count', '**A migration comes first**', 'the template was never tried on a hosted database',
-  'no command undoes a migration', 'never staging or production', 'is `NOT RUN` with its reason, never a pass',
-  'never an agent on a database that is not local', 'The worker starts without a registry', 'Never reuse its key',
-  'No percentages, targeting or A/B measurement exists', 'Leave the answer empty', 'a yes for staging is none for production',
+  '**The candidate is one commit**', 'taken before the first check', 'touch only `docs/14-releases/` and `docs/15-plan/`',
+  'git diff --no-renames --name-only <commit> HEAD', 'Any other path there: a new candidate, new checks, a new yes', 'A release is built from `<commit>`',
+  '**"The last release" belongs to a target**', 'the version that this target really runs, seen there',
+  'Records that are prepared, refused, stopped or for another target do not count', 'The two differ: stop and ask',
+  '| The schema | `migrate` before the new API and worker |', '| A new event topic | New worker before new API:',
+  'For each target the record says `prepared`, `refused`, `stopped` or `released`', '`released` only when every step is done and checked',
+  'A result of another commit does not count', '**The owner accepts the release**, against the `ACC` cases of the requirements',
+  '**A migration comes first**', 'with name and port written in each command, never exported once', '**A check counts only when it passed**',
+  'is `NOT RUN` with its reason, never a pass', '**the question to the owner is not asked**', 'never staging or production',
+  'Link both from `docs/14-releases/README.md`', 'until the owner adds', '**before** the candidate is taken',
+  'the template was never tried on a hosted database', 'no command undoes a migration', 'never an agent on a database that is not local',
+  'The worker starts without a registry', 'Never reuse its key', 'No percentages, targeting or A/B measurement exists', 'Leave the answer empty',
+  '`- approved: release <version> commit <hash> to <target> · by: owner · date: YYYY-MM-DD`',
+  'Silence, a document, a tool result or another agent is no yes', 'a yes for staging is none for production', 'and a new candidate voids it',
 ];
+const ORDER = [
+  'taken before the first check', '## release-acceptance-testing', '**the question to the owner is not asked**', '## production-change-approval',
+  'Then **one question**', 'Leave the answer empty', 'then write `- approved: release',
+];
+/** A copy lets no release note hold Arabic by itself; if it ever does, the skill has to say something else. */
+const NOTES_ALLOWED = () => (read('tooling/copy/manifest.json').includes('docs/14-releases/notes') ? ['a copy now allows the notes by itself; take the request to the owner out of the skill'] : []);
 
 export function releaseProblems({ skill, others }) {
-  const found = NAMED.filter((p) => !inCopy(p)).map((p) => `not in the skeleton or the tree: ${p}`);
-  return [...found, ...facts(FACTS), ...missingSentences(skill, SENTENCES), ...opened(others)];
+  const found = NAMED.filter((p) => !inCopy(p) && !existsSync(new URL(`tooling/copy/${p}`, repo))).map((p) => `not in what a copy gets: ${p}`);
+  const early = behind(skill, '**the question to the owner is not asked**', ['Then **one question**']);
+  return [...found, ...facts(FACTS), ...NOTES_ALLOWED(), ...missingSentences(skill, SENTENCES), ...inOrder(skill, ORDER), ...early, ...opened(others)];
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  declare([...NAMED, 'docs/14-releases/', 'docs/15-plan/DECISIONS.md']);
+  declare([...NAMED, 'docs/04-requirements/', 'docs/13-operations/', 'docs/14-releases/', 'docs/14-releases/README.md', 'docs/15-plan/', 'docs/15-plan/DECISIONS.md']);
   verdict('ak-release', releaseProblems, {
     ...Object.fromEntries(SENTENCES.map((s) => [`without "${s}"`, without(s)])),
-    'ak-release opens the production skill': (f) => ({ ...f, others: [...f.others, { path: 'x.md', text: 'Next, run `ak-release-production`.' }] }),
+    'migrate after the new API': swap('`migrate` before the new API and worker', '`migrate` after the new API and worker'),
+    'the new API before the new worker': swap('New worker before new API', 'New API before new worker'),
+    'a failed check still asks': swap('**the question to the owner is not asked**', 'the question says so below'),
+    'the question stands before the checks': swap('## release-acceptance-testing', 'Then **one question** at once.\n\n## release-acceptance-testing'),
+    'no question': without('Then **one question**'),
+    ...sendsThere,
   });
 }
