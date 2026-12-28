@@ -25,6 +25,8 @@
     { "from": "tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs" },
     { "from": "tooling/session/" },
     { "from": "tooling/waves/" },
+    { "from": "tooling/skills/sync.mjs" },
+    { "from": "tooling/skills/copy-state.json", "to": "tooling/skills/sync-state.json" },
     { "from": "tooling/validators/check-language.mjs" },
     { "from": "tooling/validators/check-references.mjs" },
     { "from": "tooling/validators/check-root.mjs" },
@@ -72,7 +74,7 @@
     { "reason": "checks of the machine setup, of AK-Core releases and one-off scripts", "paths": ["tooling/validators/README.md", "tooling/validators/scan-secrets.allow.json", "tooling/validators/check-language.allow.json", "tooling/validators/apply-crs.sh", "tooling/validators/check-agent-setup.sh", "tooling/validators/ds-codex-audit.sh", "tooling/validators/tests/ds-codex-audit.test.mjs", "tooling/validators/inventory.mjs"] },
     { "reason": "the setup of the owner's machine and its tests", "paths": ["tooling/claude/README.md", "tooling/claude/claudeai/", "tooling/claude/global/", "tooling/claude/project/README.md", "tooling/claude/project/agents/", "tooling/claude/project/output-styles/", "tooling/claude/project/settings.delta.json", "tooling/codex/", "tooling/global-settings/", "tooling/lib/", "tooling/tests/", "tooling/agent-setup.inventory", "tooling/install-agent-setup.sh", "tooling/update-agent-setup.sh", "tooling/undo-agent-setup.sh", "tooling/backup-agent-setup.sh"], "except": ["tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs"] },
     { "reason": "checks of the skills themselves; check-copy compares the two copies of each skill", "paths": ["tooling/claude/project/skills/*/check.mjs", "tooling/claude/project/skills/ak-plan/plan.test.mjs"] },
-    { "reason": "the build tools of the skills: they copy the skills to both agents and compare them with the catalog of AK-Core", "paths": ["tooling/skills/"] },
+    { "reason": "build tools of the skills that need the catalog of AK-Core, and the record of its own copies; a project gets sync.mjs and a state of its own", "paths": ["tooling/skills/"], "except": ["tooling/skills/sync.mjs", "tooling/skills/copy-state.json"] },
     { "reason": "the trial runs that measure AK-Core", "paths": ["tooling/evals/"] },
     { "reason": "the tool that makes the copy, its tests and its guide", "paths": ["tooling/copy/manifest.json", "tooling/copy/*.mjs", "tooling/copy/edition/map.json", "tooling/copy/edition/*.mjs", "docs/copy-guide/"] },
     { "reason": "tests and test data of the scripts, which are copied without them", "paths": ["tooling/copy/scripts/**/*.test.mjs", "tooling/copy/plan/"] },
@@ -80,6 +82,7 @@
     { "reason": "written new for the files of the copy", "paths": ["design/ak-default/SHA256SUMS"] }
   ],
   "edits": [
+    { "in": ".agents/skills/README.md", "find": "**Does not belong here:** Edits by hand.", "with": "**Does not belong here:** Edits by hand. To change a skill, edit `tooling/claude/project/skills/<name>/`, then run `node tooling/skills/sync.mjs`: it writes this folder and `.claude/skills/`. `node tooling/skills/sync.mjs --check` says whether both are current. Commit `tooling/skills/sync-state.json` with the copies." },
     { "in": ".claude/settings.json", "find": "\"deny\": [", "with": "\"deny\": [\n      \"Edit(/.githooks/**)\",\n      \"Edit(/LICENSE)\"," },
     { "in": ".claude/hooks/guard-bash.sh", "pattern": "# Source: AK-CORE\\.md[^\\n]*", "with": "# Blocks commands that would read secrets, destroy data, or merge or push where only a person may." },
     { "in": ".claude/hooks/guard-bash.sh", "find": "binding controls\n# are the permission rules, CODEOWNERS and branch protection.", "with": "a command can be written in a way\n# that they do not see. On a free private repository no server rule stops a push, so these patterns and the push hook\n# are what there is.", "optional": true },

@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { checksumList } from './manifest.mjs';
+import { checksumList, planCopy } from './manifest.mjs';
 import { sameEntries, snapshot as entriesOf } from './snapshot.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -341,6 +341,18 @@ describe('check-copy', () => {
   test('fails on a link in the folder', () => fault(/a link; a copy holds real files only/, (p, folder) => fs.symlinkSync('/etc/hostname', path.join(folder, 'docs/out'))));
   test('fails on a skill that is missing', () => fault(/skills: \.claude\/skills\/ak-plan\/SKILL\.md: missing/, (p, folder) => fs.rmSync(path.join(folder, '.claude/skills/ak-plan'), { recursive: true })));
   test('fails on two copies of a skill that differ', () => fault(/differs from \.claude\/skills\/ak-plan\/SKILL\.md/, (p, folder) => append(folder, '.claude/skills/ak-plan/SKILL.md', 'more\n')));
+  test('fails on a skill for other agents that is missing or differs from the source', () => {
+    const root = source(({ manifest, put: p }) => {
+      manifest.copy.push({ from: '.agents/skills/' });
+      p('.agents/skills/ak-plan/SKILL.md', SKILL);
+    });
+    const { folder } = make(root);
+    assert.equal(check(folder, root).status, 0);
+    fs.appendFileSync(path.join(folder, '.agents/skills/ak-plan/SKILL.md'), 'more\n');
+    assert.match(check(folder, root).stderr, /skills: tooling\/claude\/project\/skills\/ak-plan\/SKILL\.md: differs from \.agents\/skills\/ak-plan\/SKILL\.md/);
+    fs.rmSync(path.join(folder, '.agents/skills/ak-plan'), { recursive: true });
+    assert.match(check(folder, root).stderr, /skills: \.agents\/skills\/ak-plan\/SKILL\.md: missing/);
+  });
   test('fails on a checksum list that does not fit', () => fault(/checksums: design\/ak-default\/SHA256SUMS/, (p) => p('design/ak-default/package.json', '{ }\n')));
   test('fails when the origin note has no commit', () => fault(/does not name the AK-Core commit/, (p) => p('ai/CHANGES-FROM-AK-CORE.md', 'commit [[FILL: commit hash]]\n')));
 });
@@ -740,6 +752,29 @@ describe('the licence notice of AK-Core in a copy', () => {
     assert.equal(copy.find((c) => c.from === 'LICENSE')?.to, NOTICE);
     assert.deepEqual(rules.mustHold, [{ path: NOTICE, sameAs: 'LICENSE' }]);
   });
+});
+
+// The real manifest of AK-Core: the files of the skills and of their sync tool, written as a copy gets them.
+test('a project can renew both copies of its skills with the sync tool that it gets', () => {
+  const { targets } = planCopy(path.resolve(here, '../..'), path.join(here, 'manifest.json'));
+  const folder = temp();
+  const wanted = ['.claude/skills/', '.agents/skills/', 'tooling/claude/project/skills/', 'tooling/skills/'];
+  for (const [rel, file] of targets) if (wanted.some((w) => rel.startsWith(w))) put(folder, rel, file.data, file.executable ? 0o755 : 0o644);
+  assert.deepEqual([...targets.keys()].filter((t) => t.startsWith('tooling/skills/')).sort(), ['tooling/skills/sync-state.json', 'tooling/skills/sync.mjs']);
+  assert.match(targets.get('.agents/skills/README.md').data.toString('utf8'), /node tooling\/skills\/sync\.mjs/);
+  const sync = (...args) => spawnSync(process.execPath, [path.join(folder, 'tooling/skills/sync.mjs'), ...args], { encoding: 'utf8', env });
+
+  let r = sync('--check');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const source = 'tooling/claude/project/skills/ak-art-direction/SKILL.md';
+  const changed = `${fs.readFileSync(path.join(folder, source), 'utf8')}\nOne more line.\n`;
+  put(folder, source, changed);
+  r = sync('--check');
+  assert.equal(r.status, 1, r.stdout);
+  r = sync();
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  for (const agent of ['.claude', '.agents']) assert.equal(fs.readFileSync(path.join(folder, agent, 'skills/ak-art-direction/SKILL.md'), 'utf8'), changed);
+  assert.equal(sync('--check').status, 0);
 });
 
 test('the checksum list is in the byte order of the paths, as ds-checksums.sh writes it', () => {

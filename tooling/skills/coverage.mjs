@@ -1,6 +1,8 @@
 // Proves that no ID of the catalog is lost: every ID has one place (a skill, a file, a heading) in map.json.
-// Usage: node tooling/skills/coverage.mjs [--planned] [--list] [--root <folder>] [--map <file>]
+// Usage: node tooling/skills/coverage.mjs [--planned] [--skill <name>] [--list] [--root <folder>] [--map <file>]
 // --planned allows places that are not written yet. Without it every skill, file and heading must exist.
+// --skill is strict for that one skill and allows unwritten places in the others. A heading counts when text stands
+// under it, its own or that of a heading below it.
 // Expected: the P0 and P1 entries of catalog Part 4, its P0 and P1 additions (proposed or accepted),
 // the five P2 and P3 entries brought forward, and the workflow skills of Part 3.
 import { existsSync, readFileSync } from 'node:fs';
@@ -46,14 +48,22 @@ export function catalogIds(text) {
   return { ids, problems };
 }
 
-/** The headings of a markdown text; lines in a fenced block are not headings. */
+/** The headings of a markdown text that have text under them; lines in a fenced block are not headings. */
 function headings(text) {
   let fence = '';
-  return text.split('\n').flatMap((line) => {
+  const all = [];
+  let open = [];
+  for (const line of text.split('\n')) {
     const mark = /^ *(```|~~~)/.exec(line)?.[1];
     if (mark) fence = fence === mark ? '' : fence || mark;
-    return !mark && !fence ? (/^#{1,6} +(.*?) *$/.exec(line)?.slice(1) ?? []) : [];
-  });
+    const heading = !mark && !fence && /^(#{1,6}) +(.*?) *$/.exec(line);
+    if (heading) {
+      open = open.filter((h) => h.level < heading[1].length);
+      open.push({ level: heading[1].length, title: heading[2], written: false });
+      all.push(open.at(-1));
+    } else if (line.trim()) for (const h of open) h.written = true;
+  }
+  return all.filter((h) => h.written).map((h) => h.title);
 }
 
 /** True when `part` stands in `text` as a whole name: "ak-review" is not found in "ak-review-pack". */
@@ -62,10 +72,13 @@ const holds = (text, part) => text.split(part).slice(0, -1).some((head, i, all) 
   return !/[\w-]/.test(text[start - 1] ?? '') && !/[\w-]/.test(text[start + part.length] ?? '');
 });
 
-export function coverage({ root = REPO, map = join(root, 'tooling/skills/map.json'), planned = false } = {}) {
+export function coverage({ root = REPO, map = join(root, 'tooling/skills/map.json'), planned = false, skill: one } = {}) {
   const { ids, problems } = catalogIds(readFileSync(join(root, CATALOG), 'utf8'));
   const { skills, places } = JSON.parse(readFileSync(map, 'utf8'));
   if (new Set(skills).size !== SKILLS || skills.length !== SKILLS) problems.push(`map.json must name ${SKILLS} different skills, it names ${new Set(skills).size}`);
+
+  if (one && !skills.includes(one)) problems.push(`no such skill in the map: ${one}`);
+  const strict = (skill) => (one ? skill === one : !planned);
 
   const placed = new Set();
   const missing = [];
@@ -90,14 +103,15 @@ export function coverage({ root = REPO, map = join(root, 'tooling/skills/map.jso
     counts[kind] ??= { placed: 0, written: 0 };
     counts[kind].placed++;
     if (written) counts[kind].written++;
-    else missing.push(`${id}: ${skill}/${file}${heading ? `, heading "${heading}"` : ''}`);
+    else {
+      const line = `${id}: ${skill}/${file}${heading ? `, heading "${heading}"` : ''}`;
+      missing.push(line);
+      if (strict(skill)) problems.push(`not written: ${line}`);
+    }
   }
   for (const id of ids.keys()) if (!placed.has(id)) problems.push(`not placed: ${id}`);
 
-  if (!planned) {
-    for (const line of missing) problems.push(`not written: ${line}`);
-    for (const skill of skills) if (!existsSync(join(root, SOURCE, skill, 'SKILL.md'))) problems.push(`no skill: ${skill}`);
-  }
+  for (const skill of skills) if (strict(skill) && !existsSync(join(root, SOURCE, skill, 'SKILL.md'))) problems.push(`no skill: ${skill}`);
   return { problems, missing, counts, expected: ids.size, placed: placed.size };
 }
 
@@ -107,6 +121,7 @@ function main(args) {
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--planned') options.planned = true;
     else if (args[i] === '--list') list = true;
+    else if (args[i] === '--skill' && args[i + 1]) options.skill = args[++i];
     else if (args[i] === '--root' && args[i + 1]) options.root = resolve(args[++i]);
     else if (args[i] === '--map' && args[i + 1]) options.map = resolve(args[++i]);
     else throw new Error(`unknown argument: ${args[i]}`);

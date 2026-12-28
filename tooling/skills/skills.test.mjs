@@ -2,7 +2,9 @@
 // Run: node --test tooling/skills/
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,13 +51,161 @@ test('sync writes both agents as real files and leaves the checks in the source'
   assert.deepEqual(sync({ root, check: true }).drift, []);
 });
 
-test('sync never writes plan.mjs of ak-plan', () => {
+const PLAN = '.claude/skills/ak-plan/plan.mjs';
+const cli = (root, ...args) => spawnSync(process.execPath, [join(REPO, 'tooling/skills/sync.mjs'), '--root', root, ...args], { encoding: 'utf8' });
+const sum = (text) => createHash('sha256').update(text).digest('hex');
+
+test('only .claude plan.mjs of ak-plan is protected: a difference needs an owner patch', () => {
   const root = tree();
-  put(root, '.claude/skills/ak-plan/plan.mjs', 'protected script\n');
-  const report = sync({ root, overwrite: ['.claude/skills/ak-plan/plan.mjs'] });
-  assert.equal(read(root, '.claude/skills/ak-plan/plan.mjs'), 'protected script\n');
-  assert.ok(!existsSync(join(root, '.agents/skills/ak-plan/plan.mjs')));
-  assert.ok(report.notes.some((n) => n.startsWith('protected, left alone: .claude/skills/ak-plan/plan.mjs')));
+  put(root, PLAN, 'protected script\n');
+  const report = sync({ root, overwrite: [PLAN] });
+  assert.equal(read(root, PLAN), 'protected script\n');
+  assert.equal(read(root, '.agents/skills/ak-plan/plan.mjs'), 'new script\n');
+  assert.equal(read(root, '.claude/skills/one/SKILL.md'), 'one\n', 'the other files are still written');
+  assert.deepEqual(report.patch, [`${PLAN}: differs from its source, needs an owner patch`]);
+  for (const args of [[], ['--check']]) {
+    const run = cli(root, ...args);
+    assert.equal(run.status, 1, run.stdout);
+    assert.match(run.stdout, /needs an owner patch/);
+  }
+});
+
+test('a missing protected plan.mjs needs an owner patch and is not written', () => {
+  const root = tree();
+  assert.deepEqual(sync({ root }).patch, [`${PLAN}: is missing, needs an owner patch`]);
+  assert.ok(!existsSync(join(root, PLAN)));
+  put(root, PLAN, 'new script\n');
+  assert.deepEqual(sync({ root }).patch, []);
+  assert.equal(cli(root, '--check').status, 0);
+});
+
+test('check-all sees a protected file that differs from its source', () => {
+  const root = temp({ [`${SOURCE}/ak-plan/SKILL.md`]: skill('ak-plan'), [`${SOURCE}/ak-plan/plan.mjs`]: 'new\n', [PLAN]: 'old\n' });
+  assert.deepEqual(checkAll({ root })[0].problems, [`${PLAN}: differs from its source, needs an owner patch`]);
+  put(root, PLAN, 'new\n');
+  assert.deepEqual(checkAll({ root })[0].problems, []);
+});
+
+test('the delete loop never removes the protected file', () => {
+  const root = tree();
+  put(root, PLAN, 'new script\n');
+  sync({ root });
+  const state = JSON.parse(read(root, STATE));
+  state[PLAN] = sum('new script\n');
+  put(root, STATE, JSON.stringify(state));
+  rmSync(join(root, `${SOURCE}/ak-plan/plan.mjs`));
+  sync({ root, overwrite: [PLAN] });
+  assert.ok(existsSync(join(root, PLAN)));
+});
+
+test('only the own checks, own tests and the sample plan stay with the source', () => {
+  const root = tree();
+  const kept = ['one/scripts/check.mjs', 'one/scripts/run.test.mjs', 'one/sample-plan.md', 'one/references/check.mjs'];
+  const stays = ['one/check.mjs', 'one/more.test.mjs', 'ak-plan/sample-plan.md'];
+  for (const file of [...kept, ...stays.slice(1)]) put(root, `${SOURCE}/${file}`, 'x\n');
+  sync({ root });
+  for (const file of kept) assert.ok(existsSync(join(root, `.agents/skills/${file}`)), file);
+  for (const file of stays) assert.ok(!existsSync(join(root, `.agents/skills/${file}`)), file);
+});
+
+test('check-all leaves the source-only files out of the live copies that it makes', () => {
+  const root = temp({
+    [`${SOURCE}/own/SKILL.md`]: skill('own'),
+    [`${SOURCE}/own/scripts/check.mjs`]: 'x\n',
+    [`${SOURCE}/own/check.mjs`]: "import { existsSync } from 'node:fs';\nconst live = (f) => existsSync(new URL(`../../../../../.claude/skills/own/${f}`, import.meta.url));\nconsole.log(live('scripts/check.mjs') && !live('check.mjs') ? 'OK own: 0 problem(s)' : 'FAIL own: wrong live copy');\n",
+  });
+  assert.deepEqual(checkAll({ root })[0].problems, []);
+});
+
+test('a target is written through a new file and a rename', () => {
+  const root = tree();
+  sync({ root });
+  const before = statSync(join(root, '.claude/skills/one/SKILL.md')).ino;
+  put(root, `${SOURCE}/one/SKILL.md`, 'two\n');
+  sync({ root });
+  assert.notEqual(statSync(join(root, '.claude/skills/one/SKILL.md')).ino, before);
+});
+
+test('a run that fails halfway saves what it wrote', { skip: process.getuid?.() === 0 }, () => {
+  const root = tree();
+  sync({ root });
+  put(root, `${SOURCE}/one/SKILL.md`, 'two\n');
+  chmodSync(join(root, '.agents/skills/one'), 0o555);
+  try {
+    assert.throws(() => sync({ root }), /EACCES/);
+  } finally {
+    chmodSync(join(root, '.agents/skills/one'), 0o755);
+  }
+  const state = JSON.parse(read(root, STATE));
+  assert.equal(state['.claude/skills/one/SKILL.md'], sum('two\n'));
+  assert.equal(state['.agents/skills/one/SKILL.md'], sum('one\n'));
+  assert.deepEqual(readdirSync(join(root, '.agents/skills/one')).sort(), ['SKILL.md', 'references']);
+});
+
+test('a broken state file is named, with the way out', () => {
+  for (const text of ['{ not json', 'null', '[]']) {
+    const root = tree();
+    put(root, STATE, text);
+    assert.throws(() => sync({ root }), /tooling\/skills\/sync-state\.json.*git checkout/, text);
+  }
+});
+
+test('--overwrite with a path that no target uses is an error', () => {
+  const root = tree();
+  put(root, PLAN, 'new script\n');
+  const report = sync({ root, overwrite: ['.claude/skills/one/SKIL.md'] });
+  assert.deepEqual(report.refused, ['.claude/skills/one/SKIL.md: --overwrite names no file of a target']);
+  assert.equal(cli(root, '--overwrite', 'nothing.md').status, 1);
+});
+
+test('in a fresh copy, two equal targets may be renewed and a hand edit may not', () => {
+  const root = tree();
+  put(root, PLAN, 'new script\n');
+  sync({ root });
+  put(root, STATE, '{ "baseline": "copy" }\n');
+  put(root, `${SOURCE}/one/SKILL.md`, 'two\n');
+  put(root, `${SOURCE}/one/references/more.md`, 'newer\n');
+  put(root, '.claude/skills/one/references/more.md', 'by hand\n');
+  assert.equal(sync({ root, check: true }).drift.length, 2);
+  const report = sync({ root });
+  assert.equal(read(root, '.claude/skills/one/SKILL.md'), 'two\n');
+  assert.equal(read(root, '.agents/skills/one/SKILL.md'), 'two\n');
+  assert.equal(read(root, '.claude/skills/one/references/more.md'), 'by hand\n');
+  assert.equal(report.refused.length, 2);
+  assert.ok(!('baseline' in JSON.parse(read(root, STATE))));
+});
+
+const FOUR = [
+  '# Part 3 — Workflow', '| 1 | `ak-step` | x |',
+  '# Part 4 — Specialist', '| `entry-one` | x | P0 |', '| `parallax-and-scroll-storytelling` | x | P2 |',
+  '### Accepted additions (counted beside the 266)', '| `more-one` | K | x | P1 | y |',
+].join('\n');
+const FOUR_IDS = ['ak-step', 'entry-one', 'parallax-and-scroll-storytelling', 'more-one'];
+
+test('--skill is strict for one finished skill', () => {
+  const root = temp({
+    'docs/spec/AK-CORE-CATALOG.md': FOUR,
+    'tooling/skills/map.json': JSON.stringify({
+      skills: Array.from({ length: 47 }, (_, i) => `s${i}`),
+      places: FOUR_IDS.map((id, i) => ({ id, skill: `s${i}`, file: 'SKILL.md', heading: id })),
+    }),
+    [`${SOURCE}/s0/SKILL.md`]: '## ak-step\ntext\n',
+  });
+  assert.deepEqual(coverage({ root, skill: 's0' }).problems, []);
+  assert.deepEqual(coverage({ root, skill: 's1', planned: true }).problems, ['not written: entry-one: s1/SKILL.md, heading "entry-one"', 'no skill: s1']);
+  assert.deepEqual(coverage({ root, skill: 'nothing' }).problems, ['no such skill in the map: nothing']);
+});
+
+test('a heading with no text under it does not count as written', () => {
+  const root = temp({
+    'docs/spec/AK-CORE-CATALOG.md': FOUR,
+    'tooling/skills/map.json': JSON.stringify({
+      skills: Array.from({ length: 47 }, (_, i) => `s${i}`),
+      places: FOUR_IDS.map((id) => ({ id, skill: 's0', file: 'SKILL.md', heading: id })),
+    }),
+    [`${SOURCE}/s0/SKILL.md`]: '## ak-step\n\n## entry-one\n### Detail\ntext\n## more-one\n### Empty\n\n## parallax-and-scroll-storytelling\n',
+  });
+  assert.deepEqual(coverage({ root, planned: true }).missing.map((m) => m.split(':')[0]), ['ak-step', 'parallax-and-scroll-storytelling', 'more-one']);
 });
 
 test('--check reports drift and writes nothing', () => {
@@ -170,7 +320,7 @@ test('without --planned an unwritten place fails, and a heading in a code block 
   const root = temp({
     'docs/spec/AK-CORE-CATALOG.md': catalog,
     'tooling/skills/map.json': JSON.stringify({ skills: Array.from({ length: 47 }, (_, i) => `s${i}`), places }),
-    [`${SOURCE}/s0/SKILL.md`]: '## Step `ak-step`\n## entry-one-more\n```\n## more-one\n```\n## parallax-and-scroll-storytelling\n',
+    [`${SOURCE}/s0/SKILL.md`]: '## Step `ak-step`\ntext\n## entry-one-more\n```\n## more-one\n```\n## parallax-and-scroll-storytelling\ntext\n',
   });
   assert.deepEqual(coverage({ root, planned: true }).problems, []);
   const full = coverage({ root });
