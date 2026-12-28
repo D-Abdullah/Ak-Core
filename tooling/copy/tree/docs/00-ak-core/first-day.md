@@ -17,9 +17,9 @@ The commands are for a bash-style terminal, the usual one on Linux and macOS. Th
 3. **Open** <http://127.0.0.1:47810>. The page starts in Arabic; choose English at the top. Type a name and press "Run check". The check should change to "Done": all the parts work together.
 4. **Stop** with `docker compose down`. Your data stays. Adding `--volumes` deletes it.
 
-If it says `port is already allocated`, run `WEB_PORT=47820 docker compose up --build --wait` and open that port. Other faults: `apps/README.md`, "Common faults".
+If it says `port is already allocated` or `address already in use`, something else holds the port: run `WEB_PORT=47820 docker compose up --build --wait` and open that port. Other faults: `apps/README.md`, "Common faults".
 
-To check automatically, run `bash scripts/app/flow-test.sh` while the project runs (`export WEB_PORT=47820` first if you changed the port). It needs bash and curl, downloads a browser the first time (a few hundred megabytes) and adds one row to your local database. When all is right, its lines start with `ok:` and the last one is `flow test passed`.
+To check automatically, run `bash scripts/app/flow-test.sh` while the project runs (`export WEB_PORT=47820` first if you changed the port). It needs bash and curl, downloads a browser the first time (a few hundred megabytes) and adds one row to your local database. When all is right, the last line is `flow test passed`.
 
 ## Get ready to work
 
@@ -89,4 +89,14 @@ Before an agent gets real client data or secrets, ask whether they may leave you
 
 The full list: `apps/README.md`, "Not set up yet". A second person joining reads [second-developer.md](second-developer.md).
 
-The Docker and browser commands have not yet been run on a fresh computer; they come from the project's own files. No step has been timed.
+## Time and space, as measured once
+
+On one Linux laptop, on 2026-12-28, with a package registry answering at 2 to 3 MB per second. The four base images of Docker were already there, so a new computer downloads more and takes longer.
+
+| Step | Time | Space and download |
+|---|---|---|
+| First start: build with no cache, then start | 2 minutes, then half a minute | About 2 GB of disk |
+| Start a second copy, after the first was built | 8 seconds | Not measured |
+| First flow test: build the browser image with no cache, then test | 7 minutes, then just over 1 minute | 110 MB of system packages, plus the browser (size not measured); the image is 1.95 GB, partly shared |
+
+Run on that laptop: the commands under "See the page run", the flow test, and lint, types and tests with `docker compose run --rm --build tools`. Not run: a computer without the base images, macOS, Windows, talking to the agent, and the checks on GitHub (`.github/workflows/ci.yml`), which have never run there.
