@@ -4,7 +4,7 @@ The contracts are the Zod schemas in `libs/contracts/`. API, worker and page rea
 
 ## What the server really sends
 
-`parse` drops a field that the schema does not name, so a server that sends a secret field still passes. Compare the field names too. Run in the sample, `libs/domain/ping/src/ping.contract.test.ts`:
+`parse` drops a field that the schema does not name, so a server that sends a secret field still passes. Compare the field names too. Run in the sample. A project does not have this file; save yours as `libs/domain/ping/src/ping.contract.test.ts`:
 
 ```ts
 /** What the running API sends is what the contract names, no field more and no field less. */

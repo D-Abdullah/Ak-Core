@@ -145,4 +145,4 @@ TypeORM 1.1 refuses `undefined` and `null` in a condition with an error. Never s
 
 ## Sources
 
-Read on 2026-12-28: <https://www.postgresql.org/docs/18/ddl-rowsecurity.html> (keys pass the row rules), TypeORM 1.1.4 `apps/website/docs/working-with-entity-manager/3-find-options.md` (soft deletion). The rest was seen on PostgreSQL 18.7 in a copy of the starting application. This page is not legal advice.
+Read on 2026-12-28: <https://www.postgresql.org/docs/18/ddl-rowsecurity.html> (keys pass the row rules), TypeORM 1.1.4 <https://github.com/typeorm/typeorm/blob/1.1.4/apps/website/docs/working-with-entity-manager/3-find-options.md> (soft deletion). The rest was seen on PostgreSQL 18.7 in a copy of the starting application. This page is not legal advice.
