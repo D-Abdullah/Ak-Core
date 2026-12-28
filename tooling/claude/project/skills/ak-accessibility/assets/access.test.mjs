@@ -16,6 +16,19 @@ const TRACE = '531759d57ab17475df1a8449ee274a19';
 const LANGUAGES = ['ar', 'en'];
 /** 80 characters without a space, the longest and hardest name that the sample takes. */
 const LONG = 'x'.repeat(80);
+/** The controls that the page must have. Tab reaches each one, and each shows where the focus is. */
+const CONTROLS = ['input[name=language]:checked', '#label', 'button[type=submit]'];
+/** The four themes of the page, as the settings of the system choose them. */
+const THEMES = {
+  light: {},
+  dark: { colorScheme: 'dark' },
+  hc: { contrast: 'more' },
+  'hc-dark': { colorScheme: 'dark', contrast: 'more' },
+};
+/** Product names and terms that may stand in Latin letters on the Arabic page. */
+const NAMES = [];
+/** The longest fade of colour or opacity that may run under reduced motion, in milliseconds. */
+const FADE_MS = 120;
 
 let browser;
 before(async () => {
@@ -82,79 +95,122 @@ async function axe(page) {
   assert.deepEqual(found, []);
 }
 
-/** Tab from the start to the end. Each stop must change the picture: a focus that nobody sees fails. */
+/**
+ * Tab from the start to the end. Every control of CONTROLS must be reached, and the picture around it must change
+ * when it has the focus. A changed picture is only a hint: that the focus is clear is also looked at by hand.
+ */
 async function walk(page) {
-  const picture = () => page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' });
   await page.evaluate(() => document.activeElement?.blur());
-  const unfocused = await picture();
-  const stops = [];
+  const boxes = [];
+  for (const control of CONTROLS) {
+    assert.equal(await page.locator(control).count(), 1, `one ${control} is on the page`);
+    // The ring of a field stands on its frame, that of a choice on its label.
+    const clip = await page.locator(control).evaluate((element) => {
+      const box = (element.closest('.ak-control, label') ?? element).getBoundingClientRect();
+      return { x: box.x + window.scrollX - 6, y: box.y + window.scrollY - 6, width: box.width + 12, height: box.height + 12 };
+    });
+    const picture = () => page.screenshot({ clip, fullPage: true, animations: 'disabled', caret: 'hide' });
+    boxes.push({ control, picture, unfocused: await picture() });
+  }
+  const reached = new Set();
   for (let press = 0; press < 40; press += 1) {
     await page.keyboard.press('Tab');
-    const stop = await page.evaluate(() => {
+    const at = await page.evaluate((controls) => {
       const element = document.activeElement;
       if (!element || element === document.body) return null;
-      return `${element.tagName.toLowerCase()} ${element.id || element.getAttribute('type') || element.textContent.trim().slice(0, 30)}`;
-    });
-    if (stop === null) return stops;
-    assert.ok(!unfocused.equals(await picture()), `no visible focus on: ${stop}`);
-    stops.push(stop);
+      return { control: controls.find((control) => element.matches(control)) ?? null };
+    }, CONTROLS);
+    if (at === null) {
+      assert.deepEqual(CONTROLS.filter((control) => !reached.has(control)), [], 'controls that Tab does not reach');
+      return reached;
+    }
+    const box = boxes.find((one) => one.control === at.control);
+    if (!box) continue;
+    assert.ok(!box.unfocused.equals(await box.picture()), `no visible focus on ${at.control}`);
+    reached.add(at.control);
   }
-  assert.fail(`the focus never leaves the page, a trap or too many stops: ${stops.slice(-6).join(' | ')}`);
+  assert.fail('the focus never leaves the page: a trap, or more than 40 stops');
 }
 
-/** Every control that a pointer can use and that is not reached by Tab. A radio group counts once. */
-const controls = (page) =>
-  page.evaluate(() => {
-    const all = [...document.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')];
-    const seen = all.filter((e) => !e.disabled && e.type !== 'hidden' && e.getClientRects().length && !e.closest('[inert]'));
-    const groups = new Set(seen.filter((e) => e.type === 'radio').map((e) => e.name));
-    return seen.filter((e) => e.type !== 'radio').length + groups.size;
-  });
+/** A control that a pointer can use and that Tab never reaches. */
+const unreachable = (page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]')]
+      .filter((e) => !e.disabled && e.type !== 'hidden' && e.getClientRects().length && !e.closest('[inert]'))
+      .filter((e) => e.tabIndex < 0 && e.type !== 'radio' && !e.matches('main, h1, h2, [role=region]'))
+      .map((e) => e.outerHTML.slice(0, 80)),
+  );
 
-/** Text that a person hears or reads in the other language and that no `lang` says so. */
-const strangers = (page, language) =>
-  page.evaluate((own) => {
+/**
+ * Passages whose letters do not fit the language that is declared for them: the nearest `lang` counts.
+ * On Arabic text, a text in Latin letters alone or two Latin words in a row; elsewhere, any Arabic letter.
+ */
+const strangers = (page) =>
+  page.evaluate((names) => {
     const arabic = /\p{Script=Arabic}/u;
     const latin = /\p{Script=Latin}/u;
-    const other = (text) => (own === 'en' ? arabic.test(text) : latin.test(text) && !arabic.test(text));
-    const marked = (element) => element.closest('[lang]') !== document.documentElement;
+    const phrase = /\p{Script=Latin}{2,}[\s'’-]+\p{Script=Latin}{2,}/u;
+    const wrong = (element, raw) => {
+      const text = names.reduce((rest, name) => rest.replaceAll(name, ''), raw);
+      const lang = element.closest('[lang]')?.getAttribute('lang') ?? '';
+      if (!lang.startsWith('ar')) return arabic.test(text);
+      return (latin.test(text) && !arabic.test(text)) || phrase.test(text);
+    };
     const found = [];
     for (const element of document.querySelectorAll('[aria-label], [alt], [title], [placeholder], [aria-description]')) {
       for (const name of ['aria-label', 'alt', 'title', 'placeholder', 'aria-description']) {
         const text = element.getAttribute(name);
-        if (text && other(text) && !marked(element)) found.push(`${name}="${text}"`);
+        if (text && wrong(element, text)) found.push(`${name}="${text}"`);
       }
     }
+    if (wrong(document.documentElement, document.title)) found.push(`title: ${document.title}`);
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const element = node.parentElement;
       // bdi holds values: names that people typed, IDs and codes. Their language is not known.
-      if (element.closest('script, style, noscript, bdi') || marked(element)) continue;
-      if (other(node.textContent)) found.push(node.textContent.trim());
+      if (element.closest('script, style, noscript, bdi')) continue;
+      if (wrong(element, node.textContent)) found.push(node.textContent.trim());
     }
     return found;
-  }, language);
+  }, NAMES);
+
+/** Notes every movement of each frame, until the page is closed: what runs is kept in `window.moved`. */
+const watch = (page) =>
+  page.evaluate((fadeMs) => {
+    const fades = /color$|^opacity$|^box-shadow$/;
+    const moved = new Set();
+    window.moved = moved;
+    const look = () => {
+      for (const animation of document.getAnimations()) {
+        if (animation.playState !== 'running') continue;
+        const property = animation.transitionProperty;
+        const time = animation.effect.getComputedTiming().duration;
+        if (property && fades.test(property) && time <= fadeMs) continue;
+        moved.add(`${animation.animationName ?? property ?? 'script animation'} ${time} ms`);
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  }, FADE_MS);
 
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 for (const language of LANGUAGES) {
   for (const state of Object.keys(STATES)) {
-    test(`${language}, ${state}: axe finds nothing`, async (t) => {
-      await axe(await visit(t, language, state));
-    });
+    for (const [theme, options] of Object.entries(THEMES)) {
+      test(`${language}, ${state}, ${theme}: axe finds nothing`, async (t) => {
+        const page = await visit(t, language, state, options);
+        await page.locator(`html[data-theme="${theme}"]`).waitFor();
+        await axe(page);
+      });
+    }
   }
 
-  test(`${language}: axe finds nothing in the dark and high contrast themes`, async (t) => {
-    for (const options of [{ colorScheme: 'dark' }, { contrast: 'more' }, { colorScheme: 'dark', contrast: 'more' }]) {
-      await axe(await visit(t, language, 'items', options));
-    }
-  });
-
-  test(`${language}: every control is reached by Tab and the focus is seen, also in forced colours`, async (t) => {
+  test(`${language}: Tab reaches each control and the focus is seen, also in forced colours`, async (t) => {
     for (const forcedColors of ['none', 'active']) {
       const page = await visit(t, language, 'items', { forcedColors });
-      const stops = await walk(page);
-      assert.equal(stops.length, await controls(page), `stops: ${stops.join(' | ')}`);
+      await walk(page);
+      assert.deepEqual(await unreachable(page), [], 'controls taken out of the Tab order');
     }
   });
 
@@ -180,29 +236,32 @@ for (const language of LANGUAGES) {
     }
   });
 
-  test(`${language}: with reduced motion nothing moves, also while a check is sent`, async (t) => {
+  test(`${language}: with reduced motion nothing moves from the press to after the answer`, async (t) => {
     const page = await visit(t, language, 'empty', { reducedMotion: 'reduce' });
+    let answer;
+    const held = new Promise((resolve) => {
+      answer = resolve;
+    });
     await page.route('**/api/v1/pings', async (route) => {
-      await sleep(3000);
-      await route.fulfill({ status: 502, body: '' });
+      if (route.request().method() !== 'POST') return route.fulfill({ json: { items: [] } });
+      await held;
+      return route.fulfill({ status: 502, body: '' });
     });
     await page.fill('#label', 'one');
+    await watch(page);
     await page.click('button[type=submit]');
     await page.locator('.ak-spinner').waitFor();
-    // Short fades of colour are allowed; everything else that runs counts as movement.
-    const moving = await page.evaluate(() =>
-      document
-        .getAnimations()
-        .filter((a) => a.playState === 'running' && !/color$|^opacity$|^box-shadow$/.test(a.transitionProperty ?? ''))
-        .map((a) => a.animationName ?? a.transitionProperty ?? 'script animation'),
-    );
-    assert.deepEqual(moving, []);
+    await sleep(2000);
+    answer();
+    await page.locator('[role=alert]').waitFor();
+    await sleep(1000);
+    assert.deepEqual(await page.evaluate(() => [...window.moved]), []);
   });
 
-  test(`${language}: the title is set and text in the other language says so`, async (t) => {
+  test(`${language}: the title is set and each passage fits its declared language`, async (t) => {
     const page = await visit(t, language, 'items');
     assert.ok((await page.title()).trim());
     assert.equal(await page.locator('html').getAttribute('dir'), language === 'ar' ? 'rtl' : 'ltr');
-    assert.deepEqual(await strangers(page, language), []);
+    assert.deepEqual(await strangers(page), []);
   });
 }

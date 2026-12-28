@@ -29,9 +29,15 @@ docker compose up --build --wait
 docker compose run --rm --build -v "$PWD/design/ak-default/qa/node_modules/axe-core/axe.min.js:/opt/axe.min.js:ro" page-test node --test scripts/app/access.test.mjs
 ```
 
-It takes under a minute once the images are built. In Arabic and English it runs axe on the empty, filled, failed and refused states (also dark and high contrast), tabs through the page (also in forced colours), looks for sideways scrolling at 320 px, with 200 percent text and with wide spacing, for movement under reduced motion and for text in the other language without `lang`.
+It takes about a minute once the images are built. In Arabic and English:
 
-**It is written for the one page of the starter.** For your page change `STATES` (the answers of your API and what shows that each state is there), the address and the way the language is chosen in `visit`, the refused field and its test, the reduced motion test, and the limit of 40 Tab stops. Without a `ready` that only your filled page shows, it tests an empty page and passes. The language test also fails on a product name or term that stands alone in Latin letters on the Arabic page: that is allowed, give it `lang="en"`. `flow-test.sh` does not start this file: add it to the `CMD` of the `page-test` stage in `infra/docker/Dockerfile` only when the owner wants it in every run.
+- axe on the empty, filled, failed and refused states, each in light, dark, high contrast and dark high contrast (32 results);
+- Tab, also in forced colours: each control of `CONTROLS` is reached and the picture around it changes. **A changed picture is only a hint:** whether the focus can be seen is also looked at by hand;
+- sideways scrolling at 320 px, with 200 percent text and with wide spacing;
+- under reduced motion, from the press on send to one second after the answer (held for two seconds): nothing runs but a fade of colour or opacity of at most 120 ms. Movement that a script makes by writing styles, a scroll, or one that starts later is looked at by hand;
+- each passage against its nearest `lang`: on Arabic text, Latin letters alone or two Latin words in a row; elsewhere, any Arabic letter. Values in `<bdi>` and the `NAMES` of the file are left out.
+
+**It is written for the one page of the starter.** For your page change `CONTROLS` (every control it must have), `STATES` (the answers of your API and what shows that each state is there), `NAMES`, the address and the way the language is chosen in `visit`, the refused field and its test, the reduced motion test, and the limit of 40 Tab stops. Without a `ready` that only your filled page shows, it tests an empty page and passes. A product name or a term in Latin letters on the Arabic page goes into `NAMES` or gets `lang="en"`. `flow-test.sh` does not start this file: add it to the `CMD` of the `page-test` stage in `infra/docker/Dockerfile` only when the owner wants it in every run.
 
 **See it fail once** on your page: remove one `for` of a label, or one focus ring, and put it back.
 
@@ -42,6 +48,8 @@ The test passes a page with each of these. Go through them and write the answer 
 | Look at | Passes when |
 |---|---|
 | Keyboard, the whole task | It can be finished; the order follows the reading order, right to left in Arabic; Escape closes; nothing is a `div` with a click |
+| Focus is seen | On every control the ring or another clear sign is there, in every theme; a changed picture in the test does not show it |
+| Language | One foreign word in a sentence that a screen reader mangles has its `lang`; a passage in a third language (French marked `en`) has its own; names are right |
 | Where the focus goes | After a route change, an error, a removed row and a closed dialog it stands on something that makes sense, never on the page as a whole |
 | What is said | With a screen reader: every control says what it is for; a result, a count and a failure are heard once |
 | Names and words | A label says the thing; an error says which field and what to do (`ak-copy-ar-en`) |

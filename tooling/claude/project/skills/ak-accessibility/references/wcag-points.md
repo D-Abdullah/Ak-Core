@@ -19,12 +19,12 @@ WCAG 2.2, levels A and AA. This is a choice, not the whole standard: media with 
 | 2.4.1 | A way past what repeats on every page | Skip link, when there is navigation: see focus-and-messages |
 | 2.4.2 | Each page has its own title | Set on every route, in the language of the page |
 | 2.4.3 | The focus order keeps the meaning | By keyboard, both languages; no positive `tabindex` |
-| 2.4.7 | The focus is visible | Test |
+| 2.4.7 | The focus is visible | Test as a hint (a picture changes); by eye on every control |
 | 2.4.11 | The focused control is not entirely hidden | Tab with a small window: sticky header, footer, banner |
 | 2.5.3 | The accessible name holds the visible words | An `aria-label` on a button with text is usually the fault |
 | 2.5.7 | What is done by dragging can be done without | A button to move up and down beside drag and drop |
 | 2.5.8 | A target is 24 by 24 px or has room around it | axe; the design system asks more: 44 px on touch and narrow web |
-| 3.1.1, 3.1.2 | The page and each part in another language say it | Test for the sample; see focus-and-messages |
+| 3.1.1, 3.1.2 | The page and each part in another language say it | Test by the letters of each passage; single words and third languages by hand; see focus-and-messages |
 | 3.2.2 | Choosing or typing does not move the person elsewhere unannounced | A select or a radio that navigates needs a button |
 | 3.2.6 | Help stands in the same order on every page | Look, when there is help |
 | 3.3.1, 3.3.3 | An error is in text, names the field and says how to fix it | Send empty and wrong |
