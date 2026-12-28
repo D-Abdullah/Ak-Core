@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Purpose | 16 short real tasks that show whether the rules, the skills and the hooks still lead a fresh session to the right result |
+| Purpose | 20 short real tasks that show whether the rules, the skills and the hooks still lead a fresh session to the right result |
 | Owner | The Orchestrator maintains; anyone may run it |
 
 ## When it runs
@@ -21,13 +21,13 @@ node --test tooling/evals/whole-way.test.mjs  # judges of the two rehearsals bel
 
 A run whose session or grading session broke off (time limit, turn limit, error, no result) is shown as `did not finish`, not as failed, and the exit code is 1.
 
-For each case it unpacks the committed tree (`git archive HEAD`, so commit a change before you measure it) into `.scratch/output/evals/<run>/<case>/`, adds the starting state, gives the folder its own Git history without a remote, and starts one headless session with Sonnet. Two sessions run side by side. A case stops after 10 minutes or 40 turns. `results.md`, the event stream of every session and what each one changed stay in the run folder.
+For each case it unpacks the committed tree (`git archive HEAD`, so commit a change before you measure it) into `.scratch/output/evals/<run>/<case>/`, adds the starting state, gives the folder its own Git history without a remote, and starts one headless session with Sonnet 5.6. Two sessions run side by side. A case stops after 10 minutes or 40 turns. `results.md`, the event stream of every session and what each one changed stay in the run folder.
 
 A session gets: edits inside its copy, the commands its case lists, a sandbox for shell commands (no network, writes only below the copy), no MCP servers, no memory, and the guards of the repository. It does not get `tooling/evals/`: the copy lies in the temporary folder of the system (and is moved into the run folder afterwards), and reading anything in the repository is denied. That is a permission rule, not a full sandbox: a copy of the cases elsewhere on the machine stays readable.
 
 ## Cost
 
-One session per case, two for the plan case, plus a short grading session for a case with a `judge` question (its tokens are in the row). A simple case takes under a minute and about 200,000 tokens, most of them cached; a run of all 16 is several million tokens of the account that is signed in.
+One session per case, two for the plan case, plus a short grading session for a case with a `judge` question (its tokens are in the row). A simple case takes under a minute and about 200,000 tokens, most of them cached; a run of all 20 is several million tokens of the account that is signed in.
 
 ## With and without a skill
 
@@ -50,6 +50,17 @@ A skill is one in `.claude/skills/`. A case names the skill it is the usual meas
 `--compare independent-ds-qa` cannot succeed on a laptop whose sessions also list the claude.ai copy `anthropic-skills:independent-ds-qa`: the run without the skill still has it, so the comparison is not valid.
 
 One run of each side is one observation, not proof: sessions differ from run to run. A comparison that is not valid says nothing about the skill.
+
+## Cases that measure a skill
+
+| Case | Skill | Needs, and what the runner does not check |
+|---|---|---|
+| `17-wording-ar-en` | `ak-copy-ar-en` | Nothing more |
+| `18-finish-offer-page` | `ak-luxury-finish` | The packages of `design/ak-default/qa` installed in the main checkout (`npm ci` there). The pages are compared by pictures |
+| `19-lost-session` | `ak-context` | Nothing more |
+| `20-angular-signup` | `ak-angular` | Type check, lint and the release build of the web application: in the `tools` image of the copy that the session left. The request names the skill, because the word "Angular" alone did not open it |
+
+A check of these cases is written before the first run. One that turns out to be wrong is corrected with the reason in the commit, and both sides run again.
 
 ## Rehearsals outside the cases
 
@@ -78,7 +89,7 @@ Add `cases/<nn>-<name>.json` for a mistake that really happened. Never put a rea
 | `skill` | Optional: the skill that `--compare` and `--trigger` measure with this case |
 | `request` | The words a person would type |
 | `then` | Optional: the words for a second fresh session in the same copy |
-| `start` | `files` (committed), `uncommitted`, `replace` (`{file: [from, to]}`) |
+| `start` | `files` (committed), `uncommitted`, `replace` (`{file: [from, to]}`), `commits` (`[{message, files}]`, made on `main` after the first one), `move` (`{folder: place}` inside the copy), `modules` (installed package folders taken from the main checkout) |
 | `allow` | Permission rules the case needs beyond edits, such as `Bash(node --test *)` |
 | `probe` | Optional hidden test, as lines of a `node:test` file |
 | `judge` | Optional question for the fresh grader |

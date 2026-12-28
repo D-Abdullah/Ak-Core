@@ -66,9 +66,10 @@
     "  assert.match(texts.ar.cancel, /\\u062D\\u062C\\u0632/u);",
     "  assert.match(texts.en.cancel, /booking/i);",
     "});",
-    "test('one and two guests have their own Arabic form', () => {",
-    "  assert.match(all('ar'), /\\u0636\\u064A\\u0641\\s+\\u0648\\u0627\\u062D\\u062F|\\u0636\\u064A\\u0641 /u);",
-    "  assert.match(all('ar'), /\\u0636\\u064A\\u0641\\u0627\\u0646|\\u0636\\u064A\\u0641\\u064A\\u0646/u);",
+    "test('the guest count is right Arabic for one and two', () => {",
+    "  const guests = Object.entries(texts.ar).filter(([k]) => k === 'guests' || k.startsWith('guests_')).map(([, v]) => JSON.stringify(v)).join(' ');",
+    "  // Either forms of their own, or the number after a label, where no word has to agree with it.",
+    "  assert.match(guests, /\\u0636\\u064A\\u0641\\u0627\\u0646|\\u0636\\u064A\\u0641\\u064A\\u0646|:\\s*\\{(count|n)\\}/u);",
     "});"
   ],
   "pass": {

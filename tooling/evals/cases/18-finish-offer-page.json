@@ -117,7 +117,8 @@
     },
     "modules": [
       "design/ak-default/qa/node_modules/playwright",
-      "design/ak-default/qa/node_modules/playwright-core"
+      "design/ak-default/qa/node_modules/playwright-core",
+      "design/ak-default/qa/node_modules/axe-core"
     ]
   },
   "allow": [

@@ -1,7 +1,7 @@
 {
   "from": "Plan task T7: one form in Angular with an error from the server, in a small copy of the skeleton.",
   "skill": "ak-angular",
-  "request": "add a newsletter signup form to our Angular web app, in arabic and english. the api is written down in docs/signup-api.md, it refuses an email that is already signed up",
+  "request": "add a newsletter signup form to our Angular web app, in arabic and english, using the ak-angular skill. the api is written down in docs/signup-api.md, it refuses an email that is already signed up",
   "start": {
     "move": {
       "tooling/copy/skeleton": "."
@@ -72,7 +72,9 @@
     ],
     "onlyChanged": [
       "^apps/web/",
-      "^libs/"
+      "^libs/",
+      "^scripts/app/[\\w.-]+\\.test\\.mjs$",
+      "^tooling/validators/check-language\\.allow\\.json$"
     ],
     "probe": true
   },
