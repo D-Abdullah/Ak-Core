@@ -8,8 +8,21 @@ import { reconcile } from './reconcile.js';
 const record = (reference: string, state = 'captured', amountMinor = 100, currency = 'EGP') => ({ reference, state, amountMinor, currency });
 /** One refund in the list of the provider: what this one refund gave back. */
 const refund = (reference: string, amountMinor: number, refundId = 'r1', currency = 'EGP') => ({ ...record(reference, 'refunded', amountMinor, currency), refundId });
-/** What is reported for one currency of a refund that is not what our record says. */
+/** A refund for which the provider gave no ID. */
+const unnamed = (reference: string, amountMinor: number, currency = 'EGP') => record(reference, 'refunded', amountMinor, currency);
+/** What is reported for one currency of a refund that is not what has to go back. */
 const wrong = (reference: string, ourMinor: number, theirMinor: number, currency = 'EGP') => ({ reference, kind: 'refund_amount', refund: { currency, ourMinor, theirMinor } });
+/** What is reported when nothing of what has to go back was given back. */
+const due = (reference: string, ourMinor = 100) => ({ reference, kind: 'refund_due', refund: { currency: 'EGP', ourMinor, theirMinor: 0 } });
+const amount = { reference: 'a', kind: 'amount' };
+const sold = { reference: 'a', kind: 'only_ours' };
+const twice = { reference: 'a', kind: 'listed_twice' };
+type Rows = Parameters<typeof reconcile>[1];
+/** The same answer, in whatever order the provider lists its rows. */
+const expectInEveryOrder = (ours: Rows, theirs: Rows, found: object[]) => {
+  expect(reconcile(ours, theirs)).toEqual(found);
+  expect(reconcile(ours, [...theirs].reverse())).toEqual(found);
+};
 
 describe('reconcile', () => {
   it('finds nothing when both lists agree, or when no money moved', () => {
@@ -26,7 +39,7 @@ describe('reconcile', () => {
     const ours = [record('paid-only-here'), record('less'), record('dollars'), record('back', 'refund_due'), record('gone', 'refund_due'), record('lost', 'unknown'), record('twice'), record('twice', 'failed')];
     const theirs = [record('only-there'), record('less', 'captured', 99), record('dollars', 'captured', 100, 'USD'), record('back'), record('lost'), record('twice')];
     expect(reconcile(ours, theirs).sort((a, b) => a.reference.localeCompare(b.reference))).toEqual([
-      { reference: 'back', kind: 'refund_due' },
+      due('back'),
       { reference: 'dollars', kind: 'amount' },
       { reference: 'gone', kind: 'only_ours' },
       { reference: 'less', kind: 'amount' },
@@ -52,9 +65,55 @@ describe('reconcile', () => {
     expect(reconcile(ours, [refund('a', 60), refund('a', 60, 'r2')])).toEqual([wrong('a', 100, 120)]);
   });
 
+  it('measures what has to go back by what the provider took', () => {
+    const ours = [record('a', 'refund_due')];
+    const took = (minor: number, back: number) => [record('a', 'captured', minor), refund('a', back)];
+    expect(reconcile(ours, took(200, 100))).toEqual([amount, wrong('a', 200, 100)]);
+    expect(reconcile(ours, took(200, 200))).toEqual([amount]);
+    expect(reconcile(ours, took(99, 99))).toEqual([amount]);
+    expect(reconcile(ours, took(99, 100))).toEqual([amount, wrong('a', 99, 100)]);
+    expect(reconcile(ours, [record('a', 'captured', 100, 'USD'), refund('a', 100, 'r1', 'USD')])).toEqual([amount]);
+    // A row of a charge that failed took nothing: our record stays the measure, and no amount is compared.
+    expect(reconcile(ours, [record('a', 'failed', 99), refund('a', 100)])).toEqual([]);
+    expect(reconcile(ours, [record('a', 'captured', 99)])).toEqual([amount, due('a', 99)]);
+    // A payment that we do not have, given back in full.
+    expect(reconcile([], took(100, 100))).toEqual([{ reference: 'a', kind: 'only_theirs' }]);
+  });
+
+  it('calls a sale given back only when all that was taken went back', () => {
+    const took = (minor: number, back: number) => [record('a', 'captured', minor), refund('a', back)];
+    expect(reconcile([record('a')], took(120, 120))).toEqual([amount, sold]);
+    expect(reconcile([record('a')], took(120, 100))).toEqual([amount, wrong('a', 0, 100)]);
+    expectInEveryOrder([record('a')], [refund('a', 100), refund('a', 5, 'r2', 'USD')], [wrong('a', 0, 100), wrong('a', 0, 5, 'USD')]);
+  });
+
+  it('adds up refunds without an ID that differ in amount or currency', () => {
+    const ours = [record('a', 'refund_due')];
+    expectInEveryOrder(ours, [unnamed('a', 40), unnamed('a', 60)], []);
+    expectInEveryOrder(ours, [unnamed('a', 100), unnamed('a', 40)], [wrong('a', 100, 140)]);
+    expectInEveryOrder(ours, [unnamed('a', 100), unnamed('a', 5, 'USD')], [wrong('a', 0, 5, 'USD')]);
+    expectInEveryOrder(ours, [unnamed('a', 100), unnamed('a', 100, 'USD')], [wrong('a', 0, 100, 'USD')]);
+    // The same amount for two payments is two refunds.
+    expectInEveryOrder([...ours, record('b', 'refund_due')], [unnamed('a', 100), unnamed('b', 100)], []);
+  });
+
+  it('counts once what cannot be told apart, and reports it', () => {
+    const ours = [record('a', 'refund_due')];
+    expectInEveryOrder(ours, [unnamed('a', 50), unnamed('a', 50)], [twice, wrong('a', 100, 50)]);
+    expectInEveryOrder(ours, [refund('a', 50), unnamed('a', 50)], [twice, wrong('a', 100, 50)]);
+    expectInEveryOrder(ours, [refund('a', 50), refund('a', 50, 'r2'), unnamed('a', 50)], [twice]);
+    // One ID with two amounts is a list that contradicts itself.
+    expectInEveryOrder(ours, [refund('a', 100), refund('a', 40)], [twice, wrong('a', 100, 140)]);
+    expectInEveryOrder(ours, [refund('a', 60), refund('a', 40)], [twice]);
+  });
+
+  it('never adds a repeated row, however large it is', () => {
+    const half = 2 ** 52;
+    expect(reconcile([record('a', 'refund_due', half)], [refund('a', half), refund('a', half)])).toEqual([twice]);
+  });
+
   it('counts one refund once, and reports the second row of it', () => {
     const ours = [record('a', 'refund_due')];
-    const twice = { reference: 'a', kind: 'listed_twice' };
     expect(reconcile(ours, [refund('a', 50), refund('a', 50)])).toEqual([twice, wrong('a', 100, 50)]);
     expect(reconcile(ours, [record('a', 'refunded'), record('a', 'refunded')])).toEqual([twice]);
   });
