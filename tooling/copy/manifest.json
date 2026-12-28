@@ -98,8 +98,8 @@
     { "in": "tooling/review/review.test.mjs", "find": "'ai/prep/evidence/codex-selftest/runs/a.log', ", "with": "" },
     { "in": "tooling/agents/run-codex-task.sh", "pattern": " \\(AK-CORE\\.md 23\\.3, task mode\\)", "with": "" },
 
-    { "in": [".claude/skills/ak-art-direction/SKILL.md", ".agents/skills/ak-art-direction/SKILL.md", "tooling/claude/project/skills/ak-art-direction/SKILL.md"], "pattern": "after the gate `DATA_FROZEN`\\. Not passed:", "with": "after the owner has approved the database design. Not approved yet:" },
-    { "in": [".claude/skills/ak-prototype/SKILL.md", ".agents/skills/ak-prototype/SKILL.md", "tooling/claude/project/skills/ak-prototype/SKILL.md"], "pattern": "after `DATA_FROZEN`,", "with": "after the owner has approved the database design," },
+    { "in": [".claude/skills/ak-art-direction/SKILL.md", ".agents/skills/ak-art-direction/SKILL.md", "tooling/claude/project/skills/ak-art-direction/SKILL.md"], "find": "Product design starts after the gate `DATA_FROZEN`. Not passed: go on only with a recorded exception of the owner; without one, ask for it and stop.", "with": "Page design with mock data comes before the database design and waits for no approval of it (`AGENTS.md`, \"Order of work\")." },
+    { "in": [".claude/skills/ak-prototype/SKILL.md", ".agents/skills/ak-prototype/SKILL.md", "tooling/claude/project/skills/ak-prototype/SKILL.md"], "find": "it starts after `DATA_FROZEN`, or after an exception the owner recorded (`AGENTS.md`, non-negotiable rule 1). Neither: say so and stop.", "with": "it comes before the database design and waits for no approval of it (`AGENTS.md`, \"Order of work\")." },
     { "in": ["**/skills/ak-debug/SKILL.md"], "find": "(the folder `debug-kit` under `tooling` in a copied project; its source here is `tooling/copy/debug-kit/`)", "with": "(`tooling/copy/debug-kit/`)" },
     { "in": ["**/skills/ak/SKILL.md"], "pattern": " \\((?:there|in a copy|in a copied project): `scripts/(?:report|plan)/`\\)", "with": "" },
     { "in": ["**/skills/ak-plan/plan.mjs"], "pattern": " \\(in AK-Core: toolin[^)]*\\)", "with": "" },

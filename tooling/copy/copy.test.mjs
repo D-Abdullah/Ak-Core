@@ -797,6 +797,15 @@ describe('the skills of a fresh copy', () => {
     assert.equal(again.get('tooling/skills/sync-state.json').data.toString('utf8'), state);
   });
 
+  test('follow the order of work of a project: page design comes before the database design', () => {
+    const { read } = skillsOfCopy();
+    for (const base of ['.claude/skills', '.agents/skills', 'tooling/claude/project/skills']) for (const skill of ['ak-art-direction', 'ak-prototype']) {
+      const text = read(path.join(base, skill, 'SKILL.md'));
+      assert.match(text, /comes before the database design and waits for no approval of it/, path.join(base, skill));
+      assert.doesNotMatch(text, /has approved the database design/, path.join(base, skill));
+    }
+  });
+
   test('keep the same hand edit of both targets, made before the first run', () => {
     const { folder, sync, read } = skillsOfCopy();
     const files = BOTH.map((agent) => `${agent}/skills/ak-debug/SKILL.md`);
