@@ -436,7 +436,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` exits 0; `node tooling/skills/coverage.mjs --planned` finds all 36 workflow IDs and the seven additions.",
       "done": "the group review has no blocker.",
-      "status": "planned",
+      "status": "running",
       "ownsNote": "ak-plan without plan.mjs; in ak-angular only the part on Angular Aria"
     },
     {
