@@ -31,10 +31,26 @@ export function typeOf(content: Uint8Array): string | undefined {
 /** Nothing of the key comes from the sender. */
 export const objectKey = (tenantId: string): string => `${tenantId}/${randomUUID()}`;
 
+const LONGEST = 100;
+
+/** Cuts a long name between letters, so that a letter keeps its marks, and keeps a short ending. */
+function shorten(name: string): string {
+  const points = (text: string) => [...text].length;
+  if (points(name) <= LONGEST) return name;
+  const ending = /\.[A-Za-z0-9]{1,10}$/.exec(name)?.[0] ?? '';
+  let start = '';
+  for (const { segment } of new Intl.Segmenter().segment(name.slice(0, name.length - ending.length))) {
+    if (points(start + segment) + ending.length > LONGEST) break;
+    start += segment;
+  }
+  return `${start || 'file'}${ending}`;
+}
+
 /** Headers of a download. Arabic names and quotes are safe here; a header with raw Arabic text would throw. */
 export function downloadHeaders(name: string, type: string): Record<string, string> {
-  // Control characters and marks that turn the direction can make `exe` read as `pdf`.
-  const shown = name.toWellFormed().replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, '') || 'file';
+  // Control characters and marks that turn the direction can make `exe` read as `pdf`. A very long name
+  // would make a header that a client cannot read.
+  const shown = shorten(name.toWellFormed().replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, '')) || 'file';
   const plain = shown.replace(/[^\x20-\x7e]|["\\]/g, '_');
   const encoded = encodeURIComponent(shown).replace(/['()*]/g, (one) => `%${one.charCodeAt(0).toString(16).toUpperCase()}`);
   return {
@@ -49,6 +65,6 @@ export function downloadHeaders(name: string, type: string): Record<string, stri
 
 `type` is the value that `typeOf` gave when the file came in, read from the row, never a header of the request.
 
-First bytes prove little. A file can start like a PDF and be something else after that; a PDF can carry scripts and attached files; a photo can carry the place where it was taken. So: images are decoded and written again before others see them, which also removes that data (the library is a new dependency, after a yes); a PDF is served as a download only; archives are refused unless the owner needs them, and then the size is limited after unpacking.
+First bytes prove little. A file can start like a PDF and be something else after that; a PDF can carry scripts and attached files; a photo can carry the place where it was taken. So: images are decoded and written again before others see them, which also removes that data (the library is a new dependency, after a yes). A small file can unpack to a huge picture, so the width times height is read from its header and limited before the picture is unpacked. Further: a PDF is served as a download only; archives are refused unless the owner needs them, and then the size is limited after unpacking.
 
 Sources, read on 2026-12-28: OWASP File Upload Cheat Sheet, no version, <https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html>.

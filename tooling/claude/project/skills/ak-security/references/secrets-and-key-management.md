@@ -19,7 +19,7 @@ The first reads tracked and new files, the second also each commit of the branch
 
 ## One leaked
 
-1. **Tell the owner and change it first.** Whoever holds the old one must be locked out: revoke it at the service, make a new one, restart what uses it. Removing it from a file or from history does not do this.
+1. **Tell the owner; it is changed first.** Whoever holds the old one must be locked out: a person revokes it at the service and makes the new one, never an agent, and restarts what uses it. Removing it from a file or from history does not do this.
 2. Look in the log of that service for use since it was exposed.
 3. Then take it out of the files. Rewriting published history is the owner's act, never an agent's.
 4. Write down what, when, where it was seen and what was done, without the value. Personal data behind it: `privacy-data-minimization`.
@@ -79,8 +79,19 @@ export function open(keys: Keys, tenantId: string, recordId: string, stored: str
 ```
 
 - The setting of the keys follows the four places of `ak-devops` and has no default. A test makes its own key with `randomBytes(32)`.
-- Change of key: add the new one in front, deploy, seal the stored values again in a job, then remove the old one. A row sealed with a removed key is lost.
 - The page shows the last four characters at most. The value goes into no log, job payload or address.
 - This protects a stolen copy of the database. It does not protect against somebody who runs code in the API or the worker, which hold the keys.
+
+**Change of a key, as a routine.** The setting lists the keys and the first one seals. Each step reaches every process before the next begins, because an old and a new process run side by side during a deploy:
+
+```text
+step 1: k1:<old>,k2:<new>   deploy: every process can open both, none seals with the new key yet
+step 2: k2:<new>,k1:<old>   deploy, then seal the stored values again in a job
+step 3: k2:<new>            only when no kept backup needs the old key
+```
+
+A backup made before step 2 holds values that only the old key opens. So step 3 waits until no kept backup needs the old key any more, or a written way to open such a backup exists: a person keeps the old key, and the restore steps name it (`ak-recovery`). A row without its key is lost.
+
+**A key that has leaked** is another case with another order, because whoever holds it and a copy of the database can read every value. Tell the owner at once. Stop the API and the worker, put the new key in front of the leaked one, start, seal the stored values again, then remove the leaked key at once, without waiting for backups. Every secret that it sealed is then changed at its service by the person it belongs to; a value from an older backup is entered again.
 
 Sources, read on 2026-12-28: OWASP Secrets Management Cheat Sheet and Key Management Cheat Sheet, no version, <https://cheatsheetseries.owasp.org/>; Node.js 24.23.0, `crypto.createCipheriv`, `crypto.createDecipheriv` with `authTagLength`, <https://nodejs.org/docs/v24.23.0/api/crypto.html>; the PostgreSQL image, <https://github.com/docker-library/docs/blob/master/postgres/content.md>.

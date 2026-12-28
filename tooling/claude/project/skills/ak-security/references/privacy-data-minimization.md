@@ -10,7 +10,9 @@ One line for each field, in `docs/11-security/`: what, about whom, why we need i
 |---|---|
 | Database | The `label` of the sample is text that a person typed: treat every free text as personal data |
 | Events and jobs | Send IDs, not the data. Finished jobs stay in Valkey for an hour, failed ones for seven days; rows of the outbox stay in the database until somebody removes them |
-| Logs | Only the listed fields, and `redact` cannot know that a word is a name: log the ID. PostgreSQL logs no values here (`compose.local.yml`) |
+| Logs of the programs | Only the listed fields, and `redact` cannot know that a word is a name: log the ID |
+| Log of PostgreSQL | It writes the text of slow and failed statements. The setting here leaves out bound parameters (`compose.local.yml`); a value written into the SQL text is logged |
+| Log of the web server | It writes the path of each request, with the query cut (`Caddyfile.local`): no name, e-mail address or token in a path |
 | Settings history | `who` and `reason` of a change are kept for good: no name of a customer in a reason |
 | Request log of the API | It writes the path of each request: no name, e-mail address or token in a path |
 | Client log | Keeps no typed text. A page address that is not listed in `ROUTES` is recorded as `/other`: list no address that holds a name or a number of a person |

@@ -10,15 +10,28 @@ Packages of the program and of the build. Images, their digests, their software 
 
 It does not catch a bad version that nobody reported within a day, and there is no pipeline: nothing runs by itself.
 
-## Check
+## Check on this machine
+
+This is the review. It reads and sends nothing:
+
+- `pnpm-lock.yaml`: which packages and versions are installed, and through which other each comes. `package.json` and `pnpm-workspace.yaml`: exact versions, overrides, which install scripts may run.
+- A stored result of an earlier audit, with its date and the lock file it ran on. It says nothing about a package or version that came later.
+- A list of parts from the lock file alone, on an image that is already built:
+
+```bash
+mkdir -p .scratch/_tmp && docker compose run --rm --no-deps -T tools pnpm sbom --lockfile-only --sbom-format cyclonedx > .scratch/_tmp/sbom.cdx.json
+```
+
+## Asking outside about known holes
+
+A step of its own, not part of the review. What leaves the machine: the name and version of every package that the lock file installs, also one that only this company has published, to the default package registry of the project. It needs a yes of the owner once for the project, written in `docs/15-plan/DECISIONS.md`. Without that yes it does not run, and the report says "not checked", never "no known holes".
 
 ```bash
 docker compose run --rm --build --no-deps tools pnpm audit
 docker compose run --rm --build --no-deps tools pnpm audit signatures
-mkdir -p .scratch/_tmp && docker compose run --rm --build --no-deps -T tools pnpm sbom --sbom-format cyclonedx > .scratch/_tmp/sbom.cdx.json
 ```
 
-Keep `--build`: the image holds the files as they were when it was built, so without it an old lock file is checked and reads as clean. The first two ask the registry and send it the names and versions of the packages. A command that could not run is "not checked", not "no findings".
+Keep `--build`: the image holds the files as they were when it was built, so without it an old lock file is checked and reads as clean. A command that could not run is "not checked" too. Keep the output with its date: it is the stored result of the next review.
 
 ## An advisory
 
@@ -35,4 +48,4 @@ A new dependency needs a yes of the owner. Before asking, check: the exact name 
 
 An action is pinned by the full commit SHA of a release, with the fewest permissions (`ak-devops`, ci-cd-pipeline-engineering). A signed list of parts and signed images are not set up; adding them is a decision.
 
-Sources, read on 2026-12-28: pnpm 11.29.1, settings `minimumReleaseAge`, `blockExoticSubdeps`, `strictDepBuilds`, `allowBuilds` and the commands `audit`, `audit signatures`, `sbom`, read in its source at <https://github.com/pnpm/pnpm/tree/v11.29.1>.
+Sources, read on 2026-12-28: pnpm 11.29.1, settings `minimumReleaseAge`, `blockExoticSubdeps`, `strictDepBuilds`, `allowBuilds` and the commands `audit`, `audit signatures`, `sbom` and what `audit` sends, read in its source at <https://github.com/pnpm/pnpm/tree/v11.29.1>.

@@ -30,7 +30,7 @@ A webhook, a "test the connection" button, an import from a link, a picture by a
 | Form | `https`, a name and not a number, port 443, no user or password inside |
 | Where it leads | Every address of the name is public, checked at the moment of the connection, for each call. A check when it is saved proves nothing: the name can point elsewhere a minute later |
 | Redirects | Not followed |
-| Time | A total limit, here 4 seconds |
+| Time | One limit for the whole call, here 4 seconds, that ends it whatever the other side does |
 | Answer | Never read back to the person, never stored. The same message for "refused" and "unreachable", or the form becomes a way to look around inside |
 | How often | A limit per tenant for the test button and for deliveries; retries through the job queue, which ends |
 | Secrets | A change of the address asks for the stored key again. Otherwise whoever may edit the address receives the key |
@@ -92,6 +92,9 @@ export function deliver(typed: string, body: string, headers: Record<string, str
   const url = checkTyped(typed);
   if (!url) return Promise.resolve(false);
   return new Promise((resolve) => {
+    // The one limit of the whole call. It ends the call in every case, also when Node reports nothing.
+    const signal = AbortSignal.timeout(TIMEOUT_MS);
+    signal.addEventListener('abort', () => resolve(false));
     try {
       const call = request(
         url,
@@ -101,7 +104,7 @@ export function deliver(typed: string, body: string, headers: Record<string, str
           lookup: publicOnly,
           // A kept connection would be used again without a new look. A new agent also ignores proxy settings.
           agent: false,
-          signal: AbortSignal.timeout(TIMEOUT_MS),
+          signal,
         },
         (answer) => {
           const status = answer.statusCode ?? 0;
@@ -110,6 +113,8 @@ export function deliver(typed: string, body: string, headers: Record<string, str
         },
       );
       call.on('error', () => resolve(false));
+      // An answer `101 Switching Protocols` closes the connection without an error.
+      call.on('close', () => resolve(false));
       call.end(body);
     } catch {
       resolve(false);
