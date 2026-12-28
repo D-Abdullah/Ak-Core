@@ -32,11 +32,13 @@ One sentence, then the levers. Each row: the choice in token or theme names, the
 | Illustration | what the picture is: a live scene of the product from real components, or a drawing in token colours, or a photograph or made picture |
 
 Rules: the folder `design/ak-default/foundations/`. A value or component that the system does not have is a change request, not a local style. A brand that exists goes into the theme slots of `design/ak-default/foundations/01-brand-layer.md`.
-The page needs photographs, made pictures or a film: once the direction is written, plan them with `.claude/skills/ak-art-direction/references/picture-direction.md`.
+The page needs photographs, made pictures, drawings or a film: once the direction is written, plan them with `.claude/skills/ak-art-direction/references/picture-direction.md`. Its list of views is written before anything is built, and no two places on a page show the same view.
 
 ## 4. Name two compositions before drawing (distinctive-layout-composition)
 
 One table, A and B: what the first screen is built around, the order of reading, the grid, where contrast is, motion. They must differ in the first and in two more. Test: with words and colours removed, the grey boxes of A and B must not match. Two colourways or two headline sizes are one composition.
+
+**Plan the end of the page too**, although the drawings stop before it: every page ends with one named action and a way to reach the business behind it. No destination is known: ask once. When the owner has none or said not to ask, the end is built with the destination clearly marked as open, in both languages, and the hand over names it. Never an invented address, phone number or price to fill it, not even marked as a sample.
 
 ## 5. Draw both
 
@@ -70,6 +72,7 @@ Also set `style="font-size:200%"` on `<html>` once and picture at 320: no cut li
 ```
 Direction: <one sentence>
 Levers: type <..>; space <..>; colour <..>; motion <..>; illustration <..>
+End of the page: <the one action>; destination <where it leads and how to reach the business, or OPEN>
 A <name>: <composition>. Strong: <..>. Costs: <..>
 B <name>: <composition>. Strong: <..>. Costs: <..>
 Pictures: <paths: phone and laptop of A, B and today's page>
