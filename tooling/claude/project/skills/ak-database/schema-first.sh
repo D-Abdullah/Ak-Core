@@ -5,6 +5,13 @@
 # The two requests below are those of the sample. Put in the requests that write to the table that you change.
 set -euo pipefail
 
+# What the running stack really uses. From the skill ak-recovery, which every copy of the project has too.
+stack=.claude/skills/ak-recovery/stack.sh
+[ -f "$stack" ] || { echo "STOP: $stack is missing; run this from the root of the project" >&2; exit 1; }
+# shellcheck source=/dev/null
+. "$stack"
+
+# After stack.sh, so that its refusals say this too.
 die() {
   echo "STOP, do not start the new release: $*" >&2
   exit 1
@@ -13,9 +20,12 @@ die() {
 for service in api worker; do
   [ -n "$(docker compose ps -q --status running "$service")" ] || die "the old $service does not run, so nothing would be proven"
 done
+# After a recovery the API works on another database than the usual one. Without the same POSTGRES_DB and QUEUE_PREFIX in
+# this shell, `migrate` would change the wrong database, and the old release would prove nothing. Before any `run`.
+require_same_settings
 before="$(docker compose ps -q api worker)"
 # The address of the page of this project, from its running container. A port from the shell or the usual one may
-# belong to another project, which would then get the row and give the answer. (These lines are not tried yet.)
+# belong to another project, which would then get the row and give the answer.
 address="$(docker compose port web 8080)" || die "the page of this project does not run"
 [[ "$address" =~ ^127\.0\.0\.1:[1-9][0-9]*$ ]] || die "the page of this project is not on this machine only: '$address'"
 page="http://$address"

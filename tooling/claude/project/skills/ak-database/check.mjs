@@ -45,6 +45,12 @@ function problems(texts) {
       if (/dropdb|--volumes|down -v|\bDROP\b|\bTRUNCATE\b|\bDELETE FROM\b|DISABLE ROW LEVEL/i.test(block)) found.push(`${file}: a block deletes data or opens the wall`);
     }
   }
+  // The database of the running API is compared before the first command that can change one.
+  const lines = texts['schema-first.sh'].split('\n').filter((line) => !line.trimStart().startsWith('#'));
+  const compared = lines.indexOf('require_same_settings');
+  // A command that slipped into a comment is no command.
+  for (const word of MUST_SAY['schema-first.sh']) if (!lines.some((line) => line.includes(word))) found.push(`schema-first.sh no longer runs: ${word}`);
+  if (compared < 0 || compared > lines.findIndex((line) => line.includes('docker compose run'))) found.push('schema-first.sh: the settings of the running stack are not compared before the first run');
   return found;
 }
 
@@ -82,6 +88,8 @@ run('ak-database');
 const texts = Object.fromEntries(FILES.map((file) => [file, read(`${OWN}${file}`)]));
 const found = problems(texts);
 for (const path of Object.values(HERE)) if (!existsSync(new URL(path, repo))) found.push(`gone: ${path}`);
+// schema-first.sh takes the comparison from the neighbour skill.
+if (!read('tooling/claude/project/skills/ak-recovery/stack.sh').includes('\nrequire_same_settings() {\n')) found.push('ak-recovery/stack.sh no longer has require_same_settings');
 const sources = Object.fromEntries(Object.entries(HOMES).map(([name, path]) => [name, read(path)]));
 for (const fact of untrue(sources)) found.push(`no longer true in the skeleton: ${fact}`);
 
@@ -92,6 +100,9 @@ const broken = {
   'a fill that writes over values': change('fill.sql', ' AND label_key IS NULL;', ';'),
   'a fill that takes any tenant': change('fill.sql', 'all_rows = 0 THEN', 'false THEN'),
   'a script that asks the usual port': change('schema-first.sh', '"$(docker compose port web 8080)"', '127.0.0.1:47810'),
+  'an address line that is only a comment': change('schema-first.sh', '\naddress=', ' address='),
+  'a script that does not compare the database': change('schema-first.sh', '\nrequire_same_settings\n', '\n'),
+  'a script that compares after the first run': change('schema-first.sh', '\nrequire_same_settings\n', '\ndocker compose run --rm --no-deps migrate\nrequire_same_settings\n'),
   'a hosted database without the owner': change('references/change-in-steps.md', 'Nothing here is done on a hosted database before the owner has said yes.', ''),
   'a restore that asks what is due': change('references/deletion.md', 'pings.remove({ id: In(deletedBefore', 'pings.remove({ ...due(before), id: In(deletedBefore'),
   'a deletion without the owner': change('references/deletion.md', 'always stops for the owner', 'is done at once'),

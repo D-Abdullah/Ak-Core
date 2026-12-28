@@ -37,7 +37,7 @@ Then let the release that still runs meet the new schema, before you replace it.
 bash scripts/app/schema-first.sh && docker compose up --build --wait
 ```
 
-The script runs the guard, then builds and runs only `migrate`, while the API and the worker stay the old ones. Then it asks the old release to write a row (201) and waits until its worker has finished it. It stops at the first thing that fails, and then the new release does not start.
+The script runs the guard, then builds and runs only `migrate`, while the API and the worker stay the old ones. Then it asks the old release to write a row (201) and waits until its worker has finished it. It stops at the first thing that fails, and then the new release does not start. After a recovery (`ak-recovery`), export the `POSTGRES_DB` and `QUEUE_PREFIX` of the running stack in this shell first: the script refuses without them, and `docker compose up` alone would go back to the old database.
 
 ## Between the releases: fill the old rows
 
@@ -137,4 +137,4 @@ WHERE relnamespace = 'public'::regnamespace AND relkind IN ('r', 'p') AND relnam
 
 ## Sources
 
-Read on 2026-12-28: <https://www.postgresql.org/docs/18/sql-altertable.html> (defaults without a rewrite, `NOT VALID`, locks), <https://www.postgresql.org/docs/18/ddl-rowsecurity.html> (`row_security`, owner), TypeORM 1.1.4, `apps/website/docs/migrations/`. The part about a table owner without superuser was tried on a second database of the local stack, with a role of its own, not with a hosted service. Written after these trials and not tried yet: in `fill.sql` the refusal of an empty, broken or unknown tenant and the limit to that tenant for a superuser; in `schema-first.sh` the address taken from the running page. Try both on a second database or a local stack before you trust them.
+Read on 2026-12-28: <https://www.postgresql.org/docs/18/sql-altertable.html> (defaults without a rewrite, `NOT VALID`, locks), <https://www.postgresql.org/docs/18/ddl-rowsecurity.html> (`row_security`, owner), TypeORM 1.1.4, `apps/website/docs/migrations/`. The part about a table owner without superuser was tried on a second database of the local stack, with a role of its own, not with a hosted service.
