@@ -46,6 +46,14 @@ const mayDo = async (table: string, right: string) => {
 
 const exists = async (user: string) => ((await owner.query('SELECT 1 FROM pg_roles WHERE rolname = $1', [user])) as unknown[]).length > 0;
 
+/** Gives the tables to an owner that is no superuser, as at a hosted database, and connects as that owner. */
+async function ownerWithoutSuperuser(): Promise<DataSource> {
+  await owner.query(`CREATE ROLE ${SPARE_OWNER.user} LOGIN CREATEROLE PASSWORD '${SPARE_OWNER.password}'`);
+  const tables = (await owner.query("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")) as { tablename: string }[];
+  for (const { tablename } of tables) await owner.query(`ALTER TABLE ${tablename} OWNER TO ${SPARE_OWNER.user}`);
+  return createMigrationSource(addressOf(SPARE_OWNER), ...MODULES).initialize();
+}
+
 let namesAreOurs = false;
 async function removeSpareUsers(): Promise<void> {
   if (!namesAreOurs) return;
@@ -173,13 +181,9 @@ describe('a database that exists already', () => {
   });
 
   it('is served by an owner that is no superuser, whom the rules bind too', async () => {
-    await owner.query(`CREATE ROLE ${SPARE_OWNER.user} LOGIN CREATEROLE PASSWORD '${SPARE_OWNER.password}'`);
-    const tables = (await owner.query("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")) as { tablename: string }[];
-    for (const { tablename } of tables) await owner.query(`ALTER TABLE ${tablename} OWNER TO ${SPARE_OWNER.user}`);
-    await as(() => addToOutbox(app.manager, 'test', {}));
-
-    const source = await createMigrationSource(addressOf(SPARE_OWNER), ...MODULES).initialize();
+    const source = await ownerWithoutSuperuser();
     try {
+      await as(() => addToOutbox(app.manager, 'test', {}));
       await setUpApplicationRole(source, SPARE, MODULES);
       await setUpApplicationRole(source, SPARE, MODULES);
       // A migration that changes rows is stopped and does not pass as a change of nothing.
@@ -189,6 +193,25 @@ describe('a database that exists already', () => {
       await expect(openForApplication(createDataSource(addressOf(SPARE_OWNER), ...MODULES))).rejects.toThrow('not bound by the row rules');
     } finally {
       await source.destroy();
+    }
+  });
+
+  it.each([
+    ['everybody may read', 'pg_stat_statements'],
+    ['the owner may not even read', 'pg_buffercache'],
+  ])('may have an extension with views that %s, and an own view open to everybody still stops', async (_, extension) => {
+    const source = await ownerWithoutSuperuser();
+    try {
+      await owner.query(`CREATE EXTENSION ${extension}`);
+      await setUpApplicationRole(source, SPARE, MODULES);
+      await (await openForApplication(createDataSource(addressOf(SPARE), ...MODULES))).destroy();
+
+      await owner.query(`CREATE VIEW all_events AS SELECT * FROM outbox_events; ALTER VIEW all_events OWNER TO ${SPARE_OWNER.user}`);
+      await source.query('GRANT SELECT ON all_events TO PUBLIC');
+      await expect(setUpApplicationRole(source, SPARE, MODULES)).rejects.toThrow('no module declares: SELECT on all_events.');
+    } finally {
+      await source.destroy();
+      await owner.query(`DROP VIEW IF EXISTS all_events; DROP EXTENSION IF EXISTS ${extension}`);
     }
   });
 });
@@ -236,15 +259,22 @@ describe('what is refused', () => {
     await expect(setUpApplicationRole(owner, testApplicationRole(), more({ rowRules: [stray] }))).rejects.toThrow('stray');
   });
 
-  it.each([
-    ['of the user', () => `ROLE ${SPARE.user}`, 'app.tenant_id'],
-    ['of the user in this database', (database: string) => `ROLE ${SPARE.user} IN DATABASE ${database}`, 'app.outbox_relay'],
-    ['of the database', (database: string) => `DATABASE ${database}`, 'app.outbox_relay'],
-  ])('a stored value %s that opens the wall from the start', async (_, place, name) => {
+  const PLACES = [
+    ['of the user', () => `ROLE ${SPARE.user}`],
+    ['of the user in this database', (database: string) => `ROLE ${SPARE.user} IN DATABASE ${database}`],
+    ['of the database', (database: string) => `DATABASE ${database}`],
+  ] as const;
+  const start = async () => (await openForApplication(createDataSource(addressOf(SPARE), ...MODULES))).destroy();
+
+  it.each(
+    PLACES.flatMap(([title, place]) => [
+      [title, place, 'app.tenant_id', OTHER] as const,
+      [title, place, 'app.outbox_relay', 'on'] as const,
+    ]),
+  )('a stored value %s that opens the wall from the start: $2', async (_, place, name, value) => {
     await setUpApplicationRole(owner, SPARE, MODULES);
     const target = place(new URL(url).pathname.slice(1));
-    const start = () => openForApplication(createDataSource(addressOf(SPARE), ...MODULES));
-    await owner.query(`ALTER ${target} SET ${name} = '${name === 'app.tenant_id' ? OTHER : 'on'}'`);
+    await owner.query(`ALTER ${target} SET ${name} = '${value}'`);
     try {
       await expect(setUpApplicationRole(owner, SPARE, MODULES)).rejects.toThrow(`ALTER ${target} RESET ${name}`);
       await expect(start()).rejects.toThrow(`ALTER ${target} RESET ${name}`);
@@ -252,7 +282,22 @@ describe('what is refused', () => {
       await owner.query(`ALTER ${target} RESET ${name}`);
     }
     await setUpApplicationRole(owner, SPARE, MODULES);
-    await (await start()).destroy();
+    await start();
+  });
+
+  it.each(PLACES)('no stored value %s that no row rule reads, until a rule reads it', async (_, place) => {
+    await setUpApplicationRole(owner, SPARE, MODULES);
+    const target = place(new URL(url).pathname.slice(1));
+    await owner.query(`ALTER ${target} SET app.settings.region = 'eu'`);
+    try {
+      await setUpApplicationRole(owner, SPARE, MODULES);
+      await start();
+      const using = "(current_setting('app.settings.region'::text, true) = 'eu'::text)";
+      const later: DatabaseParts = { entities: [], migrations: [], rights: {}, rowRules: [{ table: 'outbox_events', name: 'later_rule', command: 'SELECT', using }] };
+      await expect(setUpApplicationRole(owner, SPARE, [...MODULES, later])).rejects.toThrow(`ALTER ${target} RESET app.settings.region`);
+    } finally {
+      await owner.query(`ALTER ${target} RESET app.settings.region`);
+    }
   });
 
   it('a connection that brings the way of the relay with it', async () => {

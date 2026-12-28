@@ -87,8 +87,8 @@ The page takes its look from `design/ak-default/exports/`: style sheets, fonts a
 | `port is already allocated` | Another program has the port: set `WEB_PORT` |
 | The database refuses the password of the owner (`migrate` fails) | The volume keeps the first `POSTGRES_PASSWORD`: set that one again, or `docker compose down --volumes` (deletes the data) |
 | `is not bound by the row rules of the tenants` | The API or the worker got the login of the owner: give it the user of the application (see the two connections) |
-| `it starts with a stored value of app.…` | The user, the database or the server gives every new connection a tenant or the way of the relay. The message has the statement that takes it away |
-| `has rights that no module declares` | Everybody (`PUBLIC`) may use a table or a view, also one of an extension: take the right back with the statement of the message, or name a table in `rights` |
+| `it starts with a stored value of app.…` | The user, the database or the server gives every new connection a value that a row rule reads: a tenant (`app.tenant_id`) or the way of the relay (`app.outbox_relay`). The message has the statement that takes it away. Other stored `app.…` values may stay |
+| `has rights that no module declares` | Everybody (`PUBLIC`) may use a table or a view of the project: take the right back with the statement of the message, or name a table in `rights`. What an extension brought, such as the views of `pg_stat_statements`, is not looked at |
 | `permission denied for table` | The module does not name the table, or this right, in its `rights` |
 | `new row violates row-level security policy` | The row has another tenant than the work, or SQL ran outside `inTenant` |
 | `ERR_PNPM_OUTDATED_LOCKFILE` in a build | A `package.json` changed without the lockfile: `docker compose run --rm --user "$(id -u):$(id -g)" lock`, commit `pnpm-lock.yaml` |
