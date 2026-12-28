@@ -19,16 +19,23 @@ Is the web page on a phone enough? An app is worth it for push messages that mus
 
 Start in a folder of its own, after a yes. SDK 58 is React Native 0.88, React 19.3, Node 22.13 or later; it runs on Android 7 and iOS 16.4 or later, and an iOS build on your own machine needs macOS with Xcode 26.4.
 
+Create without installing, from an exact template version:
+
 ```bash
-npm create --yes expo-app@5.0.0 -- mobile --template default@58 --no-install
+npm create --yes expo-app@5.0.0 -- mobile --template expo-template-default@58.0.41 --no-install
+```
+
+Before any install, read the new `package.json`: take the `~` and `^` off every version, so that no entry is a range, and remove what the app does not need. Read its `AGENTS.md` too: the starter's file tells agents to run unpinned tools, install skills into the user account and send feedback; remove or rewrite it, the project's rules win. Then:
+
+```bash
 cd mobile && npm install
 npx --no-install expo customize tsconfig.json   # writes expo-env.d.ts; without it the type check fails on the CSS imports
 npx --no-install tsc --noEmit
 npm exec --yes expo-doctor@1.21.9
 ```
 
-- The starter brings its own `AGENTS.md`, which tells agents to run unpinned tools, install skills into the user account and send feedback. The project's rules win: remove or rewrite it before an agent works there.
-- Its versions use `~`: commit the lock file and pin exact versions. It was newer (React Native 0.88.2) than the kit's pin (0.88.1).
+- What still moves: the packages below the direct ones are chosen at this first install. Commit `package-lock.json`; every later install is `npm ci`. A package added later (`expo install`) comes with a range: pin it the same way.
+- This template had React Native 0.88.2, newer than the kit's pin (0.88.1).
 - To use the kit, copy `design/ak-default/platforms/expo/` sources and the theme so that the kit's relative import `../../../exports/expo/` still resolves, and set `allowImportingTsExtensions` in `tsconfig.json`.
 - Arabic and right-to-left: pass `lang`, and copy the start sequence in the comment of `AkThemeProvider` (one reload, guarded against a loop).
 - Secrets: anything in the bundle, `EXPO_PUBLIC_` variables too, is readable by everyone. A session token goes into `expo-secure-store` (not available on web).
@@ -66,6 +73,6 @@ Three parts: **main** has the machine, the **page** has nothing, **preload** han
 
 ## Tried, and not
 
-2026-12-28: the Expo commands above, a type check and an Android bundle with the kit in use; no phone, no simulator, no store, no iOS. Electron 45.8.2: the fuses flipped and read back; the logic of the example tested in Node with a stand-in. **The example was not run in Electron**, and nothing was packaged, signed or updated.
+2026-12-28: the Expo commands above with the versions pinned, then `npm ci`; with the starter before pinning, a type check and an Android bundle with the kit in use; no phone, no simulator, no store, no iOS. Electron 45.8.2: the fuses flipped and read back; the logic of the example tested in Node with a stand-in. **The example was not run in Electron**, and nothing was packaged, signed or updated.
 
 Sources, read 2026-12-28: <https://docs.expo.dev/versions/latest/>, <https://docs.expo.dev/guides/new-architecture/>, <https://docs.expo.dev/linking/overview/>, <https://docs.expo.dev/push-notifications/what-you-need-to-know/>, <https://docs.expo.dev/router/advanced/protected/>, <https://docs.expo.dev/guides/environment-variables/>, <https://reactnative.dev/docs/performance>, <https://www.electronjs.org/docs/latest/tutorial/security>, <https://www.electronjs.org/docs/latest/tutorial/fuses>, <https://www.electronjs.org/docs/latest/tutorial/code-signing>, <https://www.electronjs.org/docs/latest/api/auto-updater>, <https://www.electronjs.org/docs/latest/tutorial/electron-timelines>.

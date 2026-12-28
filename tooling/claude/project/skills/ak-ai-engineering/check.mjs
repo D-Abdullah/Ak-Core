@@ -16,4 +16,4 @@ for (const name of readdirSync(skeleton, { recursive: true })) {
 }
 for (const p of found) console.log(`FAILED ak-ai-engineering: ${p}`);
 if (found.length) process.exitCode = 1;
-else console.log('OK ak-ai-engineering: a copy still has no model SDK');
+else console.log('OK ak-ai-engineering: no package.json of the skeleton names @anthropic-ai/*, openai, @google/genai, ai or langchain*; other SDKs are not looked for');

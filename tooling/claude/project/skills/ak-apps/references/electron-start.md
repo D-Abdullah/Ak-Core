@@ -56,10 +56,16 @@ handle('note:load', () => readFile(noteFile(), 'utf8').catch((error) => {
   throw error;
 }));
 
+let saving = Promise.resolve(); // saves of the one file run one after the other, in their order
+
 handle('note:save', async (text) => {
   if (typeof text !== 'string' || text.length > 10_000) throw new Error('bad note');
-  await writeFile(`${noteFile()}.new`, text, 'utf8');
-  await rename(`${noteFile()}.new`, noteFile()); // a stopped write leaves the old note
+  const saved = saving.then(async () => {
+    await writeFile(`${noteFile()}.new`, text, 'utf8');
+    await rename(`${noteFile()}.new`, noteFile()); // a stopped write leaves the old note
+  });
+  saving = saved.catch(() => {}); // a failed save does not stop the next one
+  await saved;
 });
 
 app.on('web-contents-created', (_event, contents) => {
@@ -67,7 +73,9 @@ app.on('web-contents-created', (_event, contents) => {
     if (!address.startsWith(`${ORIGIN}/`)) event.preventDefault();
   });
   contents.setWindowOpenHandler(({ url }) => {
-    if (URL.canParse(url) && OUTSIDE.has(new URL(url).origin)) shell.openExternal(url).catch(() => {});
+    const address = URL.canParse(url) ? new URL(url) : null;
+    // the protocol too: a blob: address has the origin of the https site that made it
+    if (address?.protocol === 'https:' && OUTSIDE.has(address.origin)) shell.openExternal(address.href).catch(() => {});
     return { action: 'deny' };
   });
 });

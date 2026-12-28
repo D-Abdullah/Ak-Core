@@ -18,8 +18,10 @@ for (const folder of ['tooling/copy/tree/apps/mobile', 'tooling/copy/tree/libs/u
 }
 if (has('tooling/copy/skeleton/apps/mobile') || has('tooling/copy/tree/apps/desktop')) found.push('a copy now has an app project');
 const kit = read('design/ak-default/platforms/expo/src/index.ts');
-const names = [...kit.matchAll(/\bAk[A-Za-z]+\b(?=[^;]*} from)/g)].map((m) => m[0]).filter((n) => /^Ak(Button|TextField|Switch|Checkbox|ThemeProvider|Dialog|Sheet|Menu|Toast)/.test(n));
-if (names.sort().join() !== 'AkButton,AkCheckbox,AkSwitch,AkTextField,AkThemeProvider') found.push(`the Expo kit holds other parts: ${names.join(', ')}`);
+// The whole list of exports: a part that is added or removed changes what the skill may say.
+const EXPORTS = ['AkBrand', 'AkButton', 'AkCheckbox', 'AkSwitch', 'AkTextField', 'AkTheme', 'AkThemeProvider', 'controlBorderWidth', 'textStyle', 'useAkTheme'];
+const names = [...kit.matchAll(/export\s*\{([^}]*)\}/g)].flatMap((m) => m[1].split(',')).map((n) => n.trim().replace(/^type\s+/, '')).filter(Boolean).sort();
+if (names.join() !== EXPORTS.join() || /export\s*(\*|default|const|function|class)/.test(kit)) found.push(`the Expo kit exports other things: ${names.join(', ')}`);
 for (const card of ['TabBar', 'BottomSheet', 'ActionSheet', 'SafeAreaScaffold', 'PermissionPriming', 'TemplateAppHome', 'TemplateAppStates']) {
   if (!has(`design/ak-default/components/${card}/preview.html`)) found.push(`no preview of the card ${card}`);
 }
