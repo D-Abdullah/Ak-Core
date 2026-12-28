@@ -2,7 +2,8 @@
 //
 // Old version: the origin note of the project names the commit and the day of the copy. That commit is read from the Git
 // history of this checkout into a temporary folder, and its own copy tool works the copy out again. The commit must be
-// in the history of HEAD, because its code runs. New version: what the copy tool of this checkout makes.
+// in the history of HEAD, because its code runs, and a release with the version that the note names, because an edited
+// note would hide the update. New version: what the copy tool of this checkout makes.
 //
 // The note stays the only memory. After an update it names the new commit. A file that still needs a person (a conflict,
 // a protected file, a file that AK-Core removed) is listed there with the commit that it stands on, so that the next run
@@ -81,8 +82,10 @@ function write(project, rel, file, expected) {
   const old = now.mode ?? 0o644;
   const mode = file.executable ? old | ((old & 0o444) >> 2) : project.modes ? old & ~0o111 : old;
   fs.mkdirSync(path.dirname(target), { recursive: true });
+  // Outside the try: when this name is taken, the file there is not ours to delete.
+  fs.closeSync(fs.openSync(temp, 'wx'));
   try {
-    fs.writeFileSync(temp, file.data, { flag: 'wx' });
+    fs.writeFileSync(temp, file.data);
     fs.chmodSync(temp, mode);
     fs.renameSync(temp, target);
   } catch (e) { fs.rmSync(temp, { force: true }); throw e; }
@@ -144,6 +147,22 @@ function noteText(note, commit, version, open) {
 
 // ---- the versions of AK-Core
 
+const RELEASE = /^ak-(core|default)-v\d+\.\d+\.\d+$/;
+const isRelease = (commit) => git(SOURCE, 'tag', '--points-at', commit).out.split('\n').some((tag) => RELEASE.test(tag));
+
+/** Stops unless a commit of the note can be true: in our history, a release (or this checkout), with that version. */
+function checkOrigin(commit, head, version) {
+  const known = git(SOURCE, 'cat-file', '-e', `${commit}^{commit}`).status === 0;
+  if (!known || git(SOURCE, 'merge-base', '--is-ancestor', commit, 'HEAD').status !== 0) {
+    throw new Stop(`The project was copied from AK-Core commit ${commit}, which is not in the history of this checkout. Fetch the whole history and check out the newer release, then run again.`);
+  }
+  if (commit !== head && !isRelease(commit)) throw new Stop(`${NOTE} names AK-Core commit ${commit}, which has no release tag here. If the tags are missing in this checkout, fetch them. If the line was edited, bring it back from the Git history of the project.`);
+  if (version === undefined) return;
+  const file = git(SOURCE, 'show', `${commit}:VERSION`);
+  const real = file.status === 0 ? file.out.trim() : 'not numbered';
+  if (version !== real) throw edited(`names version ${show(version)}, but AK-Core had version ${show(real)} at commit ${commit}, so the line was edited`);
+}
+
 function checkedPlan(targets) {
   for (const rel of targets.keys()) {
     if (/[\0-\x1f\\`]/.test(rel) || path.posix.isAbsolute(rel) || rel.split('/').some((p) => ['', '.', '..', '.git'].includes(fold(p)))) throw new Stop(`AK-Core names a path that must not be written: ${show(rel)}`);
@@ -153,10 +172,6 @@ function checkedPlan(targets) {
 
 /** The copy as AK-Core made it at an older commit, worked out by the copy tool of that commit. */
 async function planAt(commit, date) {
-  const known = git(SOURCE, 'cat-file', '-e', `${commit}^{commit}`).status === 0;
-  if (!known || git(SOURCE, 'merge-base', '--is-ancestor', commit, 'HEAD').status !== 0) {
-    throw new Stop(`The project was copied from AK-Core commit ${commit}, which is not in the history of this checkout. Fetch the whole history and check out the newer release, then run again.`);
-  }
   const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ak-update-')));
   try {
     for (const args of [['clone', '-q', '--shared', '--no-checkout', SOURCE, temp], ['-C', temp, 'checkout', '-q', '--detach', commit]]) {
@@ -196,10 +211,19 @@ export function mergeJson(was, ours, theirs, clashes, at = '') {
 function mergeSettings(was, ours, theirs) {
   const parse = (file) => (file ? JSON.parse(file.data.toString('utf8')) : undefined);
   let mine;
-  try { mine = parse(theirs); } catch { return { clashes: ['the file is not valid JSON, so nothing can be joined'] }; }
+  try { mine = parse(theirs); } catch { return { clashes: ['the file is not valid JSON, so nothing can be joined'], rules: [] }; }
   const clashes = [];
-  const merged = mergeJson(parse(was), parse(ours), mine, clashes);
-  return { clashes, file: isDeepStrictEqual(merged, mine) ? undefined : { data: Buffer.from(`${JSON.stringify(merged, null, 2)}\n`), executable: theirs.executable } };
+  let merged = mergeJson(parse(was), parse(ours), mine, clashes);
+  // A rule that forbids or asks never goes away in silence: it stays in the project, and the report names it.
+  const rules = [];
+  for (const name of ['deny', 'ask']) {
+    const [before, after] = [mine, merged].map((s) => (Array.isArray(s?.permissions?.[name]) ? s.permissions[name] : []));
+    const lost = before.filter((e) => !after.includes(e));
+    if (!lost.length) continue;
+    rules.push(...lost.map((e) => `${name}: ${e}`));
+    merged = { ...merged, permissions: { ...merged.permissions, [name]: [...before, ...after.filter((e) => !before.includes(e))] } };
+  }
+  return { clashes, rules, file: isDeepStrictEqual(merged, mine) ? undefined : { data: Buffer.from(`${JSON.stringify(merged, null, 2)}\n`), executable: theirs.executable } };
 }
 
 /** The rules of the guard of the copy, and those that the project has added to its own guard. */
@@ -221,6 +245,9 @@ export async function inspect(folder, { restore = [], settled = [] } = {}) {
   let root;
   try { root = fs.realpathSync(folder); } catch { throw new Stop(`There is no folder ${show(folder)}.`); }
   if (!fs.statSync(root).isDirectory()) throw new Stop(`${show(folder)} is not a folder.`);
+  let temp;
+  try { temp = fs.realpathSync(os.tmpdir()); } catch { throw new Stop(`There is no folder for temporary files at ${show(os.tmpdir())}. Set TMPDIR to one outside the project.`); }
+  if (`${temp}${path.sep}`.startsWith(`${root}${path.sep}`)) throw new Stop(`The folder for temporary files, ${show(temp)}, is inside the project. Set TMPDIR to one outside of it.`);
   const dirs = new Map();
   const noteFile = lookup(root, NOTE, dirs);
   if (noteFile.kind !== 'file') throw new Stop(`${NOTE} is missing in the project${noteFile.why ? ` (${noteFile.why})` : ''}. It says which AK-Core the project was copied from. Give the folder of a project that was made with the copy tool, or bring the note back from its Git history.`);
@@ -229,6 +256,8 @@ export async function inspect(folder, { restore = [], settled = [] } = {}) {
   const dirty = git(SOURCE, 'status', '--porcelain');
   if (dirty.status !== 0 || dirty.out) throw new Stop(`This checkout of AK-Core has changes that are not committed, or is no Git checkout: ${show(SOURCE)}. Use a clean checkout of the release. ${dirty.err}`.trim());
   const head = git(SOURCE, 'rev-parse', 'HEAD').out.trim();
+  checkOrigin(note.commit, head, note.version);
+  for (const commit of note.open.values()) checkOrigin(commit, head);
   const next = checkedPlan(planCopy(SOURCE, path.join(SOURCE, 'tooling/copy/manifest.json'), note.date).targets);
   const plans = new Map([[head, next]]);
   for (const commit of new Set([note.commit, ...note.open.values()])) if (!plans.has(commit)) plans.set(commit, await planAt(commit, note.date));
@@ -236,13 +265,15 @@ export async function inspect(folder, { restore = [], settled = [] } = {}) {
   for (const [rel, commit] of note.open) if (!next.has(rel) && !main.has(rel) && !plans.get(commit).has(rel)) throw edited(`names ${show(rel)} as open, which never came from AK-Core`);
   const version = readNote(next.get(NOTE).data.toString('utf8')).version;
 
-  const tracked = git(root, 'ls-files', '--error-unmatch', '--', NOTE);
-  const project = { root, note, inGit: tracked.status === 0, gitError: tracked.err };
+  const index = git(root, 'ls-files', '-z');
+  const tracked = new Set(index.out.split('\0'));
+  const project = { root, note, inGit: tracked.has(NOTE), gitError: index.err };
   project.modes = !project.inGit || git(root, 'config', '--type=bool', 'core.fileMode').out.trim() !== 'false';
   const same = (a, b) => Boolean(a && b) && idOf(a, project.modes) === idOf(b, project.modes);
   const isProtected = protectedBy(next.get(GUARD), lookup(root, GUARD, dirs));
+  if (isProtected(NOTE)) throw new Stop(`A rule in ${GUARD} of the project protects ${NOTE}, and an update has to write it. A person takes that rule out for the update and puts it back afterwards.`);
 
-  const r = { project, head, version, next, update: [], add: [], same: 0, kept: [], conflicts: [], missing: [], removed: [], block: [], open: new Map() };
+  const r = { project, head, release: isRelease(head), version, next, rules: [], update: [], add: [], same: 0, kept: [], conflicts: [], missing: [], removed: [], block: [], open: new Map() };
   const paths = new Set([...main.keys(), ...next.keys(), ...note.open.keys()]);
   paths.delete(NOTE);
   const wanted = new Set(restore);
@@ -262,19 +293,25 @@ export async function inspect(folder, { restore = [], settled = [] } = {}) {
     };
     const put = (list, file = ours, reopen = true) => {
       if (!guarded) { list.push([rel, file, idOf(now, project.modes)]); return; }
-      r.block.push({ rel, file, now: idOf(now, project.modes), then: idOf(file, project.modes) });
+      r.block.push({ rel, file, old: now, joined: file !== ours, now: idOf(now, project.modes), then: idOf(file, project.modes) });
       if (reopen) stays();
     };
 
     if (now.kind === 'none') {
       if (!ours) continue;
-      if (!was) put(r.add);
+      // Without this a file that a sparse checkout hides would be taken for one that the project does not have.
+      if (tracked.has(rel) && (wanted.delete(rel) || !same(was, ours))) conflict('Git holds a file of yours here that is not on disk (a sparse checkout, or a removal that is not committed), so it cannot be compared');
+      else if (!was) put(r.add);
       else if (wanted.delete(rel)) put(r.add, ours, false);
       else r.missing.push({ rel, was });
       continue;
     }
     const untouched = now.kind === 'file' && [was, main.get(rel)].some((v) => same(now, v));
-    if (now.kind === 'file' && same(now, ours)) r.same++;
+    if (now.kind === 'file' && same(now, ours)) {
+      r.same++;
+      // Brought back by a run that stopped before the note was written: the same command must be able to finish.
+      if (wanted.has(rel) && project.inGit && git(root, 'cat-file', '-e', `HEAD:./${rel}`).status !== 0) wanted.delete(rel);
+    }
     else if (!ours) {
       if (now.kind !== 'file' || closed.delete(rel)) continue;
       r.removed.push({ rel, untouched });
@@ -283,7 +320,8 @@ export async function inspect(folder, { restore = [], settled = [] } = {}) {
     else if (was && same(was, ours)) r.kept.push(rel);
     else if (now.kind === 'blocked') conflict(was ? `${now.why}, and AK-Core has a new version` : `AK-Core brings a new file, but ${now.why}`);
     else if (rel === SETTINGS) {
-      const { clashes, file } = mergeSettings(was, ours, now);
+      const { clashes, rules, file } = mergeSettings(was, ours, now);
+      r.rules = rules;
       if (file) put(r.update, file);
       if (clashes.length) {
         if (file && closed.has(rel)) throw new Stop(`${rel}: run the owner block first, then name the file with --settled.`);
@@ -312,7 +350,7 @@ export async function inspect(folder, { restore = [], settled = [] } = {}) {
   const text = noteText(note, head, version, r.open);
   r.noteWrite = text === note.text ? undefined : [NOTE, { data: Buffer.from(text), executable: noteFile.executable }, idOf(noteFile, project.modes)];
   r.writes = [...r.update, ...r.add, ...(r.noteWrite ? [r.noteWrite] : [])];
-  r.uncommitted = project.inGit ? uncommitted(root, r.writes.map(([rel]) => rel)) : [];
+  r.uncommitted = project.inGit ? uncommitted(root, r.writes, tracked) : [];
   r.notWritable = notWritable(root, r.writes.map(([rel]) => rel));
   return r;
 }
@@ -351,13 +389,13 @@ function hasBullmq5(file) {
   } catch { return false; }
 }
 
-/** The files among `rels` that Git does not hold as they are now. */
-function uncommitted(root, rels) {
+/** The files to be written that stand on disk and that Git does not hold as they are now, ignored ones included. */
+function uncommitted(root, writes, tracked) {
   const prefix = git(root, 'rev-parse', '--show-prefix').out.replace(/\n$/, '');
   const r = git(root, 'status', '--porcelain=v1', '-z', '--untracked-files=all', '--no-renames', '--', '.');
   if (r.status !== 0) throw new Stop(`Git cannot say what is not committed in the project: ${r.err}`);
   const changed = new Set(r.out.split('\0').filter(Boolean).map((l) => l.slice(3 + prefix.length)));
-  return rels.filter((rel) => changed.has(rel));
+  return writes.filter(([rel, , now]) => changed.has(rel) || (now !== null && !tracked.has(rel))).map(([rel]) => rel);
 }
 
 // ---- the owner block
@@ -395,22 +433,20 @@ export async function runOwnerBlock({ project: folder, commit, restore, files })
     if (writes.includes(undefined)) return fail('The plan for these files is no longer the same. Run update-copy.mjs again and take the new block.');
     // The settings name the hooks, so they come after them.
     writes.sort(([a], [b]) => (a === SETTINGS) - (b === SETTINGS));
-    const locked = notWritable(folder, [...writes.map(([rel]) => rel), `${BACKUPS}/x`]);
+    const locked = notWritable(folder, [...writes.map(([rel]) => rel), NOTE, `${BACKUPS}/x`]);
     if (locked.length) return fail(`No right to write in ${locked.map(show).join(', ')}.`);
 
-    const old = left.filter((f) => f.at.kind === 'file');
-    if (old.length) {
-      const probe = lookup(folder, `${BACKUPS}/before-update`);
-      if (probe.kind === 'blocked') return fail(`No place for the backup: ${probe.why}.`);
-      fs.mkdirSync(path.join(folder, BACKUPS), { recursive: true });
-      const backup = fs.mkdtempSync(path.join(folder, BACKUPS, 'before-update-'));
-      for (const f of old) {
-        const to = path.join(backup, f.path);
-        fs.mkdirSync(path.dirname(to), { recursive: true });
-        fs.writeFileSync(to, f.at.data, { flag: 'wx', mode: f.at.mode });
-      }
-      console.log(`Backup of ${old.length} file(s): ${show(backup)}`);
+    const old = [...left.filter((f) => f.at.kind === 'file'), { path: NOTE, at: lookup(folder, NOTE) }];
+    const probe = lookup(folder, `${BACKUPS}/before-update`);
+    if (probe.kind === 'blocked') return fail(`No place for the backup: ${probe.why}.`);
+    fs.mkdirSync(path.join(folder, BACKUPS), { recursive: true });
+    const backup = fs.mkdtempSync(path.join(folder, BACKUPS, 'before-update-'));
+    for (const f of old) {
+      const to = path.join(backup, f.path);
+      fs.mkdirSync(path.dirname(to), { recursive: true });
+      fs.writeFileSync(to, f.at.data, { flag: 'wx', mode: f.at.mode });
     }
+    console.log(`Backup of ${old.length} file(s): ${show(backup)}`);
     const done = writeAll(r.project, writes);
     for (const rel of done.written) console.log(`written: ${show(rel)}`);
     if (done.error) {
@@ -426,6 +462,7 @@ export async function runOwnerBlock({ project: folder, commit, restore, files })
     if (text !== from.text) {
       const last = writeAll(r.project, [[NOTE, { data: Buffer.from(text), executable: note.executable }, idOf(note, modes)]]);
       if (last.error) { console.error(`The files are written, but not the note: ${last.error}. update-copy.mjs --apply corrects it.`); return 1; }
+      console.log(`written: ${NOTE} (these files are off its list of open files)`);
     }
     console.log(`Done: ${done.written.length} protected file(s) written. Look at them with \`git diff\`, then commit.`);
     return 0;

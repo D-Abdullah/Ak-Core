@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Brings a project that was copied from AK-Core to the version of this checkout, and keeps every line of its own work.
-// Usage: node tooling/update-copy/update-copy.mjs --project <folder> [--apply] [--restore <file>]... [--settled <file>]...
+// Usage: node tooling/update-copy/update-copy.mjs --project <folder> [--apply] [--restore <file>]... [--settled <file>]... [--full]
 //   (nothing)   shows what would happen and writes nothing in the project
 //   --apply     writes the files that the project never changed, the new files, and the commit in the origin note
 //   --restore   brings back this one file, which the project has removed (path as in the report)
 //   --settled   you have joined this file by hand, or a file that AK-Core removed is dealt with: do not name it again
+//   --full      shows the whole difference of each protected file, not only its first lines
 // Run it from a clean checkout of AK-Core at the release tag, with its whole Git history. The project may be the root
 // or a folder of a repository. Each file is compared three ways: as AK-Core made it for the copy (the commit and the day
 // stand in ai/CHANGES-FROM-AK-CORE.md of the project), as this checkout makes it, and as it is in the project.
@@ -14,6 +15,17 @@
 // prints one block that the owner runs; it makes a backup, joins .claude/settings.json and may run twice.
 // --apply needs the project in Git, with the files it would write committed: the last commit is the way back.
 // If a write fails in the middle it names what was written and what was not; a second run does the rest.
+// Known gaps:
+//   - It does not join lines. A file with work of both sides (often AGENTS.md) is a conflict for a person.
+//   - A file that the project moved gets no new version; one that was moved and then changed shows as removed.
+//   - Files that belong together can split: the changed package.json of the project stays on bullmq 5, while the file
+//     beside it is updated for bullmq 6. Solve the conflicts before you install.
+//   - A note that names another real release with the right version of that release is believed. Two releases with the
+//     same text in VERSION cannot be told apart. A copy made between two releases is refused.
+//   - Settings that the project never changed follow AK-Core whole, also where AK-Core took a rule out. In settings that
+//     the project changed, every deny and ask rule stays and is named.
+//   - A process that is killed can leave a file .ak-update-<number> behind; it may be deleted.
+//   - The owner block needs bash or zsh. Not tried on macOS and Windows.
 // Exit codes: 0 = clean; 1 = conflicts are left, or a write failed; 2 = usage, or refused and nothing written.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -24,6 +36,7 @@ import { parseArgs } from 'node:util';
 import { help, stop } from '../waves/lib.mjs';
 import { inspect, NOTE, ownerBlock, SETTINGS, show, SOURCE, Stop, writeAll } from './lib.mjs';
 
+const FIRST_LINES = 40;
 const word = (text) => (/^[\w@.+/-]+$/.test(text) ? text : `'${text.replaceAll("'", "'\\''")}'`);
 const files = (n) => `${n} file${n === 1 ? '' : 's'}`;
 const list = (rels, most = 30) => [...rels.slice(0, most).map((r) => `  ${show(r)}`), ...(rels.length > most ? [`  ... and ${rels.length - most} more`] : [])];
@@ -57,6 +70,7 @@ function report(r, opts, applied) {
   const writes = r.update.length + r.add.length;
   const need = r.conflicts.length ? `${files(r.conflicts.length)} need${r.conflicts.length === 1 ? 's' : ''} your decision` : 'no conflict';
   const owner = r.block.length ? `, ${files(r.block.length)} wait${r.block.length === 1 ? 's' : ''} for the owner block` : '';
+  if (!r.release) say('THIS CHECKOUT IS NOT A RELEASE. Use it only for a trial: a later update refuses a project whose note names a commit without a release tag.', '');
   if (applied) say(r.writes.length ? `Updated: ${files(writes)} written, ${need}${owner}.` : `Nothing to write: ${need}${owner}.`);
   else say(`Nothing was written. ${files(writes)} can be updated, ${need}${owner}.`);
   say(`From AK-Core ${r.project.note.version} (${r.project.note.commit.slice(0, 8)}) to ${r.version} (${r.head.slice(0, 8)}). Project: ${show(r.project.root)}`, '');
@@ -79,7 +93,13 @@ function report(r, opts, applied) {
     say('', 'CONFLICTS. Your files are as they were. For each one, take over by hand what you want of the difference below:');
     for (const c of r.conflicts) say(`  ${show(c.rel)}`, `      ${c.why}`);
     say('Do it before you install or start the project: files that were updated may need the new version of these.');
-    say('When a file is done, commit it and tell the script, so that it is not named again:', `  ${again('--apply', ...r.conflicts.map((c) => `--settled ${word(c.rel)}`))}`);
+    // Never one command for all: run as it is printed, it would close conflicts that nobody has looked at.
+    const next = r.conflicts.find((c) => c.rel !== SETTINGS) ?? r.conflicts[0];
+    const waits = r.block.some((b) => b.rel === SETTINGS) && r.conflicts.some((c) => c.rel === SETTINGS);
+    if (!applied) say('After --apply the report says how to close a conflict that you have solved.');
+    else if (waits && next.rel === SETTINGS) say(`Run the owner block before you settle ${SETTINGS}. Then run this script with --apply again; it prints the command.`);
+    else say('When one file is done, commit it and name that one file, so that it is not listed again. For example:', `  ${again('--apply', `--settled ${word(next.rel)}`)}`,
+      ...(r.conflicts.some((c) => c.rel === SETTINGS) && next.rel !== SETTINGS ? [`Settle ${SETTINGS} last${waits ? ', and only after the owner block' : ''}.`] : []));
   }
   if (r.missing.length) {
     say('', 'REMOVED OR MOVED BY YOU. They stay as you left them:', ...list(r.missing.map((m) => m.rel)));
@@ -91,12 +111,21 @@ function report(r, opts, applied) {
     ...list(r.removed.map((m) => m.rel)));
   if (r.loud) say('', `Until ${r.block.some((b) => b.rel === SETTINGS) ? 'the owner block has run' : `the conflict in ${SETTINGS} is solved`}, all ${r.skills} skills show in full in the project.`);
 
-  if (!applied && r.project.inGit && r.uncommitted.length) say('', 'NOT COMMITTED. --apply refuses until these are committed:', ...list(r.uncommitted));
+  if (!applied && r.project.inGit && r.uncommitted.length) say('', 'NOT COMMITTED, or ignored by Git. --apply refuses until Git holds these as they are:', ...list(r.uncommitted));
   if (!applied && !r.project.inGit) say('', 'NOT IN GIT. --apply refuses, because there would be no way back. Commit the project to Git first.');
 
+  if (r.rules.length) say('', `RULES THAT AK-CORE NO LONGER HAS. They stay in your ${SETTINGS}. Take them out by hand if you do not want them:`, ...r.rules.map((e) => `  ${show(e)}`));
+
   if (r.block.length) {
-    say('', 'OWNER BLOCK. These files are protected, so a person runs this in a terminal, as it stands. It makes a backup first and can be run twice:',
-      ...r.block.map((b) => `  ${show(b.rel)}: ${b.now === null ? 'new' : b.rel === SETTINGS ? 'joined, your own entries stay' : 'updated, you never changed it'}`), '', ownerBlock(r, opts.restore));
+    say('', 'WHAT THE OWNER BLOCK CHANGES. Read it before you run the block:');
+    for (const b of r.block) {
+      const lines = difference(b.old.kind === 'file' ? b.old : { data: Buffer.alloc(0), executable: b.file.executable }, b.file);
+      say('', `${show(b.rel)}:`, ...(opts.full ? lines : lines.slice(0, FIRST_LINES)));
+      if (!opts.full && lines.length > FIRST_LINES) say(`  ... ${lines.length - FIRST_LINES} more lines. The whole difference: ${again('--full', ...opts.restore.map((f) => `--restore ${word(f)}`))}`);
+    }
+    say('', 'OWNER BLOCK. These files are protected, so a person runs this in a terminal, as it stands. It makes a backup first and can be run twice.',
+      `It also takes these files off the list of open files in ${NOTE}:`,
+      ...r.block.map((b) => `  ${show(b.rel)}: ${b.now === null ? 'new' : b.joined ? 'joined, your own entries stay' : 'updated, you never changed it'}`), '', ownerBlock(r, opts.restore));
   }
 
   if (applied && r.writes.length) say('', 'NEXT: look at the change with `git diff`, install, run the checks of the project, then commit.');
@@ -115,10 +144,10 @@ async function main() {
   let opts;
   try {
     const many = { type: 'string', multiple: true, default: [] };
-    opts = parseArgs({ options: { project: { type: 'string' }, apply: { type: 'boolean', default: false }, restore: many, settled: many, help: { type: 'boolean', short: 'h' } } }).values;
+    opts = parseArgs({ options: { project: { type: 'string' }, apply: { type: 'boolean', default: false }, restore: many, settled: many, full: { type: 'boolean', default: false }, help: { type: 'boolean', short: 'h' } } }).values;
   } catch (e) { stop(2, e.message); }
   if (opts.help) { help(import.meta.url); return 0; }
-  if (!opts.project) stop(2, 'usage: update-copy.mjs --project <folder> [--apply] [--restore <file>] [--settled <file>]');
+  if (!opts.project) stop(2, 'usage: update-copy.mjs --project <folder> [--apply] [--restore <file>] [--settled <file>] [--full]');
 
   const refuse = (...lines) => { console.error(['Nothing was written.', ...lines].join('\n')); return 2; };
   let r;
@@ -129,7 +158,7 @@ async function main() {
   }
   if (opts.apply && r.writes.length) {
     if (!r.project.inGit) return refuse(`The project is not committed to Git (${NOTE} is not tracked), so there would be no way back. Commit it, then run again.`, r.project.gitError);
-    if (r.uncommitted.length) return refuse(`${files(r.uncommitted.length)} of the update ${r.uncommitted.length === 1 ? 'has' : 'have'} changes that are not committed. Commit them, then run again:`, ...list(r.uncommitted));
+    if (r.uncommitted.length) return refuse(`${files(r.uncommitted.length)} of the update ${r.uncommitted.length === 1 ? 'is' : 'are'} not committed as on disk, or ignored by Git. Commit what is there, then run again:`, ...list(r.uncommitted));
     if (r.notWritable.length) return refuse('No right to write in:', ...list(r.notWritable));
     const done = writeAll(r.project, r.writes);
     if (done.error) {
