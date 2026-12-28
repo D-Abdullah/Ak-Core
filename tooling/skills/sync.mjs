@@ -4,8 +4,7 @@
 // --check reports drift and writes nothing. A target that was changed by hand is never overwritten or deleted
 // unless it is named with --overwrite. A file that this script does not know is never deleted.
 // What it wrote last stands in tooling/skills/sync-state.json; commit that file together with the copies.
-// A project copy starts with a state that records no file yet ("baseline": "copy"). Until the first run that writes,
-// a file without a record counts as written by the copy when both targets hold the same content.
+// A project copy gets its own state from make-copy.mjs, so its first run knows what the copy wrote.
 import { createHash } from 'node:crypto';
 import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -16,7 +15,7 @@ export const SOURCE = 'tooling/claude/project/skills';
 export const TARGETS = ['.claude/skills', '.agents/skills'];
 export const STATE = 'tooling/skills/sync-state.json';
 /** The plan hook runs this file and it is protected: only an owner patch changes it. */
-const PROTECTED = new Set(['.claude/skills/ak-plan/plan.mjs']);
+export const PROTECTED = new Set(['.claude/skills/ak-plan/plan.mjs']);
 
 /** The own check, the own tests and the sample plan stay with the source; `file` is "<skill>/<path>". */
 export const isSourceOnly = (file) => /^[^/]+\/(check\.mjs|[^/]*\.test\.mjs)$|^ak-plan\/sample-plan\.md$/.test(file);
@@ -89,11 +88,13 @@ function readState(root) {
   }
 }
 
+/** The text of the state file, in a stable order; make-copy.mjs writes the state of a new copy with it. */
+export const stateText = (state) => `${JSON.stringify(Object.fromEntries(Object.entries(state).sort(([a], [b]) => (a < b ? -1 : 1))), null, 2)}\n`;
+
 function writeState(root, state) {
   const why = blocked(root, STATE);
   if (why) throw new Error(`the state file cannot be written: ${why}`);
-  const sorted = Object.fromEntries(Object.entries(state).sort(([a], [b]) => (a < b ? -1 : 1)));
-  replace(join(root, STATE), `${JSON.stringify(sorted, null, 2)}\n`);
+  replace(join(root, STATE), stateText(state));
 }
 
 export function sync({ root = REPO, check = false, overwrite = [] } = {}) {
@@ -124,16 +125,12 @@ export function sync({ root = REPO, check = false, overwrite = [] } = {}) {
 /** Writes and deletes the targets, and fills `state`, `report` and `wanted`. */
 function update({ root, check, sources, before, state, report, wanted, forced }) {
   report.patch.push(...protectedFaults(root));
-  const read = (path) => (!blocked(root, path) && existsSync(join(root, path)) ? readFileSync(join(root, path)) : null);
 
   for (const file of sources) {
     if (isSourceOnly(file)) continue;
     const from = join(root, SOURCE, file);
     const data = readFileSync(from);
     const mode = statSync(from).mode & 0o777;
-    // Read before the first write: in a fresh copy, two equal targets were both written by the copy.
-    const [first, ...others] = TARGETS.map((t) => read(`${t}/${file}`));
-    const twins = before.baseline === 'copy' && Boolean(first) && others.every((o) => o?.equals(first));
     for (const target of TARGETS) {
       const path = `${target}/${file}`;
       wanted.add(path);
@@ -143,7 +140,7 @@ function update({ root, check, sources, before, state, report, wanted, forced })
       const to = join(root, path);
       const old = existsSync(to) ? readFileSync(to) : null;
       if (old?.equals(data) && (statSync(to).mode & 0o111) === (mode & 0o111)) { state[path] = hash(data); continue; }
-      const known = !old || old.equals(data) || before[path] === hash(old) || (twins && !before[path]);
+      const known = !old || old.equals(data) || before[path] === hash(old);
       if (!known && !forced.has(path)) {
         report.refused.push(`${path}: changed here, not by this script (move the change to the source, then --overwrite ${path})`);
         if (before[path]) state[path] = before[path];

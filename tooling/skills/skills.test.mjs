@@ -158,23 +158,6 @@ test('--overwrite with a path that no target uses is an error', () => {
   assert.equal(cli(root, '--overwrite', 'nothing.md').status, 1);
 });
 
-test('in a fresh copy, two equal targets may be renewed and a hand edit may not', () => {
-  const root = tree();
-  put(root, PLAN, 'new script\n');
-  sync({ root });
-  put(root, STATE, '{ "baseline": "copy" }\n');
-  put(root, `${SOURCE}/one/SKILL.md`, 'two\n');
-  put(root, `${SOURCE}/one/references/more.md`, 'newer\n');
-  put(root, '.claude/skills/one/references/more.md', 'by hand\n');
-  assert.equal(sync({ root, check: true }).drift.length, 2);
-  const report = sync({ root });
-  assert.equal(read(root, '.claude/skills/one/SKILL.md'), 'two\n');
-  assert.equal(read(root, '.agents/skills/one/SKILL.md'), 'two\n');
-  assert.equal(read(root, '.claude/skills/one/references/more.md'), 'by hand\n');
-  assert.equal(report.refused.length, 2);
-  assert.ok(!('baseline' in JSON.parse(read(root, STATE))));
-});
-
 const FOUR = [
   '# Part 3 — Workflow', '| 1 | `ak-step` | x |',
   '# Part 4 — Specialist', '| `entry-one` | x | P0 |', '| `parallax-and-scroll-storytelling` | x | P2 |',

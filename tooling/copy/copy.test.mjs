@@ -657,10 +657,10 @@ describe('check-copy and the repository of the owner', () => {
 describe('rehearse', () => {
   /** A made-up AK-Core that holds the tools themselves, because a rehearsal copies the tree that it stands in. */
   const root = source(({ manifest, put: p }) => {
-    for (const rel of ['copy/rehearse.mjs', 'copy/make-copy.mjs', 'copy/check-copy.mjs', 'copy/manifest.mjs', 'copy/snapshot.mjs', 'copy/edition/process-text.mjs', 'validators/check-references.mjs']) {
+    for (const rel of ['copy/rehearse.mjs', 'copy/make-copy.mjs', 'copy/check-copy.mjs', 'copy/manifest.mjs', 'copy/snapshot.mjs', 'copy/edition/process-text.mjs', 'validators/check-references.mjs', 'skills/sync.mjs']) {
       p(`tooling/${rel}`, fs.readFileSync(path.join(here, '..', rel)));
     }
-    manifest.leave.push({ paths: ['tooling/copy/', 'tooling/validators/'], reason: 'tools' });
+    manifest.leave.push({ paths: ['tooling/copy/', 'tooling/validators/', 'tooling/skills/'], reason: 'tools' });
     p('tooling/copy/manifest.json', JSON.stringify(manifest));
   });
   const rehearse = (folder, more = {}) => spawnSync(process.execPath, [path.join(root, 'tooling/copy/rehearse.mjs'), folder], { encoding: 'utf8', env: { ...env, ...more } });
@@ -755,26 +755,67 @@ describe('the licence notice of AK-Core in a copy', () => {
 });
 
 // The real manifest of AK-Core: the files of the skills and of their sync tool, written as a copy gets them.
-test('a project can renew both copies of its skills with the sync tool that it gets', () => {
-  const { targets } = planCopy(path.resolve(here, '../..'), path.join(here, 'manifest.json'));
+let planned;
+function skillsOfCopy() {
+  planned ??= planCopy(path.resolve(here, '../..'), path.join(here, 'manifest.json')).targets;
   const folder = temp();
   const wanted = ['.claude/skills/', '.agents/skills/', 'tooling/claude/project/skills/', 'tooling/skills/'];
-  for (const [rel, file] of targets) if (wanted.some((w) => rel.startsWith(w))) put(folder, rel, file.data, file.executable ? 0o755 : 0o644);
-  assert.deepEqual([...targets.keys()].filter((t) => t.startsWith('tooling/skills/')).sort(), ['tooling/skills/sync-state.json', 'tooling/skills/sync.mjs']);
-  assert.match(targets.get('.agents/skills/README.md').data.toString('utf8'), /node tooling\/skills\/sync\.mjs/);
+  for (const [rel, file] of planned) if (wanted.some((w) => rel.startsWith(w))) put(folder, rel, file.data, file.executable ? 0o755 : 0o644);
   const sync = (...args) => spawnSync(process.execPath, [path.join(folder, 'tooling/skills/sync.mjs'), ...args], { encoding: 'utf8', env });
+  const read = (rel) => fs.readFileSync(path.join(folder, rel), 'utf8');
+  return { folder, sync, read, targets: planned };
+}
+const BOTH = ['.claude', '.agents'];
 
-  let r = sync('--check');
-  assert.equal(r.status, 0, r.stdout + r.stderr);
-  const source = 'tooling/claude/project/skills/ak-art-direction/SKILL.md';
-  const changed = `${fs.readFileSync(path.join(folder, source), 'utf8')}\nOne more line.\n`;
-  put(folder, source, changed);
-  r = sync('--check');
-  assert.equal(r.status, 1, r.stdout);
-  r = sync();
-  assert.equal(r.status, 0, r.stdout + r.stderr);
-  for (const agent of ['.claude', '.agents']) assert.equal(fs.readFileSync(path.join(folder, agent, 'skills/ak-art-direction/SKILL.md'), 'utf8'), changed);
-  assert.equal(sync('--check').status, 0);
+describe('the skills of a fresh copy', () => {
+  test('can be renewed in both targets with the sync tool that the copy gets', () => {
+    const { folder, sync, read, targets } = skillsOfCopy();
+    assert.deepEqual([...targets.keys()].filter((t) => t.startsWith('tooling/skills/')).sort(), ['tooling/skills/sync-state.json', 'tooling/skills/sync.mjs']);
+    assert.match(targets.get('.agents/skills/README.md').data.toString('utf8'), /node tooling\/skills\/sync\.mjs/);
+    let r = sync('--check');
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    const source = 'tooling/claude/project/skills/ak-art-direction/SKILL.md';
+    const changed = `${read(source)}\nOne more line.\n`;
+    put(folder, source, changed);
+    r = sync('--check');
+    assert.equal(r.status, 1, r.stdout);
+    r = sync();
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    for (const agent of BOTH) assert.equal(read(`${agent}/skills/ak-art-direction/SKILL.md`), changed);
+    assert.equal(sync('--check').status, 0);
+  });
+
+  test('come with the state that sync.mjs itself would write, so nothing drifts and nothing changes', () => {
+    const { sync, read } = skillsOfCopy();
+    const state = read('tooling/skills/sync-state.json');
+    const check = sync('--check');
+    assert.equal(check.status, 0, check.stdout);
+    assert.match(check.stdout, /0 drift, 0 refused/);
+    assert.equal(sync().status, 0);
+    assert.equal(read('tooling/skills/sync-state.json'), state);
+    const again = planCopy(path.resolve(here, '../..'), path.join(here, 'manifest.json')).targets;
+    assert.equal(again.get('tooling/skills/sync-state.json').data.toString('utf8'), state);
+  });
+
+  test('keep the same hand edit of both targets, made before the first run', () => {
+    const { folder, sync, read } = skillsOfCopy();
+    const files = BOTH.map((agent) => `${agent}/skills/ak-debug/SKILL.md`);
+    for (const rel of files) put(folder, rel, 'by hand\n');
+    const r = sync();
+    assert.equal(r.status, 1, r.stdout);
+    for (const rel of files) {
+      assert.match(r.stdout, new RegExp(`REFUSED ${rel.replaceAll('.', '\\.')}: changed here`));
+      assert.equal(read(rel), 'by hand\n');
+    }
+  });
+
+  test('lose a file in both targets when its source is deleted before the first run', () => {
+    const { folder, sync } = skillsOfCopy();
+    fs.rmSync(path.join(folder, 'tooling/claude/project/skills/ak-copy-ar-en/faults.md'));
+    const r = sync();
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    for (const agent of BOTH) assert.ok(!fs.existsSync(path.join(folder, agent, 'skills/ak-copy-ar-en/faults.md')), agent);
+  });
 });
 
 test('the checksum list is in the byte order of the paths, as ds-checksums.sh writes it', () => {
