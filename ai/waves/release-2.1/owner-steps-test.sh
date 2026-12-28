@@ -42,22 +42,26 @@ if [[ "${1:-}" == --mutate && -z "${AK_TRIAL_W:-}" ]]; then
   count=0
   running=0
   mutant() { # <file> <group> <what it takes away> <sed script>
+    [[ " ${AK_ONLY:-tag check publish status back copy} " == *" $2 "* ]] || return 0
     count=$((count + 1))
     echo "$1: $3" > "$M/$count.name"
     AK_MUTANT="$1|$4" AK_GROUPS="$2" SHELLS=bash AK_VERDICT_FILE="$M/$count.red" bash "$SELF" > "$M/$count.log" 2>&1 < /dev/null &
     running=$((running + 1))
-    if ((running >= ${AK_JOBS:-3})); then
+    if ((running >= ${AK_JOBS:-1})); then
       wait -n || true
       running=$((running - 1))
     fi
   }
-  # A mutant says nothing when the cases fail without it: all of them run once unchanged first.
-  if ! SHELLS=bash bash "$SELF" > "$M/baseline.log" 2>&1 < /dev/null; then
-    tail -n 30 "$M/baseline.log" | cut -c1-200
-    echo 'the unchanged files do not pass: no mutant was run' >&2
-    exit 1
-  fi
-  tail -n 1 "$M/baseline.log"
+  # A mutant says nothing when the cases fail without it: each group runs alone and unchanged first, the way a mutant runs it.
+  # AK_ONLY="publish back" runs the mutants of those groups only.
+  for group in ${AK_ONLY:-tag check publish status back copy}; do
+    if ! AK_GROUPS="$group" SHELLS=bash bash "$SELF" > "$M/baseline.log" 2>&1 < /dev/null; then
+      grep -v '^PASS' "$M/baseline.log" | tail -n 30 | cut -c1-200
+      echo "the unchanged files do not pass the group $group alone: no mutant was run" >&2
+      exit 1
+    fi
+    tail -n 1 "$M/baseline.log" | cut -c1-200
+  done
   # shellcheck disable=SC2016
   {
     mutant release.sh tag 'the commit must be in the history of main' 's/git merge-base --is-ancestor "$commit" "$MAIN" || refuse.*/:/'
@@ -73,17 +77,47 @@ if [[ "${1:-}" == --mutate && -z "${AK_TRIAL_W:-}" ]]; then
     mutant release.sh check 'the QA section names this version' '/does not name $DS_VERSION: DS_QA_SECTION/d'
     mutant release.sh check 'the phone result is there' '/does not tell the result of the phone test/d'
     mutant release.sh check 'no text still says that it waits' 's/((found == 0)) || refuse.*/:/'
-    mutant release.sh check 'no file missing from the checksum list' '/((listed > 0 && files == listed + 1))/d'
+    mutant release.sh check 'no file missing from the checksum list' 's/if ! cmp -s "$TMP\/files" "$TMP\/listed"; then/if false; then/'
     mutant release.sh check 'the script is the one of the commit' '/\[\[ $MINE == "$OF_COMMIT" \]\]/d'
+    mutant release.sh check 'one section for the version' '/has more than one section that starts/d'
+    mutant release.sh check 'the phone result opens with Passed' 's/ \&\& $result =~ ^Passed.* \]\] ||$/ ]] ||/'
+    mutant release.sh check 'no marked place in the notes' 's/^    hits="$(grep -n -E -- "$marks" .*/    status=1/'
+    mutant release.sh check 'SECURITY.md is looked at' 's/"all|SECURITY.md" //'
     mutant checks.mjs check 'the date of the change list' 's/if (coreDate \&\& heading/if (false \&\& heading/'
     mutant checks.mjs check 'the approval row of AK-Core' 's/if (!coreDate) problems.push/if (false) problems.push/'
+    mutant checks.mjs check 'a later row that withdraws an approval counts' 's/takesBack.test(row.text)/false/'
+    mutant checks.mjs check 'whole version numbers' 's/^const whole = .*/const whole = (name) => new RegExp(literal(name));/'
+    mutant release.sh tag 'a tag object names itself' '/does not name a commit under its own name/d'
+    mutant release.sh tag 'main records the same before the tags are pushed' 's/^    check_records$/    :/'
     mutant release.sh publish 'the files of an archive are compared' '/cmp -s "$TMP\/want" "$TMP\/have" || refuse/d'
-    mutant release.sh publish 'drafts are compared before publishing' '0,/^    verify_release "$line"$/{/^    verify_release "$line"$/d}'
+    mutant release.sh publish 'drafts are compared before publishing' \
+      '0,/^    verify_release "$line"$/s/^    verify_release "$line"$/    list_releases; state_of "$line"; SEEN[$line]="$ROWS"/'
     mutant release.sh publish 'the text of a release is compared' '/is not the reviewed notes file/d'
-    mutant release.sh back 'back removes only tags of this release commit' '/merge-base --is-ancestor "$REL" "$TAG_COMMIT" ||/,+1d'
-    mutant release.sh back 'back keeps a public release without withdraw' '/\[\[ -z $rows || $WITHDRAW == withdraw \]\] ||/,+1d'
+    mutant release.sh publish 'the tags are on a tested commit' 's/^  check_commit "$AT"$/  :/'
+    mutant release.sh publish 'a look again before each publication' 's/^    look_again$/    :/'
+    mutant release.sh publish 'the release that became public is compared' 's/^    \[\[ $STATE == public \&\& .*||$/    true ||/'
+    mutant release.sh publish 'the last look at the tags' 's/^    .*on GitHub changed while publishing.*/    :/'
+    mutant release.sh publish 'all pages of the list' 's/"$API\/releases" --paginate/"$API\/releases"/'
+    mutant release.sh publish 'a public release that lacks a file' '/lacks a file. Tell the agent/d'
+    mutant release.sh publish 'no pre-release' 's/\[\[ "$(cut -f 4 <<< "$ROWS")" == false \]\] ||/true ||/'
+    mutant release.sh publish 'AK-Core is the latest release' 's/\[\[ $latest == "$CORE_TAG" \]\] ||/true ||/'
+    mutant release.sh status 'status compares the tags' '/^cmd_status() {/,/^}/s/^  common_commit$/  :/'
+    mutant release.sh status 'status knows of a way back that stopped' '/^cmd_status() {/,/^}/s/\[\[ -e $MARK \]\]/false/'
+    mutant release.sh back 'a tag is of this release commit' 's/\[\[ $TAG_RELEASE == "$REL" \]\] ||/true ||/'
+    mutant release.sh back 'back keeps a public release without withdraw' 's/\[\[ -z $row || $WITHDRAW == withdraw \]\] ||/true ||/'
+    mutant release.sh back 'back wants the right to push' 's/\[\[ $push == true \]\] ||/true ||/'
+    mutant release.sh back 'an empty list is no proof' 's/\[\[ -z $NAMED \]\] || refuse/true || refuse/'
+    mutant release.sh back 'back removes only titles and files of this release' 's/^    \[\[ -z $UNFIT \]\] ||$/    true ||/'
+    mutant release.sh back 'back removes no draft without a tag' 's/^    \[\[ -n ${R\[$line\]} \]\] ||$/    true ||/'
+    mutant release.sh back 'back looks again before each removal' 's/^      unchanged$/      :/'
+    mutant release.sh back 'back says success only when nothing is left' 's/.*is left\. Run status.*/    :/'
     mutant copy.sh copy 'the committed files are the checked files' 's/^if ! cmp -s "$S\/checked" "$S\/committed"; then/if false; then/'
+    mutant copy.sh copy 'the copy is checked by check-copy' '/check-copy.mjs" "$WORK"/d'
+    mutant copy.sh copy 'the script is the one of the tag' '/here is not the one of the tag/d'
+    mutant copy.sh copy 'the copy is built beside its target' 's/^WORK=.*/WORK="$DIR"/'
   }
+  # Without a mutant, because a second check stands behind it: "the tag is on the checked commit" in tag. A tag that exists is on the commit that
+  # both tags stand on (common_commit), and a new tag is made on that commit.
   wait
   verdict "$M" "$count"
   rc=$?
@@ -920,6 +954,9 @@ publish_cases() {
   # shellcheck disable=SC2016
   setup "$W/tagged.git"; run publish 'GH_ON_EDIT=[[ $1 != ak-core-v2.1.0 ]] || echo changed >> releases/ak-default-v2.0.1/assets/ak-default-2.0.1.tar.gz'
   check "publish: a file changes with the last publication: no success" "[[ \$RC != 0 ]]" "! said 'publish complete'"
+  # shellcheck disable=SC2016
+  setup "$W/tagged.git"; run publish 'GH_ON_EDIT=[[ $1 != ak-default-v2.0.1 ]] || echo other >> releases/ak-default-v2.0.1/notes'
+  check "publish: a release changes with its own publication: the second stays a draft" "stopped 'is not the one that was verified'" "is_draft $CT"
 
   # The end state: two ordinary releases, AK-Core the latest.
   setup "$W/published/origin.git" "$W/published/releases"; echo true > "$T/releases/$CT/prerelease"; run publish
@@ -1124,7 +1161,7 @@ fixtures() { # the states that later cases start from, made with the blocks them
   setup "$W/origin.git"; run tag
   done_ tag || { result 1 "fixture: block 1"; return 1; }
   cp -a "$T/origin.git" "$W/tagged.git"
-  wants status || wants back || wants copy || return 0
+  wants publish || wants status || wants back || wants copy || return 0
   setup "$W/tagged.git"; run publish
   done_ publish || { result 1 "fixture: block 2"; return 1; }
   mkdir -p "$W/published"
