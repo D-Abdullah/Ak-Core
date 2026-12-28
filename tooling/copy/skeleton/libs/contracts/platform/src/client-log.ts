@@ -1,13 +1,17 @@
 /**
  * What a page (or later a mobile or desktop client) may send to the log address, and the small queue that
  * keeps it until it is sent. The client and the server use this one file: the client builds lines with it,
- * and the server trusts none of them and checks each again. It touches no screen, storage or network itself.
+ * and the server trusts none of them: it brings each inside its limits (`client-bounds.ts`) and checks it
+ * again. It touches no screen, storage or network itself.
  *
  * Nothing typed, no name, no token and no card or phone number may be in a line. That is why there is no free
  * text: a message is kept only when it is one of the known messages of the browser itself, a stack keeps only
  * function names and positions, and everything else is a fixed word, a number or an ID.
  */
 import { z } from 'zod';
+import { AMOUNT_MAX, safeMs, safePath, safeRelease, safeValue, withoutQuery } from './client-bounds.js';
+
+export { boundedBatch } from './client-bounds.js';
 
 /** Path of the log address, under the API. */
 export const CLIENT_LOG_PATH = '/api/v1/client-logs';
@@ -94,9 +98,6 @@ export function safeFrames(stack: unknown, message?: unknown): string[] {
     .slice(0, 8);
 }
 
-/** The longest time or measure that a line holds. */
-const AMOUNT_MAX = 3_600_000;
-
 const word = z.string().regex(/^[A-Za-z][A-Za-z0-9.-]{0,39}$/);
 /** A route or an API path: no query, no free text. */
 const path = z.string().regex(/^[a-z0-9/:_-]{1,80}$/i);
@@ -147,17 +148,6 @@ export type Report = Pick<ClientEvent, 'code' | 'traceId' | 'page' | 'online' | 
   error?: unknown;
 };
 
-/** A path as a line takes it: no query; a part with any other character is `_` as a whole; cut between parts. */
-function safePath(text: string): string {
-  const parts = text.split(/[?#]/)[0]!.split('/').map((part) => (/^[a-z0-9:_-]*$/i.test(part) ? part : '_'));
-  let result = parts.join('/');
-  while (result.length > 80) {
-    parts.pop();
-    result = [...parts, '_'].join('/');
-  }
-  return result || '_';
-}
-
 /** Builds a line that is safe to keep and send, or nothing when a field is not acceptable. */
 export function toClientEvent(report: Report, at: number): ClientEvent | undefined {
   const { name, message, stack } = (report.error ?? {}) as { name?: unknown; message?: unknown; stack?: unknown };
@@ -174,10 +164,9 @@ export function toClientEvent(report: Report, at: number): ClientEvent | undefin
     method: report.method,
     path: report.path === undefined ? undefined : safePath(report.path),
     status: report.status,
-    // A very long wait, such as a computer that slept during a call, is still a failure to tell.
-    ms: report.ms === undefined ? undefined : Math.min(Math.round(report.ms), AMOUNT_MAX),
+    ms: report.ms === undefined ? undefined : safeMs(report.ms),
     measure: report.measure,
-    value: report.value === undefined ? undefined : Math.min(report.value, AMOUNT_MAX),
+    value: report.value === undefined ? undefined : safeValue(report.value),
     component: word.safeParse(report.component).data,
     count: report.count,
     steps: report.steps?.filter((s) => step.safeParse(s).success).slice(-10),
@@ -196,9 +185,6 @@ export interface QueueParts {
   send(body: string): Promise<number>;
   now(): number;
 }
-
-/** A release name as the server takes it: for a name that it does not take, it refuses every batch of a page. */
-const safeRelease = (text: string) => text.replace(/[^A-Za-z0-9._+-]/g, '-').slice(0, 40) || 'unknown';
 
 /** Keeps events until the server has taken them. One per page. */
 export class ClientQueue {
@@ -233,7 +219,10 @@ export class ClientQueue {
     const at = this.parts.now();
     const line = toClientEvent(report, at);
     if (!line) return undefined;
-    const key = [line.code, line.message, line.frames?.[0], line.method, line.path, line.status, line.component, line.measure].join('|');
+    // Two paths that a line writes alike can be two failures, so the path is compared as it was reported. It
+    // stays in the memory of this page: it is neither stored nor sent.
+    const where = withoutQuery(report.path).slice(0, 2000);
+    const key = [line.code, line.message, line.frames?.[0], line.method, where, line.status, line.component, line.measure].join('|');
     const id = `${line.code}|${line.traceId}`;
     if (shown ? this.seen.has(id) : at - (this.seen.get(key) ?? -REPEAT_MS) < REPEAT_MS) return undefined;
     this.seen.set(key, at);

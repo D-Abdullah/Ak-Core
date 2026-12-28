@@ -23,16 +23,26 @@ const PLAIN = '(?:(?:bearer|basic|digest)\\s{1,5})?(?:[^\\s,;،]|[,;،](?=\\S))+
 /** A position of a stack as it stands on a line of its own, `at name (file:line:column)`, to the end of it. */
 const FRAME_BELOW = `\\s{0,20}(?<=\\n[ \\t]{0,20})at\\s[^\\n]{0,300}:\\d{1,7}:\\d{1,7}\\)?(?:[ \\t]\\{)?[ \\t\\r]*(?![^\\n])`;
 /**
+ * The lines that follow a value which goes on to them: where a line that is removed ends in `password:` or
+ * `token =`, the value of that name stands on the next one and goes too. The position of a stack is not one.
+ */
+const MORE = `(?:(?<=[=:：>][ \\t\\r${MARKS}]{0,20}(?:[\\[{("'][ \\t\\r]{0,20})?)(?!${FRAME_BELOW})\\s{1,20}[^\\n]+)*`;
+/**
  * A value of several words without quotes. After a colon it is the rest of the line, because nothing says where
  * a phrase ends. After `=` it ends at a comma, at the next `name=` or at an ID. The position of a stack on the
  * next line is not a value; on the same line, or in another form, the same words are one.
  */
 const WORDS =
   `(?!${FRAME_BELOW})(?:(?<=[:：]${SPACE})[^\\n]+|` +
-  `${PLAIN}(?:[ \\t]{1,20}(?![\\w.-]{1,40}=|${ID})(?:[^\\s,;،]|[,;،](?=\\S))+)*)`;
+  `${PLAIN}(?:[ \\t]{1,20}(?![\\w.-]{1,40}=|${ID})(?:[^\\s,;،]|[,;،](?=\\S))+)*)${MORE}`;
 /** What stands between a name and its value: `=`, `:`, `=>`, also after a closing quote, bracket or tag. */
 const BETWEEN = `\\\\{0,8}["']?\\]?${SPACE}(?:[=:：]{1,3}>?|>)${SPACE}`;
 
+/**
+ * What may follow the short name `sess` and still name a session: `sess2`, `sess_key`, `sess.sig`, `sess[id]`.
+ * A dot counts only before these words, so that `sess.js:10` stays a position.
+ */
+const SESS_MORE = '\\d{0,3}(?:[_-][A-Za-z\\d]{1,20}){0,3}(?:\\.(?:sig|id|key|data))?(?:\\[[\\w.-]{0,40}\\])?';
 /** Names of secrets. They count anywhere in a longer name: `access_token`, `userPassword`, `X-Api-Key`. */
 const CODE_NAMES = [
   '(?<![a-z])(?:otp|pin|cvv|cvc)(?![a-z])',
@@ -43,7 +53,7 @@ const CODE_NAMES = [
 const SECRET_NAMES = [
   '(?:passw(?:or)?d|passphrase|passcode|pwd|secret|token|jwt|credential|(?:api|private|access|signing|encryption|auth|session)[-_ ]?key|sess(?:ion)?[-_ ]?id)[\\w-]{0,40}',
   // `session=`, `user_session=`, `session.sig=`, `sess:` and `connect.sid=`, but not `sessions=5` or `assess=`.
-  'session(?:\\.sig)?(?![a-z])|(?<![a-z])sess(?:\\.sig)?(?![a-z])|(?<![a-z])sid(?![a-z])',
+  `session(?:\\.sig)?(?![a-z])|(?<![a-z])sess(?![a-z])${SESS_MORE}|(?<![a-z])sid(?![a-z])`,
   '(?<![a-z])pass(?![a-z])',
   'كلم[ةه]\\s{1,5}(?:ال)?(?:مرور|سر)[ء-ي]{0,6}',
   'باسوو?رد|توكن|مفتاح',
@@ -70,18 +80,19 @@ const RULES: Rule[] = [
   rule('-----BEGIN [^-\\n]{0,40}PRIVATE KEY-----[^]*?(?:-----END [^-\\n]{0,40}-----|$)', 'gu', '[private key]'),
   // `Unexpected token 'J', "Jane Roe" is not valid JSON`. The input can hold quotes and lines of its own. When
   // the end of the message is missing, the rest of the line goes.
-  rule('(Unexpected token [^\\n]{1,12}?, (?:\\.{3})?\\\\{0,8}")(?:[^]{0,300}?(?="(?:\\.{3})? is not valid JSON)|[^\\n]*)', 'gu', '$1…'),
+  rule(`(Unexpected token [^\\n]{1,12}?, (?:\\.{3})?\\\\{0,8}")(?:[^]{0,300}?(?="(?:\\.{3})? is not valid JSON)|[^\\n]*${MORE})`, 'gu', '$1…'),
   // The same without a token. These two are fixed texts for a value that was never JSON.
   rule('"(?!(?:undefined|\\[object Object\\])")[^"\\n]{0,300}"(?= is not valid JSON)', 'gu', '"…"'),
   // The user and password inside an address. A port, as in `http://web:4000/x@1`, is not a password.
   rule('://(?:[^\\s"\'/:@]{0,200}:(?!\\d{1,5}(?:/|$))[^\\s"\'<>]{0,300}|[^\\s"\'/:@]{1,200})@', 'gu', '://…@'),
   // These headers hold several values, so the whole line goes.
-  rule(`((?:cookie|authorization)${BETWEEN})(?:${QUOTED}|${GROUP}|[^\\n]+)`, 'giu', '$1[secret]'),
+  rule(`((?:cookie|authorization)${BETWEEN})(?:${QUOTED}|${GROUP}|[^\\n]+${MORE})`, 'giu', '$1[secret]'),
   // The name of an error, as in `JsonWebTokenError: invalid signature`, is no secret: one word goes, not all.
   rule(`((?:${SECRET_NAMES})(?<!error|exception)${BETWEEN})(?:${QUOTED}|${GROUP}|${WORDS})`, 'giu', '$1[secret]'),
   rule(`((?:${SECRET_NAMES})(?<=error|exception)${BETWEEN})(?:${QUOTED}|${GROUP}|${PLAIN})`, 'giu', '$1[secret]'),
   // `dbPass`, `userPin` and `userSess`, which only the capital letter tells from `compass`, `spin` and `assess`.
-  rule(`((?<=[a-z\\d])(?:Pass|Pin|Otp|Sess)${BETWEEN})(?:${QUOTED}|${WORDS})`, 'gu', '$1[secret]'),
+  // All in capitals, `USERSESS` is told from `ASSESS` and `OBSESS` by the letters before it.
+  rule(`((?:(?<=[a-z\\d])(?:Pass|Pin|Otp|Sess${SESS_MORE})|(?<=[A-Z])(?<![Ss]|OB)SESS${SESS_MORE})${BETWEEN})(?:${QUOTED}|${WORDS})`, 'gu', '$1[secret]'),
   rule(`((?:${CODE_NAMES})\\s{1,5}(?:(?:is|هو)\\s{1,5})?)${DIGIT}{3,8}`, 'giu', '$1[secret]'),
   rule('\\b(bearer|basic)\\s{1,20}[\\w.~+/=-]+', 'giu', '$1 [token]'),
   // Tokens that can be told by their shape: signed tokens (also cut ones) and the keys of known providers.
@@ -92,7 +103,7 @@ const RULES: Rule[] = [
   // Query strings carry search words and tokens.
   rule('\\?[^\\s"\'#)?]*=[^\\s"\'#)]*', 'gu', '?…'),
   // Values that a database quotes back: `Key (email)=(x) already exists`, `Failing row contains (x, y)`.
-  rule('(Failing row contains )[^\\n]*', 'gu', '$1(…)'),
+  rule(`(Failing row contains )[^\\n]*${MORE}`, 'gu', '$1(…)'),
   (text) => text.replace(/(=\()([^]{0,1000}?)(\))(?= (?:already exists|is not present|is still referenced|conflicts))/g, (_, ...found: string[]) => unlessId(found[0]!, found[1]!, found[2]!)),
   (text) => text.replace(/(=\()((?:[^()]|\([^()]*\)?)*)(\)?)/g, (_, ...found: string[]) => unlessId(found[0]!, found[1]!, found[2]!)),
   // Any other quoted value after `:` or `=`, such as `invalid input: "x"` and the texts of a JSON body.

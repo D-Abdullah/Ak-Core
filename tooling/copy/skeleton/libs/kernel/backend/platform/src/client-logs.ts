@@ -1,13 +1,13 @@
 /**
  * The log address of pages and other clients. It is public: anybody can post to it, so it limits how often and
- * how much, takes only the exact format, and writes each line as the word of a client, never as a fact. It
- * stores nothing and answers without content. Its limits are counted in the memory of one API process, and
+ * how much, takes only the exact format (a field over its limit is first brought inside it), and writes each
+ * line as the word of a client, never as a fact. It stores nothing and answers without content. Its limits are counted in the memory of one API process, and
  * they hold for the lines of clients, not for the line that the API writes about every other request.
  */
 import { isIPv6 } from 'node:net';
 import express from 'express';
 import type { Request, RequestHandler, Response } from 'express';
-import { CLIENT_BATCH_MAX, CLIENT_BODY_LIMIT, CLIENT_CODES, ERROR_TITLES, clientBatchSchema, newTraceId } from '@app/contracts-platform';
+import { CLIENT_BATCH_MAX, CLIENT_BODY_LIMIT, CLIENT_CODES, ERROR_TITLES, boundedBatch, clientBatchSchema, newTraceId } from '@app/contracts-platform';
 import type { ClientBatch, ErrorCode, Problem, TenantId } from '@app/contracts-platform';
 import { log } from './log.js';
 
@@ -72,13 +72,16 @@ const SOURCES_MAX = 1000;
 const REFUSED_EVERY_MS = 60_000;
 
 /** A bucket of tokens for each key: what is taken, a request or bytes, comes back with time. */
-function limiter({ burst, perMinute }: Rate, now: () => number) {
+function limiter({ burst, perMinute }: Rate, ticks: () => number) {
   const buckets = new Map<string, { tokens: number; at: number }>();
   const bucketOf = (key: string) => {
-    const at = now();
+    const at = ticks();
     const bucket = buckets.get(key) ?? { tokens: burst, at };
-    bucket.tokens = Math.min(burst, bucket.tokens + ((at - bucket.at) * perMinute) / 60_000);
-    bucket.at = at;
+    // A reading that goes back gives nothing and takes nothing, and no span of time is paid for twice.
+    if (at > bucket.at) {
+      bucket.tokens = Math.min(burst, bucket.tokens + ((at - bucket.at) * perMinute) / 60_000);
+      bucket.at = at;
+    }
     if (!buckets.has(key) && buckets.size >= SOURCES_MAX) buckets.delete(buckets.keys().next().value!);
     buckets.set(key, bucket);
     return bucket;
@@ -129,19 +132,24 @@ function networkOf(address: string): string {
     .join(':');
 }
 
-/** The handler of the public log address: limits first, then the format, then one log line per event. */
+/**
+ * The handler of the public log address: limits first, then the format, then one log line per event. `ticks`
+ * counts the limits and only goes forward, also when the clock of the machine is set back. `now` is the time of
+ * day, which the lines carry.
+ */
 export function clientLogs(
   tenantOf: (request: Request) => TenantId,
   limits: ClientLogLimits = CLIENT_LOG_LIMITS,
+  ticks: () => number = () => performance.now(),
   now: () => number = Date.now,
 ): RequestHandler {
-  const source = limiter(limits.source, now);
-  const all = limiter(limits.all, now);
-  const sourceBytes = limiter(limits.sourceBytes ?? SOURCE_LOG_BYTES, now);
+  const source = limiter(limits.source, ticks);
+  const all = limiter(limits.all, ticks);
+  const sourceBytes = limiter(limits.sourceBytes ?? SOURCE_LOG_BYTES, ticks);
   const common = limits.bytes ?? LOG_BYTES;
-  const bytes = limiter(common, now);
+  const bytes = limiter(common, ticks);
   // What each address has written lately, and the room that it then leaves: see SOURCE_LOG_BYTES.
-  const lately = limiter({ burst: REMEMBERED * FULL_BATCH, perMinute: common.perMinute / 10 }, now);
+  const lately = limiter({ burst: REMEMBERED * FULL_BATCH, perMinute: common.perMinute / 10 }, ticks);
   const room = Math.max(0, common.burst - 2 * FULL_BATCH);
   // Compressed bodies are refused: a small one can unpack to a very large one.
   const readBody = express.json({ limit: CLIENT_BODY_LIMIT, inflate: false, type: 'application/json' });
@@ -150,8 +158,8 @@ export function clientLogs(
 
   const refuse = (response: Response, status: number, code: ErrorCode) => {
     refused += 1;
-    if (now() - reportedAt >= REFUSED_EVERY_MS) {
-      reportedAt = now();
+    if (ticks() - reportedAt >= REFUSED_EVERY_MS) {
+      reportedAt = ticks();
       log.warn({ code: 'CLIENT_LOG_REFUSED', status, count: refused }, 'client.refused');
       refused = 0;
     }
@@ -182,7 +190,8 @@ export function clientLogs(
       }
       // This runs after the reader of the body, where a thrown error would end the process.
       try {
-        const batch = clientBatchSchema.safeParse(request.body);
+        // The page brings its fields inside their limits and hides secrets; this server does not rely on it.
+        const batch = clientBatchSchema.safeParse(boundedBatch(request.body));
         if (!batch.success) return refuse(response, 400, 'REQUEST_INVALID');
         // All or nothing: the client keeps a batch that is refused here and sends it later.
         const size = sizeOf(batch.data);

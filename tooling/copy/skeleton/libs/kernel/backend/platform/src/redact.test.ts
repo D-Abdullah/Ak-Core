@@ -106,6 +106,29 @@ const GONE: [kind: string, text: string, mark: string][] = [
   ['looks like a stack line', `password:\n  at ${S}:1`, S],
   ['looks like a stack line', `password: at ${S}:12:5`, S],
   ['looks like a stack line', `dbPass: at ${S}:1`, S],
+  // A line can end where the value of its last name has not yet come.
+  ['value on the next line', `sess: abc, password:\n  ${S}`, S],
+  ['value on the next line', `token: abc, password:\n  ${S}`, S],
+  ['value on the next line', `token: abc, password:\r\n  ${S}`, S],
+  ['value on the next line', `sess: abc, password =\n  ${S}`, S],
+  ['value on the next line', `sess: abc, password =>\n  ${S}`, S],
+  ['value on the next line', `sess: abc, password:\n\n  ${S}`, S],
+  ['value on the next line', `sess=abc password:\n  ${S}`, S],
+  ['value on the next line', `sess=abc, password:\n  ${S}`, S],
+  ['value on the next line', `password: at x:1, token:\n  ${S}`, S],
+  ['value on the next line', `sess: a, password:\n  token:\n  ${S}`, S],
+  ['value on the next line', `cookie: a=1, password:\n  ${S}`, S],
+  ['value on the next line', `dbPass: abc, apiKey:\n  ${S}`, S],
+  ['value on the next line', `كلمة المرور: abc، توكن:\n  ${S}`, S],
+  ['value on the next line', `Unexpected token J, "Jane password:\n  ${S}`, S],
+  // The words of a position on a line of their own, but with more behind them, are a value.
+  ['looks like a stack line', `password:\n  at ${S}:1:2 and more`, S],
+  ['short session name', is('sess_key'), S],
+  ['short session name', is('sess_data'), S],
+  ['short session name', is('sess2'), S],
+  ['short session name', is('userSess.sig'), S],
+  ['short session name', is('USERSESS'), S],
+  ['short session name', is('sess[id]'), S],
   ['encoded question mark', `/pings%3Ftoken=${S}`, S],
   ['encoded question mark', `/pings%253Ftoken=${S}`, S],
   ['encoded question mark', `/pings%3ftoken%3d${S}`, S],
@@ -159,6 +182,10 @@ const STAYS = [
   'الطلب لم يكتمل: الخدمة غير متاحة',
   'رمز الخطأ: INTERNAL_ERROR',
   'assess=high, sessions=5',
+  'session timeout=30',
+  'ASSESS=1, possess: yes, obsess=no, reassess=now',
+  'at sess.js:10:200',
+  'at Sess.read (sess-store.js:10:200)',
 ];
 
 test('secrets and personal data are removed, in Arabic and English', () => {
@@ -194,6 +221,9 @@ test('the lines after a secret of several words, and other settings beside it, s
     const text = `Error: invalid password:\r\n    ${next}\r\n  code: 1`;
     assert.equal(redact(text), text);
   }
+  // A secret whose line ends in another name takes that line and the next, and stops before a stack.
+  assert.equal(redact(`Error: password: my phrase, token:\n${frame}`), `Error: password: [secret]\n${frame}`);
+  assert.equal(redact(`Error: password: my phrase, token:\n  abc\n${frame}`), `Error: password: [secret]\n${frame}`);
 });
 
 test('a text that is cut does not end in half of a secret', () => {
@@ -216,6 +246,7 @@ test('no input makes it slow', () => {
     ['-----BEGIN PRIVATE', 'KEY-----'].join(' '), '\\u0040', '[', "'",
     'password: a', 'password=a ', 'password=a b=', 'password:\n at ', 'dbPass: a ', 'TokenError: a ', 'Unexpected token J, "', 'Unexpected token ',
     '" is not valid JSON', 'session=', 'session', 'connect.sid=', 'sid: ', 'a ',
+    'password:\n', ':\n', 'a: \n \n', '=\n', 'sess_', 'sess[', 'sess2', 'cookie: a:\n',
   ];
   const slow: string[] = [];
   for (const first of pieces) {
