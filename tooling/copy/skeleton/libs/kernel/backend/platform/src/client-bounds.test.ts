@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { ClientQueue, clientBatchSchema, toClientEvent } from '@app/contracts-platform';
+import { CLIENT_BATCH_MAX, ClientQueue, boundedBatch, clientBatchSchema, toClientEvent } from '@app/contracts-platform';
 import type { ClientBatch, ClientInfo, Report } from '@app/contracts-platform';
 
 const TRACE = 'a'.repeat(32);
@@ -24,6 +24,12 @@ test('the schema itself takes no release, path or amount outside its limits', ()
   for (const extra of [{ path: 'a.b' }, { page: 'x'.repeat(81) }, { ms: 3_600_001 }, { value: 3_600_001 }]) {
     assert.ok(!clientBatchSchema.safeParse({ ...good, events: [{ ...event, ...extra }] }).success, JSON.stringify(extra));
   }
+});
+
+test('a list of too many events is not cleaned, only refused', () => {
+  const events = (count: number) => (boundedBatch({ events: Array(count).fill({ path: 'a.b' }) }) as { events: { path: string }[] }).events;
+  assert.equal(events(CLIENT_BATCH_MAX)[0]?.path, '_');
+  assert.equal(events(CLIENT_BATCH_MAX + 1)[0]?.path, 'a.b');
 });
 
 test('a path of very many parts is read once, and cut between parts as before', () => {

@@ -5,6 +5,8 @@
  */
 import { redact } from './redact.js';
 
+/** Events of one request. */
+export const CLIENT_BATCH_MAX = 10;
 /** The longest time or measure that a line holds. */
 export const AMOUNT_MAX = 3_600_000;
 /** The longest route or API path that a line holds. */
@@ -68,11 +70,12 @@ const EVENT_BOUNDS = { page: text(safePath), path: text(safePath), ms: amount(sa
 
 /**
  * A body as it arrived, with its limited fields inside their limits. It repairs nothing else: a wrong shape, an
- * unknown field and a wrong type stay as they are, and the schema refuses them.
+ * unknown field and a wrong type stay as they are, and the schema refuses them. So does a list of too many events,
+ * which costs no work here.
  */
 export function boundedBatch(body: unknown): unknown {
   return withBounds(body, {
     release: text(safeRelease),
-    events: (events) => (Array.isArray(events) ? events.map((event) => withBounds(event, EVENT_BOUNDS)) : events),
+    events: (events) => (Array.isArray(events) && events.length <= CLIENT_BATCH_MAX ? events.map((event) => withBounds(event, EVENT_BOUNDS)) : events),
   });
 }

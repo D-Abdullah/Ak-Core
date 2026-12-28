@@ -9,14 +9,12 @@
  * function names and positions, and everything else is a fixed word, a number or an ID.
  */
 import { z } from 'zod';
-import { AMOUNT_MAX, safeMs, safePath, safeRelease, safeValue, withoutQuery } from './client-bounds.js';
+import { AMOUNT_MAX, CLIENT_BATCH_MAX, safeMs, safePath, safeRelease, safeValue, withoutQuery } from './client-bounds.js';
 
-export { boundedBatch } from './client-bounds.js';
+export { CLIENT_BATCH_MAX, boundedBatch } from './client-bounds.js';
 
 /** Path of the log address, under the API. */
 export const CLIENT_LOG_PATH = '/api/v1/client-logs';
-/** Events of one request. */
-export const CLIENT_BATCH_MAX = 10;
 /** Events that wait on a device without a connection; the oldest is dropped first. */
 export const CLIENT_QUEUE_MAX = 50;
 /** Largest body the address reads. */
