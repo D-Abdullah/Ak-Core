@@ -221,7 +221,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker.
 
 ### T9 Write ak-backend and ak-api
-- status: planned
+- status: running
 - needs: T7
 - by: two agents, sonnet medium
 - files: `tooling/claude/project/skills/ak-backend/`, `tooling/claude/project/skills/ak-api/`
@@ -254,7 +254,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: trigger checks pass and the group review has no blocker.
 
 ### T12 Write ak-security and ak-agent-safety
-- status: planned
+- status: running
 - needs: T7
 - by: two agents, sonnet high; two separate reviewers
 - files: `tooling/claude/project/skills/ak-security/`, `tooling/claude/project/skills/ak-agent-safety/`
