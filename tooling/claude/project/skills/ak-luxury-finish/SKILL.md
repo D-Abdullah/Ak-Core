@@ -16,7 +16,7 @@ Needed: a page that runs with real content, and a look that the owner picked. No
 node .claude/skills/ak-luxury-finish/look.mjs <Arabic address> <English address> .scratch/_tmp/finish/<page>/before
 ```
 
-It takes the pictures (Arabic and English, 390 and 1280 px, light and dark) and prints what can be counted. On the phone it presses only what says that it opens something (`aria-expanded`, `popovertarget`, a `summary`), and stops there every request that is not a plain read (GET, HEAD) and every change of page. It visits without signing in: a page behind a sign-in is not covered. An application that keeps its language under the key `language` gets the same address twice.
+It takes the pictures (Arabic and English, 390 and 1280 px, light and dark) and prints what can be counted. On the phone it presses only what says that it opens something (`aria-expanded`, `popovertarget`, a `summary`), and stops there every request that is not a plain read (GET, HEAD) and every change of page. It visits without signing in: a page behind a sign-in is not covered. It does not stop an open WebSocket while it presses, and does not notice a redirect that changes only the query. An application that keeps its language under the key `language` gets the same address twice.
 
 Exit code 0: everything countable was checked, nothing to repair. Exit code 1: something to repair, listed as REPAIR; NOT CHECKED lines may stand beside it. Exit code 2: nothing to repair was found, but something could not be checked, listed as NOT CHECKED, also a contrast that could not be measured. Never a pass.
 

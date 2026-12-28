@@ -142,7 +142,11 @@ async function open(lang, width, options = {}) {
   // A face with "font-display: optional" is not used on a first visit when it comes late. The second load has it at hand.
   const late = await page.evaluate(() => document.fonts.ready.then((all) => [...all].some((f) => f.display === 'optional' && f.status === 'loaded')));
   if (late) {
-    await page.reload({ waitUntil: 'load' }).catch(broken);
+    // It must start like a first visit too: an intro that plays once per session would be over before this script looks.
+    await context.clearCookies();
+    await page.evaluate(() => { for (const kind of ['sessionStorage', 'localStorage']) try { window[kind].clear(); } catch { /* a page without storage */ } });
+    const again = await page.reload({ waitUntil: 'load' }).catch(broken);
+    if (again && again.status() >= 400) stop(`the page answered ${again.status()} on its second load, without its cookies: ${page.url()}`);
     await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
     stay(page, asked);
     await page.evaluate(() => document.fonts.ready);
