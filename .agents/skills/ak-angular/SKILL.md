@@ -10,7 +10,7 @@ What a model remembers about Angular is often two versions old. This skill says 
 
 ## 1. Before you write
 
-1. **Read the version** of Angular in the `package.json` of the web application. The files here are for Angular 22.3. With another major version, look each statement up at angular.dev or in Context7 for that version before you use it.
+1. **Read the version** of Angular in the `package.json` of the web application. The files here are for Angular 22.3. With another major version, look each statement up at angular.dev or in Context7 for that version before you use it. A question to Context7 holds only the library, the version and a general question, never a name, a path, code or data of the project.
 2. **Read the neighbour**: the page, its texts and its data file nearest to your change. Its way wins over a general rule from the web.
 3. **Open the one file** below that fits. Not all of them.
 

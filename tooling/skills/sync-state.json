@@ -1,6 +1,6 @@
 {
   ".agents/skills/ak-angular/LICENSE-angular.txt": "15e77c4692114f87c2020353626c868472c23954a4ed37ecc4c1522d14be1eb7",
-  ".agents/skills/ak-angular/SKILL.md": "1b778ee5deaa8b701aa68d20f5ca303dee1cc7802e2986baff545eb63ccf1c74",
+  ".agents/skills/ak-angular/SKILL.md": "6854439b62258e65e15517d92a4223974508c159b5490f94ad17b3481e3dd2fb",
   ".agents/skills/ak-angular/references/angular-architecture.md": "543a3e68ff0f2db14ba9e04b99760f987721528c31b6dc3a0bbd04fdc19f30d1",
   ".agents/skills/ak-angular/references/angular-aria-headless-components.md": "8123680d044147ad545ce9ba05c75b86b6b8cf49b3283fc39aee645c7113f124",
   ".agents/skills/ak-angular/references/angular-cdk-accessibility.md": "ccaac09c27298389b1587cf784b65b58ba3fb103fd2d92e35999ce5218ab7f95",
@@ -47,7 +47,7 @@
   ".agents/skills/codex-task/SKILL.md": "1464b967421e504d84f3c4a8fe449a67823d3eec4f28bef7bf187c6db4316a33",
   ".agents/skills/independent-ds-qa/SKILL.md": "cd6e1491a67513dec418c2e8d9d5451a4677564896eae99e468b70e44e200847",
   ".claude/skills/ak-angular/LICENSE-angular.txt": "15e77c4692114f87c2020353626c868472c23954a4ed37ecc4c1522d14be1eb7",
-  ".claude/skills/ak-angular/SKILL.md": "1b778ee5deaa8b701aa68d20f5ca303dee1cc7802e2986baff545eb63ccf1c74",
+  ".claude/skills/ak-angular/SKILL.md": "6854439b62258e65e15517d92a4223974508c159b5490f94ad17b3481e3dd2fb",
   ".claude/skills/ak-angular/references/angular-architecture.md": "543a3e68ff0f2db14ba9e04b99760f987721528c31b6dc3a0bbd04fdc19f30d1",
   ".claude/skills/ak-angular/references/angular-aria-headless-components.md": "8123680d044147ad545ce9ba05c75b86b6b8cf49b3283fc39aee645c7113f124",
   ".claude/skills/ak-angular/references/angular-cdk-accessibility.md": "ccaac09c27298389b1587cf784b65b58ba3fb103fd2d92e35999ce5218ab7f95",

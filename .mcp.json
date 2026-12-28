@@ -1,5 +1,11 @@
 {
   "mcpServers": {
+    "context7": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@4.9.20"],
+      "env": { "OTEL_SDK_DISABLED": "true" }
+    },
     "playwright": {
       "type": "stdio",
       "command": "npx",
