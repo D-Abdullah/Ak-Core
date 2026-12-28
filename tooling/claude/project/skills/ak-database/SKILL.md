@@ -34,8 +34,8 @@ Another module's table is named by its ID, without a foreign key, and read throu
 - **Key:** a UUID that the code makes (`randomUUIDv7()`), so that the event can name the row. An identity column works, but `tenantRows.insert` does not give its number back. Never `serial`: the guard passes it, and the first insert fails with `permission denied for sequence`.
 - **State:** `text` with a named `CHECK`, never an enum type: no value can be taken out, and the row rules keep its index from being used. Give every rule a name (`ck_orders__state`); you need it to change it.
 - **Money:** `bigint` in the smallest unit with `char(3)` for the currency. **Time:** `timestamptz`; a day without a time is `date`.
-- **Arabic and English order.** The image sorts by character codes: capital letters before small ones, and `احمد` far from `أحمد`. A column that people see sorted: `name text COLLATE "ar-x-icu" NOT NULL` (Arabic first, then Latin) or `"und-x-icu"` (Latin first), in `CREATE TABLE` or `ADD COLUMN`; the index then has the same order. `CREATE COLLATION` is refused by the guard.
-- **The same word in two forms.** `آ` can be one character or two, and unique takes both. Store `text.normalize('NFC')`. For searching, a second column with the simplified form.
+- **Arabic and English order.** The image sorts by character codes: capital letters before small ones, and a name with a plain alef far from the same name with a hamza on it. A column that people see sorted: `name text COLLATE "ar-x-icu" NOT NULL` (Arabic first, then Latin) or `"und-x-icu"` (Latin first), in `CREATE TABLE` or `ADD COLUMN`; the index then has the same order. `CREATE COLLATION` is refused by the guard.
+- **The same word in two forms.** An alef with madda can be stored as one character or as two, and unique takes both. Store `text.normalize('NFC')`. For searching, a second column with the simplified form.
 - **Unique and empty:** two rows with NULL are both accepted. If one is the limit: `UNIQUE NULLS NOT DISTINCT (…)`.
 - **No two bookings at once:** `UNIQUE (tenant_id, room_id, during WITHOUT OVERLAPS)` with `during tstzrange NOT NULL`, in a new table; needs `CREATE EXTENSION IF NOT EXISTS btree_gist` in a migration before. A check in the code alone loses the race.
 
@@ -51,7 +51,7 @@ Another module's table is named by its ID, without a foreign key, and read throu
 
 The guard and its page `tooling/patterns/README.md` own the rules. It reads the form; it cannot see these:
 
-1. **A rule with `NOT VALID` binds new and changed rows at once.** Put into the release that adds the column, it breaks the release that still runs. Rule one release later, after the fill.
+1. **A rule with `NOT VALID` binds new and changed rows at once.** Put into the release that adds the column, it breaks the release that still runs. Rule one release later, after the fill; in the same release only when a true default already fills the rows that the old release writes.
 2. **`DEFAULT uuidv7()` or `clock_timestamp()` in `ADD COLUMN` rewrites the whole table** and passes. A literal and `now()` do not.
 3. **A plain `CREATE INDEX` passes and stops all writes** until it is built. Large table: `CONCURRENTLY`, alone in its migration.
 4. **An owner who is no superuser** (hosted database) is bound by the row rules: a fill and the check of a foreign key fail there, and only there. The way is in the reference, last part.
@@ -75,7 +75,7 @@ It reads only the catalog. `FAULT` is corrected; `LOOK` needs a reason that some
 Moving data in from another system. This part is a plan, not a tried script: rehearse it before you trust it. On paper first: source, who stops writing there and when, order of tables, what counts as the same record, what happens to rows that do not fit, the way back.
 
 1. Load into a schema of its own that the application cannot reach (`CREATE SCHEMA intake`, by hand in `psql`: the guard refuses it in a migration), all columns as `text`, with the ID of the old system.
-2. List what does not fit, with the reason, and give it to the owner. Nothing is dropped or repaired in silence. Usual with Arabic data: digits `٠-٩` are no number for PostgreSQL, invisible direction marks in phone numbers, one name in two spellings.
+2. List what does not fit, with the reason, and give it to the owner. Nothing is dropped or repaired in silence. Usual with Arabic data: Arabic digits are no number for PostgreSQL, invisible direction marks in phone numbers, one name in two spellings.
 3. Move with `INSERT … SELECT`, tenant by tenant, in one transaction. Keep the old ID in a unique column (`tenant_id, old_id`) with `ON CONFLICT DO NOTHING`, so that a second run adds nothing.
 4. Compare source and target: rows, sum of each amount by currency, oldest and newest date, ten records by eye. Rows moved plus rows refused equals rows loaded.
 5. Rehearse on a second database and write the time down. For the real run: backup tried (`ak-recovery`), yes of the owner. The `intake` schema holds personal data: its end is part of the plan.

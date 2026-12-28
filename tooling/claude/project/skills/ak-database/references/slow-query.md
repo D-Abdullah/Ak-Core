@@ -76,7 +76,7 @@ Another tenant or user: `psql … -v tenant=<uuid> -v app_user=<name>`. Try the 
 
 ## 4. The index, then the same plan again
 
-`tenant_id` first, then the columns with `=`, then the one that is sorted or compared; `id` last when the list is read page by page. A rare state: a partial index. Each index costs every write, so remove the thought of one that no query in the code needs. As a migration: `references/change-in-steps.md` and `tooling/patterns/README.md` (large table: `CONCURRENTLY`). Keep both plans, before and after, for the pull request.
+`tenant_id` first, then the columns with `=`, then the one that is sorted or compared; `id` last when the list is read page by page. A rare state: a partial index. Each index costs every write: none without a query in the code that needs it. As a migration: `references/change-in-steps.md` and `tooling/patterns/README.md` (large table: `CONCURRENTLY`). Keep both plans, before and after, for the pull request.
 
 `app_plan` holds invented rows only. Tell the owner that it is there; it is removed after their yes.
 
