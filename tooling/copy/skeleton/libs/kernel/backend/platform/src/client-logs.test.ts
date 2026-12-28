@@ -220,6 +220,66 @@ test('one address that uses its full share for ten minutes takes nothing from an
   assert.ok(greedy >= 10 && greedy <= 13, `${greedy} batches of the first address`);
 });
 
+test('addresses that take all they can get leave room for a quiet one', { timeout: 30_000 }, async () => {
+  const body = fullBatch();
+  const from = (address: string, at: number, text = body) => ({ body: text, at, headers: { 'x-forwarded-for': address } });
+  // Ten ordinary lines, from an address that was quiet: a new one every ten seconds.
+  const report = batch(Array(10).fill(event));
+  // Each new address has one batch like a quiet one, so those of the greedy take the first minutes.
+  for (const [count, settled] of [[3, 1], [8, 5]] as const) {
+    const requests = Array.from({ length: 10 }, (_, minute) =>
+      [
+        ...Array.from({ length: 20 }, (__, i) => Array.from({ length: count }, (___, n) => from(`10.0.0.${n + 1}`, minute * 60_000 + i * 2900))).flat(),
+        ...Array.from({ length: 6 }, (__, i) => from(`10.0.${minute + 1}.${i}`, minute * 60_000 + 5000 + i * 10_000, report)),
+      ].toSorted((a, b) => a.at - b.at),
+    ).flat();
+    const { statuses } = await post(requests);
+    const quiet = statuses.filter((_, i) => requests[i]!.body === report);
+    assert.deepEqual(quiet.slice(settled * 6), Array((10 - settled) * 6).fill(204), `the quiet ones, beside ${count}`);
+    // The greedy are slowed down, not shut out.
+    assert.ok(statuses.filter((status, i) => requests[i]!.body === body && status === 204).length >= 10);
+  }
+});
+
+test('a path that the format does not take costs no line: it is cut or covered', async () => {
+  const long = `api/v1/${'part/'.repeat(30)}end`;
+  const cases: [path: string, written: string][] = [
+    ['api/v1/pings', 'api/v1/pings'],
+    ['api/v1/reports/summary.pdf', 'api/v1/reports/_'],
+    ['api/v1/users/jane.roe@example.com/pings', 'api/v1/users/_/pings'],
+    ['api/v1/pings%3Ftoken%3Dabc', 'api/v1/_'],
+    ['api/v1/pings?token=abc', 'api/v1/pings'],
+    ['api/v1/pings#token=abc', 'api/v1/pings'],
+    ['api/v1/caf\u00e9', 'api/v1/_'],
+    [long, `api/v1/${'part/'.repeat(14)}_`],
+    ['x'.repeat(200), '_'],
+    ['', '_'],
+  ];
+  const lines = cases.map(([path]) => toClientEvent({ ...report, code: 'CLIENT_API_FAILED', status: 500, page: path, path }, 1000));
+  assert.deepEqual(lines.map((line) => line?.path), cases.map(([, written]) => written));
+  assert.deepEqual(lines.map((line) => line?.page), cases.map(([, written]) => written));
+  assert.ok(lines.every((line) => line!.path!.length <= 80));
+  const { statuses } = await post([{ body: batch(lines) }]);
+  assert.deepEqual(statuses, [204]);
+});
+
+test('a time or a value over its limit is capped, and the line is kept', () => {
+  const line = toClientEvent({ ...report, code: 'CLIENT_API_SLOW', ms: 7_200_000, value: 9_000_000 }, 1000);
+  assert.deepEqual([line?.ms, line?.value], [3_600_000, 3_600_000]);
+});
+
+test('a release with a slash or a space does not lose every batch', async () => {
+  for (const [release, written] of [['release/1.2 beta', 'release-1.2-beta'], ['x'.repeat(60), 'x'.repeat(40)], ['', 'unknown'], ['1.2.0+7', '1.2.0+7']]) {
+    const sent: string[] = [];
+    const queue = new ClientQueue({ info: { ...info, release: release! }, load: () => null, save: () => undefined, send: async (body) => (sent.push(body), 204), now: () => 1000 });
+    queue.add(report);
+    await queue.flush();
+    const { statuses, lines } = await post([{ body: sent[0]! }]);
+    assert.deepEqual(statuses, [204], release);
+    assert.equal(lines[0]?.release, written);
+  }
+});
+
 test('the largest batch that a client may send is accepted, however it writes its numbers', async () => {
   const short = fullBatch().replaceAll('"at":1000', '"at":8e12,"ms":3e6,"value":1e-6,"count":1e5');
   // The 100 steps share the room that is left, so that every character of the body counts.

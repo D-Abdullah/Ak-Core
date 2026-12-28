@@ -94,6 +94,9 @@ export function safeFrames(stack: unknown, message?: unknown): string[] {
     .slice(0, 8);
 }
 
+/** The longest time or measure that a line holds. */
+const AMOUNT_MAX = 3_600_000;
+
 const word = z.string().regex(/^[A-Za-z][A-Za-z0-9.-]{0,39}$/);
 /** A route or an API path: no query, no free text. */
 const path = z.string().regex(/^[a-z0-9/:_-]{1,80}$/i);
@@ -114,9 +117,9 @@ export const clientEventSchema = z.strictObject({
   method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']).optional(),
   path: path.optional(),
   status: z.number().int().min(0).max(599).optional(),
-  ms: z.number().int().min(0).max(3_600_000).optional(),
+  ms: z.number().int().min(0).max(AMOUNT_MAX).optional(),
   measure: z.enum(['LCP', 'CLS', 'INP']).optional(),
-  value: z.number().min(0).max(3_600_000).optional(),
+  value: z.number().min(0).max(AMOUNT_MAX).optional(),
   component: word.optional(),
   count: z.number().int().min(1).max(100_000).optional(),
   steps: z.array(step).max(10).optional(),
@@ -144,6 +147,17 @@ export type Report = Pick<ClientEvent, 'code' | 'traceId' | 'page' | 'online' | 
   error?: unknown;
 };
 
+/** A path as a line takes it: no query; a part with any other character is `_` as a whole; cut between parts. */
+function safePath(text: string): string {
+  const parts = text.split(/[?#]/)[0]!.split('/').map((part) => (/^[a-z0-9:_-]*$/i.test(part) ? part : '_'));
+  let result = parts.join('/');
+  while (result.length > 80) {
+    parts.pop();
+    result = [...parts, '_'].join('/');
+  }
+  return result || '_';
+}
+
 /** Builds a line that is safe to keep and send, or nothing when a field is not acceptable. */
 export function toClientEvent(report: Report, at: number): ClientEvent | undefined {
   const { name, message, stack } = (report.error ?? {}) as { name?: unknown; message?: unknown; stack?: unknown };
@@ -152,17 +166,18 @@ export function toClientEvent(report: Report, at: number): ClientEvent | undefin
     code: report.code,
     traceId: report.traceId,
     at,
-    page: report.page,
+    page: safePath(report.page),
     online: report.online,
     name: report.error === undefined ? undefined : ((ERROR_NAMES as readonly unknown[]).includes(name) ? name : 'Error'),
     message: safeMessage(message),
     frames: frames.length ? frames : undefined,
     method: report.method,
-    path: report.path,
+    path: report.path === undefined ? undefined : safePath(report.path),
     status: report.status,
-    ms: report.ms === undefined ? undefined : Math.round(report.ms),
+    // A very long wait, such as a computer that slept during a call, is still a failure to tell.
+    ms: report.ms === undefined ? undefined : Math.min(Math.round(report.ms), AMOUNT_MAX),
     measure: report.measure,
-    value: report.value,
+    value: report.value === undefined ? undefined : Math.min(report.value, AMOUNT_MAX),
     component: word.safeParse(report.component).data,
     count: report.count,
     steps: report.steps?.filter((s) => step.safeParse(s).success).slice(-10),
@@ -181,6 +196,9 @@ export interface QueueParts {
   send(body: string): Promise<number>;
   now(): number;
 }
+
+/** A release name as the server takes it: for a name that it does not take, it refuses every batch of a page. */
+const safeRelease = (text: string) => text.replace(/[^A-Za-z0-9._+-]/g, '-').slice(0, 40) || 'unknown';
 
 /** Keeps events until the server has taken them. One per page. */
 export class ClientQueue {
@@ -249,7 +267,7 @@ export class ClientQueue {
         count += 1;
       }
       const batch = this.events.slice(0, count);
-      const body: ClientBatch = { ...this.parts.info, sentAt: this.parts.now(), events: batch };
+      const body: ClientBatch = { ...this.parts.info, release: safeRelease(this.parts.info.release), sentAt: this.parts.now(), events: batch };
       const status = await this.parts.send(JSON.stringify(body));
       const taken = status >= 200 && status < 300;
       if (!taken && ![400, 413, 415].includes(status)) return false;

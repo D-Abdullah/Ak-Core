@@ -12,7 +12,7 @@
 | `stuck-work.sql` | Stuck or repeated work in the database, read only |
 | `stack.compose.yaml`, `export-otlp.mjs` | A local view of logs, spans and metrics in Grafana (large image) |
 | `runbook-template.md` | One page for one alert |
-| `faults.mjs` | Plants one of four faults in a throwaway copy of the sample, for practice. It empties only folders that it made |
+| `faults.mjs` | Plants one of four faults in a throwaway copy of the sample, for practice. It empties only folders that it made, and refuses a folder whose path holds a symbolic link |
 
 A browser error needs the maps of the build that runs. The build keeps them out of the served folder; copy them from the server image of the same build:
 

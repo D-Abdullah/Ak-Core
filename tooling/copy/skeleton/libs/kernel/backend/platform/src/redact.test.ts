@@ -94,6 +94,22 @@ const GONE: [kind: string, text: string, mark: string][] = [
   ['session', is('connect.sid', `s%3A${S}.c2ln`), S],
   ['session', is('sid', S, ': '), S],
   ['session', is('PHPSESSID'), S],
+  ['short session name', is('sess'), S],
+  ['short session name', is('SESS', S, ': '), S],
+  ['short session name', is('user_sess'), S],
+  ['short session name', is('userSess'), S],
+  ['short session name', is('sess.sig'), S],
+  ['short session name', is('sess', S, ':'), S],
+  ['short session name', `sess%3D${S}`, S],
+  ['looks like a stack line', `password: at ${S}:1`, S],
+  ['looks like a stack line', is('password', `at ${S}:1`), S],
+  ['looks like a stack line', `password:\n  at ${S}:1`, S],
+  ['looks like a stack line', `password: at ${S}:12:5`, S],
+  ['looks like a stack line', `dbPass: at ${S}:1`, S],
+  ['encoded question mark', `/pings%3Ftoken=${S}`, S],
+  ['encoded question mark', `/pings%253Ftoken=${S}`, S],
+  ['encoded question mark', `/pings%3ftoken%3d${S}`, S],
+  ['encoded question mark', `/pings%3Fsess=${S}`, S],
   ['e-mail', 'no user jane.roe+x@mail.example.com', 'jane'],
   ['e-mail', 'لا يوجد مستخدم user@مثال.مصر', 'مثال'],
   ['e-mail', 'سارة@مثال.مصر غير موجود', 'سارة'],
@@ -142,6 +158,7 @@ const STAYS = [
   'at 2026-12-25T10:00:00.000Z',
   'الطلب لم يكتمل: الخدمة غير متاحة',
   'رمز الخطأ: INTERNAL_ERROR',
+  'assess=high, sessions=5',
 ];
 
 test('secrets and personal data are removed, in Arabic and English', () => {
@@ -172,6 +189,11 @@ test('the lines after a secret of several words, and other settings beside it, s
   assert.equal(redact(`${is('password', 'my own phrase')} host=db port=5432`), `${is('password', '[secret]')} host=db port=5432`);
   // The name of an error is not the name of a secret: no more than one word of its message is lost.
   assert.ok(redact('JsonWebTokenError: invalid signature').endsWith(' signature'));
+  // The other forms of a stack position that Node writes on a line of its own.
+  for (const next of ['at /repo/dist/app.js:10:200', 'at async App.send (/repo/dist/app.js:10:200)', 'at App.send (/repo/dist/app.js:10:200) {']) {
+    const text = `Error: invalid password:\r\n    ${next}\r\n  code: 1`;
+    assert.equal(redact(text), text);
+  }
 });
 
 test('a text that is cut does not end in half of a secret', () => {

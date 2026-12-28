@@ -20,13 +20,15 @@ const QUOTED = `"(?:[^"\\\\]|\\\\[^])*"?|'(?:[^'\\\\]|\\\\[^])*'?|(?<slash>\\\\{
 const GROUP = '[\\[{](?:[^\\[\\]{}]|[\\[{][^\\[\\]{}]*[\\]}]?)*[\\]}]?';
 /** The rest of a value without quotes: up to a space, or a comma before a space. */
 const PLAIN = '(?:(?:bearer|basic|digest)\\s{1,5})?(?:[^\\s,;،]|[,;،](?=\\S))+';
+/** A position of a stack as it stands on a line of its own, `at name (file:line:column)`, to the end of it. */
+const FRAME_BELOW = `\\s{0,20}(?<=\\n[ \\t]{0,20})at\\s[^\\n]{0,300}:\\d{1,7}:\\d{1,7}\\)?(?:[ \\t]\\{)?[ \\t\\r]*(?![^\\n])`;
 /**
  * A value of several words without quotes. After a colon it is the rest of the line, because nothing says where
  * a phrase ends. After `=` it ends at a comma, at the next `name=` or at an ID. The position of a stack on the
- * next line is not a value.
+ * next line is not a value; on the same line, or in another form, the same words are one.
  */
 const WORDS =
-  `(?!\\s{0,20}at\\s[^\\n]{0,300}:\\d)(?:(?<=[:：]${SPACE})[^\\n]+|` +
+  `(?!${FRAME_BELOW})(?:(?<=[:：]${SPACE})[^\\n]+|` +
   `${PLAIN}(?:[ \\t]{1,20}(?![\\w.-]{1,40}=|${ID})(?:[^\\s,;،]|[,;،](?=\\S))+)*)`;
 /** What stands between a name and its value: `=`, `:`, `=>`, also after a closing quote, bracket or tag. */
 const BETWEEN = `\\\\{0,8}["']?\\]?${SPACE}(?:[=:：]{1,3}>?|>)${SPACE}`;
@@ -40,8 +42,8 @@ const CODE_NAMES = [
 ].join('|');
 const SECRET_NAMES = [
   '(?:passw(?:or)?d|passphrase|passcode|pwd|secret|token|jwt|credential|(?:api|private|access|signing|encryption|auth|session)[-_ ]?key|sess(?:ion)?[-_ ]?id)[\\w-]{0,40}',
-  // `session=`, `user_session=`, `session.sig=` and `connect.sid=`, but not `sessions=5`.
-  'session(?:\\.sig)?(?![a-z])|(?<![a-z])sid(?![a-z])',
+  // `session=`, `user_session=`, `session.sig=`, `sess:` and `connect.sid=`, but not `sessions=5` or `assess=`.
+  'session(?:\\.sig)?(?![a-z])|(?<![a-z])sess(?:\\.sig)?(?![a-z])|(?<![a-z])sid(?![a-z])',
   '(?<![a-z])pass(?![a-z])',
   'كلم[ةه]\\s{1,5}(?:ال)?(?:مرور|سر)[ء-ي]{0,6}',
   'باسوو?رد|توكن|مفتاح',
@@ -78,8 +80,8 @@ const RULES: Rule[] = [
   // The name of an error, as in `JsonWebTokenError: invalid signature`, is no secret: one word goes, not all.
   rule(`((?:${SECRET_NAMES})(?<!error|exception)${BETWEEN})(?:${QUOTED}|${GROUP}|${WORDS})`, 'giu', '$1[secret]'),
   rule(`((?:${SECRET_NAMES})(?<=error|exception)${BETWEEN})(?:${QUOTED}|${GROUP}|${PLAIN})`, 'giu', '$1[secret]'),
-  // `dbPass` and `userPin`, which only the capital letter tells from `compass` and `spin`.
-  rule(`((?<=[a-z\\d])(?:Pass|Pin|Otp)${BETWEEN})(?:${QUOTED}|${WORDS})`, 'gu', '$1[secret]'),
+  // `dbPass`, `userPin` and `userSess`, which only the capital letter tells from `compass`, `spin` and `assess`.
+  rule(`((?<=[a-z\\d])(?:Pass|Pin|Otp|Sess)${BETWEEN})(?:${QUOTED}|${WORDS})`, 'gu', '$1[secret]'),
   rule(`((?:${CODE_NAMES})\\s{1,5}(?:(?:is|هو)\\s{1,5})?)${DIGIT}{3,8}`, 'giu', '$1[secret]'),
   rule('\\b(bearer|basic)\\s{1,20}[\\w.~+/=-]+', 'giu', '$1 [token]'),
   // Tokens that can be told by their shape: signed tokens (also cut ones) and the keys of known providers.
