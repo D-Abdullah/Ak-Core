@@ -502,7 +502,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker and the block is ready for T46.
 
 ### T34 Update package for projects made from 2.0.0
-- status: planned
+- status: running
 - needs: T2
 - by: agent, strongest model, high; two separate reviewers
 - files: `tooling/update-copy/` (new)

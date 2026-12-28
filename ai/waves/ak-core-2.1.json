@@ -799,7 +799,7 @@
       "effort": "H",
       "check": "`node --test tooling/update-copy/` passes, with cases for changed, deleted, moved and uncommitted files, a symlink, a new file whose path is taken, a larger repository (root and subfolder), and the owner block on settings that the project had changed.",
       "done": "both reviewers have no blocker.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T35",
