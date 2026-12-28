@@ -814,8 +814,12 @@ check_cases() {
   variant; echo '| PD-902 | 2027-01-03 | PD-901 no longer stands. | test |' >> "$W/src/ai/DECISIONS.md"
   echo '| PD-903 | 2027-01-03 | AK Default 2.0.1 is on hold. | test |' >> "$W/src/ai/DECISIONS.md"; seal
   passes "rows in other words that name an approval or a release"
-  check "check: such rows are printed in full under one line" "said 'read these rows, they name an approval of this release'" \
+  check "check: such rows are printed in full under one line" "said 'read these rows, they came after an approval of this release'" \
     "said '| PD-902 | 2027-01-03 | PD-901 no longer stands. | test |'" "said '| PD-903 | 2027-01-03 | AK Default 2.0.1 is on hold. | test |'"
+  variant; echo '| PD-902 | 2027-01-03 | Both approvals are withdrawn. | test |' >> "$W/src/ai/DECISIONS.md"; seal
+  passes "a later row without a name"
+  check "check: a later row without a name is printed too" "said 'read these rows, they came after an approval of this release'" \
+    "said '| PD-902 | 2027-01-03 | Both approvals are withdrawn. | test |'"
   for line in 'The owner takes PD-901 back.' 'The approval of AK Default 2.0.1 is rescinded.' 'AK-Core 2.1.0 is retracted.'; do
     variant; echo "| PD-902 | 2027-01-03 | $line | test |" >> "$W/src/ai/DECISIONS.md"; seal
     refused "the row \"$line\"" 'withdraws an approval'

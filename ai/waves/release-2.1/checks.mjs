@@ -42,7 +42,7 @@ const coreRow = coreRows.at(-1);
 const coreDate = coreRow?.date;
 if (!coreDate) problems.push(`ai/DECISIONS.md must hold a row whose decision starts "The release of AK-Core ${core} is approved."`);
 
-// ---- a later row that names an approval or a release. With a clear word it takes the approval back and stops the check; every other one is
+// ---- the rows after an approval. One that names it with a clear word takes it back and stops the check; every other one, with or without a name, is
 // printed for a reader, who sees what no list of words can
 // "take back" also with one word between, as in "takes PD-901 back".
 const takesBack = /\b(withdraw\w*|withdrew|revok\w*|revocation\w*|rescind\w*|resciss\w*|retract\w*|(take|takes|taken|taking|took)( \S+)? back)\b/i;
@@ -53,13 +53,13 @@ for (const [rows, release] of [[dsRows, `AK Default ${ds}`], [coreRows, `AK-Core
   if (!newest) continue;
   const names = [release, ...rows.map((row) => row.id)].map(whole);
   for (const row of decisions) {
-    if (counting.includes(row) || number(row) <= number(newest) || !names.some((name) => name.test(row.text))) continue;
-    if (takesBack.test(row.text)) problems.push(`ai/DECISIONS.md: the row ${row.id} withdraws an approval of ${release}, or reads as if it did`);
+    if (counting.includes(row) || number(row) <= number(newest)) continue;
+    if (names.some((name) => name.test(row.text)) && takesBack.test(row.text)) problems.push(`ai/DECISIONS.md: the row ${row.id} withdraws an approval of ${release}, or reads as if it did`);
     else toRead.add(row.line);
   }
 }
 if (toRead.size) {
-  console.log('read these rows, they name an approval of this release');
+  console.log('read these rows, they came after an approval of this release');
   for (const line of toRead) console.log(line);
 }
 
