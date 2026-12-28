@@ -37,6 +37,8 @@ Write no plan and no code before I have answered.
 | Labels, hints and error messages of fields do not grow when only the root font size is larger, except with `data-ak-platform="web"` (they do with the large-text preference) | 2.0.1 |
 | Under CSS `zoom` above 1 (measured from 1.1 to 2) a tall calendar or filter panel that the browser centres runs above and below the screen; `position-area` or a class of your own avoids it | 2.0.1 |
 | Arabic `strong` inside text of weight 700 does not stand out by weight: 700 is the heaviest font file | 2.0.1 |
+| A notification that is added in the same step that ends the loading state is counted but not announced to a screen reader; add it one step later (BL-106) | 2.0.1 |
+| Assistant page on phones: when an answer ends, the page scrolls to it, also when the keyboard focus is on an earlier link (BL-107) | 2.0.1 |
 | Sample cart: while a number outside the range is being typed, the total stays at the last valid number (BL-002) | 2.0.1 |
 | Charts of the adapter leave out values above bars and names on an axis that do not fit; the table of the chart has all | Intended |
 | Firefox and Safari in the automated gate, screen readers (none was used; the VoiceOver and TalkBack pass is no release condition any more, PD-183), a device run of the Angular and Expo kits | No release named: do it in the project, before its first release |

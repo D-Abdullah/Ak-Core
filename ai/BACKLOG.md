@@ -1,6 +1,6 @@
 # Backlog at the release of AK Default 2.0.0
 
-Closed before the release and not listed: BL-001, BL-003, BL-004, BL-006 to BL-011 and BL-037 (PD-187; BL-011 did not reproduce, a test was added) and BL-095 (decided by PD-082). BL-096, BL-097 and BL-098 are closed too: fixed after PD-187.
+Closed before the release and not listed: BL-001, BL-003, BL-004, BL-006 to BL-011 and BL-037 (PD-187; BL-011 did not reproduce, a test was added) and BL-095 (decided by PD-082). BL-096, BL-097 and BL-098 are closed too: fixed after PD-187. BL-012 is closed: the owner read the Arabic text for "Running check" on 2026-12-28 and called it good.
 
 This file lists every minor finding and known limit that is still open at the release of AK Default 2.0.0, each once, with a task and a
 target release, as PD-080 asks. It is not the live state ([HANDOFF.md](HANDOFF.md)), not a plan and not an approval. It does not decide
@@ -10,7 +10,7 @@ when an item is done. A finding leaves this file with the commit that fixes it; 
 AK-Core's next stage (AK0 to AK9 are parked): repository tooling, the project copy, the agent setup and the specification.
 
 **Settled.** BL-096 to BL-099 carry the mark **[A11Y/RTL]**, which PD-080 counts as major. BL-096, BL-097 and BL-098 are fixed; the owner
-accepted BL-099 (PD-190), BL-102 and BL-103 (PD-191) by name for 2.0.1 on 2026-12-28. **Open:** BL-106 and BL-107, found by the reviews of the release commit, wait for the word of the owner.
+accepted BL-099 (PD-190), BL-102 and BL-103 (PD-191) by name for 2.0.1 on 2026-12-28. BL-106 and BL-107, found by the reviews of the release commit, were accepted by name for 2.0.1 by the owner on the same day (typed in the session `ebf50772`; the PD row follows after the tag).
 
 **State.** "Not re-tried" means the item is taken from its source and was not reproduced when this file was written (2026-12-27). "Read
 in code" means the code was read and still shows it; nothing was run.
@@ -30,7 +30,6 @@ in code" means the code was read and still shows it; nothing was run.
 | BL-103 | **[A11Y/RTL]** Labels, hints and error messages of fields do not grow when only the root font size is 200%, except under `data-ak-platform="web"`; with the large-text preference they grow everywhere. Older design; `DS/governance/migration.md` says so | Let these texts follow the root font size | A behaviour test at a root font size of 200%: each of the three is twice as large | 2.0.1 | Fixes after PD-187 (BL-096); accepted: PD-191 |
 | BL-104 | Minor: in crowded charts the text boxes of turned names overlap slightly: 31 days at about 640 to 740 px, and five long values at 300 px in Arabic | Leave more room between turned names, or show fewer | The chart cases of the behaviour tests hold these two widths, no boxes overlap | 2.0.1 | Re-check of the last four fixes (BL-098) |
 | BL-105 | Minor: Arabic `em` in a badge inside a selected tab is 400 in text of 500, a difference that is hard to see. No shipped text has it | Give the badge the bold emphasis of other text of 500 | The `TYPE` behaviour test holds the case | 2.0.1 | Re-check of the last four fixes (BL-097) |
-| BL-012 | **[A11Y/RTL]** The Arabic text for "running" in the sample application was not read by a native reader | Have it read and correct it | The reading is recorded | Next stage | LOG (T4.16) |
 | BL-106 | **[A11Y/RTL]** NotificationCentre: when a product ends the loading state and adds a new notification in the same step, the number on the bell is right but a screen reader does not hear it (`DS/source/previews/NotificationCentre.html.tpl:73`). A notification added in a later step is announced | Tell rows that came before the end of loading from rows that came after it, by the order of the changes | A behaviour test in both languages: two rows, end of loading and a third row without a pause; one announcement with the third title, the number is 3 | 2.0.1 | Reviews of the release commit (Codex F-01, confirmed in code) |
 | BL-107 | **[A11Y/RTL]** TemplateAssistant on phones: when an answer ends, the page scrolls to it, also when the keyboard focus is on an earlier link, which can then be out of sight (`DS/source/previews/TemplateAssistant.html.tpl:54`). Read in code | Scroll only while the reader still follows the newest answer | A behaviour test in both languages: a long conversation, focus on an earlier link before the answer ends; the link keeps the focus and stays in sight | 2.0.1 | Reviews of the release commit (Codex F-02) |
 
