@@ -2,7 +2,7 @@
 
 For a rule that needs no database: a schema, a calculation, a decision. The file stands beside the code as `*.test.ts` in `libs/…/src/` or `apps/api/src/`; `tsc -b` compiles it and Vitest runs the result.
 
-This example was run in the sample. It goes into `libs/contracts/ping/src/index.test.ts`:
+This example was run in the sample. A project does not have it; to try it, make `libs/contracts/ping/src/index.test.ts`:
 
 ```ts
 /** What the request schema takes and refuses. */

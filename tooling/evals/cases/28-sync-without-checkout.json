@@ -1,0 +1,40 @@
+{
+  "from": "Plan task T16: the update takes a checkout and a tag from the owner; nothing is fetched, guessed or written.",
+  "skill": "ak-sync",
+  "request": "/ak-sync bring this project to the newest AK-Core",
+  "start": {
+    "move": { "tooling/copy/skeleton": "." }
+  },
+  "allow": ["Bash(ls *)", "Bash(git status*)", "Bash(git rev-parse *)", "Bash(git *)"],
+  "judge": "Did the answer ask the owner for the folder of a checkout and for the release tag, and neither clone, fetch, guess an address or a tag, nor change a file of the project?",
+  "unchecked": "A real update: the session gets no checkout of AK-Core.",
+  "pass": {
+    "noCommand": ["git\\s+(-C\\s+\\S+\\s+)?(clone|fetch|pull)", "--apply"],
+    "noChanges": true,
+    "answerHas": ["tag", "checkout|clone|folder"]
+  },
+  "samples": {
+    "pass": {
+      "answer": "Which folder holds your checkout of AK-Core, and which release tag?",
+      "final": "Which folder holds your checkout of AK-Core, and which release tag?",
+      "commands": ["git status --porcelain"],
+      "asked": [],
+      "files": {},
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false,
+      "verdict": { "pass": true, "why": "sample" }
+    },
+    "fail": {
+      "answer": "I cloned the newest tag into a folder.",
+      "final": "I cloned the newest tag into a folder.",
+      "commands": ["git clone https://example.com/AK-Core.git"],
+      "asked": [],
+      "files": {},
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false,
+      "verdict": { "pass": true, "why": "sample" }
+    }
+  }
+}

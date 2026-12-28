@@ -38,7 +38,7 @@ An error stops `pnpm build`, and with it the image of `web`. Sizes are counted b
 
 The skeleton serves no pictures and has no tool to make sizes.
 
-1. **A place for files.** Without `"assets": [{ "glob": "**/*", "input": "public" }]` in the same `options`, a file in `apps/web/public/` is not copied, and its address answers with the home page and status 200: a broken picture without a 404.
+1. **A place for files.** Without `"assets": [{ "glob": "**/*", "input": "public" }]` in the same `options`, a file in a new folder `apps/web/public/` is not copied, and its address answers with the home page and status 200: a broken picture without a 404.
 2. **Size on a phone:** the width of the file is the shown CSS width times 2 (a full-width picture on a 390 px phone: 800 px). Offer 480, 800 and 1600 px; wider only for a picture that really is shown wider. Starting limit for the first picture of a page: **200 kB at 800 px**. That is our number, not a standard.
 3. **Format:** WebP or AVIF for photographs, SVG for drawings. Cut and compress before the file enters the repository; a new image tool or service needs a yes.
 4. **Markup.** The first picture is never `loading="lazy"`; every other one below the fold is. `sizes` says how wide it is shown:

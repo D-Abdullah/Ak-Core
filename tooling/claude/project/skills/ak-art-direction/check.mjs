@@ -18,6 +18,10 @@ const RULES = {
   'a page ends with one action': [SKILL, ['every page ends with one named action and a way to reach', 'End of the page: <']],
   'no destination': [SKILL, ['ask once', 'clearly marked as open', 'as open, in both languages', 'the hand over names it']],
   'nothing invented at the end': [SKILL, ['Never an invented address, phone number or price']],
+  'the open mark never reaches a visitor': [SKILL, ['the owner sees it, a visitor never', 'a real way replaces it, or the whole block goes']],
+  'the default AI look': [SKILL, ['That is the default AI look', 'needs a reason from step 1 or 2, else change it']],
+  'the main action leads': [SKILL, ['It looks switched off', 'the buttons of one page have different shapes']],
+  'Arabic marks after each change': [SKILL, ['again after each change of that headline']],
 };
 
 run('ak-art-direction');

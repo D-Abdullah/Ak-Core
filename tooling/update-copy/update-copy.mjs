@@ -13,7 +13,9 @@
 //   Removed or moved by the project -> stays so. Removed here -> named, never deleted. Not from AK-Core -> never touched.
 // Protected files (list: .claude/hooks/protected-paths.conf of the copy) are never written by this script. For them it
 // prints one block that the owner runs; it makes a backup, joins .claude/settings.json and may run twice.
-// --apply needs the project in Git, with the files it would write committed: the last commit is the way back.
+// --apply needs the project in Git: the last commit is the way back. Every file that the update has to do with (written,
+// by itself or by the owner block, in conflict, added, or removed from AK-Core) must be committed, or nothing is written.
+// Other work that is not committed does not stop it and is named. A merge that is not finished stops it too.
 // If a write fails in the middle it names what was written and what was not; a second run does the rest.
 // Known gaps:
 //   - It does not join lines. A file with work of both sides (often AGENTS.md) is a conflict for a person.
@@ -25,6 +27,7 @@
 //   - Settings that the project never changed follow AK-Core whole, also where AK-Core took a rule out. In settings that
 //     the project changed, every deny and ask rule stays and is named.
 //   - A process that is killed can leave a file .ak-update-<number> behind; it may be deleted.
+//   - A rebase, cherry-pick or revert that is in progress does not stop --apply; only a merge does.
 //   - The owner block needs bash or zsh. Not tried on macOS and Windows.
 // Exit codes: 0 = clean; 1 = conflicts are left, or a write failed; 2 = usage, or refused and nothing written.
 import { spawnSync } from 'node:child_process';
@@ -40,6 +43,11 @@ const FIRST_LINES = 40;
 const word = (text) => (/^[\w@.+/-]+$/.test(text) ? text : `'${text.replaceAll("'", "'\\''")}'`);
 const files = (n) => `${n} file${n === 1 ? '' : 's'}`;
 const list = (rels, most = 30) => [...rels.slice(0, most).map((r) => `  ${show(r)}`), ...(rels.length > most ? [`  ... and ${rels.length - most} more`] : [])];
+/** For the files that a plain commit does not reach. */
+const hints = (r) => [
+  ...(r.ignored.length ? ['Git ignores some of them, so a plain commit does not take them: add each with `git add -f <file>`, then commit.'] : []),
+  ...(r.hidden.length ? [`Git was told not to look at some of them (${r.hidden.map(show).join(', ')}): undo that with \`git update-index --no-assume-unchanged <file>\` or \`--no-skip-worktree\`, then commit.`] : []),
+];
 /** How many files in which top folder, so that the owner sees where the update lands. */
 const where = (writes) => {
   const tops = new Map();
@@ -111,8 +119,11 @@ function report(r, opts, applied) {
     ...list(r.removed.map((m) => m.rel)));
   if (r.loud) say('', `Until ${r.block.some((b) => b.rel === SETTINGS) ? 'the owner block has run' : `the conflict in ${SETTINGS} is solved`}, all ${r.skills} skills show in full in the project.`);
 
-  if (!applied && r.project.inGit && r.uncommitted.length) say('', 'NOT COMMITTED, or ignored by Git. --apply refuses until Git holds these as they are:', ...list(r.uncommitted));
+  if (!applied && r.project.inGit && r.uncommitted.length) say('', 'NOT COMMITTED, or ignored by Git. --apply refuses until Git holds these as they are:', ...list(r.uncommitted, Infinity), ...hints(r));
+  if (!applied && r.merging) say('', 'A MERGE IS NOT FINISHED in the project. --apply refuses until it is finished or stopped.');
   if (!applied && !r.project.inGit) say('', 'NOT IN GIT. --apply refuses, because there would be no way back. Commit the project to Git first.');
+  if (r.aside.length) say('', 'NOT COMMITTED, and not written by this run. An earlier run or the owner block may have written some of them: look with `git diff` before you commit. This does not stop --apply:', ...list(r.aside, Infinity));
+  if (r.leftover.length) say('', 'LEFT OVER by a run of this script that was stopped by force. You may delete them; this script does not:', ...list(r.leftover, Infinity));
 
   if (r.rules.length) say('', `RULES THAT AK-CORE NO LONGER HAS. They stay in your ${SETTINGS}. Take them out by hand if you do not want them:`, ...r.rules.map((e) => `  ${show(e)}`));
 
@@ -156,9 +167,10 @@ async function main() {
     if (e instanceof Stop || e.constructor.name === 'CopyError') return refuse(e.message);
     throw e;
   }
-  if (opts.apply && r.writes.length) {
+  if (opts.apply && (r.writes.length || r.block.length)) {
     if (!r.project.inGit) return refuse(`The project is not committed to Git (${NOTE} is not tracked), so there would be no way back. Commit it, then run again.`, r.project.gitError);
-    if (r.uncommitted.length) return refuse(`${files(r.uncommitted.length)} of the update ${r.uncommitted.length === 1 ? 'is' : 'are'} not committed as on disk, or ignored by Git. Commit what is there, then run again:`, ...list(r.uncommitted));
+    if (r.merging) return refuse('A merge in the project is not finished. Finish it, or stop it with `git merge --abort`, then run again.');
+    if (r.uncommitted.length) return refuse(`${files(r.uncommitted.length)} of the update ${r.uncommitted.length === 1 ? 'is' : 'are'} not committed as on disk, or ignored by Git. Commit what is there, then run again:`, ...list(r.uncommitted, Infinity), ...hints(r));
     if (r.notWritable.length) return refuse('No right to write in:', ...list(r.notWritable));
     const done = writeAll(r.project, r.writes);
     if (done.error) {

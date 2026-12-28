@@ -106,4 +106,28 @@ export function run(name) {
   process.exitCode = ok ? 0 : 1;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) run('ak');
+/** What only the skill ak itself must keep: who may start a task, and that it sets no order of its own. */
+function akFaults(text) {
+  const found = [];
+  if (!/^\| Every condition of its approval that must hold before the start is met, .*No condition: it passes \|/m.test(text)) {
+    found.push('the row of approval conditions does not let a task without conditions pass');
+  }
+  const order = text.split('\n').find((l) => l.startsWith('A request to build something')) ?? '';
+  if (!order.includes("The order is the one in the project's own `AGENTS.md`")) found.push('the order of the project does not win');
+  const named = [...order.matchAll(/`(ak-[a-z-]+)`/g)].map((m) => m[1]);
+  if (!named.length || named.join() !== [...named].sort().join()) found.push('the skills of the steps are not listed by name, so they read as an order');
+  return found;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  run('ak');
+  const text = readFileSync(join(REPO, copies('ak')[1]), 'utf8');
+  const found = akFaults(text);
+  const broken = {
+    'the reversed row': text.replace(/^\| Every condition of its approval .*$/m, '| An earlier approval had conditions | Put them into the task brief |'),
+    'an order of its own': text.replace(/^A request to build something.*$/m, 'A request to build something starts with `ak-database`, then `ak-page-map`.'),
+  };
+  if (!found.length) for (const [label, damaged] of Object.entries(broken)) if (!akFaults(damaged).length) found.push(`a broken text passed (${label})`);
+  for (const fault of found) console.log(`FAILED ak: ${fault}`);
+  if (found.length) process.exitCode = 1;
+}

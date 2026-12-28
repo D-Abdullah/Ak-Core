@@ -29,7 +29,7 @@ Commit the lockfile with it. The package needs no install script. If pnpm refuse
 
 ## 2. Helpers that every scene shares
 
-The scene files lie together in `apps/web/src/app/scene/`. `motion.ts` names no library. It answers: may anything move, how long, when is it time to load, and is the stage held.
+Make the folder `apps/web/src/app/scene/`; the scene files lie together there. `motion.ts` names no library. It answers: may anything move, how long, when is it time to load, and is the stage held.
 
 ```ts
 /** Small helpers that every scene shares. No library is imported here. */

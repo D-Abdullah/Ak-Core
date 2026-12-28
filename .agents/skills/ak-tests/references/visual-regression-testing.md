@@ -10,7 +10,7 @@ A picture is only compared with a picture of the **same image**: same browser ve
 
 ## A comparison with the tools that are there
 
-`scripts/app/look.test.mjs`, run in the sample. It needs no new package, and it has no tolerance:
+Run in the sample. A project does not have it; save yours as `scripts/app/look.test.mjs`. It needs no new package, and it has no tolerance:
 
 ```js
 // The page as a picture, in both languages on a phone, against a stored one. A stored picture holds only in the
