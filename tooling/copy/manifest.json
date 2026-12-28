@@ -7,7 +7,7 @@
 
     { "from": ".claude/skills/" },
     { "from": ".agents/skills/" },
-    { "from": "tooling/claude/project/skills/", "except": ["tooling/claude/project/skills/*/check.mjs", "tooling/claude/project/skills/ak-plan/plan.test.mjs", "tooling/claude/project/skills/ak-devops/check-images.test.mjs"] },
+    { "from": "tooling/claude/project/skills/", "except": ["tooling/claude/project/skills/*/check.mjs", "tooling/claude/project/skills/ak-plan/plan.test.mjs", "tooling/claude/project/skills/ak-devops/check-images.test.mjs", "tooling/claude/project/skills/ak-docs/drift.test.mjs", "tooling/claude/project/skills/ak-docs/licenses.test.mjs", "tooling/claude/project/skills/ak-docs/contract-shape.test.mjs"] },
     { "from": ".claude/agents/" },
     { "from": ".claude/output-styles/" },
     { "from": ".claude/settings.json" },
@@ -73,7 +73,7 @@
     { "reason": "trials of tools on AK-Core itself", "paths": ["tooling/tools/"] },
     { "reason": "checks of the machine setup, of AK-Core releases and one-off scripts", "paths": ["tooling/validators/README.md", "tooling/validators/scan-secrets.allow.json", "tooling/validators/check-language.allow.json", "tooling/validators/apply-crs.sh", "tooling/validators/check-agent-setup.sh", "tooling/validators/ds-codex-audit.sh", "tooling/validators/tests/ds-codex-audit.test.mjs", "tooling/validators/inventory.mjs"] },
     { "reason": "the setup of the owner's machine and its tests", "paths": ["tooling/claude/README.md", "tooling/claude/claudeai/", "tooling/claude/global/", "tooling/claude/project/README.md", "tooling/claude/project/agents/", "tooling/claude/project/output-styles/", "tooling/claude/project/settings.delta.json", "tooling/codex/", "tooling/global-settings/", "tooling/lib/", "tooling/tests/", "tooling/agent-setup.inventory", "tooling/install-agent-setup.sh", "tooling/update-agent-setup.sh", "tooling/undo-agent-setup.sh", "tooling/backup-agent-setup.sh"], "except": ["tooling/claude/global/skills/daily-report/scripts/lib/redact.mjs"] },
-    { "reason": "checks of the skills themselves; check-copy compares the two copies of each skill", "paths": ["tooling/claude/project/skills/*/check.mjs", "tooling/claude/project/skills/ak-plan/plan.test.mjs", "tooling/claude/project/skills/ak-devops/check-images.test.mjs"] },
+    { "reason": "checks of the skills themselves; check-copy compares the two copies of each skill", "paths": ["tooling/claude/project/skills/*/check.mjs", "tooling/claude/project/skills/ak-plan/plan.test.mjs", "tooling/claude/project/skills/ak-devops/check-images.test.mjs", "tooling/claude/project/skills/ak-docs/drift.test.mjs", "tooling/claude/project/skills/ak-docs/licenses.test.mjs", "tooling/claude/project/skills/ak-docs/contract-shape.test.mjs"] },
     { "reason": "build tools of the skills that need the catalog of AK-Core, and the record of its own copies; a project gets sync.mjs, and manifest.mjs writes its state", "paths": ["tooling/skills/"], "except": ["tooling/skills/sync.mjs"] },
     { "reason": "the trial runs that measure AK-Core", "paths": ["tooling/evals/"] },
     { "reason": "the tool that makes the copy, its tests and its guide", "paths": ["tooling/copy/manifest.json", "tooling/copy/*.mjs", "tooling/copy/edition/map.json", "tooling/copy/edition/*.mjs", "docs/copy-guide/"] },
@@ -230,7 +230,7 @@
       "docs/08-api/API.md", "docs/09-design/PAGE-MAP.md", "docs/13-operations/LESSONS.md", "docs/14-releases/reports", "design/ak-default/qa/results/**",
       "apps/*/dist/**", "**/planted*", "libs/migration-cleanups.json", "ai/CHECKPOINT.md", "ai/approvals", "ai/waves/plan.json",
       "ai/evidence/codex-selftest/runs", ".claude/settings.local.json", ".claude/worktrees", "infra/secrets", ".codex/auth", "tooling/ak-cli/ak.js",
-      "apps/web/shelf.ts", ".github/CODEOWNERS", "scripts/app/access.test.mjs"
+      "apps/web/shelf.ts", ".github/CODEOWNERS", "scripts/app/access.test.mjs", "docs/05-technical/TRD.md", "libs/contracts/notes/package.json"
     ],
     "mustNotExist": [
       ".claude/worktrees/**", ".scratch/**", "**/node_modules/**", "ai/prep/**", "ai/waves/ak-default*", "ai/evidence-staging/**",
