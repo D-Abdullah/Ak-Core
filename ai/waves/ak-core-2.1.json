@@ -130,7 +130,7 @@
       "effort": "H",
       "check": "`node tooling/skills/check-all.mjs` exits 0; every reference file has a source and a date.",
       "done": "all 14 entries have a heading.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T7",
@@ -1019,7 +1019,7 @@
       "effort": "M",
       "check": "each of the three opens by its name in the throwaway copy; the copy command refuses a folder that is already there.",
       "done": "the owner has the block.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T44",

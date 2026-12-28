@@ -188,7 +188,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: one fresh review has no blocker or major finding open.
 
 ### T6 Write ak-angular
-- status: running
+- status: done
 - needs: T2, T3
 - by: agent, strongest model, high
 - files: `tooling/claude/project/skills/ak-angular/`
@@ -614,7 +614,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 
 ### T43 Hand over the three skills for early use
-- status: running
+- status: done
 - needs: T5, T20, T41
 - by: orchestrator
 - files: `docs/standards/README.md`
