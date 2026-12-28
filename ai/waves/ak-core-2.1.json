@@ -200,7 +200,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` exits 0; the task case of `ak-backend` passes.",
       "done": "one group review with T8, one fix pass, no blocker.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T10",

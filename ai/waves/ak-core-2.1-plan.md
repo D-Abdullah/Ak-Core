@@ -221,7 +221,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker.
 
 ### T9 Write ak-backend and ak-api
-- status: running
+- status: done
 - needs: T7
 - by: two agents, sonnet medium
 - files: `tooling/claude/project/skills/ak-backend/`, `tooling/claude/project/skills/ak-api/`
