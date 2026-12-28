@@ -823,7 +823,7 @@
       "effort": "H",
       "check": "the test of the owner steps, run as `ai/waves/release-2.1/owner-steps-test.sh` against a stand-in for GitHub, passes.",
       "done": "both reviewers have no blocker.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T36",
