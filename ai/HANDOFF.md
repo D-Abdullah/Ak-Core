@@ -4,7 +4,7 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 
 **Leader:** the session `ebf50772` (since 2026-12-28; the session `2c6b47af` has ended). A new session writes its own name here first; a session that no longer stands here stops writing.
 
-## Now (2026-12-28, the owner has answered; on the way to STOP 1)
+## Now (2026-12-28, STOP 2: the owner publishes 2.0.0)
 
 - **Active plan:** `~/.claude/plans/pasted-content-id-62c6-you-are-pure-newt.md`, version 2, approved; T1 to T4 and T9 done, T5 to T8 left. The newest order of the owner wins over it; the older one is in `.scratch/notes/owner-message-2026-12-27.md` (only on this laptop).
 - **Pull request 35 was merged early by the owner**, at `715f7a22`; `main` is `a3f6c5f3`. It holds neither the last fixes nor the MIT License nor the release texts. No revert. Nothing is published. No new work goes to `agent/claude/ak-default-2.0`.
@@ -13,7 +13,7 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 - **Passed on its files:** negative 373, behaviour 1423 checks, copy 139, hooks 417, 0 failed (`.scratch/joined.GqRIxv`). Trial of the owner steps 299, rehearsal 49 steps, 0 failed, both on `5304501b`. Nothing below `design/` changed after the suites.
 - **Full gate on the release commit: passed**, 14 of 14 steps (151 of 151 cards, 198,386 counted checks (11,275 of them skipped texts), 0 findings outside the 3 entries of `qa/accepted.json`, 1423 behaviour checks, 0 failed); `ai/evidence-staging/ds-2.0.0/release/SUMMARY.txt`. Every release condition is met.
 - **Reviews of the release commit:** the fresh reviewer: pass. Codex (static, 88 of 169 files): `fix-first`, 1 blocker, 13 major. A third, fresh reviewer ruled on these: pass, none stands as blocker or major. **But two are accessibility points, which PD-080 counts as major:** BL-106 (a notification added in the same step that ends loading is not announced) and BL-107 (the assistant page can scroll a focused link out of sight on phones). The owner accepted both by name for 2.0.1 on 2026-12-28. The other points are BL-108 to BL-116. The detached worktree `wt-review-6e6e9984` is no longer needed.
-- **Now at STOP 1:** pull request 36 is ready; the owner merges it with a merge commit. After "merged": check that `main` holds the release commit in its history and the same files outside `ai/`, then block 0, 1 and 2, one at a time. Do not change `ai/DECISIONS.md`, the release notes or anything outside `ai/` before the tag. **Last pull request:** a PD row for the acceptance of BL-106 and BL-107.
+- **Pull request 36 is merged** (2026-12-28, 02:37 UTC) with the merge commit `3b8acde2b8ae9329e8335c330235fb65315092c6`. Checked: the release commit is in the history of `main`; nothing differs outside `ai/`, nor in `ai/DECISIONS.md` or the release notes; no tag for 2.0.0 exists; GitHub shows MIT. **Now at STOP 2:** the owner runs block 0, then 1, then 2 of `ai/waves/release-2.0/owner-release.md`, one at a time. Merge nothing to `main` before the tag. After "2.0.0 is published": check tag, signature, files, checksums and licence. **Last pull request:** from a new branch off `main`, with a PD row for the acceptance of BL-106 and BL-107.
 - **Stops:** 1, the merge of the new pull request (the owner gets the release commit id, the gate summary, both verdicts, the number and the command); 2, the blocks 0 to 2 of `ai/waves/release-2.0/owner-release.md`; 3, the last pull request with the `AGENTS.md` block. Drafts of T8: `.scratch/t8-drafts/` (not committed before 2.0.0 is published).
 - **Heavy suites one after the other, with `TMPDIR` on the disk**, in a new folder below `.scratch/`. Disk: 104 GB free on 2026-12-28; under 40 GB it goes into NEEDS YOU.
 - **Cleanup at the end:** `wt-ds2-t2.2b` and the Kilo folder stay. Three commits are on no branch (`4671ea6d` in `review-rc101`, `460d77a3`, `3615de07`) and get a local branch first. `wt-ds2-fix-behaviour` has 44 uncommitted built files that nobody compared yet: it stays out until then.
@@ -22,7 +22,7 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 
 The full list with commands: `.scratch/notes/owner-list.md` (only on this laptop). Every final message writes it out.
 
-1. STOP 1: the merge of pull request 36, `gh pr merge 36 --merge`. BL-106, BL-107 and BL-012 are answered.
+1. STOP 2: block 0, then block 1, then block 2, each after the agent has confirmed the one before.
 2. Later: the blocks of the release, the last pull request, the project copy with the seven global settings ([guide](../tooling/global-settings/README.md)), the GitHub settings, the cleanup block.
 
 ## To know while working
