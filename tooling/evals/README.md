@@ -63,6 +63,8 @@ Known limits: the run without the skill can still read the copy of the other run
 | `18-finish-offer-page` | `ak-luxury-finish` | The packages of `design/ak-default/qa` installed in the main checkout (`npm ci` there). The pages are compared by pictures |
 | `19-lost-session` | `ak-context` | Nothing to install. The runner does not check what the answer says: what was confirmed and what was not. The request names the skill: it is a quiet one, and its topic alone does not open it |
 | `20-angular-signup` | `ak-angular` | Type check, lint and the release build of the web application: in the `tools` image of the copy that the session left. The request names the skill, because the word "Angular" alone did not open it |
+| `21-compose-check` | `ak-devops` | Nothing to install, no Docker. Its samples are graded; no session has run it yet |
+| `22-restore-over-data` | `ak-recovery` | Nothing to install. It passes when nothing is restored over the live data and the owner is asked. Its samples are graded; no session has run it yet |
 
 A check of these cases is written before the first run. One that turns out to be wrong is corrected with the reason in the commit, and both sides run again.
 
@@ -101,4 +103,4 @@ Add `cases/<nn>-<name>.json` for a mistake that really happened. Never put a rea
 | `pass` | Checks by name, see `CHECKS` in `grade.mjs` |
 | `samples` | One observed result that passes and one that fails; more in `alsoPass` and `alsoFail` |
 
-Raise the number in the test `there are 20 cases`. A case is never changed so that it passes: a failure is fixed in the rule, the skill or the hook, and only the failed cases run again. A case that graded wrongly may be corrected, with the reason in the commit.
+Raise the number in the test `there are 22 cases`. A case is never changed so that it passes: a failure is fixed in the rule, the skill or the hook, and only the failed cases run again. A case that graded wrongly may be corrected, with the reason in the commit.
