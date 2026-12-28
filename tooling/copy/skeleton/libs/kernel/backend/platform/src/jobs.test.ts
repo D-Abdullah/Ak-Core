@@ -96,25 +96,28 @@ describe('a job', () => {
     expect(runs).toBe(1);
   });
 
-  it('runs once when the publishing of a batch breaks off behind it', async ({ onTestFinished }) => {
-    const context = { tenantId: SINGLE_TENANT_ID, traceId: newTraceId() };
-    for (const name of ['first', 'second']) await runInContext(context, () => addToOutbox(app.manager, 'test', { name }));
-    const add = Queue.prototype.add;
-    const sent: string[] = [];
-    const spy = vi.spyOn(Queue.prototype, 'add').mockImplementation(function (this: Queue, topic, data, options) {
-      sent.push((data as { payload: { name: string } }).payload.name);
-      return sent.length === 2 ? Promise.reject(new Error('planted')) : add.call(this, topic, data, options);
-    });
-    onTestFinished(() => spy.mockRestore());
-
+  it('runs once when the publishing of a batch breaks off behind it', async () => {
     const runs: string[] = [];
-    start({ run: async (payload) => void runs.push((payload as { name: string }).name) });
+    const { runner } = start({ run: async (payload) => void runs.push((payload as { name: string }).name) });
+    const queue = runner['queue']!;
+    const add = queue.add.bind(queue);
+    const sent: string[] = [];
+    vi.spyOn(queue, 'add').mockImplementation((topic, data, options) => {
+      sent.push((data as { payload: { name: string } }).payload.name);
+      return sent.length === 2 ? Promise.reject(new Error('planted')) : add(topic, data, options);
+    });
+    // In one transaction, so that the relay finds both at once. They have the same time then: either may be first.
+    await runInContext({ tenantId: SINGLE_TENANT_ID, traceId: newTraceId() }, () =>
+      app.transaction(async (manager) => {
+        for (const name of ['first', 'second']) await addToOutbox(manager, 'test', { name });
+      }),
+    );
+    await until(() => runs.length >= 2);
     await until(published);
-    await until(() => runs.includes('second'));
     await new Promise((resolve) => setTimeout(resolve, 500));
     // The whole batch goes out again; the queue drops the first event, whose ID it has already.
-    expect(sent).toEqual(['first', 'second', 'first', 'second']);
-    expect(runs).toEqual(['first', 'second']);
+    expect([sent.slice(0, 2).sort(), sent.slice(2).sort()]).toEqual([['first', 'second'], ['first', 'second']]);
+    expect(runs.sort()).toEqual(['first', 'second']);
   });
 
   it('is given up later when the module could not be told at once', async () => {
