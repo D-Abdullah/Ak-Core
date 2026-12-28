@@ -79,7 +79,7 @@ class CheckLabelKey1798600000001 implements MigrationInterface {
 
 - **`NOT VALID` is not harmless.** It skips only the look at old rows. Every insert and every change is checked at once, also a change of another column in an old row that is still empty. The guard cannot see that the running release does not write the column; it passes this rule in release 1 too, and then each request of the old release fails.
 - Run `schema-first.sh` again, now with release 1 as the old one. An empty row that was left stops `VALIDATE`, and by then the rule stands: release 1 can add rows, but it cannot change an empty one any more. So fill at once, then `migrate` again.
-- The validated check is enough. `SET NOT NULL` afterwards is a `removal` for the guard and needs its record; it then reads no rows again.
+- The validated check is enough. `SET NOT NULL` afterwards is a `removal` for the guard and needs its record, which the owner decides; it then reads no rows again.
 
 **The way back:** from release 2 to 1 always. To the release before 1 no more: its `migrate` stops at its own sample rows, which break the rule, and its API cannot write. Say so in the release plan.
 
@@ -93,7 +93,7 @@ class CheckLabelKey1798600000001 implements MigrationInterface {
 | Change | Steps |
 |---|---|
 | Rename, or another type | Five steps, below |
-| One more allowed value of a `CHECK` | First a release in which every reader knows the value: the page checks answers with the enum of the contract, and one unknown value makes the whole list fail. Then one migration that adds the wider rule under a new name `NOT VALID` and drops the old one (with a record), the next one validates. Only then code writes the value |
+| One more allowed value of a `CHECK` | First a release in which every reader knows the value: the page checks answers with the enum of the contract, and one unknown value makes the whole list fail. Then one migration that adds the wider rule under a new name `NOT VALID` and drops the old one (with a record, which the owner decides), the next one validates. Only then code writes the value |
 | Unique rule | Find the duplicates first and let the owner decide which stays. Then the two migrations in `tooling/patterns/README.md` |
 | Foreign key | `UNIQUE (tenant_id, id)` on the other table, an index on the own columns, the key `NOT VALID`, then `VALIDATE` |
 | Take a column away | The last three steps below |
@@ -105,14 +105,14 @@ An old column that is `NOT NULL` without a default **stops every insert** of a r
 1. A release adds the new column and writes both. Then fill, as above.
 2. A release reads only the new one, demands it, and still writes both.
 3. Nothing reads the old one any more: `git grep` in code, reports and exports.
-4. A release that no longer writes the old one, and takes it out of the entity. Its migration is `ALTER TABLE pings ALTER COLUMN label DROP NOT NULL`; it runs before the code of this release, and the guard passes it. A rule of its own on the old column that refuses NULL goes the same way, with a record. **From here new rows have no old value:** back to the release of step 2 works, to one that still reads the old column no more.
+4. A release that no longer writes the old one, and takes it out of the entity. Its migration is `ALTER TABLE pings ALTER COLUMN label DROP NOT NULL`; it runs before the code of this release, and the guard passes it. A rule of its own on the old column that refuses NULL goes the same way, with a record, which the owner decides. **From here new rows have no old value:** back to the release of step 2 works, to one that still reads the old column no more.
 5. Much later the removal, with a record. The data is gone: the owner says yes first.
 
 ## When the table owner is not a superuser
 
 Usual with a hosted database, and **invisible on your machine and in the tests**, where the table owner is one. The row rules bind this role too, so in `migrate` these stop with `query would be affected by row-level security policy`: a fill (`UPDATE`), and `VALIDATE` of a foreign key. Adding columns, `VALIDATE` of a `CHECK` and building indexes work. Nothing here is done on a hosted database before the owner has said yes.
 
-**A fill never needs the rules lifted.** Leave it out of the migrations and run `fill.sql` once for each tenant, with `-v tenant=<uuid>`: the rows of that tenant are open to it. The list of tenants comes from the project. If one was forgotten, `VALIDATE` of the `CHECK` in release 2 finds its empty rows, because it reads the whole table.
+**A fill never needs the rules lifted.** Leave it out of the migrations and run `fill.sql` once for each tenant, with `-v tenant=<uuid>`: the rows of that tenant are open to it. It fails for a tenant without rows, and its last line names the tenant and the number of its rows. The list of tenants comes from the project. If one was forgotten, `VALIDATE` of the `CHECK` in release 2 finds its empty rows, because it reads the whole table.
 
 **A foreign key** has to be checked by hand, in one transaction, for both tables. The migration that adds the key `NOT VALID` has run; the next one, with `VALIDATE`, has stopped `migrate`:
 
@@ -137,4 +137,4 @@ WHERE relnamespace = 'public'::regnamespace AND relkind IN ('r', 'p') AND relnam
 
 ## Sources
 
-Read on 2026-12-28: <https://www.postgresql.org/docs/18/sql-altertable.html> (defaults without a rewrite, `NOT VALID`, locks), <https://www.postgresql.org/docs/18/ddl-rowsecurity.html> (`row_security`, owner), TypeORM 1.1.4, `apps/website/docs/migrations/`. The part about a table owner without superuser was tried on a second database of the local stack, with a role of its own, not with a hosted service.
+Read on 2026-12-28: <https://www.postgresql.org/docs/18/sql-altertable.html> (defaults without a rewrite, `NOT VALID`, locks), <https://www.postgresql.org/docs/18/ddl-rowsecurity.html> (`row_security`, owner), TypeORM 1.1.4, `apps/website/docs/migrations/`. The part about a table owner without superuser was tried on a second database of the local stack, with a role of its own, not with a hosted service. Written after these trials and not tried yet: in `fill.sql` the refusal of an empty, broken or unknown tenant and the limit to that tenant for a superuser; in `schema-first.sh` the address taken from the running page. Try both on a second database or a local stack before you trust them.

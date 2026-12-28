@@ -26,13 +26,13 @@ MAY_BE_MISSING.add('docs/07-data/DATA-MODEL.md').add('libs/migration-cleanups.js
 const FILES = ['SKILL.md', 'references/change-in-steps.md', 'references/slow-query.md', 'references/deletion.md', 'audit.sql', 'plan.sql', 'fill.sql', 'schema-first.sh'];
 const MUST_SAY = {
   'SKILL.md': ['Always stop for the owner', 'binds new and changed rows at once', 'as the application, not as `app`', 'Never take over what TypeORM would generate', 'to be confirmed by a professional', 'read, never worked around', 'stops every insert', 'ON CONFLICT (tenant_id, old_id) DO NOTHING'],
-  'references/change-in-steps.md': ['Two releases', 'Never answer the message with `row_security = on`', 'schema-first.sh && docker compose up', 'The way back', 'ALTER COLUMN label DROP NOT NULL', 'One transaction, never single statements', 'ALTER TABLE orders FORCE ROW LEVEL SECURITY;\nALTER TABLE lines FORCE ROW LEVEL SECURITY;\nCOMMIT;'],
+  'references/change-in-steps.md': ['Two releases', 'Never answer the message with `row_security = on`', 'schema-first.sh && docker compose up', 'The way back', 'Nothing here is done on a hosted database before the owner has said yes', 'ALTER COLUMN label DROP NOT NULL', 'One transaction, never single statements', 'ALTER TABLE orders FORCE ROW LEVEL SECURITY;\nALTER TABLE lines FORCE ROW LEVEL SECURITY;\nCOMMIT;'],
   'references/slow-query.md': ['LEAKPROOF', 'Never fill or measure on real data', 'BYPASSRLS', '< .scratch/plan.sql', "sh -ec 'pg_dump"],
-  'references/deletion.md': ['always stops for the owner', 'to be confirmed by a professional', 'A restore brings the deleted people back', "every((key) => key === 'tenantId')", 'Backups keep everything', 'Never use the code of a rule for a list', '{ ...due(before), id: In(approved.slice(', 'not `@DeleteDateColumn`', 'SET LOCAL row_security = off;'],
+  'references/deletion.md': ['always stops for the owner', 'to be confirmed by a professional', 'A restore brings the deleted people back', "every((key) => key === 'tenantId')", 'Backups keep everything', 'Never use the code of a rule for a list', '{ ...due(before), id: In(approved.slice(', 'not `@DeleteDateColumn`', 'pings.remove({ id: In(deletedBefore.slice(', 'if (left.length > 0) throw', '`deleteAgainAfterRestore` for each tenant with the IDs of every record', 'SET LOCAL row_security = off;'],
   'audit.sql': ['BEGIN TRANSACTION READ ONLY;', 'proleakproof', '[0:i.indnkeyatts - 1]', 'unnest(l.conkey, l.confkey)', 'pg_stat_progress_create_index'],
   'plan.sql': ['BEGIN TRANSACTION READ ONLY;', 'SET LOCAL ROLE', 'ROLLBACK;'],
-  'fill.sql': ['SET row_security = off;', 'AND id > done', 'RAISE EXCEPTION'],
-  'schema-first.sh': ['set -euo pipefail', '--no-deps migrate ||', '= 201 ]', 'exit 1'],
+  'fill.sql': ['SET row_security = off;', 'AND id > done', 'id = ANY (step) AND label_key IS NULL;', "SELECT :'tenant'::uuid", 'all_rows = 0 THEN', 'RAISE EXCEPTION'],
+  'schema-first.sh': ['set -euo pipefail', 'docker compose port web 8080', '^127\\.0\\.0\\.1:', '--no-deps migrate ||', '= 201 ]', 'exit 1'],
 };
 
 function problems(texts) {
@@ -52,6 +52,7 @@ function problems(texts) {
 const HOMES = {
   compose: `${SKELETON}infra/docker/compose.local.yml`,
   database: `${SKELETON}libs/kernel/backend/platform/src/database.ts`,
+  roles: `${SKELETON}libs/kernel/backend/platform/src/app-role.ts`,
   packages: `${SKELETON}libs/kernel/backend/platform/package.json`,
 };
 const withoutComments = (code) => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -71,6 +72,8 @@ const FACTS = {
   'a statement of a migration has no limit': (s) => body(s.database, 'createMigrationSource') !== '' && !body(s.database, 'createMigrationSource').includes('statement_timeout'),
   'migrations run with row_security=off': (s) => /\boptions: '-c row_security=off'/.test(body(s.database, 'createMigrationSource')),
   'tenantRows cannot delete yet': (s) => /^ {4}update:/m.test(withoutComments(s.database)) && !/^ {4}(?:remove|delete):/m.test(withoutComments(s.database)),
+  'TypeORM never changes the schema by itself': (s) => /^ {4}synchronize: false,$/m.test(withoutComments(s.database)) && !/\bsynchronize: (?!false,)/.test(withoutComments(s.database)),
+  'migrate forces the row rules on the table owner': (s) => /manager\.query\(`ALTER TABLE \$\{quoted\(table\)\} ENABLE ROW LEVEL SECURITY, FORCE ROW LEVEL SECURITY`\)/.test(withoutComments(s.roles)),
   'the user of the application is app_runtime': (s) => /^ {4}PGUSER: \$\{POSTGRES_APP_USER:-app_runtime\}$/m.test(settings(s.compose)),
 };
 const untrue = (sources) => Object.keys(FACTS).filter((fact) => !FACTS[fact](sources));
@@ -86,6 +89,11 @@ const change = (file, from, to) => ({ ...texts, [file]: texts[file].replaceAll(f
 const broken = {
   'a fill that can report success for nothing': change('fill.sql', 'SET row_security = off;', ''),
   'a fill that never ends': change('fill.sql', 'AND id > done', ''),
+  'a fill that writes over values': change('fill.sql', ' AND label_key IS NULL;', ';'),
+  'a fill that takes any tenant': change('fill.sql', 'all_rows = 0 THEN', 'false THEN'),
+  'a script that asks the usual port': change('schema-first.sh', '"$(docker compose port web 8080)"', '127.0.0.1:47810'),
+  'a hosted database without the owner': change('references/change-in-steps.md', 'Nothing here is done on a hosted database before the owner has said yes.', ''),
+  'a restore that asks what is due': change('references/deletion.md', 'pings.remove({ id: In(deletedBefore', 'pings.remove({ ...due(before), id: In(deletedBefore'),
   'a deletion without the owner': change('references/deletion.md', 'always stops for the owner', 'is done at once'),
   'a remove with the tenant alone': change('references/deletion.md', "Object.keys(where).every((key) => key === 'tenantId')", 'Object.keys(where).length === 0'),
   'a list that takes what is due now': change('references/deletion.md', 'id: In(approved.slice(', 'other: In(approved.slice('),
@@ -114,6 +122,8 @@ const swaps = [
   ['a statement of a migration has no limit', 'database', '{ lock_timeout: TIMEOUT_MS,', '{ lock_timeout: TIMEOUT_MS, statement_timeout: TIMEOUT_MS,'],
   ['migrations run with row_security=off', 'database', ", options: '-c row_security=off'", ''],
   ['tenantRows cannot delete yet', 'database', '\n    update: async', '\n    remove: async () => 0,\n    update: async'],
+  ['TypeORM never changes the schema by itself', 'database', 'synchronize: false,', 'synchronize: true,'],
+  ['migrate forces the row rules on the table owner', 'roles', ', FORCE ROW LEVEL SECURITY`', '`'],
   ['the user of the application is app_runtime', 'compose', 'PGUSER: ${POSTGRES_APP_USER:-app_runtime}', 'PGUSER: ${POSTGRES_USER:-app}'],
 ];
 for (const [fact, home, from, to] of swaps) {

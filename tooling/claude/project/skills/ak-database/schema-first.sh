@@ -4,7 +4,6 @@
 #   bash .claude/skills/ak-database/schema-first.sh
 # The two requests below are those of the sample. Put in the requests that write to the table that you change.
 set -euo pipefail
-page="http://127.0.0.1:${WEB_PORT:-47810}"
 
 die() {
   echo "STOP, do not start the new release: $*" >&2
@@ -15,6 +14,12 @@ for service in api worker; do
   [ -n "$(docker compose ps -q --status running "$service")" ] || die "the old $service does not run, so nothing would be proven"
 done
 before="$(docker compose ps -q api worker)"
+# The address of the page of this project, from its running container. A port from the shell or the usual one may
+# belong to another project, which would then get the row and give the answer. (These lines are not tried yet.)
+address="$(docker compose port web 8080)" || die "the page of this project does not run"
+[[ "$address" =~ ^127\.0\.0\.1:[1-9][0-9]*$ ]] || die "the page of this project is not on this machine only: '$address'"
+page="http://$address"
+echo "asking the page of this project, $page"
 
 docker compose run --rm --build tools node tooling/patterns/migration-guard.mjs || die "the guard refuses the migration"
 # Builds and runs only `migrate`; the API and the worker stay the old ones.
