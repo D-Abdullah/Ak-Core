@@ -553,7 +553,7 @@
       "effort": "H",
       "check": "`pnpm test` in the skeleton passes with the new case.",
       "done": "both reviewers have no blocker.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T25",
