@@ -244,11 +244,67 @@ test('nothing to check is said and is not a pass', (t) => {
   assert.equal(r.summary.filesChecked + r.summary.commitsChecked, 0);
 });
 
+test('without a remote every file and every commit is checked, and the output says what that means', (t) => {
+  const dir = repo(t, { 'docs/old.md': `${SENTENCE}\n` });
+  commit(dir, SENTENCE);
+  write(dir, { 'new.md': `${SENTENCE}\n` });
+  const r = run(dir);
+  fails(r, `ARABIC docs/old.md:1 ${SENTENCE}`);
+  fails(r, `ARABIC new.md:1 ${SENTENCE}`);
+  fails(r, `ARABIC-COMMIT ${git(dir, 'rev-parse', 'HEAD').slice(0, 10)} `);
+  assert.match(r.out, /^NO BASE: .*no remote/m);
+  assert.match(r.out, /Not looked at: /);
+  assert.equal(r.summary.commitsChecked, 2);
+});
+
+test('passes: a repository without a remote, on main, with English and allowed Arabic', (t) => {
+  const dir = repo(t, { [PREVIEW]: `<p>${SENTENCE}</p>\n` });
+  git(dir, 'switch', '-q', 'main');
+  const r = run(dir);
+  passes(r);
+  assert.match(r.out, /^NO BASE: /m);
+  // The allow list, the README and the preview.
+  assert.equal(r.summary.filesChecked, 3);
+  assert.equal(r.summary.commitsChecked, 1);
+});
+
+test('without a remote and before the first commit, staged and untracked files are checked', (t) => {
+  const dir = repo(t);
+  const empty = path.join(dir, 'fresh');
+  write(empty, { 'staged.md': `${SENTENCE}\n`, 'loose.md': `${SENTENCE}\n` });
+  git(empty, 'init', '-q', '-b', 'main');
+  git(empty, 'add', 'staged.md');
+  const r = run(empty);
+  fails(r, `ARABIC staged.md:1 ${SENTENCE}`);
+  fails(r, `ARABIC loose.md:1 ${SENTENCE}`);
+  assert.match(r.out, /no commit yet/);
+  assert.equal(r.summary.commitsChecked, 0);
+});
+
+test('a remote without origin/main is still exit 2', (t) => {
+  const dir = repo(t);
+  commit(dir, 'docs: English');
+  git(dir, 'remote', 'add', 'upstream', 'https://example.invalid/a.git');
+  const r = run(dir);
+  assert.equal(r.status, 2, r.out);
+  assert.match(r.out, /the base origin\/main does not exist/);
+});
+
+test('--all checks every file and every commit, also where origin/main exists', (t) => {
+  const dir = repo(t, { 'docs/old.md': `${SENTENCE}\n` });
+  git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  assert.equal(run(dir).status, 2);
+  const r = run(dir, '--all');
+  fails(r, `ARABIC docs/old.md:1 ${SENTENCE}`);
+  assert.match(r.out, /^NO BASE: --all/m);
+  assert.equal(run(dir, '--all', '--base', 'main').status, 2);
+});
+
 test('a missing base, a wrong argument, a missing text file or a bad allow list is exit 2', (t) => {
   const dir = repo(t);
   commit(dir, 'docs: English');
-  // The default base is origin/main, which this repository does not have.
-  for (const a of [[], ['--base', 'no-such-ref'], ['--base'], ['--unknown'], ['--text'], ['--text', 'missing.md']]) {
+  // Without a remote a missing origin/main is not a fault, but a named base that is missing is one.
+  for (const a of [['--base', 'origin/main'], ['--base', 'no-such-ref'], ['--base'], ['--unknown'], ['--text'], ['--text', 'missing.md']]) {
     const r = run(dir, ...a);
     assert.equal(r.status, 2, `${a.join(' ')}\n${r.out}`);
     assert.match(r.out, /^check-language: /);
