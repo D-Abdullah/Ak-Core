@@ -144,7 +144,9 @@
       ],
       "after": [],
       "owns": [
-        "tooling/evals/"
+        "tooling/evals/",
+        "tooling/claude/project/skills/ak-copy-ar-en/SKILL.md",
+        "tooling/claude/project/skills/ak-angular/references/angular-forms-validation.md"
       ],
       "by": [
         "I"
@@ -646,7 +648,7 @@
       "effort": "M",
       "check": "`node run.ts --only <Card>` in `design/ak-default/qa` passes for each changed card.",
       "done": "every fault has a case that failed before.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T29",

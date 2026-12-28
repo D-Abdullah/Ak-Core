@@ -202,7 +202,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - status: running
 - needs: T4, T5, T6, T42
 - by: orchestrator; the comparison is judged by a fresh reviewer, sonnet high
-- files: `tooling/evals/`
+- files: `tooling/evals/`, and for the one rewrite `tooling/claude/project/skills/ak-copy-ar-en/SKILL.md` and `tooling/claude/project/skills/ak-angular/references/angular-forms-validation.md`
 - purpose: proof before 25 more skills are written in this form.
 - steps: finish one sample page (`ak-luxury-finish`), resume a broken-off task (`ak-context`), build one Angular form (`ak-angular`), each with and without; show the owner both results and go on.
 - interfaces: lessons go into the brief of every later skill writer.
@@ -431,7 +431,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: the fixed versions stand in both lock files; GitHub closes the alerts after the merge.
 
 ### T28 Design system: behaviour faults
-- status: planned
+- status: running
 - needs: T1
 - by: agent, sonnet medium
 - files: `design/ak-default/source/previews/` for cart, NotificationCentre and TemplateAssistant, `design/ak-default/exports/charts/`, `design/ak-default/qa/charts-cases.ts`, `design/ak-default/qa/behaviour.test.ts`
