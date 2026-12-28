@@ -29,7 +29,7 @@ Classify at the start, and again when the task grows. Unsure: take the higher la
 |---|---|---|
 | Small: no behaviour change, or a local fix | Its related check, and the review of its batch | Nothing beyond the list above |
 | Normal: a feature inside approved scope | Happy path test, hardening pass, one review per batch | Nothing beyond the list above |
-| High risk: sign-in, permissions, money, secrets, migrations, deletion, releases, production, guards, protected files | Two separate reviewers; never shortened for time | For each step of the list above; a review is not a yes |
+| High risk: sign-in, permissions, money, secrets, migrations, deletion, releases, production, guards, protected files | Two separate reviewers; never shortened for time | Nothing beyond the list above; a review is not a yes |
 
 A tool or server that can read secrets or real data, send out or change something outside is High risk.
 
