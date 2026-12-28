@@ -13,7 +13,8 @@
 # in the new ~/.config/ak-setup). Shared policy: tooling/lib/ak-setup-lib.sh.
 # --enable-accept-edits: only when the AK-Core project settings pin defaultMode=default and every gate-approval deny
 #   rule of tooling/claude/project/settings.delta.json, and settings.local.json does not change the mode.
-# --sandbox-hardened: sets sandbox.failIfUnavailable=true; needs a passing bwrap probe.
+# --sandbox-hardened: the Bash sandbox is off in a new setup (PD-027, PD-059); this switches it on and sets
+#   sandbox.failIfUnavailable=true; needs a passing bwrap probe.
 # --approve-keyring VAR=<sha256>: activates a keyring-exec allowlist entry whose resolved target has that digest;
 #   package runners (npx ...) are never approvable.
 set -euo pipefail
@@ -28,7 +29,7 @@ while (( $# )); do
     --sandbox-hardened) HARDEN=1;;
     --home) [[ $# -ge 2 && -n "$2" ]] || { echo "--home needs a directory" >&2; exit 64; }; HOME_ARG="$2"; shift;;
     --approve-keyring) [[ $# -ge 2 && "$2" =~ ^[A-Z_][A-Z0-9_]*=[0-9a-f]{64}$ ]] || { echo "--approve-keyring needs VAR=<sha256>" >&2; exit 64; }; APPROVALS+=("$2"); shift;;
-    -h|--help) sed -n '2,18p' "$0"; exit 0;;
+    -h|--help) sed -n '2,19p' "$0"; exit 0;;
     *) echo "unknown argument: $1" >&2; exit 64;;
   esac; shift
 done
@@ -149,7 +150,7 @@ if command -v bwrap >/dev/null 2>&1 && bwrap --ro-bind / / --dev /dev --unshare-
 
 # Generated files: settings.json = baseline (+ options); .claude.json = the canonical MCP servers only.
 jq --argjson ae "$ACCEPT_EDITS" --argjson hd "$HARDEN" \
-  '(if $ae == 1 then .permissions.defaultMode = "acceptEdits" else . end) | .sandbox.enabled = true | .sandbox.allowUnsandboxedCommands = false
+  '(if $ae == 1 then .permissions.defaultMode = "acceptEdits" else . end) | .sandbox.enabled = ($hd == 1) | .sandbox.allowUnsandboxedCommands = false
    | .sandbox.failIfUnavailable = ($hd == 1)' "$SRC/settings.baseline.json" > "$tmp/settings.json"
 jq -e '[.hooks.PreToolUse[]? | select(.matcher == "Bash") | .hooks[]? | select(.type == "command" and .command == "\"$HOME/.claude/hooks/guard-bash.sh\"" and (.async // false) == false)] | length == 1' "$tmp/settings.json" >/dev/null \
   || die "prepared settings.json does not register the guard hook exactly once (synchronous)"
@@ -249,4 +250,5 @@ say "done: $(wc -l < "$tmp/stage.list") files installed; manifest $(wc -l < "$tm
 say "next (owner): claude (log in) · codex login · gh auth login"
 say "              set the daily-report fields in ~/.claude/skills/daily-report/config.json"
 say "              store secrets: secret-tool store --label \"ak-setup NAME\" service ak-setup account NAME"
-say "              tooling/validators/check-agent-setup.sh; after AC-05 passes: set sandbox.failIfUnavailable=true in ~/.claude/settings.json"
+if (( HARDEN )); then say "              tooling/validators/check-agent-setup.sh (the sandbox is on and required)"
+else say "              tooling/validators/check-agent-setup.sh (the sandbox is off, PD-027: AC-05 is RISK with the owner's record, else FAIL)"; fi

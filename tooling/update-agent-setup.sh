@@ -10,9 +10,9 @@
 #      (the owner never edited it); a file the owner edited stops the whole update (nothing changed). New inventory
 #      files are created. Files no longer in the inventory are reported and left in place (never deleted).
 #   3. Owner-edited files are never replaced: ~/.claude.json (logins, MCP, history), ~/.codex/config.toml, the
-#      daily-report config and the keyring allowlist (owner approvals). ~/.claude/settings.json only GAINS what the
-#      baseline adds: missing permission deny rules and the bypass-mode lock; every other baseline difference is
-#      reported for the owner, never applied.
+#      daily-report config and the keyring allowlist (owner approvals). ~/.claude/settings.json only GAINS missing
+#      permission deny rules; every other baseline difference is reported for the owner, never applied. The owner's
+#      permission-mode settings and sandbox values are never changed or removed.
 #   4. The plan is derived from snapshots of the manifest and settings.json; every write requires the live file to
 #      still have the planned bytes (creates use link(2), which never replaces). Backup of every file it replaces under
 #      ~/.config/ak-setup/backups/<UTC>/ (modes kept); atomic replace (rename in the same directory); verification
@@ -28,7 +28,7 @@ while (( $# )); do
   case "$1" in
     --dry-run) DRY=1;;
     --home) [[ $# -ge 2 && -n "$2" ]] || { echo "--home needs a directory" >&2; exit 64; }; HOME_ARG="$2"; shift;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0;;
+    -h|--help) sed -n '2,22p' "$0"; exit 0;;
     *) echo "unknown argument: $1" >&2; exit 64;;
   esac; shift
 done
@@ -97,7 +97,7 @@ if (( ${#conf[@]} )); then
   die "refusing: managed file(s) changed since install: ${conf[*]}. Nothing was changed.
   Move your change into the repository (or restore the file), then run this update again." 65
 fi
-# settings.json: add missing baseline deny rules and the bypass-mode lock; report every other difference.
+# settings.json: add missing baseline deny rules; report every other difference.
 S_REL=.claude/settings.json; aks_contained "$S_REL" || die "unsafe path: $S_REL" 65
 set_note=""; manual=""
 if [[ -f "$H/$S_REL" && ! -L "$H/$S_REL" ]]; then
@@ -105,13 +105,11 @@ if [[ -f "$H/$S_REL" && ! -L "$H/$S_REL" ]]; then
   SET_PRE="$(sha256sum < "$tmp/settings.cur" | cut -d' ' -f1)"
   jq -e . "$tmp/settings.cur" >/dev/null 2>&1 || die "$H/$S_REL is not valid JSON; nothing was changed" 65
   jq --slurpfile b "$REF/$S_REL" '
-    .permissions.deny = ((.permissions.deny // []) + (($b[0].permissions.deny // []) - (.permissions.deny // [])))
-    | (if ($b[0].permissions.disableBypassPermissionsMode // null) != null
-       then .permissions.disableBypassPermissionsMode = $b[0].permissions.disableBypassPermissionsMode else . end)' \
+    .permissions.deny = ((.permissions.deny // []) + (($b[0].permissions.deny // []) - (.permissions.deny // [])))' \
     "$tmp/settings.cur" > "$tmp/settings.next" || die "cannot prepare settings.json"
   if ! cmp -s <(jq -S . "$tmp/settings.cur") <(jq -S . "$tmp/settings.next"); then
     added="$(jq -r --slurpfile c "$tmp/settings.cur" '[(.permissions.deny - ($c[0].permissions.deny // []))[]] | length' "$tmp/settings.next")"
-    set_note="settings.json: +$added deny rule(s)$(jq -e '.permissions.disableBypassPermissionsMode == "disable"' "$tmp/settings.next" >/dev/null && ! jq -e '.permissions.disableBypassPermissionsMode == "disable"' "$tmp/settings.cur" >/dev/null && echo ', bypass mode locked')"
+    set_note="settings.json: +$added deny rule(s)"
     ACT[$S_REL]=settings; PRE[$S_REL]="$SET_PRE"
   fi
   manual="$(jq -r --slurpfile c "$tmp/settings.cur" '
@@ -120,7 +118,7 @@ if [[ -f "$H/$S_REL" && ! -L "$H/$S_REL" ]]; then
     def leaves: [paths(type != "object") as $p | select(all($p[]; type == "string"))
                  | {k: ($p | join(".")), v: getpath($p)}];
     ($c[0] | leaves | map({(.k): .v}) | add // {}) as $cur
-    | leaves[] | select(.k != "permissions.deny" and .k != "permissions.disableBypassPermissionsMode")
+    | leaves[] | select(.k != "permissions.deny")
     | . as $l | select(($cur | has($l.k) | not) or $cur[$l.k] != $l.v) | $l.k' "$REF/$S_REL" 2>/dev/null | head -20)"
 fi
 
