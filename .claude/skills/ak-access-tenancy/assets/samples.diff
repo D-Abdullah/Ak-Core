@@ -1,0 +1,240 @@
+--- a/libs/domain/ping/src/ping.module.ts
++++ b/libs/domain/ping/src/ping.module.ts
+@@ -6,7 +6,7 @@
+ import type { OnModuleInit } from '@nestjs/common';
+ import { PING_REQUESTED, createPingSchema, pingRequestedSchema } from '@app/contracts-ping';
+ import type { CreatePing, Ping, PingList } from '@app/contracts-ping';
+-import { JobRegistry } from '@app/platform';
++import { JobRegistry, Needs } from '@app/platform';
+ import { PingService } from './ping.service.js';
+ 
+ @Controller('pings')
+@@ -14,11 +14,13 @@
+   constructor(private readonly pings: PingService) {}
+ 
+   @Post()
++  @Needs('ping.ping.create')
+   create(@Body({ schema: createPingSchema }) body: CreatePing): Promise<Ping> {
+     return this.pings.create(body);
+   }
+ 
+   @Get()
++  @Needs('ping.ping.read')
+   async list(): Promise<PingList> {
+     return { items: await this.pings.list() };
+   }
+--- a/libs/domain/ping/src/ping.testkit.ts
++++ b/libs/domain/ping/src/ping.testkit.ts
+@@ -16,8 +16,11 @@
+   openTestApplication,
+   outboxDatabase,
+   PlatformModule,
++  sessionDatabase,
++  signInForTest,
+   TenantResolver,
+ } from '@app/platform';
++import type { DatabaseParts } from '@app/platform';
+ import { pingDatabase } from './ping.entity.js';
+ import { PingApiModule, PingWorkerModule } from './ping.module.js';
+ 
+@@ -28,9 +31,9 @@
+ }
+ 
+ /** An empty, migrated test database, its address and the connection of its owner. */
+-export async function freshDatabase(): Promise<{ url: string; dataSource: DataSource }> {
++export async function freshDatabase(...more: DatabaseParts[]): Promise<{ url: string; dataSource: DataSource }> {
+   const url = setting('TEST_DATABASE_URL');
+-  return { url, dataSource: await emptyTestDatabase(url, outboxDatabase, pingDatabase) };
++  return { url, dataSource: await emptyTestDatabase(url, outboxDatabase, ...more, pingDatabase) };
+ }
+ 
+ /**
+@@ -38,9 +41,11 @@
+  * `dataSource` that comes back is the one of the owner: it sees every tenant.
+  */
+ export async function startTestSystem(tenants?: TenantResolver) {
+-  const { url, dataSource } = await freshDatabase();
++  const { url, dataSource } = await freshDatabase(sessionDatabase);
++  const application = await openTestApplication(url, outboxDatabase, sessionDatabase, pingDatabase);
++  const connections = { owner: dataSource, application };
+ 
+-  @Module({ imports: [PlatformModule.forRoot(await openTestApplication(url, outboxDatabase, pingDatabase)), PingApiModule] })
++  @Module({ imports: [PlatformModule.forRoot(application), PingApiModule] })
+   class TestApiModule {}
+   const builder = Test.createTestingModule({ imports: [TestApiModule] });
+   if (tenants) builder.overrideProvider(TenantResolver).useValue(tenants);
+@@ -51,12 +56,16 @@
+   let worker: INestApplicationContext | undefined;
+   return {
+     apiUrl: await api.getUrl(),
++    /** Headers of a signed-in person of the one tenant who may do everything here. */
++    headers: (await signInForTest(connections, 'editor')).headers,
++    /** For more people, also of other tenants. */
++    connections,
+     dataSource,
+     api,
+     async startWorker(): Promise<INestApplicationContext> {
+       @Module({
+         imports: [
+-          PlatformModule.forRoot(await openTestApplication(url, outboxDatabase, pingDatabase)),
++          PlatformModule.forRoot(await openTestApplication(url, outboxDatabase, sessionDatabase, pingDatabase)),
+           JobsModule.forRoot({
+             valkeyUrl: setting('VALKEY_URL'),
+             // Its own keys, so that the running worker does not take the jobs of a test.
+--- a/libs/domain/ping/src/ping.flow.test.ts
++++ b/libs/domain/ping/src/ping.flow.test.ts
+@@ -35,13 +35,13 @@
+ function post(body: string, traceId: string): Promise<Response> {
+   return fetch(`${system.apiUrl}/api/v1/pings`, {
+     method: 'POST',
+-    headers: { 'content-type': 'application/json', traceparent: toTraceparent(traceId) },
++    headers: { ...system.headers, 'content-type': 'application/json', traceparent: toTraceparent(traceId) },
+     body,
+   });
+ }
+ 
+ async function listed() {
+-  return pingListSchema.parse(await (await fetch(`${system.apiUrl}/api/v1/pings`)).json()).items;
++  return pingListSchema.parse(await (await fetch(`${system.apiUrl}/api/v1/pings`, { headers: system.headers })).json()).items;
+ }
+ 
+ describe('a ping', () => {
+--- a/libs/domain/ping/src/ping.tenant.test.ts
++++ b/libs/domain/ping/src/ping.tenant.test.ts
+@@ -8,6 +8,7 @@
+ import { pingListSchema, pingSchema } from '@app/contracts-ping';
+ import type { Ping } from '@app/contracts-ping';
+ import { currentContext, runInContext, tenantRows, TenantResolver } from '@app/platform';
++import type { Caller } from '@app/platform';
+ import { PingRow } from './ping.entity.js';
+ import { PingService } from './ping.service.js';
+ import { startTestSystem, until } from './ping.testkit.js';
+@@ -17,8 +18,8 @@
+ 
+ /** Only for this test: the running apps never take the tenant from the caller. */
+ class HeaderTenant extends TenantResolver {
+-  resolve(request: { headers: Record<string, unknown> }): TenantId {
+-    return tenantIdSchema.parse(request.headers['x-test-tenant']);
++  resolve(request: { headers: Record<string, unknown> }): Caller {
++    return { tenantId: tenantIdSchema.parse(request.headers['x-test-tenant']), actor: { id: 'test', role: 'editor' } };
+   }
+ }
+ 
+--- a/libs/domain/ping/src/stock/stock.module.ts
++++ b/libs/domain/ping/src/stock/stock.module.ts
+@@ -6,7 +6,7 @@
+ import { Body, Controller, Get, Headers, Module, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+ import { createHoldSchema, createItemSchema, idempotencyKeySchema } from '@app/contracts-ping';
+ import type { CreateItem, Hold, Payment, StockItem } from '@app/contracts-ping';
+-import { Refused } from '@app/platform';
++import { Needs, Refused } from '@app/platform';
+ import { FakePaymentProvider } from './adapters/fake-payment-provider.js';
+ import { PaymentProvider } from './payment-provider.js';
+ import { PaymentService } from './payment.service.js';
+@@ -26,21 +26,25 @@
+   ) {}
+ 
+   @Post('items')
++  @Needs('stock.item.create')
+   createItem(@Body({ schema: createItemSchema }) body: CreateItem): Promise<StockItem> {
+     return this.stock.createItem(body);
+   }
+ 
+   @Get('items/:id')
++  @Needs('stock.item.read')
+   item(@Param('id', ParseUUIDPipe) id: string): Promise<StockItem> {
+     return this.stock.item(id);
+   }
+ 
+   @Post('holds')
++  @Needs('stock.hold.create')
+   hold(@Body({ schema: createHoldSchema }) body: { itemId: string }, @Headers('idempotency-key') key: unknown): Promise<Hold> {
+     return this.stock.hold(body.itemId, keyFrom(key));
+   }
+ 
+   @Post('holds/:id/payment')
++  @Needs('stock.payment.start')
+   pay(@Param('id', ParseUUIDPipe) id: string, @Headers('idempotency-key') key: unknown): Promise<Payment> {
+     return this.payments.start(id, keyFrom(key));
+   }
+--- a/libs/domain/ping/src/stock/stock.testkit.ts
++++ b/libs/domain/ping/src/stock/stock.testkit.ts
+@@ -18,7 +18,9 @@
+   PlatformModule,
+   runInContext,
+   RuntimeSettings,
++  sessionDatabase,
+   settingsDatabase,
++  signInForTest,
+ } from '@app/platform';
+ import type { FakePaymentProvider } from './adapters/fake-payment-provider.js';
+ import { PaymentProvider } from './payment-provider.js';
+@@ -36,9 +38,9 @@
+ export async function startStockSystem() {
+   const url = process.env.TEST_DATABASE_URL;
+   if (!url) throw new Error('TEST_DATABASE_URL is not set. Run the tests with: docker compose run --rm --build tools');
+-  const dataSource = await emptyTestDatabase(url, settingsDatabase, stockDatabase);
++  const dataSource = await emptyTestDatabase(url, settingsDatabase, sessionDatabase, stockDatabase);
+ 
+-  const application = await openTestApplication(url, settingsDatabase, stockDatabase);
++  const application = await openTestApplication(url, settingsDatabase, sessionDatabase, stockDatabase);
+ 
+   @Module({ imports: [PlatformModule.forRoot(application, buildRegistry(stockSettings)), StockApiModule] })
+   class TestModule {}
+@@ -49,6 +51,7 @@
+   configureHttp(api);
+   await api.listen(0, '127.0.0.1');
+   const apiUrl = await api.getUrl();
++  const { headers } = await signInForTest({ owner: dataSource, application }, 'editor');
+ 
+   return {
+     api,
+@@ -62,7 +65,7 @@
+     post: (path: string, body: object | undefined, key?: string) =>
+       fetch(`${apiUrl}/api/v1/${path}`, {
+         method: 'POST',
+-        headers: { 'content-type': 'application/json', ...(key && { 'idempotency-key': key }) },
++        headers: { ...headers, 'content-type': 'application/json', ...(key && { 'idempotency-key': key }) },
+         body: body ? JSON.stringify(body) : undefined,
+       }),
+     /** A second pool that is wide enough for many buyers to be inside the database at the same moment. */
+--- a/apps/api/src/switches.test.ts
++++ b/apps/api/src/switches.test.ts
+@@ -21,6 +21,7 @@
+   outboxDatabase,
+   PlatformModule,
+   RuntimeSettings,
++  signInForTest,
+   type SwitchDefinition,
+ } from '@app/platform';
+ import { ApiModule } from './api.module.js';
+@@ -34,16 +35,19 @@
+ let worker: INestApplicationContext;
+ let settings: RuntimeSettings;
+ let base: string;
++let headers: Record<string, string>;
+ 
+ beforeAll(async () => {
+   const url = process.env.TEST_DATABASE_URL;
+   const valkeyUrl = process.env.VALKEY_URL;
+   if (!url || !valkeyUrl) throw new Error('Run the tests with: docker compose run --rm --build tools');
+   dataSource = await emptyTestDatabase(url, ...APP_DATABASES);
+-  api = await NestFactory.create(ApiModule.forRoot(await openTestApplication(url, ...APP_DATABASES)), { bodyParser: false, logger: new FrameworkLog() });
++  const application = await openTestApplication(url, ...APP_DATABASES);
++  api = await NestFactory.create(ApiModule.forRoot(application), { bodyParser: false, logger: new FrameworkLog() });
+   configureHttp(api);
+   await api.listen(0, '127.0.0.1');
+   base = `${await api.getUrl()}/api/v1`;
++  ({ headers } = await signInForTest({ owner: dataSource, application }, 'editor'));
+ 
+   @Module({
+     imports: [
+@@ -68,7 +72,7 @@
+ async function send(path: string, body?: object, key: string = randomUUIDv7()) {
+   const response = await fetch(`${base}/${path}`, {
+     method: body ? 'POST' : 'GET',
+-    headers: { 'content-type': 'application/json', 'idempotency-key': key },
++    headers: { ...headers, 'content-type': 'application/json', 'idempotency-key': key },
+     body: body ? JSON.stringify(body) : undefined,
+   });
+   return { status: response.status, body: (await response.json()) as Record<string, unknown> };

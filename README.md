@@ -136,17 +136,17 @@ To use it without the rest of AK-Core, download `ak-default-2.0.0.tar.gz` and `S
 ```bash
 tar -xzf ak-default-2.0.0.tar.gz
 cd ak-default-2.0.0
-sha256sum --check --quiet SHA256SUMS
+sha256sum --check --quiet ../SHA256SUMS
 ```
 
-No output means that the listed files are as released. Then:
+This checks the unpacked files against the list that you downloaded, not against the copy inside the archive. No output means that the listed files are as released. Then:
 
 1. Copy `exports/` into your project and serve the fonts as `exports/fonts/README.md` says.
 2. Load `exports/fonts/font-face.css`, `exports/ak-default.css` and `exports/ak-components.css`, in this order.
 3. Set `dir`, `lang`, `data-theme` and `data-ak-platform` on `<html>`.
 4. Copy the markup of a component from `components/<Name>/preview.html`; the `README.md` beside it explains it.
 
-The values of these switches, the Angular and Expo reference code and the supported browsers are in [design/ak-default/README.md](design/ak-default/README.md). Version 2.0.0 passed its automatic checks and was tried on an iPhone and an Android phone, acceptable on both. No screen reader was used, neither in the checks nor on the phones. What else was not tried is in the [release notes](ai/waves/release-2.0/release-notes.md).
+The values of these switches, the Angular and Expo reference code and the supported browsers are in [design/ak-default/README.md](design/ak-default/README.md). Version 2.0.0 passed its automatic checks and was tried on an iPhone and an Android phone, acceptable on both. That phone test was before the last look fixes, which were tried in Chromium only. No screen reader was used, neither in the checks nor on the phones. What else was not tried is in the [release notes](ai/waves/release-2.0/release-notes.md).
 
 ## Architecture and stack
 

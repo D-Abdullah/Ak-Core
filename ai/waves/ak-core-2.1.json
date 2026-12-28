@@ -179,7 +179,7 @@
       "effort": "H",
       "check": "`node tooling/skills/check-all.mjs` exits 0; the task case of each skill passes.",
       "done": "both reviewers have no blocker.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T9",
@@ -846,7 +846,7 @@
       "effort": "L",
       "check": "`node tooling/validators/check-references.mjs` and `node tooling/validators/check-language.mjs` exit 0.",
       "done": "no text contradicts the decisions.",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T37",
