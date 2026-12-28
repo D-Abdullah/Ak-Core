@@ -56,7 +56,7 @@ A batch of documents is reviewed against its sources, which go into the pack. Th
 
 1. Try to reproduce each blocker, major and high finding with a command or a test before touching code.
 2. Sort by the definitions in `AGENTS.md`, not by how the finding sounds. Where it has none: a blocker is a reproduced defect that loses data, leaks a secret, opens access, reports false success, breaks accessibility or right-to-left, or misses the request; major or high is a real defect that a user or the next task will meet.
-   - Blocker, major or high, reproduced: fix now.
+   - Blocker, major or high, reproduced: fix now. A correction of a document that changes agreed scope is not: the owner decides it (`change-request`).
    - Tried and shown wrong: closed as rejected, with the evidence.
    - Blocker, major or high that nobody could reproduce or try: neither fixed blindly nor dropped. It stays open with the proof that is missing, and while it is open the work is not called done.
    - Everything else: backlog, as the `- later:` line of `ak-plan` (ak-backlog). Approved scope goes there only with the word of the owner.

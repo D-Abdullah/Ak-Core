@@ -30,7 +30,7 @@ Take the finished page of AK Default: the approved one in `design/approved/`, el
 
 ### design-handoff-analysis: read the design before moving it
 
-Write down its regions and components, the states it shows and those it lacks, each shown value with its field in the contract, what changes at 390 px, and its scripts. A state or field that it lacks is named under "Chosen", not invented in the design.
+Write down its regions and components, the states it shows and those it lacks, each shown value with its field in the contract, what changes at 390 px, and its scripts. A state or field that it lacks is named under "Chosen", not invented in the design; so is a value without a field in the contract, and where the contract comes first, adding the field is a change request (`change-request`).
 
 1. Move its markup with every `ak-` class and `data-ak-component` into the page. Keep one language of the preview; every text goes into the text file of the page in Arabic and English (as `apps/web/src/app/texts.ts`).
 2. Icons come from the sprite (`assets/icons/sprite.svg`), styles from the exports. Your own CSS is layout only.

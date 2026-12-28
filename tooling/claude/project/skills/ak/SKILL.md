@@ -17,7 +17,7 @@ Check: every item you report comes from one of these reads. What you could not r
 
 ### ak-core-project-intake
 
-A project, or a part of it, that is new to this conversation: before any proposal, read `AGENTS.md`, `README.md`, the document index `docs/README.md` what binds the work (approved requirements, records of decisions, limits), the table definitions and invented examples. Find out whether real data exists from the documents or by asking, never by opening a record; reading real data needs a yes first. Say in two lines what it is and what is missing. A client's talk or notes go to `ak-product`, unclear requirements to `ak-requirements`.
+A project, or a part of it, that is new to this conversation: before any proposal, read `AGENTS.md`, `README.md`, the document index `docs/README.md` and what binds the work (approved requirements, records of decisions, limits), the table definitions and invented examples. Find out whether real data exists from the documents or by asking, never by opening a record; reading real data needs a yes first. Say in two lines what it is and what is missing. A client's talk or notes go to `ak-product`, unclear requirements to `ak-requirements`.
 
 ## 2. ak-core-orchestrator: route on the words after /ak
 
@@ -37,7 +37,7 @@ A project, or a part of it, that is new to this conversation: before any proposa
 
 If the file or folder of a row does not exist, the first line of the reply is "Not built yet: <what>". Then offer, in one line, what you can do by hand, clearly labelled as by hand. Never invent a command or pass off your own text as the tool's.
 
-A request to build something starts at the first step that is missing, in the order that `AGENTS.md` of the project sets: requirements (`ak-requirements`), architecture and data (`ak-architecture`, `ak-database`), pages (`ak-page-map`, `ak-art-direction`), build (`ak-slice`), then `ak-review`.
+A request to build something starts at the first step that is missing. **The order is the one in the project's own `AGENTS.md`: read it first;** where it has all pages approved on mock data first, start with the pages, not with the data. The skills of the steps, by name and not in order: `ak-architecture` (technical design), `ak-art-direction` (the look), `ak-database` (data), `ak-page-map` (pages), `ak-requirements` (requirements), `ak-review` (review), `ak-slice` (build).
 
 ## 3. Report: ten lines at most, the block included
 

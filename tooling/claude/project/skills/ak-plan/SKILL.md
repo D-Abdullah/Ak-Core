@@ -62,7 +62,7 @@ The backlog of a copied project is its plan; `scripts/plan/check.mjs` refuses a 
 
 ## ak-cycle
 
-One cycle is one wave or phase. Start: [progress-tracking](references/progress-tracking.md), then size the ready tasks. End, on one page: done with its proof; not done with the reason; `node tooling/session/run-log.mjs show` for the slowest and failed slices and repeated mistakes, each repeat with a guard; then the forecast from [estimation-and-sizing](references/estimation-and-sizing.md).
+One cycle is one wave or phase. Start: [progress-tracking](references/progress-tracking.md), then size the ready tasks. End, on one page: done with its proof; not done with the reason; `node tooling/session/run-log.mjs show` for the slowest and failed slices and repeated mistakes, each repeat with a guard; then the forecast from [estimation-and-sizing](references/estimation-and-sizing.md). At the end of a phase also bring the roadmap (the rounds and phases of the master plan) up to date, and make each `- later:` line of the next phase a task or drop it with its reason. The start page does not show these lines: read `## Later` in the README of each phase (working plan: `## Log`).
 
 ## The other subjects: open only the one you need
 

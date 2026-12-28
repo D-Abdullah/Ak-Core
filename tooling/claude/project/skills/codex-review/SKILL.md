@@ -1,6 +1,6 @@
 ---
 name: codex-review
-description: One review of committed work (code, a document or a plan) by Codex, a second model, through the project's adapter, read-only. Use when Codex is named: "review this with Codex", "have Codex check it", "run the Codex review". The same requests in Arabic count. Not for a review or a second opinion that does not name Codex, or for what to do with findings (ak-review), not for letting Codex write code (codex-task), and not for design-system QA (independent-ds-qa).
+description: One review of committed work (code, a document or a plan) by Codex, a second model, through the project's adapter, read-only. Use when Codex is named, such as "review this with Codex", "have Codex check it", "run the Codex review". The same requests in Arabic count. Not for a review or a second opinion that does not name Codex, or for what to do with findings (ak-review), not for letting Codex write code (codex-task), and not for design-system QA (independent-ds-qa).
 ---
 # Codex review: a second model reads the pack
 

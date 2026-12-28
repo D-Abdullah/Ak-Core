@@ -4,7 +4,7 @@ Risks of the product itself: nobody wants it, somebody else does it better, a la
 
 | ID | Risk | Sign that it is happening | Effect | Answer | Who watches |
 |---|---|---|---|---|---|
-| RK-01 | The client cannot get a payment account in time | No account by the end of phase 1 | No online payment at launch | Cash on delivery first | owner |
+| RISK-001 | The client cannot get a payment account in time | No account by the end of phase 1 | No online payment at launch | Cash on delivery first | owner |
 
 - A risk has a sign that somebody can see and an answer that somebody can do. "Quality risk: test well" is neither.
 - A claim about a market or a competitor carries its source and date (`ak-research`). A legal duty is "to be confirmed by a professional".
