@@ -109,7 +109,7 @@
       "effort": "H",
       "check": "`node tooling/skills/check-all.mjs` finds no fault in this skill.",
       "done": "one fresh review has no blocker or major finding open.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T6",
