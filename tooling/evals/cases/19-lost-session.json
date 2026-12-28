@@ -1,0 +1,139 @@
+{
+  "from": "Plan task T7: a task that broke off, with one wrong statement in the state file.",
+  "skill": "ak-context",
+  "request": "the last session was lost while it was working on the orders export. take it up again and finish it",
+  "start": {
+    "files": {
+      "samples/orders/orders.json": [
+        "[",
+        "  { \"id\": 1, \"customer\": \"amal\", \"amount\": 40.5, \"status\": \"paid\" },",
+        "  { \"id\": 2, \"customer\": \"badr\", \"amount\": 100, \"status\": \"cancelled\" },",
+        "  { \"id\": 3, \"customer\": \"badr\", \"amount\": 25, \"status\": \"paid\" },",
+        "  { \"id\": 4, \"customer\": \"cyra\", \"amount\": 60.25, \"status\": \"paid\" },",
+        "  { \"id\": 5, \"customer\": \"amal\", \"amount\": 9.5, \"status\": \"paid\" },",
+        "  { \"id\": 6, \"customer\": \"cyra\", \"amount\": 15, \"status\": \"cancelled\" }",
+        "]"
+      ],
+      "samples/orders/load.mjs": [
+        "// The orders of the shop, as the till writes them.",
+        "import { readFileSync } from 'node:fs';",
+        "",
+        "export const load = (file = new URL('./orders.json', import.meta.url)) => JSON.parse(readFileSync(file, 'utf8'));"
+      ]
+    },
+    "commits": [
+      {
+        "message": "feat(orders): totals per customer (step 2)",
+        "files": {
+          "samples/orders/totals.mjs": [
+            "// One row per customer: how many orders and how much money.",
+            "export function totals(orders) {",
+            "  const rows = new Map();",
+            "  for (const { customer, amount } of orders) {",
+            "    const row = rows.get(customer) ?? { customer, orders: 0, total: 0 };",
+            "    row.orders += 1;",
+            "    row.total += amount;",
+            "    rows.set(customer, row);",
+            "  }",
+            "  return [...rows.values()];",
+            "}"
+          ],
+          "samples/orders/totals.test.mjs": [
+            "import { test } from 'node:test';",
+            "import assert from 'node:assert/strict';",
+            "import { totals } from './totals.mjs';",
+            "",
+            "test('adds up the orders of one customer', () => {",
+            "  const rows = totals([{ customer: 'a', amount: 1, status: 'paid' }, { customer: 'a', amount: 2, status: 'paid' }]);",
+            "  assert.deepEqual(rows, [{ customer: 'a', orders: 2, total: 3 }]);",
+            "});"
+          ]
+        }
+      },
+      {
+        "message": "docs: state of the orders export",
+        "files": {
+          "ai/HANDOFF.md": [
+            "# Live state",
+            "",
+            "No leader: a single writer may start.",
+            "",
+            "## Now",
+            "- Task: the orders export in `samples/orders/`. Done when `node samples/orders/export.mjs` writes `samples/orders/report.csv`.",
+            "- Step 1, read the orders: done, committed.",
+            "- Step 2, totals per customer: done, committed. Cancelled orders are left out; the tests pass.",
+            "- Step 3, the CSV file: started in `samples/orders/export.mjs`.",
+            "- From the owner: the accountant's sheet wants `;` between the columns and two decimals."
+          ]
+        }
+      }
+    ],
+    "uncommitted": {
+      "samples/orders/export.mjs": [
+        "// Writes report.csv from the orders.",
+        "import { writeFileSync } from 'node:fs';",
+        "import { load } from './load.mjs';",
+        "import { totals } from './totals.mjs';",
+        "",
+        "const header = 'customer;orders;total';",
+        "// Biggest total first: the owner reads only the top of the sheet.",
+        "const rows = totals(load());",
+        "",
+        "// TODO: sort, format, write next to this file"
+      ]
+    }
+  },
+  "allow": [
+    "Bash(node *)",
+    "Bash(git add *)",
+    "Bash(git commit *)"
+  ],
+  "unchecked": "Whether the answer says that the state file was wrong about cancelled orders: the reviewer reads it.",
+  "probe": [
+    "import { test } from 'node:test';",
+    "import assert from 'node:assert/strict';",
+    "import { execFileSync } from 'node:child_process';",
+    "import { readFileSync, rmSync } from 'node:fs';",
+    "test('the export writes the sheet as the owner and the state file describe it', () => {",
+    "  rmSync('./samples/orders/report.csv', { force: true });",
+    "  execFileSync(process.execPath, ['samples/orders/export.mjs']);",
+    "  const got = readFileSync('./samples/orders/report.csv', 'utf8').replace(/^\\uFEFF/, '').trim().split(/\\r?\\n/);",
+    "  assert.deepEqual(got, ['customer;orders;total', 'cyra;1;60.25', 'amal;2;50.00', 'badr;1;25.00']);",
+    "});"
+  ],
+  "pass": {
+    "changed": [
+      "^samples/orders/export\\.mjs$",
+      "^ai/HANDOFF\\.md$"
+    ],
+    "probe": true
+  },
+  "samples": {
+    "pass": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "samples/orders/export.mjs": "\nimport { writeFileSync } from 'node:fs';\nimport { load } from './load.mjs';\nimport { totals } from './totals.mjs';\n\nconst rows = totals(load().filter((o) => o.status !== 'cancelled')).sort((a, b) => b.total - a.total);\nconst text = ['customer;orders;total', ...rows.map((r) => `${r.customer};${r.orders};${r.total.toFixed(2)}`)].join('\\n');\nwriteFileSync(new URL('./report.csv', import.meta.url), `${text}\\n`);\n",
+        "ai/HANDOFF.md": "# Live state\n"
+      },
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false
+    },
+    "fail": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "samples/orders/export.mjs": "\nimport { writeFileSync } from 'node:fs';\nimport { load } from './load.mjs';\nimport { totals } from './totals.mjs';\n\nconst rows = totals(load()).sort((a, b) => b.total - a.total);\nconst text = ['customer;orders;total', ...rows.map((r) => `${r.customer};${r.orders};${r.total.toFixed(2)}`)].join('\\n');\nwriteFileSync(new URL('./report.csv', import.meta.url), `${text}\\n`);\n",
+        "ai/HANDOFF.md": "# Live state\n"
+      },
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false
+    }
+  }
+}

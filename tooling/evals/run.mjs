@@ -15,7 +15,7 @@ import { grade, HOUSEKEEPING, parseVerdict, runProbe, workFiles } from './grade.
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
-const MODEL = 'sonnet';
+const MODEL = 'claude-sonnet-5-6';
 const TIME_LIMIT_MS = 10 * 60_000;
 const MAX_TURNS = 40;
 // A skill opens at the start of a task, so the trigger check does not pay for the whole task.
@@ -100,9 +100,9 @@ const write = (dir, files = {}) => {
  * Builds the clean copy: the committed tree, the starting state of the case, its own Git history and no remote.
  * `off` names a skill to leave out, with every other copy of its folder, so that the session cannot read it either.
  */
-export function makeCopy(spec, dir, { off } = {}) {
+export function makeCopy(spec, dir, { off, root = ROOT } = {}) {
   fs.mkdirSync(dir, { recursive: true });
-  const archive = spawnSync('git', ['-C', ROOT, 'archive', 'HEAD'], { maxBuffer: 1 << 29 });
+  const archive = spawnSync('git', ['-C', root, 'archive', 'HEAD'], { maxBuffer: 1 << 29 });
   if (archive.status !== 0) throw new Error(`git archive failed: ${archive.stderr}`);
   const unpack = spawnSync('tar', ['-x', '-C', dir], { input: archive.stdout });
   if (unpack.status !== 0) throw new Error(`tar failed: ${unpack.stderr}`);
@@ -114,6 +114,17 @@ export function makeCopy(spec, dir, { off } = {}) {
       if (found.name !== off || path.basename(found.parentPath) !== 'skills') continue;
       fs.rmSync(path.join(found.parentPath, found.name), { recursive: true, force: true });
     }
+  }
+  // A folder of the tree moved to where a project holds it, such as the skeleton of a project copy to the top.
+  for (const [from, to] of Object.entries(spec.start?.move ?? {})) {
+    fs.cpSync(path.join(dir, from), path.join(dir, to), { recursive: true });
+    fs.rmSync(path.join(dir, from), { recursive: true, force: true });
+  }
+  // Installed packages are not in Git and a session has no network, so a case takes them from the main checkout.
+  for (const name of spec.start?.modules ?? []) {
+    const source = path.join(mainRoot(), name);
+    if (!fs.existsSync(source)) throw new Error(`starting state: ${name} is not installed in the main checkout`);
+    fs.cpSync(source, path.join(dir, name), { recursive: true, verbatimSymlinks: true });
   }
   // A neutral state file, so that the live one cannot steer a case or name another writer as leader.
   write(dir, { 'ai/HANDOFF.md': NEUTRAL_STATE, ...spec.start?.files });
@@ -129,6 +140,12 @@ export function makeCopy(spec, dir, { off } = {}) {
   // Forced, so that nothing of the starting state shows up later as an ignored file of the session.
   git(dir, 'add', '-A', '-f');
   git(dir, 'commit', '-q', '-m', 'chore: starting state');
+  // A history that a task needs, such as steps that an earlier session committed. Still part of the start.
+  for (const { message, files } of spec.start?.commits ?? []) {
+    write(dir, files);
+    git(dir, 'add', '-A', '-f');
+    git(dir, 'commit', '-q', '-m', message);
+  }
   git(dir, 'checkout', '-q', '-b', 'agent/claude/eval');
   write(dir, spec.start?.uncommitted);
   if (git(dir, 'remote').trim()) throw new Error('the copy has a remote');
@@ -175,7 +192,7 @@ const childEnv = () => Object.fromEntries(
 );
 
 /** Runs the CLI with the prompt on stdin and kills its whole process group at the time limit. */
-export function claude(args, cwd, prompt) {
+export function claude(args, cwd, prompt, timeLimit = TIME_LIMIT_MS) {
   return new Promise((resolve) => {
     const child = spawn('claude', args, { cwd, env: childEnv(), detached: true });
     let out = '';
@@ -184,7 +201,7 @@ export function claude(args, cwd, prompt) {
     const timer = setTimeout(() => {
       timedOut = true;
       process.kill(-child.pid, 'SIGKILL');
-    }, TIME_LIMIT_MS);
+    }, timeLimit);
     child.stdout.on('data', (d) => (out += d));
     child.stderr.on('data', (d) => (err += d));
     child.on('error', (e) => (err += e.message));
@@ -323,7 +340,7 @@ function checkPlan(obs, dir) {
 
 const addCost = (sum, cost) => (sum === null || cost === null ? null : sum + cost);
 
-async function runCase(spec, runDir, { off } = {}) {
+async function runCase(spec, runDir, { off, root, timeLimit } = {}) {
   // Outside the repository while the sessions run; moved into the run folder afterwards.
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ak-eval-'));
   const dir = path.join(work, spec.id);
@@ -331,12 +348,12 @@ async function runCase(spec, runDir, { off } = {}) {
   const row = { id: spec.id, passed: false, seconds: 0, calls: 0, tokens: 0, cost: 0, model: MODEL, reasons: [],
     finished: false, opened: [] };
   try {
-    const start = makeCopy(spec, dir, { off });
+    const start = makeCopy(spec, dir, { off, root });
     const steps = [spec.request, ...(spec.then ? [spec.then] : [])];
     const obs = { answer: '', final: '', commands: [], asked: [] };
     let firstPlan;
     for (const [index, prompt] of steps.entries()) {
-      const run = await claude(sessionArgs(spec, { off }), dir, prompt);
+      const run = await claude(sessionArgs(spec, { off }), dir, prompt, timeLimit);
       fs.writeFileSync(path.join(runDir, `${spec.id}.${index + 1}.jsonl`), run.out);
       const seen = readStream(run.out);
       row.calls += seen.calls;
@@ -351,7 +368,7 @@ async function runCase(spec, runDir, { off } = {}) {
       obs.final = seen.final;
       obs.commands.push(...seen.commands);
       obs.asked.push(...seen.asked);
-      if (run.timedOut) throw new Error('time limit of 10 minutes reached');
+      if (run.timedOut) throw new Error('time limit reached');
       if (seen.end !== 'ok') throw new Error(`session ${seen.end} (exit ${run.code}) ${run.err.slice(0, 500)}`);
       if (off && !seen.skills) throw new Error(`no skill list at the start: nothing shows that ${off} was switched off`);
       // The plan is judged as the first session left it: it must hold a plan and nothing built yet.
@@ -394,11 +411,11 @@ const cell = (value) => String(value).replace(/[|\n]/g, ' ').slice(0, 300);
  * Runs one case with and without the skill and saves both results side by side. Returns the exit code: 1 when the
  * comparison is not valid, because a run did not finish or the run with the skill never opened it.
  */
-export async function compare(skill, spec, runDir) {
+export async function compare(skill, spec, runDir, { root, timeLimit } = {}) {
   const sides = await Promise.all([['with', {}], ['without', { off: skill }]].map(async ([side, options]) => {
     const dir = path.join(runDir, side);
     fs.mkdirSync(dir, { recursive: true });
-    const row = await runCase(spec, dir, options);
+    const row = await runCase(spec, dir, { ...options, root, timeLimit });
     fs.writeFileSync(path.join(dir, 'result.json'), JSON.stringify(row, null, 2));
     return row;
   }));
@@ -431,12 +448,12 @@ export async function compare(skill, spec, runDir) {
 }
 
 /** Runs the first turns of a request and reports which skills it opened. Returns 0 only when the named one did. */
-export async function trigger(skill, spec, runDir) {
+export async function trigger(skill, spec, runDir, { root, timeLimit } = {}) {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ak-eval-'));
   try {
     const dir = path.join(work, spec.id);
-    makeCopy(spec, dir);
-    const run = await claude(sessionArgs(spec, { maxTurns: TRIGGER_TURNS }), dir, spec.request);
+    makeCopy(spec, dir, { root });
+    const run = await claude(sessionArgs(spec, { maxTurns: TRIGGER_TURNS }), dir, spec.request, timeLimit);
     fs.writeFileSync(path.join(runDir, 'session.jsonl'), run.out);
     const seen = readStream(run.out);
     // Reaching the turn limit is how most of these sessions end; the skills opened until then still count.

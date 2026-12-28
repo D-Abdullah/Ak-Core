@@ -47,6 +47,8 @@ node tooling/evals/run.mjs --trigger <skill> --request "<words a person would ty
 
 A skill is one in `.claude/skills/`. A case names the skill it is the usual measure for in its `skill` field. An unknown option, skill or case, a skill that `HEAD` lacks and a skill with uncommitted changes end with exit code 2 before a session starts. Rows of `CLAUDE.md` that name the skill stay in the copy without it, so that session can still learn from them that the skill exists. The cost is what the CLI reports in USD, the grading session included; under a subscription it is an estimate, not a bill.
 
+`--compare independent-ds-qa` cannot succeed on a laptop whose sessions also list the claude.ai copy `anthropic-skills:independent-ds-qa`: the run without the skill still has it, so the comparison is not valid.
+
 One run of each side is one observation, not proof: sessions differ from run to run. A comparison that is not valid says nothing about the skill.
 
 ## Rehearsals outside the cases

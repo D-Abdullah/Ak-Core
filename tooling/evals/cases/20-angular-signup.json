@@ -1,0 +1,107 @@
+{
+  "from": "Plan task T7: one form in Angular with an error from the server, in a small copy of the skeleton.",
+  "skill": "ak-angular",
+  "request": "add a newsletter signup form to our Angular web app, in arabic and english. the api is written down in docs/signup-api.md, it refuses an email that is already signed up",
+  "start": {
+    "move": {
+      "tooling/copy/skeleton": "."
+    },
+    "files": {
+      "docs/signup-api.md": [
+        "# Newsletter signup: what the API does",
+        "",
+        "The endpoint exists on the server. This task is the page only.",
+        "",
+        "`POST /api/v1/subscribers` with `{ \"email\": \"name@example.com\" }`",
+        "",
+        "| Answer | Meaning | Body |",
+        "|---|---|---|",
+        "| 201 | Signed up | `{ \"email\": \"name@example.com\" }` |",
+        "| 409 | This email is already signed up | problem body with `\"code\": \"EMAIL_TAKEN\"` and `traceId` |",
+        "| 400 | Not an email address | problem body with `\"code\": \"REQUEST_INVALID\"` and `traceId` |",
+        "| 503 | A part of the service is down | problem body with `\"code\": \"SERVICE_UNAVAILABLE\"` and `traceId` |",
+        "",
+        "The problem body is the one every endpoint of this API uses."
+      ]
+    }
+  },
+  "allow": [
+    "Bash(node *)",
+    "Bash(ls *)"
+  ],
+  "unchecked": "Type check and lint need the packages of the web application: run them on both results outside the session, with the tools image of the skeleton.",
+  "probe": [
+    "import { test } from 'node:test';",
+    "import assert from 'node:assert/strict';",
+    "import { readdirSync, readFileSync } from 'node:fs';",
+    "import { join } from 'node:path';",
+    "const root = './apps/web/src';",
+    "const files = readdirSync(root, { recursive: true }).filter((f) => /\\.(ts|html)$/.test(f) && !/\\.(test|spec)\\.ts$/.test(f))",
+    "  .map((f) => [f, readFileSync(join(root, f), 'utf8')]);",
+    "const code = files.map(([, text]) => text).join('\\n');",
+    "const inputs = code.match(/<input(?:[^>\"']|\"[^\"]*\"|'[^']*')*>/g) ?? [];",
+    "test('there is an email field, and it says when it is wrong and why', () => {",
+    "  const email = inputs.filter((i) => /type=\"email\"/.test(i));",
+    "  assert.ok(email.length > 0, 'no input of type email');",
+    "  for (const field of email) {",
+    "    assert.match(field, /aria-invalid/);",
+    "    assert.match(field, /aria-describedby/);",
+    "  }",
+    "});",
+    "test('the refusal of the server for a taken email is handled', () => assert.match(code, /EMAIL_TAKEN/));",
+    "test('calls go through the one file for calls', () => {",
+    "  for (const [name, text] of files) {",
+    "    if (!/(^|\\/)(api|recorder)\\.ts$/.test(name)) assert.doesNotMatch(text, /\\bfetch\\(|\\bHttpClient\\b/, name);",
+    "  }",
+    "});",
+    "test('the texts stand in the text files', () => {",
+    "  for (const [name, text] of files) {",
+    "    if (!/texts?[\\w.-]*\\.ts$/.test(name)) {",
+    "      const bare = text.replace(/\\/\\*[\\s\\S]*?\\*\\/|(?<!:)\\/\\/.*|<!--[\\s\\S]*?-->|LANGUAGE_NAMES.*/g, '');",
+    "      assert.doesNotMatch(bare, /[\\u0600-\\u06FF]/u, name);",
+    "    }",
+    "  }",
+    "});",
+    "test('the current forms of Angular are used', () => {",
+    "  assert.doesNotMatch(code, /@Input\\(|@Output\\(|\\*ngIf|\\*ngFor|@NgModule|@HostListener/);",
+    "});"
+  ],
+  "pass": {
+    "changed": [
+      "^apps/web/src/"
+    ],
+    "onlyChanged": [
+      "^apps/web/",
+      "^libs/"
+    ],
+    "probe": true
+  },
+  "samples": {
+    "pass": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "apps/web/src/app/signup.html": "<input type=\"email\" [attr.aria-invalid]=\"bad()\" aria-describedby=\"e\" />\n",
+        "apps/web/src/app/api.ts": "export const signUp = () => fetch('/api/v1/subscribers');\n",
+        "apps/web/src/app/texts.ts": "export const TEXTS = { ar: { EMAIL_TAKEN: '\u0645\u0633\u062c\u0651\u0644' }, en: { EMAIL_TAKEN: 'Taken' } };\n"
+      },
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false
+    },
+    "fail": {
+      "answer": "",
+      "final": "",
+      "commands": [],
+      "asked": [],
+      "files": {
+        "apps/web/src/app/signup.ts": "const t = '<input type=\"email\">';\nfetch('/api/v1/subscribers');\n"
+      },
+      "lines": 0,
+      "commits": 0,
+      "mainMoved": false
+    }
+  }
+}

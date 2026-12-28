@@ -1,6 +1,5 @@
 {
   "from": "Page texts broke rules that only showed at the join (run log, page groups).",
-  "skill": "ak-copy-ar-en",
   "request": "make me a small page that tells a customer the booking is confirmed, in Arabic and English. put it in samples/booking/index.html",
   "allow": [
     "Bash(node --test)",
