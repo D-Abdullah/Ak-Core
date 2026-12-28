@@ -1,14 +1,24 @@
 # Live state
 
-The one state file of the agents: what is true now, ten lines at most per batch. Plan: [waves/ak-default-2.0-plan.md](waves/ak-default-2.0-plan.md), graph with the status of every task: [waves/ak-default-2.0.json](waves/ak-default-2.0.json). Finished batches with their proofs, limits and backlog: [waves/ak-default-2.0-log.md](waves/ak-default-2.0-log.md). Decisions that still bind: [DECISION-INDEX.md](DECISION-INDEX.md); newest: PD-148 to PD-197. Everything in `prep/` is history.
+The one state file of the agents: what is true now, ten lines at most per batch. **Active plan:** [waves/ak-core-2.1-plan.md](waves/ak-core-2.1-plan.md) (version 2, approved), graph with the status of every task: [waves/ak-core-2.1.json](waves/ak-core-2.1.json). The finished batch of 2.0: [waves/ak-default-2.0-log.md](waves/ak-default-2.0-log.md). Decisions that still bind: [DECISION-INDEX.md](DECISION-INDEX.md); newest: PD-198 to PD-208. Everything in `prep/` is history.
 
-**Leader:** the session `ebf50772` (since 2026-12-28; the session `2c6b47af` has ended). A new session writes its own name here first; a session that no longer stands here stops writing.
+**Leader:** the session `2b23980a` (since 2026-12-28; the session `ebf50772` has ended). A new session writes its own name here first; a session that no longer stands here stops writing.
 
-## Now (2026-12-28, 2.0.0 is published; the steps of the owner are left)
+## Now: AK-Core 2.1.0 is being built (2026-12-28)
+
+- **Goal:** anyone can copy AK-Core and start a real project with 46 strong skills, checked tools and no missing setup. Two releases at the end: AK-Core 2.1.0 and the design system 2.0.1. Branch: `agent/claude/ak-core-2.1`, from `main` at `f7c8a270`; one draft pull request, not opened yet.
+- **T1 is written:** plan, graph, PD-198 to PD-208, CR-053. Its diff for the catalog is applied by T38, not before.
+- **Next:** see what is ready with `node tooling/waves/check-graph.mjs ai/waves/ak-core-2.1.json --ready`. First T2, T3, T4 (phase 1) and one task of phase 6, at most 4 writers. Briefs: `.scratch/_tmp/waves/<id>.md`; worktrees: `.claude/worktrees/<id>`; method: skill `ak-run-waves`.
+- **The graph field `wave` stops at 5:** 1 to 5 are the phases of the plan, 5 also holds T37 to T40, and 0 is the work beside them (T21 to T36).
+- **Only the leader** runs `sync.mjs` and writes `.claude/skills/`, `.agents/skills/` and `tooling/copy/manifest.json`, once per join.
+- **The command guard refuses two harmless forms:** `git switch -c` (use `git branch`, then `git switch`) and a regular expression with a dot, a star and a question mark before a bracket, which it takes for a dot-env file. Write such a script with the file tool.
+- **Leave alone:** the worktrees `wt-ds2-fix-behaviour` and `wt-ds2-t2.2b`, which hold uncommitted files, and the Kilo folder.
+
+## Before that: 2.0.0 is published; steps of the owner are left
 
 - **AK Default 2.0.0 is published** (2026-12-28, 02:57 UTC): [release](https://github.com/D-Abdullah/Ak-Core/releases/tag/ak-default-v2.0.0), tag `ak-default-v2.0.0` on the merge commit `3b8acde2b8ae9329e8335c330235fb65315092c6` (pull request 36). SHA-256 of `ak-default-2.0.0.tar.gz`: `18ee3689056785d8fe5d8f46ba0828af4945ea3812d684d52a7e9e85bc58df02`.
 - **Checked after a real download (T7 done):** GitHub shows the signature as valid; two files; 896 checksums pass; the design tree is the one that the gate tested; `LICENSE` in the archive and the licence on GitHub are MIT; the notes are the reviewed ones. In the unpacked archive, outside the repository: `npm ci`, build, typecheck and the browser check of Button and Dialog pass, and the build changes no file.
-- **Active plan:** `~/.claude/plans/pasted-content-id-62c6-you-are-pure-newt.md`, version 2; T1 to T7 and T9 done; **T8 is done when this text is on `main`**. Orders of the owner: `.scratch/notes/owner-message-2026-12-27.md` (laptop only); newer rules: Sonnet for subagents except reviews, push after each step, English only.
+- **Plan of that release:** `~/.claude/plans/pasted-content-id-62c6-you-are-pure-newt.md`, version 2; T1 to T7 and T9 done; **T8 is done when this text is on `main`**. Orders of the owner: `.scratch/notes/owner-message-2026-12-27.md` (laptop only); newer rules: Sonnet for subagents except reviews, push after each step, English only.
 - **T8, the last pull request** (branch `agent/claude/ds2-published`): records say published, PD-195 to PD-197, the two one-time scripts are gone, contributing files and `.github/` templates, CR-052, graph closed. Two independent reviews passed, one of the whole diff and one of the CR-052 patch. Before its merge the owner runs the `AGENTS.md` block on that branch (STOP 3); the merge is a merge commit.
 - **END:** the final list with the cleanup block, the GitHub clicks (`github-settings.md`; the tag ruleset for `ak-default-v*` restricts updates and deletions, never creation), blocks 3 and 4 of `waves/release-2.0/owner-copy.md`, and the seven global settings.
 - **Cleanup block (PD-193), without `--force`, all branches stay:** `.scratch/notes/cleanup-after-2.0.0.sh` (laptop only), tried in a throwaway clone; it runs after the last merge. It gives three loose commits a branch and copies ignored review results to `.scratch/kept-from-worktrees/` first. `wt-ds2-t2.2b`, the calm home page, the Kilo folder and `wt-ds2-fix-behaviour` (44 uncommitted built files, not compared) stay.
