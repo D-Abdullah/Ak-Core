@@ -17,7 +17,7 @@ import { DOCS, FC, FC_DEFAULT } from './docs.ts';
 import { CSS_ORDER, BASE_CSS } from './css/order.ts';
 import { levelVars, reducedVars, motionProblems, signatureProblems } from './check-motion.ts';
 import { reviewNoteProblems, devWordingProblems } from './check-shipped.ts';
-import { renamedTokenProblems } from './check-aliases.ts';
+import { aliasReadProblems, renamedTokenProblems } from './check-aliases.ts';
 import { approvalRecordProblems, approvedListProblems } from './check-approval.ts';
 import { emailFiles } from './email.ts';
 
@@ -1035,7 +1035,10 @@ const domainTermHits = 'off' in SET.domainWords ? () => [] : domainMatcher(SET.d
   if (shipped.length < 100) lintFails.push(`only ${shipped.length} shipped files were read for review notes`); lintFails.push(...shipped.flatMap((f) => reviewNoteProblems(f, out(f))));
   lintFails.push(...devWordingProblems(M.VERSION, ['tokens.json', 'foundations/06-component-inventory.md', 'governance/governance.md', ...shipped].map((f): [string, string] => [f, out(f)])));
   const names = new Set([...out('tokens.css').matchAll(/^\s*--([a-z0-9-]+)\s*:/gm)].map((m) => `--${m[1]}`));
-  lintFails.push(...renamedTokenProblems(JSON.parse(readFileSync(join(HERE, 'check-released.json'), 'utf8')), names, readFileSync(join(HERE, 'templates', 'gov.md.tpl'), 'utf8'), M.LAST_RELEASE.version)); }
+  const governance = readFileSync(join(HERE, 'templates', 'gov.md.tpl'), 'utf8');
+  lintFails.push(...renamedTokenProblems(JSON.parse(readFileSync(join(HERE, 'check-released.json'), 'utf8')), names, governance, M.LAST_RELEASE.version));
+  const styled = shipped.filter((f) => /^exports\/ak-components\.css$|^components\/(bundle\.css|[^/]+\/preview\.html)$/.test(f)).map((f): [string, string] => [f, out(f)]);
+  lintFails.push(...aliasReadProblems(styled, names, governance)); }
 
 // ───────────────────────── no page and no style sheet asks another server for anything (2.0, T1.1; ADR-0022), not even in a comment
 { const files = [...readdirSync(OUT, { recursive: true, encoding: 'utf8' }).map((f) => f.replaceAll('\\', '/')).filter((f) => /^(components|exports|foundations|source|platforms)\/.*\.(css|html|tpl|md|json|ts|tsx|js|mjs|csv|txt)$/.test(f) && !/(^|\/)node_modules\/|package-lock\.json$|^source\/templates\/gov/.test(f)), 'tokens.css', 'README.md'];
