@@ -398,7 +398,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker.
 
 ### T25 Sample application: logs without secrets and without gaps
-- status: planned
+- status: running
 - needs: T1, T27; starts after T23, which changes files beside `redact.ts`
 - by: agent, sonnet high; two separate reviewers
 - files: `tooling/copy/skeleton/libs/contracts/platform/`, `tooling/copy/skeleton/libs/` files that hold `redact.ts`, `tooling/copy/debug-kit/`

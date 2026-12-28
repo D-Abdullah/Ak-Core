@@ -578,7 +578,7 @@
       "effort": "H",
       "check": "`pnpm test` in the skeleton passes, with one new case per fault that failed before.",
       "done": "both reviewers have no blocker.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T26",
