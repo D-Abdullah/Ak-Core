@@ -118,8 +118,14 @@ A container image also holds system packages with their own licences.
 The research notes in `docs/research/` and some decision records quote and summarise other publications and name the
 source. The rights in those words stay with their authors.
 
+## Skills adapted from others
+
+| What | Where | Licence | Source | Release |
+|---|---|---|---|---|
+| Subjects and parts of the rules of the skill `angular-developer`, rewritten for this repository. Copyright (c) 2010-2026 Google LLC | `tooling/claude/project/skills/ak-angular/` and its copies in `.claude/skills/` and `.agents/skills/` | MIT, [text](tooling/claude/project/skills/ak-angular/LICENSE-angular.txt) | [github.com/angular/skills, d7fa647](https://github.com/angular/skills/tree/d7fa647197e2f4dc35cb66db4d1b0c2d86be13a5), made from angular/angular at 70ea353 | repository |
+
 ## Not from others
 
 The icons and illustrations of AK Default are its own drawings; the illustrations have
-[a record for each](design/ak-default/exports/illustrations/LICENSES.md). No skill or text of another author was found
-copied into the skills and standards of this repository.
+[a record for each](design/ak-default/exports/illustrations/LICENSES.md). Apart from the skills named above, no skill or text of
+another author was found copied into the skills and standards of this repository.
