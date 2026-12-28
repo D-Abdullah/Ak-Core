@@ -105,6 +105,8 @@ describe('reconcile', () => {
     // One ID with two amounts is a list that contradicts itself.
     expectInEveryOrder(ours, [refund('a', 100), refund('a', 40)], [twice, wrong('a', 100, 140)]);
     expectInEveryOrder(ours, [refund('a', 60), refund('a', 40)], [twice]);
+    // The same ID on two payments is two refunds.
+    expectInEveryOrder([...ours, record('b', 'refund_due', 40)], [refund('a', 100), refund('b', 40)], []);
   });
 
   it('never adds a repeated row, however large it is', () => {

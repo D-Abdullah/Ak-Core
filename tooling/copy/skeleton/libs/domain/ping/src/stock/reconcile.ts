@@ -22,6 +22,8 @@ export interface MoneyRecord {
   /**
    * The ID that the provider gave this refund. Needed when one payment can get two refunds of the same amount:
    * without it such rows cannot be told apart, count as one and are reported as `listed_twice` for a person.
+   * Beside rows of that amount with an ID, a row without one is not added; one ID with two amounts adds both.
+   * Both are reported in the same way.
    */
   refundId?: string;
 }
