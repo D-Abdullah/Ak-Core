@@ -3,8 +3,8 @@
 Do this after both releases are public ([owner-release.md](owner-release.md)). The copy is made from the published tag `ak-core-v2.1.0`, not from
 your working folder. AK-Core is public: **the name of a client never goes into it**, also not into a message to an agent that works here.
 
-You need Node 24, Git and `gh`, signed in. Run everything in the main folder of AK-Core, on an up-to-date `main`, in one terminal. The two steps
-below keep the numbers 3 and 4 of the page of 2.0.
+You need Node 24, Git and `gh`, signed in. Run everything in the main folder of AK-Core, in one terminal. The two steps below keep the numbers 3
+and 4 of the page of 2.0.
 
 ## Your two values (type them here, once)
 
@@ -19,20 +19,31 @@ The printed lines hold your two values: replace them before you paste anything i
 
 ## 3. Make the copy, check it, give it its own history
 
-The script clones the published tag into a new temporary folder, checks that your key signed it, runs the copy tool and its check from there,
-and makes the first two commits of the new project. Then it compares every committed file with the file that was checked, byte for byte: if a
-Git filter, a line-ending setting or an ignore rule of your computer changed or left out a file, it refuses. It refuses to start while
+The block takes the script out of the published tag, so that what runs does not depend on your working folder. The script clones the tag into a
+new temporary folder, checks that your key signed it and that the script is the one of the tag, runs the copy tool and its check from there, and
+makes the first two commits of the new project. Then it compares every committed file with the file that was checked, byte for byte: if a Git
+filter, a line-ending setting or an ignore rule of your computer changed or left out a file, it refuses. It refuses to start while
 `core.hooksPath` is set, so that no hook of yours runs on these commits.
+
+The copy is built in a folder of its own beside yours and moved to your folder only when all of this is done. After a stop your folder is as it
+was, and the same block can run again.
 
 ```bash
 (
   set -eu
-  bash ai/waves/release-2.1/copy.sh "${AK_COPY_DIR}"
+  names="$(git config --list --name-only)"
+  if printf '%s\n' "$names" | grep -qiE '\.(push)?insteadof$'; then echo 'REFUSED: a Git rule that rewrites addresses is set, remove it first' >&2; exit 1; fi
+  if printf '%s\n' "$names" | grep -qF 'remote.git@github.com:D-Abdullah/Ak-Core.git.'; then echo 'REFUSED: a Git remote is named like the address, remove it first' >&2; exit 1; fi
+  git fetch --quiet --no-tags git@github.com:D-Abdullah/Ak-Core.git refs/tags/ak-core-v2.1.0
+  S="$(mktemp -d)"
+  git show "FETCH_HEAD:ai/waves/release-2.1/copy.sh" > "$S/copy.sh"
+  git show "FETCH_HEAD:ai/waves/release-2.1/names.sh" > "$S/names.sh"
+  bash "$S/copy.sh" "${AK_COPY_DIR}"
 )
 ```
 
-Expected last line: `copy complete`. The check must have printed `"findings":0`. If the script stops after the copy was written, delete nothing:
-tell the agent.
+Expected last line: `copy complete`. The check must have printed `"findings":0`; a finding stops the script. If it stops, tell the agent the last
+lines. The unfinished copy that it names is yours to remove.
 
 ## 4. Create the private repository on GitHub and push
 

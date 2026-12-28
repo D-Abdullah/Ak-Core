@@ -2,12 +2,16 @@
 # The release of two version lines, AK-Core and the design system AK Default. The names come from names.sh of the release commit.
 # Usage: bash release.sh check|tag|publish|status <release commit>
 #        bash release.sh back <release commit> [withdraw]
-#   check    reads only: is this commit fit to be released? The agent runs it.
+#   check    reads only, before the merge: is this commit fit to be released? It does not look at main or at GitHub. The agent runs it.
 #   tag      the owner: signs the two tags on one commit of main and pushes both in one atomic step.
 #   publish  the owner: makes both releases as drafts, downloads and compares their files, and only then publishes both.
 #   status   reads only: what exists of this release, here and on GitHub.
-#   back     the owner: removes what a release that stopped halfway has made. With "withdraw" also releases that are public.
+#   back     the owner: removes what this release has made and can prove to be its own. With "withdraw" also releases that are public.
 # Every command may run again after a stop: it checks what exists and does what is missing. Only the last line "<command> complete" means success.
+# A tag names its release commit in its signed message, so that a command never takes the tags of another try for its own.
+# Before each step with an effect outside (the push of the tags, each publication, each removal) it looks again at what it verified. Known limit:
+# between that look and the step a moment passes, in which somebody else with the right to push could change GitHub. There is one owner, so there
+# is no lock between two computers: run one block at a time, on one computer.
 # Never call a function of this file in a condition (if, ||, &&): Bash then ignores the errors inside it.
 set -euo pipefail
 shopt -s inherit_errexit
@@ -37,8 +41,10 @@ on_exit() {
   rm -r -- "$TMP" 2> /dev/null || true
   if ((rc != 0)) && [[ $CMD == check ]]; then
     echo 'check did not pass' >&2
+  elif ((rc != 0)) && [[ $CMD == status ]]; then
+    echo 'STOPPED: "status" did not finish. Do not go on: tell the agent the last lines.' >&2
   elif ((rc != 0)); then
-    echo "STOPPED: \"$CMD\" did not finish. Do not go on. Run the status block and tell the agent the last lines." >&2
+    echo "STOPPED: \"$CMD\" did not finish. Do not go on: run block 3, look the stop up in the table of the page, and tell the agent the last lines." >&2
   fi
   exit "$rc"
 }
@@ -61,10 +67,15 @@ HOST_REPO="github.com/$GH_REPO"
 OWNER="${GH_REPO%%/*}"
 declare -A TAG=([core]="$CORE_TAG" [ds]="$DS_TAG") TITLE=([core]="$CORE_TITLE" [ds]="$DS_TITLE")
 declare -A R=([core]='' [ds]='') L=([core]='' [ds]='')
+declare -A SEEN=([core]='' [ds]='') PROVEN=([core]='' [ds]='')
 declare -A ASSETS=([core]="ak-core-$CORE_VERSION.tar.gz ak-core-$CORE_VERSION.sha256" [ds]="ak-default-$DS_VERSION.tar.gz SHA256SUMS")
 MAIN=''
+# What main records about this release: the approvals, the change lists, the reports and the versions. A push of tags needs them unchanged.
+RECORDS=(VERSION CHANGELOG.md SECURITY.md ai/DECISIONS.md "$FOLDER" design/ak-default/governance design/ak-default/source/tokens/release.ts)
+# A note that the way back was started and did not finish, so that status does not point to publish then.
+MARK="$(git rev-parse --path-format=absolute --git-common-dir)/ak-release-$CORE_VERSION.back"
 
-# ──── the settings of this computer ────
+# ──── the settings of this computer and the login ────
 
 check_settings() { # nothing may send the address of the repository somewhere else; the setting is not printed, it can hold a token
   local found
@@ -90,6 +101,12 @@ check_signing() {
   grep -qxF -- "$KEY" <<< "$list" || refuse "the key of $KEY_FILE is not a registered signing key of $OWNER on GitHub"
 }
 
+check_right() { # without the right to push GitHub hides drafts, and "there is no release" would mean nothing
+  local push
+  push="$(gh api --hostname github.com "$API" --jq .permissions.push)"
+  [[ $push == true ]] || refuse "this login has no right to push to $GH_REPO, so it does not see drafts. Sign in with gh as somebody who has it"
+}
+
 # ──── what the release commit holds ────
 
 fetch_main() {
@@ -104,10 +121,19 @@ of_rel() { # <path> <name in the work folder>
   git show "$REL:$1" > "$TMP/$2" || refuse "the release commit has no $1"
 }
 
+section_of() { # <file> <start of the heading> <name of the file>: the one section that starts so, into $TMP/part
+  local count
+  count="$(awk -v start="$2" 'index($0, start) == 1' "$1" | wc -l)"
+  ((count > 0)) || refuse "$3 has no section that starts \"$2\""
+  ((count == 1)) || refuse "$3 has more than one section that starts \"$2\": it must have one"
+  awk -v start="$2" 'index($0, start) == 1 { on = 1; print; next } on && /^## / { exit } on' "$1" > "$TMP/part"
+}
+
 check_texts() { # no text may still say that this release waits, and each release needs finished notes
-  local version pair file first lines waits previous how start status hits found=0 ds=design/ak-default
+  local version pair file first lines waits marks previous how start status hits found=0 ds=design/ak-default
   version="$(git show "$REL:VERSION")"
   [[ $version == "$CORE_VERSION" ]] || refuse "VERSION of the release commit says \"$version\", not $CORE_VERSION"
+  marks='(^|[^A-Za-z])(TODO|FIXME|TBD|XXX|FILL)([^A-Za-z]|$)|<[A-Z][A-Z0-9_ -]*>'
   for pair in "$CORE_NOTES|$CORE_TITLE" "$DS_NOTES|$DS_TITLE"; do
     file="${pair%%|*}"
     of_rel "$file" notes
@@ -115,16 +141,25 @@ check_texts() { # no text may still say that this release waits, and each releas
     [[ $first == "# ${pair#*|}" ]] || refuse "$file must start with the line \"# ${pair#*|}\""
     lines="$(awk 'NR > 1 && NF' "$TMP/notes" | wc -l)"
     ((lines > 0)) || refuse "$file says nothing below its title"
+    status=0
+    hits="$(grep -n -E -- "$marks" "$TMP/notes")" || status=$?
+    ((status < 2)) || refuse "grep failed on $file"
+    if ((status == 0)); then
+      found=1
+      while IFS= read -r start; do printf '%s: %.160s\n' "$file" "$start" >&2; done <<< "$hits"
+    fi
   done
   previous="${DS_PREVIOUS//./\\.}"
   waits='not released yet|not yet released|IMPLEMENTED, not released|has not approved|not yet approved|owner approves the release'
   waits+="|$previous\`? is the last release|last release of AK Default is $previous|last released version is( $previous|\$)"
   waits+='|release candidate, pending|pending owner approval|git switch agent/|git switch` line below'
   waits+='|A real phone was not part of the gate, and|Not checked\.\*\* A real phone|<PHONE_RESULT>|<PD>|TO-FILL'
-  # all: the whole file, which describes the present. section: from the heading that starts so to the next one of its level.
+  # shellcheck disable=SC2016 # the backticks are those of the text that is looked for
+  waits+='|has no release of product code|VERSION` is `0\.0\.0'
+  # all: the whole file, which describes the present. section: the one section that starts so.
   # lines: only the lines that name this version or its placeholder; older versions tell there what was true then.
   local texts=(
-    "all|README.md" "all|STATUS.md" "all|design/README.md" "all|$ds/README.md" "all|$ds/governance/phone-test.md"
+    "all|README.md" "all|STATUS.md" "all|SECURITY.md" "all|design/README.md" "all|$ds/README.md" "all|$ds/governance/phone-test.md"
     "all|$ds/foundations/06-component-inventory.md" "all|$ds/exports/prompt-digest.txt" "all|$ds/tokens.json"
     "all|$CORE_NOTES" "all|$DS_NOTES"
     "section|CHANGELOG.md|## [$CORE_VERSION]" "section|$ds/governance/qa-report.md|$DS_QA_SECTION"
@@ -135,9 +170,7 @@ check_texts() { # no text may still say that this release waits, and each releas
     of_rel "$file" text
     case "$how" in
       all) cp -- "$TMP/text" "$TMP/part" ;;
-      section)
-        awk -v start="$start" 'index($0, start) == 1 { on = 1; print; next } on && /^## / { exit } on' "$TMP/text" > "$TMP/part"
-        [[ -s "$TMP/part" ]] || refuse "$file has no section that starts \"$start\"" ;;
+      section) section_of "$TMP/text" "$start" "$file" ;;
       lines) awk -v v="$DS_VERSION" 'index($0, v) || /\{\{VERSION\}\}/' "$TMP/text" > "$TMP/part" ;;
     esac
     status=0
@@ -151,25 +184,32 @@ check_texts() { # no text may still say that this release waits, and each releas
   ((found == 0)) || refuse 'the lines above say that the release still waits, or lack a result'
 }
 
-check_phone_result() { # read from the section of this version only, so that the result of an older release never counts
-  local heading result
+check_phone_result() { # read from the one section of this version, so that the result of another release never counts
+  local heading result whole="(^|[^0-9.])${DS_VERSION//./\\.}(\$|[^0-9A-Za-z.-]|\\.(\$|[^0-9]))"
   of_rel design/ak-default/governance/qa-report.md report
-  awk -v start="$DS_QA_SECTION" 'index($0, start) == 1 { on = 1; print; next } on && /^## / { exit } on' "$TMP/report" > "$TMP/section"
-  [[ -s "$TMP/section" ]] || refuse "qa-report.md has no section that starts \"$DS_QA_SECTION\""
-  heading="$(head -n 1 "$TMP/section")"
-  [[ $heading == *"$DS_VERSION"* ]] || refuse "the section \"$heading\" of qa-report.md does not name $DS_VERSION: DS_QA_SECTION in names.sh points at another version"
-  result="$(sed -n 's/^\*\*Phone test of the owner\.\*\* *//p' "$TMP/section")"
+  section_of "$TMP/report" "$DS_QA_SECTION" qa-report.md
+  heading="$(head -n 1 "$TMP/part")"
+  [[ $heading =~ $whole ]] || refuse "the section \"$heading\" of qa-report.md does not name $DS_VERSION: DS_QA_SECTION in names.sh points at another version"
+  result="$(sed -n 's/^\*\*Phone test of the owner\.\*\* *//p' "$TMP/part")"
   [[ -n "${result//[[:space:]]/}" ]] || refuse "the section of $DS_VERSION in qa-report.md does not tell the result of the phone test"
+  [[ $result != *$'\n'* && $result =~ ^Passed([^A-Za-z]|$) ]] ||
+    refuse "the result of the phone test of $DS_VERSION in qa-report.md does not open with \"Passed\", or there is more than one"
 }
 
-check_checksums() { # the list of the design system against the files of the release commit, none missing and none extra
-  local listed files
+check_checksums() { # the list of the design system names each file of the release commit once, none is missing and none is too many
+  local lines
   mkdir "$TMP/sums"
   git archive --format=tar "$REL:design/ak-default" | tar -x -C "$TMP/sums"
   [[ -s "$TMP/sums/SHA256SUMS" ]] || refuse 'design/ak-default/SHA256SUMS of the release commit is missing or empty'
-  listed="$(wc -l < "$TMP/sums/SHA256SUMS")"
-  files="$(find "$TMP/sums" -type f | wc -l)"
-  ((listed > 0 && files == listed + 1)) || refuse "SHA256SUMS lists $listed files and the design system has $((files - 1)) beside the list"
+  sed -n 's/^[0-9a-f]\{64\}  \(\.\/\)\{0,1\}//p' "$TMP/sums/SHA256SUMS" | sort > "$TMP/listed"
+  lines="$(wc -l < "$TMP/sums/SHA256SUMS")"
+  [[ "$(wc -l < "$TMP/listed")" == "$lines" ]] || refuse 'SHA256SUMS has a line that is no checksum of a file'
+  (cd "$TMP/sums" && find . -type f) | sed 's#^\./##' | awk '$0 != "SHA256SUMS"' | sort > "$TMP/files"
+  [[ -s "$TMP/files" ]] || refuse 'the design system of the release commit holds no file'
+  if ! cmp -s "$TMP/files" "$TMP/listed"; then
+    diff "$TMP/files" "$TMP/listed" | head -n 8 >&2 || true
+    refuse 'SHA256SUMS does not name each file of the design system once'
+  fi
   (cd "$TMP/sums" && sha256sum --check --quiet --strict SHA256SUMS) || refuse 'SHA256SUMS does not fit the files of the release commit'
 }
 
@@ -236,9 +276,27 @@ check_commit() { # <commit that the tags go on>
   done
 }
 
+check_records() { # right before the tags are pushed: main as it is now still records what the release commit records
+  local path mine theirs
+  fetch_main
+  for path in "${RECORDS[@]}"; do
+    mine="$(git rev-parse --verify -q "$REL:$path" || true)"
+    theirs="$(git rev-parse --verify -q "$MAIN:$path" || true)"
+    [[ -n $mine && $mine == "$theirs" ]] ||
+      refuse "main no longer records what the release commit records: $path differs (an approval may be gone or withdrawn). Nothing was pushed. See: git diff $REL $MAIN -- $path"
+  done
+}
+
+approvals_stand() { # on main as it is now: both approvals are there and no later row withdraws one
+  fetch_main
+  git show "$MAIN:ai/DECISIONS.md" > "$TMP/main.decisions" || refuse 'main holds no ai/DECISIONS.md'
+  node "$TMP/rel/checks.mjs" "$TMP/rel" "$DS_VERSION" "$CORE_VERSION" "$TMP/main.decisions" ||
+    refuse 'an approval is gone or withdrawn on main: nothing more is published. Tell the agent'
+}
+
 # ──── tags ────
 
-verify_tag() { # <object> <name>: a tag of that name, signed with your key; sets TAG_COMMIT
+verify_tag() { # <object> <name>: a tag of that name, signed with your key; sets TAG_COMMIT and TAG_RELEASE
   local object=$1 name=$2 kind
   kind="$(git cat-file -t "$object" 2> /dev/null || true)"
   [[ $kind == tag ]] || refuse "the tag $name exists and is not a signed tag (object $object). Nothing was changed. Look at it before you remove it"
@@ -249,6 +307,13 @@ verify_tag() { # <object> <name>: a tag of that name, signed with your key; sets
   awk '/^-----BEGIN SSH SIGNATURE-----$/ { on = 1 } on' "$TMP/tag" > "$TMP/signature"
   [[ -s "$TMP/signature" ]] || refuse "the tag $name carries no SSH signature"
   ssh-keygen -Y verify -f "$TMP/signers" -I owner -n git -s "$TMP/signature" < "$TMP/payload" > /dev/null 2>&1 || refuse "the tag $name is not signed with your key"
+  TAG_RELEASE="$(awk '/^release commit [0-9a-f]+$/ { print $3 }' "$TMP/payload")"
+}
+
+this_try() { # <name>: the tag that verify_tag looked at was made for this release commit
+  [[ -n $TAG_RELEASE ]] || refuse "the tag $1 names no release commit: this script did not make it. Nothing was changed. Look at it before you remove it"
+  [[ $TAG_RELEASE == "$REL" ]] ||
+    refuse "the tag $1 was made for release commit $TAG_RELEASE, not for $REL. A tag is never moved: if an earlier try made it, run back with the release commit that it names. Nothing was changed"
 }
 
 read_tags() { # R: the tag objects on GitHub, L: the ones here; empty when there is none
@@ -267,7 +332,7 @@ fetch_tags() {
   done
 }
 
-common_commit() { # every tag that exists is signed by you and they all stand on one commit; sets AT (empty without tags)
+common_commit() { # every tag that exists is signed by you, made for this release commit, and they stand on one commit; sets AT (empty without tags)
   local line object
   AT=''
   for line in core ds; do
@@ -279,6 +344,7 @@ common_commit() { # every tag that exists is signed by you and they all stand on
     object="${R[$line]:-${L[$line]}}"
     [[ -n $object ]] || continue
     verify_tag "$object" "${TAG[$line]}"
+    this_try "${TAG[$line]}"
     if [[ -z $AT ]]; then
       AT="$TAG_COMMIT"
     elif [[ $AT != "$TAG_COMMIT" ]]; then
@@ -299,19 +365,56 @@ check_github_tags() {
 
 # ──── releases ────
 
-read_releases() { # one line "tag<TAB>draft" for every release and draft; the call must work, an empty answer is not a failed one
-  RELEASES="$(gh api --hostname github.com "$API/releases" --paginate --jq '.[] | [.tag_name, .draft] | @tsv')"
+# A row of the list: id, tag, draft, pre-release, title, files as id:name, text. It is what "the same release" means here.
+list_releases() { # RELEASES: one row for every release and draft; the call must work, an empty answer is not a failed one
+  RELEASES="$(gh api --hostname github.com "$API/releases" --paginate \
+    --jq '.[] | [.id, .tag_name, .draft, .prerelease, (.name // ""), ([.assets[] | "\(.id):\(.name)"] | sort | join(" ")), (.body // "")] | @tsv')"
 }
 
-state_of() { # <line>: sets STATE to none, draft, public or several
-  local rows
-  rows="$(awk -F '\t' -v tag="${TAG[$1]}" '$1 == tag { print $2 }' <<< "$RELEASES")"
-  case "$rows" in
-    '') STATE=none ;;
-    true) STATE=draft ;;
-    false) STATE=public ;;
-    *) STATE=several ;;
-  esac
+by_name() { # <tag>: NAMED is the id of the release or draft that GitHub finds under that name; empty only after a clear "not found"
+  local status=0
+  NAMED="$(gh release view "$1" --repo "$HOST_REPO" --json databaseId --jq .databaseId 2> "$TMP/view.err")" || status=$?
+  if ((status == 0)); then
+    [[ $NAMED =~ ^[0-9]+$ ]] || refuse "GitHub gave no id for the release $1"
+  else
+    if [[ "$(cat "$TMP/view.err")" != 'release not found' ]]; then
+      cat "$TMP/view.err" >&2
+      refuse "GitHub gave no clear answer about the release $1"
+    fi
+    NAMED=''
+  fi
+}
+
+state_of() { # <line>: ROWS = the rows of its tag, STATE = none, draft, public or several. The list and the question by name must agree
+  local tag=${TAG[$1]} found
+  ROWS="$(awk -F '\t' -v tag="$tag" '$2 == tag' <<< "$RELEASES")"
+  by_name "$tag"
+  if [[ -z $ROWS ]]; then
+    [[ -z $NAMED ]] || refuse "GitHub finds a release under $tag that its list does not show. Look at the Releases page of the repository, then run block 3 again"
+    STATE=none
+    return
+  fi
+  found="$(awk -F '\t' -v id="$NAMED" '$1 == id' <<< "$ROWS")"
+  [[ -n $found ]] || refuse "the list of GitHub shows a release under $tag, and asking by that name does not give it. Run block 3 again"
+  if [[ $ROWS == *$'\n'* ]]; then
+    STATE=several
+  elif [[ "$(cut -f 3 <<< "$ROWS")" == true ]]; then
+    STATE=draft
+  else
+    STATE=public
+  fi
+}
+
+unfit() { # <line>: UNFIT says what in the rows of its tag this release would not have made; empty when all fit
+  local row entry entries
+  UNFIT=''
+  while IFS= read -r row; do
+    [[ "$(cut -f 5 <<< "$row")" == "${TITLE[$1]}" ]] || UNFIT="the title \"$(cut -f 5 <<< "$row")\""
+    read -r -a entries <<< "$(cut -f 6 <<< "$row")"
+    for entry in "${entries[@]}"; do
+      [[ " ${ASSETS[$1]} " == *" ${entry#*:} "* ]] || UNFIT="the file \"${entry#*:}\""
+    done
+  done <<< "$ROWS"
 }
 
 check_archive() { # <archive> <folder inside> <tree>: the same paths, bytes and executable bits as the tree, nothing more
@@ -347,7 +450,7 @@ build_assets() { # from the tag objects, never from the folder
   (cd "$core" && sha256sum "$name.tar.gz" > "$name.sha256")
 }
 
-verify_release() { # <line>: title, text and files of the release on GitHub; a missing file of a draft is uploaded
+verify_release() { # <line>: title, text and files of the release on GitHub; a missing file of a draft is uploaded. Sets SEEN
   local line=$1 tag=${TAG[$1]} title body names name got missing=()
   local down="$TMP/download.$1"
   title="$(gh release view "$tag" --repo "$HOST_REPO" --json name --jq .name)"
@@ -362,11 +465,19 @@ verify_release() { # <line>: title, text and files of the release on GitHub; a m
     grep -qxF -- "$name" <<< "$names" || missing+=("$TMP/assets/$line/$name")
   done
   if ((${#missing[@]})); then
+    list_releases
     state_of "$line"
     [[ $STATE == draft ]] || refuse "the public release $tag lacks a file. Tell the agent"
     say "uploading ${#missing[@]} missing file(s) to the draft $tag"
     gh release upload "$tag" "${missing[@]}" --repo "$HOST_REPO"
   fi
+  # What GitHub shows now is what the comparison below is about; before a publication it must still show the same.
+  list_releases
+  state_of "$line"
+  [[ $STATE == draft || $STATE == public ]] || refuse "GitHub does not show one release named $tag (it shows: $STATE)"
+  [[ "$(cut -f 4 <<< "$ROWS")" == false ]] ||
+    refuse "the release $tag is marked as a pre-release. On its page on GitHub: Edit, untick the pre-release box, then run block 2 again"
+  SEEN[$line]="$ROWS"
   if [[ -e $down ]]; then rm -r -- "$down"; fi
   mkdir "$down"
   gh release download "$tag" --repo "$HOST_REPO" --dir "$down"
@@ -384,6 +495,34 @@ verify_release() { # <line>: title, text and files of the release on GitHub; a m
   say "the files of the release $tag are those of its tag"
 }
 
+look_again() { # right before a publication: the approvals, both tags and both releases are still what was verified
+  local line
+  approvals_stand
+  read_tags
+  for line in core ds; do
+    [[ ${R[$line]} == "${L[$line]}" ]] || refuse "the tag ${TAG[$line]} on GitHub is no longer the one that was verified. Nothing more is published"
+  done
+  list_releases
+  for line in core ds; do
+    state_of "$line"
+    [[ $ROWS == "${SEEN[$line]}" ]] || refuse "the release ${TAG[$line]} is no longer the one that was verified. Nothing more is published"
+  done
+}
+
+check_end() { # the end state: two ordinary public releases, and AK-Core is the latest
+  local line latest
+  list_releases
+  for line in core ds; do
+    state_of "$line"
+    [[ $STATE == public ]] || refuse "the release ${TAG[$line]} is not public (it shows: $STATE)"
+    [[ "$(cut -f 4 <<< "$ROWS")" == false ]] ||
+      refuse "the release ${TAG[$line]} is marked as a pre-release. On its page on GitHub: Edit, untick the pre-release box, then run block 2 again"
+  done
+  latest="$(gh api --hostname github.com "$API/releases/latest" --jq .tag_name)"
+  [[ $latest == "$CORE_TAG" ]] ||
+    refuse "GitHub shows $latest as the latest release, not $CORE_TAG. On the page of the release $CORE_TAG: Edit, set it as the latest release, then run block 2 again"
+}
+
 # ──── the commands ────
 
 cmd_tag() {
@@ -391,21 +530,20 @@ cmd_tag() {
   check_settings
   load_key
   check_signing
+  check_right
   fetch_main
   check_release
   check_gate
   read_tags
-  read_releases
+  list_releases
   for line in core ds; do
     state_of "$line"
-    [[ $STATE == none || -n ${R[$line]} ]] || refuse "GitHub has a release or a draft named ${TAG[$line]} although the tag is not there. Run back, or look at it on GitHub"
+    [[ $STATE == none || -n ${R[$line]} ]] ||
+      refuse "GitHub has a release or a draft named ${TAG[$line]} although the tag is not there. Look at it on the Releases page of the repository and remove it there"
   done
   fetch_tags
   common_commit
   commit="${AT:-$MAIN}"
-  if [[ -n $AT ]] && ! git merge-base --is-ancestor "$REL" "$AT"; then
-    refuse "there are tags of this version already, on commit $AT, which does not hold the release commit $REL. A tag is never moved: if an earlier try made them, run back with the release commit of that try"
-  fi
   check_commit "$commit"
   say "both tags belong on commit $commit (main is at $MAIN)"
   for line in core ds; do
@@ -413,23 +551,26 @@ cmd_tag() {
       if [[ -n ${R[$line]} ]]; then
         git update-ref "refs/tags/${TAG[$line]}" "${R[$line]}" ''
       else
-        git tag -s -u "$KEY_FILE" -m "${TITLE[$line]}" "${TAG[$line]}" "$commit"
+        git tag -s -u "$KEY_FILE" -m "${TITLE[$line]}" -m "release commit $REL" "${TAG[$line]}" "$commit"
       fi
       L[$line]="$(git rev-parse --verify "refs/tags/${TAG[$line]}")"
     fi
     verify_tag "${L[$line]}" "${TAG[$line]}"
+    this_try "${TAG[$line]}"
     [[ $TAG_COMMIT == "$commit" ]] || refuse "the tag ${TAG[$line]} is not on commit $commit"
   done
   for line in core ds; do
     if [[ -z ${R[$line]} ]]; then send+=("${L[$line]}:refs/tags/${TAG[$line]}"); fi
   done
   if ((${#send[@]})); then
+    check_records
     git push --atomic --no-follow-tags "$URL" "${send[@]}" ||
       refuse 'the push of the tags did not succeed. It is atomic: GitHub took all of them or none. The signed tags stay on this computer; run tag again'
   else
     say 'both tags are on GitHub already: nothing is pushed'
   fi
   check_github_tags
+  if [[ -e $MARK ]]; then rm -- "$MARK"; fi
   say "signed, on GitHub and verified there: $CORE_TAG and $DS_TAG"
 }
 
@@ -437,6 +578,7 @@ cmd_publish() {
   local line latest
   check_settings
   load_key
+  check_right
   fetch_main
   check_release
   check_gate
@@ -454,10 +596,11 @@ cmd_publish() {
     fi
   done
   check_github_tags
-  read_releases
+  approvals_stand
+  list_releases
   for line in core ds; do
     state_of "$line"
-    [[ $STATE != several ]] || refuse "GitHub has more than one release or draft named ${TAG[$line]}. Run back, or remove one on GitHub"
+    [[ $STATE != several ]] || refuse "GitHub has more than one release or draft named ${TAG[$line]}. Look at them on the Releases page, or run back"
   done
   build_assets
   for line in core ds; do
@@ -468,25 +611,24 @@ cmd_publish() {
       (cd "$TMP/assets/$line" && gh release create "${TAG[$line]}" --repo "$HOST_REPO" --verify-tag --draft --title "${TITLE[$line]}" --notes-file "$TMP/$line.notes" ${ASSETS[$line]})
     fi
   done
-  read_releases
   for line in core ds; do
-    state_of "$line"
-    [[ $STATE == draft || $STATE == public ]] || refuse "GitHub does not show one release named ${TAG[$line]} (it shows: $STATE)"
     verify_release "$line"
   done
   say 'both releases hold the right files; publishing'
   for line in ds core; do
+    [[ "$(cut -f 3 <<< "${SEEN[$line]}")" == true ]] || continue
+    look_again
+    latest=false
+    if [[ $line == core ]]; then latest=true; fi
+    gh release edit "${TAG[$line]}" --repo "$HOST_REPO" --draft=false "--latest=$latest"
+    list_releases
     state_of "$line"
-    if [[ $STATE == draft ]]; then
-      latest=false
-      if [[ $line == core ]]; then latest=true; fi
-      gh release edit "${TAG[$line]}" --repo "$HOST_REPO" --draft=false "--latest=$latest"
-    fi
+    [[ $STATE == public && "$(cut -f 1,2,4- <<< "$ROWS")" == "$(cut -f 1,2,4- <<< "${SEEN[$line]}")" ]] ||
+      refuse "the release ${TAG[$line]} that is public now is not the one that was verified. Nothing more is published"
+    SEEN[$line]="$ROWS"
   done
-  read_releases
+  check_end
   for line in core ds; do
-    state_of "$line"
-    [[ $STATE == public ]] || refuse "the release ${TAG[$line]} is not public (it shows: $STATE)"
     verify_release "$line"
   done
   read_tags
@@ -494,28 +636,45 @@ cmd_publish() {
     [[ ${R[$line]} == "${L[$line]}" ]] || refuse "the tag ${TAG[$line]} on GitHub changed while publishing"
   done
   check_github_tags
+  if [[ -e $MARK ]]; then rm -- "$MARK"; fi
   say "published: https://$HOST_REPO/releases/tag/$CORE_TAG"
   say "published: https://$HOST_REPO/releases/tag/$DS_TAG"
 }
 
 cmd_status() {
-  local line here there tagged=0 public=0 several=0
+  local line here there tagged=0 public=0 several='' orphan='' odd=''
   check_settings
+  load_key
+  check_right
   read_tags
-  read_releases
+  list_releases
   for line in core ds; do
     state_of "$line"
     here=no there=no
     if [[ -n ${L[$line]} ]]; then here=yes; fi
     if [[ -n ${R[$line]} ]]; then there=yes; tagged=$((tagged + 1)); fi
     if [[ $STATE == public ]]; then public=$((public + 1)); fi
-    if [[ $STATE == several ]]; then several=1; fi
+    if [[ $STATE == several ]]; then several="${TAG[$line]}"; fi
+    if [[ $STATE != none ]]; then
+      if [[ -z ${R[$line]} ]]; then orphan="${TAG[$line]}"; fi
+      unfit "$line"
+      if [[ -n $UNFIT ]]; then odd="${TAG[$line]} has $UNFIT"; fi
+    fi
     printf '%s: tag on this computer: %s, tag on GitHub: %s, release: %s\n' "${TAG[$line]}" "$here" "$there" "$STATE"
   done
-  if ((several)); then
-    echo 'next: there are two releases with one name. Run back, or tell the agent'
+  # A difference between the tags, a foreign signature or another release commit is an error with its name.
+  fetch_tags
+  common_commit
+  if [[ -e $MARK ]]; then
+    echo 'next: the way back was started and did not finish: run block 4 again, the one that you ran'
+  elif [[ -n $orphan ]]; then
+    echo "next: GitHub has a release or a draft named $orphan without its tag. Look at it on the Releases page of the repository and remove it there, then run block 3 again"
+  elif [[ -n $odd ]]; then
+    echo "next: the release $odd, which this release does not make. Look at it on the Releases page of the repository, then run block 3 again"
+  elif [[ -n $several ]]; then
+    echo "next: GitHub has more than one release or draft named $several. Look at them on the Releases page and remove the extra ones there, then run block 3 again"
   elif ((tagged == 2 && public == 2)); then
-    echo 'next: both versions are released, nothing to run. status does not compare the files: publish does'
+    echo 'next: both releases are public. This block compares no files and no marks: only a run of block 2 that ends with "publish complete" counts'
   elif ((tagged == 2)); then
     echo 'next: run publish (it goes on where it stopped)'
   elif ((public > 0)); then
@@ -525,35 +684,67 @@ cmd_status() {
   fi
 }
 
+unchanged() { # right before a removal: both tags and every release of the two names are still what was proven
+  local line
+  read_tags
+  for line in core ds; do
+    [[ ${R[$line]} == "${PROVEN[$line]}" ]] || refuse "the tag ${TAG[$line]} on GitHub is no longer the one that was verified. Nothing more is removed"
+  done
+  list_releases
+  for line in core ds; do
+    state_of "$line"
+    [[ $ROWS == "${SEEN[$line]}" ]] || refuse "the release ${TAG[$line]} changed since it was looked at (published, replaced or made anew). Nothing more is removed"
+  done
+}
+
 cmd_back() {
-  local line object rows tries send=()
+  local line object row send=()
   check_settings
   load_key
+  check_right
   read_tags
-  read_releases
+  list_releases
   fetch_tags
-  # Everything is checked before the first thing is removed.
+  # Everything is proven before the first thing is removed.
   for line in core ds; do
     for object in ${R[$line]} ${L[$line]}; do
       verify_tag "$object" "${TAG[$line]}"
-      git merge-base --is-ancestor "$REL" "$TAG_COMMIT" ||
-        refuse "the tag ${TAG[$line]} (commit $TAG_COMMIT) does not hold the release commit $REL: it is of another try. Run back with the release commit of that try. Nothing was removed"
+      this_try "${TAG[$line]}"
     done
-    rows="$(awk -F '\t' -v tag="${TAG[$line]}" '$1 == tag && $2 == "false"' <<< "$RELEASES")"
-    [[ -z $rows || $WITHDRAW == withdraw ]] ||
-      refuse "the release ${TAG[$line]} is public. Finish with publish. To take the whole release back, run: back $REL withdraw. Nothing was removed"
+    PROVEN[$line]="${R[$line]}"
   done
   for line in core ds; do
     state_of "$line"
-    tries=0
-    while [[ $STATE != none ]]; do
-      ((++tries <= 5)) || refuse "the release ${TAG[$line]} is still there after five removals"
+    SEEN[$line]="$ROWS"
+    [[ $STATE != none ]] || continue
+    [[ -n ${R[$line]} ]] ||
+      refuse "GitHub has a release or a draft named ${TAG[$line]} but its tag is not on GitHub: nothing proves that it is of this release. Look at it on the Releases page of the repository and remove it there. Nothing was removed"
+    unfit "$line"
+    [[ -z $UNFIT ]] ||
+      refuse "the release or draft named ${TAG[$line]} has $UNFIT: it is not what this release makes. Look at it on the Releases page of the repository. Nothing was removed"
+    row="$(awk -F '\t' '$3 == "false"' <<< "$ROWS")"
+    [[ -z $row || $WITHDRAW == withdraw ]] ||
+      refuse "the release ${TAG[$line]} is public. Finish with publish. To take the whole release back, run: back $REL withdraw. Nothing was removed"
+  done
+  if [[ -n ${SEEN[core]}${SEEN[ds]}${R[core]}${R[ds]}${L[core]}${L[ds]} ]]; then printf '%s %s\n' "$REL" "$WITHDRAW" > "$MARK"; fi
+  for line in core ds; do
+    while [[ -n ${SEEN[$line]} ]]; do
+      unchanged
       say "removing a release or draft named ${TAG[$line]}"
       gh release delete "${TAG[$line]}" --repo "$HOST_REPO" --yes
-      read_releases
+      list_releases
       state_of "$line"
+      # What is left must be among what was proven, and one less than before.
+      if [[ -n $ROWS ]]; then
+        while IFS= read -r row; do
+          grep -qxF -- "$row" <<< "${SEEN[$line]}" || refuse "the release ${TAG[$line]} changed since it was looked at (published, replaced or made anew). Nothing more is removed"
+        done <<< "$ROWS"
+      fi
+      [[ $ROWS != "${SEEN[$line]}" ]] || refuse "the release ${TAG[$line]} is still there after its removal"
+      SEEN[$line]="$ROWS"
     done
   done
+  unchanged
   for line in core ds; do
     if [[ -n ${R[$line]} ]]; then send+=(":refs/tags/${TAG[$line]}"); fi
   done
@@ -568,11 +759,12 @@ cmd_back() {
     if [[ -n ${L[$line]} ]]; then git update-ref -d "refs/tags/${TAG[$line]}" "${L[$line]}"; fi
   done
   read_tags
-  read_releases
+  list_releases
   for line in core ds; do
     state_of "$line"
     [[ -z ${R[$line]}${L[$line]} && $STATE == none ]] || refuse "something of ${TAG[$line]} is left. Run status"
   done
+  if [[ -e $MARK ]]; then rm -- "$MARK"; fi
   say 'no tag and no release of this version is left, here or on GitHub'
 }
 
@@ -580,6 +772,7 @@ case "$CMD" in
   check)
     check_release
     check_gate
+    say 'not looked at: whether this commit is on main, what main records now and what GitHub holds. Block 1 (tag) looks at that after the merge'
     ;;
   tag) cmd_tag ;;
   publish) cmd_publish ;;

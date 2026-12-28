@@ -17,7 +17,7 @@ The names stand in [names.sh](names.sh). Agents do not merge, tag or publish: yo
 | 2 | Owner | Says in the session: "The release of AK Default 2.0.1 is approved." and "The release of AK-Core 2.1.0 is approved." |
 | 3 | Agent | Makes the **release commit**, checks it, runs the full gate on it, gets it reviewed, pushes it, and tells you its id |
 | 4 | Owner | Merges the pull request with a **merge commit**. A squash or a rebase leaves the release commit out of the history of `main`, and block 1 then refuses |
-| 5 | Owner | Runs block 1 (tags), then block 2 (releases) |
+| 5 | Owner | Runs block 0 (types the id), then block 1 (tags), then block 2 (releases) |
 | 6 | Owner | Adds the tag rule (last section) |
 | 7 | Agent | Checks the published releases and writes them into the records |
 
@@ -28,15 +28,15 @@ The names stand in [names.sh](names.sh). Agents do not merge, tag or publish: yo
 | File | What it holds |
 |---|---|
 | `VERSION` | `2.1.0` |
-| `ai/DECISIONS.md` | One row for each approval of the owner. The decision text starts `The release of AK-Core 2.1.0 is approved.` and `The release of AK Default 2.0.1 is approved.` |
+| `ai/DECISIONS.md` | One row for each approval of the owner. The decision text starts `The release of AK-Core 2.1.0 is approved.` and `The release of AK Default 2.0.1 is approved.` No later row withdraws one |
 | `DS/source/tokens/release.ts` | `VERSION` and `LAST_RELEASE.version` `2.0.1`, and `RELEASE_STATUS` = `APPROVED by the owner <date> (<PD>)` of the design system row |
 | `DS/source/check-released.json` | `version` `2.0.1`, every component and every token that the built files hold |
 | `DS/foundations/06-component-inventory.md` | Built. Every row says `APPROVED (2.0.1)` |
 | `CHANGELOG.md` | One heading `## [2.1.0] — <date>`, whose section names `AK Default 2.0.1`. **`<date>` is the date of the AK-Core approval row**, not the day of the release commit |
-| `ai/waves/release-2.1/notes-ak-core.md`, `notes-ak-default.md` | The release texts: the first line is the title, no `TO-FILL` is left |
-| `DS/governance/qa-report.md` | A section that starts `## 22. ` (`DS_QA_SECTION` in `names.sh`), whose heading names `2.0.1`, with a paragraph `**Phone test of the owner.**` and the result. A result in an older section does not count |
-| `DS/SHA256SUMS` | Fits every file of `DS/` |
-| `README.md`, `STATUS.md`, `design/README.md`, the texts of `DS/` | No line still says that the release waits |
+| `ai/waves/release-2.1/notes-ak-core.md`, `notes-ak-default.md` | The release texts: the first line is the title, no marked place is left (`TO-FILL`, `TODO`, `FILL`, `<NUMBER>`) |
+| `DS/governance/qa-report.md` | Exactly one section that starts `## 22. ` (`DS_QA_SECTION` in `names.sh`), whose heading names `2.0.1`, with one paragraph `**Phone test of the owner.**` whose result opens with `Passed`. A result in another section does not count |
+| `DS/SHA256SUMS` | Names every file of `DS/` once, and fits each |
+| `README.md`, `STATUS.md`, `SECURITY.md`, `design/README.md`, the texts of `DS/` | No line still says that the release waits, or that there is none |
 
 In this order:
 
@@ -46,21 +46,32 @@ In this order:
 4. `check` again. Its last line is `check complete`.
 5. Independent review, push, and tell the owner the id.
 
+**Which check counts when.** `check` counts before the merge: it reads the release commit and the gate result, and does not look at `main` or at
+GitHub. After the merge block 1 counts: it looks at both, again, before it signs and before it pushes.
+
 The gate result stays where the gate wrote it, or goes into a later commit that changes nothing outside `ai/evidence-staging/`. Block 1 reads it
 from your folder or from `main`. After the release commit and until the tags are pushed, nothing outside `ai/` changes, and `ai/DECISIONS.md`
 and `ai/waves/release-2.1/` do not change either. A fix before that makes a new release commit: all five steps again.
 
+**When your approval is needed again.** The two sentences of step 2 are for the content that you saw. If a new release commit differs from that
+content in anything but the entries of the table above (a date, a status line, a waiting line, a release text, the lists and checksums that follow
+from them), say the two sentences again, and the agent writes new approval rows. A new release commit that changes only those entries needs none.
+
 ## How to use the blocks
 
-Run everything in the main folder of the repository, in one terminal. Copy each block as a whole. A line that starts with `REFUSED:` says why
-the block stopped. **If the last line of a block is not the expected one, stop**, run block 3 and tell the agent the last lines. Never copy a
-sign-in code.
+Run everything in the main folder of the repository, in one terminal, one block at a time, on one computer. Copy each block as a whole. A line
+that starts with `REFUSED:` says why the block stopped. **If the last line of a block is not the expected one, stop.**
+Then run block 3 and do what the table says (below block 3). Tell the agent the last lines. Never copy a sign-in code.
 
-The scripts refuse to run while a Git setting rewrites addresses (`url.<base>.insteadOf` or `pushInsteadOf`) or while a Git remote is named like
-the address of the repository. They do not print the setting, because it can hold a password or a token.
+No block reaches GitHub while a Git setting rewrites addresses (`url.<base>.insteadOf` or `pushInsteadOf`) or while a Git remote is named like
+the address of the repository. The setting is not printed, because it can hold a password or a token.
 
-The tags are signed with the key `~/.ssh/id_rsa.pub`, which must be registered on GitHub as a signing key. Git must be set to sign with an SSH
-key; if block 1 says it is not, run `git config gpg.format ssh` once in this folder.
+The scripts look again before each push, publication and removal that what they verified is still there. Between that look and the step a moment
+passes, in which another person who may push could change GitHub: nothing locks it out.
+
+You need a `gh` login that may push to the repository: only that one sees drafts. The tags are signed with the key `~/.ssh/id_rsa.pub`, which
+must be registered on GitHub as a signing key. Git must be set to sign with an SSH key; if block 1 says it is not, run
+`git config gpg.format ssh` once in this folder.
 
 ## 0. The release commit
 
@@ -73,11 +84,17 @@ AK_REL=FILL-RELEASE-COMMIT
 Each block below takes `release.sh` out of that commit, so what runs is what was tested and reviewed. If `git show` answers `fatal:`, the id
 was not typed, or your folder does not hold that commit: stop and tell the agent.
 
+**Before blocks 1 and 2:** once a tag is pushed, or a release is public, it cannot be called back from those who have it. The way back removes it
+from GitHub, not from their computers.
+
 ## 1. Check, sign and push the two tags
 
 ```bash
 (
   set -eu
+  names="$(git config --list --name-only)"
+  if printf '%s\n' "$names" | grep -qiE '\.(push)?insteadof$'; then echo 'REFUSED: a Git rule that rewrites addresses is set, remove it first' >&2; exit 1; fi
+  if printf '%s\n' "$names" | grep -qF 'remote.git@github.com:D-Abdullah/Ak-Core.git.'; then echo 'REFUSED: a Git remote is named like the address, remove it first' >&2; exit 1; fi
   git fetch --quiet --no-tags git@github.com:D-Abdullah/Ak-Core.git main
   S="$(mktemp -d)"
   git show "${AK_REL}:ai/waves/release-2.1/release.sh" > "$S/release.sh"
@@ -90,14 +107,18 @@ Expected last line: `tag complete`.
 **Where the tags go:** on the newest commit of `main` at the moment the block runs, both on the same one. That is the merge commit of the pull
 request, or a later commit that only added records below `ai/`. The block refuses a commit that does not hold the release commit in its history,
 whose files outside `ai/` differ from it, or in which `ai/DECISIONS.md` or `ai/waves/release-2.1/` changed. It checks all of this before it
-signs. The two tags are pushed in one atomic step: GitHub takes both or none. Running the block again is safe: tags that exist keep their commit
-and are only checked.
+signs. Right before the push it reads `main` again: an approval, a change list, a report or a version that is not the one of the release commit
+stops it, also when the tags were signed in an earlier run. The two tags are pushed in one atomic step: GitHub takes both or none. Each tag names
+its release commit in its signed message. Running the block again is safe: tags that exist keep their commit and are only checked.
 
 ## 2. Build, compare and publish the two releases
 
 ```bash
 (
   set -eu
+  names="$(git config --list --name-only)"
+  if printf '%s\n' "$names" | grep -qiE '\.(push)?insteadof$'; then echo 'REFUSED: a Git rule that rewrites addresses is set, remove it first' >&2; exit 1; fi
+  if printf '%s\n' "$names" | grep -qF 'remote.git@github.com:D-Abdullah/Ak-Core.git.'; then echo 'REFUSED: a Git remote is named like the address, remove it first' >&2; exit 1; fi
   git fetch --quiet --no-tags git@github.com:D-Abdullah/Ak-Core.git main
   S="$(mktemp -d)"
   git show "${AK_REL}:ai/waves/release-2.1/release.sh" > "$S/release.sh"
@@ -108,14 +129,19 @@ and are only checked.
 Expected last line: `publish complete`.
 
 The block builds the files from the tags and makes both releases as **drafts**, which only people who may push can see. It downloads them and
-compares every file with the tags. Only when both fit does it publish them, the design system first and then AK-Core, which GitHub shows as the
-latest release. Running the block again goes on where it stopped: a draft gets the files that are missing, a public release is only compared.
+compares every file with the tags. Only when both fit does it publish them, the design system first and then AK-Core. Before each publication it
+looks again at the approvals on `main`, the two tags and the two releases; a difference after the first publication stops the second. At the end
+both are ordinary releases, neither a pre-release, and AK-Core is the latest one, or the block says what is not so. Running it again goes on where
+it stopped: a draft gets the files that are missing, a public release is only compared.
 
 ## 3. What exists now (changes nothing)
 
 ```bash
 (
   set -eu
+  names="$(git config --list --name-only)"
+  if printf '%s\n' "$names" | grep -qiE '\.(push)?insteadof$'; then echo 'REFUSED: a Git rule that rewrites addresses is set, remove it first' >&2; exit 1; fi
+  if printf '%s\n' "$names" | grep -qF 'remote.git@github.com:D-Abdullah/Ak-Core.git.'; then echo 'REFUSED: a Git remote is named like the address, remove it first' >&2; exit 1; fi
   git fetch --quiet --no-tags git@github.com:D-Abdullah/Ak-Core.git main
   S="$(mktemp -d)"
   git show "${AK_REL}:ai/waves/release-2.1/release.sh" > "$S/release.sh"
@@ -123,27 +149,34 @@ latest release. Running the block again goes on where it stopped: a draft gets t
 )
 ```
 
-Expected last line: `status complete`. The line before it says which block is next.
+Expected last line: `status complete`. The line before it starts with `next:`. It compares the tags here with those on GitHub, their signature and
+the release commit; it compares no files.
 
-| Where it stopped | What exists | The way forward |
-|---|---|---|
-| Block 1, `REFUSED:` before the signature | Nothing new | Tell the agent |
-| Block 1, after the signature, or the push did not succeed | Signed tags on this computer | Run block 1 again |
-| Block 1, after the push | Both tags on GitHub, no release | Run block 1 again, then block 2 |
-| Block 2, before `publishing` | Drafts, or nothing | Run block 2 again |
-| Block 2, between the two publications | **One version is public, the other is a draft** | Run block 2 again |
+| What block 3 says | What to do |
+|---|---|
+| `next: run tag` | Run block 1 again |
+| `next: run publish` | Run block 2 again. One release may be public and the other a draft: block 2 finishes it |
+| `next: both releases are public` | Done only if block 2 has printed `publish complete`; if not, run block 2 again |
+| `next: the way back was started` | Run block 4 again, the one that you ran |
+| `next:` names a release or draft without its tag, one that this release does not make, or two of one name | Look at it on the Releases page of the repository. Remove it there if it is not wanted, and run block 3 again. Tell the agent |
+| `next: a release is public and a tag is missing` | Tell the agent |
+| `REFUSED:` | Tags differ, or are not of this release commit. Do not go on; tell the agent |
 
-If the same refusal comes twice, stop and tell the agent.
+If a block refuses twice for the same reason, stop and tell the agent.
 
 ## 4. The way back
 
 Only when the release will not be finished. It removes the releases and drafts of the two tags, then the two tags on GitHub and on this
-computer. It removes nothing unless every tag that exists is signed with your key and holds the release commit, and it refuses while one of the
-releases is public.
+computer. It removes only what it can prove to be of this release: each tag signed with your key and made for this release commit (the id of an
+older one does not remove the tags of a newer one), and each release or draft with its tag on GitHub, the title of this release and no other file
+name. Anything else, and a release that is public, it names and leaves. It looks again before each removal.
 
 ```bash
 (
   set -eu
+  names="$(git config --list --name-only)"
+  if printf '%s\n' "$names" | grep -qiE '\.(push)?insteadof$'; then echo 'REFUSED: a Git rule that rewrites addresses is set, remove it first' >&2; exit 1; fi
+  if printf '%s\n' "$names" | grep -qF 'remote.git@github.com:D-Abdullah/Ak-Core.git.'; then echo 'REFUSED: a Git remote is named like the address, remove it first' >&2; exit 1; fi
   git fetch --quiet --no-tags git@github.com:D-Abdullah/Ak-Core.git main
   S="$(mktemp -d)"
   git show "${AK_REL}:ai/waves/release-2.1/release.sh" > "$S/release.sh"
@@ -160,6 +193,9 @@ repair. If "immutable releases" are on for the repository, the tag name of a rem
 ```bash
 (
   set -eu
+  names="$(git config --list --name-only)"
+  if printf '%s\n' "$names" | grep -qiE '\.(push)?insteadof$'; then echo 'REFUSED: a Git rule that rewrites addresses is set, remove it first' >&2; exit 1; fi
+  if printf '%s\n' "$names" | grep -qF 'remote.git@github.com:D-Abdullah/Ak-Core.git.'; then echo 'REFUSED: a Git remote is named like the address, remove it first' >&2; exit 1; fi
   git fetch --quiet --no-tags git@github.com:D-Abdullah/Ak-Core.git main
   S="$(mktemp -d)"
   git show "${AK_REL}:ai/waves/release-2.1/release.sh" > "$S/release.sh"
@@ -191,4 +227,5 @@ If you made a rule for `ak-default-v*` after 2.0.0, add `ak-core-v*` to it inste
 ## What was tried
 
 The blocks of this page run in [owner-steps-test.sh](owner-steps-test.sh) in `bash` and in `zsh`, against a local repository with a throwaway key
-and stand-ins for `ssh` and `gh`. No block has run against GitHub, and no real key signed anything.
+and stand-ins for `ssh` and `gh`. No block has run against GitHub, and no real key signed anything. The check of a copy (`check-copy.mjs`) is a
+stand-in in that test: the real one has to pass on the release commit before you release.

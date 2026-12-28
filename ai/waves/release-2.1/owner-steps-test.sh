@@ -10,6 +10,7 @@
 #        AK_GROUPS="check back" SHELLS=bash bash ...              some groups (shape check tag publish status back copy)
 #        bash ai/waves/release-2.1/owner-steps-test.sh --mutate   takes out one protection at a time and expects a case to fail for each
 #        KEEP=1 keeps the temporary folder. It is made below TMPDIR.
+# shellcheck disable=SC2016 # the stand-ins, hooks and pages hold lines and backticks that this file must not expand
 set -uo pipefail
 SELF="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/$(basename -- "${BASH_SOURCE[0]}")"
 
@@ -127,6 +128,9 @@ settings
 wants() { [[ " $AK_GROUPS " == *" $1 "* ]]; }
 
 # ──── the stand-ins. Their state is below $GH_STATE: keys, releases/<tag>/ and origin.git, and github/<owner>/<name>.git of a copy ────
+# The stand-in for gh has what the real one has and a check can depend on: drafts that only a login with the right to push sees, "release not
+# found", ids, the pre-release mark, the latest mark and a list in pages of 30. Switches: GH_NOPUSH, GH_EMPTY (a list that comes back empty),
+# GH_PAGE, and GH_ON_EDIT / GH_ON_DELETE: a line of Bash that runs in the state folder right after that step, with the tag as $1.
 cat > "$W/bin/ssh" <<'SSH'
 #!/usr/bin/env bash
 # Stand-in for ssh: serves git@github.com from the local repositories of one case.
@@ -163,13 +167,19 @@ if [[ "$1" == release ]]; then
     shift
   done
   [[ "$repo" == github.com/D-Abdullah/Ak-Core ]] || exit 1
-  [[ "$cmd" == create || -d "$R" ]] || { echo "release not found" >&2; exit 1; }
+  if [[ "$cmd" != create ]] && { [[ ! -d "$R" ]] || { [[ -n "${GH_NOPUSH:-}" && "$(cat "$R/draft")" == true ]]; }; }; then
+    echo "release not found" >&2
+    exit 1
+  fi
   case "$cmd" in
     create)
       ((verify && draft)) || exit 1
       git -C "$origin" rev-parse -q --verify "refs/tags/$tag" > /dev/null || exit 1
       [[ ! -e "$R" ]] || R="$R~2" # GitHub allows a second draft of one name
       mkdir -p "$R/assets"
+      id=$(($(cat "$GH_STATE/releases/.next" 2> /dev/null || echo 100) + 1))
+      echo "$id" > "$GH_STATE/releases/.next"
+      echo "$id" > "$R/id"
       echo true > "$R/draft"
       printf '%s' "$title" > "$R/title"
       cp "$notes" "$R/notes"
@@ -183,6 +193,7 @@ if [[ "$1" == release ]]; then
         body) jq -n --rawfile v "$R/notes" '{body: $v}' | answer ;;
         assets) (cd "$R/assets" && find . -type f | sed 's#^\./##') | jq -Rn '{assets: [inputs | {name: .}]}' | answer ;;
         isDraft) jq -n --argjson v "$(cat "$R/draft")" '{isDraft: $v}' | answer ;;
+        databaseId) jq -n --argjson v "$(cat "$R/id" 2> /dev/null || echo 7)" '{databaseId: $v}' | answer ;;
         *) exit 1 ;;
       esac ;;
     upload) for f in "${files[@]}"; do [[ ! -e "$R/assets/${f##*/}" ]] || exit 1; cp "$f" "$R/assets/"; done ;;
@@ -200,11 +211,14 @@ if [[ "$1" == release ]]; then
       ((undraft)) || exit 1
       echo false > "$R/draft"
       echo "$latest" > "$R/latest"
-      [[ -z "${GH_MOVE_ON_EDIT:-}" ]] || git -C "$origin" update-ref "refs/tags/$tag" refs/heads/main ;;
+      [[ "$latest" != true ]] || echo "$tag" > "$GH_STATE/releases/.latest"
+      [[ -z "${GH_MOVE_ON_EDIT:-}" ]] || git -C "$origin" update-ref "refs/tags/$tag" refs/heads/main
+      [[ -z "${GH_ON_EDIT:-}" ]] || (cd "$GH_STATE" && bash -c "$GH_ON_EDIT" _ "$tag") ;;
     delete)
       ((yes)) || exit 1
       rm -r "$R" < /dev/null
-      [[ ! -e "$R~2" ]] || mv "$R~2" "$R" ;;
+      [[ ! -e "$R~2" ]] || mv "$R~2" "$R"
+      [[ -z "${GH_ON_DELETE:-}" ]] || (cd "$GH_STATE" && bash -c "$GH_ON_DELETE" _ "$tag") ;;
     *) exit 1 ;;
   esac
   exit 0
@@ -219,17 +233,30 @@ if [[ "$1 $2" == "repo create" ]]; then
 fi
 [[ "$1 $2 $3" == "api --hostname github.com" ]] || exit 1
 path=$4; shift 4
-while (($#)); do case "$1" in --jq) jq=$2; shift ;; --paginate) ;; *) exit 1 ;; esac; shift; done
+paginate=0
+while (($#)); do case "$1" in --jq) jq=$2; shift ;; --paginate) paginate=1 ;; *) exit 1 ;; esac; shift; done
 missing() { echo '{"message":"Not Found"}'; echo "gh: Not Found (HTTP 404)" >&2; exit 1; }
 case "$path" in
   users/D-Abdullah/ssh_signing_keys) jq -Rn '[inputs | {key: .}]' < "$GH_STATE/keys" | answer ;;
   repos/D-Abdullah/Ak-Core/commits/main) jq -n --arg v "${GH_STALE_MAIN:-$(git -C "$origin" rev-parse refs/heads/main)}" '{sha: $v}' | answer ;;
+  repos/D-Abdullah/Ak-Core) jq -n --arg n "${GH_NOPUSH:-}" '{permissions: {push: ($n == "")}}' | answer ;;
+  repos/D-Abdullah/Ak-Core/releases/latest)
+    t="$(cat "$GH_STATE/releases/.latest" 2> /dev/null)" || missing
+    jq -n --arg t "$t" '{tag_name: $t}' | answer ;;
   repos/D-Abdullah/Ak-Core/releases)
     shopt -s nullglob
+    page=${GH_PAGE:-30}
+    ((paginate == 0)) || page=1000000
     for d in "$GH_STATE"/releases/*; do
       t="${d##*/}"
-      jq -n --arg t "${t%~2}" --argjson d "$(cat "$d/draft")" '{tag_name: $t, draft: $d}'
-    done | jq -s . | answer ;;
+      [[ -z "${GH_EMPTY:-}" ]] || continue
+      [[ -z "${GH_NOPUSH:-}" || "$(cat "$d/draft")" == false ]] || continue
+      assets="$(cd "$d/assets" && for f in *; do printf '%s\t%s\n' "$(sha1sum < "$f" | cut -c1-12)" "$f"; done | jq -Rn '[inputs | split("\t") | {id: .[0], name: .[1]}]')"
+      jq -n --arg t "${t%~2}" --argjson d "$(cat "$d/draft")" --argjson p "$(cat "$d/prerelease" 2> /dev/null || echo false)" \
+        --argjson id "$(cat "$d/id" 2> /dev/null || echo 7)" --arg name "$(cat "$d/title" 2> /dev/null || true)" \
+        --arg body "$(cat "$d/notes" 2> /dev/null || true)" --argjson assets "$assets" \
+        '{id: $id, tag_name: $t, draft: $d, prerelease: $p, name: $name, body: $body, assets: $assets}'
+    done | jq -s ".[0:$page]" | answer ;;
   repos/D-Abdullah/Ak-Core/git/ref/tags/*)
     o="$(git -C "$origin" rev-parse -q --verify "refs/tags/${path##*/}")" || missing
     jq -n --arg v "$o" '{object: {sha: $v}}' | answer ;;
@@ -261,7 +288,7 @@ git -C "$W/src" update-ref refs/heads/main "$BASE" || exit 2
 git -C "$W/src" read-tree main && git -C "$W/src" checkout-index -a || exit 2
 mkdir -p "$W/src/$FOLDER"
 cp "$HERE"/*.sh "$HERE"/*.md "$HERE"/*.mjs "$W/src/$FOLDER/" || exit 2
-cp "$ROOT/VERSION" "$W/src/VERSION" || exit 2
+cp "$ROOT/VERSION" "$ROOT/SECURITY.md" "$W/src/" || exit 2
 if [[ -n "$AK_MUTANT" ]]; then
   f="$W/src/$FOLDER/${AK_MUTANT%%|*}"
   sed -e "${AK_MUTANT#*|}" "$f" > "$W/mutated" || exit 2
@@ -319,11 +346,16 @@ git -C "$W/src" add -A || exit 2
 (cd "$W/src" && bash tooling/validators/ds-checksums.sh) > "$W/sums.log" 2>&1 || { cat "$W/sums.log"; exit 2; }
 git -C "$W/src" add -A && git -C "$W/src" commit -q --allow-empty -m "test: the release commit" || exit 2
 if wants copy; then # the copy cases need a copy that passes its own check
-  if ! { node "$W/src/tooling/copy/make-copy.mjs" "$W/probe" && node "$W/src/tooling/copy/check-copy.mjs" "$W/probe"; } > "$W/probe.log" 2>&1; then
-    echo "NOTE check-copy does not pass on a copy of this commit ($(tail -n 1 "$W/probe.log")): the copy cases run with a stand-in for check-copy"
-    printf "console.log(JSON.stringify({ check: 'copy', findings: 0 }));\n" > "$W/src/tooling/copy/check-copy.mjs"
-    git -C "$W/src" add -A && git -C "$W/src" commit -q -m "test: a stand-in for check-copy" || exit 2
+  # The copy cases test copy.sh, not the copy: check-copy is a stand-in in them, which fails when a case says so. The real one must pass on the
+  # release commit before the release; that is task T37, not this test.
+  if { node "$W/src/tooling/copy/make-copy.mjs" "$W/probe" && node "$W/src/tooling/copy/check-copy.mjs" "$W/probe"; } > "$W/probe.log" 2>&1; then
+    echo "NOTE the real check-copy passes on a copy of this commit; the copy cases run with a stand-in for it"
+  else
+    echo "NOTE the real check-copy does NOT pass on a copy of this commit ($(tail -n 1 "$W/probe.log")): the copy cases run with a stand-in for it"
   fi
+  printf '%s\n' "const bad = process.env.CHECK_COPY_FAIL ? 1 : 0; console.log(JSON.stringify({ check: 'copy', findings: bad })); process.exitCode = bad;" \
+    > "$W/src/tooling/copy/check-copy.mjs"
+  git -C "$W/src" add -A && git -C "$W/src" commit -q -m "test: a stand-in for check-copy" || exit 2
   [[ ! -e "$W/probe" ]] || remove "$W/probe"
 fi
 REL="$(git -C "$W/src" rev-parse HEAD)"
@@ -440,9 +472,14 @@ add_commit() { # <path> <text> [replace]: one more commit on main of origin
   c="$(git -C "$g" commit-tree "$tree" -p main -m later)"
   git -C "$g" update-ref refs/heads/main "$c"
 }
-signed_tag() { # <repository> <name> <key> <target>
-  git -C "$1" tag -s -u "$3.pub" -m test "$2" "$4" || exit 2
+signed_tag() { # <repository> <name> <key> <target> [release commit that the message names, the tested one when not given]
+  git -C "$1" tag -s -u "$3.pub" -m test -m "release commit ${5:-$REL}" "$2" "$4" || exit 2
 }
+# shellcheck disable=SC2016 # lines for the stand-in, which expands them
+MOVE_DS='[[ $1 != ak-default-v2.0.1 ]] || git -C origin.git update-ref refs/tags/ak-default-v2.0.1 refs/heads/main'
+withdraw_on_main() { add_commit ai/DECISIONS.md '| PD-902 | 2027-01-03 | **PD-901 is withdrawn: AK-Core 2.1.0 is not released.** | test |'; }
+there_release() { [[ -d "$T/releases/$1" ]]; }
+drafts_left() { is_draft "$CT" && is_draft "$DT"; }
 decoy() { # a rule that sends the address of AK-Core to another repository
   cp -a "$T/origin.git" "$T/decoy-$DUMMY.git"
   git config --global "url.$T/decoy-$DUMMY.git.${1:-insteadOf}" "$AKURL"
@@ -515,7 +552,8 @@ shape_cases() {
     "tr '\\n' ' ' < $page | grep -q -F 'on the newest commit of \`main\`'" "! grep -q -i -E 'tags? go(es)? on the merge commit' $page"
   check "page: the date of the change list is the date of the approval row, as checks.mjs asks (BL-115)" \
     "grep -q -F 'date of the AK-Core approval row' $page" "grep -q -F 'the date of its approval row' $HERE/checks.mjs"
-  check "copy page: it runs copy.sh and names its last line" "grep -q -F 'bash ai/waves/release-2.1/copy.sh \"\${AK_COPY_DIR}\"' $HERE/owner-copy.md" \
+  check "copy page: it runs the copy.sh of the tag and names its last line" "grep -q -F 'bash \"\$S/copy.sh\" \"\${AK_COPY_DIR}\"' $HERE/owner-copy.md" \
+    "grep -q -F 'git show \"FETCH_HEAD:ai/waves/release-2.1/copy.sh\"' $HERE/owner-copy.md" \
     "grep -q -F 'Expected last line: \`copy complete\`' $HERE/owner-copy.md" "grep -q \"^echo 'copy complete'\$\" $HERE/copy.sh"
   for f in release.sh copy.sh owner-release.md owner-copy.md; do
     check "$f uses no force option, no git -c and no --output" "! grep -q -E -- '--force|--clobber|git (-C [^ ]+ )?-c |--output|git archive [^|]* -o |find .*(-exec|-delete)' $HERE/$f"
@@ -540,6 +578,18 @@ shape_cases() {
   verdict "$v" 2 > "$W/verdict.log"
   rc=$?
   check "verdict: a mutant that no case caught fails the run" "[[ $rc != 0 ]]" "grep -q 'green=1' $W/verdict.log"
+  # The pages: no contact with GitHub before the settings of Git were looked at, and what a reader must know before blocks 1 and 2.
+  for f in owner-release.md owner-copy.md; do
+    awk '/^```bash$/ { on = 1; guard = 0; next } on && /^```$/ { on = 0 } on && /insteadof/ { guard = 1 } on && /git (fetch|clone|push|ls-remote)/ && !guard { print }' "$HERE/$f" > "$W/unguarded"
+    check "page $f: each block looks at the address rules before it first reaches GitHub" "[[ ! -s $W/unguarded ]]" "grep -q 'insteadof' $HERE/$f"
+  done
+  check "page: before block 1 it says that a pushed tag or a public release cannot be called back" \
+    "sed -n '/^## 1\./q;p' $page | tr '\\n' ' ' | grep -q 'cannot be called back from those who have it'"
+  check "page: the owner's step of the order table names block 0" "grep -q '^| 5 |.*block 0' $page"
+  check "page: it says when a new release commit needs a new word of the owner" "tr '\\n' ' ' < $page | grep -q 'say the two sentences again'"
+  check "release.sh and the page send a stop to the same place" "grep -q 'STOPPED:.*run block 3.*table' $HERE/release.sh" "grep -q 'what the table says' $page"
+  check "SECURITY.md says nothing that the release makes false" "! grep -q -E 'has no release of product code|is .0\\.0\\.0.' $ROOT/SECURITY.md" \
+    "grep -q 'ak-core-v' $ROOT/SECURITY.md"
 }
 
 # ──── release.sh check, on commits of its own ────
@@ -657,7 +707,35 @@ check_cases() {
   done
   variant; sed -i '0,/| APPROVED (2\.0\.1) |/s//| APPROVED (2.0.0); changes wait |/' "$W/src/$ds/foundations/06-component-inventory.md"; seal; refused "a component that is not approved for 2.0.1" 'not APPROVED (2.0.1)'
   variant; echo '/* later */' >> "$W/src/$ds/tokens.css"; seal; refused "a design file that the checksum list does not fit" 'does not fit the files'
-  variant; echo x > "$W/src/$ds/extra.md"; git -C "$W/src" add "$ds/extra.md"; seal; refused "a design file that the checksum list does not name" 'beside the list'
+  variant; echo x > "$W/src/$ds/extra.md"; git -C "$W/src" add "$ds/extra.md"; seal; refused "a design file that the checksum list does not name" 'does not name each file'
+  variant; sed -i '1p;2d' "$W/src/$ds/SHA256SUMS"; seal; refused "a checksum list with one file twice and another left out" 'does not name each file'
+
+  gate_summary "$W/src/$GATE_FILE" "$REL"
+  run_check "$REL"
+  check "check: its last lines say that it did not look whether the commit is on main" "done_ check" "said 'not looked at: whether this commit is on main'"
+  # One section, whole numbers, a passed phone test. The list of checksums is made again, so that only the named check can refuse.
+  sealed() { git -C "$W/src" add -u && (cd "$W/src" && bash tooling/validators/ds-checksums.sh) > "$W/sums.log" 2>&1 || exit 2; seal; }
+  variant; sed -i '/^## 22\. /,$ { /^\*\*Phone test of the owner/d }' "$W/src/$qa"
+  printf '\n## 22. 2.0.0: an older one\n\n**Phone test of the owner.** Passed long ago.\n' >> "$W/src/$qa"; sealed
+  refused "two sections of the version, the result in the older one" 'more than one section'
+  variant; sed -i 's/^## 22\. 2\.0\.1:/## 22. 2.0.10:/' "$W/src/$qa"; sealed; refused "a section of 2.0.10" 'does not name 2.0.1'
+  variant; sed -i 's/with AK Default 2\.0\.1/with AK Default 2.0.10/' "$W/src/CHANGELOG.md"; seal; refused "a change list that names 2.0.10" 'does not name "AK Default 2.0.1"'
+  for line in 'Failed on the only phone.' 'Pending.' 'Not done.'; do
+    variant; sed -i "/^## 22\. /,\$ s/^\(\*\*Phone test of the owner\.\*\*\).*/\1 $line/" "$W/src/$qa"; sealed
+    refused "the phone result \"$line\"" 'does not open with "Passed"'
+  done
+  for line in 'TODO: say more.' 'It has <NUMBER> parts.' 'See FILL-NAME.'; do
+    variant; echo "$line" >> "$W/src/$notes"; seal; refused "notes with a marked place: $line" "$notes:"
+  done
+  variant; echo '| PD-902 | 2027-01-03 | **PD-901 is withdrawn: AK-Core 2.1.0 is not released.** | test |' >> "$W/src/ai/DECISIONS.md"; seal
+  refused "a later row that withdraws the approval of AK-Core" 'withdraws an approval'
+  variant; echo '| PD-902 | 2027-01-03 | The approval of AK Default 2.0.1 is revoked. | test |' >> "$W/src/ai/DECISIONS.md"; seal
+  refused "a later row that revokes the approval of the design system" 'withdraws an approval'
+  variant; echo '| PD-902 | 2027-01-03 | The old home page is withdrawn. Row PD-12 is cancelled. | test |' >> "$W/src/ai/DECISIONS.md"
+  echo '| PD-903 | 2027-01-03 | The work on page 4 is stopped. | test |' >> "$W/src/ai/DECISIONS.md"; seal
+  passes "later rows that withdraw something else and name no release"
+  variant; printf 'AK-Core itself has no release of product code (`VERSION` is `0.0.0`).\n' >> "$W/src/SECURITY.md"; seal
+  refused "a SECURITY.md that still says that there is no release" 'SECURITY.md:'
   gate_summary "$W/src/$GATE_FILE" "$REL"
 }
 
@@ -703,6 +781,7 @@ tag_cases() {
   check "tag: the private key does not fit the public key" "stopped 'STOPPED'" "! there $CT" "! there $DT"
   setup "$W/origin.git"; decoy; run tag
   check "tag: a rule that rewrites addresses" "stopped 'rewrites addresses'" none "! git -C $T/decoy-$DUMMY.git rev-parse -q --verify refs/tags/$CT > /dev/null"
+  check "tag: with that rule the block does not fetch at all" "[[ ! -e $T/repo/.git/FETCH_HEAD ]]" "[[ ! -s $T/gh.log ]]"
   setup "$W/origin.git"; decoy pushInsteadOf; run tag
   check "tag: a rule that rewrites push addresses" "stopped 'rewrites addresses'" none
   setup "$W/origin.git"; git config --global "remote.$AKURL.pushurl" "$T/elsewhere-$DUMMY.git"; run tag
@@ -722,8 +801,26 @@ tag_cases() {
   check "tag: an unsigned tag of that name is on GitHub" "stopped 'is not a signed tag'" "! there $DT" "! here $DT"
   setup "$W/origin.git"; signed_tag "$T/origin.git" "$DT" "$W/other-key" "$MERGE"; run tag
   check "tag: a tag on GitHub that another key signed" "stopped 'is not signed with your key'" "! there $CT"
-  setup "$W/origin.git"; signed_tag "$T/origin.git" "$DT" "$W/key" "$PRE"; run tag
-  check "tag: your tag of an earlier try, on a commit without the release commit" "stopped 'does not hold the release commit'" "said 'run back with the release commit of that try'" "! there $CT"
+  setup "$W/origin.git"; signed_tag "$T/origin.git" "$DT" "$W/key" "$PRE" "$PRE"; run tag
+  check "tag: your tag of an earlier try, on a commit without the release commit" "stopped 'was made for release commit $PRE'" "said 'run back with the release commit that it names'" "! there $CT"
+  setup "$W/origin.git"; git -C "$T/origin.git" tag -s -u "$W/key.pub" -m test "$DT" "$MERGE"; run tag
+  check "tag: your signed tag that names no release commit" "stopped 'names no release commit'" "! there $CT"
+  setup "$W/origin.git"; signed_tag "$T/origin.git" another-name "$W/key" "$MERGE"
+  git -C "$T/origin.git" update-ref "refs/tags/$DT" "$(git -C "$T/origin.git" rev-parse refs/tags/another-name)"; run tag
+  check "tag: a tag object that names itself otherwise" "stopped 'under its own name'" "! there $CT"
+
+  for x in decision changes; do
+    setup "$W/origin.git"; hook "$T/origin.git" update "[ \"\$1\" != refs/tags/$DT ]"; run tag
+    rm -- "$T/origin.git/hooks/update"
+    if [[ $x == decision ]]; then withdraw_on_main; else add_commit CHANGELOG.md 'A later line.'; fi
+    run tag
+    check "tag: after a push that failed, main records something else ($x): the signed tags are not pushed" \
+      "stopped 'main no longer records'" "! there $CT" "! there $DT"
+  done
+  setup "$W/origin.git"; signed_tag "$T/origin.git" "$DT" "$W/key" "$MERGE"; withdraw_on_main; run tag
+  check "tag: one tag is there and the approval was withdrawn on main: the other is not pushed" "stopped 'main no longer records'" "! there $CT"
+  setup "$W/origin.git"; run tag GH_NOPUSH=1
+  check "tag: a login without the right to push" "stopped 'no right to push'" none
   setup "$W/origin.git"; signed_tag "$T/origin.git" "$DT" "$W/key" "$(git -C "$T/origin.git" commit-tree "$REL^{tree}" -p "$REL" -m side)"; run tag
   check "tag: your tag on a commit that is not in main" "stopped 'is not in the history of main'" "! there $CT"
   setup "$W/origin.git"; git -C "$T/repo" tag "$CT" "$PRE"; run tag
@@ -805,8 +902,43 @@ publish_cases() {
   echo other > "$T/releases/$CT/title"; run publish
   check "publish: a draft with another title" "stopped 'another title'" nothing_public
   setup "$W/tagged.git"; run publish "GH_FAIL=release edit"
-  cp -a "$T/releases/$CT" "$T/releases/$CT~2"; run publish
+  cp -a "$T/releases/$CT" "$T/releases/$CT~2"; echo 99 > "$T/releases/$CT~2/id"; run publish
   check "publish: two drafts of one name" "stopped 'more than one release or draft'" nothing_public
+
+  # Something changes between the comparison and a publication, or right after the first one.
+  setup "$W/tagged.git"; run publish "GH_ON_EDIT=$MOVE_DS"
+  check "publish: a tag moves during the first publication: the second stays a draft" "stopped 'on GitHub is no longer the one that was verified'" "is_public $DT" "is_draft $CT"
+  # shellcheck disable=SC2016 # lines for the stand-in
+  setup "$W/tagged.git"; run publish 'GH_ON_EDIT=[[ $1 != ak-default-v2.0.1 ]] || echo other >> releases/ak-core-v2.1.0/notes'
+  check "publish: the other draft changes during the first publication: it stays a draft" "stopped 'is no longer the one that was verified'" "is_draft $CT"
+  # shellcheck disable=SC2016
+  setup "$W/tagged.git"; run publish 'GH_ON_EDIT=[[ $1 != ak-default-v2.0.1 ]] || { rm releases/ak-core-v2.1.0/assets/ak-core-2.1.0.sha256; echo x > releases/ak-core-v2.1.0/assets/ak-core-2.1.0.sha256; }'
+  check "publish: a file of the other draft is replaced during the first publication" "stopped 'is no longer the one that was verified'" "is_draft $CT"
+  setup "$W/tagged.git"; withdraw_on_main; run publish
+  check "publish: the approval was withdrawn on main after the tags: nothing becomes public" "stopped 'gone or withdrawn'" nothing_public
+  # The list is read again after the first publication only; the second publication is then the last step.
+  # shellcheck disable=SC2016
+  setup "$W/tagged.git"; run publish 'GH_ON_EDIT=[[ $1 != ak-core-v2.1.0 ]] || echo changed >> releases/ak-default-v2.0.1/assets/ak-default-2.0.1.tar.gz'
+  check "publish: a file changes with the last publication: no success" "[[ \$RC != 0 ]]" "! said 'publish complete'"
+
+  # The end state: two ordinary releases, AK-Core the latest.
+  setup "$W/published/origin.git" "$W/published/releases"; echo true > "$T/releases/$CT/prerelease"; run publish
+  check "publish: a public release is marked as a pre-release" "stopped 'marked as a pre-release'"
+  setup "$W/tagged.git"; run publish "GH_FAIL=release edit"; echo true > "$T/releases/$DT/prerelease"; run publish
+  check "publish: a draft is marked as a pre-release: nothing becomes public" "stopped 'marked as a pre-release'" nothing_public
+  setup "$W/published/origin.git" "$W/published/releases"; echo ak-core-v1.0.0 > "$T/releases/.latest"; run publish
+  check "publish: another release is marked as the latest" "stopped 'as the latest release'"
+  setup "$W/published/origin.git" "$W/published/releases"; rm "$T/releases/$CT/assets/ak-core-2.1.0.sha256"; run publish
+  check "publish: a public release lacks a file: nothing is uploaded to it" "stopped 'lacks a file'" "! called 'release upload'"
+  setup "$W/tagged.git"; run publish GH_PAGE=1
+  check "publish: more releases than one page of the list" "done_ publish" "is_public $CT" "is_public $DT"
+  setup "$W/tagged.git"; run publish GH_EMPTY=1
+  check "publish: a list that comes back empty is not believed" "stopped 'its list does not show'" nothing_public
+  setup "$W/tagged.git"; run publish GH_NOPUSH=1
+  check "publish: a login without the right to push" "stopped 'no right to push'" "! called 'release create'"
+  setup "$W/origin.git"; add_commit tooling/later.sh x; x="$(git -C "$T/origin.git" rev-parse main)"
+  signed_tag "$T/origin.git" "$CT" "$W/key" "$x"; signed_tag "$T/origin.git" "$DT" "$W/key" "$x"; run publish
+  check "publish: tags of yours on a commit that was not tested" "stopped 'does not hold the same files'" "! called 'release create'"
   setup "$W/tagged.git"; run publish GH_FAIL=releases
   check "publish: the list of releases cannot be read" "stopped 'STOPPED'" "! called 'release create'"
   setup "$W/tagged.git"; run publish GH_VERIFIED=false
@@ -814,7 +946,10 @@ publish_cases() {
   setup "$W/tagged.git"; git -C "$T/origin.git" tag -d "$DT" > /dev/null; signed_tag "$T/origin.git" "$DT" "$W/key" "$MERGE"; run publish
   check "publish: a tag on GitHub was replaced" "stopped 'is not the one on GitHub'" "! called 'release create'"
   setup "$W/tagged.git"; run publish "GH_MOVE_ON_EDIT=1"
-  check "publish: a tag moves while publishing: no success" "stopped 'on GitHub changed while publishing'"
+  check "publish: a tag moves while publishing: no success" "stopped 'no longer the one that was verified'" "is_draft $CT"
+  # shellcheck disable=SC2016
+  setup "$W/tagged.git"; run publish 'GH_ON_EDIT=[[ $1 != ak-core-v2.1.0 ]] || git -C origin.git update-ref refs/tags/ak-default-v2.0.1 refs/heads/main'
+  check "publish: a tag moves with the last publication: no success" "stopped 'changed while publishing'"
   setup "$W/tagged.git"; add_commit ai/HANDOFF.md x; run publish
   check "publish: records changed on main after the tags" "done_ publish" "is_public $CT" "is_public $DT"
   setup "$W/tagged.git"; add_commit tooling/later.sh x; run publish
@@ -833,9 +968,27 @@ status_cases() {
   setup "$W/tagged.git"; run status
   check "status: the tags exist" "done_ status" "said 'next: run publish'"
   setup "$W/published/origin.git" "$W/published/releases"; run status
-  check "status: both released" "done_ status" "said 'both versions are released'" "! called 'release create'" "! called 'release edit'" "! called 'release delete'"
+  check "status: both public: it says that only publish complete counts" "done_ status" "said 'both releases are public'" "said 'that ends with \"publish complete\" counts'" \
+    "! said 'nothing to run'" "! called 'release create'" "! called 'release edit'" "! called 'release delete'"
   setup "$W/tagged.git"; run status GH_FAIL=releases
   check "status: the list of releases cannot be read: no answer" "stopped 'STOPPED'" "! said 'next:'"
+  setup "$W/published/origin.git" "$W/published/releases"; git -C "$T/origin.git" tag -d "$CT" > /dev/null; signed_tag "$T/origin.git" "$CT" "$W/key" "$MERGE"; run status
+  check "status: the tag on GitHub is not the one here: an error with its name" "stopped 'the tag $CT here is not the one on GitHub'" "! said 'next:'"
+  setup "$W/published/origin.git" "$W/published/releases"; git -C "$T/origin.git" tag -d "$CT" > /dev/null; signed_tag "$T/origin.git" "$CT" "$W/other-key" "$MERGE"
+  git -C "$T/repo" tag -d "$CT" > /dev/null; run status
+  check "status: a tag that another key signed" "stopped 'is not signed with your key'" "! said 'next:'"
+  setup "$W/tagged.git"; AKREL="$PRE" run status
+  check "status: asked about another release commit" "stopped 'was made for release commit $REL'" "! said 'next:'"
+  setup "$W/published/origin.git" "$W/published/releases"; run status GH_EMPTY=1
+  check "status: a list that comes back empty is not believed" "stopped 'its list does not show'" "! said 'next:'"
+  setup "$W/tagged.git"; run status GH_NOPUSH=1
+  check "status: a login without the right to push" "stopped 'no right to push'" "! said 'next:'"
+  setup "$W/origin.git"; mkdir -p "$T/releases/$CT/assets"; echo true > "$T/releases/$CT/draft"; echo 'AK-Core 2.1.0' > "$T/releases/$CT/title"; run status
+  check "status: a draft without a tag: it points to GitHub, not to a block that refuses" "done_ status" "said 'without its tag'" "! said 'next: run tag'" "! said 'next: run publish'"
+  setup "$W/tagged.git"; run publish "GH_FAIL=release edit"; hook "$T/origin.git" pre-receive 'exit 1'; run back; run status
+  check "status: after a way back that stopped it does not point to publish" "done_ status" "said 'the way back was started'" "! said 'next: run publish'"
+  rm -- "$T/origin.git/hooks/pre-receive"; run back; run status
+  check "status: after the way back is finished the note is gone" "done_ status" "said 'next: run tag'"
 }
 
 # ──── block 4: the way back ────
@@ -859,10 +1012,36 @@ back_cases() {
   setup "$W/published/origin.git" "$W/published/releases"; run back
   check "back: both public: refused" "stopped 'is public'" both_there "is_public $CT" "is_public $DT" "! called 'release delete'"
   setup "$W/tagged.git"; git -C "$T/origin.git" tag -d "$CT" "$DT" > /dev/null; git -C "$T/repo" tag -d "$CT" "$DT" > /dev/null
-  signed_tag "$T/origin.git" "$DT" "$W/key" "$PRE"; x="$(object "$DT")"; run back
-  check "back: a tag of another try is not removed" "stopped 'it is of another try'" "[[ \$(object $DT) == $x ]]"
+  signed_tag "$T/origin.git" "$DT" "$W/key" "$PRE" "$PRE"; x="$(object "$DT")"; run back
+  check "back: a tag of another try is not removed" "stopped 'was made for release commit $PRE'" "[[ \$(object $DT) == $x ]]"
   AKREL="$PRE" run back
   check "back: with the release commit of that try the tag is removed" "done_ back" "! there $DT"
+  setup "$W/tagged.git"; AKREL="$PRE" run back
+  check "back: the id of an older release commit does not remove the tags of a newer one" "stopped 'was made for release commit $REL'" both_there
+
+  setup "$W/origin.git"; mkdir -p "$T/releases/$CT/assets"; echo true > "$T/releases/$CT/draft"; echo 'AK-Core 2.1.0' > "$T/releases/$CT/title"; run back
+  check "back: a draft without a tag is not removed" "stopped 'its tag is not on GitHub'" "there_release $CT"
+  setup "$W/tagged.git"; run publish "GH_FAIL=release edit"; echo 'my own draft' > "$T/releases/$CT/title"; run back
+  check "back: a draft with another title is not removed, and nothing else is" "stopped 'not what this release makes'" "there_release $CT" "there_release $DT" both_there
+  setup "$W/tagged.git"; run publish "GH_FAIL=release edit"; echo x > "$T/releases/$DT/assets/mine.zip"; run back
+  check "back: a draft with a file of somebody else is not removed" "stopped 'not what this release makes'" "there_release $CT" "there_release $DT" both_there
+  setup "$W/tagged.git"; run publish "GH_FAIL=release edit"; run back GH_EMPTY=1
+  check "back: an empty list is no proof that there is no draft" "stopped 'its list does not show'" drafts_left both_there
+  setup "$W/published/origin.git" "$W/published/releases"; run back GH_EMPTY=1
+  check "back: an empty list is no proof that nothing is public" "stopped 'its list does not show'" "is_public $CT" both_there
+  setup "$W/tagged.git"; run publish "GH_FAIL=release edit"; run back GH_NOPUSH=1
+  check "back: a login without the right to push does not see drafts: refused" "stopped 'no right to push'" drafts_left both_there
+  setup "$W/tagged.git"; run publish "GH_FAIL=release edit"
+  # shellcheck disable=SC2016
+  run back 'GH_ON_DELETE=[[ $1 != ak-core-v2.1.0 ]] || echo false > releases/ak-default-v2.0.1/draft'
+  check "back: a draft that becomes public during the removals is not removed" "stopped 'changed since it was looked at'" "is_public $DT" both_there
+  setup "$W/tagged.git"; run publish "GH_FAIL=release edit"
+  run back "GH_ON_DELETE=$MOVE_DS; git -C origin.git update-ref refs/tags/ak-core-v2.1.0 refs/heads/main"
+  check "back: a tag that is replaced during the removals is not removed" "stopped 'no longer the one that was verified'" "there_release $DT" both_there
+  setup "$W/tagged.git"; run publish "GH_FAIL=release edit"
+  hook "$T/origin.git" post-receive 'mkdir -p "$GH_STATE/releases/ak-core-v2.1.0/assets" && echo true > "$GH_STATE/releases/ak-core-v2.1.0/draft"'
+  run back
+  check "back: something appears again after the removals: no success" "stopped 'is left'"
   setup "$W/tagged.git"; git -C "$T/origin.git" tag -d "$DT" > /dev/null; git -C "$T/repo" tag -d "$DT" > /dev/null; signed_tag "$T/origin.git" "$DT" "$W/other-key" "$MERGE"; run back
   check "back: a tag that another key signed: nothing is removed" "stopped 'is not signed with your key'" both_there
   setup "$W/tagged.git"; run publish "GH_FAIL=release edit"
@@ -891,9 +1070,23 @@ block4_of_2_0() {
 }
 from_published() {
   setup "$W/published/origin.git" "$W/published/releases"
-  git -C "$T/repo" checkout -q HEAD -- ai/waves/release-2.1 || exit 2
+  mkdir -p "$T/repo/ai/waves/release-2.1" # the folder of the owner holds another copy.sh than the tag: the block must not run it
+  echo 'echo "the copy.sh of the working folder ran"; exit 3' > "$T/repo/ai/waves/release-2.1/copy.sh"
 }
 copy_cases() {
+  from_published; copy_run CHECK_COPY_FAIL=1
+  check "copy: a finding of check-copy stops it, and the folder of the copy is not made" "stopped '\"findings\":1'" "[[ ! -e \$COPY ]]"
+  copy_run
+  check "copy: a second start after a stop works" "done_ copy" "[[ \$(git -C \$COPY rev-list --count HEAD) == 2 ]]"
+  from_published; git config --global --unset user.name; git config --global user.useConfigOnly true; copy_run
+  check "copy: a commit that fails leaves no half-made copy" "[[ \$RC != 0 ]]" "! said 'copy complete'" "[[ ! -e \$COPY ]]"
+  git config --global user.name Test; copy_run
+  check "copy: and the next start works" "done_ copy"
+  from_published; mkdir "$COPY"; copy_run
+  check "copy: an empty folder is taken" "done_ copy" "[[ -f \$COPY/ai/CHANGES-FROM-AK-CORE.md ]]"
+  from_published; mkdir "$T/alt"; cp "$W/src/$FOLDER/copy.sh" "$W/src/$FOLDER/names.sh" "$T/alt/"; echo '# changed' >> "$T/alt/copy.sh"
+  printf 'bash %q %q\n' "$T/alt/copy.sh" "$COPY" > "$T/step.sh"; paste_ "$T/step.sh"
+  check "copy: a script that is not the one of the tag is refused" "stopped 'is not the one of the tag'" "[[ ! -e \$COPY ]]"
   from_published; copy_run
   check "copy: good: two commits, the checked id kept, committed files compared" "done_ copy" "[[ \$(git -C \$COPY rev-list --count HEAD) == 2 ]]" \
     "[[ \$(git -C \$COPY rev-parse refs/ak-copy/checked) == \$(git -C \$COPY rev-parse HEAD) ]]" "[[ -z \$(git -C \$COPY remote) ]]" \
