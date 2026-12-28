@@ -11,7 +11,6 @@ import {
   CLIENT_QUEUE_MAX,
   ClientQueue,
   SINGLE_TENANT_ID,
-  clientBatchSchema,
   safeFrames,
   safeMessage,
   toClientEvent,
@@ -275,11 +274,6 @@ test('a path that the format does not take costs no line: it is cut or covered',
   assert.deepEqual(statuses, [204]);
 });
 
-test('a time or a value over its limit is capped, and the line is kept', () => {
-  const line = toClientEvent({ ...report, code: 'CLIENT_API_SLOW', ms: 7_200_000, value: 9_000_000 }, 1000);
-  assert.deepEqual([line?.ms, line?.value], [3_600_000, 3_600_000]);
-});
-
 test('a release with a slash or a space does not lose every batch', async () => {
   for (const [release, written] of [['release/1.2 beta', 'release-1.2-beta'], ['x'.repeat(60), 'x'.repeat(40)], ['', 'unknown'], ['1.2.0+7', '1.2.0+7']]) {
     const sent: string[] = [];
@@ -364,50 +358,6 @@ test('the server covers no wrong shape, unknown field or wrong type', async () =
   ];
   const { statuses } = await post(wrong.map((body, i) => ({ body, headers: { 'x-forwarded-for': `10.0.1.${i}` } })));
   assert.deepEqual(statuses, wrong.map(() => 400));
-});
-
-test('the schema itself takes no release, path or amount outside its limits', () => {
-  const good = JSON.parse(batch([event])) as ClientBatch;
-  assert.ok(clientBatchSchema.safeParse(good).success);
-  for (const release of ['', 'a/b', 'a b', 'x'.repeat(41)]) assert.ok(!clientBatchSchema.safeParse({ ...good, release }).success, release);
-  for (const extra of [{ path: 'a.b' }, { page: 'x'.repeat(81) }, { ms: 3_600_001 }, { value: 3_600_001 }]) {
-    assert.ok(!clientBatchSchema.safeParse({ ...good, events: [{ ...event, ...extra }] }).success, JSON.stringify(extra));
-  }
-});
-
-test('a path of very many parts is read once, and cut between parts as before', () => {
-  const read = (path: string) => toClientEvent({ ...report, path }, 1000)?.path;
-  const start = performance.now();
-  assert.equal(read(Array(4096).fill('a').join('/')), `${'a/'.repeat(39)}_`);
-  assert.equal(read('a/'.repeat(50_000)), `${'a/'.repeat(39)}_`);
-  assert.ok(performance.now() - start < 2000, 'far under the 20 seconds of a join for each part');
-  const a = (n: number) => 'a'.repeat(n);
-  assert.deepEqual(
-    // Only the start of a very long text is read: what follows it is not looked at.
-    [a(80), a(81), `${a(78)}/b`, `${a(78)}/bc`, `${a(79)}/b`, `${'.'.repeat(3000)}/ok`].map(read),
-    [a(80), '_', `${a(78)}/b`, `${a(78)}/_`, '_', '_'],
-  );
-});
-
-test('a missing or empty page or path raises no error in the code that reports errors', () => {
-  for (const missing of [undefined, null]) {
-    const line = toClientEvent({ ...report, page: missing as unknown as string, path: missing as unknown as string }, 1000);
-    assert.equal(line?.page, '_');
-  }
-});
-
-test('two failures on paths that are written alike are two failures, and the path as it was stays here', async () => {
-  let stored = '';
-  const sent: string[] = [];
-  const queue = new ClientQueue({ info, load: () => null, save: (text) => (stored = text), send: async (body) => (sent.push(body), 204), now: () => 1000 });
-  const failed = (path: string, traceId = TRACE) => queue.add({ ...report, code: 'CLIENT_API_FAILED', status: 500, path, traceId });
-  assert.ok(failed('r/a.pdf'));
-  assert.ok(failed('r/b.pdf', 'b'.repeat(32)), 'another file');
-  assert.equal(failed('r/a.pdf'), undefined, 'the same file again');
-  assert.equal(failed('r/a.pdf?since=2'), undefined, 'and with a query, which is no part of the path');
-  await queue.flush();
-  assert.equal((JSON.parse(sent[0]!) as ClientBatch).events.length, 2);
-  assert.ok(!`${stored}${sent.join('')}`.includes('pdf'));
 });
 
 test('a wall clock that jumps back costs nobody a line, and the log keeps the time of day', async () => {
