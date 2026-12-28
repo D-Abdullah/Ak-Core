@@ -85,7 +85,7 @@ class CheckLabelKey1798600000001 implements MigrationInterface {
 
 ## What else breaks on the way
 
-- Tests that write the table with SQL of their own: `git grep -n "INTO pings"`. They get the column; a rule is never loosened for them.
+- Tests that write the table with SQL of their own: `git grep -n "INTO pings"`. They get the column; a rule is never loosened for them. A test that names a column in code no longer compiles once the column is gone from the entity.
 - `ping.migration.test.ts` counts the steps back: one more `undoLastMigration()` for each new migration.
 
 ## Other changes
@@ -100,7 +100,7 @@ class CheckLabelKey1798600000001 implements MigrationInterface {
 
 ### Rename a column, or take one away
 
-An old column that is `NOT NULL` without a default **stops every insert** of a release that no longer writes it. Tried with `label` to `title`: without step 4 each new ping was answered with 500.
+An old column that is `NOT NULL` without a default **stops every insert** of a release that no longer writes it. Tried with `label` to `title`: without `DROP NOT NULL` in step 4, `migrate` stopped at its sample rows, and the API answered each new ping with 500.
 
 1. A release adds the new column and writes both. Then fill, as above.
 2. A release reads only the new one, demands it, and still writes both.
