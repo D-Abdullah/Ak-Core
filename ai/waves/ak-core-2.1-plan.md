@@ -368,7 +368,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - status: running
 - needs: T21, T27
 - by: two agents, sonnet medium
-- files: `tooling/tools/` (new), `.mcp.json`, `tooling/copy/skeleton/package.json`, `tooling/copy/skeleton/pnpm-lock.yaml`
+- files: `tooling/tools/` (new), `.mcp.json`, `tooling/claude/global/plugins.lock.json` (the servers of `.mcp.json`), one sentence in `tooling/claude/project/skills/ak-angular/SKILL.md`, `tooling/copy/skeleton/package.json`, `tooling/copy/skeleton/pnpm-lock.yaml`
 - purpose: only tools that prove their use come in.
 - steps: first gitleaks, Chrome DevTools MCP, Lighthouse CI, Angular Aria, TypeScript language server, trivy (or syft with grype); then testcontainers, PostgreSQL read-only MCP, spectral, oasdiff, orval, MSW. Download to `.scratch/tools/` with a compared checksum; one real task each inside AK-Core; pin by exact version. Context7 enters `.mcp.json` pinned.
 - interfaces: a tool that needs a laptop install is only listed for the owner; the result for Angular Aria goes to T19.

@@ -492,6 +492,8 @@
       "owns": [
         "tooling/tools/",
         ".mcp.json",
+        "tooling/claude/global/plugins.lock.json",
+        "tooling/claude/project/skills/ak-angular/SKILL.md",
         "tooling/copy/skeleton/package.json",
         "tooling/copy/skeleton/pnpm-lock.yaml"
       ],
