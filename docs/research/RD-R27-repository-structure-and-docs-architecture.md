@@ -522,7 +522,7 @@ Field keys: **Evidence** · **Impact** on agents (A), beginners (B), mid-level (
 | Markdown files | 285, of which 158 have all-upper-case base names |
 | `README.md` / `readme.md` | 118 / 1 |
 
-Three largest files:
+Three largest files (measured before 2026-12-27, when file 3 was cut to about 3 KB: the OpenAI text in it was removed):
 
 | # | File | Bytes | Lines |
 |---|---|---|---|

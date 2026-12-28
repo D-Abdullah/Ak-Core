@@ -1,5 +1,5 @@
 // AK Default — color math. OKLCH → sRGB (gamut-mapped by chroma reduction), WCAG 2.x contrast,
-// APCA 0.0.98G (advisory), CVD simulation (Machado 2009, severity 1.0) and OKLab ΔE.
+// CVD simulation (Machado 2009, severity 1.0) and OKLab ΔE.
 export type LCH = [number, number, number];
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -40,15 +40,6 @@ export const hexRgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i 
 export function relLum(h: string) { const [r, g, b] = hexRgb(h).map(dec); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
 export function wcag(a: string, b: string) { const x = relLum(a), y = relLum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
 
-export function apca(txt: string, bg: string) {
-  const Y = (h: string) => { const [r, g, b] = hexRgb(h); const y = 0.2126729 * r ** 2.4 + 0.7151522 * g ** 2.4 + 0.072175 * b ** 2.4; return y < 0.022 ? y + (0.022 - y) ** 1.414 : y; };
-  const yt = Y(txt), yb = Y(bg);
-  if (Math.abs(yb - yt) < 0.0005) return 0;
-  let out: number;
-  if (yb > yt) { const s = (yb ** 0.56 - yt ** 0.57) * 1.14; out = s < 0.1 ? 0 : s - 0.027; }
-  else { const s = (yb ** 0.65 - yt ** 0.62) * 1.14; out = s > -0.1 ? 0 : s + 0.027; }
-  return Math.round(out * 1000) / 10;
-}
 export function blendHex(fg: string, alpha: number, bg: string) {
   const f = hexRgb(fg), b = hexRgb(bg);
   return '#' + f.map((x, i) => Math.round((alpha * x + (1 - alpha) * b[i]) * 255).toString(16).padStart(2, '0')).join('');

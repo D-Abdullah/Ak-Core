@@ -1,0 +1,4 @@
+# 2026-12-28T00:35:27Z step=00-checksums dir=~/projects/AK-Core/.claude/worktrees/wt-ds2-release
+$ tooling/validators/ds-checksums.sh --check
+SHA256SUMS OK: 896 files
+exit=0

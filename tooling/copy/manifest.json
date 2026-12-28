@@ -3,7 +3,7 @@
   "tree": "tooling/copy/tree",
   "edition": "tooling/copy/edition",
   "copy": [
-    { "from": "design/ak-default/", "except": ["design/ak-default/SHA256SUMS", "design/ak-default/qa/gate-contrast.ts", "design/ak-default/qa/results/contrast-apca.md"] },
+    { "from": "design/ak-default/", "except": ["design/ak-default/SHA256SUMS"] },
 
     { "from": ".claude/skills/" },
     { "from": "tooling/claude/project/skills/", "except": ["tooling/claude/project/skills/*/check.mjs", "tooling/claude/project/skills/ak-plan/plan.test.mjs"] },
@@ -38,6 +38,8 @@
     { "from": "tooling/copy/replace/validators-README.md", "to": "tooling/validators/README.md" },
     { "from": "tooling/copy/replace/scan-secrets.allow.json", "to": "tooling/validators/scan-secrets.allow.json" },
 
+    { "from": "LICENSE", "to": "docs/00-ak-core/LICENSE-AK-Core.txt" },
+
     { "from": "docs/standards/" },
     { "from": "docs/adr/ADR-0022-ak-default-typefaces.md", "to": "docs/00-ak-core/adr/ADR-0022-ak-default-typefaces.md" },
     { "from": "docs/adr/ADR-0023-ak-default-motion-and-chart-tokens.md", "to": "docs/00-ak-core/adr/ADR-0023-ak-default-motion-and-chart-tokens.md" },
@@ -56,7 +58,7 @@
     { "reason": "the records of AK-Core: state, decisions, problems, reviews, waves and the pre-stage", "paths": ["ai/"] },
     { "reason": "the specification, the changes to it, research and handovers of AK-Core", "paths": ["docs/spec/", "docs/change-requests/", "docs/research/", "docs/handoffs/", "docs/README.md", "docs/STRUCTURE.md"] },
     { "reason": "a decision about unattended runs of AK-Core, which the copy does not get", "paths": ["docs/adr/ADR-0025-isolated-environment-for-unattended-runs.md"] },
-    { "reason": "the entry files of AK-Core; the edition and the tree bring their own", "paths": ["AGENTS.md", "CLAUDE.md", "README.md", "STATUS.md", "LICENSE", "SECURITY.md", "CHANGELOG.md", ".gitignore", "design/README.md", "tooling/README.md"] },
+    { "reason": "the entry files of AK-Core; the edition and the tree bring their own", "paths": ["AGENTS.md", "CLAUDE.md", "README.md", "STATUS.md", "NOTICE.md", "SECURITY.md", "CHANGELOG.md", ".gitignore", "design/README.md", "tooling/README.md"] },
     { "reason": "read for the origin note", "paths": ["VERSION"] },
     { "reason": "replaced by the hooks of the edition", "paths": [".claude/hooks/session-start.sh", ".claude/hooks/stop-progress.sh", ".claude/hooks/checkpoint.sh", ".claude/hooks/protected-paths.conf"] },
     { "reason": "names the owner of AK-Core; a private repository on the free plan has no code owner rules", "paths": [".github/CODEOWNERS"] },
@@ -72,20 +74,9 @@
     { "reason": "the tool that makes the copy, its tests and its guide", "paths": ["tooling/copy/manifest.json", "tooling/copy/*.mjs", "tooling/copy/edition/map.json", "tooling/copy/edition/*.mjs", "docs/copy-guide/"] },
     { "reason": "tests and test data of the scripts, which are copied without them", "paths": ["tooling/copy/scripts/**/*.test.mjs", "tooling/copy/plan/"] },
     { "reason": "builds the page example inside AK-Core; in a project the skeleton is already in place", "paths": ["tooling/copy/page-example/assemble.sh"] },
-    { "reason": "not part of the copy: the APCA report uses a package with a restricted licence", "paths": ["design/ak-default/qa/gate-contrast.ts", "design/ak-default/qa/results/contrast-apca.md"] },
     { "reason": "written new for the files of the copy", "paths": ["design/ak-default/SHA256SUMS"] }
   ],
-  "json": [
-    { "in": "design/ak-default/qa/package.json", "remove": [["devDependencies", "apca-w3"], ["scripts", "contrast"]] },
-    { "in": "design/ak-default/qa/package-lock.json", "remove": [["packages", "", "devDependencies", "apca-w3"], ["packages", "node_modules/apca-w3"], ["packages", "node_modules/colorparsley"]] }
-  ],
   "edits": [
-    { "in": "design/ak-default/qa/tsconfig.json", "find": "\"gate-contrast.ts\", ", "with": "" },
-    { "in": "design/ak-default/qa/run.ts", "pattern": "import \\{ contrastReport \\} from '\\./gate-contrast\\.ts';\\n", "with": "" },
-    { "in": "design/ak-default/qa/run.ts", "pattern": "\\n[^\\n]*contrast-apca\\.md[^\\n]*", "with": "" },
-    { "in": "design/ak-default/qa/negative.test.ts", "pattern": "import \\{ contrastReport[^\\n]*gate-contrast\\.ts';\\n", "with": "" },
-    { "in": "design/ak-default/qa/negative.test.ts", "pattern": "\\n  \\{ id: 'APCA-1',[\\s\\S]*?\\} \\},(?=\\n)", "with": "" },
-
     { "in": ".claude/settings.json", "find": "\"deny\": [", "with": "\"deny\": [\n      \"Edit(/.githooks/**)\",\n      \"Edit(/LICENSE)\"," },
     { "in": ".claude/hooks/guard-bash.sh", "pattern": "# Source: AK-CORE\\.md[^\\n]*", "with": "# Blocks commands that would read secrets, destroy data, or merge or push where only a person may." },
     { "in": ".claude/hooks/guard-bash.sh", "find": "binding controls\n# are the permission rules, CODEOWNERS and branch protection.", "with": "a command can be written in a way\n# that they do not see. On a free private repository no server rule stops a push, so these patterns and the push hook\n# are what there is.", "optional": true },
@@ -231,9 +222,17 @@
     ],
     "mustNotExist": [
       ".claude/worktrees/**", ".scratch/**", "**/node_modules/**", "ai/prep/**", "ai/waves/ak-default*", "ai/evidence-staging/**",
-      "docs/spec/**", "docs/change-requests/**", "design/ak-default/qa/gate-contrast.ts", "design/ak-default/qa/results/contrast-apca.md"
+      "docs/spec/**", "docs/change-requests/**"
     ],
-    "mustNotContain": [{ "path": "design/ak-default/qa/package.json", "text": "apca-w3" }, { "path": "design/ak-default/qa/package-lock.json", "text": "apca-w3" }],
+    "mustNotContain": [
+      { "path": "design/ak-default/qa/package.json", "pattern": "apca-w3|colorparsley" },
+      { "path": "design/ak-default/qa/package-lock.json", "pattern": "apca-w3|colorparsley" },
+      { "path": "design/**/*.ts", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"](?:apca-w3|colorparsley)['\"]" },
+      { "path": "design/**/*.mjs", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"](?:apca-w3|colorparsley)['\"]" },
+      { "path": "design/**/*.js", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"](?:apca-w3|colorparsley)['\"]" },
+      { "path": "design/**/*.tsx", "pattern": "\\bapca\\w*\\s*\\(|0\\.2126729|['\"](?:apca-w3|colorparsley)['\"]" }
+    ],
+    "mustHold": [{ "path": "docs/00-ak-core/LICENSE-AK-Core.txt", "sameAs": "LICENSE" }],
     "onlyReadme": ["ai/evidence", "ai/runs", "ai/reviews"]
   }
 }

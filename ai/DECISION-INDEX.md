@@ -19,7 +19,7 @@ and `docs/adr/`. Who decided is written there: some rows are an agent's choice. 
 
 ## The repository
 
-- Public, all rights reserved ([PD-147](DECISIONS.md), [PD-067](DECISIONS.md)).
+- Public and open source under the MIT License, the whole repository, for good ([PD-184](DECISIONS.md), which replaces [PD-147](DECISIONS.md); [PD-067](DECISIONS.md)).
 - No client name, data, rule or hint in it ([PD-127](DECISIONS.md), [PD-150](DECISIONS.md)).
 - English everywhere; Arabic only as product content, samples and test data, never removed or translated ([PD-160](DECISIONS.md)).
 - The user name stays in 26 old evidence files until those folders are copied into a client project ([PD-063](DECISIONS.md)).
@@ -63,7 +63,7 @@ and `docs/adr/`. Who decided is written there: some rows are an agent's choice. 
 - The repository folder is the single source of truth; the Claude artifact is a copy of it ([D-02](DECISIONS.md), [PD-015](DECISIONS.md)).
 - It is the default design system everywhere ([D-11](DECISIONS.md)).
 - Release bar of 2.0: no blocker, major or high open; accessibility and right-to-left count as major; each minor has a task and release ([PD-156](DECISIONS.md), [PD-080](DECISIONS.md)).
-- VoiceOver on an iPhone and TalkBack on Android, done by the owner, are a release condition of 2.0 ([PD-081](DECISIONS.md)).
+- A VoiceOver and TalkBack pass is no release condition of 2.0, and the release texts say that no screen reader was used ([PD-183](DECISIONS.md), which drops [PD-081](DECISIONS.md)).
 - The finish of 2.0 includes a tested owner block that signs and publishes, and steps for the private copy ([PD-162](DECISIONS.md)).
 - 2.0 removes no token; old names stay as deprecated aliases until 3.0.0 ([PD-077](DECISIONS.md), [ADR-0023](../docs/adr/ADR-0023-ak-default-motion-and-chart-tokens.md)).
 - Typefaces are the IBM Plex pair; charts are Apache ECharts 6.1.0 ([PD-078](DECISIONS.md), [PD-079](DECISIONS.md), [ADR-0022](../docs/adr/ADR-0022-ak-default-typefaces.md), [ADR-0024](../docs/adr/ADR-0024-ak-default-chart-library.md)).
@@ -79,9 +79,12 @@ and `docs/adr/`. Who decided is written there: some rows are an agent's choice. 
 - Phone test acceptable, home page Bold, two more protected paths, what happens to old files ([PD-182](DECISIONS.md)).
 - The screen-reader pass is no release condition; replaces PD-081 ([PD-183](DECISIONS.md)).
 - The whole repository is open source under MIT; replaces PD-147 ([PD-184](DECISIONS.md)).
-- No APCA code, report or package anywhere; replaces the test-only rule of PD-167 and PD-185 ([PD-188](DECISIONS.md)). The code of conduct names GitHub only ([PD-185](DECISIONS.md)).
+- No APCA code, report or package in the product; the stored results of old gates keep their reports; replaces the test-only rule of PD-167 and PD-185 ([PD-188](DECISIONS.md)). The code of conduct names GitHub only ([PD-185](DECISIONS.md)).
+- The release of 2.0.0 has the approval of the owner; merge, tag and publishing stay steps of the owner ([PD-186](DECISIONS.md)).
 - Ten accessibility and Arabic findings are fixed before the release, the temporary Arabic font waits for 2.0.1 ([PD-187](DECISIONS.md)).
 - No full texts of other companies in the current files; links, dates and facts stay ([PD-189](DECISIONS.md)).
+- BL-099, BL-102 and BL-103 are named limits of 2.0.0, target 2.0.1 ([PD-190, PD-191](DECISIONS.md)); the small points of the phone test come later ([PD-192](DECISIONS.md)).
+- What the cleanup after the release removes, and the four GitHub settings that the owner sets ([PD-193, PD-194](DECISIONS.md)).
 
 ## Documents and specification
 

@@ -100,18 +100,20 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
 .ak-field__counter { color: var(--color-text-muted); font-variant-numeric: tabular-nums; margin-inline-start: auto; }
 
 /* ── Text input, textarea, select (shared control box) ── */
-.ak-control { display: flex; align-items: center; gap: var(--density-control-gap); min-block-size: var(--density-control-height); box-sizing: border-box; /* the border is inside the control height, so fields, buttons and chips in one row line up */
+/* What stands in a field follows a larger root font size: the size of the density, plus what the root adds to the body size. That is nothing at the normal root size,
+   and never less than nothing: with a smaller root a field keeps the size of its density (iOS zooms into a field below 16px). */
+.ak-control { --ak-field-text: calc(var(--density-text-body) + max(0px, var(--font-size-body-md) - var(--density-text-body-default))); display: flex; align-items: center; gap: var(--density-control-gap); min-block-size: var(--density-control-height); box-sizing: border-box; /* the border is inside the control height, so fields, buttons and chips in one row line up */
   padding-inline: var(--density-control-padding-inline); background: var(--input-bg); color: var(--input-text);
   border: var(--border-width-control) solid var(--input-border); border-radius: var(--radius-control);
   transition: border-color var(--motion-duration-feedback) var(--easing-standard); }
 .ak-control:is(:hover, [data-ak-state="hover"]) { border-color: var(--input-border-hover); }
 .ak-control:is(:focus-within, [data-ak-state="focus"]) { border-color: var(--input-border-focus); box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
-.ak-control > input, .ak-control > textarea, .ak-control > select { all: unset; flex: 1 1 var(--space-160); inline-size: 0; min-inline-size: 0; align-self: stretch; font-family: var(--font-text); font-size: var(--density-text-body); color: inherit; }
+.ak-control > input, .ak-control > textarea, .ak-control > select { all: unset; flex: 1 1 calc(var(--font-size-body-md) * 10); inline-size: 0; min-inline-size: 0; align-self: stretch; font-family: var(--font-text); font-size: var(--ak-field-text); color: inherit; }
 .ak-control > select { align-items: center; } /* the select's inner box centres the value when the control grows (touch layer) */
 .ak-control > input:focus-visible, .ak-control > textarea:focus-visible, .ak-control > select:focus-visible { box-shadow: none; outline: none; }
 .ak-control ::placeholder { color: var(--input-placeholder); opacity: var(--opacity-100); }
 .ak-control > .ak-icon { color: var(--color-text-muted); }
-.ak-control__affix { color: var(--color-text-muted); font-size: var(--density-text-body); white-space: nowrap; }
+.ak-control__affix { color: var(--color-text-muted); font-size: var(--ak-field-text, var(--density-text-body)); white-space: nowrap; }
 .ak-control[data-invalid] { border-color: var(--input-border-invalid); }
 .ak-control[data-readonly] { background: var(--color-bg-surface-sunken); border-color: var(--color-border-strong); }
 /* The native state, own or from <fieldset disabled>, looks like the marked one, here and in every rule with aria-disabled. A busy control keeps its busy look: only
@@ -352,8 +354,9 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 /* A menu placed beside its control flips to the side that has room. When no side has room for all of it, it takes the middle of the screen
    and scrolls inside, also on a low screen and at 400% zoom. The limit is the height of the screen, never of the space beside the control: a menu
    cut to that space never "does not fit" and never flips. And it is the same limit in every place the browser tries: it tries them all again at
-   each layout, and a try without a limit would send the menu back to its top. */
-@position-try --ak-screen { position-area: none; inset: 0; margin: auto; block-size: fit-content; }
+   each layout, and a try without a limit would send the menu back to its top.
+   The middle of the screen also takes the share of the screen itself: under CSS zoom a screen unit grows with the zoom, a percentage does not. */
+@position-try --ak-screen { position-area: none; inset: 0; margin: auto; block-size: fit-content; max-block-size: min(var(--size-screen) - var(--space-16), 100% - var(--space-16)); }
 .ak-menu[popover] { max-block-size: calc(var(--size-screen) - var(--space-16)); position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ak-screen; }
 /* ── Inline field action (reveal, clear) ── */
 .ak-control__action { all: unset; box-sizing: border-box; display: inline-grid; place-items: center; inline-size: max(calc(var(--density-icon-size) + var(--space-8)), var(--ak-hit, 0px)); block-size: max(calc(var(--density-icon-size) + var(--space-8)), var(--ak-hit, 0px)); flex: none;
@@ -370,7 +373,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 
 /* ── Number stepper ── */
 .ak-numstep { display: inline-flex; align-items: stretch; padding: 0; overflow: clip; overflow-clip-margin: border-box; inline-size: auto; max-inline-size: 100%; } /* clipped at the border edge, so the buttons' hit area spans the full control height */
-.ak-numstep > input { text-align: center; font-variant-numeric: tabular-nums; inline-size: calc(var(--space-40) + var(--space-16)); flex: 0 1 auto; } /* 1.0.1: in a narrow place the number gives way, not the buttons */
+.ak-numstep > input { text-align: center; font-variant-numeric: tabular-nums; inline-size: calc(var(--space-40) + var(--space-16) + (var(--ak-field-text, var(--density-text-body)) - var(--density-text-body)) * 3); flex: 0 1 auto; } /* 1.0.1: in a narrow place the number gives way, not the buttons */
 .ak-numstep > button { all: unset; display: grid; place-items: center; flex: none; inline-size: var(--density-control-height); color: var(--color-text-primary); cursor: pointer; }
 .ak-numstep > button:first-child { border-inline-end: var(--border-width-hairline) solid var(--color-border-default); }
 .ak-numstep > button:last-child { border-inline-start: var(--border-width-hairline) solid var(--color-border-default); }
@@ -381,7 +384,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 /* ── Phone input ── */
 .ak-phone { padding-inline-start: 0; }
 .ak-phone__country { all: unset; display: inline-flex; align-items: center; gap: var(--space-4); align-self: stretch; padding-inline: var(--density-control-padding-inline) var(--space-inset-sm);
-  border-inline-end: var(--border-width-hairline) solid var(--color-border-default); color: var(--color-text-primary); font-family: var(--font-text); font-size: var(--density-text-body); cursor: pointer; white-space: nowrap; }
+  border-inline-end: var(--border-width-hairline) solid var(--color-border-default); color: var(--color-text-primary); font-family: var(--font-text); font-size: var(--ak-field-text, var(--density-text-body)); cursor: pointer; white-space: nowrap; }
 .ak-phone__country:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
 .ak-phone__country:focus-visible { box-shadow: inset 0 0 0 var(--border-width-focus) var(--color-focus-ring); }
 .ak-phone__country .ak-icon { --density-icon-size: var(--size-icon-sm); color: var(--color-text-muted); }
@@ -622,7 +625,7 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-slider input[type="range"]:focus-visible::-webkit-slider-thumb { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: calc(var(--focus-ring-offset) - var(--ak-slider-thumb-pad)); }
 .ak-slider input[type="range"]:focus-visible::-moz-range-thumb { outline: var(--border-width-focus) solid var(--color-focus-ring); outline-offset: calc(var(--focus-ring-offset) - var(--ak-slider-thumb-pad)); }
 .ak-slider__typed { display: flex; flex-wrap: wrap; gap: var(--space-inline-sm); }
-.ak-slider__typed > .ak-field { flex: 1 1 calc(var(--space-80) + var(--space-40)); min-inline-size: 0; }
+.ak-slider__typed > .ak-field { flex: 1 1 calc(var(--font-size-body-md) * 7.5); min-inline-size: 0; } /* in text units: with large text the two fields go under each other */
 .ak-slider__rail, .ak-slider__fill { position: absolute; inset-block-start: 50%; block-size: var(--size-slider-track); translate: 0 -50%; border-radius: var(--radius-pill); pointer-events: none; }
 .ak-slider__rail { inset-inline: 0; background: var(--color-border-default); }
 .ak-slider__fill { inset-inline-start: var(--ak-slider-from); inset-inline-end: calc(100% - var(--ak-slider-to)); background: var(--color-action-primary-bg); }
@@ -1156,7 +1159,7 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 .ak-money > input { font-variant-numeric: tabular-nums; }
 /* In a left-to-right language the currency stands before the number, in Arabic after it. */
 .ak-money:dir(ltr) > .ak-money__currency { order: -1; }
-.ak-control.ak-money > .ak-money__select { appearance: auto; flex: none; inline-size: auto; align-self: stretch; min-inline-size: max(var(--size-target-touch), var(--ak-hit, 0px)); border: 0; border-radius: var(--radius-xs); background: none; color: var(--color-text-primary); font-family: var(--font-text); font-size: var(--density-text-body); }
+.ak-control.ak-money > .ak-money__select { appearance: auto; flex: none; inline-size: auto; align-self: stretch; min-inline-size: max(var(--size-target-touch), var(--ak-hit, 0px)); border: 0; border-radius: var(--radius-xs); background: none; color: var(--color-text-primary); font-family: var(--font-text); font-size: var(--ak-field-text); }
 .ak-control.ak-money > .ak-money__select:focus-visible { outline: var(--border-width-focus) solid transparent; outline-offset: calc(var(--border-width-focus) * -1); box-shadow: inset 0 0 0 var(--border-width-focus) var(--color-focus-ring); }
 @media (forced-colors: active) { .ak-control.ak-money > .ak-money__select:focus-visible { outline-color: Highlight; } }
 /* ── Side drawer (non-nav, detail panel) ── */
@@ -2316,6 +2319,13 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 
 /* Assistant: the conversation takes the wide column and its own width. */
 .ak-wrk-chat { max-inline-size: none; min-inline-size: 0; }
+/* On a phone the conversation is longer than the screen, so the box and its Stop button stay at the lower edge while the conversation
+   is in view. Not on a low screen, where they would leave no room to read. overflow: clip, because hidden would keep them from sticking. */
+@media (max-width: 767px) {
+  .ak-wrk-chat { overflow: clip; }
+  .ak-wrk-chat > .ak-chat__composer { position: sticky; inset-block-end: 0; padding-block: var(--space-stack-xs) calc(var(--space-inset-md) + env(safe-area-inset-bottom, 0px)); background: var(--color-bg-surface); border-block-start: var(--border-width-hairline) solid var(--color-border-subtle); }
+}
+@media (max-height: 479px) { .ak-wrk-chat > .ak-chat__composer { position: static; } }
 
 @media (max-width: 1023px) { .ak-wrk-today, .ak-wrk-band { grid-template-columns: minmax(0, 1fr); } }
 /* Composition of the checkout, call time, check-your-request, confirmation, system pages and the states page. Only grid, order, space and bands; the parts come from the components. */
@@ -2519,7 +2529,7 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 @media (max-width: 1023px) { .ak-shell__menu { display: inline-grid; } }
 .ak-grid td[data-invalid] { white-space: normal; vertical-align: top; padding-block-end: var(--space-4); }
 .ak-grid__cell-error { white-space: normal; overflow-wrap: anywhere; padding-inline: var(--space-4); padding-block-start: var(--space-2); }
-.ak-filterbar > .ak-control { flex: 1 1 calc(var(--space-160) + var(--space-80)); min-inline-size: 0; }
+.ak-filterbar > .ak-control { flex: 1 1 calc(var(--font-size-body-md) * 15); min-inline-size: 0; }
 /* in a touch context (--ak-hit set) a chip in the filter row is as tall as the controls beside it; without one it keeps
    its 24 px pill (min(--ak-hit × 1000, control height) is 0 when --ak-hit is 0) */
 .ak-filterbar > .ak-chip { min-block-size: max(var(--space-24), var(--ak-hit, 0px), min(calc(var(--ak-hit, 0px) * 1000), var(--density-control-height))); }
@@ -2528,7 +2538,7 @@ dialog.ak-viewer:not([open]) { display: none; } /* .ak-dialog sets display, whic
 @media (max-width: 479px) { .ak-calpop { inline-size: 100%; padding-inline: 0; } .ak-cal { inline-size: 100%; border-spacing: 0 var(--space-2); } } /* on phones the seven days use the full popover width, so each stays a 44 px target at 360 px */
 .ak-control > select { flex: 1 1 auto; inline-size: auto; }
 .ak-shell:not(.ak-shell--admin) { grid-template-columns: minmax(0, 1fr); }
-.ak-topnav__brand { min-inline-size: 0; overflow-x: clip; overflow-y: visible; white-space: nowrap; text-overflow: ellipsis; }
+.ak-topnav__brand { min-inline-size: 0; white-space: normal; overflow-wrap: anywhere; } /* a name that does not fit goes to a second line: large text must not cut it */
 @media (max-width: 399px) { .ak-topnav__actions > .ak-btn.ak-topnav__keep { display: none; } }
 .ak-pagehead > div:first-child:has(> .ak-shell__menu) { display: flex; align-items: flex-start; gap: var(--space-inline-sm); }
 .ak-pagehead .ak-shell__menu ~ * { min-inline-size: 0; min-block-size: var(--density-control-height); align-content: center; } /* one line: beside the middle of the button; a long title: the button stays at its first line */

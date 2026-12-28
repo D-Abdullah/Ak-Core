@@ -266,7 +266,7 @@ Approved on 2026-12-25. Each task starts as soon as its needs are done, beside w
 | T5.4 | One fix pass; re-check blockers; rerun the gate if product files changed | T5.3 | the affected files | I | N/H | Same gate | No blocker open. For the release the stricter bar holds (PD-080, PD-156): no major or high finding open either, and each open minor has a task and a target release |
 | T5.5 | Pull request B and your phone test | T5.4 | – | I, you | N/M | Your record: iOS and Android, one form, one dialog, one grid | You decide |
 | T5.6 | Owner block that signs and publishes 2.0.0, built like the one of 1.0.1; owner block or exact steps for the private copy with its own Git history; one closing page | T4.7, T5.4, T4.30 | `ai/waves/release-2.0/` | I | H/H | Both blocks run against a stand-in for GitHub, with fault cases | Two reviewers; the owner has both and the closing page |
-| T5.8 | The release commit of 2.0.0 on pull request B: records, released names, texts, tests; before it the six minor points of the re-check of T5.6 (added 2026-12-27) | T5.6; the approval of the owner after T5.5 | the list in `ai/waves/release-2.0/owner-release.md` | C, I | H/H | `fill.sh` on the commit, full gate, negative and behaviour tests | Reviewed and pushed; the owner knows its id |
+| T5.8 | The release commit of 2.0.0 on the release pull request (pull request B was merged before it, on 2026-12-28 Cairo time): records, released names, texts, tests; before it the six minor points of the re-check of T5.6 (added 2026-12-27) | T5.6; the approval of the owner after T5.5 | the list in `ai/waves/release-2.0/owner-release.md` | C, I | H/H | `fill.sh` on the commit, full gate, negative and behaviour tests | Reviewed and pushed; the owner knows its id |
 
 ---
 
@@ -418,7 +418,7 @@ The limit is 4 writers and 10 agents, Codex included. After wave 1, I compare ti
 | Owner patch pull request | When the block is ready; independent of 1.0.1 | You run and merge |
 | Pull request A (wave 0) | After the 1.0.1 tag. If the tag already exists, no hold | You merge |
 | Pull request B (waves 1 to 5, skills) | After your phone test | You merge |
-| 2.0.0 | After pull request B | You sign and publish |
+| 2.0.0 | After the release pull request, which follows pull request B | You sign and publish |
 | Private copy | After 2.0.0, with the guide | You |
 
 Until the tag exists, nothing that touches `design/ak-default` enters `main`: your signing block accepts only the tested tree. After each of your merges I merge `origin/main` into the 2.0 branch, without rebase, and rerun the related checks.
@@ -467,7 +467,7 @@ Before Saturday 26 December, 05:00 Cairo, only wave 0 runs. At its end I save th
 4. Merge pull request A after the 1.0.1 tag.
 5. Pick the home page, then answer one page per wave.
 6. Decide on the deletions in the wave 4 table.
-7. Test on your phones, merge pull request B, sign and publish 2.0.0.
+7. Test on your phones, merge pull request B and the release pull request, sign and publish 2.0.0.
 8. Create the private repository with the copy guide.
 
 Items 1 to 4 do not stop my work. Item 2 must be merged before wave 4.

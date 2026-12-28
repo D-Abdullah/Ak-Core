@@ -15,10 +15,10 @@ import { merge, split, type Part } from './gate-parts.ts';
 import { entriesOf } from './gate-known.ts';
 import { releaseProblem } from './gate-release.ts';
 import { approvalRecordProblems } from '../source/check-approval.ts';
+import { LAST_RELEASE, VERSION } from '../source/tokens/release.ts';
 import { emailFiles } from '../source/email.ts';
 import { expoBrandProblems } from '../source/check-exports.ts';
 import { readSettings } from '../source/checks.ts';
-import { contrastReport, contrastRows, lcOf } from './gate-contrast.ts';
 import { loadSteady, NETWORK_CHANGED } from './gate-load.ts';
 import { gateCases } from './gate-cases.ts';
 
@@ -56,6 +56,13 @@ const asVersion = (version: string) => (d: string) => { const release = join(d, 
   if (!line.test(s)) throw new Error('fixture: release.ts has no VERSION'); writeFileSync(release, s.replace(line, `VERSION: string = '${version}'`));
   for (const platform of ['angular', 'expo']) for (const name of ['package.json', 'package-lock.json']) { const f = join(d, 'platforms', platform, name), j = JSON.parse(readFileSync(f, 'utf8'));
     j.version = version; if (j.packages?.['']) j.packages[''].version = version; writeFileSync(f, `${JSON.stringify(j, null, 2)}\n`); } };
+// The cases about the release status must hold before and after the owner approves a release, so the two versions are read, never written here.
+// UNAPPROVED is a release version that the owner has not approved: the current one while it waits, else the next major one.
+const LAST = LAST_RELEASE.version, UNAPPROVED = VERSION !== LAST && !VERSION.includes('-') ? VERSION : `${Number(VERSION.split('.')[0]) + 1}.0.0`;
+const literal = (s: string) => s.replaceAll('.', '\\.');
+// Sets the release status; unlike edit() it accepts a file that already says so.
+const asStatus = (status: string) => (d: string) => { const release = join(d, 'source', 'tokens', 'release.ts'), s = readFileSync(release, 'utf8'), line = /RELEASE_STATUS: string = '[^']+'/;
+  if (!line.test(s)) throw new Error('fixture: release.ts has no RELEASE_STATUS'); writeFileSync(release, s.replace(line, () => `RELEASE_STATUS: string = '${status}'`)); };
 const node = (args: string[], cwd: string, env: Record<string, string> = {}) => new Promise<{ status: number | null; stdout: string; stderr: string }>((resolve, reject) => {
   const p = spawn(process.execPath, args, { cwd, env: { ...process.env, ...env }, timeout: 600_000 }), out = { stdout: '', stderr: '' };
   for (const k of ['stdout', 'stderr'] as const) p[k].setEncoding('utf8').on('data', (t) => { out[k] += t; });
@@ -311,9 +318,17 @@ const CHECKS: (Case | Check)[] = [
       return `${reloads}/${loads}/${resets}`; };
     const got = [await run([]), await run([NETWORK_CHANGED]), await run([NETWORK_CHANGED, NETWORK_CHANGED, NETWORK_CHANGED, NETWORK_CHANGED]), await run(['net::ERR_FAILED'])].join(' ');
     return got === '0/1/0 1/2/1 2/3/2 0/1/0' ? '' : `reloads/loads/resets: ${got}, expected 0/1/0 1/2/1 2/3/2 0/1/0`; } },
-  { id: 'APCA-1', what: 'the contrast report holds the APCA values of every pair in every mode', check: () => { const rows = contrastRows(), text = contrastReport(rows);
-    const known = [lcOf('#000000', '#ffffff'), lcOf('#ffffff', '#000000')].join(), whole = rows.length >= 100 && rows.every((r) => Object.values(r.lc).filter(Number.isFinite).length === 4 && text.includes(`| ${r.fg} | ${r.bg} |`));
-    return known === '106,-107.9' && whole ? '' : `black on white and white on black give ${known} (expected 106,-107.9); ${rows.length} rows, ${whole ? 'all' : 'not all'} whole`; } },
+  { id: 'LIC-1', what: 'the licence in the release archive is the licence of the repository', check: () => { const repo = join(ROOT, '..', '..'), archived = join(ROOT, 'LICENSE');
+    // AK-Core keeps it at its root; a project copy has its own licence there and keeps the notice of AK-Core beside its documents.
+    // The gate script of AK-Core tells a copy apart, so a copy that lost its documents still fails. A release archive does not hold it.
+    // Limit: a copy that lost both that script and docs/00-ak-core/ counts as standing alone.
+    const copied = ['docs/00-ak-core', 'tooling/validators/ds-qa-round.sh'].some((p) => existsSync(join(repo, p)));
+    const original = existsSync(join(repo, 'tooling', 'copy', 'manifest.json')) ? join(repo, 'LICENSE') : copied ? join(repo, 'docs', '00-ak-core', 'LICENSE-AK-Core.txt') : null;
+    if (!existsSync(archived)) return 'the design system has no LICENSE';
+    if (!original) return { note: 'SKIPPED: the design system stands alone here, there is nothing to compare with' };
+    return existsSync(original) && readFileSync(original).equals(readFileSync(archived)) ? '' : `LICENSE differs from ${original}, or that file is missing`; } },
+  { id: 'PKG-1', what: 'no restricted or AGPL contrast package comes back to the checks', check: () => { const held = ['package.json', 'package-lock.json'].filter((f) => /apca-w3|colorparsley/.test(readFileSync(join(HERE, f), 'utf8')));
+    return held.length ? `a removed contrast package is named again in ${held.join(' and ')}` : ''; } },
   { id: 'K-13', what: 'an approval that the record of the owner does not hold', check: () => { const file = join(ROOT, '..', '..', 'ai', 'DECISIONS.md'), real = { version: '1.0.1', date: '2026-12-22', decision: 'PD-131' };
     if (!existsSync(file)) { const n = approvalRecordProblems(real, null).length; return n ? `problems without a record: ${n}, expected 0` : { note: 'as expected without a record; SKIPPED the part that reads it: ai/DECISIONS.md is not here' }; }
     const record = readFileSync(file, 'utf8');
@@ -410,7 +425,7 @@ const BUILDS: Build[] = [
   { id: 'F7-11', what: 'a font file that nobody recorded', change: (d) => writeFileSync(join(d, 'exports', 'fonts', 'app', 'New.ttf'), 'x'), expect: [/app\/New\.ttf: is not in fonts\.json/] },
   { id: 'F7-12', what: 'a style sheet with fonts of another server, in a comment', change: css('/* @import url("https://fonts.googleapis.com/css2?family=Inter"); */'), expect: [/source\/css\/base-fixes\.css: asks another server: https:\/\/fonts\.googleapis\.com/, /components\/bundle\.css: asks another server/] },
   { id: 'F7-13', what: 'a card that loads a script of another server', change: copy('<script src="//cdn.example.invalid/x.js"></script>'), expect: [/components\/Divider\/preview\.html: asks another server: \/\/cdn\.example\.invalid\/x\.js/] },
-  { id: 'REL-1', what: 'a release version that says it is approved, without the record of the approval (wave 0 review, D8)', change: all(asVersion('2.0.0'), src('tokens/release.ts', /RELEASE_STATUS: string = '[^']+'/, "RELEASE_STATUS: string = 'APPROVED by the owner 2026-12-25 (PD-999)'")), old: 'reports', expect: [/RELEASE_STATUS must be "IMPLEMENTED, release candidate, pending owner approval \(D-07\)" for VERSION 2\.0\.0/] },
+  { id: 'REL-1', what: 'a release version that says it is approved, without the record of the approval (wave 0 review, D8)', change: all(asVersion(UNAPPROVED), asStatus('APPROVED by the owner 2026-12-25 (PD-999)')), old: 'reports', expect: [new RegExp(`RELEASE_STATUS must be "IMPLEMENTED, release candidate, pending owner approval \\(D-07\\)" for VERSION ${literal(UNAPPROVED)}`)] },
   { id: 'REL-2', what: 'a version in the making that says it is approved', change: all(asVersion('2.0.0-dev'), src('tokens/release.ts', /RELEASE_STATUS: string = '[^']+'/, "RELEASE_STATUS: string = 'APPROVED by the owner 2026-12-22 (PD-131)'")), old: 'reports', expect: [/RELEASE_STATUS must be ".*pending owner approval.*" for VERSION 2\.0\.0-dev/] },
   { id: 'REL-3', what: 'a platform package with another version than the system', change: all(asVersion('2.0.0-dev'), (d) => edit(join(d, 'platforms', 'expo', 'package.json'), '"version": "2.0.0-dev"', '"version": "1.0.1"')), old: 'reports', expect: [/platforms\/expo\/package\.json: version 1\.0\.1 is not 2\.0\.0-dev/] },
   { id: 'F8-1', what: 'media queries for a low screen, alone and after a width', change: css('@media (max-height: {bp-sm-down}) { .ak-fx { padding: var(--space-8); } }\n@media (max-width: {bp-md-down}) and (max-height: {bp-sm-down}) { .ak-fx { padding: var(--space-4); } }'), old: 'reports', expect: 'clean' },
@@ -460,17 +475,20 @@ const BUILDS: Build[] = [
   { id: 'B-255', what: 'a shadow colour with a percentage alpha', change: src('tokens/space.ts', 'rgba(0, 0, 0, ${o})', 'rgba(0, 0, 0, 40%)'), expect: [/colour cannot be read: rgba\(0, 0, 0, 40%\)/] },
   { id: 'DS-221', what: 'a mirrored rule whose :dir(rtl) stands on any ancestor', change: css('.ak-fx { transform: translateX(100%); }\n:dir(rtl) .ak-fx { transform: translateX(-100%); }\n.ak-fy { margin: 0; }\n:is(:dir(rtl)) .ak-fy { margin: 0; }'), expect: [/a direction asked of an ancestor in ":dir\(rtl\) \.ak-fx"/, /a direction asked of an ancestor in ":is\(:dir\(rtl\)\) \.ak-fy"/] },
   { id: 'DS-225', what: 'a component called approved that the released inventory did not have', change: src('inventory.ts', "'Button', 'IconButton',", "'Button', 'IconButton', 'Invented',"), expect: [/APPROVED_COMPONENTS names Invented/] },
-  { id: 'DEV-1', what: 'a version in the making that the generated files offer as a release candidate', change: all(asVersion('2.0.0-dev'), src('build.ts', "STATUS = DEV ? M.RELEASE_STATUS.replace('release candidate', 'in development') : M.RELEASE_STATUS;", 'STATUS = M.RELEASE_STATUS;')),
-    expect: [/tokens\.json: calls 2\.0\.0-dev a release candidate/, /governance\/governance\.md: calls 2\.0\.0-dev a release candidate/] },
+  { id: 'DEV-1', what: 'a version in the making that the generated files offer as a release candidate', change: all(asVersion(`${UNAPPROVED}-dev`), asStatus(readSettings(join(ROOT, 'source', 'project-settings.json')).pendingReleaseStatus), src('build.ts', "STATUS = DEV ? M.RELEASE_STATUS.replace('release candidate', 'in development') : M.RELEASE_STATUS;", 'STATUS = M.RELEASE_STATUS;')),
+    expect: [new RegExp(`tokens\\.json: calls ${literal(UNAPPROVED)}-dev a release candidate`), new RegExp(`governance/governance\\.md: calls ${literal(UNAPPROVED)}-dev a release candidate`)] },
   { id: 'NOTE-1', what: 'codes and a round of a review in a comment of the component CSS', change: css('.ak-fx { margin: 0; } /* round 2 (D-10, DD2-01): keeps the ring */'),
     expect: [/components\/bundle\.css:\d+: "D-10" is a code/, /exports\/ak-components\.css:\d+: "DD2-01" is a code/, /exports\/ak-components\.css:\d+: a comment speaks of a review \("round 2"\)/] },
   { id: 'NOTE-2', what: 'the date of a review in a comment of a card, and a finding code in a guideline', change: all(copy('<!-- checked on 2026-12-20 -->'), src('docs/base.ts', 'currency and Hijri.', 'currency and Hijri (R3-N2, PRB-DS-214).')),
     expect: [/components\/Divider\/preview\.html:\d+: a comment speaks of a review \("2026-12-20"\)/, /components\/LocaleReference\/README\.md:\d+: "R3-N2" is a code/, /"PRB-DS-214" is a code/] },
   { id: 'NOTE-3', what: 'a date and a round in the words of a sample are content', change: copy('<p>Round 2 starts on 2027-03-02. <!-- the start of the sample --></p>'), expect: 'clean' },
-  { id: 'AL-1', what: 'a released token name that is gone without a row under Deprecations', change: src('check-released.json', '"tokens":[', '"tokens":["--color-old-name",'), expect: [/--color-old-name of 1\.0\.1 is no token any more/] },
+  { id: 'AL-1', what: 'a released token name that is gone without a row under Deprecations', change: src('check-released.json', '"tokens":[', '"tokens":["--color-old-name",'), expect: [new RegExp(`--color-old-name of ${literal(LAST)} is no token any more`)] },
   { id: 'AL-2', what: 'the same with its row', change: all(src('check-released.json', '"tokens":[', '"tokens":["--color-old-name",'), src('templates/gov.md.tpl', '| Card `TemplateBookingFlow` |', '| `--color-old-name` | `--color-bg-canvas` | Renamed | kept until 2.1 |\n| Card `TemplateBookingFlow` |')), expect: 'clean' },
-  { id: 'AL-3', what: 'a row that names the gone token only as a replacement', change: all(src('check-released.json', '"tokens":[', '"tokens":["--color-old-name",'), src('templates/gov.md.tpl', '| Card `TemplateBookingFlow` |', '| `--color-older` | `--color-old-name` | Renamed | 2.0 |\n| Card `TemplateBookingFlow` |')), expect: [/--color-old-name of 1\.0\.1 is no token any more/] },
-  { id: 'AL-4', what: 'released names that are those of an older release', change: src('check-released.json', '"version":"1.0.1"', '"version":"1.0.0"'), expect: [/holds the names of 1\.0\.0, but the last release is 1\.0\.1/] },
+  { id: 'AL-3', what: 'a row that names the gone token only as a replacement', change: all(src('check-released.json', '"tokens":[', '"tokens":["--color-old-name",'), src('templates/gov.md.tpl', '| Card `TemplateBookingFlow` |', '| `--color-older` | `--color-old-name` | Renamed | 2.0 |\n| Card `TemplateBookingFlow` |')), expect: [new RegExp(`--color-old-name of ${literal(LAST)} is no token any more`)] },
+  { id: 'AL-4', what: 'released names that are those of an older release', change: src('check-released.json', `"version":"${LAST}"`, '"version":"1.0.0"'), expect: [new RegExp(`holds the names of 1\\.0\\.0, but the last release is ${literal(LAST)}`)] },
+  { id: 'AL-5', what: 'a token that a row under Deprecations replaces, still read by the component CSS and a preview', change: all(src('templates/gov.md.tpl', '| Card `TemplateBookingFlow` |', '| `--color-dataviz-seq-1` | `--color-dataviz-cat-1` | Renamed | kept until 3.0 |\n| Card `TemplateBookingFlow` |'), css('.ak-fx { color: var(--color-dataviz-seq-1); }'), copy('<style>.ak-fz { color: var( --color-dataviz-seq-1, var(--color-dataviz-cat-1)); }</style>')),
+    expect: [/components\/bundle\.css:\d+: reads --color-dataviz-seq-1/, /exports\/ak-components\.css:\d+: reads --color-dataviz-seq-1/, /components\/Divider\/preview\.html:\d+: reads --color-dataviz-seq-1/] },
+  { id: 'AL-6', what: 'the same row while nothing reads the old name, and its replacement is read', change: all(src('templates/gov.md.tpl', '| Card `TemplateBookingFlow` |', '| `--color-dataviz-seq-1` | `--color-dataviz-cat-1` | Renamed | kept until 3.0 |\n| Card `TemplateBookingFlow` |'), css('.ak-fx { color: var(--color-dataviz-cat-1); }')), expect: 'clean' },
   // the brand files of Expo follow the CSS of the same brand
   { id: 'EB-1', what: 'Expo: the file of a brand is missing', change: all(forestGone, forestSkipped), expect: [/exports\/expo\/brands\/demo-forest\.ts: missing/] },
   { id: 'EB-2', what: 'Expo: a brand file from before a change of its theme', change: all(forestSkipped, src('tokens/theme.ts', "'radius-card': '4px'", "'radius-card': '6px'")), expect: [/brands\/demo-forest\.ts \(light\): radius\.card is 4, but --radius-card is 6px/] },

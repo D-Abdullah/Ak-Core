@@ -27,6 +27,7 @@ Typed date field with a calendar helper. Week start, month and day names come fr
 | selected | Accent fill. |
 | disabled | Disabled text + line-through + reason. |
 | invalid | "31/02 does not exist. Did you mean 28/02?" |
+| CSS zoom | Known limit: under the CSS property zoom (above 1, not the zoom of the browser) a tall calendar that the browser centres runs above and below the screen. Place it beside its control with position-area, or cap a centred one with a class of your own: `.your-class[popover] { max-block-size: calc(100% - var(--space-16)); }`. |
 
 **Accessibility** — Role: textbox + dialog with grid Keyboard: Arrows day/week (mirrored in RTL), Page Up/Down month, Home/End week start/end, Enter selects, Escape closes to the field. Screen reader: Days read as "Sunday, 14 March 2027"; month change announced.
 

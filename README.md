@@ -1,6 +1,6 @@
 # AK-Core
 
-**AK-Core** is the foundation that the products of Eng. Abdullah Khaled start from: a template repository, a way of working with AI agents, and an Arabic-first design system. It runs on Claude Code, which plans and integrates, and Codex, which reviews.
+**AK-Core** is an open-source foundation for starting a new product: a template repository, a way of working with AI agents, and an Arabic-first design system called AK Default. The agent setup is made for Claude Code, which plans and integrates, and Codex, which reviews. The design system needs neither. Eng. Abdullah Khaled owns and maintains it, under the [MIT License](#licence-and-contact).
 
 **For whom:** the owner who decides, the developers who build, and the agents that do much of the work. **Why:** so that a new project does not begin with an empty folder, and so that quality does not depend on remembering the rules.
 
@@ -11,7 +11,7 @@ Today's state, and what waits for the owner: [STATUS.md](STATUS.md).
 | You are | Read, in this order |
 |---|---|
 | The owner | [STATUS.md](STATUS.md), then "Who does what" below, then type /ak |
-| A junior developer | This file, "Start in five minutes", [the design system](design/ak-default/README.md), [how code is written](docs/standards/13-code.md) |
+| A new developer | This file, "Start in five minutes", [the design system](design/ak-default/README.md), [how code is written](docs/standards/13-code.md) |
 | A senior developer | [The specification map](docs/spec/README.md), [system patterns](docs/standards/12-system-patterns.md), [the tools](tooling/README.md), [the decisions](ai/DECISION-INDEX.md) |
 | An agent | [AGENTS.md](AGENTS.md), then [ai/HANDOFF.md](ai/HANDOFF.md) and the plan that it names |
 
@@ -20,7 +20,7 @@ Today's state, and what waits for the owner: [STATUS.md](STATUS.md).
 | Works | Where |
 |---|---|
 | The specification, as documents | [docs/spec/](docs/spec/README.md) |
-| The design system AK Default: 2.0.0, not released yet; the last released version is 1.0.1 | [design/ak-default/](design/ak-default/README.md) |
+| The design system AK Default, version 2.0.0 ([releases](https://github.com/D-Abdullah/Ak-Core/releases)) | [design/ak-default/](design/ak-default/README.md) |
 | Agent setup: skills, hooks, guards (scripts that block risky commands), review, long-session tools | `.claude/`, [tooling/](tooling/README.md) |
 | A tool that makes a private project copy, with a check of the result | [copy guide](docs/copy-guide/README.md) |
 | A small sample application in that copy: web page, API, worker, database, queue | [starting application](tooling/copy/skeleton/apps/README.md) |
@@ -29,12 +29,11 @@ Today's state, and what waits for the owner: [STATUS.md](STATUS.md).
 
 ## Start in five minutes
 
-You need Git and Node 24. Docker with Compose v2 is needed to run the sample application, and `jq` for the guards. The `git switch` line below is temporary: it goes once version 2.0 is merged into `main`.
+You need Git and Node 24.23 or a newer Node 24. The guards and the copy tool also need Bash, `jq` and `patch`; the sample application needs Docker with Compose v2.
 
 ```bash
 git clone https://github.com/D-Abdullah/Ak-Core.git
 cd Ak-Core
-git switch agent/claude/ak-default-2.0
 node tooling/validators/check-references.mjs
 ```
 
@@ -130,7 +129,24 @@ The scripts behind the skills are listed in [tooling/](tooling/README.md); the c
 
 ## The design system
 
-AK Default is brand-neutral. A product replaces one brand layer and leaves the components alone. It is Arabic (right to left) and English, in four modes: light, dark and two high-contrast ones. Values come from tokens only. Version 2.0.0 is not released yet; 1.0.1 is the last release. Start at [design/ak-default/README.md](design/ak-default/README.md).
+AK Default is brand-neutral. A product replaces one brand layer and leaves the components alone. It is Arabic (right to left) and English, in four modes: light, dark and two high-contrast ones. Values come from tokens only.
+
+To use it without the rest of AK-Core, download `ak-default-2.0.0.tar.gz` and `SHA256SUMS` from the [releases page](https://github.com/D-Abdullah/Ak-Core/releases) into one folder, then unpack and check:
+
+```bash
+tar -xzf ak-default-2.0.0.tar.gz
+cd ak-default-2.0.0
+sha256sum --check --quiet SHA256SUMS
+```
+
+No output means that the listed files are as released. Then:
+
+1. Copy `exports/` into your project and serve the fonts as `exports/fonts/README.md` says.
+2. Load `exports/fonts/font-face.css`, `exports/ak-default.css` and `exports/ak-components.css`, in this order.
+3. Set `dir`, `lang`, `data-theme` and `data-ak-platform` on `<html>`.
+4. Copy the markup of a component from `components/<Name>/preview.html`; the `README.md` beside it explains it.
+
+The values of these switches, the Angular and Expo reference code and the supported browsers are in [design/ak-default/README.md](design/ak-default/README.md). Version 2.0.0 passed its automatic checks and was tried on an iPhone and an Android phone, acceptable on both. No screen reader was used, neither in the checks nor on the phones. What else was not tried is in the [release notes](ai/waves/release-2.0/release-notes.md).
 
 ## Architecture and stack
 
@@ -202,9 +218,9 @@ In the copy, a new feature has its page in `apps/web/src/app/`, its API part in 
 
 ## Questions people ask
 
-**Is AK-Core ready to use?** The copy, the design system and the agent setup work. The kernel does not exist yet.
+**Is AK-Core ready to use?** The copy, the design system and the agent setup work. The kernel, the `ak` program, CI and the stages AK0 to AK9 are only planned.
 
-**May I use it?** No licence is granted: it is public to be read. See [LICENSE](LICENSE).
+**May I use it?** Yes, also commercially, under the [MIT License](LICENSE). Material of others keeps its own licence: [NOTICE.md](NOTICE.md).
 
 **Do I need both Claude Code and Codex?** A review needs a reader that did not write the change. When Codex is not available, a fresh Claude agent does it: see [when Codex takes part](#skills-and-commands).
 
@@ -214,4 +230,6 @@ In the copy, a new feature has its page in `apps/web/src/app/`, its API part in 
 
 ## Licence and contact
 
-Copyright (c) 2026 Abdullah Khaled. All rights reserved: see [LICENSE](LICENSE). Owner: Eng. Abdullah Khaled. Report a security problem as [SECURITY.md](SECURITY.md) says.
+Copyright (c) 2026 Abdullah Khaled. Released under the MIT License: see [LICENSE](LICENSE). Fonts, packages and other material of others are listed with their licences in [NOTICE.md](NOTICE.md).
+
+Owner: Eng. Abdullah Khaled. Report a security problem as [SECURITY.md](SECURITY.md) says.

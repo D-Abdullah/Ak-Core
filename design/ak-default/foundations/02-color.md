@@ -60,135 +60,135 @@ Minimum pairwise ΔE (OKLab × 100) across all 8 categorical colors, for normal 
 
 ## Contrast table
 
-WCAG 2.x ratio (✓ = meets the requirement for that mode) and APCA Lc (advisory). Requirements: text 4.5:1 (HC modes 7:1); large text 3:1 (HC 4.5:1); UI components, control borders, focus rings and chart marks 3:1; separators (container and feedback borders, dividers, chart grid lines) at least 1.2:1 so they never vanish into their background (an AK Default floor, ASSUMPTION: WCAG 1.4.11 does not require 3:1 for borders that do not identify a control). Generated on every build; any ✗ fails the build.
+WCAG 2.x ratio (✓ = meets the requirement for that mode). Requirements: text 4.5:1 (HC modes 7:1); large text 3:1 (HC 4.5:1); UI components, control borders, focus rings and chart marks 3:1; separators (container and feedback borders, dividers, chart grid lines) at least 1.2:1 so they never vanish into their background (an AK Default floor, ASSUMPTION: WCAG 1.4.11 does not require 3:1 for borders that do not identify a control). Generated on every build; any ✗ fails the build.
 
 | Foreground | Background | Requirement | Light | Dark | HC | HC dark |
 | --- | --- | --- | --- | --- | --- | --- |
-| `color-text-primary` | `color-bg-canvas` | text ≥ 4.5 (HC ≥ 7) | 15.64 ✓ / Lc 99 | 15.71 ✓ / Lc -93.3 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-primary` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 16.36 ✓ / Lc 102.1 | 14.91 ✓ / Lc -92.8 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-primary` | `color-bg-surface-raised` | text ≥ 4.5 (HC ≥ 7) | 16.36 ✓ / Lc 102.1 | 14.05 ✓ / Lc -92.2 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-primary` | `color-bg-surface-sunken` | text ≥ 4.5 (HC ≥ 7) | 14.63 ✓ / Lc 94.5 | 15.71 ✓ / Lc -93.3 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-primary` | `color-bg-overlay` | text ≥ 4.5 (HC ≥ 7) | 16.36 ✓ / Lc 102.1 | 13.07 ✓ / Lc -91.3 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-secondary` | `color-bg-canvas` | text ≥ 4.5 (HC ≥ 7) | 6.81 ✓ / Lc 80.7 | 9.85 ✓ / Lc -65 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-secondary` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 7.12 ✓ / Lc 83.7 | 9.35 ✓ / Lc -64.5 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-secondary` | `color-bg-surface-raised` | text ≥ 4.5 (HC ≥ 7) | 7.12 ✓ / Lc 83.7 | 8.81 ✓ / Lc -63.9 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-secondary` | `color-bg-surface-sunken` | text ≥ 4.5 (HC ≥ 7) | 6.37 ✓ / Lc 76.2 | 9.85 ✓ / Lc -65 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-secondary` | `color-bg-overlay` | text ≥ 4.5 (HC ≥ 7) | 7.12 ✓ / Lc 83.7 | 8.20 ✓ / Lc -63 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-muted` | `color-bg-canvas` | text ≥ 4.5 (HC ≥ 7) | 5.49 ✓ / Lc 74.7 | 6.09 ✓ / Lc -43 | 7.12 ✓ / Lc 83.7 | 9.85 ✓ / Lc -65 |
-| `color-text-muted` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 5.74 ✓ / Lc 77.8 | 5.78 ✓ / Lc -42.5 | 7.12 ✓ / Lc 83.7 | 9.85 ✓ / Lc -65 |
-| `color-text-muted` | `color-bg-surface-raised` | text ≥ 4.5 (HC ≥ 7) | 5.74 ✓ / Lc 77.8 | 5.44 ✓ / Lc -41.9 | 7.12 ✓ / Lc 83.7 | 9.85 ✓ / Lc -65 |
-| `color-text-muted` | `color-bg-surface-sunken` | text ≥ 4.5 (HC ≥ 7) | 5.14 ✓ / Lc 70.3 | 6.09 ✓ / Lc -43 | 7.12 ✓ / Lc 83.7 | 9.85 ✓ / Lc -65 |
-| `color-text-muted` | `color-bg-overlay` | text ≥ 4.5 (HC ≥ 7) | 5.74 ✓ / Lc 77.8 | 5.07 ✓ / Lc -41 | 7.12 ✓ / Lc 83.7 | 9.85 ✓ / Lc -65 |
-| `color-text-link` | `color-bg-canvas` | text ≥ 4.5 (HC ≥ 7) | 8.33 ✓ / Lc 85.3 | 10.91 ✓ / Lc -70.6 | 13.05 ✓ / Lc 97.8 | 15.80 ✓ / Lc -93.8 |
-| `color-text-link` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 8.71 ✓ / Lc 88.3 | 10.36 ✓ / Lc -70.1 | 13.05 ✓ / Lc 97.8 | 15.80 ✓ / Lc -93.8 |
-| `color-text-link` | `color-bg-surface-raised` | text ≥ 4.5 (HC ≥ 7) | 8.71 ✓ / Lc 88.3 | 9.75 ✓ / Lc -69.5 | 13.05 ✓ / Lc 97.8 | 15.80 ✓ / Lc -93.8 |
-| `color-text-link` | `color-bg-surface-sunken` | text ≥ 4.5 (HC ≥ 7) | 7.79 ✓ / Lc 80.8 | 10.91 ✓ / Lc -70.6 | 13.05 ✓ / Lc 97.8 | 15.80 ✓ / Lc -93.8 |
-| `color-text-link` | `color-bg-overlay` | text ≥ 4.5 (HC ≥ 7) | 8.71 ✓ / Lc 88.3 | 9.08 ✓ / Lc -68.6 | 13.05 ✓ / Lc 97.8 | 15.80 ✓ / Lc -93.8 |
-| `color-text-link-hover` | `color-bg-canvas` | text ≥ 4.5 (HC ≥ 7) | 12.48 ✓ / Lc 94.8 | 15.80 ✓ / Lc -93.8 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-link-hover` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 13.05 ✓ / Lc 97.8 | 15.00 ✓ / Lc -93.3 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-link-hover` | `color-bg-surface-raised` | text ≥ 4.5 (HC ≥ 7) | 13.05 ✓ / Lc 97.8 | 14.13 ✓ / Lc -92.6 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-link-hover` | `color-bg-surface-sunken` | text ≥ 4.5 (HC ≥ 7) | 11.67 ✓ / Lc 90.3 | 15.80 ✓ / Lc -93.8 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-link-hover` | `color-bg-overlay` | text ≥ 4.5 (HC ≥ 7) | 13.05 ✓ / Lc 97.8 | 13.15 ✓ / Lc -91.7 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-primary` | `color-bg-hover` | text ≥ 4.5 (HC ≥ 7) | 13.85 ✓ / Lc 91 | 13.07 ✓ / Lc -91.3 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-secondary` | `color-bg-hover` | text ≥ 4.5 (HC ≥ 7) | 6.03 ✓ / Lc 72.6 | 8.20 ✓ / Lc -63 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-muted` | `color-bg-hover` | text ≥ 4.5 (HC ≥ 7) | 4.86 ✓ / Lc 66.7 | 5.07 ✓ / Lc -41 | 7.12 ✓ / Lc 83.7 | 9.85 ✓ / Lc -65 |
-| `color-text-primary` | `color-bg-selected` | text ≥ 4.5 (HC ≥ 7) | 14.13 ✓ / Lc 92.3 | 12.66 ✓ / Lc -90.8 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-secondary` | `color-bg-selected` | text ≥ 4.5 (HC ≥ 7) | 6.15 ✓ / Lc 73.9 | 7.94 ✓ / Lc -62.5 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-muted` | `color-bg-selected` | text ≥ 4.5 (HC ≥ 7) | 4.96 ✓ / Lc 68 | 4.91 ✓ / Lc -40.5 | 7.12 ✓ / Lc 83.7 | 9.85 ✓ / Lc -65 |
-| `color-text-primary` | `color-accent-subtle` | text ≥ 4.5 (HC ≥ 7) | 14.13 ✓ / Lc 92.3 | 12.66 ✓ / Lc -90.8 | 16.22 ✓ / Lc 101.5 | 12.66 ✓ / Lc -90.8 |
-| `color-text-secondary` | `color-accent-subtle` | text ≥ 4.5 (HC ≥ 7) | 6.15 ✓ / Lc 73.9 | 7.94 ✓ / Lc -62.5 | 16.22 ✓ / Lc 101.5 | 12.66 ✓ / Lc -90.8 |
-| `color-text-muted` | `color-accent-subtle` | text ≥ 4.5 (HC ≥ 7) | 4.96 ✓ / Lc 68 | 4.91 ✓ / Lc -40.5 | 7.06 ✓ / Lc 83.2 | 7.94 ✓ / Lc -62.5 |
-| `color-text-primary` | `color-bg-active` | text ≥ 4.5 (HC ≥ 7) | 12.85 ✓ / Lc 86.3 | 11.96 ✓ / Lc -90.1 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-secondary` | `color-bg-active` | text ≥ 4.5 (HC ≥ 7) | 5.59 ✓ / Lc 68 | 7.50 ✓ / Lc -61.7 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-muted` | `color-bg-active` | text ≥ 4.5 (HC ≥ 7) | 4.51 ✓ / Lc 62 | 4.64 ✓ / Lc -39.8 | 7.12 ✓ / Lc 83.7 | 9.85 ✓ / Lc -65 |
-| `color-text-inverse` | `color-bg-inverse` | text ≥ 4.5 (HC ≥ 7) | 16.36 ✓ / Lc -104.3 | 15.71 ✓ / Lc 92.6 | 16.36 ✓ / Lc -104.3 | 15.71 ✓ / Lc 92.6 |
-| `color-tooltip-text` | `color-tooltip-bg` | text ≥ 4.5 (HC ≥ 7) | 16.36 ✓ / Lc -104.3 | 15.71 ✓ / Lc 92.6 | 16.36 ✓ / Lc -104.3 | 15.71 ✓ / Lc 92.6 |
-| `color-border-inverse` | `color-bg-inverse` | UI ≥ 3 | 16.36 ✓ / Lc -104.3 | 15.71 ✓ / Lc 92.6 | 16.36 ✓ / Lc -104.3 | 15.71 ✓ / Lc 92.6 |
-| `color-text-on-accent` | `color-action-primary-bg` | text ≥ 4.5 (HC ≥ 7) | 6.73 ✓ / Lc -86.5 | 8.48 ✓ / Lc 59.3 | 13.05 ✓ / Lc -100.9 | 15.80 ✓ / Lc 93 |
-| `color-action-destructive-text` | `color-action-destructive-bg` | text ≥ 4.5 (HC ≥ 7) | 5.27 ✓ / Lc -79.4 | 6.72 ✓ / Lc 49.5 | 13.91 ✓ / Lc -101.4 | 15.56 ✓ / Lc 92 |
-| `color-action-secondary-text` | `color-action-secondary-bg` | text ≥ 4.5 (HC ≥ 7) | 16.36 ✓ / Lc 102.1 | 14.05 ✓ / Lc -92.2 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-text-on-accent` | `color-action-primary-bg-hover` | text ≥ 4.5 (HC ≥ 7) | 7.98 ✓ / Lc -90.7 | 10.05 ✓ / Lc 67.4 | 16.36 ✓ / Lc -104.3 | 9.85 ✓ / Lc 66.3 |
-| `color-action-destructive-text` | `color-action-destructive-bg-hover` | text ≥ 4.5 (HC ≥ 7) | 6.51 ✓ / Lc -85 | 8.13 ✓ / Lc 57.5 | 16.36 ✓ / Lc -104.3 | 9.85 ✓ / Lc 66.3 |
-| `color-action-secondary-text` | `color-action-secondary-bg-hover` | text ≥ 4.5 (HC ≥ 7) | 13.85 ✓ / Lc 91 | 13.07 ✓ / Lc -91.3 | 14.63 ✓ / Lc 94.5 | 14.05 ✓ / Lc -92.2 |
-| `color-text-on-accent` | `color-action-primary-bg-active` | text ≥ 4.5 (HC ≥ 7) | 13.05 ✓ / Lc -100.9 | 10.91 ✓ / Lc 71.6 | 16.36 ✓ / Lc -104.3 | 9.85 ✓ / Lc 66.3 |
-| `color-action-destructive-text` | `color-action-destructive-bg-active` | text ≥ 4.5 (HC ≥ 7) | 13.91 ✓ / Lc -101.4 | 10.12 ✓ / Lc 67.9 | 16.36 ✓ / Lc -104.3 | 9.85 ✓ / Lc 66.3 |
-| `color-action-secondary-text` | `color-action-secondary-bg-active` | text ≥ 4.5 (HC ≥ 7) | 12.85 ✓ / Lc 86.3 | 11.96 ✓ / Lc -90.1 | 13.85 ✓ / Lc 91 | 13.07 ✓ / Lc -91.3 |
-| `color-action-ghost-text` | `color-action-ghost-bg` | text ≥ 4.5 (HC ≥ 7) | 15.64 ✓ / Lc 99 | 15.71 ✓ / Lc -93.3 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-action-ghost-text` | `color-action-ghost-bg-hover` | text ≥ 4.5 (HC ≥ 7) | 13.85 ✓ / Lc 91 | 13.07 ✓ / Lc -91.3 | 14.63 ✓ / Lc 94.5 | 14.05 ✓ / Lc -92.2 |
-| `color-action-ghost-text` | `color-action-ghost-bg-active` | text ≥ 4.5 (HC ≥ 7) | 12.85 ✓ / Lc 86.3 | 11.96 ✓ / Lc -90.1 | 13.85 ✓ / Lc 91 | 13.07 ✓ / Lc -91.3 |
-| `color-action-secondary-border` | `color-bg-surface` | UI ≥ 3 | 4.65 ✓ / Lc 71.5 | 4.55 ✓ / Lc -33.7 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-feedback-success-text` | `color-feedback-success-bg` | text ≥ 4.5 (HC ≥ 7) | 5.91 ✓ / Lc 75.5 | 8.72 ✓ / Lc -68.2 | 12.94 ✓ / Lc 97.6 | 16.00 ✓ / Lc -94.6 |
-| `color-feedback-success-text` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 6.29 ✓ / Lc 79.8 | 10.40 ✓ / Lc -70.4 | 12.94 ✓ / Lc 97.6 | 16.00 ✓ / Lc -94.6 |
-| `color-feedback-success-icon` | `color-feedback-success-bg` | UI ≥ 3 | 4.26 ✓ / Lc 65.8 | 5.99 ✓ / Lc -49.4 | 12.94 ✓ / Lc 97.6 | 10.95 ✓ / Lc -70.9 |
-| `color-feedback-success-icon` | `color-bg-surface` | UI ≥ 3 | 4.53 ✓ / Lc 70 | 7.14 ✓ / Lc -51.7 | 12.94 ✓ / Lc 97.6 | 10.95 ✓ / Lc -70.9 |
-| `color-feedback-warning-text` | `color-feedback-warning-bg` | text ≥ 4.5 (HC ≥ 7) | 12.59 ✓ / Lc 93.6 | 8.43 ✓ / Lc -65.2 | 13.54 ✓ / Lc 98.6 | 15.57 ✓ / Lc -92.7 |
-| `color-feedback-warning-text` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 13.54 ✓ / Lc 98.6 | 9.79 ✓ / Lc -67.1 | 13.54 ✓ / Lc 98.6 | 15.57 ✓ / Lc -92.7 |
-| `color-feedback-warning-icon` | `color-feedback-warning-bg` | UI ≥ 3 | 6.35 ✓ / Lc 77.2 | 5.65 ✓ / Lc -46.1 | 13.54 ✓ / Lc 98.6 | 10.31 ✓ / Lc -67.6 |
-| `color-feedback-warning-icon` | `color-bg-surface` | UI ≥ 3 | 6.83 ✓ / Lc 82.2 | 6.56 ✓ / Lc -48 | 13.54 ✓ / Lc 98.6 | 10.31 ✓ / Lc -67.6 |
-| `color-feedback-danger-text` | `color-feedback-danger-bg` | text ≥ 4.5 (HC ≥ 7) | 6.75 ✓ / Lc 77.8 | 8.35 ✓ / Lc -64.4 | 13.91 ✓ / Lc 98.4 | 15.56 ✓ / Lc -92.7 |
-| `color-feedback-danger-text` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 7.27 ✓ / Lc 82.9 | 9.61 ✓ / Lc -66.2 | 13.91 ✓ / Lc 98.4 | 15.56 ✓ / Lc -92.7 |
-| `color-feedback-danger-icon` | `color-feedback-danger-bg` | UI ≥ 3 | 4.90 ✓ / Lc 69.2 | 5.55 ✓ / Lc -45.2 | 13.91 ✓ / Lc 98.4 | 10.12 ✓ / Lc -66.7 |
-| `color-feedback-danger-icon` | `color-bg-surface` | UI ≥ 3 | 5.27 ✓ / Lc 74.2 | 6.38 ✓ / Lc -47 | 13.91 ✓ / Lc 98.4 | 10.12 ✓ / Lc -66.7 |
-| `color-feedback-info-text` | `color-feedback-info-bg` | text ≥ 4.5 (HC ≥ 7) | 6.24 ✓ / Lc 76.8 | 8.57 ✓ / Lc -66.5 | 13.31 ✓ / Lc 98.1 | 15.78 ✓ / Lc -93.6 |
-| `color-feedback-info-text` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 6.67 ✓ / Lc 81.3 | 10.05 ✓ / Lc -68.5 | 13.31 ✓ / Lc 98.1 | 15.78 ✓ / Lc -93.6 |
-| `color-feedback-info-icon` | `color-feedback-info-bg` | UI ≥ 3 | 4.53 ✓ / Lc 67.7 | 5.78 ✓ / Lc -47.4 | 13.31 ✓ / Lc 98.1 | 10.59 ✓ / Lc -69 |
-| `color-feedback-info-icon` | `color-bg-surface` | UI ≥ 3 | 4.83 ✓ / Lc 72.2 | 6.78 ✓ / Lc -49.4 | 13.31 ✓ / Lc 98.1 | 10.59 ✓ / Lc -69 |
-| `color-border-strong` | `color-bg-canvas` | UI ≥ 3 | 4.45 ✓ / Lc 68.4 | 4.80 ✓ / Lc -34.2 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-control-hover` | `color-bg-canvas` | UI ≥ 3 | 6.81 ✓ / Lc 80.7 | 6.09 ✓ / Lc -43 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-focus` | `color-bg-canvas` | UI ≥ 3 | 6.43 ✓ / Lc 78.6 | 10.05 ✓ / Lc -66.2 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-selected` | `color-bg-canvas` | UI ≥ 3 | 6.43 ✓ / Lc 78.6 | 8.48 ✓ / Lc -57.6 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-strong` | `color-bg-surface` | UI ≥ 3 | 4.65 ✓ / Lc 71.5 | 4.55 ✓ / Lc -33.7 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-control-hover` | `color-bg-surface` | UI ≥ 3 | 7.12 ✓ / Lc 83.7 | 5.78 ✓ / Lc -42.5 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-focus` | `color-bg-surface` | UI ≥ 3 | 6.73 ✓ / Lc 81.7 | 9.54 ✓ / Lc -65.7 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-selected` | `color-bg-surface` | UI ≥ 3 | 6.73 ✓ / Lc 81.7 | 8.04 ✓ / Lc -57.1 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-strong` | `color-bg-surface-sunken` | UI ≥ 3 | 4.16 ✓ / Lc 63.9 | 4.80 ✓ / Lc -34.2 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-control-hover` | `color-bg-surface-sunken` | UI ≥ 3 | 6.37 ✓ / Lc 76.2 | 6.09 ✓ / Lc -43 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-focus` | `color-bg-surface-sunken` | UI ≥ 3 | 6.02 ✓ / Lc 74.1 | 10.05 ✓ / Lc -66.2 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-selected` | `color-bg-surface-sunken` | UI ≥ 3 | 6.02 ✓ / Lc 74.1 | 8.48 ✓ / Lc -57.6 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-strong` | `color-bg-overlay` | UI ≥ 3 | 4.65 ✓ / Lc 71.5 | 3.99 ✓ / Lc -32.1 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-control-hover` | `color-bg-overlay` | UI ≥ 3 | 7.12 ✓ / Lc 83.7 | 5.07 ✓ / Lc -41 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-focus` | `color-bg-overlay` | UI ≥ 3 | 6.73 ✓ / Lc 81.7 | 8.36 ✓ / Lc -64.1 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-selected` | `color-bg-overlay` | UI ≥ 3 | 6.73 ✓ / Lc 81.7 | 7.05 ✓ / Lc -55.5 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-focus-ring` | `color-focus-ring-inner` | UI ≥ 3 | 6.73 ✓ / Lc 81.7 | 9.54 ✓ / Lc -65.7 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-signature-text` | `color-bg-surface` | large ≥ 3 (HC ≥ 7) | 5.94 ✓ / Lc 78.6 | 11.77 ✓ / Lc -77.5 | 11.57 ✓ / Lc 95.5 | 15.96 ✓ / Lc -94.4 |
-| `color-signature-text` | `color-bg-canvas` | large ≥ 3 (HC ≥ 7) | 5.68 ✓ / Lc 75.6 | 12.40 ✓ / Lc -78 | 11.57 ✓ / Lc 95.5 | 15.96 ✓ / Lc -94.4 |
-| `color-signature-on-fill` | `color-signature-fill` | text ≥ 4.5 (HC ≥ 7) | 8.36 ✓ / Lc 62.8 | 10.15 ✓ / Lc 67.9 | 8.36 ✓ / Lc 62.8 | 10.15 ✓ / Lc 67.9 |
-| `color-text-primary` | `color-highlight` | text ≥ 4.5 (HC ≥ 7) | 13.39 ✓ / Lc 88.8 | 10.34 ✓ / Lc -87.7 | 12.38 ✓ / Lc 84.1 | 10.34 ✓ / Lc -87.7 |
-| `color-text-primary` | `color-selection` | text ≥ 4.5 (HC ≥ 7) | 11.71 ✓ / Lc 80.8 | 8.67 ✓ / Lc -84.1 | 13.00 ✓ / Lc 87 | 11.50 ✓ / Lc -89.4 |
-| `color-dataviz-label` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 5.74 ✓ / Lc 77.8 | 5.78 ✓ / Lc -42.5 | 7.12 ✓ / Lc 83.7 | 9.85 ✓ / Lc -65 |
-| `color-dataviz-axis` | `color-bg-surface` | UI ≥ 3 | 4.65 ✓ / Lc 71.5 | 4.55 ✓ / Lc -33.7 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-dataviz-cat-1` | `color-bg-surface` | UI ≥ 3 | 5.68 ✓ / Lc 77 | 7.49 ✓ / Lc -53.8 | 5.68 ✓ / Lc 77 | 7.89 ✓ / Lc -54.3 |
-| `color-dataviz-cat-2` | `color-bg-surface` | UI ≥ 3 | 3.14 ✓ / Lc 57.5 | 10.34 ✓ / Lc -70.1 | 3.14 ✓ / Lc 57.5 | 10.90 ✓ / Lc -70.6 |
-| `color-dataviz-cat-3` | `color-bg-surface` | UI ≥ 3 | 3.86 ✓ / Lc 64.7 | 10.48 ✓ / Lc -70.8 | 3.86 ✓ / Lc 64.7 | 11.04 ✓ / Lc -71.3 |
-| `color-dataviz-cat-4` | `color-bg-surface` | UI ≥ 3 | 9.29 ✓ / Lc 90 | 4.71 ✓ / Lc -35.4 | 9.29 ✓ / Lc 90 | 4.97 ✓ / Lc -35.9 |
-| `color-dataviz-cat-5` | `color-bg-surface` | UI ≥ 3 | 9.64 ✓ / Lc 90.7 | 4.78 ✓ / Lc -35.5 | 9.64 ✓ / Lc 90.7 | 5.03 ✓ / Lc -36.1 |
-| `color-dataviz-cat-6` | `color-bg-surface` | UI ≥ 3 | 5.11 ✓ / Lc 73.4 | 6.88 ✓ / Lc -50.1 | 5.11 ✓ / Lc 73.4 | 7.25 ✓ / Lc -50.6 |
-| `color-dataviz-cat-7` | `color-bg-surface` | UI ≥ 3 | 3.83 ✓ / Lc 65 | 10.49 ✓ / Lc -70.8 | 3.83 ✓ / Lc 65 | 11.05 ✓ / Lc -71.3 |
-| `color-dataviz-cat-8` | `color-bg-surface` | UI ≥ 3 | 4.20 ✓ / Lc 67.7 | 4.78 ✓ / Lc -35.5 | 4.20 ✓ / Lc 67.7 | 5.04 ✓ / Lc -36 |
-| `color-dataviz-div-1` | `color-bg-surface` | UI ≥ 3 | 7.29 ✓ / Lc 83.7 | 9.78 ✓ / Lc -67 | 7.29 ✓ / Lc 83.7 | 10.31 ✓ / Lc -67.5 |
-| `color-dataviz-div-7` | `color-bg-surface` | UI ≥ 3 | 4.97 ✓ / Lc 73 | 10.13 ✓ / Lc -69 | 4.97 ✓ / Lc 73 | 10.68 ✓ / Lc -69.5 |
-| `color-text-disabled` | `color-bg-surface` | disabled (exempt) | 2.62 / Lc 50.5 | 2.65 / Lc -17.4 | 4.65 / Lc 71.5 | 4.80 / Lc -34.2 |
-| `color-action-disabled-text` | `color-action-disabled-bg` | disabled (exempt) | 2.34 / Lc 43 | 2.49 / Lc -16.8 | 4.65 / Lc 71.5 | 4.80 / Lc -34.2 |
-| `color-action-disabled-border` | `color-bg-surface` | disabled (exempt) | 1.38 / Lc 18.5 | 1.41 / Lc 0 | 4.65 / Lc 71.5 | 4.80 / Lc -34.2 |
-| `color-action-primary-text` | `color-action-primary-bg` | text ≥ 4.5 (HC ≥ 7) | 6.73 ✓ / Lc -86.5 | 8.48 ✓ / Lc 59.3 | 13.05 ✓ / Lc -100.9 | 15.80 ✓ / Lc 93 |
-| `color-action-primary-text` | `color-action-primary-bg-hover` | text ≥ 4.5 (HC ≥ 7) | 7.98 ✓ / Lc -90.7 | 10.05 ✓ / Lc 67.4 | 16.36 ✓ / Lc -104.3 | 9.85 ✓ / Lc 66.3 |
-| `color-action-primary-text` | `color-action-primary-bg-active` | text ≥ 4.5 (HC ≥ 7) | 13.05 ✓ / Lc -100.9 | 10.91 ✓ / Lc 71.6 | 16.36 ✓ / Lc -104.3 | 9.85 ✓ / Lc 66.3 |
-| `color-feedback-success-border` | `color-feedback-success-bg` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.91 ✓ / Lc 34.6 | 1.91 ✓ / Lc -11.8 | 12.94 ✓ / Lc 97.6 | 10.95 ✓ / Lc -70.9 |
-| `color-feedback-success-border` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 2.03 ✓ / Lc 38.9 | 2.27 ✓ / Lc -14 | 12.94 ✓ / Lc 97.6 | 10.95 ✓ / Lc -70.9 |
-| `color-feedback-warning-border` | `color-feedback-warning-bg` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 2.04 ✓ / Lc 37.4 | 1.83 ✓ / Lc -10.5 | 13.54 ✓ / Lc 98.6 | 10.31 ✓ / Lc -67.6 |
-| `color-feedback-warning-border` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 2.19 ✓ / Lc 42.4 | 2.13 ✓ / Lc -12.4 | 13.54 ✓ / Lc 98.6 | 10.31 ✓ / Lc -67.6 |
-| `color-feedback-danger-border` | `color-feedback-danger-bg` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 2.10 ✓ / Lc 38.7 | 1.81 ✓ / Lc -10.3 | 13.91 ✓ / Lc 98.4 | 10.12 ✓ / Lc -66.7 |
-| `color-feedback-danger-border` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 2.26 ✓ / Lc 43.7 | 2.08 ✓ / Lc -12.1 | 13.91 ✓ / Lc 98.4 | 10.12 ✓ / Lc -66.7 |
-| `color-feedback-info-border` | `color-feedback-info-bg` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.99 ✓ / Lc 36.4 | 1.87 ✓ / Lc -11 | 13.31 ✓ / Lc 98.1 | 10.59 ✓ / Lc -69 |
-| `color-feedback-info-border` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 2.12 ✓ / Lc 40.9 | 2.19 ✓ / Lc -13 | 13.31 ✓ / Lc 98.1 | 10.59 ✓ / Lc -69 |
-| `color-accent-subtle-border` | `color-accent-subtle` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.42 ✓ / Lc 18.4 | 1.90 ✓ / Lc -11.4 | 12.94 ✓ / Lc 97.3 | 12.74 ✓ / Lc -91.2 |
-| `color-accent-subtle-border` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.65 ✓ / Lc 28.2 | 2.23 ✓ / Lc -13.4 | 13.05 ✓ / Lc 97.8 | 15.80 ✓ / Lc -93.8 |
-| `color-border-default` | `color-bg-canvas` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.32 ✓ / Lc 15.4 | 1.49 ✓ / Lc 0 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-subtle` | `color-bg-canvas` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.22 ✓ / Lc 10.3 | 1.31 ✓ / Lc 0 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-default` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.38 ✓ / Lc 18.5 | 1.41 ✓ / Lc 0 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-subtle` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.27 ✓ / Lc 13.4 | 1.25 ✓ / Lc 0 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-border-overlay` | `color-bg-overlay` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.38 ✓ / Lc 18.5 | 1.24 ✓ / Lc 0 | 16.36 ✓ / Lc 102.1 | 15.71 ✓ / Lc -93.3 |
-| `color-dataviz-grid` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.27 ✓ / Lc 13.4 | 1.25 ✓ / Lc 0 | 2.62 ✓ / Lc 50.5 | 2.79 ✓ / Lc -17.9 |
+| `color-text-primary` | `color-bg-canvas` | text ≥ 4.5 (HC ≥ 7) | 15.64 ✓ | 15.71 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-primary` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 16.36 ✓ | 14.91 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-primary` | `color-bg-surface-raised` | text ≥ 4.5 (HC ≥ 7) | 16.36 ✓ | 14.05 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-primary` | `color-bg-surface-sunken` | text ≥ 4.5 (HC ≥ 7) | 14.63 ✓ | 15.71 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-primary` | `color-bg-overlay` | text ≥ 4.5 (HC ≥ 7) | 16.36 ✓ | 13.07 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-secondary` | `color-bg-canvas` | text ≥ 4.5 (HC ≥ 7) | 6.81 ✓ | 9.85 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-secondary` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 7.12 ✓ | 9.35 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-secondary` | `color-bg-surface-raised` | text ≥ 4.5 (HC ≥ 7) | 7.12 ✓ | 8.81 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-secondary` | `color-bg-surface-sunken` | text ≥ 4.5 (HC ≥ 7) | 6.37 ✓ | 9.85 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-secondary` | `color-bg-overlay` | text ≥ 4.5 (HC ≥ 7) | 7.12 ✓ | 8.20 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-muted` | `color-bg-canvas` | text ≥ 4.5 (HC ≥ 7) | 5.49 ✓ | 6.09 ✓ | 7.12 ✓ | 9.85 ✓ |
+| `color-text-muted` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 5.74 ✓ | 5.78 ✓ | 7.12 ✓ | 9.85 ✓ |
+| `color-text-muted` | `color-bg-surface-raised` | text ≥ 4.5 (HC ≥ 7) | 5.74 ✓ | 5.44 ✓ | 7.12 ✓ | 9.85 ✓ |
+| `color-text-muted` | `color-bg-surface-sunken` | text ≥ 4.5 (HC ≥ 7) | 5.14 ✓ | 6.09 ✓ | 7.12 ✓ | 9.85 ✓ |
+| `color-text-muted` | `color-bg-overlay` | text ≥ 4.5 (HC ≥ 7) | 5.74 ✓ | 5.07 ✓ | 7.12 ✓ | 9.85 ✓ |
+| `color-text-link` | `color-bg-canvas` | text ≥ 4.5 (HC ≥ 7) | 8.33 ✓ | 10.91 ✓ | 13.05 ✓ | 15.80 ✓ |
+| `color-text-link` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 8.71 ✓ | 10.36 ✓ | 13.05 ✓ | 15.80 ✓ |
+| `color-text-link` | `color-bg-surface-raised` | text ≥ 4.5 (HC ≥ 7) | 8.71 ✓ | 9.75 ✓ | 13.05 ✓ | 15.80 ✓ |
+| `color-text-link` | `color-bg-surface-sunken` | text ≥ 4.5 (HC ≥ 7) | 7.79 ✓ | 10.91 ✓ | 13.05 ✓ | 15.80 ✓ |
+| `color-text-link` | `color-bg-overlay` | text ≥ 4.5 (HC ≥ 7) | 8.71 ✓ | 9.08 ✓ | 13.05 ✓ | 15.80 ✓ |
+| `color-text-link-hover` | `color-bg-canvas` | text ≥ 4.5 (HC ≥ 7) | 12.48 ✓ | 15.80 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-link-hover` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 13.05 ✓ | 15.00 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-link-hover` | `color-bg-surface-raised` | text ≥ 4.5 (HC ≥ 7) | 13.05 ✓ | 14.13 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-link-hover` | `color-bg-surface-sunken` | text ≥ 4.5 (HC ≥ 7) | 11.67 ✓ | 15.80 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-link-hover` | `color-bg-overlay` | text ≥ 4.5 (HC ≥ 7) | 13.05 ✓ | 13.15 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-primary` | `color-bg-hover` | text ≥ 4.5 (HC ≥ 7) | 13.85 ✓ | 13.07 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-secondary` | `color-bg-hover` | text ≥ 4.5 (HC ≥ 7) | 6.03 ✓ | 8.20 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-muted` | `color-bg-hover` | text ≥ 4.5 (HC ≥ 7) | 4.86 ✓ | 5.07 ✓ | 7.12 ✓ | 9.85 ✓ |
+| `color-text-primary` | `color-bg-selected` | text ≥ 4.5 (HC ≥ 7) | 14.13 ✓ | 12.66 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-secondary` | `color-bg-selected` | text ≥ 4.5 (HC ≥ 7) | 6.15 ✓ | 7.94 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-muted` | `color-bg-selected` | text ≥ 4.5 (HC ≥ 7) | 4.96 ✓ | 4.91 ✓ | 7.12 ✓ | 9.85 ✓ |
+| `color-text-primary` | `color-accent-subtle` | text ≥ 4.5 (HC ≥ 7) | 14.13 ✓ | 12.66 ✓ | 16.22 ✓ | 12.66 ✓ |
+| `color-text-secondary` | `color-accent-subtle` | text ≥ 4.5 (HC ≥ 7) | 6.15 ✓ | 7.94 ✓ | 16.22 ✓ | 12.66 ✓ |
+| `color-text-muted` | `color-accent-subtle` | text ≥ 4.5 (HC ≥ 7) | 4.96 ✓ | 4.91 ✓ | 7.06 ✓ | 7.94 ✓ |
+| `color-text-primary` | `color-bg-active` | text ≥ 4.5 (HC ≥ 7) | 12.85 ✓ | 11.96 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-secondary` | `color-bg-active` | text ≥ 4.5 (HC ≥ 7) | 5.59 ✓ | 7.50 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-muted` | `color-bg-active` | text ≥ 4.5 (HC ≥ 7) | 4.51 ✓ | 4.64 ✓ | 7.12 ✓ | 9.85 ✓ |
+| `color-text-inverse` | `color-bg-inverse` | text ≥ 4.5 (HC ≥ 7) | 16.36 ✓ | 15.71 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-tooltip-text` | `color-tooltip-bg` | text ≥ 4.5 (HC ≥ 7) | 16.36 ✓ | 15.71 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-inverse` | `color-bg-inverse` | UI ≥ 3 | 16.36 ✓ | 15.71 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-on-accent` | `color-action-primary-bg` | text ≥ 4.5 (HC ≥ 7) | 6.73 ✓ | 8.48 ✓ | 13.05 ✓ | 15.80 ✓ |
+| `color-action-destructive-text` | `color-action-destructive-bg` | text ≥ 4.5 (HC ≥ 7) | 5.27 ✓ | 6.72 ✓ | 13.91 ✓ | 15.56 ✓ |
+| `color-action-secondary-text` | `color-action-secondary-bg` | text ≥ 4.5 (HC ≥ 7) | 16.36 ✓ | 14.05 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-text-on-accent` | `color-action-primary-bg-hover` | text ≥ 4.5 (HC ≥ 7) | 7.98 ✓ | 10.05 ✓ | 16.36 ✓ | 9.85 ✓ |
+| `color-action-destructive-text` | `color-action-destructive-bg-hover` | text ≥ 4.5 (HC ≥ 7) | 6.51 ✓ | 8.13 ✓ | 16.36 ✓ | 9.85 ✓ |
+| `color-action-secondary-text` | `color-action-secondary-bg-hover` | text ≥ 4.5 (HC ≥ 7) | 13.85 ✓ | 13.07 ✓ | 14.63 ✓ | 14.05 ✓ |
+| `color-text-on-accent` | `color-action-primary-bg-active` | text ≥ 4.5 (HC ≥ 7) | 13.05 ✓ | 10.91 ✓ | 16.36 ✓ | 9.85 ✓ |
+| `color-action-destructive-text` | `color-action-destructive-bg-active` | text ≥ 4.5 (HC ≥ 7) | 13.91 ✓ | 10.12 ✓ | 16.36 ✓ | 9.85 ✓ |
+| `color-action-secondary-text` | `color-action-secondary-bg-active` | text ≥ 4.5 (HC ≥ 7) | 12.85 ✓ | 11.96 ✓ | 13.85 ✓ | 13.07 ✓ |
+| `color-action-ghost-text` | `color-action-ghost-bg` | text ≥ 4.5 (HC ≥ 7) | 15.64 ✓ | 15.71 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-action-ghost-text` | `color-action-ghost-bg-hover` | text ≥ 4.5 (HC ≥ 7) | 13.85 ✓ | 13.07 ✓ | 14.63 ✓ | 14.05 ✓ |
+| `color-action-ghost-text` | `color-action-ghost-bg-active` | text ≥ 4.5 (HC ≥ 7) | 12.85 ✓ | 11.96 ✓ | 13.85 ✓ | 13.07 ✓ |
+| `color-action-secondary-border` | `color-bg-surface` | UI ≥ 3 | 4.65 ✓ | 4.55 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-feedback-success-text` | `color-feedback-success-bg` | text ≥ 4.5 (HC ≥ 7) | 5.91 ✓ | 8.72 ✓ | 12.94 ✓ | 16.00 ✓ |
+| `color-feedback-success-text` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 6.29 ✓ | 10.40 ✓ | 12.94 ✓ | 16.00 ✓ |
+| `color-feedback-success-icon` | `color-feedback-success-bg` | UI ≥ 3 | 4.26 ✓ | 5.99 ✓ | 12.94 ✓ | 10.95 ✓ |
+| `color-feedback-success-icon` | `color-bg-surface` | UI ≥ 3 | 4.53 ✓ | 7.14 ✓ | 12.94 ✓ | 10.95 ✓ |
+| `color-feedback-warning-text` | `color-feedback-warning-bg` | text ≥ 4.5 (HC ≥ 7) | 12.59 ✓ | 8.43 ✓ | 13.54 ✓ | 15.57 ✓ |
+| `color-feedback-warning-text` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 13.54 ✓ | 9.79 ✓ | 13.54 ✓ | 15.57 ✓ |
+| `color-feedback-warning-icon` | `color-feedback-warning-bg` | UI ≥ 3 | 6.35 ✓ | 5.65 ✓ | 13.54 ✓ | 10.31 ✓ |
+| `color-feedback-warning-icon` | `color-bg-surface` | UI ≥ 3 | 6.83 ✓ | 6.56 ✓ | 13.54 ✓ | 10.31 ✓ |
+| `color-feedback-danger-text` | `color-feedback-danger-bg` | text ≥ 4.5 (HC ≥ 7) | 6.75 ✓ | 8.35 ✓ | 13.91 ✓ | 15.56 ✓ |
+| `color-feedback-danger-text` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 7.27 ✓ | 9.61 ✓ | 13.91 ✓ | 15.56 ✓ |
+| `color-feedback-danger-icon` | `color-feedback-danger-bg` | UI ≥ 3 | 4.90 ✓ | 5.55 ✓ | 13.91 ✓ | 10.12 ✓ |
+| `color-feedback-danger-icon` | `color-bg-surface` | UI ≥ 3 | 5.27 ✓ | 6.38 ✓ | 13.91 ✓ | 10.12 ✓ |
+| `color-feedback-info-text` | `color-feedback-info-bg` | text ≥ 4.5 (HC ≥ 7) | 6.24 ✓ | 8.57 ✓ | 13.31 ✓ | 15.78 ✓ |
+| `color-feedback-info-text` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 6.67 ✓ | 10.05 ✓ | 13.31 ✓ | 15.78 ✓ |
+| `color-feedback-info-icon` | `color-feedback-info-bg` | UI ≥ 3 | 4.53 ✓ | 5.78 ✓ | 13.31 ✓ | 10.59 ✓ |
+| `color-feedback-info-icon` | `color-bg-surface` | UI ≥ 3 | 4.83 ✓ | 6.78 ✓ | 13.31 ✓ | 10.59 ✓ |
+| `color-border-strong` | `color-bg-canvas` | UI ≥ 3 | 4.45 ✓ | 4.80 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-control-hover` | `color-bg-canvas` | UI ≥ 3 | 6.81 ✓ | 6.09 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-focus` | `color-bg-canvas` | UI ≥ 3 | 6.43 ✓ | 10.05 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-selected` | `color-bg-canvas` | UI ≥ 3 | 6.43 ✓ | 8.48 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-strong` | `color-bg-surface` | UI ≥ 3 | 4.65 ✓ | 4.55 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-control-hover` | `color-bg-surface` | UI ≥ 3 | 7.12 ✓ | 5.78 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-focus` | `color-bg-surface` | UI ≥ 3 | 6.73 ✓ | 9.54 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-selected` | `color-bg-surface` | UI ≥ 3 | 6.73 ✓ | 8.04 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-strong` | `color-bg-surface-sunken` | UI ≥ 3 | 4.16 ✓ | 4.80 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-control-hover` | `color-bg-surface-sunken` | UI ≥ 3 | 6.37 ✓ | 6.09 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-focus` | `color-bg-surface-sunken` | UI ≥ 3 | 6.02 ✓ | 10.05 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-selected` | `color-bg-surface-sunken` | UI ≥ 3 | 6.02 ✓ | 8.48 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-strong` | `color-bg-overlay` | UI ≥ 3 | 4.65 ✓ | 3.99 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-control-hover` | `color-bg-overlay` | UI ≥ 3 | 7.12 ✓ | 5.07 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-focus` | `color-bg-overlay` | UI ≥ 3 | 6.73 ✓ | 8.36 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-selected` | `color-bg-overlay` | UI ≥ 3 | 6.73 ✓ | 7.05 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-focus-ring` | `color-focus-ring-inner` | UI ≥ 3 | 6.73 ✓ | 9.54 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-signature-text` | `color-bg-surface` | large ≥ 3 (HC ≥ 7) | 5.94 ✓ | 11.77 ✓ | 11.57 ✓ | 15.96 ✓ |
+| `color-signature-text` | `color-bg-canvas` | large ≥ 3 (HC ≥ 7) | 5.68 ✓ | 12.40 ✓ | 11.57 ✓ | 15.96 ✓ |
+| `color-signature-on-fill` | `color-signature-fill` | text ≥ 4.5 (HC ≥ 7) | 8.36 ✓ | 10.15 ✓ | 8.36 ✓ | 10.15 ✓ |
+| `color-text-primary` | `color-highlight` | text ≥ 4.5 (HC ≥ 7) | 13.39 ✓ | 10.34 ✓ | 12.38 ✓ | 10.34 ✓ |
+| `color-text-primary` | `color-selection` | text ≥ 4.5 (HC ≥ 7) | 11.71 ✓ | 8.67 ✓ | 13.00 ✓ | 11.50 ✓ |
+| `color-dataviz-label` | `color-bg-surface` | text ≥ 4.5 (HC ≥ 7) | 5.74 ✓ | 5.78 ✓ | 7.12 ✓ | 9.85 ✓ |
+| `color-dataviz-axis` | `color-bg-surface` | UI ≥ 3 | 4.65 ✓ | 4.55 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-dataviz-cat-1` | `color-bg-surface` | UI ≥ 3 | 5.68 ✓ | 7.49 ✓ | 5.68 ✓ | 7.89 ✓ |
+| `color-dataviz-cat-2` | `color-bg-surface` | UI ≥ 3 | 3.14 ✓ | 10.34 ✓ | 3.14 ✓ | 10.90 ✓ |
+| `color-dataviz-cat-3` | `color-bg-surface` | UI ≥ 3 | 3.86 ✓ | 10.48 ✓ | 3.86 ✓ | 11.04 ✓ |
+| `color-dataviz-cat-4` | `color-bg-surface` | UI ≥ 3 | 9.29 ✓ | 4.71 ✓ | 9.29 ✓ | 4.97 ✓ |
+| `color-dataviz-cat-5` | `color-bg-surface` | UI ≥ 3 | 9.64 ✓ | 4.78 ✓ | 9.64 ✓ | 5.03 ✓ |
+| `color-dataviz-cat-6` | `color-bg-surface` | UI ≥ 3 | 5.11 ✓ | 6.88 ✓ | 5.11 ✓ | 7.25 ✓ |
+| `color-dataviz-cat-7` | `color-bg-surface` | UI ≥ 3 | 3.83 ✓ | 10.49 ✓ | 3.83 ✓ | 11.05 ✓ |
+| `color-dataviz-cat-8` | `color-bg-surface` | UI ≥ 3 | 4.20 ✓ | 4.78 ✓ | 4.20 ✓ | 5.04 ✓ |
+| `color-dataviz-div-1` | `color-bg-surface` | UI ≥ 3 | 7.29 ✓ | 9.78 ✓ | 7.29 ✓ | 10.31 ✓ |
+| `color-dataviz-div-7` | `color-bg-surface` | UI ≥ 3 | 4.97 ✓ | 10.13 ✓ | 4.97 ✓ | 10.68 ✓ |
+| `color-text-disabled` | `color-bg-surface` | disabled (exempt) | 2.62 | 2.65 | 4.65 | 4.80 |
+| `color-action-disabled-text` | `color-action-disabled-bg` | disabled (exempt) | 2.34 | 2.49 | 4.65 | 4.80 |
+| `color-action-disabled-border` | `color-bg-surface` | disabled (exempt) | 1.38 | 1.41 | 4.65 | 4.80 |
+| `color-action-primary-text` | `color-action-primary-bg` | text ≥ 4.5 (HC ≥ 7) | 6.73 ✓ | 8.48 ✓ | 13.05 ✓ | 15.80 ✓ |
+| `color-action-primary-text` | `color-action-primary-bg-hover` | text ≥ 4.5 (HC ≥ 7) | 7.98 ✓ | 10.05 ✓ | 16.36 ✓ | 9.85 ✓ |
+| `color-action-primary-text` | `color-action-primary-bg-active` | text ≥ 4.5 (HC ≥ 7) | 13.05 ✓ | 10.91 ✓ | 16.36 ✓ | 9.85 ✓ |
+| `color-feedback-success-border` | `color-feedback-success-bg` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.91 ✓ | 1.91 ✓ | 12.94 ✓ | 10.95 ✓ |
+| `color-feedback-success-border` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 2.03 ✓ | 2.27 ✓ | 12.94 ✓ | 10.95 ✓ |
+| `color-feedback-warning-border` | `color-feedback-warning-bg` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 2.04 ✓ | 1.83 ✓ | 13.54 ✓ | 10.31 ✓ |
+| `color-feedback-warning-border` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 2.19 ✓ | 2.13 ✓ | 13.54 ✓ | 10.31 ✓ |
+| `color-feedback-danger-border` | `color-feedback-danger-bg` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 2.10 ✓ | 1.81 ✓ | 13.91 ✓ | 10.12 ✓ |
+| `color-feedback-danger-border` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 2.26 ✓ | 2.08 ✓ | 13.91 ✓ | 10.12 ✓ |
+| `color-feedback-info-border` | `color-feedback-info-bg` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.99 ✓ | 1.87 ✓ | 13.31 ✓ | 10.59 ✓ |
+| `color-feedback-info-border` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 2.12 ✓ | 2.19 ✓ | 13.31 ✓ | 10.59 ✓ |
+| `color-accent-subtle-border` | `color-accent-subtle` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.42 ✓ | 1.90 ✓ | 12.94 ✓ | 12.74 ✓ |
+| `color-accent-subtle-border` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.65 ✓ | 2.23 ✓ | 13.05 ✓ | 15.80 ✓ |
+| `color-border-default` | `color-bg-canvas` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.32 ✓ | 1.49 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-subtle` | `color-bg-canvas` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.22 ✓ | 1.31 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-default` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.38 ✓ | 1.41 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-subtle` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.27 ✓ | 1.25 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-border-overlay` | `color-bg-overlay` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.38 ✓ | 1.24 ✓ | 16.36 ✓ | 15.71 ✓ |
+| `color-dataviz-grid` | `color-bg-surface` | separator ≥ 1.2 (AK Default floor, ASSUMPTION) | 1.27 ✓ | 1.25 ✓ | 2.62 ✓ | 2.79 ✓ |
 
 **Coverage.** Every `color-*` role is in the table above or exempt with a reason; the build fails on a role that is neither (content round 2, Codex P1-01). A pair of an exempt role may still be shown in the table; its ratio is then information, not a gate. Exempt roles:
 

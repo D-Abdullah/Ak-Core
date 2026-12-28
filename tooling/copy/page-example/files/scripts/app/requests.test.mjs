@@ -252,6 +252,61 @@ test('the skip link moves the focus and keeps the address and the state of the p
   assert.equal(await page.evaluate(() => document.activeElement?.id), 'requests-main');
 });
 
+test('without invoker commands the phone menu is still modal, and closing it returns the focus', async (t) => {
+  const { page, errors } = await visit(t, { width: 390 });
+  await ready(page);
+  // The page as an older browser sees it: no commandForElement, and the command attributes do nothing.
+  await page.evaluate(() => {
+    delete HTMLButtonElement.prototype.commandForElement;
+    for (const button of document.querySelectorAll('[commandfor]')) {
+      button.removeAttribute('commandfor');
+      button.removeAttribute('command');
+    }
+  });
+  const menu = page.getByRole('button', { name: 'Menu', exact: true });
+  const drawer = page.locator('#requests-menu');
+  const close = drawer.getByRole('button', { name: 'Close menu' });
+  const search = page.getByRole('searchbox');
+  /** Whether the page behind the menu can take the focus. */
+  const reachable = () =>
+    search.evaluate((field) => {
+      const had = document.activeElement;
+      field.focus();
+      const got = document.activeElement === field;
+      had.focus();
+      return got;
+    });
+
+  await menu.click();
+  assert.equal(await drawer.evaluate((dialog) => dialog.matches(':modal')), true, 'the menu is modal');
+  assert.equal(await close.evaluate((button) => button === document.activeElement), true);
+  assert.equal(await reachable(), false);
+  for (let i = 0; i < 12; i += 1) {
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => !!document.activeElement.closest('main')), false, `Tab ${i + 1}`);
+  }
+
+  const ways = {
+    'the close button': () => close.click(),
+    Escape: () => page.keyboard.press('Escape'),
+    'a tap beside the panel': () => page.mouse.click(382, 450),
+  };
+  for (const [way, shut] of Object.entries(ways)) {
+    if (!(await drawer.isVisible())) await menu.click();
+    await shut();
+    await settles(() => drawer.isVisible(), false, way);
+    await settles(() => focused(page), 'Menu', way);
+    assert.equal(await reachable(), true, way);
+  }
+
+  // A wide window has no menu button, so the menu must not stay open and hold the page.
+  await menu.click();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await settles(() => drawer.isVisible(), false);
+  assert.equal(await reachable(), true);
+  assert.deepEqual(errors, []);
+});
+
 test('no sideways scroll on narrow screens, in either language and in every state', async (t) => {
   for (const language of ['ar', 'en']) {
     for (const query of ['', '?mock=empty', '?mock=error']) {

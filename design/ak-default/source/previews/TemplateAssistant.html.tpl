@@ -30,6 +30,13 @@ document.querySelectorAll('[data-ak-component="TemplateAssistant"]').forEach(fun
   var log = $('[data-log]'), form = $('form'), field = $('textarea'), stop = $('[data-stop]'), send = $('[data-send]'), said = $('[data-said]');
   var writing = $('[data-writing]'), pattern = writing.cloneNode(true), timer = 0;
   function busy(on) { stop.hidden = !on; send.hidden = on; }
+  // On a phone the message box stays at the lower edge of the screen, so a message or a link under it is scrolled up into sight.
+  function reveal(element) {
+    if (getComputedStyle(form).position !== 'sticky') return;
+    element.style.scrollMarginBlockEnd = form.offsetHeight + 8 + 'px'; // the 8 px leave room for the focus ring
+    element.scrollIntoView({ block: 'nearest' });
+  }
+  log.addEventListener('focusin', function (e) { reveal(e.target); });
   function finish(message) {
     message.removeAttribute('aria-busy');
     var dots = message.querySelector('.ak-typing');
@@ -44,7 +51,7 @@ document.querySelectorAll('[data-ak-component="TemplateAssistant"]').forEach(fun
   function answer(message, question) {
     var found = Array.prototype.find.call(page.querySelectorAll('[data-reply]'), function (t) { return t.dataset.reply === question; });
     fill(message, found || $('[data-reply-other]'));
-    finish(message); writing = null; busy(false); said.textContent = said.dataset.retried;
+    finish(message); writing = null; busy(false); said.textContent = said.dataset.retried; reveal(message);
   }
   stop.addEventListener('click', function () {
     clearTimeout(timer);
@@ -65,7 +72,7 @@ document.querySelectorAll('[data-ak-component="TemplateAssistant"]').forEach(fun
     writing = pattern.cloneNode(true);
     log.append(question, writing);
     var reply = writing;
-    field.value = ''; said.textContent = ''; busy(true); stop.focus();
+    field.value = ''; said.textContent = ''; busy(true); stop.focus(); reveal(reply);
     timer = setTimeout(function () { var had = document.activeElement === stop; answer(reply, text); if (had) field.focus(); }, 1500);
   });
   field.addEventListener('keydown', function (e) {

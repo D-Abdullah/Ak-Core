@@ -61,8 +61,8 @@ Dates are those recorded in this file and in `governance/qa-report.md`; 0.11.1�
 | Reference implementations for core controls (`platforms/`: Angular 22.3.2 strictTemplates, Expo SDK 58.1.1 strict TS), hover/pressed contrast in the runner, sort-target fix, Expo theme keyed by mode, Arabic font families and border widths in the Expo theme, `.ak-scrim` | IMPLEMENTED in 0.15.0; independent rounds 8 and 9 with fixes (§12); scorecard 88/100 with the agents' round-9 ratings (lower rating where they differed), 3 above the DS-47 bar; round-9 fixes author-verified; **APPROVED by the owner 2026-12-05** (supersedes the pending 0.11.1–0.14.0 approvals) |
 | Release 1.0.0: first stable public version; 0.15.0 plus the AK-PREP repository changes (PREP-07) and the D-10 fixes of rounds 0–5 (round 0: clean-environment QA; D-10 round-N review fixes, N = 1–5, answer review round N) (component CSS, tokens, QA runner, build gates, platform kits, some cards; see the changelog) | **APPROVED by the owner 2026-12-14** (PD-016: release bar "no critical or high finding open, lower ones recorded as known issues"); released 2026-12-14 |
 | Release 1.0.1: closes the known issues K-01, K-02, K-04 and K-06 of 1.0.0 (QA runner roles, copy gate, "reserve", card review), K-07 with the full gate of this version, not K-08, and answers the audit rounds 1 to 3 of 1.0.1; no token, class or attribute is removed or renamed (one QA rule has a new name, see *Deprecations*), some behaviours change (see `governance/migration.md`); no authored design value changes (the exported dark DTCG `elevation.1` to `elevation.5` are corrected; the reference kits gain optional API) | APPROVED by the owner 2026-12-22 (PD-131) |
-| Release {{VERSION}}: AK Default 2.0, a major version: shipped fonts, motion levels, client themes, visitor preferences, chart adapter, illustrations, email files, new components and page templates, stricter gates; what a product changes is in `governance/migration.md` (1.0.1 → 2.0.0). Not released yet | {{RELEASE_STATUS}} |
-| Screen-reader passes (VoiceOver, TalkBack, NVDA), real devices, native-speaker Arabic review, production Angular/Expo libraries in AK-Core, Codex audit | PLANNED (need people, devices or AK-Core) |
+| Release {{VERSION}}: AK Default 2.0, a major version: shipped fonts, motion levels, client themes, visitor preferences, chart adapter, illustrations, email files, new components and page templates, stricter gates; what a product changes is in `governance/migration.md` (1.0.1 → 2.0.0) | {{RELEASE_STATUS}} |
+| Screen-reader passes (VoiceOver, TalkBack, NVDA; no release condition any more, PD-183), device tests beyond the owner's phone test of 2.0.0, native-speaker Arabic review, production Angular/Expo libraries in AK-Core, Codex audit | PLANNED (need people, devices or AK-Core) |
 
 ## How AK-Core consumes this system
 
@@ -78,13 +78,13 @@ Dates are those recorded in this file and in `governance/qa-report.md`; 0.11.1�
 
 - Change values only in `source/model.ts`; run `node source/build.ts`; commit generated files with the source change in one change.
 - New semantic or component token: name it by role, add a usage note (when / when not), add its contrast pairs to `source/checks.ts`.
-- A rename or removal needs a deprecation entry below and keeps the old name for one minor version. Exception: the 1.0.0 rows below (see *Deprecations*).
+- A rename or removal needs a deprecation entry below. The old name stays as an alias for at least one minor version and is removed only in a major version. Exception: the 1.0.0 rows below (see *Deprecations*).
 - Never lower a contrast requirement or the CVD gate to make a build pass.
 - Last step of a change, for the maintainer who commits it (a reviewer or an audit changes nothing): stage the files, run `tooling/validators/ds-checksums.sh` from the repository root and commit `SHA256SUMS` with them. `--check` compares without writing.
 
 ## Versioning
 
-Semantic versioning on the whole system. `MAJOR` = a semantic or component token renamed or removed, or a component API break. `MINOR` = new tokens, components or variants. `PATCH` = value tuning that keeps every check passing. A deprecated token stays for one minor version with `$deprecated` (DTCG) and its replacement in its usage note.
+Semantic versioning on the whole system. `MAJOR` = a semantic or component token removed, or renamed without an alias, a brand-layer slot removed or narrowed, or a component API break. `MINOR` = new tokens, components or variants, or a rename that keeps the old name as an alias. `PATCH` = value tuning that keeps every check passing. A deprecated token stays for at least one minor version, until the next major version, with `$deprecated` (DTCG) and its replacement in its usage note.
 
 ## Deprecations
 
@@ -101,13 +101,13 @@ Semantic versioning on the whole system. `MAJOR` = a semantic or component token
 | Card `TemplateBookingFlow` | `TemplateFlow` | Template names describe the layout; samples are domain-free (1.0.0 content pass, CONFLICT-PREP-023) | renamed in 1.0.0 without an alias |
 | Card `TemplateBookingStates` | `TemplateFlowStates` | as above | renamed in 1.0.0 without an alias |
 | Card `TemplateVenueDetail` | `TemplateDetail` | as above | renamed in 1.0.0 without an alias |
-| CSS `.ak-hero__lead`, `.ak-hero__proof`, `.ak-hero__media` | `.ak-hero__copy`, `.ak-hero__scene` | The Hero is new in 2.0 | removed in 2.0.0 without an alias (not released yet): a one-time exception to the rule below for these three classes only, allowed by the owner (PD-177) |
+| CSS `.ak-hero__lead`, `.ak-hero__proof`, `.ak-hero__media` | `.ak-hero__copy`, `.ak-hero__scene` | The Hero is new in 2.0 | removed in 2.0.0 without an alias: a one-time exception to the rule below for these three classes only, allowed by the owner (PD-177) |
 
-Exception to the one-minor-version rule (orchestrator decision; owner may revisit): 1.0.0 is a major release and the first stable public version, so the 1.0.0 rows above were removed or renamed without an alias. Each row names its replacement; `governance/migration.md` (0.15.0 → 1.0.0) gives the action. From 1.0.0 on, the rule applies, with two one-time exceptions that the owner allowed: in 1.0.1 the QA rule `target-overlap`, a tool name and not a design API (2026-12-22, PD-040), and in 2.0.0 the three Hero classes `.ak-hero__lead`, `.ak-hero__proof` and `.ak-hero__media` (2026-12-26, PD-177). No other name is covered.
+Exception to the deprecation rule, which keeps an old name as an alias for at least one minor version and removes it only in a major version (orchestrator decision; owner may revisit): 1.0.0 is a major release and the first stable public version, so the 1.0.0 rows above were removed or renamed without an alias. Each row names its replacement; `governance/migration.md` (0.15.0 → 1.0.0) gives the action. From 1.0.0 on, the rule applies, with two one-time exceptions that the owner allowed: in 1.0.1 the QA rule `target-overlap`, a tool name and not a design API (2026-12-22, PD-040), and in 2.0.0 the three Hero classes `.ak-hero__lead`, `.ak-hero__proof` and `.ak-hero__media` (2026-12-26, PD-177). No other name is covered.
 
 ## Changelog
 
-- **{{VERSION}}** ({{RELEASE_STATUS}}) — AK Default 2.0, a major version, started on 2026-12-25 (CR-046, PD-148 to PD-155). Not released yet: 1.0.1 is the last release. No token is removed or renamed; three classes of the old Hero are removed (see *Deprecations*). What a product has to change, and what looks or behaves differently, is in `governance/migration.md` (1.0.1 → 2.0.0).
+- **{{VERSION}}** ({{RELEASE_STATUS}}) — AK Default 2.0, a major version, started on 2026-12-25 (CR-046, PD-148 to PD-155). No token is removed or renamed; three classes of the old Hero are removed (see *Deprecations*). What a product has to change, and what looks or behaves differently, is in `governance/migration.md` (1.0.1 → 2.0.0).
   - **New.** Font files in `exports/fonts/`; three motion levels with reveals and signature moments; client themes with spacing, motion level and motif; visitor preferences; a chart adapter; illustrations; email files; new components and many page templates; four product recipes; a settings file for the facts of one project. The token values changed with the new type scale.
   - **Gates.** The build and the browser gate are stricter, and each new check has a case that fails without it (`qa/negative.test.ts`, `qa/behaviour.test.ts`).
   - **The 41 findings left open at 1.0.1** (PRB-DS-214 to 252, 254 and 255). Looked up on 2026-12-26 in `ai/PROBLEM-REGISTER.md`: 37 are fixed, 3 are closed as history of 1.0.1 (233, 247 and 252), and 1 is rejected as not reproducible (246). None is open.

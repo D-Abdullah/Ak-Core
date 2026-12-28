@@ -9,18 +9,20 @@
 .ak-field__counter { color: var(--color-text-muted); font-variant-numeric: tabular-nums; margin-inline-start: auto; }
 
 /* ── Text input, textarea, select (shared control box) ── */
-.ak-control { display: flex; align-items: center; gap: var(--density-control-gap); min-block-size: var(--density-control-height); box-sizing: border-box; /* the border is inside the control height, so fields, buttons and chips in one row line up */
+/* What stands in a field follows a larger root font size: the size of the density, plus what the root adds to the body size. That is nothing at the normal root size,
+   and never less than nothing: with a smaller root a field keeps the size of its density (iOS zooms into a field below 16px). */
+.ak-control { --ak-field-text: calc(var(--density-text-body) + max(0px, var(--font-size-body-md) - var(--density-text-body-default))); display: flex; align-items: center; gap: var(--density-control-gap); min-block-size: var(--density-control-height); box-sizing: border-box; /* the border is inside the control height, so fields, buttons and chips in one row line up */
   padding-inline: var(--density-control-padding-inline); background: var(--input-bg); color: var(--input-text);
   border: var(--border-width-control) solid var(--input-border); border-radius: var(--radius-control);
   transition: border-color var(--motion-duration-feedback) var(--easing-standard); }
 .ak-control:is(:hover, [data-ak-state="hover"]) { border-color: var(--input-border-hover); }
 .ak-control:is(:focus-within, [data-ak-state="focus"]) { border-color: var(--input-border-focus); box-shadow: 0 0 0 var(--focus-ring-offset) var(--color-focus-ring-inner), 0 0 0 calc(var(--focus-ring-offset) + var(--border-width-focus)) var(--color-focus-ring); }
-.ak-control > input, .ak-control > textarea, .ak-control > select { all: unset; flex: 1 1 var(--space-160); inline-size: 0; min-inline-size: 0; align-self: stretch; font-family: var(--font-text); font-size: var(--density-text-body); color: inherit; }
+.ak-control > input, .ak-control > textarea, .ak-control > select { all: unset; flex: 1 1 calc(var(--font-size-body-md) * 10); inline-size: 0; min-inline-size: 0; align-self: stretch; font-family: var(--font-text); font-size: var(--ak-field-text); color: inherit; }
 .ak-control > select { align-items: center; } /* the select's inner box centres the value when the control grows (touch layer) */
 .ak-control > input:focus-visible, .ak-control > textarea:focus-visible, .ak-control > select:focus-visible { box-shadow: none; outline: none; }
 .ak-control ::placeholder { color: var(--input-placeholder); opacity: var(--opacity-100); }
 .ak-control > .ak-icon { color: var(--color-text-muted); }
-.ak-control__affix { color: var(--color-text-muted); font-size: var(--density-text-body); white-space: nowrap; }
+.ak-control__affix { color: var(--color-text-muted); font-size: var(--ak-field-text, var(--density-text-body)); white-space: nowrap; }
 .ak-control[data-invalid] { border-color: var(--input-border-invalid); }
 .ak-control[data-readonly] { background: var(--color-bg-surface-sunken); border-color: var(--color-border-strong); }
 /* The native state, own or from <fieldset disabled>, looks like the marked one, here and in every rule with aria-disabled. A busy control keeps its busy look: only

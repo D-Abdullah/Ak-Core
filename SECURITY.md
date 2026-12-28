@@ -2,14 +2,15 @@
 
 ## Supported versions
 
-AK-Core has no release yet (`VERSION` is `0.0.0`), so there is no product code to support. This repository holds the
-specification, the agent setup, development tools and the AK Default design system.
+AK-Core itself has no release of product code (`VERSION` is `0.0.0`). The AK Default design system is released from
+this repository, which also holds the specification, the agent setup and development tools.
 
 | Part | Supported |
 |---|---|
 | Branch `main` | Yes |
-| AK Default 1.0.x | Yes |
-| Other branches and older AK Default versions | No |
+| AK Default 2.0.x | Yes |
+| AK Default 1.0.x and older versions | No |
+| Other branches | No |
 
 ## Report a vulnerability
 

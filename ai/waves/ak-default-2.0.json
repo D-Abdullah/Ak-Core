@@ -1407,7 +1407,7 @@
     {
       "id": "T5.8",
       "wave": 5,
-      "title": "The release commit of 2.0.0 on pull request B",
+      "title": "The release commit of 2.0.0 on the release pull request",
       "needs": ["T5.6"],
       "after": ["T5.5"],
       "owns": ["design/ak-default/qa/negative.test.ts"],

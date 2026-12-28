@@ -7,7 +7,7 @@ adapter in PREP-06 (the adapter does not exist yet; direct `codex exec` is denie
 
 Sources: `ai/prep/research/claude-code-docs-2026-12-06.md` (code.claude.com docs + CHANGELOG + local `--help`),
 `ai/prep/research/codex-docs-2026-12-06.md` (learn.chatgpt.com docs + openai/codex + local `--help`),
-`ai/prep/research/source-codex-pricing-2026-12-06.md`, `source-codex-models-2026-12-06.md`. Baseline: `TOOLING-INVENTORY.md`.
+`ai/prep/research/removed-source-pages.md` (the pricing and models pages; the saved page texts were removed on 2026-12-27). Baseline: `TOOLING-INVENTORY.md`.
 
 ## 1. Scores (0–5)
 

@@ -3,13 +3,13 @@
 All notable changes to AK-Core. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer.
 Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPROVED by the owner).
 
-## [Unreleased] — stage AK-PREP, then AK Default 2.0 (before AK0)
+## [2.0.0] — 2026-12-28 — AK Default 2.0, with stage AK-PREP (before AK0)
 
 ### Added
 
-- AK Default 2.0.0 in `design/ak-default/` (`IMPLEMENTED`; not released yet and not approved, the last released version is
-  1.0.1): new components and page templates, shipped font files, motion levels, client themes, visitor preferences, chart
-  adapter, illustrations, email files and stricter build and browser checks. What a product changes:
+- AK Default 2.0.0 in `design/ak-default/` (`APPROVED` by the owner 2026-12-27 (PD-186)): new components and page
+  templates, shipped font files, motion levels, client themes, visitor preferences, chart adapter, illustrations, email
+  files and stricter build and browser checks. What a product changes:
   `design/ak-default/governance/migration.md` (1.0.1 → 2.0.0).
 - The project copy (change requests CR-046 and CR-048): `tooling/copy/` builds, checks and rehearses one private copy of
   AK-Core for a first project, with a sample application, system patterns, a code standard and its checker, a debug kit and
@@ -41,8 +41,18 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
 
 ### Changed
 
-- `LICENSE`: all rights reserved, in place of the MIT License (owner decision of 2026-12-23; BR-07). The repository stays
-  public. What was released under MIT before stays available under MIT. The text has had no lawyer's review yet.
+- AK-Core and AK Default are now released under the MIT License, and the design system carries its own `LICENSE` file
+  ([LICENSE](LICENSE), [design/ak-default/LICENSE](design/ak-default/LICENSE)).
+  This covers the whole repository (owner decision of 2026-12-27, PD-184; change request CR-051; BR-07) and replaces the
+  restricted licence of 2026-12-23. Third-party material keeps its own licence and is listed in `NOTICE.md` in the root.
+- NotificationCentre: while the product loads the list, `aria-busy="true"` on `.ak-notices__body` keeps the rows that
+  come then from being announced.
+- MobileDrawer: in a browser without invoker commands the phone menu is modal only with the short script of the card;
+  without it the drawer is a popover and the page behind it stays reachable.
+- Charts: `buildOption` takes `view.width` and `view.textWidth(text)`. Without the first, category names are never turned;
+  without the second, the width of a name is estimated.
+- Charts: category names that are too wide are turned. A turned name longer than 12 times the text size, or than 40% of
+  the picture, ends in "…".
 - AK Default design system moved to `design/ak-default/` (source of truth, D-02); the 12 files missing from the 1.4.0
   checksum list were restored from byte-identical copies; the 1.4.0 list is kept in `design/ak-default/governance/history/`.
   Version mapping (D-08, 2026-12-08): the internal numbers 1.0.0-rc.1…1.4.0 were renumbered 0.1.0…0.15.0, so "1.4.0" above
@@ -73,8 +83,30 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
 - Change request CR-046 (plan 3.0.5): AK Default 2.0 now, ten light working rules, nine first skills, `docs/STRUCTURE.md`,
   `.scratch/` for temporary work, one live state file `ai/HANDOFF.md`.
 
+### Fixed
+
+- Accessibility and Arabic findings that were open before the release (PD-187): the range error of the sample cart is
+  spoken; a long top bar name wraps instead of being cut; Arabic emphasis shows in headings; the first load of a
+  notification list is not announced (with `aria-busy`); the message box of the assistant page stays in view on a phone;
+  the phone menu is modal in browsers without invoker commands; menus and popovers stay on the screen under CSS `zoom` (not a tall calendar or filter panel that the browser centres,
+  see the last point below);
+  a phone chart names all months of a year; the least width of a field follows the text size. A reported cut in the last
+  row of the command palette did not reproduce; a test was added.
+- Four later points: typed text and the rest of what stands in a field follow the root font size (labels, hints and error
+  messages only under `data-ak-platform="web"` or with the large-text preference); Arabic emphasis (`em`, `i`, `cite`,
+  `dfn`, also inside `strong`) stands out from the words around it; the names and values of crowded charts are placed so
+  that they do not cover each other, and the table has all; the limit of a tall centred calendar or filter panel under
+  CSS `zoom` above 1 is documented, with two ways out.
+- Known limits of 2.0.0, accepted by the owner for 2.0.1 (PD-190, PD-191): the centred calendar or filter panel under CSS
+  `zoom` (BL-099); Arabic `strong` inside text of weight 700 does not stand out by weight, as 700 is the heaviest font
+  file (BL-102); labels, hints and error messages of fields do not grow when only the root font size is 200%, except
+  under `data-ak-platform="web"` (BL-103).
+
 ### Removed
 
+- The advisory APCA Lc values are no longer in the colour documentation or the build code. The separate report
+  `design/ak-default/qa/results/contrast-apca.md` and the packages `apca-w3` and `colorparsley`, added while 2.0 was
+  built, are gone too. The WCAG 2 contrast ratios stay the rule and are unchanged.
 - The one-use migration tool of CR-029 and its three test and verification scripts: `docs/change-requests/CR-029-tool.mjs`, and
   `cr-029-negative-tests.mjs`, `cr-029-runbook.mjs` and `cr-029-suites.sh` under `ai/prep/evidence/a1/` (owner approval of
   2026-12-23). The maps, patches and logs stay as the record; the scripts stay readable in the git history.

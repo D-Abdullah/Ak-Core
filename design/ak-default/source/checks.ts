@@ -1,6 +1,6 @@
-// AK Default — verification: contrast (WCAG 2.x gate + APCA advisory), CVD separation, tier discipline.
+// AK Default — verification: contrast (WCAG 2.x gate), CVD separation, tier discipline.
 import { readFileSync } from 'node:fs';
-import { wcag, apca, deltaE, simLum, SIMS, hexRgb, oklchHex } from './color.ts';
+import { wcag, deltaE, simLum, SIMS, hexRgb, oklchHex } from './color.ts';
 // "rgba(r, g, b, a)" as numbers; null = another form (2.0: a percentage alpha was read as 40 and exported so, PRB-DS-255)
 const rgbaParts = (c: string): number[] | null => { const p = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(c)?.slice(1).filter((x) => x !== undefined).map(Number); return p && p.every((x, i) => x <= (i < 3 ? 255 : 1)) ? p : null; };
 export const readRgba = (c: string): number[] => { const p = rgbaParts(c); if (!p) throw new Error(`colour cannot be read: ${c} (write rgba(r, g, b, a) with numbers, alpha from 0 to 1)`); return p; };
@@ -93,7 +93,7 @@ export function contrastCoverage(colorRoles: string[], pairs: [string, string, K
 
 function need(k: Kind, m: Mode) { return k === 'text' ? (isHC(m) ? 7 : 4.5) : k === 'large' ? (isHC(m) ? 7 : 3) : k === 'ui' ? 3 : k === 'deco' ? DECO_MIN : 0; }
 
-export type PairResult = { fg: string; bg: string; kind: Kind; res: Partial<Record<Mode, { ratio: number; lc: number; ok: boolean }>> };
+export type PairResult = { fg: string; bg: string; kind: Kind; res: Partial<Record<Mode, { ratio: number; ok: boolean }>> };
 export function runContrast(prims: Record<string, { hex: string }> = PRIMS, tag = '') {
   const rows: PairResult[] = [], fails: string[] = [];
   for (const [fg, bg, kind] of PAIRS) {
@@ -102,7 +102,7 @@ export function runContrast(prims: Record<string, { hex: string }> = PRIMS, tag 
       const b = composite(resolve(bg, m, 0, prims), resolve('color-bg-canvas', m, 0, prims)), f = composite(resolve(fg, m, 0, prims), b);
       if (!/^#[0-9a-f]{6}$/i.test(f) || !/^#[0-9a-f]{6}$/i.test(b)) { fails.push(`${tag}${m}: ${fg} on ${bg} cannot be evaluated (${f} on ${b})`); continue; }
       const ratio = wcag(f, b), ok = ratio >= need(kind, m) - 1e-9;
-      r.res[m] = { ratio, lc: apca(f, b), ok };
+      r.res[m] = { ratio, ok };
       if (!ok && kind !== 'exempt') fails.push(`${tag}${m}: ${fg} on ${bg} = ${ratio.toFixed(2)} (needs ${need(kind, m)})`);
     }
     if (Object.keys(r.res).length !== MODES.length) fails.push(`${tag}${fg} on ${bg}: result missing in ${MODES.filter((m) => !r.res[m]).join(', ')}`); // every pair, every mode

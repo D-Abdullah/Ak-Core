@@ -1,7 +1,7 @@
 // AK Default — behaviour tests in Chromium for things that no card shows (1.0.1, RC101-01, 02, 04 and 05; RC101-R2-02 and 04, F-02, F-06, RC101-R3-05 and 06, PRB-DS-265). `npm run qa` runs them after run.ts.
 // Usage: node behaviour.test.ts [--tree <another design/ak-default folder>]   (with an older tree: to show that a test failed before its fix)
 // RC101-02 and RC101-05 are about texts: the browser shows what the platform does, and the texts must say the same.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { createRequire } from 'node:module';
@@ -171,6 +171,42 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
         return { sides: [part(e - l, (i, d) => hit(l + i, t + d)), part(e - l, (i, d) => hit(l + i, z - d)), part(z - t, (i, d) => hit(l + d, t + i)), part(z - t, (i, d) => hit(e - d, t + i))], other }; }, { off, on }); sides.push(r.sides); colour &&= r.other < 60; } bar = await p.evaluate(() => document.getElementById('body')!.clientLeft); await p.close();
     check(dir === 'rtl' ? 'LR-04' : 'F-02', `${dir === 'rtl' ? 'rtl, scrollbar on the left (inline-end), ' : ''}${name}, ${kind}, ${head ? 'with' : 'no'} header, ${foot ? 'with' : 'no'} footer: ring pixels on top, bottom, left and right at three scroll positions`, sides.flat().every((n) => n >= 90) && ('forcedColors' in media || colour) && (dir === 'rtl' ? bar >= 10 : bar === 0), { sides, colour, bar }); }
   await bars.close(); }
+
+// ── Arabic emphasis has no slant, only a weight, so it must never have the weight of the words around it
+{ const heads = ['display-2xl', 'display-xl', 'display-lg', 'heading-xl', 'heading-lg', 'heading-md', 'heading-sm', 'overline'];
+  const words = 'طلباتك <em>المتأخرة</em>';
+  const p = await page('ak-default.css', `<div lang="ar">${[...heads.map((c) => `<div class="${c}">${words}</div>`), ...['body-md', 'body-sm', 'caption', 'label'].map((c) => `<p class="${c}">${words}</p>`)].join('')}</div>`, 'dir="rtl"');
+  const got = await p.evaluate(() => [...document.querySelectorAll('em')].map((e) => ({ in: e.parentElement!.className, around: getComputedStyle(e.parentElement!).fontWeight, own: getComputedStyle(e).fontWeight, style: getComputedStyle(e).fontStyle })));
+  const lost = got.filter((g: any) => g.own === g.around || g.style !== 'normal');
+  check('TYPE', 'Arabic emphasis differs in weight from its heading or paragraph, without a slant', got.length === 12 && !lost.length, lost);
+  await p.close(); }
+
+// ── The same in the light words of a headline that has two weights (hero, answer, follow, sign-in and the closing line)
+{ const words = 'طلباتك <em>المتأخرة</em>';
+  const p = await page('ak-default.css', `<div lang="ar"><h1 class="ak-hero__title display-2xl"><span>${words}</span> <strong>اليوم</strong></h1><h2 class="ak-answer__claim"><span class="heading-xl">${words}</span></h2><h2 class="ak-follow__title display-xl">${words}</h2><p class="ak-acc__claim display-lg">${words}</p><p class="ak-close__naskh display-xl"><span>${words}</span></p></div>`, 'dir="rtl"');
+  const got = await p.evaluate(() => [...document.querySelectorAll('em')].map((e) => ({ in: e.closest('h1, h2, p')!.className, around: Number(getComputedStyle(e.parentElement!).fontWeight), own: Number(getComputedStyle(e).fontWeight) })));
+  check('TYPE', 'Arabic emphasis in the light words of a headline is heavier than they are', got.length === 5 && got.every((g: any) => g.own >= g.around + 200), got);
+  await p.close(); }
+
+// ── And in the text of the components: at 500 or more the emphasis is bold or regular, never a step that the eye cannot see
+{ const w = 'طلباتك <em>المتأخرة</em>';
+  const p = await page('ak-default.css', `<div lang="ar">
+    <details class="ak-accordion"><summary data-case="summary">${w}</summary></details>
+    <span class="ak-choice__body"><span class="ak-choice__title" data-case="choice title">${w}</span></span>
+    <ul class="ak-listbox" role="listbox"><li class="ak-option" role="option" aria-selected="true" data-case="selected option">${w} <span class="ak-option__meta caption" data-case="meta of a selected option">${w}</span></li></ul>
+    <div class="ak-tabs__list" role="tablist"><button type="button" class="ak-tab" role="tab" aria-selected="true" data-case="selected tab">${w}</button><button type="button" class="ak-tab" role="tab" aria-selected="false" data-case="other tab">${w}</button></div>
+    <table class="ak-table"><thead><tr><th scope="col" data-case="table heading">${w}</th></tr></thead><tbody><tr><th scope="row" data-case="row heading">${w}</th></tr></tbody></table>
+    <div class="ak-pricing"><table><tbody><tr><th scope="row" data-case="light row heading of a price table">${w}</th></tr></tbody></table></div>
+    <table class="ak-com-mail__lines"><tbody><tr><th scope="row" data-case="light row heading of a mail">${w}</th></tr><tr class="ak-com-mail__sum"><th scope="row" data-case="sum of a mail">${w}</th></tr></tbody></table>
+    <button type="button" class="ak-btn" data-variant="primary" data-case="button">${w}</button>
+    <div class="ak-field"><label class="ak-field__label label" data-case="field label">${w}</label></div>
+    <fieldset class="ak-segmented"><label data-case="chosen segment"><input type="radio" name="s" checked>${w}</label><label data-case="other segment"><input type="radio" name="s">${w}</label></fieldset>
+    <h3 class="heading-sm"><a class="ak-link" data-standalone href="#x" data-case="link alone in a heading">${w}</a></h3>
+    <p class="body-sm"><strong data-case="strong">${w}</strong></p></div>`, 'dir="rtl"');
+  const got = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-case]')].map((e) => { const em = e.querySelector(':scope > em')!; return { in: e.dataset.case, around: Number(getComputedStyle(e).fontWeight), own: Number(getComputedStyle(em).fontWeight), style: getComputedStyle(em).fontStyle }; }));
+  const lost = got.filter((g: any) => Math.abs(g.own - g.around) < 200 || g.style !== 'normal');
+  check('TYPE', 'Arabic emphasis differs by 200 or more in weight from the component text around it', got.length === 17 && !lost.length, lost);
+  await p.close(); }
 
 // ── PRB-DS-265: the modal dialogs of the cards on a very low screen (320 x 256 is 1280 x 1024 at 400% zoom), with the text of the card and a long one, at 100% and 200% text size. Everything can be scrolled into view,
 //    a control that gets the focus shows, and nothing is wider than the screen. A line of text counts as seen from 70% of its height, a control when all of it shows, or 44 px (a touch target). The Angular confirm dialog: ai/prep/evidence/ds-1.0.1/r1-platforms/ng-proof.mjs
@@ -398,6 +434,42 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
   const before = await extra.isVisible(); await group.locator('.ak-choice__title', { hasText: 'Printed copy' }).click(); const after = await extra.isVisible();
   check('T2.1', 'choice card: a press on the card chooses it and only then shows its extra field', !before && after, { before, after }); await p.close(); }
 
+// ── The least width of a field follows the size of the text: at the usual size two typed values of a range stand side by side, with large text one under the other
+for (const [width, size, stacked] of [[320, 100, false], [390, 100, false], [320, 200, true], [390, 200, true]] as const) {
+  const p = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+  await p.goto(`file://${join(DS, 'components', 'Slider', 'preview.html')}`);
+  await p.addStyleTag({ content: `${read('tokens.css')}${read('components/bundle.css')} html { font-size: ${size}% }` });
+  const got = await p.evaluate(() => ({ page: document.documentElement.scrollWidth, rows: [...document.querySelectorAll('.ak-slider__typed')].map((r) => { const [a, b] = [...r.children].map((f) => f.getBoundingClientRect()); return b.top >= a.bottom; }) }));
+  check('FIELD', `${width} px, ${size}% text: the two typed fields of a range are ${stacked ? 'one under the other' : 'side by side'}, with no sideways scroll`,
+    got.rows.length >= 2 && got.rows.every((r: boolean) => r === stacked) && got.page <= width, got);
+  await p.close();
+}
+
+// ── What stands in a field follows the root font size: typed text, placeholder, prefix and suffix. At the usual root size nothing changes, a smaller root never goes below it
+//    (iOS zooms into a field below 16px), and no text is cut by its field
+for (const lang of ['ar', 'en']) for (const [density, usual] of [['default', 16], ['compact', 14], ['touch', 16]] as const) {
+  const word = lang === 'ar' ? 'قيمة' : 'Value';
+  const box = (inner: string, name = '', attr = '') => `<div class="ak-control${name}"${attr}>${inner}</div>`;
+  const p = await page('ak-default.css', `<div lang="${lang}" data-ak-density="${density}">${box(`<span class="ak-control__affix">+00</span><input aria-label="x" value="${word}" placeholder="${word}"><span class="ak-control__affix">${word}</span>`)}
+    ${['search', 'email', 'tel', 'password', 'number'].map((t) => box(`<input type="${t}" aria-label="x" placeholder="${word}">`)).join('')}
+    ${box(`<select aria-label="x"><option>${word}</option></select>`, '', ' data-select')}${box(`<textarea aria-label="x">${word}</textarea>`, '', ' data-multiline')}
+    ${box('<button type="button" aria-label="-">-</button><input aria-label="x" value="8888"><button type="button" aria-label="+">+</button>', ' ak-numstep')}
+    ${box('<button type="button" class="ak-phone__country">XA <span class="ak-phone__code">+00</span></button><input type="tel" aria-label="x" value="000">', ' ak-phone')}
+    ${box('<input aria-label="x" value="5.00"><select class="ak-money__select" aria-label="x"><option>XXX</option></select>', ' ak-money')}</div>`, `dir="${lang === 'ar' ? 'rtl' : 'ltr'}"`, {}, 390);
+  for (const [root, want] of [[100, usual], [50, usual], [200, usual + 16]] as const) {
+    const all = await p.evaluate((size: number) => { document.documentElement.style.fontSize = `${size}%`;
+      return [...document.querySelectorAll<HTMLInputElement>('.ak-control :is(input, textarea, select, .ak-control__affix, .ak-phone__country, .ak-phone__code)')].map((e) => {
+        const r = e.getBoundingClientRect(), k = e.closest('.ak-control')!.getBoundingClientRect(), own = parseFloat(getComputedStyle(e).fontSize);
+        // the letters themselves are measured: the line box of a fallback font can be a little higher than the field
+        const c = document.createElement('canvas').getContext('2d')!; c.font = getComputedStyle(e).font; const ink = c.measureText(e.value || e.placeholder || e.textContent!);
+        return { what: `${e.tagName} ${e.className || e.type}`, size: own, hint: parseFloat(getComputedStyle(e, '::placeholder').fontSize),
+          cut: r.height < ink.actualBoundingBoxAscent + ink.actualBoundingBoxDescent || r.top < k.top - 0.5 || r.bottom > k.bottom + 0.5 || (e.tagName === 'INPUT' && e.scrollWidth > e.clientWidth + 1) }; }); }, root);
+    const wrong = all.filter((x: any) => Math.abs(x.size - want) > 0.01 || Math.abs(x.hint - want) > 0.01 || x.cut);
+    check('FIELD', `${lang}, ${density}, root font size ${root}%: everything that stands in a field is ${want}px and whole`, all.length === 16 && !wrong.length, { count: all.length, wrong: wrong.slice(0, 5) });
+  }
+  await p.close();
+}
+
 // ── Popups of the form cards at 400% zoom: every option, day and item can be scrolled into the 320 x 256 viewport
 { const styles = read('tokens.css') + read('components/bundle.css');
   for (const [card, sel] of [['Combobox', '.ak-listbox'], ['MultiSelect', '.ak-listbox'], ['DatePicker', '.ak-calpop'], ['DateRangePicker', '.ak-calpop'], ['TimePicker', '.ak-listbox'], ['PhoneInput', '.ak-listbox'], ['SplitButton', '.ak-menu']]) for (const lang of ['ar', 'en']) {
@@ -413,6 +485,45 @@ for (const dir of ['ltr', 'rtl']) { const row = (wrap: string, own: string, one:
       const out = targets.filter((e) => { e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); return cut(e); });
       return targets.length ? out.map((e) => (e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 20)) : ['no target found']; }, sel);
     check('T2.1', `${card} ${lang}: the popup is fully reachable at 320 x 256`, !lost.length, lost.slice(0, 4)); await p.close(); } }
+
+// ── A menu or a popover under CSS zoom stays on the screen: a screen unit grows with the zoom, so the middle of the screen is also measured as a share of it
+for (const zoom of [1, 1.5, 2]) for (const kind of ['menu', 'popover']) for (const lang of ['ar', 'en']) for (const [width, height] of [[1280, 500], [390, 844]]) {
+  const rows = Array.from({ length: 20 }, (_, i) => `<button type="button" class="ak-menuitem">${i + 1}</button>`).join('');
+  const p = await page('ak-default.css', `<div lang="${lang}"><button type="button" id="t" popovertarget="o">T</button><div class="ak-${kind} body-sm" popover id="o" role="${kind === 'menu' ? 'menu' : 'dialog'}" aria-label="x" style="position-area: block-end span-inline-end">${rows}</div></div>`, `dir="${lang === 'ar' ? 'rtl' : 'ltr'}" style="zoom: ${zoom}"`, {}, width);
+  await p.setViewportSize({ width, height });
+  await p.click('#t');
+  const got = await p.evaluate(() => { const o = document.getElementById('o')!, r = o.getBoundingClientRect(); o.scrollTop = 1e5;
+    const last = o.lastElementChild!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, last: last.bottom }; });
+  check('ZOOM', `${lang}, ${width} x ${height}, zoom ${zoom}: a long ${kind} is on the screen and its last row can be reached`,
+    got.top >= 0 && got.left >= 0 && got.bottom <= height + 0.5 && got.right <= width + 0.5 && got.last <= got.bottom + 0.5, got);
+  await p.close();
+}
+
+// ── The known limit of a centred calendar or filter panel under CSS zoom: both ways that the guide names keep it on the screen (with a place beside its control, or centred with the line of the guide)
+for (const zoom of [1.1, 1.5, 2]) for (const kind of ['calpop', 'filterpanel']) for (const way of ['beside', 'centred']) for (const lang of ['ar', 'en']) for (const [width, height] of [[1280, 500], [390, 844]]) {
+  const rows = Array.from({ length: 30 }, (_, i) => `<p class="body-sm">${i + 1}</p>`).join('');
+  const p = await page('ak-default.css', `<style>.your-class[popover] { max-block-size: calc(100% - var(--space-16)); }</style><div lang="${lang}"><button type="button" id="t" popovertarget="o">T</button><div class="ak-${kind}${way === 'centred' ? ' your-class' : ''}" popover id="o" role="dialog" aria-label="x"${way === 'beside' ? ' style="position-area: block-end span-inline-end"' : ''}>${rows}</div></div>`, `dir="${lang === 'ar' ? 'rtl' : 'ltr'}" style="zoom: ${zoom}"`, {}, width);
+  await p.setViewportSize({ width, height });
+  await p.click('#t');
+  const got = await p.evaluate(() => { const o = document.getElementById('o')!, r = o.getBoundingClientRect(); o.scrollTop = 1e5;
+    const last = o.lastElementChild!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, last: last.bottom }; });
+  check('ZOOM', `${lang}, ${width} x ${height}, zoom ${zoom}: a long ${kind}, ${way}, is on the screen and its last row can be reached`,
+    got.top >= 0 && got.left >= 0 && got.bottom <= height + 0.5 && got.right <= width + 0.5 && got.last <= got.bottom + 0.5, got);
+  await p.close();
+}
+
+// ── The last row of the command palette is whole when the list is at its end, on desktop screens, with few results and with many
+for (const lang of ['ar', 'en']) for (const [width, height] of [[1280, 700], [1440, 900]]) for (const count of [6, 30]) {
+  const rows = Array.from({ length: count }, (_, i) => `<li class="ak-option" role="option" aria-selected="false">${lang === 'ar' ? 'فاتورة مستحقة' : 'Invoice due'} ${i + 1}</li>`).join('');
+  const p = await page('ak-default.css', `<dialog class="ak-palette" lang="${lang}" id="o" aria-label="x"><div class="ak-palette__input"><input aria-label="x"></div><div class="ak-palette__list body-sm" role="listbox" aria-label="x"><ul role="none" class="ak-palette__sub">${rows}</ul></div><div class="ak-palette__foot caption"><span><kbd class="ak-kbd">Esc</kbd></span></div></dialog>`, `dir="${lang === 'ar' ? 'rtl' : 'ltr'}"`, {}, width);
+  await p.setViewportSize({ width, height });
+  const got = await p.evaluate(() => { const d = document.getElementById('o') as HTMLDialogElement; d.showModal(); const list = d.querySelector('.ak-palette__list')!; list.scrollTop = 1e5;
+    const row = [...list.querySelectorAll('.ak-option')].at(-1)!.getBoundingClientRect(), box = list.getBoundingClientRect(), foot = d.querySelector('.ak-palette__foot')!.getBoundingClientRect(), all = d.getBoundingClientRect();
+    return { rowTop: row.top, rowBottom: row.bottom, listTop: box.top, listBottom: box.bottom, footTop: foot.top, footBottom: foot.bottom, bottom: all.bottom }; });
+  check('PALETTE', `${lang}, ${width} x ${height}, ${count} results: the last row shows whole above the key hints`,
+    got.rowTop >= got.listTop && got.rowBottom <= got.listBottom && got.listBottom <= got.footTop + 0.5 && got.footBottom <= got.bottom && got.bottom <= height, got);
+  await p.close();
+}
 
 // ── PRB-DS-266: at 400% zoom (a viewport of 320 × 256 px) every overlay is reached by touch and by keyboard. A page cannot scroll what is fixed on top of it, so each surface
 //    has to fit the screen and scroll by itself. Touch is a real swipe (it does not move what only a script can scroll); the keyboard is Tab and Page Down
@@ -804,6 +915,16 @@ for (const lang of ['en', 'ar']) {
     if (older) await p.evaluate(() => { for (const b of document.querySelectorAll('[commandfor]')) { b.removeAttribute('commandfor'); b.removeAttribute('command'); } }); return { c, p }; };
   const focused = (p: any) => p.evaluate(() => { const a = document.activeElement as HTMLElement, r = a.getBoundingClientRect(), inside = a.closest('dialog, [popover]');
     return { name: a.getAttribute('aria-label') ?? a.textContent!.trim(), inside: inside?.matches('.ak-drawer') ? 'drawer' : inside?.matches('.ak-navpanel') ? 'panel' : '', seen: r.width > 1 && r.top >= -0.5 && r.bottom <= innerHeight + 0.5 && r.left >= -0.5 && r.right <= innerWidth + 0.5 }; });
+  // the name in the top bar is never cut: with large text on a narrow phone it goes to a second line, at the usual size it keeps one
+  for (const [width, size, lines] of [[320, 200, 0], [360, 200, 0], [390, 100, 1], [1280, 100, 1], [1280, 200, 0]]) {
+    const p = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+    await p.goto(`file://${join(DS, 'components', 'TopNav', 'preview.html')}`);
+    await p.addStyleTag({ content: `${read('tokens.css')}${read('components/bundle.css')} html { font-size: ${size}% }` });
+    const got = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>('header .ak-topnav__brand')].map((a) => ({ lang: a.closest('[lang]')!.getAttribute('lang'),
+      shows: a.clientWidth, needs: a.scrollWidth, lines: Math.round(a.getBoundingClientRect().height / parseFloat(getComputedStyle(a).lineHeight)) })));
+    check('T2.2', `${width} px, ${size}% text: the whole name of the top bar shows, in Arabic and English${lines ? ', on one line' : ''}`,
+      got.length >= 2 && got.every((g: any) => g.needs <= g.shows && (!lines || g.lines === lines)), got);
+    await p.close(); }
   { const { c, p } = await open('TopNav', 1280, 800); await p.keyboard.press('Tab'); const skip = await focused(p); await p.keyboard.press('Enter');
     const landed = await p.evaluate(() => document.activeElement?.id);
     check('T2.2', 'the skip link is the first stop, shows when it has the focus and moves the focus to the content', skip.seen && landed === 'topnav-ar-main', { skip, landed }); await c.close(); }
@@ -827,6 +948,48 @@ for (const lang of ['en', 'ar']) {
       await drawer.locator('.ak-drawer__header button').tap(); const tapped = await drawer.isHidden(); await menu.focus(); await p.keyboard.press('Enter'); await p.keyboard.press('Escape');
       const back = await menu.evaluate((b: Element) => b === document.activeElement);
       check('T2.2', `${lang}, 320 × 256, ${name}: the close button and Escape close the menu, and the focus returns to the menu button`, tapped && (await drawer.isHidden()) && back, { tapped, back }); await c.close(); } } }
+
+// ── BL-008: without invoker commands the menu button would open the drawer as a popover. The script of the MobileDrawer card opens it as a modal dialog
+//    instead, so that the page behind it is inert. Where the browser has invoker commands the script does nothing. The build puts it into every page with the menu.
+{ const cards = readdirSync(join(DS, 'components'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
+  const times = (card: string) => read(`components/${card}/preview.html`).split('window.akDrawerFallback = true').length - 1;
+  const menus = cards.filter((card) => /<dialog class="ak-drawer [^>]*popover/.test(read(`components/${card}/preview.html`)));
+  const wrong = [...menus, 'MobileDrawer'].filter((card) => times(card) !== 1).map((card) => ({ card, times: times(card) }));
+  check('BL-008', 'every built page with a phone menu holds its script exactly once, and so does the card of the drawer', menus.length >= 30 && !wrong.length, { pages: menus.length, wrong: wrong.slice(0, 5) }); }
+for (const card of ['TopNav', 'TemplateCart']) for (const lang of ['en', 'ar']) {
+  const open = async (older: boolean) => { const c = await browser.newContext({ viewport: { width: 390, height: 700 }, reducedMotion: 'reduce' }), p = await c.newPage();
+    if (older) await p.addInitScript(() => { delete (HTMLButtonElement.prototype as any).commandForElement; });
+    await p.goto(`file://${join(DS, 'components', card, 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+    if (older) await p.evaluate(() => { for (const b of document.querySelectorAll('[commandfor]')) { b.removeAttribute('commandfor'); b.removeAttribute('command'); } });
+    const at = p.locator(`.pv-panel[lang="${lang}"]`), menu = at.locator('.ak-topnav__menu'), drawer = at.locator('.ak-drawer'), shut = drawer.locator('.ak-drawer__header button'), behind = at.locator('.ak-topnav__brand').first();
+    return { c, p, menu, drawer, shut, behind }; };
+  const free = (l: any) => l.evaluate((e: HTMLElement) => { const had = document.activeElement as HTMLElement; e.focus(); const got = document.activeElement === e; had.focus(); return got; });
+  const focused = (l: any) => l.evaluate((e: Element) => e === document.activeElement);
+  { const { c, p, menu, drawer, shut, behind } = await open(true);
+    await menu.click();
+    const up = { modal: await drawer.evaluate((d: Element) => d.matches(':modal')), close: await focused(shut), behind: await free(behind) };
+    let out = 0; for (let i = 0; i < 12; i++) { await p.keyboard.press('Tab'); if (await p.evaluate(() => document.activeElement !== document.body && !document.activeElement!.closest('.ak-drawer'))) out++; }
+    check('BL-008', `${card}, ${lang}, without invoker commands: the open drawer is modal, takes the focus, and the page behind it cannot take it`, up.modal && up.close && !up.behind && !out, { ...up, out });
+    const closed: unknown[] = [];
+    for (const way of ['button', 'Escape', 'outside']) {
+      if (!(await drawer.isVisible())) await menu.click();
+      if (way === 'button') await shut.click(); else if (way === 'Escape') await p.keyboard.press('Escape'); else await p.mouse.click(lang === 'ar' ? 8 : 382, 350);
+      const got = { way, gone: await drawer.isHidden(), back: await focused(menu), behind: await free(behind) };
+      if (!(got.gone && got.back && got.behind)) closed.push(got);
+    }
+    check('BL-008', `${card}, ${lang}, without invoker commands: the close button, Escape and a tap outside close it, the focus returns to the menu button and nothing stays inert`, !closed.length, closed);
+    if (await drawer.isVisible()) await p.keyboard.press('Escape');
+    await drawer.evaluate((d: HTMLElement) => d.showPopover()); await shut.click(); const left = await drawer.isVisible();
+    check('BL-008', `${card}, ${lang}, without invoker commands: the close button also closes a drawer that was opened as a popover before the script ran`, !left);
+    if (left) await drawer.evaluate((d: HTMLElement) => d.hidePopover());
+    await menu.click();
+    await p.setViewportSize({ width: 1280, height: 700 }); await p.waitForTimeout(100);
+    const wide = { gone: await drawer.isHidden(), behind: await free(behind), modals: await p.locator('dialog:modal').count() };
+    check('BL-008', `${card}, ${lang}, without invoker commands: a window that grows past the breakpoint closes the drawer, and nothing stays inert`, wide.gone && wide.behind && !wide.modals, wide); await c.close(); }
+  { const { c, p, menu, drawer } = await open(false); await menu.click();
+    const got = { modal: await drawer.evaluate((d: Element) => d.matches(':modal')), ran: await p.evaluate(() => !!(window as any).akDrawerFallback) };
+    await p.setViewportSize({ width: 1280, height: 700 }); await p.waitForTimeout(100);
+    check('BL-008', `${card}, ${lang}, with invoker commands: the script stays out of the way`, got.modal && !got.ran && (await drawer.isVisible()), got); await c.close(); } }
 
 // ── T2.2: the phone parts on the web. The floating button stays above a tab bar that a home indicator made taller, a low screen scrolls as one, and tabs can be links
 { const items = Array.from({ length: 12 }, (_, i) => `<p><a href="#" class="ak-link" data-standalone>Item ${i}</a></p>`).join('');
@@ -943,6 +1106,38 @@ for (const lang of ['en', 'ar'] as const) {
   check('T3.3', `${lang}: a question that was not prepared gets an honest sample answer that ends by itself`, (await busy.count()) === 0 && other.includes(lang === 'ar' ? 'نموذج' : 'sample') && !other.includes('1042') && (await send.isVisible()), other);
   const known = await ask(lang === 'ar' ? 'ما الذي يستحق الرد غدًا؟' : 'What is due tomorrow?');
   check('T3.3', `${lang}: a prepared question gets its own answer`, known.includes('1042'), known);
+  await p.close(); }
+
+// ── BL-007: on a phone the message box and Stop of the assistant page are on the first screen, at rest and while an answer is written
+for (const lang of ['en', 'ar'] as const) for (const [width, height] of [[390, 844], [360, 640]]) {
+  const p = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateAssistant', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  // the page as a product ships it: the shell alone, so that the first screen is the first screen of the page
+  await p.evaluate((lang: string) => { const shell = document.querySelector(`.pv-panel[lang="${lang}"] [data-ak-component]`)!; document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.body.className = ''; document.body.style.margin = '0'; document.body.replaceChildren(shell); }, lang);
+  const seen = () => p.evaluate(() => { const free = (s: string) => { const e = document.querySelector(s)!, r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight + 0.5 && r.left >= 0 && r.right <= innerWidth + 0.5 && e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); };
+    return { box: free('textarea'), stop: free('[data-stop]'), wide: document.documentElement.scrollWidth - innerWidth }; });
+  const rest = await seen();
+  check('BL-007', `${lang}, ${width} × ${height}: the message box and Stop are on the first screen, without sideways scrolling`, rest.box && rest.stop && rest.wide <= 0, rest);
+  await p.locator('[data-stop]').click(); await p.evaluate(() => scrollTo(0, 0));
+  await p.locator('textarea').fill(lang === 'ar' ? 'ماذا وصل هذا الأسبوع؟' : 'What came in this week?'); await p.locator('textarea').press('Enter');
+  const clear = () => p.evaluate(() => { const last = document.querySelector('[data-log] > .ak-msg:last-child')!.getBoundingClientRect(), form = document.querySelector('.ak-chat__composer')!.getBoundingClientRect(); return { top: Math.round(last.top), bottom: Math.round(last.bottom), form: Math.round(form.top) }; });
+  const writing = { ...(await seen()), last: await clear(), busy: await p.locator('[aria-busy="true"]').count() };
+  check('BL-007', `${lang}, ${width} × ${height}: while an answer is written the box, Stop and the new answer are in sight`, writing.busy === 1 && writing.box && writing.stop && writing.last.top >= 0 && writing.last.bottom <= writing.last.form + 1, writing);
+  await p.locator('[aria-busy="true"]').waitFor({ state: 'detached', timeout: 5000 });
+  const done = await clear();
+  check('BL-007', `${lang}, ${width} × ${height}: the finished answer is not left under the message box`, done.bottom <= done.form + 1, done);
+  // every link and button of the conversation that takes the focus is clear of the composer
+  await p.evaluate(() => scrollTo(0, 0)); const covered: unknown[] = []; let stops = 0;
+  await p.locator('.ak-pagehead__actions a').focus();
+  for (let i = 0; i < 20; i++) { await p.keyboard.press('Tab');
+    const got = await p.evaluate(() => { const a = document.activeElement!; if (!a.closest('[data-log]')) return null; const r = a.getBoundingClientRect(), f = document.querySelector('.ak-chat__composer')!.getBoundingClientRect(); return { name: a.textContent!.trim(), top: r.top, bottom: r.bottom, form: f.top }; });
+    if (got) { stops++; if (got.top < -0.5 || got.bottom > got.form + 0.5) covered.push(got); } }
+  check('BL-007', `${lang}, ${width} × ${height}: no link of the conversation that has the focus is hidden behind the composer`, stops >= 4 && !covered.length, { stops, covered: covered.slice(0, 3) });
+  await p.addStyleTag({ content: 'html { font-size: 200% !important; }' }); await p.evaluate(() => scrollTo(0, 0)); await p.locator('textarea').focus();
+  const big = await p.evaluate(() => { const r = document.querySelector('textarea')!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, view: innerHeight, wide: document.documentElement.scrollWidth - innerWidth, form: document.querySelector('.ak-chat__composer')!.getBoundingClientRect().height }; });
+  check('BL-007', `${lang}, ${width} × ${height}, 200% text: the focused message box is in sight, the composer leaves half the screen free, and nothing scrolls sideways`, big.top >= 0 && big.bottom <= big.view + 0.5 && big.form <= big.view / 2 && big.wide <= 0, big);
+  await p.setViewportSize({ width: 320, height: 256 }); const low = await p.locator('.ak-chat__composer').evaluate((f: Element) => getComputedStyle(f).position);
+  check('BL-007', `${lang}: on a screen too low to read beside it, the composer does not stick`, low === 'static', low);
   await p.close(); }
 
 // The step flow: Back keeps what was typed, an empty field and an unticked box are refused at their place, and a sent request shows its number
@@ -1326,6 +1521,12 @@ for (const lang of ['en', 'ar']) {
     const keys: string[] = [];
     for (const key of ['End', 'Home', 'PageUp', 'PageDown']) { await field.press(key); keys.push(await field.inputValue()); }
     check('T3.7', `${lang}: End, Home, Page Up and Page Down of the quantity field go to the limits`, keys.join() === '10,1,10,1', keys); await p.close(); }
+  { // BL-001: the range error is spoken when it appears, once, and not when the page loads
+    const { p, at } = await open('TemplateCart'), line = at.locator('[data-com-line]').nth(2), field = line.locator('[role="spinbutton"]'), alerts = at.locator('.ak-com-lines').getByRole('alert');
+    const loaded = await alerts.count(), said = await at.locator('[data-com-said]').textContent();
+    await field.fill('25'); await field.press('Tab');
+    const got = { loaded, after: await alerts.count(), text: (await alerts.allInnerTexts()).join(), said: await at.locator('[data-com-said]').textContent() };
+    check('BL-001', `${lang}: a quantity out of range puts its message in one live region, which the loaded page has none of`, loaded === 0 && got.after === 1 && got.text.includes('10') && got.said === said, got); await p.close(); }
   { // what is spoken after removing and after undo
     const { p, at } = await open('TemplateCart'), line = at.locator('[data-com-line]').nth(0), said = at.locator('[data-com-said]');
     await line.locator('[data-com-remove]').click(); const removed = await said.textContent();
@@ -1523,6 +1724,32 @@ for (const lang of ['en', 'ar']) for (const [height, top] of [[900, 840], [900, 
   }, [lang, top] as [string, number]);
   check('BELL', `${lang}, 1280 × ${height}, bell at ${top} px: the panel is on the screen, with all of its list or at least 300 px of it`, got.holds > 300 && got.shows >= Math.min(got.holds - 1, 300) && got.top >= 0 && got.bottom <= height, got);
   await p.close();
+}
+
+// ── BL-006: rows that come while the list says that it loads (aria-busy) are the load, not news. Every later row is news, also into an empty list
+for (const lang of ['en', 'ar']) {
+  const run = async (how: 'loading' | 'loaded and empty' | 'no signal') => {
+    const p = await browser.newPage();
+    await p.setContent(read('components/NotificationCentre/preview.html').replace(/<li class="ak-notice"[\s\S]*?<\/li>/g, ''));
+    const got = await p.evaluate(async ([lang, how]: string[]) => {
+      const root = document.querySelector(`.pv-panel[lang="${lang}"] [data-ak-variant="bell"]`)!, body = root.querySelector('.ak-notices__body')!, list = body.querySelector('ul')!, live = root.querySelector('[data-ak-notices-live]')!;
+      const row = (id: string, title: string) => `<li class="ak-notice" data-id="${id}" data-unread><div class="ak-notice__text"><p class="ak-notice__title"><a href="#">${title}</a></p></div></li>`;
+      const later = () => new Promise((done) => setTimeout(done, 20));
+      const said: string[] = []; new MutationObserver(() => { if (live.textContent) said.push(live.textContent); }).observe(live, { childList: true });
+      if (how !== 'no signal') { body.setAttribute('aria-busy', 'true'); await later(); }
+      // the rows and the end of the load in one step, as a product that renders a response does it
+      if (how === 'loading') list.innerHTML = row('a', 'First') + row('b', 'Second');
+      if (how !== 'no signal') body.removeAttribute('aria-busy');
+      await later();
+      const load = said.length, badge = root.querySelector('.ak-bell__count')!.textContent;
+      list.insertAdjacentHTML('afterbegin', row('c', 'Third')); await later();
+      return { load, badge, said };
+    }, [lang, how]);
+    await p.close(); return got; };
+  const loading = await run('loading');
+  check('BL-006', `${lang}: the load of a list that says it loads is silent and counted, and a later row is announced once`, loading.load === 0 && loading.badge === '2' && loading.said.length === 1 && loading.said[0].includes('Third'), loading);
+  for (const how of ['loaded and empty', 'no signal'] as const) { const got = await run(how);
+    check('BL-006', `${lang}, ${how}: the first notification of an empty list is announced once`, got.said.length === 1 && got.said[0].includes('Third'), got); }
 }
 
 // ── The 2× zoom of the viewer on a phone: twice the fitted width, and both edges can be scrolled to

@@ -11,6 +11,7 @@
 | [DECISION-INDEX.md](DECISION-INDEX.md) | The decisions that still bind, by topic |
 | [DECISIONS.md](DECISIONS.md) | Every recorded decision, `D-nn` and `PD-nnn`, newest last |
 | [PROBLEM-REGISTER.md](PROBLEM-REGISTER.md) | Failed items and review findings, `PRB-…` |
+| [BACKLOG.md](BACKLOG.md) | Open minor findings and known limits, each with a task and a target release |
 | [waves/](waves/ak-default-2.0-plan.md) | The active plan, its task graph and the [file order](waves/ak-default-2.0-file-order.md) |
 | [reviews/](reviews/README.md) | Review results that the Codex adapter stores |
 | [prep/](prep/README.md) | History of the pre-stage AK-PREP and of the work up to 1.0.x. Nothing new goes there |

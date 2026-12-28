@@ -39,6 +39,7 @@ const DELIVERED = {
   'docs/README.md': 'T4.11', 'docs/15-plan/': 'T4.11', 'scripts/docs/': 'T4.11', 'apps/': 'T4.11', 'libs/': 'T4.11',
   'design/ak-default/': 'T4.7', 'tooling/agents/': 'T4.7', 'tooling/validators/': 'T4.7', '.claude/hooks/tests/test-hooks.sh': 'T4.7',
   'docs/standards/13-code.md': 'T4.7', 'tooling/code-rules/check.mjs': 'T4.7', 'scripts/plan/person.mjs': 'T4.14',
+  'docs/00-ak-core/LICENSE-AK-Core.txt': 'manifest.json',
 };
 // Words in backticks that name no file of the repository: branch names, labels, tool words, paths inside a folder
 // that the same line names, and commands of common tools.
@@ -53,7 +54,7 @@ const PLAIN = new Set([
 // Files of the document tree and the skeleton that the edition may link to.
 const OUTSIDE_EDITION = [
   'apps/README.md', 'apps/web/README.md', 'docs/README.md', 'docs/01-client/README.md', 'docs/07-data/README.md',
-  'docs/15-plan/README.md',
+  'docs/15-plan/README.md', 'docs/00-ak-core/LICENSE-AK-Core.txt',
 ];
 const ALLOWED_HOSTS = ['docs.github.com'];
 
@@ -100,6 +101,8 @@ const CORE_RULES = {
     ['push hook step', /git config core\.hooksPath \.githooks/],
     ['push hook test', /`pre-push: refused`/],
     ['GitHub plan', /check the github plan: private repositories on the free plan have no protected branches/i],
+    ['licence notice of AK-Core', /\(docs\/00-ak-core\/LICENSE-AK-Core\.txt\)/],
+    ['licence notice kept on the first day', /- \[ \] Keep .*LICENSE-AK-Core\.txt/],
   ],
 };
 const PROTECTION = /protected[ -]branch|branch[ -]protection|\bmain\b[^.]{0,20}\bis protected\b|protected `?main\b|required (status )?checks?\b|required reviews?\b/i;
