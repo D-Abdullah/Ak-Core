@@ -200,7 +200,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` exits 0; the task case of `ak-backend` passes.",
       "done": "one group review with T8, one fix pass, no blocker.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T10",
@@ -263,7 +263,7 @@
       "effort": "H",
       "check": "`node tooling/skills/check-all.mjs` exits 0; the task case of `ak-security` finds a planted fault.",
       "done": "both reviewers have no blocker.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T13",
@@ -352,7 +352,7 @@
       "effort": "H",
       "check": "`node tooling/skills/check-all.mjs` exits 0; the trigger check shows that Claude does not open the three by itself.",
       "done": "both reviewers have no blocker.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T17",
@@ -436,7 +436,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` exits 0; `node tooling/skills/coverage.mjs --planned` finds all 36 workflow IDs and the seven additions.",
       "done": "the group review has no blocker.",
-      "status": "planned",
+      "status": "running",
       "ownsNote": "ak-plan without plan.mjs; in ak-angular only the part on Angular Aria"
     },
     {
@@ -823,7 +823,7 @@
       "effort": "H",
       "check": "the test of the owner steps, run as `ai/waves/release-2.1/owner-steps-test.sh` against a stand-in for GitHub, passes.",
       "done": "both reviewers have no blocker.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T36",
