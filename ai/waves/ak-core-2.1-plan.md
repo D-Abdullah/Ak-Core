@@ -518,7 +518,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker.
 
 ### T35 Release scripts for two version lines
-- status: planned
+- status: running
 - needs: T1
 - by: agent, sonnet high; two separate reviewers
 - files: `ai/waves/release-2.1/` (new), `VERSION`
