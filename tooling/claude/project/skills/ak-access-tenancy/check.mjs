@@ -20,6 +20,22 @@ const HERE = [
   'docs/11-security/', 'libs/domain/ping/src/ping.tenant.test.ts',
 ];
 for (const path of HERE) MAY_BE_MISSING.add(path);
+MAY_BE_MISSING.add('apps/api/src/access.test.ts'); // comes with the example
+
+/** What `references/sign-in.md` promises: every file it copies is there, and joining by hand leaves no registration out. */
+function installs(guide) {
+  const found = [];
+  for (const [, asset] of guide.matchAll(/\bassets\/([\w.-]+)/g)) if (!has(`${ASSETS}${asset}`)) found.push(`sign-in.md names a missing file: assets/${asset}`);
+  for (const word of ['{ provide: APP_GUARD, useClass: AccessGuard }', '{ provide: TenantResolver, useClass: SessionCallers }', '200 means that the guard is not registered', 'Decision of the owner, open']) {
+    if (!guide.includes(word)) found.push(`sign-in.md no longer says: ${word}`);
+  }
+  // Every file of the difference stands in the table for joining by hand.
+  for (const [, path] of read(`${ASSETS}platform.diff`).matchAll(/^--- a\/(\S+)$/gm)) {
+    const name = path === 'libs/contracts/platform/src/index.ts' ? 'ERROR_TITLES' : path.split('/').at(-1);
+    if (!guide.includes(name)) found.push(`sign-in.md leaves out a place: ${path}`);
+  }
+  return found;
+}
 
 /** The old side of a difference must stand in the skeleton word for word, or `git apply` refuses it in a new copy. */
 function doesNotFit(name) {
@@ -56,14 +72,16 @@ const problems = (skill) => {
   for (const word of [
     'has no sign-in and no permissions', 'inside a company everybody may still do everything', 'The session decides the tenant, never the caller', 'Closed by default',
     'The server decides each time', 'the same for "not yours", "of another company" and "never existed"', 'allowed and refused, own tenant and other tenant', 'two separate reviewers',
-    'Never `BYPASSRLS`', 'Never a `GRANT` in a migration',
+    'Never `BYPASSRLS`', 'Never a `GRANT` in a migration', 'Every page has its decision too', 'not ready for real customers before step 6',
+    'fails for an address without a mark or without a row', 'never stands in a path', '`changeMember` ends every session',
   ]) if (!skill.includes(word)) found.push(`the skill no longer says: ${word}`);
   return found;
 };
 
 run('ak-access-tenancy');
 const skill = read('.claude/skills/ak-access-tenancy/SKILL.md');
-const found = [...problems(skill), ...doesNotFit('platform.diff'), ...doesNotFit('samples.diff')];
+const guide = read('.claude/skills/ak-access-tenancy/references/sign-in.md');
+const found = [...problems(skill), ...doesNotFit('platform.diff'), ...doesNotFit('samples.diff'), ...installs(guide)];
 const broken = {
   'promises permissions that are not there': skill.replace('has no sign-in and no permissions', 'is ready'),
   'open by default': skill.replace('Closed by default', 'Marked where needed'),
@@ -74,6 +92,11 @@ const broken = {
   'an entry of the catalog is lost': skill.replace('## 4. authorization-rbac-abac', '## 4. Roles'),
 };
 for (const [label, text] of Object.entries(broken)) if (problems(text).length <= problems(skill).length) found.push(`a broken skill passed (${label})`);
+for (const [label, before, after] of [
+  ['the guard is not registered', '{ provide: APP_GUARD, useClass: AccessGuard }', 'the guard'],
+  ['a file that is not there', 'assets/page-access.ts', 'assets/pages.ts'],
+  ['a place left out', '`health.ts`', 'health'],
+]) if (!installs(guide.replaceAll(before, after)).length) found.push(`a broken guide passed (${label})`);
 for (const p of found) console.log(`FAILED ak-access-tenancy: ${p}`);
 if (found.length) process.exitCode = 1;
 else console.log(`OK ak-access-tenancy: the paths and the example fit the skeleton, ${Object.keys(broken).length} broken skills are refused`);

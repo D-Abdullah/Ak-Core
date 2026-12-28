@@ -201,14 +201,19 @@
        exports: [DataSource, TenantResolver, RuntimeSettings],
 --- a/libs/kernel/backend/platform/src/testing.ts
 +++ b/libs/kernel/backend/platform/src/testing.ts
-@@ -2,11 +2,16 @@
+@@ -2,11 +2,21 @@
   * Gives a test an empty, migrated database. It refuses any database whose name does not end in `_test`,
   * because it deletes everything in it. The running apps never call it.
   */
 +import { randomUUIDv7 } from 'node:crypto';
++import type { INestApplication } from '@nestjs/common';
++import { METHOD_METADATA } from '@nestjs/common/constants.js';
++import { MetadataScanner, ModulesContainer } from '@nestjs/core';
  import { DataSource } from 'typeorm';
 +import { newTraceId, SINGLE_TENANT_ID } from '@app/contracts-platform';
 +import type { TenantId } from '@app/contracts-platform';
++import { isMarked } from './access.js';
++import type { Role } from './access.js';
  import { openForApplication, readApplicationRole, setUpApplicationRole } from './app-role.js';
  import type { ApplicationRole } from './app-role.js';
 +import { runInContext } from './context.js';
@@ -218,19 +223,65 @@
  
  /**
   * The user of the application in the tests: the installed name with `_test` behind it. A user belongs to the
-@@ -45,6 +50,17 @@
+@@ -45,6 +55,63 @@
    return dataSource;
  }
  
-+/**
-+ * Adds a person with this role to the tenant and signs them in. What comes back are the headers that the
-+ * browser of that person sends from our own page. `owner` is the connection of `emptyTestDatabase`.
-+ */
-+export async function signInForTest(owner: DataSource, role: string, tenantId: TenantId = SINGLE_TENANT_ID): Promise<{ id: string; headers: Record<string, string> }> {
++/** Both connections of a test: `owner` of `emptyTestDatabase`, `application` of `openTestApplication`. */
++export interface TestConnections {
++  owner: DataSource;
++  application: DataSource;
++}
++
++/** A person of a test, and the headers that their browser sends from our own page. */
++export interface TestPerson {
++  id: string;
++  tenantId: TenantId;
++  headers: { cookie: string; 'sec-fetch-site': string };
++}
++
++/** Adds a person to the tenant and signs them in. `unknown` is a role that nobody defined. */
++export async function signInForTest(connections: TestConnections, role: Role | 'unknown', tenantId: TenantId = SINGLE_TENANT_ID): Promise<TestPerson> {
 +  const id = randomUUIDv7();
-+  await owner.query('INSERT INTO members (id, tenant_id, role) VALUES ($1, $2, $3)', [id, tenantId, role]);
-+  const token = await runInContext({ tenantId, traceId: newTraceId() }, () => openSession(owner.manager, id));
-+  return { id, headers: { cookie: `${SESSION_COOKIE}=${token}`, 'sec-fetch-site': 'same-origin' } };
++  await connections.owner.query('INSERT INTO members (id, tenant_id, role) VALUES ($1, $2, $3)', [id, tenantId, role]);
++  return { id, tenantId, headers: await signInAgain(connections.application, { id, tenantId }) };
++}
++
++/** One more browser of the same person. The session is opened as a program does it: with the rights of the application. */
++export async function signInAgain(application: DataSource, { id, tenantId }: Pick<TestPerson, 'id' | 'tenantId'>): Promise<TestPerson['headers']> {
++  const token = await runInContext({ tenantId, traceId: newTraceId() }, () => openSession(application.manager, id));
++  return { cookie: `${SESSION_COOKIE}=${token}`, 'sec-fetch-site': 'same-origin' };
++}
++
++/**
++ * Everything that a started API answers, read from the router that takes the requests: `GET /api/v1/pings` for an
++ * address, `ALL ...` for one that takes every method, `USE ...` for a handler that `app.use` hung in at a path. No
++ * guard runs for `USE`. A handler without a path runs before every address and is not in the list.
++ */
++export function addressesOf(app: INestApplication): string[] {
++  interface Layer {
++    route?: { path: string; methods: Record<string, boolean> };
++    rawPath: unknown;
++  }
++  const { stack } = (app.getHttpAdapter().getInstance() as { router: { stack: Layer[] } }).router;
++  return stack
++    .flatMap(({ route, rawPath }) => {
++      if (!route) return rawPath === '/' ? [] : [`USE ${String(rawPath)}`];
++      return route.methods.connect ? [`ALL ${route.path}`] : Object.keys(route.methods).map((method) => `${method.toUpperCase()} ${route.path}`);
++    })
++    .sort();
++}
++
++/** The methods of all controllers that answer an address and have no mark, such as `PingController.list`. */
++export function unmarkedMethods(app: INestApplication): string[] {
++  const controllers = [...app.get(ModulesContainer).values()].flatMap((module) => [...module.controllers.values()]);
++  return controllers
++    .flatMap(({ metatype }) => {
++      const { name, prototype } = metatype as { name: string; prototype: Record<string, object> };
++      const answers = new MetadataScanner().getAllMethodNames(prototype).filter((method) => Reflect.hasMetadata(METHOD_METADATA, prototype[method]!));
++      return answers.filter((method) => !isMarked(prototype[method]!)).map((method) => `${name}.${method}`);
++    })
++    .sort();
 +}
 +
  /** The address of the same database for the user of the application in the tests. */
@@ -243,8 +294,8 @@
  } from './runtime-settings.js';
  export { Refused } from './refused.js';
 -export { currentContext, inSingleTenant, peekContext, runInContext, type WorkContext } from './context.js';
-+export { AccessGuard, Needs, Public, roleMay } from './access.js';
-+export { callerOf, currentActor, endSessions, MemberRow, openSession, SESSION_COOKIE, sessionDatabase, SessionRow } from './sessions.js';
++export { AccessGuard, isMarked, Needs, Public, roleMay, type Role } from './access.js';
++export { callerOf, changeMember, currentActor, endSessions, MemberRow, openSession, SESSION_COOKIE, sessionDatabase, SessionRow } from './sessions.js';
 +export { currentContext, inSingleTenant, peekContext, runInContext, type Actor, type WorkContext } from './context.js';
  export { configureLog, describeError, log, LOG_FIELDS } from './log.js';
  export { localErrorTarget, useErrorTarget, type ErrorReport, type ErrorTarget } from './error-reports.js';
@@ -254,12 +305,23 @@
  export { CLIENT_LOG_LIMITS, clientLogs, type ClientLogLimits } from './client-logs.js';
  export { openForApplication, readApplicationRole, rightsOf, setUpApplicationRole, type ApplicationRole, type HeldRight } from './app-role.js';
  export {
-@@ -40,6 +42,6 @@
+@@ -40,6 +42,17 @@
  } from './database.js';
  export { addToOutbox, outboxDatabase, OutboxEvent, relayOutbox } from './outbox.js';
  export { JobRegistry, JobRunner, RETRY, type JobHandler, type JobSettings, type Retry } from './jobs.js';
 -export { applicationUrl, emptyTestDatabase, openTestApplication, testApplicationRole } from './testing.js';
-+export { applicationUrl, emptyTestDatabase, openTestApplication, signInForTest, testApplicationRole } from './testing.js';
++export {
++  addressesOf,
++  applicationUrl,
++  emptyTestDatabase,
++  openTestApplication,
++  signInAgain,
++  signInForTest,
++  testApplicationRole,
++  unmarkedMethods,
++  type TestConnections,
++  type TestPerson,
++} from './testing.js';
  export { checkHealth, serveHealth, type Checks, type Health } from './health.js';
  export { JobsModule, PlatformModule } from './platform.module.js';
 --- a/libs/contracts/platform/src/catalogue.ts

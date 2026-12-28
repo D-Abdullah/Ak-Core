@@ -12,14 +12,12 @@ Read in the project before you write: `apps/README.md` (the two connections, com
 
 | You are asked for | Go to |
 |---|---|
-| Something leaks, or `permission denied`, or a list is empty | Section 5 first, then the entry it names |
+| Something leaks, or `permission denied`, or a list is empty | Section 5 first |
 | A new table, a cache, a job, a report over several companies | [multi-tenant-isolation](#2-multi-tenant-isolation) |
 | Sign-in, sign-out, invitations, support access | [authentication-oidc-oauth](#3-authentication-oidc-oauth), then the tested code of [references/sign-in.md](references/sign-in.md) |
 | Roles, "only the owner of the record", hidden fields | [authorization-rbac-abac](#4-authorization-rbac-abac), tests in [references/access-test.md](references/access-test.md) |
 
 ## 2. multi-tenant-isolation
-
-What follows from "what the wall does not stop":
 
 1. **Outside the database there is no wall.** A `Map` in a service, a key in Valkey, a file path, a search index: the tenant is part of every key, from `currentContext().tenantId`. A cache keyed by the ID of a record passes lint, types and every test of the wall, and hands the record to the next company.
 2. **A table without `tenant_id` is open to all tenants** as soon as `rights` names it, and `migrate` does not complain. A child table carries `tenant_id` too, also when its parent has one. Only `apps/api/src/tenant-tables.test.ts` notices; a line there is changed by a decision, never to make the test pass.
@@ -47,18 +45,19 @@ Rules that hold for every answer:
 - **The tenant is unknown until the session is found**, but the wall hides the session until the tenant is known. The way through is one row rule for the row whose hash the caller can name. [references/sign-in.md](references/sign-in.md) has it, tested, with each place in the platform that has to change.
 - **With a provider:** authorization code flow with PKCE, run by the API; `state` and `nonce` checked; the redirect address compared exactly. A person is `iss` and `sub` together, never the e-mail address: a provider may give it to somebody else. The tokens stay in the API.
 - **With own passwords:** Argon2id from `node:crypto` (in the pinned Node, no package), at least 19 MiB, 2 passes, 1 lane. The same answer and the same work for "unknown person" and "wrong password". Limits for each account and for each address, counted in Valkey: the limiter of the log address counts in one process only.
-- **A new session ID at each sign-in** and at each change of rights. Sign-out ends the row, not only the cookie. Tokens, links of invitations and passwords are stored as a hash and stand in no log.
+- **A new session ID at each sign-in**, and no old one after a change of rights: `changeMember` ends every session of a person in the transaction that changes their role, removes them or takes them back. Sign-out ends the rows, not only the cookie. Tokens and passwords are stored as a hash and stand in no log. The API writes the path of each request into its log, so the token of an invitation never stands in a path: it goes behind `#` in the link and in the body of the request.
 
 ## 4. authorization-rbac-abac
 
-1. **The matrix first**, in `docs/11-security/`: one row for each action, one column for each role, visitors included, no empty cell. The owner confirms it. An open cell is "refused" and goes to the owner.
-2. **Closed by default.** One global guard; each address names one permission, `<module>.<thing>.<action>`, or says that it is public. An address without a mark is refused, so a forgotten mark shows at the first try and not in an incident. The mark stands on the method: one on the class would also open the method that somebody adds next year.
+1. **The matrix first**, in `docs/11-security/`: one row for each address, job and page, one column for each role, visitors included, no empty cell. The owner confirms it. An open cell is "refused" and goes to the owner.
+2. **Closed by default.** One global guard; each address names one permission, `<module>.<thing>.<action>`, or says that it is public. An address without a mark is refused, so a forgotten mark shows at the first try and not in an incident. One mark, on the method: one on the class would also open the method that somebody adds next year, and with two marks the API does not start. `apps/api/src/access.test.ts` lists what the running API answers, and fails for an address without a mark or without a row.
 3. **Code asks for a permission, never for a role.** `role === 'admin'` in a service is a fault: the second admin-like role breaks it.
 4. **The rule for one row belongs in the query, not after it:** `tenantRows(manager, NoteRow).one({ id, authorId: currentActor().id })`. Nothing found is `NOT_FOUND`, the same for "not yours", "of another company" and "never existed". `NOT_ALLOWED` (403) is only for an action that the role never has.
-5. **The server decides each time.** A hidden button is help for the reader and no protection. A field that a role may not see is left out of the answer by the server.
-6. **The role is read at each request**, not kept in the session or a token, so that taking a right away counts at once.
-7. **A job has no person.** It carries tenant and trace only. The right is checked before `addToOutbox`, in the request. A job tries again for more than six minutes: where money or a deletion hangs on the right, the job gets the ID of the person and asks again.
-8. **Nobody raises themselves:** changing the own role, removing the last admin and granting a right that one does not have are refused, each with a test. Two people for sensitive steps: `docs/standards/12-system-patterns.md`, section 7.
+5. **The server decides each time.** A hidden button or a closed page is help for the reader and no protection. A field that a role may not see is left out of the answer by the server.
+6. **Every page has its decision too:** public, signed in, or one permission. A page without one is closed (`page-access.ts`), and a test opens each page as each kind of person.
+7. **The role is read at each request**, not kept in the session or a token, so that taking a right away counts at once.
+8. **A job has no person.** It carries tenant and trace only. The right is checked before `addToOutbox`, in the request. A job tries again for more than six minutes: where money or a deletion hangs on the right, the job gets the ID of the person and asks again.
+9. **Nobody raises themselves:** changing the own role, removing the last admin and granting a right that one does not have are refused, each with a test. Two people for sensitive steps: `docs/standards/12-system-patterns.md`, section 7.
 
 ## 5. When something leaks or is refused
 
@@ -70,7 +69,7 @@ Rules that hold for every answer:
 |---|---|
 | A record of another company, by its ID or link | State outside the database: each `new Map(` and `new Set(` in `libs` and `apps`, Valkey keys, file paths. Then a table without `tenant_id`, `rowRules`, and a view |
 | Everybody works in the same company | `SINGLE_TENANT_ID` in code that runs for a request; `TenantResolver` |
-| `permission denied for table` | The module does not name the table or the right in its `rights`. Give only what the code uses. Never a `GRANT` in a migration, nor the login of the owner |
+| `permission denied for table` | The module does not name the table or the right in its `rights`. Give only what the code uses; `tenantRows(...).update` needs the changed columns and `tenant_id`. Never a `GRANT` in a migration, nor the login of the owner |
 | An empty list, a change of 0 rows, no error | SQL outside `inTenant`, or work in the wrong tenant |
 | `new row violates row-level security policy` | A row with another tenant than the work |
 | "already exists" about something nobody here made | A unique key without `tenant_id` |
@@ -79,12 +78,13 @@ Rules that hold for every answer:
 
 ## 6. Safe order of building
 
-Each step is a slice with its test. Nothing is reachable from outside before step 3 is done.
+Each step is a slice with its test. Nothing is reachable from outside before step 3 is done, and **it is not ready for real customers before step 6**.
 
 1. The answers of section 3 as ADR, and the matrix, confirmed by the owner.
-2. Members, sessions, the caller of a request, and the guard with a mark on every address: join them from [references/sign-in.md](references/sign-in.md), they were tested together.
+2. Members, sessions, the caller of a request, and the guard with a mark on every address: [references/sign-in.md](references/sign-in.md), with its proof that guard and sessions are in use.
 3. Sign-in and sign-out with their limits. In the same slice the checks of the project sign in too, or they fail with 401: `flow-test.sh`, `outage-test.sh`, `page.test.mjs`, the race and load tests.
-4. The page: sign-in, "not allowed", "session ended". 5. Invitations. 6. Support access, only when it was decided.
+4. The pages: a decision for each, sign-in, "not allowed", "session ended". 5. Invitations, other roles, removing a person.
+6. Before the first real customer: HTTPS, a second factor for admins, an end for unused sessions. 7. Support access, only when it was decided.
 
 ## 7. Check
 
