@@ -20,6 +20,15 @@ Write four lines in the chat: who uses it, the one thing they get done, the scre
 
 For each screen: heading, labels, options, button words, the message at the end, in Arabic and in English, each written as that language, not translated word for word. Realistic invented data (names, dates, prices that fit together). No "lorem", "Item 1" or "test". No real person or client.
 
+### What each control answers
+
+For each control of the path write one line: what the person sees at once after the press, what shows while it waits, how they know it worked, what they read when it fails, and how they get back. The prototype shows the first and the third. The other answers go to the owner under "Keep after your answer", because the real slice needs them.
+
+- One main action per screen; the way back never loses what was typed.
+- A step that costs money or cannot be undone gets its own screen that names what will happen.
+
+Check: no control without a line, and no line that says only "nothing happens".
+
 ## 3. Build one file
 
 1. In the project root: `mkdir -p design/ak-default/qa/results/prototype`, then write `*` into a `.gitignore` in that folder, so that nothing there is committed.
@@ -52,14 +61,14 @@ Path: <screen> -> <screen> -> <screen>
 Question for you: <the one question>
 Not real: <data, saving, sign-in, payment, errors, anything that only looks as if it works>
 Assumptions: <list, or none>
-Keep after your answer: the path, the words in both languages, the data each screen needs, the cards used
+Keep after your answer: the path, the words in both languages, the data each screen needs, what each control answers, the cards used
 Throw away: the HTML file and its script
 ```
 
 ## 6. After the answer
 
 - Changes: edit the same file, show again. More than two rounds on the same screen: stop and ask what is still unclear.
-- Accepted: write the four kept things into the plan or the requirements, delete the prototype file, and plan the real slice (skill `ak-plan`, or `ak-slice` where it exists). The prototype is never moved into the product or "cleaned up" into it: it has no validation, permissions, storage or tests.
+- Accepted: write the kept things into the plan or the requirements, delete the prototype file, and plan the real slice (skill `ak-plan`, or `ak-slice` where it exists). The prototype is never moved into the product or "cleaned up" into it: it has no validation, permissions, storage or tests.
 - Rejected: record why in one line, delete it.
 
 ## Common mistakes
