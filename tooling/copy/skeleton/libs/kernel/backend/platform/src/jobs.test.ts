@@ -14,15 +14,19 @@ import { runInContext } from './context.js';
 import { JobRegistry, JobRunner } from './jobs.js';
 import type { JobSettings } from './jobs.js';
 import { addToOutbox, OutboxEvent, outboxDatabase } from './outbox.js';
-import { emptyTestDatabase } from './testing.js';
+import { emptyTestDatabase, openTestApplication } from './testing.js';
 
 const valkeyUrl = process.env['VALKEY_URL']!;
 const valkey = { host: new URL(valkeyUrl).hostname, port: Number(new URL(valkeyUrl).port || 6379) };
+/** The owner of the tables: it looks at the events of every tenant. */
 let dataSource: DataSource;
+/** The user of the application, as whom the runner and the relay work. */
+let app: DataSource;
 const running: JobRunner[] = [];
 
 beforeAll(async () => {
   dataSource = await emptyTestDatabase(process.env['TEST_DATABASE_URL']!, outboxDatabase);
+  app = await openTestApplication(process.env['TEST_DATABASE_URL']!, outboxDatabase);
 });
 
 // Also after a failed test: a runner that stays would take the events of the next one.
@@ -32,6 +36,7 @@ afterEach(async () => {
 });
 
 afterAll(async () => {
+  await app?.destroy();
   await dataSource?.destroy();
 });
 
@@ -46,14 +51,14 @@ function start(handler: { run?: () => Promise<void>; giveUp?: () => Promise<void
     giveUp: handler.giveUp ?? (async () => {}),
   });
   const all = { valkeyUrl, queuePrefix: prefix, concurrency: 1, outboxPollMs: 50, sweepMs: 100, ...settings };
-  const runner = new JobRunner(all, registry, dataSource);
+  const runner = new JobRunner(all, registry, app);
   runner.onApplicationBootstrap();
   running.push(runner);
   return { runner, prefix: all.queuePrefix };
 }
 
 const emit = () =>
-  runInContext({ tenantId: SINGLE_TENANT_ID, traceId: newTraceId() }, () => addToOutbox(dataSource.manager, 'test', {}));
+  runInContext({ tenantId: SINGLE_TENANT_ID, traceId: newTraceId() }, () => addToOutbox(app.manager, 'test', {}));
 
 async function until(ask: () => boolean | Promise<boolean>, ms = 10_000): Promise<void> {
   const deadline = Date.now() + ms;

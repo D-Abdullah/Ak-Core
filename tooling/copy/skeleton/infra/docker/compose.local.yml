@@ -17,9 +17,10 @@ x-server: &server
   logging: *logging
   environment: &server-settings
     # The driver takes the user and the password from PGUSER and PGPASSWORD, so no address holds them.
+    # This is the user of the application, whom the row rules of the tenants bind.
     DATABASE_URL: postgres://postgres:5432/${POSTGRES_DB:-app}
-    PGUSER: ${POSTGRES_USER:-app}
-    PGPASSWORD: ${POSTGRES_PASSWORD:-local-only}
+    PGUSER: ${POSTGRES_APP_USER:-app_runtime}
+    PGPASSWORD: ${POSTGRES_APP_PASSWORD:-local-app-only}
     LOG_LEVEL: ${LOG_LEVEL:-info}
     # Stack traces name the TypeScript file and line.
     NODE_OPTIONS: --enable-source-maps
@@ -68,10 +69,17 @@ services:
       <<: *health
       test: ["CMD", "valkey-cli", "ping"]
 
-  # Brings the schema up to date, adds the sample rows and ends.
+  # Brings the schema up to date, sets up the user of the application, adds the sample rows and ends.
+  # Only this one connects as the owner of the tables.
   migrate:
     <<: *server
     command: ["node", "apps/api/dist/migrate.js"]
+    environment:
+      <<: *server-settings
+      PGUSER: ${POSTGRES_USER:-app}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-local-only}
+      APP_DATABASE_USER: ${POSTGRES_APP_USER:-app_runtime}
+      APP_DATABASE_PASSWORD: ${POSTGRES_APP_PASSWORD:-local-app-only}
     depends_on:
       postgres:
         condition: service_healthy
@@ -135,6 +143,8 @@ services:
       TEST_DATABASE_URL: postgres://postgres:5432/app_test
       PGUSER: ${POSTGRES_USER:-app}
       PGPASSWORD: ${POSTGRES_PASSWORD:-local-only}
+      APP_DATABASE_USER: ${POSTGRES_APP_USER:-app_runtime}
+      APP_DATABASE_PASSWORD: ${POSTGRES_APP_PASSWORD:-local-app-only}
       VALKEY_URL: redis://valkey:6379
     depends_on:
       postgres:

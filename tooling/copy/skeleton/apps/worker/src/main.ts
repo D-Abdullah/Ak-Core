@@ -15,6 +15,7 @@ import {
   JobRunner,
   JobsModule,
   log,
+  openForApplication,
   outboxDatabase,
   PlatformModule,
   readSettings,
@@ -33,7 +34,7 @@ const settings = readSettings(
 );
 configureLog('worker', settings.LOG_LEVEL);
 
-const dataSource = await createDataSource(settings.DATABASE_URL, outboxDatabase, pingDatabase).initialize();
+const dataSource = await openForApplication(createDataSource(settings.DATABASE_URL, outboxDatabase, pingDatabase));
 
 @Module({
   imports: [
