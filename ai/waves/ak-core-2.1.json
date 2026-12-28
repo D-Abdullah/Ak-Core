@@ -242,7 +242,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` exits 0.",
       "done": "trigger checks pass and the group review has no blocker.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T12",
@@ -285,7 +285,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` exits 0.",
       "done": "trigger checks pass and the group review has no blocker.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T14",
@@ -802,7 +802,7 @@
       "effort": "H",
       "check": "`node --test tooling/update-copy/` passes, with cases for changed, deleted, moved and uncommitted files, a symlink, a new file whose path is taken, a larger repository (root and subfolder), and the owner block on settings that the project had changed.",
       "done": "both reviewers have no blocker.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T35",
@@ -1071,7 +1071,7 @@
       "effort": "H",
       "check": "Pictures in both languages and widths, with reduced motion and with WebGL off; no axe finding; the table answers seven points for three sites; `git status --short` shows nothing of the page.",
       "done": "the page, the table and a plain sentence on its level are ready for T39.",
-      "status": "planned",
+      "status": "running",
       "ownsNote": "Only for the one round of corrections; the page stays in .scratch/_tmp/"
     },
     {
