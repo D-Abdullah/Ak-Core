@@ -1,6 +1,6 @@
 ---
 name: ak-art-direction
-description: Agrees on a look before the pages are built, by drawing two really different first pages that the owner compares on a phone and a laptop, and plans the pictures. Use for "give it a modern look", "it looks generic", "it looks like every other app", "art direction", "design the landing page", "show me two designs", "make it feel new", "plan a luxury page", "plan the pictures", "what photos do we need". The same requests in Arabic count. Not for fixing one component or a layout fault, not for building a page inside an already picked direction, not for the finish of a page (ak-luxury-finish), and not for a backend task.
+description: Agrees on a look before the pages are built, by drawing two really different first pages that the owner compares on a phone and a laptop, and plans the pictures. Use for "give it a modern look", "it looks generic", "it looks like every other app", "art direction", "design the landing page", "show me two designs", "make it feel new", "plan a luxury page", "plan the pictures", "what photos do we need". The same requests in Arabic count. Not for fixing one component or a layout fault, not for building a page inside an already picked direction, not for the finish of a page (ak-luxury-finish), not for a scrolled film (ak-scroll-world) or code of motion and 3D (ak-motion-3d), and not for a backend task.
 ---
 # ak-art-direction: two compositions, one pick, then pages
 
