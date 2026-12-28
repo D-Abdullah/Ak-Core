@@ -431,7 +431,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: the fixed versions stand in both lock files; GitHub closes the alerts after the merge.
 
 ### T28 Design system: behaviour faults
-- status: running
+- status: done
 - needs: T1
 - by: agent, sonnet medium
 - files: `design/ak-default/source/previews/` for cart, NotificationCentre and TemplateAssistant, `design/ak-default/exports/charts/`, `design/ak-default/qa/charts-cases.ts`, `design/ak-default/qa/behaviour.test.ts`

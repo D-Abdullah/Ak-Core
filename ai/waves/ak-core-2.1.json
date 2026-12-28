@@ -651,7 +651,7 @@
       "effort": "M",
       "check": "`node run.ts --only <Card>` in `design/ak-default/qa` passes for each changed card.",
       "done": "every fault has a case that failed before.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T29",
