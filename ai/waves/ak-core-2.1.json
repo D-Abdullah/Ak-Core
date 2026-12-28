@@ -130,7 +130,7 @@
       "effort": "H",
       "check": "`node tooling/skills/check-all.mjs` exits 0; every reference file has a source and a date.",
       "done": "all 14 entries have a heading.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T7",
@@ -611,7 +611,7 @@
       "effort": "M",
       "check": "`pnpm install --frozen-lockfile` and `npm ci` exit 0; `pnpm why cron-parser` shows the fixed version; the outage test, the border test and the web build pass. If one fails because of the upgrade, that alert stays open with a written reason and the other three fixes join.",
       "done": "the fixed versions stand in both lock files; GitHub closes the alerts after the merge.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T28",
@@ -980,7 +980,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` finds no fault in this skill.",
       "done": "it passes the rules for every skill.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T43",

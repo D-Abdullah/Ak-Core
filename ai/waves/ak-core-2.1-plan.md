@@ -186,7 +186,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: one fresh review has no blocker or major finding open.
 
 ### T6 Write ak-angular
-- status: planned
+- status: running
 - needs: T2, T3
 - by: agent, strongest model, high
 - files: `tooling/claude/project/skills/ak-angular/`
@@ -418,7 +418,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: each run has a stored result and the payment part is named as not run.
 
 ### T27 Close the four security alerts
-- status: running
+- status: done
 - needs: T1
 - by: agent, sonnet medium
 - files: `tooling/copy/skeleton/pnpm-lock.yaml`, `design/ak-default/platforms/expo/package-lock.json`, `design/ak-default/platforms/expo/package.json`, `tooling/copy/skeleton/pnpm-workspace.yaml`, `tooling/copy/skeleton/libs/kernel/backend/platform/package.json`, `tooling/copy/skeleton/libs/kernel/backend/platform/src/jobs.ts`, `tooling/copy/UPDATE-2.1.md` (new)
@@ -594,7 +594,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 
 ### T42 Write ak-context
-- status: planned
+- status: running
 - needs: T2, T3
 - by: agent, sonnet medium
 - files: `tooling/claude/project/skills/ak-context/`
@@ -613,7 +613,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - purpose: the owner uses the three skills in a project before 2.1.0 is out; due 2026-12-29 12:00 Cairo time.
 - steps: put the three folders into a fresh throwaway copy of `ak-default-v2.0.0` and open each one by name; push; show one block with the commit, the three paths, one copy command that never overwrites a folder, and the two routing lines for `ak-scroll-world` and `ak-motion-3d`; name `skills-loading.md` in the index of the standards.
 - interfaces: nothing waits for it except T37.
-- check: each of the three opens by its name in the throwaway copy; the copy command refuses a folder that is already there.
+- check: `node tooling/skills/check-all.mjs` finds no fault in the three; each of them opens by its name in the throwaway copy; the copy command refuses a folder that is already there.
 - done when: the owner has the block.
 
 
