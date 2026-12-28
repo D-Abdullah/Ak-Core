@@ -512,6 +512,35 @@ describe('what a second start says about uncommitted files', () => {
     assert.deepEqual(under(run(root).stdout, header), [NOTE]);
   });
 
+  test('a line that the team adds to the note before the commit of the update is named', () => {
+    const root = ignoring();
+    status(apply(root), 0);
+    fs.appendFileSync(path.join(root, NOTE), 'a line of the team\n');
+    assert.deepEqual(under(run(root).stdout, header), [NOTE]);
+  });
+
+  test('a clean submodule where AK-Core has files does not stop --apply, a changed one does', () => {
+    const withSubmodule = () => {
+      const source = temp();
+      git(source, 'init', '-q', '-b', 'main');
+      put(source, 'both.md', 'sub\n');
+      commit(source);
+      return project((p) => {
+        fs.rmSync(path.join(p, 'docs'), { recursive: true });
+        git(p, 'rm', '-rq', '--cached', 'docs');
+        git(p, '-c', 'protocol.file.allow=always', 'submodule', '--quiet', 'add', source, 'docs');
+      });
+    };
+    const clean = apply(withSubmodule());
+    status(clean, 1);
+    assert.match(clean.stdout, /docs is a Git repository of its own/);
+    const root = withSubmodule();
+    put(root, 'docs/both.md', 'changed inside\n');
+    const before = snapshot(root);
+    const r = apply(root);
+    untouched(root, r, /not committed[^\n]*\n {2}docs$/m)(before);
+  });
+
   test('every file is named, also more than thirty', () => {
     const many = Array.from({ length: 35 }, (_, i) => `f${String(i).padStart(2, '0')}.md`);
     const root = project();

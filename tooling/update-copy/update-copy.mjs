@@ -27,6 +27,7 @@
 //   - Settings that the project never changed follow AK-Core whole, also where AK-Core took a rule out. In settings that
 //     the project changed, every deny and ask rule stays and is named.
 //   - A process that is killed can leave a file .ak-update-<number> behind; it may be deleted.
+//   - A rebase, cherry-pick or revert that is in progress does not stop --apply; only a merge does.
 //   - The owner block needs bash or zsh. Not tried on macOS and Windows.
 // Exit codes: 0 = clean; 1 = conflicts are left, or a write failed; 2 = usage, or refused and nothing written.
 import { spawnSync } from 'node:child_process';

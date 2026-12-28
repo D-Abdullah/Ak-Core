@@ -366,8 +366,9 @@ export async function inspect(folder, { restore = [], settled = [] } = {}) {
   // Not named as other work: what an earlier run or the owner block has written, as far as that can be proven.
   const held = changed.some((rel) => rel === NOTE || rel === SETTINGS) ? committed(root) : {};
   const written = new Set();
-  // The note that an update wrote names this checkout, and the committed one does not yet.
-  if (note.commit === head && held.note && held.note.commit !== head) written.add(NOTE);
+  // The note that an update wrote names this checkout and differs in nothing else than what an update writes.
+  const rest = (n) => noteText(n, '', '', new Map());
+  if (note.commit === head && held.note && rest(note) === rest(held.note)) written.add(NOTE);
   if (changed.includes(SETTINGS) && await isJoin(root, held, next.get(SETTINGS), { head, date: note.date, plans, same })) written.add(SETTINGS);
   const others = changed.filter((rel) => {
     if (r.uncommitted.includes(rel) || written.has(rel)) return false;
@@ -449,7 +450,8 @@ function notHeld(root, rel, tracked) {
       at = path.posix.join(at, name);
       const full = path.join(root, at);
       const found = fs.lstatSync(full);
-      if (found.isDirectory() && i < parts.length - 1) continue;
+      // A folder that stands in the index itself is a submodule, and Git holds it.
+      if (found.isDirectory() && i < parts.length - 1) { if (tracked.has(at)) return undefined; continue; }
       if (tracked.has(at) || [...tracked].some((t) => t.startsWith(`${at}/`))) return undefined;
       // An empty folder cannot be committed, and there is nothing in it to lose.
       return !found.isDirectory() || fs.readdirSync(full, { recursive: true, withFileTypes: true }).some((e) => !e.isDirectory()) ? at : undefined;
