@@ -53,7 +53,7 @@ Say who it is for, what should happen and how you will know it works. A short re
 
 Expect questions before plans. You approve the pages, shown with sample data, before the database is designed. The agent does not merge or release; you do.
 
-Claude Code may ask whether to use the tool servers listed in `.mcp.json`. Read that file before you say yes.
+Claude Code may ask whether to use the tool servers listed in `.mcp.json`. The project uses Context7 to look up the documentation of its libraries, and Playwright to open pages in a browser. Look at that list before you say yes.
 
 ## What costs money
 
