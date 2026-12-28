@@ -32,7 +32,7 @@ One sentence, then the levers. Each row: the choice in token or theme names, the
 | Illustration | what the picture is: a live scene of the product from real components, or a drawing in token colours, or a photograph or made picture |
 
 Rules: the folder `design/ak-default/foundations/`. A value or component that the system does not have is a change request, not a local style. A brand that exists goes into the theme slots of `design/ak-default/foundations/01-brand-layer.md`.
-The page needs photographs, made pictures, drawings or a film: once the direction is written, plan them with `.claude/skills/ak-art-direction/references/picture-direction.md`. Its list of views is written before anything is built, and no two places on a page show the same view.
+The page needs photographs, made pictures, drawings, live product scenes or a film: once the direction is written, plan them with `.claude/skills/ak-art-direction/references/picture-direction.md`. Its list of views is written before anything is built, and no two places on a page show the same view.
 
 ## 4. Name two compositions before drawing (distinctive-layout-composition)
 

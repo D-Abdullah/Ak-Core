@@ -83,7 +83,7 @@ Then give a fresh agent (`ds-design-auditor`, or a person) the pictures in two f
 6. The dark page has depth of its own, and all forced states are finished.
 7. Every fact and promise in `after` is on the list of step 1 or confirmed by the owner, and each one that is gone is named as removed.
 
-**Blockers:** a REPAIR line; a NOT CHECKED line that nobody looked at; a missing focus ring; a page made for one action whose button is not on the first phone screen; an invented fact or proof; something that runs through the header or the logo; a mark that touches the line above; a page that does not end with one named action and a way to reach the business, or an open destination that is not marked. Pass (house rule): no blocker, at most one "no", and `after` is the one picked. One round of repair for what failed, then show the owner and stop.
+**Blockers:** a REPAIR line; a NOT CHECKED line that nobody looked at; a missing focus ring; a page made for one action whose button is not on the first phone screen; an invented fact or proof; something that runs through the header or the logo; a mark that touches the line above; a page that does not end with one named action, or whose end has neither a real way to reach the business nor the open destination that step 2 allows, clearly marked. Pass (house rule): no blocker, at most one "no", and `after` is the one picked. One round of repair for what failed, then show the owner and stop.
 
 ## Hand over
 
