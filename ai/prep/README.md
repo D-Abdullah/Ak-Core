@@ -33,8 +33,10 @@ description of today.
 | `inventory.json`, `inventory-files.md`, `INVENTORY.md` | File inventory before the restructure |
 | `REFERENCE-GRAPH.json` | Cross-references before the restructure |
 | `MIGRATION-MAP.md` | The restructure plan, executed on 7 December 2026 |
-| `CP-1.md`, `GAPS.md`, `SETUP-AUDIT.md`, `TOOLING-INVENTORY.md`, `EVIDENCE.md`, `OPERATIONS-LOG.md`, `rollback.sh` | Audit, gaps, evidence index and operations of the first phases |
+| `CP-1.md`, `GAPS.md`, `SETUP-AUDIT.md`, `TOOLING-INVENTORY.md`, `EVIDENCE.md`, `OPERATIONS-LOG.md` | Audit, gaps, evidence index and operations of the first phases |
 | [briefs/](briefs/README.md) | Summaries of the specification, version 2.0.0 |
 | [research/](research/) | Vendor documentation as read on the date in each file name |
+
+`rollback.sh` of the first phase was deleted after 2.0.0; Git history holds it.
 
 **Does not belong here:** specifications, change requests (`docs/change-requests/`), secrets, client data.

@@ -1,0 +1,38 @@
+name: Fault
+description: Something does not work as described.
+title: "Fault: "
+body:
+  - type: markdown
+    attributes:
+      value: "Do not report a security problem here: follow SECURITY.md. Write in English and leave out secrets, personal data and client names."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Commands or clicks, in order.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Release tag or commit.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: System, browser and device, Node version. For a design system fault also the mode (light or dark, contrast) and the direction (left-to-right or right-to-left).
+  - type: textarea
+    id: output
+    attributes:
+      label: Output or pictures
+      render: text
