@@ -34,6 +34,7 @@ Refused: one skill per catalog entry (249 names in every turn); a skill pack (ow
 |---|---|
 | Orchestrator, T3, T5 (`ak-luxury-finish`), T41 (`ak-motion-3d`), T6, T8, T23, T34, both reviews of every high-risk task, the final review in T40 | strongest model, high |
 | Writers of the other high-risk tasks: T12, T16, T24, T25, T32, T35 | sonnet, high |
+| T44: writer sonnet, high; review strongest model, high. T45: maker and reviewer strongest model, high, because the maker stands in for a session of the owner | as said |
 | All other writers, readers and group reviews | sonnet, medium or low as the task says |
 
 ### Which skills are visible
@@ -112,7 +113,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 ## Phases
 1. The scripts and the tests of the skill settings run (T1, T2, T3, T4)
-2. Three skills work and both results are shown to the owner (T42, T6, T7); before that the three skills for a cinematic home page (T5, T41, T20, T43)
+2. Three skills work and both results are shown to the owner (T42, T6, T7); before that the three skills for a cinematic home page (T5, T41, T20, T43), then the pictures, the luxury route and one full proof page (T44, T45)
 3. The backend group works: access, database, backend, API (T8, T9)
 4. The quality group works: tests, accessibility, speed, search, security (T10, T11, T12)
 5. All 47 skills exist and the script finds every catalog ID (T13, T14, T15, T16, T17, T18, T19)
@@ -330,7 +331,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 ### T19 Improve the existing skills and add the folded steps
 - status: planned
-- needs: T7, T18, T22
+- needs: T7, T18, T22; in order after T44 and T45, which change `ak-art-direction` first
 - by: two agents, sonnet medium
 - files: `tooling/claude/project/skills/` for `ak`, `ak-plan` (without `plan.mjs`), `ak-slice`, `ak-review`, `ak-debug`, `ak-art-direction`, `ak-page-map`, `codex-review`, `codex-task`, `independent-ds-qa`; in `ak-angular` only the part on Angular Aria
 - purpose: the short additions of the owner, and the workflow steps of the table above.
@@ -534,7 +535,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 ### T37 Proof with a trial copy and a trial update
 - status: planned
-- needs: T8, T9, T10, T11, T12, T13, T14, T17, T16, T19, T20, T41, T43, T22, T26, T30, T31, T33, T34
+- needs: T8, T9, T10, T11, T12, T13, T14, T17, T16, T19, T20, T41, T43, T44, T45, T22, T26, T30, T31, T33, T34
 - by: agent, sonnet medium; result read by the orchestrator
 - files: `ai/evidence-staging/`
 - purpose: what a real project will get.
@@ -556,11 +557,11 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 ### T39 The owner looks at the pages on the phone
 - status: planned
-- needs: T30
+- needs: T30, T45
 - by: owner; one fix pass by an agent, sonnet medium
 - files: `design/ak-default/` files that the answer names
-- purpose: the small points of the first phone test (BL-043) and the last look changes (BL-100).
-- steps: ask as soon as T30 is done; file each point; fix once, then build and checksums again; try Firefox and WebKit through Playwright beside it.
+- purpose: the small points of the first phone test (BL-043), the last look changes (BL-100) and the proof page (PD-213).
+- steps: ask as soon as T30 and T45 are done, and give in the same look the address of the proof page of T45 and the table of its reviewer; file each point; fix once, then build and checksums again; try Firefox and WebKit through Playwright beside it.
 - interfaces: only this look and the block of T33 hold the final gate.
 - check: `node run.ts --only <Card>` passes for each card that changed after the look.
 - done when: the owner said what they see and each point is fixed or has a row.
@@ -617,6 +618,29 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: the owner has the block.
 
 
+### T44 Extend ak-art-direction with pictures and the luxury route
+- status: planned
+- needs: T43
+- by: agent, sonnet high; review by the strongest model
+- files: `tooling/claude/project/skills/ak-art-direction/`
+- purpose: a project can plan its pictures before anyone makes them, and knows the order of work for a luxury page (PD-213).
+- steps: `references/picture-direction.md`: a shot list (place on the page, subject, crop for wide and phone, where the text sits in Arabic and in English); one look for the whole set (light, lens, distance, colour, material); how to write the request for an image model; how to choose from several results; the faults that reject one (hands, faces, letters, melted edges, a different light, a look any other company could use); real photos where the picture is proof. Default: Seedream for stills and Seedance for film, through a connector if the project has one; it also works with real photos or free-licence pictures. Every spend needs the yes of the owner to one line with model, count, price, reason and the rejected alternative. `references/luxury-route.md`: the order and the skill that leads at each step: direction, theme of the project (`design/ak-default/foundations/01-brand-layer.md`), pictures, still page, then film (`ak-scroll-world`) or code of motion and 3D (`ak-motion-3d`), then finish (`ak-luxury-finish`), then the checks; one idea and one signature moment for each page; when plain motion is the better choice. SKILL.md names both files.
+- interfaces: no new skill and no new catalog ID; size and format of the files stay with `content-media-asset-pipeline` in `ak-web-performance`, which is named and not repeated; T19 makes its own changes to this skill afterwards.
+- check: `node tooling/skills/check-all.mjs ak-art-direction` and `node tooling/skills/coverage.mjs --skill ak-art-direction` exit 0; each path and skill that the two files name exists or is a task of this plan.
+- done when: one fresh review has no blocker or major finding open after one fix pass.
+
+### T45 Prove one luxury page, from a short request to the end
+- status: planned
+- needs: T44, T7, T20, T41
+- by: a new agent as the maker and a fresh reviewer, both strongest model, high; led by the orchestrator
+- files: only for the one round of corrections: `tooling/claude/project/skills/` for `ak-art-direction`, `ak-luxury-finish`, `ak-scroll-world`, `ak-motion-3d`
+- purpose: we have seen a project made from AK-Core produce a top-level luxury website once, before the release (PD-213).
+- steps: in a fresh copy that carries the routing lines of 2.1.0, a new agent gets only a short request in plain words for the home page of an invented, neutral brand, and no hint which skill to use; a complete page in Arabic and English, phone and laptop, one signature moment, complete without WebGL and with reduced motion; free-licence pictures only, nothing paid, no Higgsfield; a fresh reviewer compares pictures of it, the maker not named, with three current, well-regarded luxury websites opened the same day, and says for first impression, type, space, pictures, motion, Arabic and phone which is stronger and why; where our page is clearly weaker because of a skill, that skill is corrected once and that part of the page is made again. One round only.
+- interfaces: nothing of the three sites is copied, and none of their pictures is committed; the page and its pictures stay in `.scratch/_tmp/`; the address for the phone and the table go into the look of T39, and nothing waits for the owner before that.
+- check: the page has pictures in both languages, both widths, with reduced motion and with WebGL off, no axe finding, and opens from another device in the network; the table answers all seven points for all three sites; `git status --short` shows nothing of the page.
+- done when: the page, the table and a plain sentence on whether it is at that level, and what is missing if not, are ready for T39. Passed checks alone do not make it luxury.
+
+
 ## Catalog after the release
 P0 and P1 are written in every group; P2 and P3 stay `PLANNED`, except the five brought forward. "Tools" names what is in use or on trial; a trial can still end in "refused".
 
@@ -646,7 +670,7 @@ P0 and P1 are written in every group; P2 and P3 stay `PLANNED`, except the five 
 Sum: 208 of P0 and P1 (the 201 and seven additions) plus five of P2 and P3 are written, 213 in all; 60 stay planned; 2 stay proposed; none is dropped.
 
 ## Size
-43 tasks, about 89 slices: 40 for skills, 16 for tools, 33 for setup, sample application, design system and release. An earlier report puts one simple comparison run at about 200,000 tokens, so only 3 skills are compared twice and 10 get a task case; the others get the short trigger check. If your usage limit is reached, the state file says where to go on.
+45 tasks, about 93 slices: 44 for skills, 16 for tools, 33 for setup, sample application, design system and release. An earlier report puts one simple comparison run at about 200,000 tokens, so only 3 skills are compared twice and 10 get a task case; the others get the short trigger check. If your usage limit is reached, the state file says where to go on.
 
 ## Not checked, or not provable here
 - How well a skill works in a real project after weeks; three comparisons are a sign, not a proof.
@@ -718,3 +742,4 @@ Approvals and progress, one line each, newest last.
 
 approved: version 2, 568e5c5f4c37, 2026-12-28, by the prompt of the owner
 changed: 2026-12-28, by the owner in the conversation (PD-209 to PD-212): the skills for a cinematic home page first, new tasks T41 to T43, 47 skills, 249 IDs, `bullmq` 6 in T27. The numbers above are the new ones; the approved text is in the plan file on the laptop.
+changed: 2026-12-28, by the owner in the conversation (PD-213): new tasks T44 (two reference files in `ak-art-direction`) and T45 (one full proof page before the release); T19, T37 and T39 follow them. Still 47 skills and 249 IDs.

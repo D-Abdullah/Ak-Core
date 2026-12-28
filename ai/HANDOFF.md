@@ -1,6 +1,6 @@
 # Live state
 
-The one state file of the agents: what is true now, ten lines at most per batch. **Active plan:** [waves/ak-core-2.1-plan.md](waves/ak-core-2.1-plan.md) (version 2, approved), graph with the status of every task: [waves/ak-core-2.1.json](waves/ak-core-2.1.json). The finished batch of 2.0: [waves/ak-default-2.0-log.md](waves/ak-default-2.0-log.md). Decisions that still bind: [DECISION-INDEX.md](DECISION-INDEX.md); newest: PD-198 to PD-212. Everything in `prep/` is history.
+The one state file of the agents: what is true now, ten lines at most per batch. **Active plan:** [waves/ak-core-2.1-plan.md](waves/ak-core-2.1-plan.md) (version 2, approved), graph with the status of every task: [waves/ak-core-2.1.json](waves/ak-core-2.1.json). The finished batch of 2.0: [waves/ak-default-2.0-log.md](waves/ak-default-2.0-log.md). Decisions that still bind: [DECISION-INDEX.md](DECISION-INDEX.md); newest: PD-198 to PD-213. Everything in `prep/` is history.
 
 **Leader:** the session `2b23980a` (since 2026-12-28; the session `ebf50772` has ended). A new session writes its own name here first; a session that no longer stands here stops writing.
 
@@ -8,6 +8,7 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 
 - **Goal:** anyone can copy AK-Core and start a real project with 47 strong skills, checked tools and no missing setup. Two releases at the end: AK-Core 2.1.0 and the design system 2.0.1. Branch: `agent/claude/ak-core-2.1`, from `main` at `f7c8a270`; one draft pull request, not opened yet.
 - **First, by order of the owner (PD-209), due 2026-12-29 12:00 Cairo time:** `ak-luxury-finish` (T5), `ak-motion-3d` (T41), `ak-scroll-world` (T20), one fresh review each, then T43: try them in a copy of `ak-default-v2.0.0`, push, show the owner the commit, the paths, a copy command that never overwrites, and two routing lines.
+- **Then, by the addition of the owner (PD-213):** T44, two reference files in `ak-art-direction`, right after T43; T45, one full proof page after T44, T7, T20 and T41, before the release. T19 comes after both. The owner sees the page and the table in T39, not before.
 - **Joined:** T1 to T4, T42 (`ak-context`) and T27 (the four alerts close on GitHub when the branch reaches `main`). T2 with its fix pass; small points for later tasks: `.scratch/_tmp/waves/later-notes.md`. At each skill join also run `coverage.mjs --skill <name>`.
 - **Running:** T5 (`9ca4e55a`) was reviewed, FIX FIRST with five major findings (`.scratch/_tmp/waves/T5-review.md`), and is in its one fix pass; T41 (`7d364ebc`) was reviewed too, FIX FIRST (`.scratch/_tmp/waves/T41-review.md`), and is in its one fix pass; T20 (`67cde9b3`) was reviewed, FIX FIRST with six major findings (`.scratch/_tmp/waves/T20-review.md`), and is in its one fix pass. Each stands in `.claude/worktrees/ak21-<id>` on `agent/claude/ak-core-2.1-<id>`. If their session has ended, read the commits and `git status` there first, then join, or restart with the same brief.
 - **Beside them:** T6 (`ak-angular`) is being written.

@@ -8,7 +8,7 @@
 | Author | Claude Code (agent) |
 | Status | PROPOSED. The owner ordered the change with the plan of 2.1.0; the diff below is applied by task T38. The part for protected files is an owner patch of its own (`CR-053-owner.patch`, task T33) |
 | Class | scope, spec-text, process |
-| Sources | PD-198 to PD-208; [the plan of 2.1.0](../../ai/waves/ak-core-2.1-plan.md) |
+| Sources | PD-198 to PD-213; [the plan of 2.1.0](../../ai/waves/ak-core-2.1-plan.md) |
 | Impacted IDs | catalog 1.4 and 1.5, table of additions in Part 2, Part 3 (36 workflow skills); no requirement ID changes |
 
 ## Reason
@@ -21,6 +21,10 @@ additions of P0 and P1, five entries of P2 and P3 that the owner brought forward
 The five are `parallax-and-scroll-storytelling` (in `ak-scroll-world`) and, by the change of the owner of 2026-12-28
 (PD-209), `gsap-motion-engineering`, `threejs-scene-engineering`, `shader-and-webgl-engineering` and
 `3d-performance-optimization` (in the new skill `ak-motion-3d`).
+
+By the addition of the owner of the same day (PD-213), `ak-art-direction` also gets two reference files, one for planning
+pictures and one for the order of work of a luxury page, and one full proof page is built before the release. This adds no
+skill and no ID: 47 and 249 stay.
 
 ## Changes
 

@@ -409,7 +409,10 @@
         "T18",
         "T22"
       ],
-      "after": [],
+      "after": [
+        "T44",
+        "T45"
+      ],
       "owns": [
         "tooling/claude/project/skills/ak/",
         "tooling/claude/project/skills/ak-plan/",
@@ -852,7 +855,9 @@
         "T30",
         "T31",
         "T33",
-        "T34"
+        "T34",
+        "T44",
+        "T45"
       ],
       "after": [],
       "owns": [
@@ -899,7 +904,8 @@
       "wave": 5,
       "title": "The owner looks at the pages on the phone",
       "needs": [
-        "T30"
+        "T30",
+        "T45"
       ],
       "after": [],
       "owns": [
@@ -1003,6 +1009,53 @@
       "check": "each of the three opens by its name in the throwaway copy; the copy command refuses a folder that is already there.",
       "done": "the owner has the block.",
       "status": "planned"
+    },
+    {
+      "id": "T44",
+      "wave": 2,
+      "title": "Extend ak-art-direction with pictures and the luxury route",
+      "needs": [
+        "T43"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-art-direction/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "H",
+      "check": "`node tooling/skills/check-all.mjs ak-art-direction` and `node tooling/skills/coverage.mjs --skill ak-art-direction` exit 0.",
+      "done": "one fresh review has no blocker or major finding open after one fix pass.",
+      "status": "planned"
+    },
+    {
+      "id": "T45",
+      "wave": 2,
+      "title": "Prove one luxury page, from a short request to the end",
+      "needs": [
+        "T44",
+        "T7",
+        "T20",
+        "T41"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-art-direction/",
+        "tooling/claude/project/skills/ak-luxury-finish/",
+        "tooling/claude/project/skills/ak-scroll-world/",
+        "tooling/claude/project/skills/ak-motion-3d/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "H",
+      "check": "Pictures in both languages and widths, with reduced motion and with WebGL off; no axe finding; the table answers seven points for three sites; `git status --short` shows nothing of the page.",
+      "done": "the page, the table and a plain sentence on its level are ready for T39.",
+      "status": "planned",
+      "ownsNote": "Only for the one round of corrections; the page stays in .scratch/_tmp/"
     }
   ]
 }
