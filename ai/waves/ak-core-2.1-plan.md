@@ -434,7 +434,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - status: planned
 - needs: T1
 - by: agent, sonnet medium
-- files: `design/ak-default/source/previews/` for cart, NotificationCentre and TemplateAssistant, `design/ak-default/exports/charts/`, `design/ak-default/qa/charts-cases.ts`
+- files: `design/ak-default/source/previews/` for cart, NotificationCentre and TemplateAssistant, `design/ak-default/exports/charts/`, `design/ak-default/qa/charts-cases.ts`, `design/ak-default/qa/behaviour.test.ts`
 - purpose: BL-002, BL-013, BL-014, BL-106, BL-107.
 - steps: one failing case per fault, then the fix; Arabic and English, right to left.
 - interfaces: no change of a token or a public name.

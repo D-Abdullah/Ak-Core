@@ -636,7 +636,8 @@
       "owns": [
         "design/ak-default/source/previews/",
         "design/ak-default/exports/charts/",
-        "design/ak-default/qa/charts-cases.ts"
+        "design/ak-default/qa/charts-cases.ts",
+        "design/ak-default/qa/behaviour.test.ts"
       ],
       "by": [
         "C"
