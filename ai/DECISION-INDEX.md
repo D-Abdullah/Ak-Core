@@ -85,6 +85,8 @@ and `docs/adr/`. Who decided is written there: some rows are an agent's choice. 
 - No full texts of other companies in the current files; links, dates and facts stay ([PD-189](DECISIONS.md)).
 - BL-099, BL-102 and BL-103 are named limits of 2.0.0, target 2.0.1 ([PD-190, PD-191](DECISIONS.md)); the small points of the phone test come later ([PD-192](DECISIONS.md)).
 - What the cleanup after the release removes, and the four GitHub settings that the owner sets ([PD-193, PD-194](DECISIONS.md)).
+- BL-106 and BL-107 are named limits of 2.0.0, target 2.0.1; the Arabic text for "Running check" is good, BL-012 is closed ([PD-195, PD-196](DECISIONS.md)).
+- The owner merged pull request 36 and published 2.0.0 on 2026-12-28 ([release](https://github.com/D-Abdullah/Ak-Core/releases/tag/ak-default-v2.0.0), [PD-197](DECISIONS.md)).
 
 ## Documents and specification
 

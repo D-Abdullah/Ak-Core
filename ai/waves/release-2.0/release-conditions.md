@@ -6,6 +6,8 @@ Every condition for the release that CR-031, CR-046 or [DECISIONS.md](../../DECI
 - **changed by the owner**: a later decision of the owner replaced or dropped it.
 - **open**: not met yet. The last column says what closes it. No release commit is made while a row of the first table is open, except the rows that the release commit itself closes (marked "with the release").
 
+2.0.0 was published on 2026-12-28 ([release](https://github.com/D-Abdullah/Ak-Core/releases/tag/ak-default-v2.0.0)). This file is kept as the reading before the release; the rows are not rewritten. The decision row that row O-1 announces is PD-195.
+
 This file approves nothing. `DS/` = `design/ak-default/`, LOG = [ak-default-2.0-log.md](../ak-default-2.0-log.md), gate 3 = `ai/evidence-staging/ds-2.0.0/gate-3/SUMMARY.txt` (head `56ba032d`, 2026-12-26, all 14 steps passed; 151 of 151 cards, 198,386 checks, 0 findings, 1228 behaviour checks).
 
 ## Open now

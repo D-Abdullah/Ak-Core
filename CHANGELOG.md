@@ -3,7 +3,20 @@
 All notable changes to AK-Core. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer.
 Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPROVED by the owner).
 
+## [Unreleased]
+
+### Added
+
+- `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue forms and a pull request template for the public repository.
+
+### Removed
+
+- The two one-time scripts of the pre-stage, `tooling/validators/restructure-prep04.sh` and `ai/prep/rollback.sh`
+  (PD-182). Git history holds them.
+
 ## [2.0.0] — 2026-12-28 — AK Default 2.0, with stage AK-PREP (before AK0)
+
+Published 2026-12-28: [release](https://github.com/D-Abdullah/Ak-Core/releases/tag/ak-default-v2.0.0), tag `ak-default-v2.0.0`.
 
 ### Added
 
