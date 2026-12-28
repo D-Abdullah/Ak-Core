@@ -24,4 +24,4 @@ Read on 2026-12-28 from the official documentation. Installed then: Claude Code 
 | Commands | `/compact` summarizes the chat; `/new` and `/clear` start a fresh chat; `/resume` reopens a saved one; `/fork` copies the chat; `/status` shows settings and token use; `/diff` shows the Git diff | <https://learn.chatgpt.com/docs/cli/slash-commands.md> |
 | Rewind | That page names no rewind command. Use `/fork`, and Git for files | same page |
 | From the shell | `codex resume`, `codex resume --last`, `codex resume --all` (all folders), `codex fork` | `codex resume --help`, installed version |
-| Settings | `model_auto_compact_token_limit` sets when history compacts; `tool_output_token_limit` caps what each tool output keeps in history | <https://developers.openai.com/codex/config-reference> (read as search excerpts, not the whole page) |
+| Settings | `model_auto_compact_token_limit` sets when history compacts; `tool_output_token_limit` caps what each tool output keeps in history | <https://learn.chatgpt.com/docs/config-file/config-reference> |
