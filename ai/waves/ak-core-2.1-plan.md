@@ -379,7 +379,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - status: planned
 - needs: T1
 - by: agent, strongest model, high; two separate reviewers
-- files: `tooling/copy/skeleton/infra/`, `tooling/copy/skeleton/apps/`, `tooling/copy/skeleton/tooling/eslint/`
+- files: `tooling/copy/skeleton/infra/`, `tooling/copy/skeleton/apps/`, `tooling/copy/skeleton/tooling/eslint/`, `tooling/copy/skeleton/scripts/app/`, `tooling/copy/skeleton/libs/kernel/backend/platform/`, `tooling/copy/skeleton/libs/domain/ping/` (the connection and the migrations stand there)
 - purpose: the application stops connecting as the owner of the database (BL-044), and the lint gap closes (BL-045).
 - steps: failing test first; a role without ownership for the API and the worker; row rules in the database; migrations keep the owner role; the lint refuses `Pick<DataSource, 'query'>`.
 - interfaces: names of the two connections stand in the README of the skeleton; no password in a file.
@@ -388,7 +388,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 ### T24 Sample application: refunded amounts
 - status: planned
-- needs: T1
+- needs: T1; starts after T23, which changes the same folder
 - by: agent, sonnet high; two separate reviewers
 - files: `tooling/copy/skeleton/libs/domain/ping/src/stock/`
 - purpose: a refund of the wrong amount is found (BL-049).
@@ -399,7 +399,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 ### T25 Sample application: logs without secrets and without gaps
 - status: planned
-- needs: T1, T27
+- needs: T1, T27; starts after T23, which changes files beside `redact.ts`
 - by: agent, sonnet high; two separate reviewers
 - files: `tooling/copy/skeleton/libs/contracts/platform/`, `tooling/copy/skeleton/libs/` files that hold `redact.ts`, `tooling/copy/debug-kit/`
 - purpose: BL-053, BL-055, BL-056.
@@ -768,3 +768,4 @@ approved: version 2, 568e5c5f4c37, 2026-12-28, by the prompt of the owner
 changed: 2026-12-28, by the owner in the conversation (PD-209 to PD-212): the skills for a cinematic home page first, new tasks T41 to T43, 47 skills, 249 IDs, `bullmq` 6 in T27. The numbers above are the new ones; the approved text is in the plan file on the laptop.
 changed: 2026-12-28, by the owner in the conversation (PD-213): new tasks T44 (two reference files in `ak-art-direction`) and T45 (one full proof page before the release); T19, T37 and T39 follow them. Still 47 skills and 249 IDs.
 changed: 2026-12-28, by the owner in the conversation (PD-214): the routing text in T33 covers every skill, tool and subagent; new task T46 tests it with about 100 requests before T37; rule 8 for skills. Still 47 skills and 249 IDs.
+changed: 2026-12-28, by the leader: T23 also owns `libs/kernel/backend/platform/`, `libs/domain/ping/` and `scripts/app/` of the skeleton, because the connection, the migrations and the border test stand there; T24 and T25 start after it. The goal of the three tasks is the same.

@@ -508,11 +508,16 @@
       "needs": [
         "T1"
       ],
-      "after": [],
+      "after": [
+        "T27"
+      ],
       "owns": [
         "tooling/copy/skeleton/infra/",
         "tooling/copy/skeleton/apps/",
-        "tooling/copy/skeleton/tooling/eslint/"
+        "tooling/copy/skeleton/tooling/eslint/",
+        "tooling/copy/skeleton/scripts/app/",
+        "tooling/copy/skeleton/libs/kernel/backend/platform/",
+        "tooling/copy/skeleton/libs/domain/ping/"
       ],
       "by": [
         "C"
@@ -530,7 +535,9 @@
       "needs": [
         "T1"
       ],
-      "after": [],
+      "after": [
+        "T23"
+      ],
       "owns": [
         "tooling/copy/skeleton/libs/domain/ping/src/stock/"
       ],
@@ -551,7 +558,9 @@
         "T1",
         "T27"
       ],
-      "after": [],
+      "after": [
+        "T23"
+      ],
       "owns": [
         "tooling/copy/skeleton/libs/contracts/platform/",
         "tooling/copy/skeleton/libs/kernel/backend/platform/",
