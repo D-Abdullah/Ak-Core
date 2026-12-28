@@ -357,14 +357,26 @@ export async function inspect(folder, { restore = [], settled = [] } = {}) {
   ];
   const changed = project.inGit ? notCommitted(root) : [];
   // With nothing to write and no owner block, there is nothing to refuse.
-  r.uncommitted = project.inGit && (r.writes.length || r.block.length) ? inTheWay(involved, changed, tracked) : [];
-  // What holds the new version already is not named: it may be what a run that stopped has written.
-  r.aside = changed.filter((rel) => {
-    if (r.uncommitted.includes(rel)) return false;
+  const needed = project.inGit && (r.writes.length || r.block.length);
+  r.hidden = needed ? hiddenWork(root, involved) : [];
+  r.uncommitted = needed ? [...new Set([...inTheWay(root, involved, changed, tracked), ...r.hidden])].sort() : [];
+  r.ignored = r.uncommitted.filter((rel) => !tracked.has(rel) && !changed.includes(rel));
+  r.merging = project.inGit && git(root, 'rev-parse', '-q', '--verify', 'MERGE_HEAD').status === 0;
+
+  // Not named as other work: what an earlier run or the owner block has written, as far as that can be proven.
+  const held = changed.some((rel) => rel === NOTE || rel === SETTINGS) ? committed(root) : {};
+  const written = new Set();
+  // The note that an update wrote names this checkout, and the committed one does not yet.
+  if (note.commit === head && held.note && held.note.commit !== head) written.add(NOTE);
+  if (changed.includes(SETTINGS) && await isJoin(root, held, next.get(SETTINGS), { head, date: note.date, plans, same })) written.add(SETTINGS);
+  const others = changed.filter((rel) => {
+    if (r.uncommitted.includes(rel) || written.has(rel)) return false;
     const ours = next.get(rel);
     const now = ours && lookup(root, rel, dirs);
     return !(now && now.kind === 'file' && same(now, ours));
   }).sort();
+  r.leftover = others.filter((rel) => !tracked.has(rel) && /^\.ak-update-\d+-\d+$/.test(path.posix.basename(rel)));
+  r.aside = others.filter((rel) => !r.leftover.includes(rel));
   r.notWritable = notWritable(root, r.writes.map(([rel]) => rel));
   return r;
 }
@@ -411,18 +423,72 @@ function notCommitted(root) {
   return [...new Set(r.out.split('\0').filter(Boolean).map((l) => l.slice(3 + prefix.length).replace(/\/$/, '')))];
 }
 
-/** What is not committed at, above or below a path of the update, and each of its files that Git ignores. */
-function inTheWay(involved, changed, tracked) {
+/** What is not committed at, above or below a path of the update, and what stands there that Git ignores. */
+function inTheWay(root, involved, changed, tracked) {
   const found = new Set();
   for (const [rel, onDisk] of involved) {
     if (onDisk && !tracked.has(rel)) found.add(rel);
     const b = fold(rel);
-    for (const path of changed) {
-      const a = fold(path);
-      if (a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`)) found.add(path);
-    }
+    const near = changed.filter((c) => { const a = fold(c); return a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`); });
+    for (const c of near) found.add(c);
+    const other = near.length ? undefined : notHeld(root, rel, tracked);
+    if (other) found.add(other);
   }
-  return [...found].sort();
+  return [...found];
+}
+
+/** A link, a file or a folder with files that stands at or above the path, and of which Git holds nothing. */
+function notHeld(root, rel, tracked) {
+  const parts = rel.split('/');
+  let at = '';
+  try {
+    for (const [i, part] of parts.entries()) {
+      const names = fs.readdirSync(path.join(root, at));
+      const name = names.includes(part) ? part : names.find((n) => fold(n) === fold(part));
+      if (name === undefined) return undefined;
+      at = path.posix.join(at, name);
+      const full = path.join(root, at);
+      const found = fs.lstatSync(full);
+      if (found.isDirectory() && i < parts.length - 1) continue;
+      if (tracked.has(at) || [...tracked].some((t) => t.startsWith(`${at}/`))) return undefined;
+      // An empty folder cannot be committed, and there is nothing in it to lose.
+      return !found.isDirectory() || fs.readdirSync(full, { recursive: true, withFileTypes: true }).some((e) => !e.isDirectory()) ? at : undefined;
+    }
+  } catch { return undefined; /* what cannot be read is named as a conflict */ }
+  return undefined;
+}
+
+/** Files of the update that Git was told not to look at, and that differ from the last commit. */
+function hiddenWork(root, involved) {
+  // `ls-files -v` marks "assume unchanged" with a small letter, and "skip worktree" with S.
+  const marked = new Set(git(root, 'ls-files', '-v', '-z').out.split('\0').filter((l) => /^[a-zS] /.test(l)).map((l) => l.slice(2)));
+  return involved.filter(([rel, onDisk]) => onDisk && marked.has(rel)
+    && git(root, 'hash-object', '--', rel).out !== git(root, 'rev-parse', `HEAD:./${rel}`).out).map(([rel]) => rel);
+}
+
+/** The note and the settings as the last commit of the project holds them, as far as they can be read. */
+function committed(root) {
+  const show = (rel) => { const r = git(root, 'show', `HEAD:./${rel}`); return r.status === 0 ? r.out : undefined; };
+  let note;
+  try { note = readNote(show(NOTE) ?? ''); } catch { /* an edited note proves nothing */ }
+  return { note, settings: show(SETTINGS) };
+}
+
+/** True when the settings on disk are exactly the committed ones joined with the new ones, as the owner block writes them. */
+async function isJoin(root, held, ours, { head, date, plans, same }) {
+  const base = held.note && (held.note.open.get(SETTINGS) ?? held.note.commit);
+  if (!ours || held.settings === undefined || !base || base === head) return false;
+  try {
+    // The code of that commit runs, so it has to pass the same test as the commit of the note.
+    checkOrigin(base, head);
+    if (!plans.has(base)) plans.set(base, await planAt(base, date));
+    const now = lookup(root, SETTINGS);
+    const theirs = { data: Buffer.from(held.settings), executable: now.executable };
+    return now.kind === 'file' && same(now, mergeSettings(plans.get(base).get(SETTINGS), ours, theirs).file);
+  } catch (e) {
+    if (e instanceof Stop || e instanceof SyntaxError) return false;
+    throw e;
+  }
 }
 
 // ---- the owner block

@@ -491,6 +491,106 @@ describe('uncommitted work in a file that the update has to do with', () => {
   });
 });
 
+describe('what a second start says about uncommitted files', () => {
+  const header = 'NOT COMMITTED, and not written by this run.';
+  const ignoring = (more = () => {}) => project((p) => { put(p, '.gitignore', '.scratch/\n'); more(p); });
+  /** The files named under one heading of the report. */
+  const under = (out, title) => (out.split(`\n${title}`)[1]?.split('\n\n')[0].split('\n').slice(1) ?? []).map((l) => l.trim()).filter(Boolean);
+
+  test('what an earlier run and the owner block wrote is not named, later work of the team is', () => {
+    const root = ignoring((p) => put(p, SETTINGS, json({ ...settings1, model: 'team' })));
+    const first = apply(root);
+    for (const r of [run(root), apply(root)]) assert.deepEqual(under(r.stdout, header), [], r.all);
+    status(shell(blockOf(first)), 0);
+    for (const r of [run(root), apply(root)]) assert.deepEqual(under(r.stdout, header), [], r.all);
+    put(root, SETTINGS, json({ ...JSON.parse(read(root, SETTINGS)), model: 'later' }));
+    const later = run(root);
+    assert.deepEqual(under(later.stdout, header), [SETTINGS]);
+    assert.match(later.stdout, /An earlier run or the owner block may have written some of them/);
+    commit(root);
+    fs.appendFileSync(path.join(root, NOTE), 'a line of the team\n');
+    assert.deepEqual(under(run(root).stdout, header), [NOTE]);
+  });
+
+  test('every file is named, also more than thirty', () => {
+    const many = Array.from({ length: 35 }, (_, i) => `f${String(i).padStart(2, '0')}.md`);
+    const root = project();
+    for (const f of many) put(root, `docs/new.md/${f}`, 'x\n');
+    for (const f of many) put(root, `own/${f}`, 'x\n');
+    const report = run(root).stdout;
+    assert.equal(under(report, 'NOT COMMITTED, or ignored by Git.').length, 35);
+    assert.equal(under(report, header).length, 35);
+    assert.equal(apply(root).stderr.trim().split('\n').length, 2 + 35);
+  });
+
+  for (const [flag, undo] of [['--assume-unchanged', '--no-assume-unchanged'], ['--skip-worktree', '--no-skip-worktree']]) {
+    for (const [what, rel, text] of [['a file in conflict', 'docs/both.md', 'team, hidden\n'], ['a file of the owner block', SETTINGS, json({ ...settings1, model: 'hidden' })]]) {
+      test(`work hidden with ${flag} in ${what} stops --apply`, () => {
+        const root = project((p) => put(p, 'docs/both.md', 'team\n'));
+        git(root, 'update-index', flag, rel);
+        put(root, rel, text);
+        assert.equal(git(root, 'status', '--porcelain'), '');
+        const before = snapshot(root);
+        const r = apply(root);
+        untouched(root, r, /not committed/)(before);
+        assert.ok(r.stderr.includes(`\n  ${rel}\n`), r.all);
+        assert.ok(r.stderr.includes(undo), r.all);
+      });
+    }
+  }
+
+  test('a file that is hidden but not changed does not stop --apply', () => {
+    const root = project((p) => put(p, 'docs/both.md', 'team\n'));
+    git(root, 'update-index', '--assume-unchanged', 'docs/both.md', 'docs/update.md');
+    status(apply(root), 1);
+  });
+
+  for (const [what, make, rel] of [
+    ['a file in conflict', (p) => put(p, 'docs/both.md', 'team\n'), 'docs/both.md'],
+    ['a file where the update adds one', (p) => put(p, 'docs/new.md', 'team\n'), 'docs/new.md'],
+    ['a link where the update adds a file', (p) => fs.symlinkSync('same.md', path.join(p, 'docs/new.md')), 'docs/new.md'],
+    ['a folder where the update adds a file', (p) => put(p, 'docs/new.md/x.md', 'team\n'), 'docs/new.md'],
+    ['a file where the update needs a folder', (p) => put(p, 'docs/deep', 'team\n'), 'docs/deep'],
+  ]) {
+    test(`${what} that Git ignores stops --apply, and the advice works`, () => {
+      const root = project((p) => put(p, '.gitignore', `${rel}\n`));
+      if (rel === 'docs/both.md') git(root, 'rm', '-q', '--cached', rel), git(root, 'commit', '-qm', 'not held');
+      make(root);
+      assert.equal(git(root, 'status', '--porcelain'), '');
+      const before = snapshot(root);
+      const r = apply(root);
+      untouched(root, r, /not committed/)(before);
+      assert.ok(r.stderr.includes(`\n  ${rel}\n`), r.all);
+      assert.match(r.stderr, /Git ignores [^\n]*`git add -f <file>`/);
+      git(root, 'add', '-f', rel);
+      git(root, 'commit', '-qm', 'held');
+      assert.doesNotMatch(apply(root).all, /Nothing was written\./);
+    });
+  }
+
+  test('what a killed run has left over is said to be that, and stays', () => {
+    const root = project();
+    const left = 'docs/.ak-update-4242-0';
+    put(root, left, 'half\n');
+    const r = apply(root);
+    status(r, 0);
+    assert.deepEqual(under(r.stdout, 'LEFT OVER by a run of this script that was stopped by force.'), [left]);
+    assert.deepEqual(under(r.stdout, header), []);
+    assert.ok(there(root, left));
+  });
+
+  test('a merge that is not finished stops --apply', () => {
+    const root = project();
+    git(root, 'switch', '-q', '-c', 'side');
+    put(root, 'side.md', 'side\n');
+    commit(root);
+    git(root, 'switch', '-q', 'main');
+    git(root, 'merge', '-q', '--no-ff', '--no-commit', 'side');
+    assert.match(run(root).stdout, /A MERGE IS NOT FINISHED/);
+    refuses(root, /A merge in the project is not finished/, '--apply');
+  });
+});
+
 describe('a failure in the middle', () => {
   test('names what was written and what was not, and a second run does the rest', () => {
     const root = project();
