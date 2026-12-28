@@ -44,9 +44,9 @@ No upload, paid call, plan, top-up or publishing without the owner's yes to this
 | 1 | One wide still: the first frame, sets light and material | the owner likes the still page with it |
 | 2 | One cheap, small trial of the whole path, then encoded and measured (step 5) | path and rests are right, and it is within the limits |
 | 3 | The final wide take, from the approved still | no jump, no melting object, no letters |
-| 4 | The phone take, 9:16. Without it phones keep the still page | the subject is whole at 390 px |
+| 4 | The phone take, 9:16. Without it phones keep the still page | the subject is whole at 390 px, and it rests at the same seconds as the wide film |
 
-Send only what the picture needs: no client name, private photo or unreleased fact. Older prices in `.claude/skills/ak-scroll-world/references/sources.md` are not an offer. A film that the owner shot skips this step. No film at all: `.ak-follow`.
+Send only what the picture needs: no client name, private photo or unreleased fact. Older prices in `.claude/skills/ak-scroll-world/references/sources.md` are not an offer. A film that the owner shot needs no stage here; sending it anywhere still needs the line. No film at all: `.ak-follow`.
 
 ## 5. Encode, on this machine
 Run `ffmpeg -version` first; if it is missing, ask the owner before installing it. Read the colour tag: `ffmpeg -hide_banner -i final.mp4`, the `Video:` line. Write it as `<colour>` below: `bt709` or `smpte170m`, the same for film and poster. No tag (no such word there): find out what made the file, or make both, show the owner and record the choice; never assume in silence. A `bt2020` (HDR) source: ask for a standard one.
@@ -57,7 +57,7 @@ ffmpeg -i world.mp4 -frames:v 1 -update 1 poster.png
 ffmpeg -i poster.png -c:v libwebp -quality 75 poster.webp
 ```
 
-For the phone: the same from `final-phone.mp4`, with `scale=720:-2` and `-crf 27`, to `world-phone.mp4` and `poster-phone.webp`. Limits: **wide film 3 MB, phone film 1.5 MB, first picture 150 KB.** Measure the trial at these widths; the longer, finer final will be heavier. Over a limit: shorten the take, raise `-crf` (look at the result), then `-r 24`, a smaller width, `-g 16` (check the scrolling again), a calmer scene with less fine detail; for the poster a lower `-quality`. Still over: keep the still page. The limits are not raised to fit.
+For the phone: the same from `final-phone.mp4`, with `scale=720:-2` and `-crf 27`, to `world-phone.mp4` and `poster-phone.webp`. Limits: **wide film 3 MB, phone film 1.5 MB, first picture 150 KB.** Measure the trial at these widths, for the phone limit cropped to 9:16 and scaled to 720x1280 first; the longer, finer final will be heavier. Over a limit: shorten the take, raise `-crf` (look at the result), then `-r 24`, a smaller width, `-g 16` (check the scrolling again), a calmer scene with less fine detail; for the poster a lower `-quality`. Still over: keep the still page. The limits are not raised to fit.
 
 **Scene times:** find the second where the picture holds for each scene, by eye in a player, check it with `ffmpeg -ss <second> -i world.mp4 -frames:v 1 -update 1 rest.png`, and give it as `at` on the scene. Between scenes the film runs evenly. Without `at` the whole film runs evenly, which fits only when the rests are evenly spaced in the film and the scenes equally high. Both films need the same rest times.
 
