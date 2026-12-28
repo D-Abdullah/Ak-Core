@@ -8,7 +8,15 @@ AK Default is the design system of every product unless the project says otherwi
 
 ## Locate it (never a personal path)
 
-`$AK_DEFAULT_DS_DIR`, else the first line of `<config>/ak-default/path` (`<config>` is `$XDG_CONFIG_HOME`, else the folder `.config` of the home), else `design/ak-default/` of the repository; in a repository that has that folder, it wins over the first two. Below, `<DS>` is that folder. None: say so and ask; never invent tokens or components.
+In a project that has `design/ak-default/`, that folder wins: its pages are built with that version, and the owner's rule is that a repository wins over global files. When a configured folder (below) holds another version, say so in one line.
+
+Outside such a project:
+
+1. `$AK_DEFAULT_DS_DIR` if set.
+2. Else the first line of `${XDG_CONFIG_HOME:-$HOME/.config}/ak-default/path` (one absolute path).
+3. Else, inside an AK-Core-based repository: `design/ak-default/` at the repository root.
+
+Below, `<DS>` is that folder. If none resolves, say so and ask for the path; do not invent tokens or components.
 
 ## Use it
 

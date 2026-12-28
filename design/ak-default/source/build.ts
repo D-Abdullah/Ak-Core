@@ -1027,8 +1027,11 @@ const domainTermHits = 'off' in SET.domainWords ? () => [] : domainMatcher(SET.d
     'design-system.json', ...walk(join('qa', 'aria')), ...walk('platforms').filter((f) => !/package-lock\.json$/.test(f))];
   const strip = (s: string) => s.replace(/<style>[\s\S]*?<\/style>/g, (m) => m.replace(/[^\n]/g, ' '));
   for (const f of files) domainFails.push(...domainTermHits(f, strip(readFileSync(join(OUT, f), 'utf8'))));
-  const CLAUDEAI = join(OUT, '..', '..', 'tooling', 'claude', 'claudeai'); // outside this folder: scanned when the repository is present (not in a bare copy)
-  if (existsSync(CLAUDEAI)) for (const f of walk('.', CLAUDEAI)) domainFails.push(...domainTermHits(join('tooling', 'claude', 'claudeai', f), readFileSync(join(CLAUDEAI, f), 'utf8'))); }
+  // outside this folder: the claude.ai guide and the skill that is uploaded there, scanned when the repository is present (not in a bare copy)
+  for (const dir of [join('tooling', 'claude', 'claudeai'), join('tooling', 'claude', 'project', 'skills', 'ak-default-documents')]) {
+    const at = join(OUT, '..', '..', dir);
+    if (existsSync(at)) for (const f of walk('.', at)) domainFails.push(...domainTermHits(join(dir, f), readFileSync(join(at, f), 'utf8')));
+  } }
 
 // ───────────────────────── what is shipped carries no review notes and says "in development" while the version does; no released token name is gone without a row
 { const shipped = ['exports', 'components'].flatMap((d) => readdirSync(join(OUT, d), { recursive: true, encoding: 'utf8' }).map((f) => `${d}/${f.replaceAll('\\', '/')}`)).filter((f) => /\.(css|html|md|json|txt|ts|js|mjs|csv|svg)$/.test(f)).sort();

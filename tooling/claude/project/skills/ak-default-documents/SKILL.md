@@ -52,7 +52,7 @@ Approval never implies verification. Never invent facts, prices, versions, laws 
 ## 5. ADR, change request, risk
 
 - ADR: title `ADR-NNNN: <decision>`, status and date, deciders, related IDs, context, decision drivers, at least two options, weighted decision matrix, decision, consequences (positive, negative, risks, reversal cost), fitness functions, review date.
-- Change request: the skill `change-request` says where it is written and what it holds.
+- Change request: where the skill `change-request` is there, it leads. Without it: `CR-<nnn>`, date and status, what and why with the source, current and proposed text, impact by requirement IDs, effect on size, order and money, risk and how to go back, options with consequences (recommended first). Only the owner decides: nothing is applied without their written yes, a refusal is recorded with its reason, and no answer keeps it open.
 - Risk row: `RISK-NNN`, description, category, likelihood 1–5, impact 1–5, score, owner, mitigation, trigger, status, review date.
 
 ## 6. Approval

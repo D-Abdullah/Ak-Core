@@ -20,6 +20,11 @@ for (const heading of ['## Approvals', '## Open questions', '## Decisions and ch
 if (!read('tooling/copy/tree/docs/01-client/README.md').includes('## The client asks for something new')) found.push('the heading for a new wish is gone');
 if (!read('tooling/copy/scripts/plan/rules.mjs').includes('invented approval')) found.push('the plan check no longer refuses an unknown approval');
 for (const path of ['tooling/copy/scripts/docs/trace.mjs', 'tooling/copy/scripts/plan/check.mjs']) if (!existsSync(new URL(path, repo))) found.push(`gone: ${path}`);
+const skill = read('.claude/skills/change-request/SKILL.md');
+for (const words of ['**No clear answer**', 'nothing is applied. Ask again.', '**Refused:**', 'Nothing is applied and the approved text stays as it is. Stop.',
+  'only from words that the owner really wrote', 'An agent never writes an approval that nobody gave.', 'Only after the checks passed, set `status: applied`']) {
+  if (!skill.includes(words)) found.push(`the skill no longer says: ${words}`);
+}
 
 for (const p of found) console.log(`FAILED change-request: ${p}`);
 if (found.length) process.exitCode = 1;

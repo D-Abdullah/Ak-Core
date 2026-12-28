@@ -10,8 +10,15 @@ const found = [];
 
 // Folders and files of a copied project.
 for (const path of ['design/claude-design/', '.scratch/_tmp/', 'ai/CHANGES-FROM-AK-CORE.md', 'design/approved/']) MAY_BE_MISSING.add(path);
+// A file in the home of the user.
+MAY_BE_MISSING.add('${XDG_CONFIG_HOME:-$HOME/.config}/ak-default/path');
 
 run('ak-default-design-system');
+const skill = read('.claude/skills/ak-default-design-system/SKILL.md');
+for (const words of ['that folder wins: its pages are built with that version', 'a repository wins over global files', 'holds another version, say so in one line',
+  '1. `$AK_DEFAULT_DS_DIR` if set.\n2. Else the first line of']) {
+  if (!skill.includes(words)) found.push(`the skill no longer says: ${words}`);
+}
 for (const path of ['tooling/copy/tree/design/approved/README.md', 'tooling/copy/tree/design/claude-design/Web/README.md',
   'tooling/copy/tree/design/claude-design/APP/README.md', 'tooling/copy/tree/design/claude-design/Admin/README.md',
   'tooling/copy/edition/files/ai/CHANGES-FROM-AK-CORE.md.tpl', 'design/ak-default/exports/prompt-digest.txt',

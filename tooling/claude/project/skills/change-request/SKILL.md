@@ -27,9 +27,18 @@ Where the project has its own place or form for change requests (its `AGENTS.md`
 
 ## After the answer
 
-1. Write what the owner said, in their words, with the date, into the section: `status: approved` or `status: refused`. Silence or a half answer is not a yes. An approval of the plan stays in its own form under "Approvals"; do not write `- approved:` for a change request, the plan check refuses an unknown name.
+There are three ends, and only the last changes anything approved. The session that got the message from the owner writes the record; a subagent or a task branch never writes an answer (`docs/15-plan/DECISIONS.md` has the same rule for approvals).
+
+**No clear answer** (silence, half an answer, "let me think"): `status: proposed` and the `- open:` line stay, nothing is applied. Ask again.
+
+**Refused:** write `status: refused`, the date and, in English, what the owner said and why. Remove the `- open:` line. Nothing is applied and the approved text stays as it is. Stop.
+
+**Approved:** only from words that the owner really wrote. An agent never writes an approval that nobody gave.
+
+1. Write `status: approved`, the date and the owner's words in English (say so when you translated them). Do not write a `- approved:` line: that form is for the plan, and the plan check refuses an unknown name.
 2. Apply exactly the approved text, nothing more. A dropped requirement keeps its ID with the status `retired`; the ID is never used again.
-3. Remove the `- open:` line, then run the checks: `node scripts/docs/check.mjs` and `node scripts/docs/trace.mjs`. In a project made from the template the plan too: `node scripts/plan/check.mjs`. Then set `status: applied` and name the commit.
+3. Remove the `- open:` line, then run the checks: `node scripts/docs/check.mjs` and `node scripts/docs/trace.mjs`. In a project made from the template the plan too: `node scripts/plan/check.mjs`.
+4. Only after the checks passed, set `status: applied` and name the commit. A failed check: it stays `approved`, and you report what failed.
 
 The requirements themselves are written with `ak-requirements`, the plan is changed with `ak-plan`, the code follows with `ak-slice`.
 

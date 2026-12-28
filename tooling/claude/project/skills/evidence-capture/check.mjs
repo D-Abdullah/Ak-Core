@@ -20,6 +20,10 @@ for (const path of ['tooling/copy/skeleton/scripts/app/flow-test.sh', 'tooling/c
 if (!/^ {2}tools:$/m.test(read('tooling/copy/skeleton/infra/docker/compose.local.yml'))) found.push('the compose service tools is gone');
 if (!read('tooling/copy/skeleton/infra/docker/Dockerfile').includes('CMD ["pnpm", "verify"]')) found.push('the tools run is no longer pnpm verify');
 if (!read('tooling/copy/edition/files/.claude/hooks/protected-paths.conf').includes('ai/evidence/')) found.push('ai/evidence/ is no longer protected in a copy');
+const skill = read('.claude/skills/evidence-capture/SKILL.md');
+for (const words of ['**Decide before the run**', 'do not store or show its output', 'that the output is not stored and why', 'Never open a log to clean a secret out of it']) {
+  if (!skill.includes(words)) found.push(`the skill no longer says: ${words}`);
+}
 
 for (const p of found) console.log(`FAILED evidence-capture: ${p}`);
 if (found.length) process.exitCode = 1;

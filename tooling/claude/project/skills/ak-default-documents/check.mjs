@@ -16,6 +16,13 @@ for (const path of ['docs/standards/README.md', 'design/ak-default/foundations/1
   'design/ak-default/components/TemplateDocument/README.md', 'tooling/copy/scripts/docs/new.mjs']) {
   if (!existsSync(new URL(path, repo))) found.push(`gone: ${path}`);
 }
+const skill = read('.claude/skills/ak-default-documents/SKILL.md');
+for (const words of ['where the skill `change-request` is there, it leads', 'current and proposed text, impact by requirement IDs', 'Only the owner decides: nothing is applied without their written yes']) {
+  if (!skill.includes(words)) found.push(`the skill no longer says: ${words}`);
+}
+if (!read('design/ak-default/source/build.ts').includes("join('tooling', 'claude', 'project', 'skills', 'ak-default-documents')")) {
+  found.push('the build of the design system no longer scans this skill for words of one domain');
+}
 
 for (const p of found) console.log(`FAILED ak-default-documents: ${p}`);
 if (found.length) process.exitCode = 1;

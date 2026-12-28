@@ -9,11 +9,12 @@ A claim without a command and its result is not made. A summary or a shortened o
 ## Store it
 
 1. A project with its own evidence command or folder rule: use it. Never write by hand into a folder that the project protects (in a project made from the template: `ai/evidence/`).
-2. Otherwise keep the whole output in a file that Git ignores, `.scratch/_tmp/evidence/<name>.log`: the date in UTC, `git rev-parse HEAD`, `git status --short`, the command, its output, its exit code. Write these lines from a script file, not from a long one-liner, and redirect both outputs.
-3. The record that stays is short: the claim, the command, the exit code, the counts, the commit. It goes into the pull request or the log of the task. For a release or a review add `sha256sum` of the log.
-4. A failed run is kept and reported too. Never change or remove a check to make it pass.
-5. Status words: `IMPLEMENTED` (in the repository), `VERIFIED` (a named check passed), `APPROVED` (only the owner). A check that should run and did not is `NOT RUN`, with the reason. Zero tests run is a failure.
-6. Logs can hold personal data or secrets: read before you attach or send one.
+2. **Decide before the run** whether the command can print secrets or data about people (settings, environment, tokens, real records). If it can, run it with the option that hides them. If there is none, do not store or show its output (`> /dev/null 2>&1`): the record says which command ran, its exit code, and that the output is not stored and why.
+3. Otherwise keep the whole output in a file that Git ignores, `.scratch/_tmp/evidence/<name>.log`: the date in UTC, `git rev-parse HEAD`, `git status --short`, the command, its output, its exit code. Write these lines from a script file, not from a long one-liner, and redirect both outputs.
+4. The record that stays is short: the claim, the command, the exit code, the counts, the commit. It goes into the pull request or the log of the task. For a release or a review add `sha256sum` of the log.
+5. A failed run is kept and reported too. Never change or remove a check to make it pass.
+6. Status words: `IMPLEMENTED` (in the repository), `VERIFIED` (a named check passed), `APPROVED` (only the owner). A check that should run and did not is `NOT RUN`, with the reason. Zero tests run is a failure.
+7. Never open a log to clean a secret out of it. If one got in anyway, do not read, copy or attach the log: delete the log that you wrote, and tell the owner which command printed it, so that the secret can be changed.
 
 ## ak-verify-backend
 
