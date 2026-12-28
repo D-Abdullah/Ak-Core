@@ -50,7 +50,7 @@ Put the texts in the page, picture it in both languages at 360 px, and read the 
 
 ## Stop and ask
 
-- What happened to money or data (saved, charged, sent), or a promise (a reply time, a refund), goes into a text only when the code or a requirement proves it. Else the text leaves it out and the question goes to the owner.
+- What happened to money or data (saved, charged, sent), or a promise (a reply time, a refund), goes into a text only when the code or a requirement proves it. Else the text leaves it out and the question goes to the owner; where trying again could then pay or send twice, the text says how to check first.
 - A legal or money term with two possible meanings.
 
 ## Hand over

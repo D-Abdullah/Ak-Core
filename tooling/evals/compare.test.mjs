@@ -1,11 +1,12 @@
 // Tests of --compare and --trigger. A stand-in for the `claude` command answers, so no session starts and nothing
 // costs usage. They run on a small repository of their own, so the state of a skill in this checkout changes nothing.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, test } from 'node:test';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseVerdict } from './grade.mjs';
 import { changes, compare, makeCopy, readStream, readVerdict, sessionArgs, skillJob, table, trigger } from './run.mjs';
@@ -53,7 +54,8 @@ const CASES = [
  * `listed`: the skill list of the start event in a copy without the skill; null leaves the list out.
  * `session`: how the main session goes wrong. `leave`: a command that the main session runs in its copy.
  */
-async function withStub({ ignoreSwitch = false, grader, openFails = false, listed = [], session, leave }, work) {
+async function withStub({ ignoreSwitch = false, grader, openFails = false, listed = [], session, leave, graderCwd },
+  work) {
   const bin = temp();
   fs.writeFileSync(path.join(bin, 'claude'), `#!${process.execPath}
 const fs = require('node:fs');
@@ -64,6 +66,7 @@ const broken = grading ? ${JSON.stringify(grader ?? null)} : null;
 const wrong = grading ? null : ${JSON.stringify(session ?? null)};
 const leave = grading ? null : ${JSON.stringify(leave ?? null)};
 if (leave) require('node:child_process').execFileSync(leave[0], leave.slice(1));
+if (grading && ${JSON.stringify(graderCwd ?? null)}) fs.appendFileSync(${JSON.stringify(graderCwd ?? null)}, process.cwd() + '\\n');
 const skills = held ? ['${SKILL}'] : ${JSON.stringify(listed)};
 say({ type: 'system', subtype: 'init', model: 'stub', ...(skills ? { skills } : {}) });
 if (held) {
@@ -383,5 +386,92 @@ test('a further worktree of a case stands in the copy, and its commits are not w
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a live copy that differs from its source stops with exit code 2 and says to run the sync', () => {
+  const skill = (base) => `${base}/skills/${SKILL}/SKILL.md`;
+  const source = skill('tooling/claude/project');
+  for (const files of [
+    { [skill('.claude')]: 'old', [source]: 'new' },
+    { [skill('.claude')]: 'x', [source]: 'x', [`tooling/claude/project/skills/${SKILL}/more.md`]: 'not copied yet' },
+    { [skill('.claude')]: 'x', [source]: 'x', [`.claude/skills/${SKILL}/gone.md`]: 'its source is gone' },
+  ]) {
+    const root = repository(files);
+    try {
+      const chosen = choose(['--compare', SKILL], root);
+      assert.equal(chosen.status, 2, chosen.stderr);
+      assert.match(firstLine(chosen), /run the sync/);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  }
+  // The own check of a skill stays with its source and is no difference.
+  const root = repository({ [skill('.claude')]: 'x', [source]: 'x', [`tooling/claude/project/skills/${SKILL}/check.mjs`]: 'x' });
+  try {
+    assert.equal(choose(['--compare', SKILL], root).status, 0);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a judge gets both results as A and B, with the key and the naming files outside', () => withStub({}, async (out) => {
+  await run(out);
+  const key = read(out, 'judge-key.json');
+  assert.deepEqual([key.A, key.B].sort(), ['with', 'without']);
+  const seen = fs.readdirSync(path.join(out, 'blind'), { recursive: true }).join('\n');
+  assert.doesNotMatch(seen, /with|key|compare/);
+  for (const letter of ['A', 'B']) assert.ok(fs.existsSync(path.join(out, 'blind', letter, 'answer.md')), letter);
+}));
+
+test('the grading session works in a folder whose path names no side', () => {
+  const at = temp();
+  const note = path.join(at, 'cwd.txt');
+  return withStub({ graderCwd: note }, async (out) => {
+    await run(out);
+    const folders = fs.readFileSync(note, 'utf8').trim().split('\n');
+    assert.equal(folders.length, 2);
+    for (const folder of folders) {
+      assert.doesNotMatch(folder, /with|without/);
+      assert.ok(!folder.startsWith(out) && !fs.existsSync(folder), folder);
+    }
+  }).finally(() => fs.rmSync(at, { recursive: true, force: true }));
+});
+
+test('a runner that is stopped ends the session it started', async () => {
+  for (const signal of ['SIGTERM', 'SIGINT']) {
+    const at = temp();
+    const note = path.join(at, 'pid');
+    fs.writeFileSync(path.join(at, 'claude'), `#!${process.execPath}
+require('node:fs').writeFileSync(${JSON.stringify(note)}, String(process.pid));
+setInterval(() => {}, 1000);
+`, { mode: 0o755 });
+    const runner = spawn(process.execPath, ['--input-type=module', '-e',
+      `import { claude } from ${JSON.stringify(pathToFileURL(RUNNER).href)};
+await claude([], ${JSON.stringify(at)}, 'x');`], { env: { ...process.env, PATH: `${at}${path.delimiter}${process.env.PATH}` } });
+    const ended = new Promise((resolve) => runner.on('close', resolve));
+    let session = 0;
+    const alive = () => {
+      try {
+        return process.kill(session, 0);
+      } catch {
+        return false;
+      }
+    };
+    try {
+      for (let i = 0; i < 100 && !session; i++) {
+        await sleep(50);
+        if (fs.existsSync(note)) session = Number(fs.readFileSync(note, 'utf8'));
+      }
+      assert.ok(session, 'the stand-in session started');
+      runner.kill(signal);
+      await ended;
+      for (let i = 0; i < 40 && alive(); i++) await sleep(50);
+      assert.equal(alive(), false, `the session lives on after ${signal}`);
+    } finally {
+      runner.kill('SIGKILL');
+      if (session && alive()) process.kill(session, 'SIGKILL');
+      fs.rmSync(at, { recursive: true, force: true });
+    }
   }
 });

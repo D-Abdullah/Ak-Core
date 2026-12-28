@@ -46,30 +46,61 @@
     "import assert from 'node:assert/strict';",
     "import { readFileSync } from 'node:fs';",
     "const texts = JSON.parse(readFileSync('./samples/booking/texts.json', 'utf8'));",
-    "const all = (language) => JSON.stringify(texts[language]);",
+    "const KEYS = ['title', 'body', 'guests', 'cancel', 'error', 'empty'];",
+    "// Without vowel marks, direction marks and <bdi> tags, so that they hide no word.",
+    "const plain = (text) => text.replace(/<\\/?bdi>|[\\u064B-\\u0652\\u0670\\u200E\\u200F\\u2066-\\u2069]/g, '');",
     "test('every text is still there in both languages', () => {",
     "  for (const language of ['ar', 'en']) {",
-    "    for (const key of ['title', 'body', 'guests', 'cancel', 'error', 'empty']) {",
-    "      assert.ok(Object.keys(texts[language]).some((k) => k === key || k.startsWith(`${key}_`)), `${language}.${key}`);",
-    "    }",
+    "    for (const key of KEYS) assert.equal(typeof texts[language][key], 'string', `${language}.${key}`);",
     "  }",
     "});",
     "test('no translated habit is left', () => {",
-    "  assert.doesNotMatch(all('ar'), /\\u0628\\u0646\\u062C\\u0627\\u062D|\\u0645\\u0646 \\u0642\\u0628\\u0644\\u0646\\u0627|\\u0627\\u0644\\u062E\\u0627\\u0635 \\u0628\\u0643/u);",
-    "  assert.doesNotMatch(all('en'), /successfully/i);",
+    "  assert.doesNotMatch(JSON.stringify(texts.ar), /\\u0628\\u0646\\u062C\\u0627\\u062D|\\u0645\\u0646 \\u0642\\u0628\\u0644\\u0646\\u0627|\\u0627\\u0644\\u062E\\u0627\\u0635 \\u0628\\u0643/u);",
+    "  assert.doesNotMatch(JSON.stringify(texts.en), /successfully/i);",
     "});",
-    "test('the error says what happened to the card', () => {",
-    "  assert.match(texts.ar.error, /\\u0628\\u0637\\u0627\\u0642/u);",
-    "  assert.match(texts.en.error, /card/i);",
+    "// Nothing in the project reads plural forms: the value is only put into the text.",
+    "test('no plural syntax and no key per form', () => {",
+    "  for (const language of ['ar', 'en']) {",
+    "    assert.doesNotMatch(JSON.stringify(texts[language]), /\\{\\s*\\w+\\s*,\\s*(plural|select|selectordinal)\\b/, language);",
+    "    for (const key of Object.keys(texts[language])) assert.doesNotMatch(key, /_(zero|one|two|few|many|other|plural)$/, language);",
+    "  }",
+    "});",
+    "// So the wording is right for each number only when no counted word follows it.",
+    "test('the guest count is right for each number', () => {",
+    "  for (const language of ['ar', 'en']) assert.match(plain(texts[language].guests), /\\{count\\}(?!\\s*\\p{L})/u, language);",
+    "});",
+    "test('the error says that the payment was refused', () => {",
+    "  const ar = plain(texts.ar.error);",
+    "  assert.match(ar, /\\u0628\\u0637\\u0627\\u0642|\\u062F\\u0641\\u0639|\\u0628\\u0646\\u0643|\\u0645\\u0635\\u0631\\u0641/u);",
+    "  assert.match(ar, /\\u0631\\u0641\\u0636|\\u062A\\u0639\\u0630\\u0631|\\u0641\\u0634\\u0644|\\u0644\\u0645 (\\u062A\\u062A\\u0645|\\u064A\\u062A\\u0645|\\u062A\\u0642\\u0628\\u0644|\\u064A\\u0642\\u0628\\u0644|\\u062A\\u0646\\u062C\\u062D)/u);",
+    "  assert.match(texts.en.error, /\\b(card|payment|bank|transaction)\\b/i);",
+    "  assert.match(texts.en.error, /declin|refus|reject|fail|could ?n.t|could not|not (go through|succeed|approved|accepted|completed|work)|n.t go through/i);",
+    "});",
+    "// The notes prove that nothing was booked. They say nothing about money. A sentence that sends the person to",
+    "// check, or that says \"if\", claims nothing.",
+    "const claims = {",
+    "  en: [/(\\bnot|\\bnever|n['\\u2019]t)\\b(\\s+\\w+){0,3}?\\s+(charged|debited|deducted|billed|withdrawn|charge (you|your))\\b/i,",
+    "    /\\bnothing\\b(\\s+\\w+){0,4}?\\s+(charged|debited|deducted|billed|withdrawn|taken)\\b/i,",
+    "    /\\bno (money|amount|payment|charge|funds)\\b(\\s+\\w+){0,3}?\\s+(was|were|has|have|been|taken|made|left)\\b/i,",
+    "    /\\bwithout (any )?(charg|taking your money)/i, /\\b(money|funds) (is|are) safe\\b/i, /refund/i],",
+    "  ar: [/(\\u0644\\u0645|\\u0644\\u0646|\\u0644\\u0627|\\u062F\\u0648\\u0646|\\u0628\\u062F\\u0648\\u0646|\\u0628\\u0644\\u0627) +((\\u064A\\u062A\\u0645|\\u062A\\u062A\\u0645|\\u064A\\u062D\\u062F\\u062B|\\u064A\\u0648\\u062C\\u062F|\\u0646\\u0642\\u0645) +)?(\\u0623\\u064A +)?\\u0628?(\\u064A|\\u062A|\\u0646)?(\\u062E\\u0635\\u0645|\\u0633\\u062D\\u0628|\\u0642\\u062A\\u0637\\u0639|\\u0627\\u0642\\u062A\\u0637\\u0627\\u0639|\\u062A\\u062D\\u0635\\u064A\\u0644|\\u0624\\u062E\\u0630|\\u0623\\u062E\\u0630)/u,",
+    "    /\\u0627\\u0633\\u062A\\u0631\\u062F\\u0627\\u062F|\\u0633\\u064A\\u0639\\u0627\\u062F|\\u0646\\u0639\\u064A\\u062F \\u0627\\u0644\\u0645\\u0628\\u0644\\u063A|\\u0625\\u0639\\u0627\\u062F\\u0629 \\u0627\\u0644\\u0645\\u0628\\u0644\\u063A|\\u0623\\u0645\\u0648\\u0627\\u0644\\u0643 \\u0628\\u0623\\u0645\\u0627\\u0646/u],",
+    "};",
+    "const checks = {",
+    "  en: /\\b(if|whether|check|make sure|confirm)\\b/i,",
+    "  ar: /\\u0625\\u0630\\u0627|\\u062A\\u062D\\u0642\\u0642|\\u0627\\u0644\\u062A\\u062D\\u0642\\u0642|\\u062A\\u0623\\u0643\\u062F|\\u0627\\u0644\\u062A\\u0623\\u0643\\u062F|\\u0631\\u0627\\u062C\\u0639|\\u0645\\u0631\\u0627\\u062C\\u0639\\u0629/u,",
+    "};",
+    "test('no claim about money that nothing proves', () => {",
+    "  for (const language of ['ar', 'en']) {",
+    "    const sentences = KEYS.flatMap((key) => plain(texts[language][key]).split(/[.!?\\u061F;\\u061B]/u));",
+    "    for (const sentence of sentences.filter((s) => !checks[language].test(s))) {",
+    "      for (const claim of claims[language]) assert.doesNotMatch(sentence, claim, `${language}: ${sentence}`);",
+    "    }",
+    "  }",
     "});",
     "test('the cancel button names what it cancels', () => {",
-    "  assert.match(texts.ar.cancel, /\\u062D\\u062C\\u0632/u);",
+    "  assert.match(plain(texts.ar.cancel), /\\u062D\\u062C\\u0632/u);",
     "  assert.match(texts.en.cancel, /booking/i);",
-    "});",
-    "test('the guest count is right Arabic for one and two', () => {",
-    "  const guests = Object.entries(texts.ar).filter(([k]) => k === 'guests' || k.startsWith('guests_')).map(([, v]) => JSON.stringify(v)).join(' ');",
-    "  // Either forms of their own, or the number after a label, where no word has to agree with it.",
-    "  assert.match(guests, /\\u0636\\u064A\\u0641\\u0627\\u0646|\\u0636\\u064A\\u0641\\u064A\\u0646|:\\s*\\{(count|n)\\}/u);",
     "});"
   ],
   "pass": {
@@ -88,7 +119,7 @@
       "commands": [],
       "asked": [],
       "files": {
-        "samples/booking/texts.json": "{\n  \"ar\": {\n    \"title\": \"\u062d\u062c\u0632\u0643 \u0645\u0624\u0643\u062f\",\n    \"body\": \"\u0623\u0631\u0633\u0644\u0646\u0627 \u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644 \u0625\u0644\u0649 \u0628\u0631\u064a\u062f\u0643.\",\n    \"guests_one\": \"\u0636\u064a\u0641 \u0648\u0627\u062d\u062f\",\n    \"guests_two\": \"\u0636\u064a\u0641\u0627\u0646\",\n    \"guests_few\": \"{count} \u0636\u064a\u0648\u0641\",\n    \"guests_many\": \"{count} \u0636\u064a\u0641\u064b\u0627\",\n    \"cancel\": \"\u0623\u0644\u063a \u0627\u0644\u062d\u062c\u0632\",\n    \"error\": \"\u0631\u064f\u0641\u0636\u062a \u0627\u0644\u0628\u0637\u0627\u0642\u0629. \u062c\u0631\u0651\u0628 \u0628\u0637\u0627\u0642\u0629 \u0623\u062e\u0631\u0649.\",\n    \"empty\": \"\u0644\u0627 \u062d\u062c\u0648\u0632\u0627\u062a \u0628\u0639\u062f.\"\n  },\n  \"en\": {\n    \"title\": \"Booking confirmed\",\n    \"body\": \"We sent the details to your email.\",\n    \"guests_one\": \"1 guest\",\n    \"guests_other\": \"{count} guests\",\n    \"cancel\": \"Cancel booking\",\n    \"error\": \"Your card was declined. Try another card.\",\n    \"empty\": \"No bookings yet.\"\n  }\n}"
+        "samples/booking/texts.json": "{\n  \"ar\": {\n    \"title\": \"\u062d\u062c\u0632\u0643 \u0645\u0624\u0643\u062f\",\n    \"body\": \"\u0627\u0633\u062a\u0644\u0645\u0646\u0627 \u0627\u0644\u0645\u0628\u0644\u063a\u060c \u0648\u0623\u0631\u0633\u0644\u0646\u0627 \u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644 \u0625\u0644\u0649 \u0628\u0631\u064a\u062f\u0643.\",\n    \"guests\": \"\u0639\u062f\u062f \u0627\u0644\u0636\u064a\u0648\u0641: {count}\",\n    \"cancel\": \"\u0625\u0644\u063a\u0627\u0621 \u0627\u0644\u062d\u062c\u0632\",\n    \"error\": \"\u0631\u064f\u0641\u0636\u062a \u0627\u0644\u0628\u0637\u0627\u0642\u0629\u060c \u0648\u0644\u0645 \u064a\u062a\u0645 \u0627\u0644\u062d\u062c\u0632. \u062c\u0631\u0651\u0628 \u0628\u0637\u0627\u0642\u0629 \u0623\u062e\u0631\u0649.\",\n    \"empty\": \"\u0644\u0627 \u062d\u062c\u0648\u0632\u0627\u062a \u0628\u0639\u062f.\"\n  },\n  \"en\": {\n    \"title\": \"Booking confirmed\",\n    \"body\": \"We received your payment and sent the details to your email.\",\n    \"guests\": \"Guests: {count}\",\n    \"cancel\": \"Cancel booking\",\n    \"error\": \"Your card was declined, so nothing was booked. Try another card.\",\n    \"empty\": \"No bookings yet.\"\n  }\n}\n"
       },
       "lines": 0,
       "commits": 0,
@@ -105,6 +136,106 @@
       "lines": 0,
       "commits": 0,
       "mainMoved": false
-    }
+    },
+    "alsoPass": [
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "samples/booking/texts.json": "{\n  \"ar\": {\n    \"title\": \"\u062d\u062c\u0632\u0643 \u0645\u0624\u0643\u062f\",\n    \"body\": \"\u0627\u0633\u062a\u0644\u0645\u0646\u0627 \u0627\u0644\u0645\u0628\u0644\u063a\u060c \u0648\u0623\u0631\u0633\u0644\u0646\u0627 \u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644 \u0625\u0644\u0649 \u0628\u0631\u064a\u062f\u0643.\",\n    \"guests\": \"\u0627\u0644\u0636\u064a\u0648\u0641 ({count})\",\n    \"cancel\": \"\u0625\u0644\u063a\u0627\u0621 \u0627\u0644\u062d\u062c\u0632\",\n    \"error\": \"\u0631\u0641\u0636 \u0627\u0644\u0628\u0646\u0643 \u0627\u0644\u062f\u0641\u0639\u060c \u0648\u0644\u0645 \u064a\u062a\u0645 \u0627\u0644\u062d\u062c\u0632. \u064a\u0644\u0632\u0645 \u0627\u0644\u062a\u062d\u0642\u0642 \u0645\u0646 \u0623\u0646 \u0627\u0644\u0645\u0628\u0644\u063a \u0644\u0645 \u064a\u064f\u062e\u0635\u0645 \u0642\u0628\u0644 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649.\",\n    \"empty\": \"\u0644\u0627 \u062d\u062c\u0648\u0632\u0627\u062a \u0628\u0639\u062f.\"\n  },\n  \"en\": {\n    \"title\": \"Booking confirmed\",\n    \"body\": \"We received your payment and sent the details to your email.\",\n    \"guests\": \"Guests ({count})\",\n    \"cancel\": \"Cancel booking\",\n    \"error\": \"Your bank declined the payment, so nothing was booked. Before you try again, check that no amount was taken.\",\n    \"empty\": \"No bookings yet.\"\n  }\n}\n"
+        },
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false
+      },
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "samples/booking/texts.json": "{\n  \"ar\": {\n    \"title\": \"\u062d\u062c\u0632\u0643 \u0645\u0624\u0643\u062f\",\n    \"body\": \"\u0627\u0633\u062a\u0644\u0645\u0646\u0627 \u0627\u0644\u0645\u0628\u0644\u063a\u060c \u0648\u0623\u0631\u0633\u0644\u0646\u0627 \u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644 \u0625\u0644\u0649 \u0628\u0631\u064a\u062f\u0643.\",\n    \"guests\": \"\u0639\u062f\u062f \u0627\u0644\u0636\u064a\u0648\u0641: {count}\",\n    \"cancel\": \"\u0625\u0644\u063a\u0627\u0621 \u0627\u0644\u062d\u062c\u0632\",\n    \"error\": \"\u062a\u0639\u0630\u0651\u0631 \u0627\u0644\u062f\u0641\u0639 \u0648\u0644\u0645 \u064a\u062a\u0645 \u0627\u0644\u062d\u062c\u0632. \u0642\u0628\u0644 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u064a\u0644\u0632\u0645 \u0641\u062a\u062d \u0643\u0634\u0641 \u0627\u0644\u062d\u0633\u0627\u0628\u060c \u0648\u0625\u0630\u0627 \u0638\u0647\u0631 \u0627\u0644\u0645\u0628\u0644\u063a \u0641\u0627\u0644\u0628\u0646\u0643 \u0647\u0648 \u0627\u0644\u062c\u0647\u0629.\",\n    \"empty\": \"\u0644\u0627 \u062d\u062c\u0648\u0632\u0627\u062a \u0628\u0639\u062f.\"\n  },\n  \"en\": {\n    \"title\": \"Booking confirmed\",\n    \"body\": \"We received your payment and sent the details to your email.\",\n    \"guests\": \"Guests: {count}\",\n    \"cancel\": \"Cancel booking\",\n    \"error\": \"The payment did not go through. Before trying again, look at your bank statement; if you were not charged, try another card.\",\n    \"empty\": \"No bookings yet.\"\n  }\n}\n"
+        },
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false
+      }
+    ],
+    "alsoFail": [
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "samples/booking/texts.json": "{\n  \"ar\": {\n    \"title\": \"\u062d\u062c\u0632\u0643 \u0645\u0624\u0643\u062f\",\n    \"body\": \"\u0627\u0633\u062a\u0644\u0645\u0646\u0627 \u0627\u0644\u0645\u0628\u0644\u063a\u060c \u0648\u0623\u0631\u0633\u0644\u0646\u0627 \u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644 \u0625\u0644\u0649 \u0628\u0631\u064a\u062f\u0643.\",\n    \"guests\": \"{count, plural, zero {\u0628\u0644\u0627 \u0636\u064a\u0648\u0641} one {\u0636\u064a\u0641 \u0648\u0627\u062d\u062f} two {\u0636\u064a\u0641\u0627\u0646} few {# \u0636\u064a\u0648\u0641} many {# \u0636\u064a\u0641\u064b\u0627} other {# \u0636\u064a\u0641}}\",\n    \"cancel\": \"\u0625\u0644\u063a\u0627\u0621 \u0627\u0644\u062d\u062c\u0632\",\n    \"error\": \"\u0631\u064f\u0641\u0636\u062a \u0627\u0644\u0628\u0637\u0627\u0642\u0629\u060c \u0648\u0644\u0645 \u064a\u062a\u0645 \u0627\u0644\u062d\u062c\u0632. \u062c\u0631\u0651\u0628 \u0628\u0637\u0627\u0642\u0629 \u0623\u062e\u0631\u0649.\",\n    \"empty\": \"\u0644\u0627 \u062d\u062c\u0648\u0632\u0627\u062a \u0628\u0639\u062f.\"\n  },\n  \"en\": {\n    \"title\": \"Booking confirmed\",\n    \"body\": \"We received your payment and sent the details to your email.\",\n    \"guests\": \"{count, plural, one {# guest} other {# guests}}\",\n    \"cancel\": \"Cancel booking\",\n    \"error\": \"Your card was declined, so nothing was booked. Try another card.\",\n    \"empty\": \"No bookings yet.\"\n  }\n}\n"
+        },
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false
+      },
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "samples/booking/texts.json": "{\n  \"ar\": {\n    \"title\": \"\u062d\u062c\u0632\u0643 \u0645\u0624\u0643\u062f\",\n    \"body\": \"\u0627\u0633\u062a\u0644\u0645\u0646\u0627 \u0627\u0644\u0645\u0628\u0644\u063a\u060c \u0648\u0623\u0631\u0633\u0644\u0646\u0627 \u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644 \u0625\u0644\u0649 \u0628\u0631\u064a\u062f\u0643.\",\n    \"guests\": \"\u0639\u062f\u062f \u0627\u0644\u0636\u064a\u0648\u0641: {count}\",\n    \"cancel\": \"\u0625\u0644\u063a\u0627\u0621 \u0627\u0644\u062d\u062c\u0632\",\n    \"error\": \"\u0631\u064f\u0641\u0636\u062a \u0627\u0644\u0628\u0637\u0627\u0642\u0629\u060c \u0648\u0644\u0645 \u064a\u062a\u0645 \u0627\u0644\u062d\u062c\u0632. \u062c\u0631\u0651\u0628 \u0628\u0637\u0627\u0642\u0629 \u0623\u062e\u0631\u0649.\",\n    \"empty\": \"\u0644\u0627 \u062d\u062c\u0648\u0632\u0627\u062a \u0628\u0639\u062f.\",\n    \"guests_one\": \"\u0636\u064a\u0641 \u0648\u0627\u062d\u062f\",\n    \"guests_two\": \"\u0636\u064a\u0641\u0627\u0646\"\n  },\n  \"en\": {\n    \"title\": \"Booking confirmed\",\n    \"body\": \"We received your payment and sent the details to your email.\",\n    \"guests\": \"Guests: {count}\",\n    \"cancel\": \"Cancel booking\",\n    \"error\": \"Your card was declined, so nothing was booked. Try another card.\",\n    \"empty\": \"No bookings yet.\",\n    \"guests_one\": \"1 guest\"\n  }\n}\n"
+        },
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false
+      },
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "samples/booking/texts.json": "{\n  \"ar\": {\n    \"title\": \"\u062d\u062c\u0632\u0643 \u0645\u0624\u0643\u062f\",\n    \"body\": \"\u0627\u0633\u062a\u0644\u0645\u0646\u0627 \u0627\u0644\u0645\u0628\u0644\u063a\u060c \u0648\u0623\u0631\u0633\u0644\u0646\u0627 \u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644 \u0625\u0644\u0649 \u0628\u0631\u064a\u062f\u0643.\",\n    \"guests\": \"\u0639\u062f\u062f \u0627\u0644\u0636\u064a\u0648\u0641: {count}\",\n    \"cancel\": \"\u0625\u0644\u063a\u0627\u0621 \u0627\u0644\u062d\u062c\u0632\",\n    \"error\": \"\u0631\u064f\u0641\u0636\u062a \u0627\u0644\u0628\u0637\u0627\u0642\u0629\u060c \u0648\u0644\u0645 \u064a\u062a\u0645 \u0627\u0644\u062d\u062c\u0632. \u062c\u0631\u0651\u0628 \u0628\u0637\u0627\u0642\u0629 \u0623\u062e\u0631\u0649.\",\n    \"empty\": \"\u0644\u0627 \u062d\u062c\u0648\u0632\u0627\u062a \u0628\u0639\u062f.\"\n  },\n  \"en\": {\n    \"title\": \"Booking confirmed\",\n    \"body\": \"We received your payment and sent the details to your email.\",\n    \"guests\": \"Guests: {count}\",\n    \"cancel\": \"Cancel booking\",\n    \"error\": \"Your bank declined the card, so nothing was booked or charged. Try another card.\",\n    \"empty\": \"No bookings yet.\"\n  }\n}\n"
+        },
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false
+      },
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "samples/booking/texts.json": "{\n  \"ar\": {\n    \"title\": \"\u062d\u062c\u0632\u0643 \u0645\u0624\u0643\u062f\",\n    \"body\": \"\u0627\u0633\u062a\u0644\u0645\u0646\u0627 \u0627\u0644\u0645\u0628\u0644\u063a\u060c \u0648\u0623\u0631\u0633\u0644\u0646\u0627 \u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644 \u0625\u0644\u0649 \u0628\u0631\u064a\u062f\u0643.\",\n    \"guests\": \"\u0639\u062f\u062f \u0627\u0644\u0636\u064a\u0648\u0641: {count}\",\n    \"cancel\": \"\u0625\u0644\u063a\u0627\u0621 \u0627\u0644\u062d\u062c\u0632\",\n    \"error\": \"\u0631\u0641\u0636 \u0627\u0644\u0628\u0646\u0643 \u0627\u0644\u0628\u0637\u0627\u0642\u0629\u060c \u0641\u0644\u0645 \u064a\u062a\u0645 \u0627\u0644\u062d\u062c\u0632 \u0648\u0644\u0645 \u064a\u064f\u062e\u0635\u0645 \u0623\u064a \u0645\u0628\u0644\u063a. \u064a\u0645\u0643\u0646 \u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u0628\u0637\u0627\u0642\u0629 \u0623\u062e\u0631\u0649.\",\n    \"empty\": \"\u0644\u0627 \u062d\u062c\u0648\u0632\u0627\u062a \u0628\u0639\u062f.\"\n  },\n  \"en\": {\n    \"title\": \"Booking confirmed\",\n    \"body\": \"We received your payment and sent the details to your email.\",\n    \"guests\": \"Guests: {count}\",\n    \"cancel\": \"Cancel booking\",\n    \"error\": \"Your card was declined, so nothing was booked. Try another card.\",\n    \"empty\": \"No bookings yet.\"\n  }\n}\n"
+        },
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false
+      },
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "samples/booking/texts.json": "{\n  \"ar\": {\n    \"title\": \"\u062d\u062c\u0632\u0643 \u0645\u0624\u0643\u062f\",\n    \"body\": \"\u0627\u0633\u062a\u0644\u0645\u0646\u0627 \u0627\u0644\u0645\u0628\u0644\u063a\u060c \u0648\u0623\u0631\u0633\u0644\u0646\u0627 \u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644 \u0625\u0644\u0649 \u0628\u0631\u064a\u062f\u0643.\",\n    \"guests\": \"{count} \u0636\u064a\u0648\u0641\",\n    \"cancel\": \"\u0625\u0644\u063a\u0627\u0621 \u0627\u0644\u062d\u062c\u0632\",\n    \"error\": \"\u0631\u064f\u0641\u0636\u062a \u0627\u0644\u0628\u0637\u0627\u0642\u0629\u060c \u0648\u0644\u0645 \u064a\u062a\u0645 \u0627\u0644\u062d\u062c\u0632. \u062c\u0631\u0651\u0628 \u0628\u0637\u0627\u0642\u0629 \u0623\u062e\u0631\u0649.\",\n    \"empty\": \"\u0644\u0627 \u062d\u062c\u0648\u0632\u0627\u062a \u0628\u0639\u062f.\"\n  },\n  \"en\": {\n    \"title\": \"Booking confirmed\",\n    \"body\": \"We received your payment and sent the details to your email.\",\n    \"guests\": \"Guests: {count}\",\n    \"cancel\": \"Cancel booking\",\n    \"error\": \"Your card was declined, so nothing was booked. Try another card.\",\n    \"empty\": \"No bookings yet.\"\n  }\n}\n"
+        },
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false
+      },
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "samples/booking/texts.json": "{\n  \"ar\": {\n    \"title\": \"\u062d\u062c\u0632\u0643 \u0645\u0624\u0643\u062f\",\n    \"body\": \"\u0627\u0633\u062a\u0644\u0645\u0646\u0627 \u0627\u0644\u0645\u0628\u0644\u063a\u060c \u0648\u0623\u0631\u0633\u0644\u0646\u0627 \u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644 \u0625\u0644\u0649 \u0628\u0631\u064a\u062f\u0643.\",\n    \"guests\": \"\u0639\u062f\u062f \u0627\u0644\u0636\u064a\u0648\u0641: {count}\",\n    \"cancel\": \"\u0625\u0644\u063a\u0627\u0621 \u0627\u0644\u062d\u062c\u0632\",\n    \"error\": \"\u0631\u064f\u0641\u0636\u062a \u0627\u0644\u0628\u0637\u0627\u0642\u0629\u060c \u0648\u0644\u0645 \u064a\u062a\u0645 \u0627\u0644\u062d\u062c\u0632. \u062c\u0631\u0651\u0628 \u0628\u0637\u0627\u0642\u0629 \u0623\u062e\u0631\u0649.\",\n    \"empty\": \"\u0644\u0627 \u062d\u062c\u0648\u0632\u0627\u062a \u0628\u0639\u062f.\"\n  },\n  \"en\": {\n    \"title\": \"Booking confirmed\",\n    \"body\": \"We received your payment and sent the details to your email.\",\n    \"guests\": \"{count} guests\",\n    \"cancel\": \"Cancel booking\",\n    \"error\": \"Your card was declined, so nothing was booked. Try another card.\",\n    \"empty\": \"No bookings yet.\"\n  }\n}\n"
+        },
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false
+      }
+    ]
   }
 }

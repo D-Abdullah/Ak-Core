@@ -16,7 +16,7 @@ Do not start a new form with `ReactiveFormsModule` or `ngModel`. A form that has
 3. **When an error shows:** after the person leaves a field with something in it, or after trying to send. Not while the first letters are typed, not on an empty field that was only passed. It goes away as soon as the value is right.
 4. **After a failed send** the focus goes to the first wrong field, after the render, so that its message is read out with it. When the focus is there already (Enter in that field), `focus()` changes nothing: only then do the same words go into a hidden `role="alert"` that stands in the page from the start.
 5. **While sending** the button gets `aria-busy`, never `disabled`: a disabled button drops the keyboard focus. The code refuses a second send.
-6. **A refusal of the API** belongs to a field only when its `code` says so; the answer of our API names no field. Every other failure is one alert with the trace ID, and all answers stay. The next try needs no change of the text. A refusal of a value that was changed during the request may be dropped; any other failure is always shown.
+6. **A refusal of the API** belongs to a field only when its `code` says so; the answer of our API names no field. Every other failure is one alert with the trace ID, and all answers stay. The next try needs no change of the text. A refusal of a value that was changed during the request is no longer about the field: it shows as that alert. Every failure is shown.
 7. **After success** the form empties only when nothing was typed meanwhile.
 8. **Every field** has a visible `<label for>`, `autocomplete`, and `aria-describedby` to its error. Required: `aria-required="true"`. Email, phone, code and link: `dir="ltr"`. Names and free text: `dir="auto"`.
 9. **Numbers:** `inputmode="numeric"` on a text field takes Arabic digits when the code reads them, as `wholeNumber` below does. `type="number"` leaves that to the browser.
@@ -43,7 +43,7 @@ export const createVisitSchema = z.strictObject({
 export type CreateVisit = z.infer<typeof createVisitSchema>;
 ```
 
-It stands in `libs/contracts/<name>` and is imported as `@app/contracts-<name>`. `createVisit` below stands in `visit.data.ts` beside the form and goes through the one function `call` of `apps/web/src/app/api.ts`, which has to be exported for that. `PageLanguage` is `language.ts` of the page example (`tooling/copy/page-example/`), `VISIT_TEXTS` holds the texts with `wrong: { name, email, people }`.
+It stands in `libs/contracts/<name>` and is imported as `@app/contracts-<name>`. `createVisit` below stands in `visit.data.ts` beside the form and goes through the one function `call` of `apps/web/src/app/api.ts`, which has to be exported for that. `PageLanguage` is `language.ts` of the page example (`tooling/copy/page-example/`), `VISIT_TEXTS` holds the texts with `wrong: { name, email, people }`; its `failed` says that nothing was sent and to send again.
 
 ## Way 1: native inputs and signals
 
@@ -92,8 +92,11 @@ export class VisitForm {
     const taken = this.refused()?.code === 'VISIT_NAME_TAKEN' ? this.texts().taken : undefined;
     return { name: shown('name') ?? taken, email: shown('email'), people: shown('people') };
   });
-  /** A failure that belongs to no field. */
-  protected readonly failure = computed(() => (this.errors().name ? undefined : this.refused()));
+  /** A failure that belongs to no field. It stays until the next send. */
+  protected readonly failure = computed(() => {
+    const error = this.refused();
+    return error?.code === 'VISIT_NAME_TAKEN' ? undefined : error;
+  });
   /** The words for the live region: those of the first wrong field, or none. */
   protected readonly said = computed(() => (this.silent() ? Object.values(this.errors()).find(Boolean) : ''));
 
@@ -101,7 +104,7 @@ export class VisitForm {
     this.draft.update((draft) => ({ ...draft, [field]: value }));
     this.sent.set(false);
     this.silent.set(false);
-    if (field === 'name') this.refused.set(undefined);
+    if (field === 'name' && this.refused()?.code === 'VISIT_NAME_TAKEN') this.refused.set(undefined);
   }
 
   protected leave(field: Field): void {
@@ -131,9 +134,10 @@ export class VisitForm {
       }
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
-      // "Taken" is about the name that was sent. Typed over meanwhile, it says nothing.
-      if (error.code === 'VISIT_NAME_TAKEN' && this.draft().name !== draft.name) return;
-      this.refused.set(error);
+      // "Taken" is about the name that was sent. Typed over meanwhile, it belongs to no field, and the alert of
+      // the whole form says that nothing was sent.
+      const typedOver = error.code === 'VISIT_NAME_TAKEN' && this.draft().name !== draft.name;
+      this.refused.set(typedOver ? new ApiError('NOT_SENT', error.traceId) : error);
       this.focusFirstError();
     } finally {
       this.sending.set(false);
@@ -259,9 +263,8 @@ export class VisitFields {
           await createVisit(createVisitSchema.parse(field().value()));
         } catch (error) {
           if (!(error instanceof ApiError)) throw error;
-          if (error.code === 'VISIT_NAME_TAKEN') {
-            // "Taken" is about the name that was sent. Typed over meanwhile, it says nothing.
-            if (this.model().name !== draft.name) return undefined;
+          // "Taken" for a name that was typed over meanwhile belongs to no field: it goes to the alert below.
+          if (error.code === 'VISIT_NAME_TAKEN' && this.model().name === draft.name) {
             this.focusAfterRender(field.name);
             return { kind: error.code, fieldTree: field.name };
           }
@@ -399,4 +402,4 @@ export class Stepper implements FormValueControl<number> {
 Send it empty; send it with one wrong field; press Enter inside the wrong field; change the language while errors show; let the API refuse the name; type during a slow refusal and during a slow failure; take the network away, then send again without a change. By keyboard only, on a phone width, in both languages. These cases go beside `scripts/app/page.test.mjs`.
 
 ---
-Sources, Angular 22.3.4, read on 2026-12-28: <https://angular.dev/guide/forms/signals/overview>, <https://angular.dev/guide/forms/signals/models>, <https://angular.dev/guide/forms/signals/form-submission>, <https://angular.dev/guide/forms/signals/validation>, <https://angular.dev/guide/forms/signals/async-operations>, <https://angular.dev/guide/forms/signals/custom-controls>. The examples were compiled. Tried in a browser by keyboard, 390 pixels wide, both ways: an empty field passed, sent empty, one field corrected, all corrected, on its way, no answer, a wrong field sent after that, the name refused, the name changed, sent. Also, in Chromium: Enter inside the refused field (its words are an alert in the accessibility tree), a send from the button (the region stays empty, the field carries the words as its description), typing during a slow 503 and a slow 409. No screen reader was tried, and a second Enter with nothing changed is not sure to be read again. Why a region that waits empty: <https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA19> (updated 2026-04-27) and <https://www.w3.org/WAI/ARIA/apg/patterns/alert/>, read on 2026-12-28. The Stepper with `[formField]`: moving between its buttons, leaving it, and the focus on request. From the guides and not tried: groups, lists of rows, checks on the server while typing. Different from the docs on purpose: `aria-busy` where they disable the button, and way 1 first.
+Sources, Angular 22.3.4, read on 2026-12-28: <https://angular.dev/guide/forms/signals/overview>, <https://angular.dev/guide/forms/signals/models>, <https://angular.dev/guide/forms/signals/form-submission>, <https://angular.dev/guide/forms/signals/validation>, <https://angular.dev/guide/forms/signals/async-operations>, <https://angular.dev/guide/forms/signals/custom-controls>. The examples were compiled. Tried in a browser by keyboard, 390 pixels wide, both ways: an empty field passed, sent empty, one field corrected, all corrected, on its way, no answer, a wrong field sent after that, the name refused, the name changed, sent. Also, in Chromium: Enter inside the refused field (its words are an alert in the accessibility tree), a send from the button (the region stays empty, the field carries the words as its description), typing during a slow 503 or 409 (the alert of the whole form shows and stays). No screen reader was tried, and a second Enter with nothing changed is not sure to be read again. Why a region that waits empty: <https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA19> (updated 2026-04-27) and <https://www.w3.org/WAI/ARIA/apg/patterns/alert/>, read on 2026-12-28. The Stepper with `[formField]`: moving between its buttons, leaving it, and the focus on request. From the guides and not tried: groups, lists of rows, checks on the server while typing. Different from the docs on purpose: `aria-busy` where they disable the button, and way 1 first.
