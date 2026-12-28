@@ -25,8 +25,9 @@ Read first: `libs/kernel/backend/platform/README.md` (the wall, outbox, settings
 
 One new module, here `notes` with a list and a create. In this order:
 
-1. **Contract** in `libs/contracts/notes/`: `package.json` (tags `type:contracts`, `platform:shared`), `tsconfig.json`, `src/index.ts`. The rules of the shape are in `ak-api`.
+1. **Contract** in `libs/contracts/notes/`: `package.json` (tags `type:contracts`, `platform:shared`), `tsconfig.json`, `README.md`, `src/index.ts`. The rules of the shape are in `ak-api`.
 2. **Module folder** `libs/domain/notes/`: `package.json` (tags `type:domain`, `platform:backend`; every `@app/*` and package that it imports), `tsconfig.json` with `references` to each, `README.md`, `src/index.ts`. Start from the files of `ping`, same versions.
+   **The code rules are part of the check:** every exported name, and each field of the entity, has a `/** ... */` comment (above the decorator, not under it), and the `README.md` of both libraries has the parts Purpose, Public entry, Events, Run and test, Common faults.
 3. **Table** (`notes.entity.ts`): entity, migration and `notesDatabase: DatabaseParts`. `tenant_id uuid NOT NULL` with an index that starts with it. The class name of the migration ends in 13 digits, the time in milliseconds, which orders the migrations. In `rights` only what the code does: a list and a create need `['SELECT', 'INSERT']`. **No `GRANT` and no row rule in a migration**: `migrate` sets both. Keys and columns: `ak-database`.
 4. **Service** (`notes.service.ts`): rows only through `tenantRows(manager, NoteRow)`. It returns the contract shape, built field by field, so `tenantId` never leaves.
 5. **Controller and Nest modules** (`notes.module.ts`): `NotesApiModule`; a `NotesWorkerModule` only if it has a job. Every `@Body` and `@Query` carries `{ schema }`: **without it nothing is checked**.
@@ -44,7 +45,7 @@ One new module, here `notes` with a list and a create. In this order:
 Then the lockfile: `docker compose run --rm --user "$(id -u):$(id -g)" lock`.
 
 7. **Tests** beside the code: a `notes.testkit.ts` like `ping.testkit.ts` (API and owner connection), a test with **two tenants** over HTTP, a test of the migrations (undo as many as the testkit ran), a refused input. Which else: `ak-tests`.
-8. **Check:** `docker compose run --rm --build tools` (lint, types, tests, borders), then `docker compose up --build --wait`, which runs `migrate`.
+8. **Check:** `docker compose run --rm --build tools` (lint, types, tests, borders and code rules), then `docker compose up --build --wait`, which runs `migrate`.
 
 ## Traps of this workspace
 

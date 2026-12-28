@@ -1,6 +1,6 @@
 # Webhooks: receive and send
 
-`webhook-signature.ts` beside this file is the code to copy into the module that owns the messages: `sign`, `verify` and `receive`. It needs `node:crypto` only. The controller, inbox and job below use the platform of the project. **Not tried yet:** the snippets of this file have not been built or run in a project; type check them and write the tests of the last section.
+`webhook-signature.ts` beside this file is the code to copy into the module that owns the messages: `sign`, `verify` and `receive`. It needs `node:crypto` only. The controller, inbox and job below use the platform of the project. Tried on the starting application on 2026-12-29: type check, lint, the calls over HTTP and the database tests. The snippets leave out what the code rules also ask: a comment at the top of each file, `/** ... */` on each export and entity field, and a README in each new library (`ak-backend`). Write the tests of the last section for your own module.
 
 ## Receive
 
@@ -53,7 +53,7 @@ A table with the primary key `(tenant_id, provider, event_id)` named `pk_hook_in
 async accept(eventId: string, body: string): Promise<'accepted' | 'repeated'> {
   try {
     await this.dataSource.transaction(async (manager) => {
-      await tenantRows(manager, HookRow).insert({ provider: 'shop', eventId, body });
+      await tenantRows(manager, HookRow).insert({ provider: 'shop', eventId, body, doneAt: null, failedAt: null });
       await addToOutbox(manager, HOOK_RECEIVED, { eventId });
     });
     return 'accepted';

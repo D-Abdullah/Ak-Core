@@ -44,7 +44,7 @@ export async function forEachTenant(tenants: readonly TenantId[], work: () => Pr
 
 The throw makes the queue try again, **also for the tenants that succeeded**: the work must bear a second run. The starting application has one tenant (`SINGLE_TENANT_ID`) and no list of tenants; a project with several keeps that list, and no module reads it from the rows of the others.
 
-The timetable itself, set when the worker starts (the same ID again replaces it, so several workers are fine). This call was not run for this skill:
+The timetable itself, set when the worker starts (the same ID again replaces it, so several workers are fine):
 
 ```ts
 await queue.upsertJobScheduler(

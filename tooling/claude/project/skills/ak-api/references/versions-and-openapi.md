@@ -1,6 +1,6 @@
 # Versions, removal and the OpenAPI file
 
-**Not tried yet:** the steps of this file that change the project.
+Tried on the starting application on 2026-12-29: the second version, and steps 1, 2 and 4 of the OpenAPI file on the ping answers. **Not tried:** the removal headers, the check of step 3, Postman.
 
 ## What breaks a client
 
@@ -32,7 +32,9 @@ The prefix is `api/v1` as one text in `configureHttp`, so a `v2` route added tod
 
 The skeleton writes none. Add it when a client cannot import the contracts library, or when a change must be checked by a tool.
 
-1. The project adds `@nestjs/swagger` 12.2.0, pinned, after a yes of the owner, and a script that builds the document from the API modules (`SwaggerModule.createDocument`) and writes `docs/08-api/openapi.yaml` (JSON text is valid YAML).
+1. The project adds `@nestjs/swagger` 12.2.0, pinned, after a yes of the owner, and a script that builds the document from the API modules (`SwaggerModule.createDocument`) and writes `docs/08-api/openapi.yaml` (JSON text is valid YAML). No database is needed: `NestFactory.create(ApiModule.forRoot({} as DataSource), { preview: true })`, then the same `setGlobalPrefix` as in `configureHttp`. The package brings two changes of copied parts (`ak-docs`), without which nothing passes:
+   - The install stops at `ERR_PNPM_IGNORED_BUILDS` for `@scarf/scarf`, a statistics script of the Swagger pages: write `'@scarf/scarf': false` under `allowBuilds` in `pnpm-workspace.yaml`. Never `true`.
+   - Lint refuses `@nestjs/swagger` in module code: add it to `PACKAGES` in `tooling/eslint/providers.mjs`.
 2. Request bodies given as `@Body({ schema })` come out by themselves. **Answers, headers and parameter formats do not.** Declare each: `@ApiOkResponse({ standardSchema: pingSchema })` (`@ApiCreatedResponse` for a POST), `@ApiHeader` for `idempotency-key`, `@ApiParam` with the UUID format, and the problem body for errors. An answer that is a TypeScript interface only (the stock sample) needs a schema first.
 3. Commit the file. A check writes it again and fails on a difference, so it cannot go stale.
 4. Compare with the released one with oasdiff 1.46.0. It is not in a copy; the project adds it, pinned by checksum, after a yes:
@@ -49,4 +51,4 @@ The skeleton writes none. Add it when a client cannot import the contracts libra
 
 For another language or another company, hand over this file, one example of each call, the error codes and the webhook format. TypeScript apps of the project import the contracts and need no generated client.
 
-Sources, read 2026-12-28: <https://github.com/nestjs/docs.nestjs.com> (`content/openapi/introduction.md`, `content/http/versioning.md`, `content/faq/global-prefix.md`), <https://github.com/nestjs/swagger> tag 12.2.0, <https://github.com/colinhacks/zod> tag v4.6.7, <https://www.rfc-editor.org/rfc/rfc9745.html>, <https://www.rfc-editor.org/rfc/rfc8594.html>, <https://github.com/oasdiff/oasdiff/releases/tag/v1.46.0>. How oasdiff and Nest behave on the skeleton comes from the trials that AK-Core ran on 2026-12-28, without answer schemas. Not confirmed: the output for answers declared with `standardSchema`.
+Sources, read 2026-12-28: <https://github.com/nestjs/docs.nestjs.com> (`content/openapi/introduction.md`, `content/http/versioning.md`, `content/faq/global-prefix.md`), <https://github.com/nestjs/swagger> tag 12.2.0, <https://github.com/colinhacks/zod> tag v4.6.7, <https://www.rfc-editor.org/rfc/rfc9745.html>, <https://www.rfc-editor.org/rfc/rfc8594.html>, <https://github.com/oasdiff/oasdiff/releases/tag/v1.46.0>. How oasdiff and Nest behave on the skeleton comes from the trials that AK-Core ran on 2026-12-28 and 2026-12-29: answers declared with `standardSchema` come out with their fields, and `breaking` names a required answer field that was removed.
