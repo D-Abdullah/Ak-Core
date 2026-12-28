@@ -18,20 +18,19 @@ done
 curl -s http://127.0.0.1:47810/ | grep -oE '<html[^>]*>|<title>[^<]*</title>|<h1[^>]*>[^<]*'
 ```
 
-What the skeleton answers today, and what each line needs:
+Already there: an address without a file answers 404 with a page in its language, and the web image copies `apps/web/public/` to the top of the site (`bash infra/caddy/web-test.sh` checks both). What the skeleton still lacks:
 
 | Today | Needed |
 |---|---|
-| Every address, also `/robots.txt`, `/sitemap.xml` and `/no-such-page`, answers **200 with the home page** | Real files, and 404 for what does not exist |
+| `/robots.txt` and `/sitemap.xml` answer 404 | Real files in `apps/web/public/` |
 | No meta description, canonical or `hreflang` | Written for each public page, in each language |
 | One address for both languages: the server sends Arabic; English comes from a button and storage | An address per language, or English is not found |
-| A new folder `apps/web/public/` is not copied | `"assets": [{ "glob": "**/*", "input": "public" }]` in `apps/web/angular.json` |
 
 ## angular-seo-rendering
 
-`outputMode` is `static`: a public page is found when the build renders its own file (`RenderMode.Prerender`). What the page has while it is built stands in that file, also what a route resolver returns then; what is fetched only in the browser (`afterNextRender`, where this application calls its API) does not. No API runs while the image is built. Look at the file that is sent, before any script runs: `curl -s`, not the inspector of a browser. `RenderMode.Client` sends an empty page: use it only for pages that must not be found. Text that must be found and changes after the build needs the owner's decision about a server (`ak-angular`).
+`outputMode` is `static`: a public page is found when the build renders its own file (`RenderMode.Prerender`). What the page has while it is built stands in that file, also what a route resolver returns then; what is fetched only in the browser (`afterNextRender`, where this application calls its API) does not. No API runs while the image is built. Look at the file that is sent, before any script runs: `curl -s`, not the inspector of a browser. `RenderMode.Client` sends an empty page: use it only for pages that must not be found, and name each such address in the `@client` block of `Caddyfile.local`, or a reload of it answers 404. Text that must be found and changes after the build needs the owner's decision about a server (`ak-angular`).
 
-A second address needs the router, which the skeleton does not have; the page example of the project (`docs/00-ak-core/page-example/`) shows that step. The web server, the 404, `noindex`, `robots.txt` and the sitemap: [two-languages](references/two-languages.md).
+A second address needs the router, which the skeleton does not have; the page example of the project (`docs/00-ak-core/page-example/`) shows that step. The web server, `noindex`, `robots.txt`, the sitemap and an own 404 page: [two-languages](references/two-languages.md).
 
 **Keep a page out** with the header `X-Robots-Tag: noindex` or a robots `noindex` meta tag in the sent file, and prove it with a GET that reads header **and** body (`hidden` in the reference); `curl -I` shows only the header. **Do not also block it in `robots.txt`:** then the engine never reads the `noindex`. `noindex` is not protection: a private page has its sign-in and its permission check in the API.
 

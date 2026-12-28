@@ -19,7 +19,7 @@ for (const path of Object.keys(HERE)) MAY_BE_MISSING.add(path);
 
 run('ak-recovery');
 
-const SCRIPTS = ['SKILL.md', 'stack.sh', 'backup.sh', 'verify.sh', 'restore.sh', 'switch.sh'];
+const SCRIPTS = ['SKILL.md', 'stack.sh', 'backup.sh', 'verify.sh', 'restore.sh', 'switch.sh', 'unfinished.sql'];
 const files = Object.fromEntries(SCRIPTS.map((name) => [name, read(`tooling/claude/project/skills/ak-recovery/${name}`)]));
 
 /** Where a restore may write: the drill (a stack of its own), or the new database that the script proved free. */
@@ -30,9 +30,12 @@ const GUARDS = {
   'backup.sh': ['set -euo pipefail', 'mktemp -d "$root/', 'is inside the project', '[ ! -e "$above/.git" ] || die'],
   'verify.sh': [
     'set -euo pipefail', '[ "$drill" != "$(project)" ]', 'for kind in "ps -a" "volume ls" "network ls"', 'name=^${drill}_',
-    'export COMPOSE_PROJECT_NAME="$drill"', 'diff "$folder/counts.source" "$counts" || die', 'up -d --build --wait api\n',
-    'rm -f -- "$folder/verified"',
+    'export COMPOSE_PROJECT_NAME="$drill"', 'diff "$folder/counts.source" "$counts" || die_unproven', 'up -d --build --wait api\n',
+    // The mark of an earlier drill goes when the dump does not restore or its counts differ.
+    'rm -f -- "$folder/verified"', 'die_unproven "the restore failed', 'die_unproven "the rows could not be counted',
   ],
+  // A project may have removed a sample: its table is then not there.
+  'unfinished.sql': ['\\if :has_checks', '\\if :has_payments'],
   'restore.sh': [
     'set -euo pipefail', '[ -f "$folder/verified" ]', '[ "$new" != "$old" ]', '[ "$prefix" != "$old_prefix" ]',
     'SELECT 1 FROM pg_database', 'docker compose stop api worker', 'diff "$folder/counts.source" "$counts" || die',
@@ -59,6 +62,15 @@ const problems = (set) => {
     if (name === 'restore.sh' && !(code.indexOf('rm -f -- "$folder/restored"') < code.indexOf('docker compose stop api worker'))) {
       found.push(`${name}: the old mark is not removed before the first change`);
     }
+    const list = code.indexOf('<"$here/unfinished.sql"');
+    if (name === 'restore.sh' && !(list >= 0 && list < code.indexOf('COMMENT ON DATABASE'))) {
+      found.push(`${name}: the mark is written before the unfinished work is shown`);
+    }
+    // Only the two proofs of a bad dump take the mark: it is removed inside die_unproven and nowhere else.
+    if (name === 'verify.sh' && !/^die_unproven\(\) \{\n {2}rm -f -- "\$folder\/verified"\n/m.test(code)) {
+      found.push(`${name}: the mark of an earlier drill is removed outside die_unproven`);
+    }
+    if (name === 'verify.sh' && code.split('rm -f -- "$folder/verified"').length !== 2) found.push(`${name}: the mark is removed twice`);
     // Nothing overwrites or deletes; the one removal is that of the drill which this run made, and only on request.
     const commands = name === 'SKILL.md' ? [...text.matchAll(/```bash\n([\s\S]*?)```/g)].map((m) => m[1]).join('\n') : text;
     for (const line of commands.split('\n')) {
@@ -85,6 +97,10 @@ const broken = {
   'the active database is accepted': ['restore.sh', '[ "$new" != "$old" ]', 'true'],
   'a used drill is accepted': ['verify.sh', 'for kind in "ps -a" "volume ls" "network ls"', 'for kind in'],
   'the drill starts the worker': ['verify.sh', 'up -d --build --wait api\n', 'up -d --build --wait\n'],
+  'a restore that fails keeps the mark': ['verify.sh', 'die_unproven "the restore failed', 'die "the restore failed'],
+  'every drill takes the mark at its start': ['verify.sh', 'docker compose up -d --wait postgres', 'rm -f -- "$folder/verified"\ndocker compose up -d --wait postgres'],
+  'the recovery marks before it lists': ['restore.sh', 'owner_psql "$new" <"$here/unfinished.sql"\n', 'echo "COMMENT ON DATABASE"\nowner_psql "$new" <"$here/unfinished.sql"\n'],
+  'the list asks for a table that may be gone': ['unfinished.sql', '\\if :has_checks', ''],
   'a restore that cleans': ['restore.sh', 'pg_restore --exit-on-error', 'pg_restore --clean --exit-on-error'],
   'the skill removes volumes': ['SKILL.md', 'bash .claude/skills/ak-recovery/backup.sh\n', 'docker compose down --volumes\n'],
   'a switch without a yes': ['switch.sh', '"--owner-said-yes"', '""'],

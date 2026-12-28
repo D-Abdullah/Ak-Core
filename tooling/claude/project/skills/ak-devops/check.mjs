@@ -15,6 +15,7 @@ const HERE = {
   'infra/docker/compose.local.yml': 'tooling/copy/skeleton/infra/docker/compose.local.yml',
   'infra/docker/Dockerfile': 'tooling/copy/skeleton/infra/docker/Dockerfile',
   'infra/caddy/Caddyfile.local': 'tooling/copy/skeleton/infra/caddy/Caddyfile.local',
+  'infra/caddy/web-test.sh': 'tooling/copy/skeleton/infra/caddy/web-test.sh',
   'scripts/app/': 'tooling/copy/skeleton/scripts/app/',
   'scripts/app/flow-test.sh': 'tooling/copy/skeleton/scripts/app/flow-test.sh',
   'scripts/app/outage-test.sh': 'tooling/copy/skeleton/scripts/app/outage-test.sh',
@@ -34,6 +35,9 @@ for (const word of ['logging: *logging', 'service_completed_successfully', 'prof
   if (!compose.includes(word)) found.push(`compose.local.yml no longer holds: ${word.trim()}`);
 }
 if ((docker.match(/^FROM node:/gm) ?? []).length !== 2) found.push('Node no longer stands twice in the Dockerfile');
+// The users and the locks that the skill names.
+if (!/^USER 10001:10001$/m.test(docker)) found.push('the web image no longer runs as uid 10001');
+if (!compose.includes('\nx-locked: &locked\n  read_only: true\n')) found.push('compose.local.yml no longer has x-locked, read-only');
 for (const name of ['ci.yml', 'pull-request-text.yml']) {
   if (!has(`tooling/copy/tree/.github/workflows/${name}`)) found.push(`a copy no longer gets the workflow ${name}, which the skill describes`);
 }

@@ -31,7 +31,7 @@ bash .claude/skills/ak-recovery/verify.sh '<the folder that backup.sh printed>' 
 ```
 
 - `backup.sh [folder]` (default `../backups`; never inside the project or any Git working tree) makes a new folder for this run, readable by you only, with the dump and the row counts of the same snapshot. The application keeps running. A failed run leaves every earlier backup as it was.
-- `verify.sh <folder> <new name> [--remove-drill]` restores into a stack of that name, which must own no container, volume or network yet. It compares the counts and starts the API, not the worker, so no event of the dump is sent. Only then it writes `verified`. **Until then the dump is not a backup**, also after a later drill that failed; keep the last proven one.
+- `verify.sh <folder> <new name> [--remove-drill]` restores into a stack of that name, which must own no container, volume or network yet. It compares the counts and starts the API, not the worker, so no event of the dump is sent. Only then it writes `verified`. **Without that mark the dump is not a backup.** A later drill takes the mark away when the dump does not restore or its counts differ, not when it fails for another reason (a build, the network); keep the last proven one.
 - The stopped drill keeps its volumes. Use `--remove-drill` when the owner said that drills may remove what they made.
 - Write down date, size, how long it took and the result.
 

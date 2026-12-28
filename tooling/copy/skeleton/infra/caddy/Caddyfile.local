@@ -65,7 +65,8 @@
 	}
 
 	# An address that only the browser draws (RenderMode.Client in main.server.ts) has no file of its own, so a
-	# reload of it answers 404 until it is named here. It gets the empty start page, never the home page:
+	# reload of it answers 404 until it is named here. It gets the empty start page, never the home page. This block
+	# wins over a file, so name no address that the build renders:
 	#
 	#	@client path /account /account/*
 	#	handle @client {

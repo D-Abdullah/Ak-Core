@@ -9,7 +9,7 @@ The skeleton starts with one page and without `@angular/router`. `tooling/copy/p
 1. `@angular/router` at the exact version of `@angular/core`, as in the example.
 2. `root.ts` with `<router-outlet />`, `routes.ts`, `provideRouter(routes)` in `app.config.ts`. Both `main.ts` and `main.server.ts` start `Root`.
 3. The address goes into `ROUTES` of `apps/web/src/app/recorder.ts` too, or the records show it as unknown.
-4. `Caddyfile.local` answers an address with its own file: `try_files {path} {path}/index.html /index.html`.
+4. `Caddyfile.local` answers an address with its own file and any other with 404. An address that is drawn only in the browser is named in its `@client` block.
 
 ## Routes
 
@@ -60,7 +60,7 @@ export const needsSession: CanActivateFn = (_route, state) =>
 ```
 
 - A guard returns the address to go to; do not call `navigate` and return false.
-- **An address with a guard needs `RenderMode.Client`**, or the build runs the guard: `angular-ssr-hybrid-rendering.md`.
+- **An address with a guard needs `RenderMode.Client`**, or the build runs the guard, and a place in the `@client` block of `Caddyfile.local`: `angular-ssr-hybrid-rendering.md`.
 - `next` comes from the address, so anyone can write it. Looking at how it begins is not enough: a browser reads `/\evil.example` as another site. Compare the origin, then go there with the router only, `router.navigateByUrl(innerPath(next))`. For a path of this site that no route matches, it rejects with NG04002: catch that and go to `/`, or the person stays on the sign-in page without a word:
 
 ```ts

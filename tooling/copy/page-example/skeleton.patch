@@ -62,17 +62,6 @@
  
 -void bootstrapApplication(App, appConfig);
 +void bootstrapApplication(Root, appConfig);
---- a/infra/caddy/Caddyfile.local
-+++ b/infra/caddy/Caddyfile.local
-@@ -53,7 +53,7 @@
- 
- 	handle {
- 		root * /srv
--		try_files {path} /index.html
-+		try_files {path} {path}/index.html /index.html
- 		file_server
- 	}
- }
 --- a/pnpm-lock.yaml
 +++ b/pnpm-lock.yaml
 @@ -80,6 +80,9 @@
