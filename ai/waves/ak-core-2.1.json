@@ -352,7 +352,7 @@
       "effort": "H",
       "check": "`node tooling/skills/check-all.mjs` exits 0; the trigger check shows that Claude does not open the three by itself.",
       "done": "both reviewers have no blocker.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T17",
