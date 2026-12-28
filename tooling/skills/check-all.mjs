@@ -7,10 +7,10 @@
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkSkill } from '../claude/project/skills/ak/check.mjs';
-import { SOURCE, TARGETS } from './sync.mjs';
+import { isSourceOnly, protectedFaults, SOURCE, TARGETS } from './sync.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const folders = (dir) => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort() : []);
@@ -29,7 +29,8 @@ function view(root, names) {
     const agent = target.split('/')[0];
     linkAll(join(root, agent), join(dir, agent), ['skills']);
     linkAll(join(root, target), join(dir, target), names);
-    for (const name of names) cpSync(join(root, SOURCE, name), join(dir, target, name), { recursive: true });
+    const filter = (from) => !isSourceOnly(relative(join(root, SOURCE), from));
+    for (const name of names) cpSync(join(root, SOURCE, name), join(dir, target, name), { recursive: true, filter });
   }
   return dir;
 }
@@ -54,7 +55,8 @@ export function checkAll({ root = REPO, only = [] } = {}) {
   try {
     return (only.length ? only : names).map((name) => {
       const own = existsSync(join(root, SOURCE, name, 'check.mjs'));
-      return { name, problems: own ? ownCheck(dir, name) : checkSkill(name, dir) };
+      // The view holds copies made from the sources, so a protected file is compared in the repository itself.
+      return { name, problems: [...(own ? ownCheck(dir, name) : checkSkill(name, dir)), ...protectedFaults(root, [name])] };
     });
   } finally {
     rmSync(dir, { recursive: true, force: true }); // removes the links, not what they point at

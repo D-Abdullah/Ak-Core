@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { isSourceOnly, PROTECTED, SOURCE, STATE, stateText, TARGETS } from '../skills/sync.mjs';
 
 /** A fault of the manifest or of the source tree; its message is for the person at the command line. */
 export class CopyError extends Error {}
@@ -195,6 +196,22 @@ function checksums(targets, manifest) {
   if (files.length) targets.set(list, { source: list, data: Buffer.from(checksumList(files)), executable: false, from: 'generated' });
 }
 
+/**
+ * The state of sync.mjs for a copy that gets this tool: the hash of each skill file as the copy receives it, so that
+ * the first run in the project tells a hand edit from what the copy wrote. It lists what sync.mjs itself would list.
+ */
+function skillState(targets) {
+  if (!targets.has('tooling/skills/sync.mjs')) return;
+  const state = {};
+  for (const [target, file] of targets) {
+    const folder = TARGETS.find((t) => target.startsWith(`${t}/`));
+    const name = folder && target.slice(folder.length + 1);
+    if (!name || PROTECTED.has(target) || isSourceOnly(name) || !targets.has(`${SOURCE}/${name}`)) continue;
+    state[target] = createHash('sha256').update(file.data).digest('hex');
+  }
+  targets.set(STATE, { source: STATE, data: Buffer.from(stateText(state)), executable: false, from: 'generated' });
+}
+
 /** Writes commit, version and date of AK-Core into the marked places of the copy. */
 function origin(targets, manifest, values) {
   for (const rule of manifest.origin ?? []) {
@@ -222,5 +239,6 @@ export function planCopy(source, manifestFile, date = new Date().toISOString().s
   });
   languageList(source, targets, manifest);
   checksums(targets, manifest);
+  skillState(targets);
   return { manifest, targets };
 }

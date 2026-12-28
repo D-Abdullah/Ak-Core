@@ -4,8 +4,9 @@
 // --check reports drift and writes nothing. A target that was changed by hand is never overwritten or deleted
 // unless it is named with --overwrite. A file that this script does not know is never deleted.
 // What it wrote last stands in tooling/skills/sync-state.json; commit that file together with the copies.
+// A project copy gets its own state from make-copy.mjs, so its first run knows what the copy wrote.
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -14,9 +15,10 @@ export const SOURCE = 'tooling/claude/project/skills';
 export const TARGETS = ['.claude/skills', '.agents/skills'];
 export const STATE = 'tooling/skills/sync-state.json';
 /** The plan hook runs this file and it is protected: only an owner patch changes it. */
-const PROTECTED = new Set(['ak-plan/plan.mjs']);
-/** Checks and examples of a skill that stay with the source. */
-const SOURCE_ONLY = /(^|\/)(check\.mjs|sample-plan\.md|[^/]*\.test\.mjs)$/;
+export const PROTECTED = new Set(['.claude/skills/ak-plan/plan.mjs']);
+
+/** The own check, the own tests and the sample plan stay with the source; `file` is "<skill>/<path>". */
+export const isSourceOnly = (file) => /^[^/]+\/(check\.mjs|[^/]*\.test\.mjs)$|^ak-plan\/sample-plan\.md$/.test(file);
 
 const hash = (data) => createHash('sha256').update(data).digest('hex');
 const statOf = (path) => lstatSync(path, { throwIfNoEntry: false });
@@ -47,31 +49,92 @@ function blocked(root, path) {
 /** A path of the state file is used only when it points inside a target folder. */
 const isTarget = (path) => TARGETS.some((t) => path.startsWith(`${t}/`)) && !path.split('/').includes('..');
 
+/** The protected files of these skills that are missing or differ from their source. This script never writes them. */
+export function protectedFaults(root, skills) {
+  return [...PROTECTED].flatMap((path) => {
+    const file = path.slice(TARGETS.find((t) => path.startsWith(`${t}/`)).length + 1);
+    const source = join(root, SOURCE, file);
+    if ((skills && !skills.includes(file.split('/')[0])) || !existsSync(source)) return [];
+    let why = blocked(root, path);
+    if (!why && !existsSync(join(root, path))) why = 'is missing';
+    else if (!why && !readFileSync(join(root, path)).equals(readFileSync(source))) why = 'differs from its source';
+    return why ? [`${path}: ${why}, needs an owner patch`] : [];
+  });
+}
+
+/** Writes a new file beside `to` and renames it, so that `to` is never half written. */
+function replace(to, data, mode) {
+  const temp = `${to}.tmp-${process.pid}`;
+  mkdirSync(dirname(to), { recursive: true });
+  try {
+    writeFileSync(temp, data, { flag: 'wx' });
+    if (mode !== undefined) chmodSync(temp, mode);
+    renameSync(temp, to);
+  } catch (error) {
+    if (error.code !== 'EEXIST') rmSync(temp, { force: true });
+    throw error;
+  }
+}
+
+function readState(root) {
+  if (!existsSync(join(root, STATE))) return {};
+  try {
+    const state = JSON.parse(readFileSync(join(root, STATE), 'utf8'));
+    if (!state || typeof state !== 'object' || Array.isArray(state)) throw new Error('it holds no list of files');
+    return state;
+  } catch (error) {
+    throw new Error(`the state file ${STATE} cannot be read (${error.message}). Way out: \`git checkout -- ${STATE}\`, `
+      + 'or delete it and run again (a target that differs from its source is then refused until named with --overwrite)');
+  }
+}
+
+/** The text of the state file, in a stable order; make-copy.mjs writes the state of a new copy with it. */
+export const stateText = (state) => `${JSON.stringify(Object.fromEntries(Object.entries(state).sort(([a], [b]) => (a < b ? -1 : 1))), null, 2)}\n`;
+
+function writeState(root, state) {
+  const why = blocked(root, STATE);
+  if (why) throw new Error(`the state file cannot be written: ${why}`);
+  replace(join(root, STATE), stateText(state));
+}
+
 export function sync({ root = REPO, check = false, overwrite = [] } = {}) {
   const sources = walk(join(root, SOURCE)).filter((f) => f.includes('/'));
   if (!sources.length) throw new Error(`no skill found in ${join(root, SOURCE)}`);
   const links = sources.filter((f) => blocked(root, `${SOURCE}/${f}`));
   if (links.length) throw new Error(`the source holds a link: ${links.map((f) => `${SOURCE}/${f}`).join(', ')}`);
 
-  const before = existsSync(join(root, STATE)) ? JSON.parse(readFileSync(join(root, STATE), 'utf8')) : {};
+  const before = readState(root);
   const state = {};
-  const report = { drift: [], refused: [], notes: [], written: [], deleted: [] };
+  const report = { drift: [], refused: [], patch: [], notes: [], written: [], deleted: [] };
   const wanted = new Set();
   const forced = new Set(overwrite);
+  try {
+    update({ root, check, sources, before, state, report, wanted, forced });
+  } catch (error) {
+    // What was written before the failure keeps its record; the rest keeps the record it had.
+    if (!check) try { writeState(root, { ...before, ...state }); } catch { /* the first error is the one to report */ }
+    throw error;
+  }
+  for (const path of forced) {
+    if (!wanted.has(path) && !(Object.hasOwn(before, path) && isTarget(path))) report.refused.push(`${path}: --overwrite names no file of a target`);
+  }
+  if (!check) writeState(root, state);
+  return report;
+}
+
+/** Writes and deletes the targets, and fills `state`, `report` and `wanted`. */
+function update({ root, check, sources, before, state, report, wanted, forced }) {
+  report.patch.push(...protectedFaults(root));
 
   for (const file of sources) {
-    if (SOURCE_ONLY.test(file)) continue;
+    if (isSourceOnly(file)) continue;
     const from = join(root, SOURCE, file);
     const data = readFileSync(from);
     const mode = statSync(from).mode & 0o777;
     for (const target of TARGETS) {
       const path = `${target}/${file}`;
       wanted.add(path);
-      if (PROTECTED.has(file)) {
-        const same = !blocked(root, path) && existsSync(join(root, path)) && readFileSync(join(root, path)).equals(data);
-        if (!same) report.notes.push(`protected, left alone: ${path} is not equal to its source`);
-        continue;
-      }
+      if (PROTECTED.has(path)) continue;
       const why = blocked(root, path);
       if (why) { report.refused.push(`${path}: ${why}`); if (before[path]) state[path] = before[path]; continue; }
       const to = join(root, path);
@@ -84,9 +147,7 @@ export function sync({ root = REPO, check = false, overwrite = [] } = {}) {
         continue;
       }
       if (check) { report.drift.push(`${old ? 'differs from its source' : 'missing'}: ${path}`); continue; }
-      mkdirSync(dirname(to), { recursive: true });
-      writeFileSync(to, data);
-      chmodSync(to, mode);
+      replace(to, data, mode);
       state[path] = hash(data);
       report.written.push(path);
     }
@@ -94,7 +155,7 @@ export function sync({ root = REPO, check = false, overwrite = [] } = {}) {
 
   // A file that this script wrote and whose source is gone.
   for (const [path, sum] of Object.entries(before)) {
-    if (wanted.has(path) || !isTarget(path)) continue;
+    if (wanted.has(path) || PROTECTED.has(path) || !isTarget(path)) continue;
     const why = blocked(root, path);
     if (why) { report.refused.push(`${path}: ${why}`); state[path] = sum; continue; }
     if (!existsSync(join(root, path))) continue;
@@ -111,15 +172,6 @@ export function sync({ root = REPO, check = false, overwrite = [] } = {}) {
       if (!wanted.has(path) && !before[path]) report.notes.push(`unknown, left alone: ${path}`);
     }
   }
-
-  if (!check) {
-    const why = blocked(root, STATE);
-    if (why) throw new Error(`the state file cannot be written: ${why}`);
-    const sorted = Object.fromEntries(Object.entries(state).sort(([a], [b]) => (a < b ? -1 : 1)));
-    mkdirSync(dirname(join(root, STATE)), { recursive: true });
-    writeFileSync(join(root, STATE), `${JSON.stringify(sorted, null, 2)}\n`);
-  }
-  return report;
 }
 
 function main(args) {
@@ -136,8 +188,9 @@ function main(args) {
   for (const line of report.deleted) console.log(`DELETED ${line}`);
   for (const line of report.drift) console.log(`DRIFT ${line}`);
   for (const line of report.refused) console.log(`REFUSED ${line}`);
-  const bad = report.drift.length + report.refused.length;
-  console.log(`${bad ? 'FAILED' : 'OK'} sync${options.check ? ' --check' : ''}: ${report.written.length} written, ${report.deleted.length} deleted, ${report.drift.length} drift, ${report.refused.length} refused`);
+  for (const line of report.patch) console.log(`PATCH ${line}`);
+  const bad = report.drift.length + report.refused.length + report.patch.length;
+  console.log(`${bad ? 'FAILED' : 'OK'} sync${options.check ? ' --check' : ''}: ${report.written.length} written, ${report.deleted.length} deleted, ${report.drift.length} drift, ${report.refused.length} refused, ${report.patch.length} need an owner patch`);
   process.exitCode = bad ? 1 : 0;
 }
 
