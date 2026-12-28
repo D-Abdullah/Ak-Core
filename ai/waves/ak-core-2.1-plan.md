@@ -309,7 +309,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker.
 
 ### T17 Write ak-ai-engineering, ak-apps and ak-product-modules
-- status: running
+- status: done
 - needs: T7
 - by: two agents, sonnet medium
 - files: `tooling/claude/project/skills/ak-ai-engineering/`, `tooling/claude/project/skills/ak-apps/`, `tooling/claude/project/skills/ak-product-modules/`
