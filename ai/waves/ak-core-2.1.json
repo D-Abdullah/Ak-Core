@@ -263,7 +263,7 @@
       "effort": "H",
       "check": "`node tooling/skills/check-all.mjs` exits 0; the task case of `ak-security` finds a planted fault.",
       "done": "both reviewers have no blocker.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T13",
