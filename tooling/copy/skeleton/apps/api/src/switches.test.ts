@@ -13,11 +13,11 @@ import type { DataSource } from 'typeorm';
 import { PaymentProvider, PaymentService, pingDatabase, PingWorkerModule, stockDatabase } from '@app/ping';
 import {
   configureHttp,
-  createDataSource,
   emptyTestDatabase,
   FrameworkLog,
   inSingleTenant,
   JobsModule,
+  openTestApplication,
   outboxDatabase,
   PlatformModule,
   RuntimeSettings,
@@ -40,14 +40,14 @@ beforeAll(async () => {
   const valkeyUrl = process.env.VALKEY_URL;
   if (!url || !valkeyUrl) throw new Error('Run the tests with: docker compose run --rm --build tools');
   dataSource = await emptyTestDatabase(url, ...APP_DATABASES);
-  api = await NestFactory.create(ApiModule.forRoot(dataSource), { bodyParser: false, logger: new FrameworkLog() });
+  api = await NestFactory.create(ApiModule.forRoot(await openTestApplication(url, ...APP_DATABASES)), { bodyParser: false, logger: new FrameworkLog() });
   configureHttp(api);
   await api.listen(0, '127.0.0.1');
   base = `${await api.getUrl()}/api/v1`;
 
   @Module({
     imports: [
-      PlatformModule.forRoot(await createDataSource(url, outboxDatabase, pingDatabase, stockDatabase).initialize()),
+      PlatformModule.forRoot(await openTestApplication(url, outboxDatabase, pingDatabase, stockDatabase)),
       JobsModule.forRoot({ valkeyUrl, queuePrefix: `test-${randomUUIDv7()}`, concurrency: 2, outboxPollMs: 100 }),
       PingWorkerModule,
     ],
@@ -60,6 +60,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await worker?.close();
   await api?.close();
+  await dataSource?.destroy();
 });
 
 const set = (key: string, value: boolean) => inSingleTenant(() => settings.set(key, value, { who: 'test', reason: 'switch test' }));

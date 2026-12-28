@@ -1,9 +1,11 @@
 // Refuses the direct ways to the database in module code, so that a query cannot forget the tenant. It works
 // from two sides: only a short list of names may come from TypeORM, and the connection types on that list may
-// not read or write rows. It looks at the type of an object, not at its name.
-// Its limits: it does not see through `any` or a type that only looks like a connection, such as
-// Pick<DataSource, 'query'>; it does not check SQL; and it does not follow a call into a file that it does not
-// check (tests, sample rows, other libraries).
+// not read or write rows. It looks at the type of an object, not at its name, and also finds a part of a
+// connection, such as Pick<DataSource, 'query'>, and a type of the module that a connection would fit.
+// Its limits: it does not see through `any` or a lone function such as DataSource['query']; it does not check
+// SQL; and it does not follow a call into a file that it does not check (tests, sample rows, other libraries).
+// Behind it stand the row rules of the database (libs/kernel/backend/platform/src/app-role.ts).
+import ts from 'typescript';
 
 /** What module code may import from TypeORM: table definitions, conditions, migrations and the connection. */
 const IMPORTS = new Set([
@@ -26,6 +28,9 @@ const GUARDED = {
   QueryRunner: [],
   QueryBuilder: [],
 };
+
+/** A type of the module may have these and still not be a connection: they end or open one, and reach no row. */
+const HARMLESS = new Set(['close', 'connect', 'destroy', 'initialize', 'release']);
 
 /** Files that the rule does not check, because they write for several tenants on purpose. */
 const UNCHECKED = /\.(sample|testkit|test)(\.[jt]s)?$/;
@@ -52,14 +57,70 @@ function guardedNames(type, checker, seen = new Set()) {
   return behind.flatMap((next) => guardedNames(next, checker, seen));
 }
 
+/** The real connection types of the TypeORM that the program uses, to compare a look-alike with. */
+const realTypes = new WeakMap();
+function connections(program, checker) {
+  if (!realTypes.has(program)) {
+    const entry = program.getSourceFiles().find((file) => /\/typeorm\/index\.d\.ts$/.test(file.fileName));
+    const exported = entry ? checker.getExportsOfModule(checker.getSymbolAtLocation(entry)) : [];
+    const real = (name) => {
+      const symbol = exported.find((one) => one.name === name);
+      return symbol && checker.getDeclaredTypeOfSymbol(symbol.flags & ALIAS ? checker.getAliasedSymbol(symbol) : symbol);
+    };
+    const found = ['DataSource', 'EntityManager', 'QueryRunner'].map((name) => [name, real(name)]);
+    // A repository of any entity: EntityManager keeps them in a Map<…, Repository<any>>.
+    const kept = found[1][1]?.getProperty('repositories');
+    found.push(['Repository', kept && checker.getTypeArguments(checker.getTypeOfSymbol(kept))[1]]);
+    // Without them the rule would let every look-alike pass and say nothing.
+    const missing = entry && found.find(([, type]) => !type);
+    if (missing) throw new Error(`tenant-rows.mjs does not find ${missing[0]} in the types of TypeORM: adapt connections() to this version`);
+    realTypes.set(program, entry ? found : []);
+  }
+  return realTypes.get(program);
+}
+
+/** The single types that a value can have: each member of a union, and what a type parameter is bound to. */
+function singleTypes(type, checker) {
+  if (type?.isTypeParameter()) return singleTypes(checker.getBaseConstraintOfType(type), checker);
+  return type?.isUnion() ? type.types.flatMap((one) => singleTypes(one, checker)) : type ? [type] : [];
+}
+
+/**
+ * The connection behind a type that is not one by name. `member` is what is used of it, or undefined for a
+ * computed name, which can be any of its members.
+ */
+function lookAlike(type, member, program, checker) {
+  for (const one of singleTypes(type, checker)) {
+    if (one.flags & ANYTHING) continue;
+    const members = member === undefined ? checker.getPropertiesOfType(one) : [checker.getPropertyOfType(one, member)].filter(Boolean);
+    for (const property of members) {
+      const places = property.getDeclarations() ?? [];
+      // Taken out of a connection: Pick, Omit, Partial and the like keep the place where a member is declared.
+      const owners = places.flatMap((place) => (place.parent?.name ? guardedNames(checker.getTypeAtLocation(place.parent), checker) : []));
+      const owner = owners.find((name) => !GUARDED[name].includes(property.name));
+      if (owner) return owner;
+      // Written by hand: a method of a type that a real connection fits into.
+      if (HARMLESS.has(property.name) || places.some((place) => program.isSourceFileDefaultLibrary(place.getSourceFile()))) continue;
+      if (checker.getNonNullableType(checker.getTypeOfSymbol(property)).getCallSignatures().length === 0) continue;
+      const real = connections(program, checker).find(([name, type]) => !GUARDED[name].includes(property.name) && checker.isTypeAssignableTo(type, one));
+      if (real) return real[0];
+    }
+  }
+  return undefined;
+}
+
 const FIX =
   '\nHow to fix: use tenantRows(manager, Entity) of @app/platform, which adds the tenant to every query. What it cannot do yet belongs there, not in the module.';
+
+const ALIAS = ts.SymbolFlags.Alias;
+const ANYTHING = ts.TypeFlags.Any | ts.TypeFlags.Unknown | ts.TypeFlags.Never;
 
 const rule = {
   meta: {
     type: 'problem',
     messages: {
       direct: `\`{{member}}\` of {{type}} reaches rows of every tenant.${FIX}`,
+      fits: `{{type}} fits this type, so \`{{member}}\` may reach rows of every tenant.${FIX} If it is something else, such as a store for files, give the method a name that TypeORM does not have, or give the type one more member that it needs.`,
       imported: `\`{{name}}\` of TypeORM is not on the list for module code, because most of TypeORM can reach rows of every tenant.${FIX} A name that cannot read or write rows can be added to IMPORTS in tooling/eslint/tenant-rows.mjs.`,
       unchecked: `\`{{name}}\` may write for every tenant, so module code does not use it.${FIX}`,
     },
@@ -72,10 +133,12 @@ const rule = {
     const isEntry = context.filename.endsWith('/src/index.ts');
 
     const checkUse = (node, object, member) => {
-      const names = guardedNames(services.getTypeAtLocation(object), checker);
-      const type = names.find((name) => !GUARDED[name].includes(member));
+      const used = services.getTypeAtLocation(object);
+      const names = guardedNames(used, checker);
+      const known = names.length > 0;
+      const type = known ? names.find((name) => !GUARDED[name].includes(member)) : lookAlike(used, member, services.program, checker);
       if (!type || inMigration(node, sourceCode)) return;
-      context.report({ node, messageId: 'direct', data: { member: member ?? 'a computed name', type } });
+      context.report({ node, messageId: known ? 'direct' : 'fits', data: { member: member ?? 'a computed name', type } });
     };
     const checkSource = (node, source, names) => {
       if (typeof source !== 'string') return;

@@ -1,6 +1,7 @@
 /**
  * The stock sample with its API on a free port and a real PostgreSQL, for its tests. It empties the database
- * it is given, which must end in `_test`.
+ * it is given, which must end in `_test`. The API and the crowd connect as the user of the application; the
+ * `dataSource` that comes back is the one of the owner, who sees every tenant.
  */
 import { randomUUIDv7 } from 'node:crypto';
 import { Module } from '@nestjs/common';
@@ -8,10 +9,12 @@ import { Test } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
 import { newTraceId, SINGLE_TENANT_ID } from '@app/contracts-platform';
 import {
+  applicationUrl,
   buildRegistry,
   configureHttp,
   emptyTestDatabase,
   FrameworkLog,
+  openTestApplication,
   PlatformModule,
   runInContext,
   RuntimeSettings,
@@ -35,7 +38,9 @@ export async function startStockSystem() {
   if (!url) throw new Error('TEST_DATABASE_URL is not set. Run the tests with: docker compose run --rm --build tools');
   const dataSource = await emptyTestDatabase(url, settingsDatabase, stockDatabase);
 
-  @Module({ imports: [PlatformModule.forRoot(dataSource, buildRegistry(stockSettings)), StockApiModule] })
+  const application = await openTestApplication(url, settingsDatabase, stockDatabase);
+
+  @Module({ imports: [PlatformModule.forRoot(application, buildRegistry(stockSettings)), StockApiModule] })
   class TestModule {}
   const api = (await Test.createTestingModule({ imports: [TestModule] }).compile()).createNestApplication({
     bodyParser: false,
@@ -62,13 +67,16 @@ export async function startStockSystem() {
       }),
     /** A second pool that is wide enough for many buyers to be inside the database at the same moment. */
     async crowd(connections: number): Promise<DataSource> {
-      return new DataSource({ type: 'postgres', url, entities: stockDatabase.entities, extra: { max: connections } }).initialize();
+      return new DataSource({ type: 'postgres', url: applicationUrl(url), entities: stockDatabase.entities, extra: { max: connections } }).initialize();
     },
     /** Lets the time of a hold run out, by the clock of the database. */
     async expire(holdId: string): Promise<void> {
       await dataSource.query("UPDATE stock_holds SET expires_at = now() - interval '1 second' WHERE id = $1", [holdId]);
     },
-    close: () => api.close(),
+    async close(): Promise<void> {
+      await api.close();
+      await dataSource.destroy();
+    },
   };
 }
 
