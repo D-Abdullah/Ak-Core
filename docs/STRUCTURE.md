@@ -13,7 +13,7 @@ The full layout rules are in `docs/spec/core/part-03-repository-layouts.md`. Thi
 | Prompts and handovers that started earlier work (history) | `docs/handoffs/` |
 | Design system | `design/ak-default/`; edit in `source/`, never in generated files |
 | Prompts and schemas that scripts read | `agent-kit/` |
-| Live state of the agents | `ai/HANDOFF.md`; task graphs in `ai/waves/`; reviews in `ai/reviews/` |
+| Live state of the agents | `ai/HANDOFF.md`; open findings in `ai/BACKLOG.md`; task graphs in `ai/waves/`; reviews in `ai/reviews/` |
 | History of the pre-stage, nothing new goes there | `ai/prep/` |
 | Scripts | `tooling/`, one folder per purpose |
 | Everything that only the private project copy gets | `tooling/copy/`; how to make the copy: `docs/copy-guide/README.md` |
