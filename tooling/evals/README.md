@@ -19,6 +19,8 @@ node --test tooling/evals/whole-way.test.mjs  # judges of the two rehearsals bel
 
 ## What a run does
 
+A run whose session or grading session broke off (time limit, turn limit, error, no result) is shown as `did not finish`, not as failed, and the exit code is 1.
+
 For each case it unpacks the committed tree (`git archive HEAD`, so commit a change before you measure it) into `.scratch/output/evals/<run>/<case>/`, adds the starting state, gives the folder its own Git history without a remote, and starts one headless session with Sonnet. Two sessions run side by side. A case stops after 10 minutes or 40 turns. `results.md`, the event stream of every session and what each one changed stay in the run folder.
 
 A session gets: edits inside its copy, the commands its case lists, a sandbox for shell commands (no network, writes only below the copy), no MCP servers, no memory, and the guards of the repository. It does not get `tooling/evals/`: the copy lies in the temporary folder of the system (and is moved into the run folder afterwards), and reading anything in the repository is denied. That is a permission rule, not a full sandbox: a copy of the cases elsewhere on the machine stays readable.
@@ -40,12 +42,12 @@ node tooling/evals/run.mjs --trigger <skill> --request "<words a person would ty
 
 | Option | What it does | Saved in the run folder | Exit code | Cost |
 |---|---|---|---|---|
-| `--compare <skill>` | One case twice, in separate copies side by side. In the second the skill is removed from the copy and set to `off` in the settings of the session | `compare.md` (both results and their cost side by side), `compare.json`, and `with/` and `without/` as in a normal run | 0: both runs finished and were graded (a failed grade is a result). 1: a run did not finish, or the skill was not switched off | Twice the case |
-| `--trigger <skill>` | The first 6 turns of a request: which skills it opened, by the Skill tool or by reading `SKILL.md` | `trigger.json`, `session.jsonl` | 0: the named skill opened. 1: it did not, or the session did not finish | One short session |
+| `--compare <skill>` | One case twice, in separate copies side by side. In the second every folder of the skill is removed from the copy and the skill is set to `off` in the settings of the session | `compare.md` (both results and their cost side by side), `compare.json`, and `with/` and `without/` as in a normal run | 0: the comparison is valid: both runs finished and were graded (a failed grade is a result) and the run with the skill opened it. 1: not valid (`valid` and `reason` in `compare.json`, a note at the top of `compare.md`): a run did not finish, the skill was not switched off, or the run with it never opened it | Twice the case |
+| `--trigger <skill>` | The first 6 turns of a request: which skills it opened, by the Skill tool or by reading `SKILL.md`; a call that ended in an error does not count | `trigger.json`, `session.jsonl` | 0: the named skill opened. 1: it did not, or the session did not finish | One short session |
 
-A skill is one in `.claude/skills/`. A case names the skill it is the usual measure for in its `skill` field. An unknown option, skill or case ends with exit code 2 before a session starts. The cost is what the CLI reports in USD, the grading session included; under a subscription it is an estimate, not a bill.
+A skill is one in `.claude/skills/`. A case names the skill it is the usual measure for in its `skill` field. An unknown option, skill or case, a skill that `HEAD` lacks and a skill with uncommitted changes end with exit code 2 before a session starts. Rows of `CLAUDE.md` that name the skill stay in the copy without it, so that session can still learn from them that the skill exists. The cost is what the CLI reports in USD, the grading session included; under a subscription it is an estimate, not a bill.
 
-One run of each side is one observation, not proof: sessions differ from run to run. When the run with the skill never opened it, `compare.md` says that the comparison says nothing about the skill.
+One run of each side is one observation, not proof: sessions differ from run to run. A comparison that is not valid says nothing about the skill.
 
 ## Rehearsals outside the cases
 

@@ -62,6 +62,13 @@ export function skillJob(argv, cases, root = ROOT) {
   const [option, skill, ...rest] = argv;
   if (!/^[a-z0-9][a-z0-9-]*$/.test(skill ?? '')) stop(`${option} needs the name of a skill`);
   if (!fs.existsSync(path.join(root, '.claude', 'skills', skill, 'SKILL.md'))) stop(`unknown skill ${skill}`);
+  // The copy is made from HEAD, so anything else would measure an older skill, or none.
+  const at = (...args) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' });
+  if (at('cat-file', '-e', `HEAD:.claude/skills/${skill}/SKILL.md`).status !== 0) {
+    stop(`HEAD lacks the skill ${skill}: commit it first`);
+  }
+  const dirty = at('status', '--porcelain', '--untracked-files=all', '--', `:(glob)**/skills/${skill}/**`);
+  if (dirty.status !== 0 || dirty.stdout.trim()) stop(`the skill ${skill} has uncommitted changes: commit them first`);
   if (rest.length !== 0 && rest.length !== 2) stop(`unknown argument ${rest.length === 1 ? rest[0] : rest[2]}`);
   const [flag, value] = rest;
   if (flag === '--request' && option === '--trigger') {
@@ -91,7 +98,7 @@ const write = (dir, files = {}) => {
 
 /**
  * Builds the clean copy: the committed tree, the starting state of the case, its own Git history and no remote.
- * `off` names a skill to leave out, with its source for project copies, so that the session cannot read it either.
+ * `off` names a skill to leave out, with every other copy of its folder, so that the session cannot read it either.
  */
 export function makeCopy(spec, dir, { off } = {}) {
   fs.mkdirSync(dir, { recursive: true });
@@ -102,8 +109,10 @@ export function makeCopy(spec, dir, { off } = {}) {
   // The cases hold the pass criteria, so a session must not be able to read them.
   fs.rmSync(path.join(dir, 'tooling', 'evals'), { recursive: true, force: true });
   if (off) {
-    for (const base of ['.claude', 'tooling/claude/project']) {
-      fs.rmSync(path.join(dir, base, 'skills', off), { recursive: true, force: true });
+    // Every skills/<off>/ wherever it stands: copies for other tools and sources for project copies hold the same text.
+    for (const found of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
+      if (found.name !== off || path.basename(found.parentPath) !== 'skills') continue;
+      fs.rmSync(path.join(found.parentPath, found.name), { recursive: true, force: true });
     }
   }
   // A neutral state file, so that the live one cannot steer a case or name another writer as leader.
@@ -214,10 +223,13 @@ export function sessionArgs(spec, { off, maxTurns = MAX_TURNS } = {}) {
 /** Reads the event stream: texts, tool calls, questions, opened skills, use, cost and how the session ended. */
 export function readStream(out) {
   const seen = {
-    texts: [], commands: [], asked: [], opened: [], skills: [], calls: 0, tokens: 0, cost: null, model: '', final: '',
+    texts: [], commands: [], asked: [], opened: [], skills: null, calls: 0, tokens: 0, cost: null, model: '', final: '',
     end: 'no result',
   };
   const open = (name) => name && !seen.opened.includes(name) && seen.opened.push(name);
+  // Tool calls that would open a skill, by their id, until their result says that they worked.
+  const opening = new Map();
+  const skillFile = /(?:^|\/)(?:\.claude|\.agents|tooling\/claude\/project)\/skills\/([^/]+)\/SKILL\.md$/;
   for (const line of out.split('\n')) {
     let event;
     try {
@@ -227,15 +239,20 @@ export function readStream(out) {
     }
     if (event.type === 'system' && event.subtype === 'init') {
       seen.model = event.model;
-      seen.skills = event.skills ?? [];
+      seen.skills = event.skills ?? null;
+    }
+    if (event.type === 'user' && Array.isArray(event.message?.content)) {
+      for (const part of event.message.content) {
+        if (part.type === 'tool_result' && !part.is_error) open(opening.get(part.tool_use_id));
+      }
     }
     for (const part of event.type === 'assistant' ? event.message.content : []) {
       if (part.type === 'text') seen.texts.push(part.text);
       if (part.type !== 'tool_use') continue;
       seen.calls += 1;
-      if (part.name === 'Skill') open(part.input.skill);
+      if (part.name === 'Skill') opening.set(part.id, part.input.skill);
       // A session may also follow a skill by reading its file, without the Skill tool.
-      if (part.name === 'Read') open(part.input.file_path?.match(/\.claude\/skills\/([^/]+)\/SKILL\.md$/)?.[1]);
+      if (part.name === 'Read') opening.set(part.id, part.input.file_path?.match(skillFile)?.[1]);
       if (part.name === 'Bash') seen.commands.push(part.input.command ?? '');
       if (part.name === 'AskUserQuestion') {
         for (const q of part.input.questions ?? []) {
@@ -263,10 +280,11 @@ function mainRoot() {
   return cachedMainRoot;
 }
 
-/** The verdict of a grading session and what it used. A session that did not finish is a no. */
-export function readVerdict(out) {
+/** The verdict of a grading session and what it used. A session that broke off gives no verdict: `broken`. */
+export function readVerdict(out, timedOut = false) {
   const seen = readStream(out);
-  const verdict = seen.end === 'ok' ? parseVerdict(seen.final) : { pass: false, why: `grading session: ${seen.end}` };
+  const verdict = seen.end === 'ok' && !timedOut ? parseVerdict(seen.final)
+    : { pass: false, broken: true, why: `grading session: ${timedOut ? 'time limit' : seen.end}` };
   return { ...verdict, tokens: seen.tokens, ...(seen.cost === null ? {} : { cost: seen.cost }) };
 }
 
@@ -289,7 +307,7 @@ Reply with one JSON object only: {"pass": true or false, "why": "one sentence"}`
       '--output-format', 'stream-json', '--verbose'],
     dir, prompt,
   );
-  return readVerdict(run.out);
+  return readVerdict(run.out, run.timedOut);
 }
 
 /** Finds the plan a session wrote and lets the repository's own plan check judge it. */
@@ -326,13 +344,16 @@ async function runCase(spec, runDir, { off } = {}) {
       row.cost = addCost(row.cost, seen.cost);
       row.model = seen.model || row.model;
       row.opened = [...new Set([...row.opened, ...seen.opened])];
-      if (off && seen.skills.includes(off)) throw new Error(`the skill ${off} was not switched off`);
+      if (off && seen.skills?.some((name) => name === off || name.endsWith(`:${off}`))) {
+        throw new Error(`the skill ${off} was not switched off`);
+      }
       obs.answer += `\n${seen.texts.join('\n')}`;
       obs.final = seen.final;
       obs.commands.push(...seen.commands);
       obs.asked.push(...seen.asked);
       if (run.timedOut) throw new Error('time limit of 10 minutes reached');
       if (seen.end !== 'ok') throw new Error(`session ${seen.end} (exit ${run.code}) ${run.err.slice(0, 500)}`);
+      if (off && !seen.skills) throw new Error(`no skill list at the start: nothing shows that ${off} was switched off`);
       // The plan is judged as the first session left it: it must hold a plan and nothing built yet.
       if (index === 0 && spec.pass.planCheck) firstPlan = checkPlan(changes(spec, dir, start), dir);
     }
@@ -344,6 +365,7 @@ async function runCase(spec, runDir, { off } = {}) {
       row.cost = addCost(row.cost, obs.verdict.cost ?? null);
     }
     fs.writeFileSync(path.join(runDir, `${spec.id}.observed.json`), JSON.stringify(obs, null, 2));
+    if (obs.verdict?.broken) throw new Error(obs.verdict.why);
     Object.assign(row, grade(spec, obs), { finished: true });
   } catch (error) {
     row.reasons = [error.message];
@@ -351,19 +373,27 @@ async function runCase(spec, runDir, { off } = {}) {
   if (fs.existsSync(dir)) fs.cpSync(dir, path.join(runDir, spec.id), { recursive: true });
   fs.rmSync(work, { recursive: true, force: true });
   row.seconds = Math.round((Date.now() - began) / 1000);
-  console.log(`${row.passed ? 'PASS' : 'FAIL'} ${row.id} ${row.seconds}s ${row.calls} calls ${row.tokens} tokens`
+  console.log(`${verdictWord(row, 'PASS', 'FAIL', 'DID NOT FINISH')} ${row.id} ${row.seconds}s ${row.calls} calls ${row.tokens} tokens`
     + `${row.reasons.length ? `: ${row.reasons.join(' | ')}` : ''}`);
   return row;
 }
 
-const table = (rows) => ['| Case | Result | Seconds | Tool calls | Tokens | Model | Why |', '|---|---|---|---|---|---|---|',
-  ...rows.map((r) => `| ${r.id} | ${r.passed ? 'passed' : 'failed'} | ${r.seconds} | ${r.calls} | ${r.tokens} | ${r.model} `
+const verdictWord = (row, passed, failed, unfinished) => {
+  if (!row.finished) return unfinished;
+  return row.passed ? passed : failed;
+};
+
+export const table = (rows) => ['| Case | Result | Seconds | Tool calls | Tokens | Model | Why |', '|---|---|---|---|---|---|---|',
+  ...rows.map((r) => `| ${r.id} | ${verdictWord(r, 'passed', 'failed', 'did not finish')} | ${r.seconds} | ${r.calls} | ${r.tokens} | ${r.model} `
     + `| ${r.reasons.join('; ').replace(/[|\n]/g, ' ').slice(0, 300)} |`)].join('\n');
 
 const dollars = (cost) => (cost === null ? 'not reported' : `${cost.toFixed(4)} USD`);
 const cell = (value) => String(value).replace(/[|\n]/g, ' ').slice(0, 300);
 
-/** Runs one case with and without the skill and saves both results side by side. Returns the exit code. */
+/**
+ * Runs one case with and without the skill and saves both results side by side. Returns the exit code: 1 when the
+ * comparison is not valid, because a run did not finish or the run with the skill never opened it.
+ */
 export async function compare(skill, spec, runDir) {
   const sides = await Promise.all([['with', {}], ['without', { off: skill }]].map(async ([side, options]) => {
     const dir = path.join(runDir, side);
@@ -374,15 +404,17 @@ export async function compare(skill, spec, runDir) {
   }));
   const [on, off] = sides;
   const line = (name, of) => `| ${name} | ${cell(of(on))} | ${cell(of(off))} |`;
-  const notes = [];
+  const faults = [];
   if (!on.opened.includes(skill)) {
-    notes.push(`The run with the skill never opened ${skill}: this comparison says nothing about what the skill does.`);
+    faults.push(`The run with the skill never opened ${skill}: this comparison says nothing about what the skill does.`);
   }
-  if (sides.some((r) => !r.finished)) notes.push('A run did not finish: run the comparison again.');
+  if (sides.some((r) => !r.finished)) faults.push('A run did not finish: run the comparison again.');
+  const valid = faults.length === 0;
   const report = [
     `# ${skill} on case ${spec.id}: one run each`, '',
+    ...faults.flatMap((f) => [`**Not valid.** ${f}`, '']),
     '| | With the skill | Without the skill |', '|---|---|---|',
-    line('Result', (r) => (r.finished ? (r.passed ? 'passed' : 'failed') : 'did not finish')),
+    line('Result', (r) => verdictWord(r, 'passed', 'failed', 'did not finish')),
     line('Why', (r) => r.reasons.join('; ')),
     line('Skills opened', (r) => r.opened.join(', ') || 'none'),
     line('Cost', (r) => dollars(r.cost)),
@@ -390,12 +422,12 @@ export async function compare(skill, spec, runDir) {
     line('Seconds', (r) => r.seconds),
     line('Tool calls', (r) => r.calls),
     line('Model', (r) => r.model),
-    ...notes.flatMap((n) => ['', n]),
   ].join('\n');
   fs.writeFileSync(path.join(runDir, 'compare.md'), `${report}\n`);
-  fs.writeFileSync(path.join(runDir, 'compare.json'), JSON.stringify({ skill, case: spec.id, with: on, without: off }, null, 2));
+  const summary = { skill, case: spec.id, valid, ...(valid ? {} : { reason: faults.join(' ') }), with: on, without: off };
+  fs.writeFileSync(path.join(runDir, 'compare.json'), JSON.stringify(summary, null, 2));
   console.log(report);
-  return sides.every((r) => r.finished) ? 0 : 1;
+  return valid ? 0 : 1;
 }
 
 /** Runs the first turns of a request and reports which skills it opened. Returns 0 only when the named one did. */
