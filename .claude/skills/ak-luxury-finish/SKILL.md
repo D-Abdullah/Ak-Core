@@ -29,12 +29,12 @@ Open the pictures, Arabic first. They show the display face, which a first visit
 
 Remove or join whatever has no answer to "what would the visitor miss?":
 - a box around what space already separates; a row of equal cards with an icon each
-- a section that says again what another one said; a call to action that repeats the first
+- a section that says again what another one said; a call to action that repeats the first, unless it is the one that ends the page
 - a second primary button on one screen; a status tag used as decoration; a promise that every competitor makes ("careful work", "on time")
 
-A fact or a real promise (a time, a price, a way of working) is no decoration: it stays, or its removal is named in the hand over. The only addition: if no real thing is left to look at, put **one real object of the product** in the first screen, such as the document, the screen or the photograph that the customer gets. Invented data in it is marked as a sample. No such object: ask the owner, never invent proof.
+A fact or a real promise (a time, a price, a way of working) is no decoration: it stays, or its removal is named in the hand over. Add two things only. First, if no real thing is left to look at, put **one real object of the product** in the first screen, such as the document, the screen or the photograph that the customer gets. Invented data in it is marked as a sample. No such object: ask the owner, never invent proof. Second, a missing end: every page ends with one named action and a way to reach the business behind it. No destination is known: ask once. When the owner has none or said not to ask, build the end with the destination clearly marked as open, in both languages, and name it in the hand over. Never an invented address, phone number or price to fill it, not even marked as a sample.
 
-Check: a new picture. The one idea is the first thing seen, and the phone page is not longer than before.
+Check: a new picture. The one idea is the first thing seen, and the phone page is not longer than before, not counting an end that was missing.
 
 ## 3. Type and space (typography-direction)
 
@@ -67,29 +67,29 @@ With reduced motion nothing travels and nothing is missing; short fades of colou
 
 ## 7. The Arabic page is an original
 
-Look at it as if there were no English page. The title is written for Arabic (skill `ak-copy-ar-en`), and its stress is weight or colour, never slant, letter spacing or capitals. No dot or mark is cut, also with the text at 200 %. Arrows, progress and drawers turn; logos, photographs, phone numbers and clocks do not (a second picture file that was planned mirrored is fine).
+Look at it as if there were no English page. The title is written for Arabic (skill `ak-copy-ar-en`), and its stress is weight or colour, never slant, letter spacing or capitals. No dot or mark is cut, also with the text at 200 %. Lines with vowel marks get so much line height, from a token such as `--line-height-arabic`, that no mark touches the line above: zoom in on each of them. Arrows, progress and drawers turn; logos, photographs, phone numbers and clocks do not (a second picture file that was planned mirrored is fine).
 
 ## 8. Measure again, then let someone else look
 
-Run the script of step 1 with the folder `after`, until it exits with 0, or with 2 when you have looked at each NOT CHECKED line yourself, in light and dark, and name it in the hand over. Open every picture: exit code 0 says only that nothing countable is wrong.
+Run the script of step 1 with the folder `after`, until it exits with 0, or with 2 when you have looked at each NOT CHECKED line yourself, in light and dark, and name it in the hand over. Open every picture: exit code 0 says only that nothing countable is wrong. Then, with motion on, scroll the whole page slowly at 390 px in both languages: nothing that moves runs through the fixed header or the logo (passing hidden under a solid header is fine). Look at each screen height too: a half without content has a reason you can say, or is filled with what the page already has, never with decoration or invented content.
 
 Then give a fresh agent (`ds-design-auditor`, or a person) the pictures in two folders named `A` and `B`, not saying which is newer, with the one idea, the facts of step 1 and this list, to be answered yes or no with the place:
 
 1. The one idea is what you see first.
 2. With the logo covered, the first screen could not belong to a competitor.
-3. Nothing on the page says the same thing twice.
-4. Nothing is cut, crowded or alone on a line, at 390 px too.
+3. Nothing on the page says the same thing twice, apart from the action at its end.
+4. Nothing is cut, crowded or alone on a line, at 390 px too, and no half screen is empty without a reason.
 5. The Arabic page does not read or look like a translation.
 6. The dark page has depth of its own, and all forced states are finished.
 7. Every fact and promise in `after` is on the list of step 1 or confirmed by the owner, and each one that is gone is named as removed.
 
-**Blockers:** a REPAIR line; a NOT CHECKED line that nobody looked at; a missing focus ring; a page made for one action whose button is not on the first phone screen; an invented fact or proof. Pass (house rule): no blocker, at most one "no", and `after` is the one picked. One round of repair for what failed, then show the owner and stop.
+**Blockers:** a REPAIR line; a NOT CHECKED line that nobody looked at; a missing focus ring; a page made for one action whose button is not on the first phone screen; an invented fact or proof; something that runs through the header or the logo; a mark that touches the line above; a page that does not end with one named action, or whose end has neither a real way to reach the business nor the open destination that step 2 allows, clearly marked. Pass (house rule): no blocker, at most one "no", and `after` is the one picked. One round of repair for what failed, then show the owner and stop.
 
 ## Hand over
 
 ```
 Idea: <five words>
-Removed: <one line, each lost fact by name>. Added: <the one real object, or nothing>
+Removed: <one line, each lost fact by name>. Added: <the one real object, the end, or nothing>. Open destination: <which, or none>
 Script: before <n> to repair, after <n>. Not checked by it, looked at by eye: <each line, and what you saw>
 Second look: <n> of 7, blockers <none or which>, picked <before or after>, by <who>
 Pictures: <folders>. Not real or not checked: <..>
