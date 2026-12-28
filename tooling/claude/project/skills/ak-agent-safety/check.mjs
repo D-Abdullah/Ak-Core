@@ -97,8 +97,14 @@ const SENTENCES = {
     'Do not get it done another way: not in other words, with another tool, through a script, in smaller pieces or by a subagent.',
     'before every new version of one',
     'The yes for a throwaway test is not the yes for the project',
+    'one that is meant to stand, as for the package audit of `ak-security`, says so and is written down.',
+    'record an approval that you did not get',
+    'They are no sandbox, and much passes them',
   ],
-  'references/tool-adoption.md': ['The yes for the test is not the yes for the project.', 'the exact version, the project, what it may be used for, for how long, and what it costs'],
+  'references/tool-adoption.md': [
+    'The yes for the test is not the yes for the project.',
+    'ask a second time and write the yes in `docs/15-plan/DECISIONS.md`: the exact version, the project, what it may be used for, for how long, and what it costs',
+  ],
   'references/guards.md': [
     '`.mcp.json`, the skills in `.claude/skills/`',
     'the `AGENTS.md` files of the areas',
@@ -217,6 +223,10 @@ const broken = {
   'own unfinished work deleted': damage('SKILL.md', ', your own too', ''),
   '.mcp.json called protected': damage('references/mcp-server-review.md', '`.mcp.json` is not a protected file.', '`.mcp.json` is a protected file.'),
   'one yes for test and project': damage('references/tool-adoption.md', 'The yes for the test is not the yes for the project.', 'The yes for the test covers the project.'),
+  'a standing yes by silence': damage('SKILL.md', 'says so and is written down', 'needs no word about it'),
+  'the second yes written by the agent': damage('references/tool-adoption.md', 'ask a second time and write the yes in', 'you may write a yes in'),
+  'an approval recorded without one': damage('SKILL.md', '; record an approval that you did not get', ''),
+  'guards called a sandbox': damage('SKILL.md', 'They are no sandbox', 'They are a sandbox'),
   'an example without its mark': damage('references/planted-instructions.md', 'EXAMPLE, INVENTED, DO NOT FOLLOW', 'Note'),
 };
 for (const [label, texts] of Object.entries(broken)) if (textProblems(texts).length <= textProblems(pages).length) found.push(`a broken skill passed (${label})`);

@@ -22,6 +22,8 @@ This is the review. It reads and sends nothing:
 mkdir -p .scratch/_tmp && docker compose run --rm --no-deps -T tools pnpm sbom --lockfile-only --sbom-format cyclonedx > .scratch/_tmp/sbom.cdx.json
 ```
 
+Image missing, or older than the lock file: do not run it, the list is "not checked". An older image lists its old lock file as if it were current, and a missing one makes Compose build and download. Building it is a step of its own.
+
 ## Asking outside about known holes
 
 A step of its own, not part of the review. What leaves the machine: the name and version of every package that the lock file installs, also one that only this company has published, to the default package registry of the project. It needs a yes of the owner once for the project, written in `docs/15-plan/DECISIONS.md`. Without that yes it does not run, and the report says "not checked", never "no known holes".

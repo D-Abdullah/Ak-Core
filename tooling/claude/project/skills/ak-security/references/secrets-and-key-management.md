@@ -90,7 +90,7 @@ step 2: k2:<new>,k1:<old>   deploy, then seal the stored values again in a job
 step 3: k2:<new>            only when no kept backup needs the old key
 ```
 
-A backup made before step 2 holds values that only the old key opens. So step 3 waits until no kept backup needs the old key any more, or a written way to open such a backup exists: a person keeps the old key, and the restore steps name it (`ak-recovery`). A row without its key is lost.
+A backup made before the resealing has finished holds values that only the old key opens. So step 3 waits until no kept backup needs the old key any more, or a written way to open such a backup exists: a person keeps the old key, and the restore steps name it (`ak-recovery`). A row without its key is lost.
 
 **A key that has leaked** is another case with another order, because whoever holds it and a copy of the database can read every value. Tell the owner at once. Stop the API and the worker, put the new key in front of the leaked one, start, seal the stored values again, then remove the leaked key at once, without waiting for backups. Every secret that it sealed is then changed at its service by the person it belongs to; a value from an older backup is entered again.
 

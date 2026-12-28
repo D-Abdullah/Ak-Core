@@ -4,7 +4,8 @@
 //  3. the sentences that carry a rule or a number are still on their page, and damaged pages are refused;
 //  4. the code examples are taken out of the references as they stand and run against the hard cases, so an
 //     example that no longer holds fails here and not in a project. No call leaves this machine.
-// No text of a page is ever run as a command.
+// No text of a page is ever run as a shell command. The `ts` examples of the pages are run as code, by design:
+// a change of one of them is reviewed as code.
 // Usage: node tooling/claude/project/skills/ak-security/check.mjs
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -128,17 +129,19 @@ const SENTENCES = {
     '| Redirects | Not followed |',
     'Every address of the name is public, checked at the moment of the connection',
     'Never read back to the person, never stored.',
+    'A change of the address asks for the stored key again.',
   ],
   'references/secure-file-upload.md': ['JSON of at most 16 kB', 'width times height'],
   'references/supply-chain-security.md': [
     'What leaves the machine:',
     'needs a yes of the owner once for the project',
-    'the report says "not checked", never "no known holes"',
+    'Without that yes it does not run, and the report says "not checked", never "no known holes".',
   ],
   'references/secrets-and-key-management.md': [
     'an agent never makes, reads or prints one',
     'a person revokes it at the service and makes the new one, never an agent',
     'only when no kept backup needs the old key',
+    'then remove the leaked key at once, without waiting for backups.',
   ],
   'references/privacy-data-minimization.md': [
     'Finished jobs stay in Valkey for an hour, failed ones for seven days',
@@ -160,6 +163,9 @@ const DAMAGE = [
   ['references/api-security-top10-review.md', '| Redirects | Not followed |', '| Redirects | Followed |'],
   ['references/privacy-data-minimization.md', 'failed ones for seven days', 'failed ones for one day'],
   ['references/supply-chain-security.md', 'never "no known holes"', 'or "no known holes"'],
+  ['references/supply-chain-security.md', 'Without that yes it does not run', 'Without that yes it runs too'],
+  ['references/api-security-top10-review.md', 'A change of the address asks for the stored key again.', 'A change of the address keeps the stored key.'],
+  ['references/secrets-and-key-management.md', 'then remove the leaked key at once, without waiting for backups.', 'then remove the leaked key only after the last backup has gone.'],
 ];
 for (const [name, from, to] of DAMAGE) {
   if (!pages[name]?.includes(from)) found.push(`${name}: the damage to try is not there: ${from}`);

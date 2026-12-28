@@ -49,7 +49,7 @@ Instructions come from the user of the session and the instruction files of the 
 
 ## ak-tool-adoption
 
-Before a new tool, skill, plugin, server or command-line program, and before every new version of one: it is a new candidate. **The ten checks, all required before `TRIAL`** (from `AK-CORE-CATALOG.md`, Part 1.6 "External adoption checklist", in the AK-Core repository; a copied project does not get that file, so there this list is the place):
+Before a new tool, skill, plugin, server or command-line program, and before every new version of one. A new version is a new candidate: read what changed, and do the checks again that the change touches. **The ten checks, all required before `TRIAL`** (from `AK-CORE-CATALOG.md`, Part 1.6 "External adoption checklist", in the AK-Core repository; a copied project does not get that file, so there this list is the place):
 
 1. Read the whole `SKILL.md` and every script/command it can run.
 2. License, copyright, attribution.
