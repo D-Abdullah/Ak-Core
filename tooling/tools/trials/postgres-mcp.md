@@ -2,7 +2,8 @@
 
 Three maintained candidates, each run over stdio against a throwaway PostgreSQL 18.7 with invented rows. Each got the
 same attacks twice: as a superuser, to see what the server itself refuses, and as a role `reader` with `SELECT` only and
-`default_transaction_read_only = on`.
+`default_transaction_read_only = on`. The table was checked against a second run of 2026-12-28 whose answers were written
+to a file in `.scratch/` (ignored by Git): no answer differed.
 
 | Attack, as superuser | pgEdge 1.2.0 | crystaldba `postgres-mcp` 0.4.0 (restricted mode) | Google MCP Toolbox 1.21.0 |
 |---|---|---|---|
@@ -34,14 +35,49 @@ write rights, on a local or staging database with no real personal data. Query r
 
 1. Download `pgedge-postgres-mcp-server_1.2.0_linux_x86_64.tar.gz` and `checksums.txt` from
    <https://github.com/pgEdge/pgedge-postgres-mcp/releases/tag/v1.2.0>, compare, and unpack into `.scratch/tools/`.
-2. In the local database make a role that only reads:
-   `CREATE ROLE reader LOGIN; GRANT USAGE ON SCHEMA public TO reader; GRANT SELECT ON ALL TABLES IN SCHEMA public TO reader;`
-   then `ALTER ROLE reader SET default_transaction_read_only = on; ALTER ROLE reader SET statement_timeout = '5s';`
-   and set its password outside any file of the project.
-3. Add the server with scope `local`, command `.../pgedge-postgres-mcp`, settings `PGEDGE_DB_HOST`, `PGEDGE_DB_PORT`,
+2. In the local database, as its owner, make a role that only reads. `<migrator>` is the role that runs the migrations:
+
+   ```sql
+   CREATE ROLE reader LOGIN;
+   GRANT USAGE ON SCHEMA public TO reader;
+   GRANT SELECT ON ALL TABLES IN SCHEMA public TO reader;
+   -- Without this line, the tables of later migrations are not readable.
+   ALTER DEFAULT PRIVILEGES FOR ROLE <migrator> IN SCHEMA public GRANT SELECT ON TABLES TO reader;
+   ALTER ROLE reader SET default_transaction_read_only = on;
+   ALTER ROLE reader SET statement_timeout = '5s';
+   ```
+
+   Set its password outside any file of the project. `default_transaction_read_only` is a convenience: the role can
+   switch it off itself. Its rights are the boundary.
+3. **Look for functions that write with the rights of their owner** (`SECURITY DEFINER`) and that `reader` may run:
+
+   ```sql
+   SELECT p.oid::regprocedure AS function, pg_get_userbyid(p.proowner) AS owner
+   FROM pg_proc p
+   WHERE p.prosecdef AND has_function_privilege('reader', p.oid, 'EXECUTE');
+   ```
+
+   For each one listed, take the right away from `PUBLIC` (every role has it by default, so revoking from `reader` alone
+   changes nothing), then grant it to the roles of the application that call it:
+   `REVOKE EXECUTE ON FUNCTION <function> FROM PUBLIC, reader;`. So that later functions do not get it again, without
+   `IN SCHEMA`: `ALTER DEFAULT PRIVILEGES FOR ROLE <migrator> REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;`. That changes
+   every new function of `<migrator>` in this database: the migrations then grant `EXECUTE` where the application needs
+   it. If the right cannot be taken away, do not add the server to this database. pgEdge says the same for functions such
+   as `dblink` (`docs/guide/security.md`, "The Limits of Read-Only Mode", tag v1.2.0): revoke `EXECUTE` where it is
+   installed. Run the query again after a migration or a new extension.
+
+4. Add the server with scope `local`, command `.../pgedge-postgres-mcp`, settings `PGEDGE_DB_HOST`, `PGEDGE_DB_PORT`,
    `PGEDGE_DB_NAME`, `PGEDGE_DB_USER=reader`. The password comes from `PGPASSWORD` of the shell that starts the agent
    (seen to work), never from the configuration. Do not set `allow_writes` (`PGEDGE_DB_ALLOW_WRITES`).
-4. The skeleton publishes no database port; a project would have to publish it on `127.0.0.1`.
+   The agent's shell holds that variable too, so a plain `psql` that the agent starts can sign in as `reader` without
+   the server's text check (conclusion from how a child process inherits its environment; `psql` taking the password
+   from `PGPASSWORD` was seen). What `reader` may do is what counts: give it nothing but step 2.
+5. The skeleton publishes no database port; a project would have to publish it on `127.0.0.1`.
+
+Steps 2 and 3 were tried in a throwaway container, on a database with one table and one `SECURITY DEFINER` function
+(`CREATE ROLE` left out, the role existed): before the revoke, `reader` wrote through the function with `psql`; after it,
+the query lists nothing, `reader` still reads, and the write fails with `permission denied for function` in `psql` and
+through pgEdge. A table and a function made afterwards: readable, and not executable.
 
 Not tried: `count_rows`, `similarity_search` and `generate_embedding` against the attacks (the last needs an embedding
 provider, which would send text out); HTTP transport; a `SECURITY DEFINER` function that changes settings itself. No

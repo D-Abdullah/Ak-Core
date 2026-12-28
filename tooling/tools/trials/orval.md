@@ -4,7 +4,7 @@
 signatures verified. 8.56.0 was two days old: it is the first release that fixes a notice of 2026-12-26, so an older one
 was not taken. 8.57.0 (one day old) was left out.
 
-**The repository published 30 security notices between July and December 2026**, many of them critical: text of an OpenAPI
+**The repository published 39 security notices between July and December 2026 (44 in all)**, many of them critical: text of an OpenAPI
 file became code in the generated client or ran at import.
 
 ```
