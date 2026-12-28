@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-AK-Core itself has no release of product code (`VERSION` is `0.0.0`). The AK Default design system is released from
-this repository, which also holds the specification, the agent setup and development tools.
+AK-Core (tags `ak-core-v*`, its version is the file `VERSION`) and the AK Default design system (tags `ak-default-v*`)
+are released from this repository, which also holds the specification, the agent setup and development tools.
 
 | Part | Supported |
 |---|---|
