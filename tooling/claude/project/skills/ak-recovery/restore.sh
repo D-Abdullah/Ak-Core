@@ -48,13 +48,6 @@ owner_psql "$new" -q -At <"$here/counts.sql" >"$counts"
 diff "$folder/counts.source" "$counts" || die "the counts differ; do not switch"
 POSTGRES_DB="$new" docker compose run --rm --build --no-deps migrate
 
-# The mark fits this database of this run only: the same random value stands in the database and in the folder.
-token="$(od -An -tx1 -N16 /dev/urandom | tr -d ' \n')"
-echo "COMMENT ON DATABASE :\"name\" IS :'mark';" | owner_psql postgres -q -v name="$new" -v mark="ak-restore:$token"
-marker="$(mktemp "$folder/restored.XXXXXX")"
-printf '%s %s %s %s\n' "$new" "$prefix" "$(project)" "$token" >"$marker"
-mv -- "$marker" "$folder/restored"
-
 echo
 echo "== restored into $new; the application still points to $old =="
 echo "1. Switches and settings. < is $old (the database in use), > is $new (the dump):"
@@ -71,5 +64,13 @@ for set in delayed prioritized failed; do
 done
 echo "3. In the dump, sent events whose work is not finished, and events not yet sent:"
 owner_psql "$new" <"$here/unfinished.sql"
+
+# Only after the whole list: switch.sh takes a database whose list was shown to the end. The mark fits this database
+# of this run only, for the same random value stands in the database and in the folder.
+token="$(od -An -tx1 -N16 /dev/urandom | tr -d ' \n')"
+echo "COMMENT ON DATABASE :\"name\" IS :'mark';" | owner_psql postgres -q -v name="$new" -v mark="ak-restore:$token"
+marker="$(mktemp "$folder/restored.XXXXXX")"
+printf '%s %s %s %s\n' "$new" "$prefix" "$(project)" "$token" >"$marker"
+mv -- "$marker" "$folder/restored"
 echo "The owner decides what runs again, and accepts that writes made after the dump are lost. Then:"
 echo "   bash .claude/skills/ak-recovery/switch.sh '$folder' $new $prefix --owner-said-yes"

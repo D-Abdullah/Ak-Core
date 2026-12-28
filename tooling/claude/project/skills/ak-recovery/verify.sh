@@ -24,14 +24,19 @@ done
 counts="$(mktemp "$folder/counts.restored.XXXXXX")"
 export COMPOSE_PROJECT_NAME="$drill"
 trap 'docker compose stop >/dev/null 2>&1 || true' EXIT
-# The mark of an earlier drill goes before this one starts: after a failed drill the dump does not count as proven.
-rm -f -- "$folder/verified"
+# The mark of an earlier drill goes only when this one shows that the dump is bad: it does not restore, or its counts
+# differ. A drill that fails for another reason (a build, the network, a full disk) leaves a proven dump proven.
+die_unproven() {
+  rm -f -- "$folder/verified"
+  die "$1"
+}
 docker compose up -d --wait postgres
 database="$(running_setting postgres POSTGRES_DB)"
 [ "$(owner_psql "$database" -At -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" = 0 ] || die "the drill database is not empty"
-docker compose exec -T postgres sh -c 'exec pg_restore --exit-on-error --single-transaction --no-owner --no-acl -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <"$folder/app.dump"
-owner_psql "$database" -q -At <"$here/counts.sql" >"$counts"
-diff "$folder/counts.source" "$counts" || die "the counts differ; this backup is not proven"
+docker compose exec -T postgres sh -c 'exec pg_restore --exit-on-error --single-transaction --no-owner --no-acl -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <"$folder/app.dump" ||
+  die_unproven "the restore failed; this backup is not proven"
+owner_psql "$database" -q -At <"$here/counts.sql" >"$counts" || die_unproven "the rows could not be counted; this backup is not proven"
+diff "$folder/counts.source" "$counts" || die_unproven "the counts differ; this backup is not proven"
 # migrate makes the database user of the application with its rights; the API then connects as that user.
 docker compose up -d --build --wait api
 
