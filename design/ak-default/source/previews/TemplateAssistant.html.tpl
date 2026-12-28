@@ -77,8 +77,11 @@ document.querySelectorAll('[data-ak-component="TemplateAssistant"]').forEach(fun
     log.append(question, writing);
     var reply = writing;
     field.value = ''; said.textContent = ''; busy(true); stop.focus(); reveal(reply);
-    // the focus leaves the hidden Stop button for the message box without moving the page
-    timer = setTimeout(function () { var had = document.activeElement === stop; answer(reply, text); if (had) field.focus({ preventScroll: true }); }, 1500);
+    // the focus leaves the hidden Stop button for the message box; the page follows it only while the reader still has Stop on the screen
+    timer = setTimeout(function () {
+      var had = document.activeElement === stop, at = stop.getBoundingClientRect(), here = at.bottom > 0 && at.top < window.innerHeight;
+      answer(reply, text); if (had) field.focus({ preventScroll: !here });
+    }, 1500);
   });
   field.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!send.hidden) form.requestSubmit(); }

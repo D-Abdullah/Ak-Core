@@ -1868,6 +1868,9 @@ for (const lang of ['en', 'ar']) {
   await type('4'); await field.press('Tab'); await type('25'); const kept = await state();
   await field.press('ArrowUp'); const stepped = await state();
   check('BL-002', `${lang}: after a number was accepted it is the one that stays, and a step starts from it`, kept.total === '1415.25' && kept.now === '4' && stepped.value === '5' && stepped.total === '1570.50' && !stepped.bad && stepped.heard === null, { kept, stepped });
+  await type('4'); await field.press('Control+a'); await field.press('Delete'); const emptied = await state();
+  await field.press('Tab'); const blank = await state();
+  check('BL-002', `${lang}: an empty field is heard as empty, not as the number that is counted`, [emptied, blank].every((s) => s.value === '' && s.heard === (lang === 'ar' ? 'فارغ' : 'Blank')) && blank.error, { emptied, blank });
   await type('10'); const ten = await state();
   check('BL-002', `${lang}: a number whose first digit is valid too counts when it is whole`, ten.value === '10' && ten.now === '10' && !ten.bad && ten.amount === '1,500'.replace(',', ''), ten);
   await p.close();
@@ -1904,13 +1907,14 @@ for (const lang of ['en', 'ar']) {
 
 // ── BL-107: on a phone the assistant page follows a finished answer only while the reader follows the newest one
 for (const lang of ['en', 'ar'] as const) {
-  const run = async (how: 'earlier link' | 'near link' | 'scrolled up' | 'scrolled up, blurred' | 'at the end') => {
-    const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateAssistant', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const run = async (how: 'earlier link' | 'near link' | 'scrolled up' | 'scrolled up, blurred' | 'at the end', viewport = { width: 390, height: 844 }) => {
+    const p = await browser.newPage({ viewport, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateAssistant', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
     await p.evaluate(([lang, long]: [string, boolean]) => { const shell = document.querySelector(`.pv-panel[lang="${lang}"] [data-ak-component]`)!; document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
       document.body.className = ''; document.body.style.margin = '0'; document.body.replaceChildren(shell);
       const log = shell.querySelector('[data-log]')!; log.querySelector('[aria-busy="true"]')!.remove(); (shell.querySelector('[data-stop]') as HTMLElement).hidden = true; (shell.querySelector('[data-send]') as HTMLElement).hidden = false;
       const old = [...log.children]; if (long) for (let i = 0; i < 4; i++) log.append(...old.map((m) => m.cloneNode(true))); }, [lang, how !== 'near link'] as [string, boolean]);
-    await p.locator('textarea').fill(lang === 'ar' ? 'ما الذي يستحق الرد غدًا؟' : 'What is due tomorrow?'); await p.locator('textarea').press('Enter');
+    const question = viewport.height < 480 ? (lang === 'ar' ? 'لخّص سياسة السجلات' : 'Summarize the records policy') : lang === 'ar' ? 'ما الذي يستحق الرد غدًا؟' : 'What is due tomorrow?';
+    await p.locator('textarea').fill(question); await p.locator('textarea').press('Enter');
     await p.evaluate((how: string) => { const links = document.querySelectorAll<HTMLElement>('[data-log] .ak-msg:not([aria-busy]) a');
       if (how === 'earlier link') links[0].focus();
       if (how === 'near link') links[links.length - 1].focus();
@@ -1926,6 +1930,9 @@ for (const lang of ['en', 'ar'] as const) {
     check('BL-107', `${lang}: a reader who ${how} stays where they are when the answer ends`, pending === 1 && before.y === 0 && after.y === 0, { before, after }); }
   const end = await run('at the end');
   check('BL-107', `${lang}: a reader at the end is taken along to the finished answer`, end.pending === 1 && end.after.y > end.before.y && end.after.last <= end.after.form + 1 && end.after.focus === 'TEXTAREA', end);
+  // on a screen too low for the box to stick, the box that gets the focus has to stay in sight as the answer grows above it
+  const low = await run('at the end', { width: 640, height: 400 });
+  check('BL-107', `${lang}, 640 × 400: a reader at the message box still sees it when the answer has arrived`, low.pending === 1 && low.after.focus === 'TEXTAREA' && low.after.top >= 0 && low.after.bottom <= 400, low);
 }
 
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

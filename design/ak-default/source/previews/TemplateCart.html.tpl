@@ -19,7 +19,7 @@
       <h1 class="heading-xl">{{t:سلتك|Your cart}}</h1>
       <div class="ak-alert body-sm" data-tone="info" role="status">{{icon:info}}<div class="ak-alert__body"><strong>{{t:تغيّر شيئان منذ زيارتك|Two things changed since your last visit}}</strong><p>{{t:ارتفع سعر المراجعة الثانية، ولم تعد ترجمة الملخص متاحة.|The second review costs more now, and the summary translation is no longer offered.}}</p></div><span></span></div>
     </header>
-    <div class="ak-actionlayout" data-com-cart data-com-zero="{{money:0}}" data-com-minus="{{money:-1}}"><div class="ak-actionlayout__grid">
+    <div class="ak-actionlayout" data-com-cart data-com-zero="{{money:0}}" data-com-minus="{{money:-1}}" data-com-blank="{{t:فارغ|Blank}}"><div class="ak-actionlayout__grid">
       <div class="ak-actionlayout__main">
         <div class="ak-com-column">
           <ul class="ak-com-lines" aria-label="{{t:ما في السلة|Items in your cart}}">
@@ -123,13 +123,15 @@ document.querySelectorAll('[data-com-cart]').forEach(function (cart) {
     var text = typed(input);
     return /^[0-9]+$/.test(text) && Number(text) >= limit(input, 'min') && Number(text) <= limit(input, 'max');
   }
+  // what a screen reader says for the field's own text; an empty text would leave it the counted number, which is not on the screen
+  function heard(input) { input.setAttribute('aria-valuetext', input.value || cart.dataset.comBlank); }
   function mark(input, bad) {
     var error = document.getElementById(input.dataset.comError), hint = input.getAttribute('aria-describedby').split(' ')[0];
     error.hidden = !bad;
     input.closest('.ak-control').toggleAttribute('data-invalid', bad);
     input.setAttribute('aria-describedby', bad ? hint + ' ' + error.id : hint);
     // without the text a screen reader would read the last valid number while the field shows something else
-    if (bad) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-valuetext', input.value); }
+    if (bad) { input.setAttribute('aria-invalid', 'true'); heard(input); }
     else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-valuetext'); }
   }
   // the last number the reader has finished: while the field holds no number of the range, this one is counted again
@@ -180,7 +182,7 @@ document.querySelectorAll('[data-com-cart]').forEach(function (cart) {
     if (valid(input)) { mark(input, false); count(input, Number(typed(input))); return; }
     count(input, input.kept);
     // a screen reader hears what the field shows, not the number that is counted
-    input.setAttribute('aria-valuetext', input.value);
+    heard(input);
   });
   // a value that is no number of the range stays as typed, is marked, and is not counted
   cart.addEventListener('change', function (e) {
