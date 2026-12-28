@@ -217,7 +217,8 @@
       { "path": "docs/00-ak-core/adr/**", "reason": "History of the design system" },
       { "path": "tooling/claude/project/skills/ak-plan/sample-plan.md", "reason": "An invented example" },
       { "path": "docs/standards/page-map/**", "reason": "Invented samples and the places a later design run makes" },
-      { "path": "docs/standards/08-architecture.md", "reason": "Invented example modules" }
+      { "path": "docs/standards/08-architecture.md", "reason": "Invented example modules" },
+      { "path": "docs/standards/skills-loading.md", "reason": "A test record: the trial skills that it names existed only for the test" }
     ],
     "createdLater": [
       "docs/01-client/CLIENT-FILE.md", "docs/01-client/NEW-WISHES.md", "docs/01-client/REPORT-ar.md", "docs/01-client/report.json", "docs/02-business/BRS.md", "docs/06-architecture/ARCHITECTURE.md", "docs/07-data/DATA-MODEL.md",
