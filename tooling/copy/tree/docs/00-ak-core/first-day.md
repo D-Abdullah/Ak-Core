@@ -96,7 +96,10 @@ On one Linux laptop, on 2026-12-28, with a package registry answering at 2 to 3 
 | Step | Time | Space and download |
 |---|---|---|
 | First start: build with no cache, then start | 2 minutes, then half a minute | About 2 GB of disk |
-| Start a second copy, after the first was built | 8 seconds | Not measured |
+| Lint, types and tests with the `tools` service, after the first build | 140 seconds | Not measured |
+| Start a second copy, after the first was built (its build steps came from the cache; its data is its own) | 8 seconds | Not measured |
 | First flow test: build the browser image with no cache, then test | 7 minutes, then just over 1 minute | 110 MB of system packages, plus the browser (size not measured); the image is 1.95 GB, partly shared |
+
+Installing Docker and the tools under "Get ready to work" was not measured.
 
 Run on that laptop: the commands under "See the page run", the flow test, and lint, types and tests with `docker compose run --rm --build tools`. Not run: a computer without the base images, macOS, Windows, talking to the agent, and the checks on GitHub (`.github/workflows/ci.yml`), which have never run there.

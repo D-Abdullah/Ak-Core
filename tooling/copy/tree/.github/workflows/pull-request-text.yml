@@ -1,0 +1,37 @@
+# The language of the title, the text and the branch name of a pull request. It runs again when they are edited.
+# The check is the one of the base commit, not the one that the pull request brings. Read only, no secret.
+name: pull request text
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pull-request-text-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  language:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      # What people type reaches the shell only through variables, never as part of a command line.
+      - name: Language
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          printf '%s\n\n%s\n\n%s\n' "$TITLE" "$BODY" "$BRANCH" > "$RUNNER_TEMP/pull-request.txt"
+          node tooling/validators/check-language.mjs --text "$RUNNER_TEMP/pull-request.txt"

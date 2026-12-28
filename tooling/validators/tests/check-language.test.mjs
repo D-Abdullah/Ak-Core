@@ -281,6 +281,63 @@ test('without a remote and before the first commit, staged and untracked files a
   assert.equal(r.summary.commitsChecked, 0);
 });
 
+/** A clone of `source` that holds only the last `depth` commits. */
+const shallow = (t, source, depth) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-language-shallow-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  git(dir, 'clone', '-q', '--depth', String(depth), '--branch', 'work', `file://${source}`, '.');
+  return dir;
+};
+const cut = (r) => { assert.equal(r.status, 2, r.out); assert.match(r.out, /shallow/); assert.doesNotMatch(r.out, /was checked/); };
+
+test('a shallow clone is exit 2, never "every commit was checked"', (t) => {
+  const source = repo(t);
+  commit(source, SENTENCE);
+  commit(source, 'docs: English tip');
+  const dir = shallow(t, source, 1);
+  cut(run(dir, '--all'));
+  git(dir, 'remote', 'remove', 'origin');
+  cut(run(dir));
+});
+
+test('a base whose way to HEAD is cut is exit 2; a shallow clone that holds the whole way passes', (t) => {
+  const source = repo(t);
+  commit(source, 'docs: one');
+  commit(source, 'docs: two');
+  const whole = shallow(t, source, 2);
+  passes(run(whole, '--base', 'HEAD~1'));
+  // main: A; work: A - W - M; side: A - S1 - S2, merged into work. The history of S2 is then cut off.
+  const dir = repo(t);
+  commit(dir, 'docs: w');
+  git(dir, 'switch', '-q', '-c', 'side', 'main');
+  commit(dir, SENTENCE);
+  commit(dir, 'docs: s2');
+  git(dir, 'switch', '-q', 'work');
+  git(dir, 'merge', '-q', '--no-ff', '-m', 'merge: side', 'side');
+  fs.writeFileSync(path.join(dir, '.git/shallow'), `${git(dir, 'rev-parse', 'side')}\n`);
+  cut(check(dir));
+});
+
+for (const [what, value] of [['a commit that is not there', `${'1'.repeat(40)}\n`], ['no commit at all', 'garbage\n']]) {
+  test(`a branch of HEAD that names ${what} is exit 2, not "no commit yet"`, (t) => {
+    const dir = repo(t);
+    commit(dir, SENTENCE);
+    git(dir, 'branch', '-q', '-D', 'main');
+    fs.writeFileSync(path.join(dir, '.git/refs/heads/work'), value);
+    const r = run(dir);
+    assert.equal(r.status, 2, r.out);
+    assert.doesNotMatch(r.out, /no commit yet|was checked/);
+  });
+}
+
+test('a new branch without a commit, in a repository that has commits, is exit 2', (t) => {
+  const dir = repo(t);
+  git(dir, 'switch', '-q', '--orphan', 'empty');
+  const r = run(dir);
+  assert.equal(r.status, 2, r.out);
+  assert.doesNotMatch(r.out, /no commit yet|was checked/);
+});
+
 test('a remote without origin/main is still exit 2', (t) => {
   const dir = repo(t);
   commit(dir, 'docs: English');

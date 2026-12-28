@@ -10,11 +10,12 @@ on:
 permissions:
   contents: read
 
-# One run for each branch. A newer push stops the older run of a pull request, never a run of main: each run of main
-# checks the language of its own push only.
+# One group for each pull request: a newer push stops the older run. Each push to main has a group of its own, because
+# a run of main checks the language of its own push only, and GitHub replaces a run that waits in a shared group with a
+# newer one: the commits of the replaced push would never be checked.
 concurrency:
-  group: checks-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: checks-${{ github.event_name == 'push' && github.run_id || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   checks:
@@ -39,7 +40,8 @@ jobs:
         run: node scripts/docs/check.mjs
 
       # Since the start of the pull request or of the push. The first push of a branch has no earlier commit (only
-      # zeros), so then every file and every commit is checked. The name of the branch of a pull request is not seen.
+      # zeros), so then every file and every commit is checked. The title, text and branch name of a pull request are
+      # checked by pull-request-text.yml.
       - name: Language
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
