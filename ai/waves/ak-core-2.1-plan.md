@@ -199,10 +199,10 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: all 14 entries have a heading.
 
 ### T7 Try the three skills on real tasks and show both results
-- status: planned
+- status: running
 - needs: T4, T5, T6, T42
 - by: orchestrator; the comparison is judged by a fresh reviewer, sonnet high
-- files: `tooling/evals/cases/`
+- files: `tooling/evals/`
 - purpose: proof before 25 more skills are written in this form.
 - steps: finish one sample page (`ak-luxury-finish`), resume a broken-off task (`ak-context`), build one Angular form (`ak-angular`), each with and without; show the owner both results and go on.
 - interfaces: lessons go into the brief of every later skill writer.
@@ -354,7 +354,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: one fresh review has no blocker or major finding open.
 
 ### T21 Inspect every free tool of the catalog
-- status: running
+- status: done
 - needs: T1
 - by: three readers, sonnet low, who return their rows; a fourth agent, sonnet low, alone writes the file
 - files: `docs/spec/tool-inspection-2026-12.md` (new)
@@ -365,7 +365,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: every row has a status word from catalog 1.2 and a reason.
 
 ### T22 Try the useful tools and pin what passes
-- status: planned
+- status: running
 - needs: T21, T27
 - by: two agents, sonnet medium
 - files: `tooling/tools/` (new), `.mcp.json`, `tooling/copy/skeleton/package.json`, `tooling/copy/skeleton/pnpm-lock.yaml`
@@ -626,7 +626,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 
 ### T44 Extend ak-art-direction with pictures and the luxury route
-- status: planned
+- status: running
 - needs: T43
 - by: agent, sonnet high; review by the strongest model
 - files: `tooling/claude/project/skills/ak-art-direction/`

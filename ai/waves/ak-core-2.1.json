@@ -144,7 +144,7 @@
       ],
       "after": [],
       "owns": [
-        "tooling/evals/cases/"
+        "tooling/evals/"
       ],
       "by": [
         "I"
@@ -153,7 +153,7 @@
       "effort": "M",
       "check": "`node tooling/evals/run.mjs --compare ak-angular` saves two results, and the same for the other two; the reviewer names the difference for each.",
       "done": "each skill shows a clear difference or is rewritten once; the results were sent to the owner.",
-      "status": "planned",
+      "status": "running",
       "ownsNote": "Only the cases of the three comparisons"
     },
     {
@@ -475,7 +475,7 @@
       "effort": "L",
       "check": "`node tooling/validators/check-references.mjs` exits 0; the table has one row for each of the 136 tools.",
       "done": "every row has a status word from catalog 1.2 and a reason.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T22",
@@ -499,7 +499,7 @@
       "effort": "M",
       "check": "`node tooling/validators/scan-secrets.mjs` exits 0; each pinned tool has a stored trial with command and result.",
       "done": "each of the twelve is pinned or refused with a reason.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T23",
@@ -1039,7 +1039,7 @@
       "effort": "H",
       "check": "`node tooling/skills/check-all.mjs ak-art-direction` and `node tooling/skills/coverage.mjs --skill ak-art-direction` exit 0.",
       "done": "one fresh review has no blocker or major finding open after one fix pass.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T45",
