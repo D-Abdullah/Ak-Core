@@ -29,4 +29,4 @@ Exit 2: refused input, the reason is printed. Exit 3: Codex failed, also with no
 
 ## Clean up
 
-After the work is pushed and joined, look at `git status --short --ignored` in the worktree, then remove it without `--force`.
+After the work is pushed and joined, look at `git status --short --ignored` in the worktree, then remove it without `--force` and note the removal at the end of the task's log in `ai/runs/`.

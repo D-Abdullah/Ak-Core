@@ -58,7 +58,7 @@ From the page map (`ak-page-map`) and the approved designs, one task per page: a
 
 ## ak-backlog
 
-The backlog of a copied project is its plan: one task file per item (`node scripts/docs/new.mjs task "<title>" --phase P01`), with where it came from (requirement, finding, client note) and why. No second list: `scripts/plan/check.mjs` refuses one. Order: blockers, then what other tasks need, then value to the user against cost. Approved scope moves back only with the word of the owner. GitHub issues only when the owner asks.
+The backlog of a copied project is its plan; `scripts/plan/check.mjs` refuses a second list. A finding or wish that is put off is one line, `- later: <what> (from <review, note or requirement>)`, under `## Later` in the README of the phase it belongs to (not known: the last phase). When that phase is the next one, it becomes a task file (`node scripts/docs/new.mjs task "<title>" --phase P01`) and the line goes. In a working plan the same line stands under `## Log`, which needs no new version. A blocker is not put off. Order: what other tasks need, then value to the user against cost. Approved scope moves back only with the word of the owner. GitHub issues only when the owner asks.
 
 ## ak-cycle
 

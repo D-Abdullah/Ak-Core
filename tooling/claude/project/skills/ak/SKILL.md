@@ -17,7 +17,7 @@ Check: every item you report comes from one of these reads. What you could not r
 
 ### ak-core-project-intake
 
-A project, or a part of it, that is new to this conversation: before any proposal, read `AGENTS.md`, `README.md`, the document index `docs/README.md` and what binds the work (approved requirements, records of decisions, limits, data that is real). Say in two lines what it is and what is missing. A client's talk or notes go to `ak-product`, unclear requirements to `ak-requirements`.
+A project, or a part of it, that is new to this conversation: before any proposal, read `AGENTS.md`, `README.md`, the document index `docs/README.md` what binds the work (approved requirements, records of decisions, limits), the table definitions and invented examples. Find out whether real data exists from the documents or by asking, never by opening a record; reading real data needs a yes first. Say in two lines what it is and what is missing. A client's talk or notes go to `ak-product`, unclear requirements to `ak-requirements`.
 
 ## 2. ak-core-orchestrator: route on the words after /ak
 
@@ -53,7 +53,7 @@ One line each, in plain words with no task codes left unexplained: **Done** (las
 | It is in the plan or in an owner decision | Ask, recommended option first |
 | Its needs are finished, with a result | Name what is missing |
 | No open owner stop, gate or hold covers it | Name the stop. A step that looks small does not skip it |
-| An earlier approval had conditions | Put them into the task brief; report each until it is met |
+| Every condition of its approval that must hold before the start is met, and one that goes on is in the task brief. No condition: it passes | Name the unmet one; write the other into the brief and report it while it holds |
 | No money, credentials, real data or step that cannot be undone | Ask |
 | No push, pull request, installation or change outside the repository that the owner has not allowed | Do the local part, then ask |
 

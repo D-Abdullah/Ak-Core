@@ -19,6 +19,7 @@ const problems = (skill, files) => {
   for (const name of SUBJECTS) {
     if (!skill.includes(`](references/${name}.md)`)) found.push(`not linked: references/${name}.md`);
     if (!files[name]?.startsWith(`# ${name}\n`)) found.push(`missing or without its heading: references/${name}.md`);
+    else if (!files[name].slice(name.length + 3).trim()) found.push(`only a heading: references/${name}.md`);
   }
   for (const [name, text] of Object.entries(files)) {
     // A script of a copied project is kept under tooling/copy here; the run log is kept where it is named.
@@ -37,7 +38,8 @@ const found = problems(skill, files);
 const broken = {
   'a subject not linked': [skill.replace('](references/delivery-roadmap.md)', ']'), files],
   'a subject without a file': [skill, { ...files, 'project-charter': undefined }],
-  'a script that is not there': [skill, { ...files, 'progress-tracking': `${files['progress-tracking']}\nnode scripts/plan/none.mjs\n` }],
+  'a subject with only its heading': [skill, { ...files, 'delivery-roadmap': '# delivery-roadmap\n\n' }],
+  'a script that is not there':[skill, { ...files, 'progress-tracking': `${files['progress-tracking']}\nnode scripts/plan/none.mjs\n` }],
 };
 for (const [label, [text, set]] of Object.entries(broken)) {
   const texts = Object.fromEntries(Object.entries(set).filter(([, t]) => t !== undefined));

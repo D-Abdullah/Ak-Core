@@ -66,13 +66,13 @@ First show that it is a leak: the same actions again and again, and memory that 
 
 ## database-incident-debugging
 
-`docker compose logs postgres` shows statements over 500 ms and lock waits. A program's statement ends after 5 s, a migration waits 5 s for a lock, and each API and worker process has 10 connections. Who blocks whom, now (not tried here):
+A program's statement ends after 5 s, a migration waits 5 s for a lock, and each API and worker process has 10 connections. First, who blocks whom, what it waits for and how old the transaction is, with no statement text (not tried here):
 
 ```bash
-bash .claude/skills/ak-recovery/stack.sh psql -c "SELECT pid, state, wait_event_type, pg_blocking_pids(pid) AS blocked_by, now() - xact_start AS in_transaction, left(query, 80) FROM pg_stat_activity WHERE datname = current_database()"
+bash .claude/skills/ak-recovery/stack.sh psql -c "SELECT pid, state, wait_event_type, wait_event, pg_blocking_pids(pid) AS blocked_by, now() - xact_start AS in_transaction FROM pg_stat_activity WHERE datname = current_database()"
 ```
 
-A blocker that is `idle in transaction` points at code that holds a transaction across a slow call. One slow query: `ak-database`. Users are affected now: `ak-operations` first. Ending a session or changing data: stop and ask.
+Statement text, and `docker compose logs postgres` (statements over 500 ms, lock waits), can hold values written into SQL: put neither into an answer. Really needed: ask first, and remove the values. A blocker that is `idle in transaction` points at code that holds a transaction across a slow call. One slow query: `ak-database`. Users are affected now: `ak-operations` first. Ending a session or changing data: stop and ask.
 
 ## 6. After two failed corrections
 

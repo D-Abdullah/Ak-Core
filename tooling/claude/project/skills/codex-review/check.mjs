@@ -11,7 +11,8 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 export function faults(skill, adapter) {
   const found = [];
   if (/^disable-model-invocation:/m.test(skill)) found.push('it is closed to Claude; it must be quiet, not closed');
-  if (/\bcodex exec +-/.test(skill)) found.push('it gives a command that calls Codex without the adapter');
+  // A call: an argument follows (option, quoted text, variable, file), or a line of the text starts with it.
+  if (/\bcodex (?:exec|e) +["'$<-]|^[ \t]*(?:\$ )?codex (?:exec|e)\b/m.test(skill)) found.push('it gives a command that calls Codex without the adapter');
   for (const words of ['tooling/agents/run-codex-review.sh pack', 'never report it as a pass', 'independent-reviewer', 'Do not wait']) {
     if (!skill.includes(words)) found.push(`it no longer says: ${words}`);
   }
@@ -29,9 +30,13 @@ const found = faults(skill, adapter);
 const broken = {
   'a closed skill': faults(skill.replace('name: codex-review', 'name: codex-review\ndisable-model-invocation: true'), adapter),
   'a direct call': faults(`${skill}\ncodex exec -s read-only -\n`, adapter),
+  'a direct call with a quoted prompt': faults(`${skill}\nRun \`codex exec "review the diff"\`.\n`, adapter),
+  'a direct call in a code block': faults(`${skill}\n\`\`\`bash\ncodex exec review\n\`\`\`\n`, adapter),
   'a missing exit code': faults(skill.replaceAll('exit 124', 'late'), adapter),
   'a new exit code of the adapter': faults(skill, adapter.replace('124 timeout.', '124 timeout; 9 other.')),
 };
 for (const [label, list] of Object.entries(broken)) if (list.length <= found.length) found.push(`a broken text passed (${label})`);
+// A sentence that forbids the call stays allowed.
+if (faults(`${skill}\nNever run \`codex exec\` yourself: a direct codex exec is refused.\n`, adapter).length > found.length) found.push('a sentence that forbids the direct call is refused');
 for (const fault of found) console.log(`FAILED codex-review: ${fault}`);
 if (found.length) process.exitCode = 1;
