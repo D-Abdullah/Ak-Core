@@ -78,6 +78,7 @@
     { "reason": "the trial runs that measure AK-Core", "paths": ["tooling/evals/"] },
     { "reason": "the tool that makes the copy, its tests and its guide", "paths": ["tooling/copy/manifest.json", "tooling/copy/*.mjs", "tooling/copy/edition/map.json", "tooling/copy/edition/*.mjs", "docs/copy-guide/"] },
     { "reason": "steps for projects made from 2.0.0; a new copy already starts with these versions, and the update package shows the page", "paths": ["tooling/copy/UPDATE-2.1.md"] },
+    { "reason": "the tool that brings an older copy to a newer version; it runs from a checkout of AK-Core", "paths": ["tooling/update-copy/"] },
     { "reason": "tests and test data of the scripts, which are copied without them", "paths": ["tooling/copy/scripts/**/*.test.mjs", "tooling/copy/plan/"] },
     { "reason": "builds the page example inside AK-Core; in a project the skeleton is already in place", "paths": ["tooling/copy/page-example/assemble.sh"] },
     { "reason": "written new for the files of the copy", "paths": ["design/ak-default/SHA256SUMS"] }
