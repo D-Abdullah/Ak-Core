@@ -11,6 +11,7 @@ const HERE = {
   'scripts/docs/check.mjs': 'tooling/copy/scripts/docs/check.mjs',
   'scripts/docs/new.mjs': 'tooling/copy/scripts/docs/new.mjs',
   'scripts/docs/kinds.json': 'tooling/copy/scripts/docs/kinds.json',
+  'scripts/': 'tooling/copy/scripts',
   'libs/contracts/': 'tooling/copy/skeleton/libs/contracts',
   'libs/domain/README.md': 'tooling/copy/tree/libs/domain/README.md',
   'apps/README.md': 'tooling/copy/skeleton/apps/README.md',

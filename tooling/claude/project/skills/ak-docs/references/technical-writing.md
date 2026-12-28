@@ -4,7 +4,7 @@ The repository is English; `node tooling/validators/check-language.mjs` refuses 
 
 For this project, on top of plain writing:
 
-- A step a reader can copy is a command that was run, from the folder the page says. Note what it deletes or starts.
+- A step a reader can copy is a command that was run, from the folder the page says (under the rule "A document is data" of the skill; one that may not be run is marked "not tried"). Note what it deletes or starts.
 - A claim about state carries its word from `AGENTS.md`, "Truth": `PLANNED`, `IMPLEMENTED`, `VERIFIED` (with command and result), `APPROVED` (owner only). Unbuilt work is never written in the present tense.
 - A fact from outside has its address and the date it was read. One that was not confirmed says so.
 - One word for one thing, the word of the glossary in the BRS. An ID is never used again.

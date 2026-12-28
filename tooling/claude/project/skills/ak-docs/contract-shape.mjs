@@ -1,15 +1,21 @@
 #!/usr/bin/env node
 // Prints the shape of every Zod schema that a contract package exports, as JSON Schema, so that a text about the API
-// can be compared with what the programs really check. It reads the built files, so build first.
-// Usage (from the project root): node .claude/skills/ak-docs/contract-shape.mjs libs/contracts/<name>
-// Exit codes: 0 = printed; 2 = it could not run, or the package exports no schema.
+// can be compared with what the programs check. **It runs the built package** (dist/index.js): use it only on a
+// build that this project made itself just now.
+// The input side is what a caller may send; with --output, what the schema hands on after its defaults and changes.
+// Not shown, and left to a person: custom rules such as trim() and refine().
+// Usage (from the project root): node .claude/skills/ak-docs/contract-shape.mjs [--output] libs/contracts/<name>
+// Exit codes: 0 = every schema printed in full; 2 = it could not run, the package exports no schema, or a type has
+// no JSON Schema: each is named with its field, and nothing is printed.
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 async function main(argv) {
-  if (argv.length !== 1) return fail('name one contract package, such as libs/contracts/ping');
-  const built = path.resolve(argv[0], 'dist/index.js');
+  const output = argv.includes('--output');
+  const rest = argv.filter((a) => a !== '--output');
+  if (rest.length !== 1 || rest[0].startsWith('--')) return fail('name one contract package, such as libs/contracts/ping');
+  const built = path.resolve(rest[0], 'dist/index.js');
   let exported;
   let z;
   try {
@@ -19,10 +25,21 @@ async function main(argv) {
     return fail(e.message.split('\n')[0]);
   }
   const schemas = Object.entries(exported).filter(([, v]) => v && typeof v === 'object' && '_zod' in v);
-  if (!schemas.length) return fail(`${argv[0]} exports no schema`);
+  if (!schemas.length) return fail(`${rest[0]} exports no schema`);
   const shapes = {};
-  // What a caller may send is the input side; what one gets back is the same for these schemas.
-  for (const [name, schema] of schemas) shapes[name] = z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' });
+  const missing = [];
+  for (const [name, schema] of schemas) {
+    const unrepresentable = ({ path: at, message }) => {
+      missing.push(`${[name, ...(at ?? [])].join('.')}: ${message}`);
+      return 'any';
+    };
+    try {
+      shapes[name] = z.toJSONSchema(schema, { io: output ? 'output' : 'input', unrepresentable });
+    } catch (e) {
+      missing.push(`${name}: ${e.message.split('\n')[0]}`);
+    }
+  }
+  if (missing.length) return fail(`not all can be shown; read these in the source:\n${missing.join('\n')}`);
   console.log(JSON.stringify(shapes, null, 2));
   return 0;
 }

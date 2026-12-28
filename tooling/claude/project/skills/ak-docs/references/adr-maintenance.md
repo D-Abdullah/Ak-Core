@@ -14,7 +14,7 @@ It takes the next number, writes `docs/06-architecture/adr/ADR-0001-....md` from
 
 ## Keep it current
 
-- An accepted ADR is not rewritten. A new ADR replaces it; in the old one only the status line changes, to `superseded by ADR-NNNN`, and both link each other.
+- **What may change in an accepted ADR** (the one place that says it): nothing but its status line, to `superseded by ADR-NNNN`, with the link to that successor, and only after the owner accepted the new one. All else is a new ADR (`docs/standards/06-adr.md`, section 4).
 - A rejected proposal stays, status `deprecated`, the reason in its first line. Never delete or renumber an accepted one.
 - When code contradicts an accepted ADR, record the conflict and ask the owner. Editing the ADR to fit the code hides it.
 - Once in a while, per ADR: has its "Look again" date or event come? Is its "Guard" still there and still run? `node .claude/skills/ak-docs/drift.mjs docs/06-architecture/adr/<file>` finds a guard file that is gone; only running the guard shows that it still fails when broken.
