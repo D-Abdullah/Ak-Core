@@ -13,6 +13,7 @@ const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../..');
 
 /** Paths a skill may name although they are not in Git: local files, or parts that a later task builds. */
 export const MAY_BE_MISSING = new Set([
+  '.scratch/',
   '.scratch/notes/run-log.md',
   '.claude/skills/ak-run-waves/SKILL.md',
   'tooling/copy/scripts/report/',
