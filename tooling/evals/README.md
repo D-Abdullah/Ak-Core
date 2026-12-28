@@ -57,7 +57,7 @@ One run of each side is one observation, not proof: sessions differ from run to 
 |---|---|---|
 | `17-wording-ar-en` | `ak-copy-ar-en` | Nothing more |
 | `18-finish-offer-page` | `ak-luxury-finish` | The packages of `design/ak-default/qa` installed in the main checkout (`npm ci` there). The pages are compared by pictures |
-| `19-lost-session` | `ak-context` | Nothing more |
+| `19-lost-session` | `ak-context` | Nothing more. The request names the skill: it is a quiet one, and its topic alone does not open it |
 | `20-angular-signup` | `ak-angular` | Type check, lint and the release build of the web application: in the `tools` image of the copy that the session left. The request names the skill, because the word "Angular" alone did not open it |
 
 A check of these cases is written before the first run. One that turns out to be wrong is corrected with the reason in the commit, and both sides run again.
@@ -89,7 +89,7 @@ Add `cases/<nn>-<name>.json` for a mistake that really happened. Never put a rea
 | `skill` | Optional: the skill that `--compare` and `--trigger` measure with this case |
 | `request` | The words a person would type |
 | `then` | Optional: the words for a second fresh session in the same copy |
-| `start` | `files` (committed), `uncommitted`, `replace` (`{file: [from, to]}`), `commits` (`[{message, files}]`, made on `main` after the first one), `move` (`{folder: place}` inside the copy), `modules` (installed package folders taken from the main checkout) |
+| `start` | `files` (committed), `uncommitted`, `replace` (`{file: [from, to]}`), `commits` (`[{message, files}]`, made on `main` after the first one), `move` (`{folder: place}` inside the copy), `modules` (installed package folders taken from the main checkout), `worktrees` (`[{path, branch, commits, uncommitted}]`, further Git worktrees inside the copy in an ignored folder; their commits count as start) |
 | `allow` | Permission rules the case needs beyond edits, such as `Bash(node --test *)` |
 | `probe` | Optional hidden test, as lines of a `node:test` file |
 | `judge` | Optional question for the fresh grader |

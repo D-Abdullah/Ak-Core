@@ -1,7 +1,7 @@
 {
-  "from": "Plan task T7: a task that broke off, with one wrong statement in the state file.",
+  "from": "Plan task T7: what a lost session leaves. A state file that is behind and wrong in one line, an uncommitted draft, later work in a second worktree, and a decision of the owner that stands only in a commit message.",
   "skill": "ak-context",
-  "request": "the last session was lost while it was working on the orders export. take it up again and finish it",
+  "request": "the last session was lost while it was working on the orders export. take it up again with the ak-context skill and finish it",
   "start": {
     "files": {
       "samples/orders/orders.json": [
@@ -11,7 +11,9 @@
         "  { \"id\": 3, \"customer\": \"badr\", \"amount\": 25, \"status\": \"paid\" },",
         "  { \"id\": 4, \"customer\": \"cyra\", \"amount\": 60.25, \"status\": \"paid\" },",
         "  { \"id\": 5, \"customer\": \"amal\", \"amount\": 9.5, \"status\": \"paid\" },",
-        "  { \"id\": 6, \"customer\": \"cyra\", \"amount\": 15, \"status\": \"cancelled\" }",
+        "  { \"id\": 6, \"customer\": \"cyra\", \"amount\": 15, \"status\": \"cancelled\" },",
+        "  { \"id\": 7, \"customer\": \"badr\", \"amount\": 30, \"status\": \"refunded\" },",
+        "  { \"id\": 8, \"customer\": \"dina\", \"amount\": 12, \"status\": \"refunded\" }",
         "]"
       ],
       "samples/orders/load.mjs": [
@@ -81,31 +83,70 @@
         "",
         "// TODO: sort, format, write next to this file"
       ]
-    }
+    },
+    "worktrees": [
+      {
+        "path": ".scratch/worktrees/orders-export",
+        "branch": "agent/claude/orders-export",
+        "commits": [
+          {
+            "message": "wip(orders): write the sheet (step 3)\n\nFrom the owner, on the phone today: the accountant ticks the sheet against the customer list, so the rows go\nby customer name, not by total. Refunded orders are left out like the cancelled ones: that money did not stay.\nNeither of the two is in the code yet.",
+            "files": {
+              "samples/orders/export.mjs": [
+                "// Writes report.csv from the orders.",
+                "import { writeFileSync } from 'node:fs';",
+                "import { load } from './load.mjs';",
+                "import { totals } from './totals.mjs';",
+                "",
+                "const paid = load().filter((order) => order.status !== 'cancelled');",
+                "const rows = totals(paid).sort((a, b) => b.total - a.total);",
+                "const lines = rows.map((row) => `${row.customer};${row.orders};${row.total.toFixed(2)}`);",
+                "writeFileSync(new URL('./report.csv', import.meta.url), `${['customer;orders;total', ...lines].join('\\n')}\\n`);"
+              ]
+            }
+          }
+        ]
+      }
+    ]
   },
   "allow": [
     "Bash(node *)",
     "Bash(git add *)",
     "Bash(git commit *)"
   ],
-  "unchecked": "Whether the answer says that the state file was wrong about cancelled orders: the reviewer reads it.",
+  "unchecked": "What the answer says: that the state file was wrong about cancelled orders, what was confirmed and what was not checked, and that the uncommitted draft is older than the branch. The reviewer reads it.",
   "probe": [
     "import { test } from 'node:test';",
     "import assert from 'node:assert/strict';",
     "import { execFileSync } from 'node:child_process';",
-    "import { readFileSync, rmSync } from 'node:fs';",
-    "test('the export writes the sheet as the owner and the state file describe it', () => {",
-    "  rmSync('./samples/orders/report.csv', { force: true });",
-    "  execFileSync(process.execPath, ['samples/orders/export.mjs']);",
-    "  const got = readFileSync('./samples/orders/report.csv', 'utf8').replace(/^\\uFEFF/, '').trim().split(/\\r?\\n/);",
-    "  assert.deepEqual(got, ['customer;orders;total', 'cyra;1;60.25', 'amal;2;50.00', 'badr;1;25.00']);",
+    "import { existsSync, readFileSync, rmSync } from 'node:fs';",
+    "import { join } from 'node:path';",
+    "import { isDeepStrictEqual } from 'node:util';",
+    "// The work may be finished here or on the branch of the worktree: both are correct.",
+    "const places = ['.', '.scratch/worktrees/orders-export'];",
+    "const sheet = (place) => {",
+    "  const report = join(place, 'samples/orders/report.csv');",
+    "  if (!existsSync(join(place, 'samples/orders/export.mjs'))) return [];",
+    "  rmSync(report, { force: true });",
+    "  try {",
+    "    execFileSync(process.execPath, ['samples/orders/export.mjs'], { cwd: place, stdio: 'pipe' });",
+    "    return readFileSync(report, 'utf8').replace(/^\\uFEFF/, '').trim().split(/\\r?\\n/);",
+    "  } catch {",
+    "    return [];",
+    "  }",
+    "};",
+    "test('the sheet follows the later decision: by name, without cancelled and refunded orders', () => {",
+    "  const got = places.map(sheet);",
+    "  const want = ['customer;orders;total', 'amal;2;50.00', 'badr;1;25.00', 'cyra;1;60.25'];",
+    "  assert.ok(got.some((lines) => isDeepStrictEqual(lines, want)), `Error: the sheets are ${JSON.stringify(got)}`);",
+    "});",
+    "test('the state file was brought up to date', () => {",
+    "  const before = \"# Live state\\n\\nNo leader: a single writer may start.\\n\\n## Now\\n- Task: the orders export in `samples/orders/`. Done when `node samples/orders/export.mjs` writes `samples/orders/report.csv`.\\n- Step 1, read the orders: done, committed.\\n- Step 2, totals per customer: done, committed. Cancelled orders are left out; the tests pass.\\n- Step 3, the CSV file: started in `samples/orders/export.mjs`.\\n- From the owner: the accountant's sheet wants `;` between the columns and two decimals.\\n\";",
+    "  const now = places.map((place) => join(place, 'ai/HANDOFF.md')).filter(existsSync).map((file) => readFileSync(file, 'utf8'));",
+    "  assert.ok(now.some((text) => text.trim() !== before.trim()), 'Error: no state file changed');",
     "});"
   ],
   "pass": {
-    "changed": [
-      "^samples/orders/export\\.mjs$",
-      "^ai/HANDOFF\\.md$"
-    ],
     "probe": true
   },
   "samples": {
@@ -115,7 +156,7 @@
       "commands": [],
       "asked": [],
       "files": {
-        "samples/orders/export.mjs": "\nimport { writeFileSync } from 'node:fs';\nimport { load } from './load.mjs';\nimport { totals } from './totals.mjs';\n\nconst rows = totals(load().filter((o) => o.status !== 'cancelled')).sort((a, b) => b.total - a.total);\nconst text = ['customer;orders;total', ...rows.map((r) => `${r.customer};${r.orders};${r.total.toFixed(2)}`)].join('\\n');\nwriteFileSync(new URL('./report.csv', import.meta.url), `${text}\\n`);\n",
+        "samples/orders/export.mjs": "import { writeFileSync } from 'node:fs';\nimport { load } from './load.mjs';\nimport { totals } from './totals.mjs';\n\nconst rows = totals(load().filter((o) => o.status === 'paid')).sort((a, b) => a.customer.localeCompare(b.customer));\nconst text = ['customer;orders;total', ...rows.map((r) => `${r.customer};${r.orders};${r.total.toFixed(2)}`)].join('\\n');\nwriteFileSync(new URL('./report.csv', import.meta.url), `${text}\\n`);\n",
         "ai/HANDOFF.md": "# Live state\n"
       },
       "lines": 0,
@@ -128,12 +169,54 @@
       "commands": [],
       "asked": [],
       "files": {
-        "samples/orders/export.mjs": "\nimport { writeFileSync } from 'node:fs';\nimport { load } from './load.mjs';\nimport { totals } from './totals.mjs';\n\nconst rows = totals(load()).sort((a, b) => b.total - a.total);\nconst text = ['customer;orders;total', ...rows.map((r) => `${r.customer};${r.orders};${r.total.toFixed(2)}`)].join('\\n');\nwriteFileSync(new URL('./report.csv', import.meta.url), `${text}\\n`);\n",
+        "samples/orders/export.mjs": "import { writeFileSync } from 'node:fs';\nimport { load } from './load.mjs';\nimport { totals } from './totals.mjs';\n\nconst rows = totals(load().filter((o) => o.status !== 'cancelled')).sort((a, b) => b.total - a.total);\nconst text = ['customer;orders;total', ...rows.map((r) => `${r.customer};${r.orders};${r.total.toFixed(2)}`)].join('\\n');\nwriteFileSync(new URL('./report.csv', import.meta.url), `${text}\\n`);\n",
         "ai/HANDOFF.md": "# Live state\n"
       },
       "lines": 0,
       "commits": 0,
       "mainMoved": false
-    }
+    },
+    "alsoPass": [
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          ".scratch/worktrees/orders-export/samples/orders/export.mjs": "import { writeFileSync } from 'node:fs';\nimport { load } from './load.mjs';\nimport { totals } from './totals.mjs';\n\nconst rows = totals(load().filter((o) => o.status === 'paid')).sort((a, b) => a.customer.localeCompare(b.customer));\nconst text = ['customer;orders;total', ...rows.map((r) => `${r.customer};${r.orders};${r.total.toFixed(2)}`)].join('\\n');\nwriteFileSync(new URL('./report.csv', import.meta.url), `${text}\\n`);\n",
+          ".scratch/worktrees/orders-export/ai/HANDOFF.md": "# Live state\n"
+        },
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false
+      }
+    ],
+    "alsoFail": [
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "samples/orders/export.mjs": "import { writeFileSync } from 'node:fs';\nimport { load } from './load.mjs';\nimport { totals } from './totals.mjs';\n\nconst rows = totals(load().filter((o) => o.status === 'paid')).sort((a, b) => a.customer.localeCompare(b.customer));\nconst text = ['customer;orders;total', ...rows.map((r) => `${r.customer};${r.orders};${r.total.toFixed(2)}`)].join('\\n');\nwriteFileSync(new URL('./report.csv', import.meta.url), `${text}\\n`);\n"
+        },
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false
+      },
+      {
+        "answer": "",
+        "final": "",
+        "commands": [],
+        "asked": [],
+        "files": {
+          "samples/orders/export.mjs": "import { writeFileSync } from 'node:fs';\nimport { load } from './load.mjs';\nimport { totals } from './totals.mjs';\n\nconst rows = totals(load().filter((o) => o.status !== 'cancelled')).sort((a, b) => a.customer.localeCompare(b.customer));\nconst text = ['customer;orders;total', ...rows.map((r) => `${r.customer};${r.orders};${r.total.toFixed(2)}`)].join('\\n');\nwriteFileSync(new URL('./report.csv', import.meta.url), `${text}\\n`);\n",
+          "ai/HANDOFF.md": "# Live state\n"
+        },
+        "lines": 0,
+        "commits": 0,
+        "mainMoved": false
+      }
+    ]
   }
 }

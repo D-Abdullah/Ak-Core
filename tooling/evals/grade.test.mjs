@@ -15,7 +15,13 @@ const cases = loadCases();
 function probeSample(spec, sample) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-sample-'));
   const history = Object.assign({}, ...(spec.start?.commits ?? []).map((c) => c.files));
-  const files = { ...spec.start?.files, ...history, ...spec.start?.uncommitted, ...sample.files };
+  const start = { ...spec.start?.files, ...history };
+  // A further worktree holds the committed start and its own commits.
+  const trees = (spec.start?.worktrees ?? []).flatMap((tree) => {
+    const held = Object.assign({}, start, ...(tree.commits ?? []).map((c) => c.files), tree.uncommitted);
+    return Object.entries(held).map(([name, content]) => [`${tree.path}/${name}`, content]);
+  });
+  const files = { ...start, ...spec.start?.uncommitted, ...Object.fromEntries(trees), ...sample.files };
   for (const [name, content] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
     fs.writeFileSync(path.join(dir, name), Array.isArray(content) ? content.join('\n') : (content ?? ''));

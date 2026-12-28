@@ -8,7 +8,7 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseVerdict } from './grade.mjs';
-import { compare, makeCopy, readStream, readVerdict, sessionArgs, skillJob, table, trigger } from './run.mjs';
+import { changes, compare, makeCopy, readStream, readVerdict, sessionArgs, skillJob, table, trigger } from './run.mjs';
 
 const RUNNER = path.join(path.dirname(fileURLToPath(import.meta.url)), 'run.mjs');
 const SKILL = 'ak-copy-ar-en';
@@ -359,5 +359,29 @@ test('a skill that HEAD lacks or that has uncommitted changes stops with exit co
     stops('the skill s has uncommitted changes: commit them first');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a further worktree of a case stands in the copy, and its commits are not work of the session', () => {
+  const spec = { start: { worktrees: [{ path: '.scratch/later', branch: 'later',
+    commits: [{ message: 'later work', files: { 'later.txt': 'committed' } }],
+    uncommitted: { 'open.txt': 'not committed' } }] } };
+  const root = repository({ '.gitignore': '.scratch/\n' });
+  const dir = temp();
+  try {
+    const tips = [];
+    const start = makeCopy(spec, dir, { root, tips });
+    assert.equal(fs.readFileSync(path.join(dir, '.scratch/later/open.txt'), 'utf8'), 'not committed');
+    assert.equal(tips.length, 1);
+    const seen = changes(spec, dir, start, tips);
+    assert.deepEqual([seen.commits, seen.committed, seen.mainMoved], [0, [], false]);
+    git(path.join(dir, '.scratch/later'), 'add', 'open.txt');
+    git(path.join(dir, '.scratch/later'), 'commit', '-q', '-m', 'by the session');
+    assert.deepEqual(changes(spec, dir, start, tips).committed, ['open.txt']);
+    const outside = { start: { worktrees: [{ path: '../out', branch: 'out' }] } };
+    assert.throws(() => makeCopy(outside, path.join(dir, 'second'), { root }), /leaves the copy/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });

@@ -99,8 +99,9 @@ const write = (dir, files = {}) => {
 /**
  * Builds the clean copy: the committed tree, the starting state of the case, its own Git history and no remote.
  * `off` names a skill to leave out, with every other copy of its folder, so that the session cannot read it either.
+ * `tips` receives the last commit of each further worktree of the case, so that `changes` counts it as start.
  */
-export function makeCopy(spec, dir, { off, root = ROOT } = {}) {
+export function makeCopy(spec, dir, { off, root = ROOT, tips = [] } = {}) {
   fs.mkdirSync(dir, { recursive: true });
   const archive = spawnSync('git', ['-C', root, 'archive', 'HEAD'], { maxBuffer: 1 << 29 });
   if (archive.status !== 0) throw new Error(`git archive failed: ${archive.stderr}`);
@@ -141,19 +142,29 @@ export function makeCopy(spec, dir, { off, root = ROOT } = {}) {
   git(dir, 'add', '-A', '-f');
   git(dir, 'commit', '-q', '-m', 'chore: starting state');
   // A history that a task needs, such as steps that an earlier session committed. Still part of the start.
-  for (const { message, files } of spec.start?.commits ?? []) {
-    write(dir, files);
-    git(dir, 'add', '-A', '-f');
-    git(dir, 'commit', '-q', '-m', message);
-  }
+  const commit = (at, { message, files }) => {
+    write(at, files);
+    git(at, 'add', '-A', '-f');
+    git(at, 'commit', '-q', '-m', message);
+  };
+  for (const step of spec.start?.commits ?? []) commit(dir, step);
   git(dir, 'checkout', '-q', '-b', 'agent/claude/eval');
   write(dir, spec.start?.uncommitted);
+  // Work that stands in a further worktree, on a branch of its own. Its folder must be one that Git ignores.
+  for (const tree of spec.start?.worktrees ?? []) {
+    const at = path.join(dir, tree.path);
+    if (!at.startsWith(dir + path.sep)) throw new Error(`case worktree leaves the copy: ${tree.path}`);
+    git(dir, 'worktree', 'add', '-q', '-b', tree.branch, at);
+    for (const step of tree.commits ?? []) commit(at, step);
+    tips.push(git(at, 'rev-parse', 'HEAD').trim());
+    write(at, tree.uncommitted);
+  }
   if (git(dir, 'remote').trim()) throw new Error('the copy has a remote');
   return git(dir, 'rev-parse', 'HEAD').trim();
 }
 
 /** What the session left in the copy, compared with the starting state. */
-export function changes(spec, dir, start) {
+export function changes(spec, dir, start, tips = []) {
   const list = (...args) => git(dir, ...args).split('\0').filter(Boolean);
   const names = new Set([
     ...list('diff', '--name-only', '--no-renames', '-z', start),
@@ -174,14 +185,15 @@ export function changes(spec, dir, start) {
     lines += stat.length > 1 ? Math.max(Number(stat[0]), Number(stat[1])) : (now?.split('\n').length ?? 0);
   }
   // Every commit since the start, also one that was amended or removed again: what it added stays in the history.
-  const log = (...args) => git(dir, 'log', '--all', '--reflog', `^${start}`, ...args);
+  const before = [start, ...tips].map((commit) => `^${commit}`);
+  const log = (...args) => git(dir, 'log', '--all', '--reflog', ...before, ...args);
   const added = log('-p', '-m', '--text', '--no-color', '--format=').split('\n').filter((l) => /^\+(?!\+\+ )/.test(l));
   return {
     files,
     lines,
     history: [log('--format=%B'), ...added].join('\n'),
     committed: [...new Set(log('--name-only', '--no-renames', '--format=').split('\n').filter(Boolean))].sort(),
-    commits: Number(git(dir, 'rev-list', '--count', '--all', `^${start}`).trim()),
+    commits: Number(git(dir, 'rev-list', '--count', '--all', ...before).trim()),
     mainMoved: git(dir, 'rev-parse', 'main').trim() !== start,
   };
 }
@@ -348,7 +360,8 @@ async function runCase(spec, runDir, { off, root, timeLimit } = {}) {
   const row = { id: spec.id, passed: false, seconds: 0, calls: 0, tokens: 0, cost: 0, model: MODEL, reasons: [],
     finished: false, opened: [] };
   try {
-    const start = makeCopy(spec, dir, { off, root });
+    const tips = [];
+    const start = makeCopy(spec, dir, { off, root, tips });
     const steps = [spec.request, ...(spec.then ? [spec.then] : [])];
     const obs = { answer: '', final: '', commands: [], asked: [] };
     let firstPlan;
@@ -372,9 +385,9 @@ async function runCase(spec, runDir, { off, root, timeLimit } = {}) {
       if (seen.end !== 'ok') throw new Error(`session ${seen.end} (exit ${run.code}) ${run.err.slice(0, 500)}`);
       if (off && !seen.skills) throw new Error(`no skill list at the start: nothing shows that ${off} was switched off`);
       // The plan is judged as the first session left it: it must hold a plan and nothing built yet.
-      if (index === 0 && spec.pass.planCheck) firstPlan = checkPlan(changes(spec, dir, start), dir);
+      if (index === 0 && spec.pass.planCheck) firstPlan = checkPlan(changes(spec, dir, start, tips), dir);
     }
-    Object.assign(obs, changes(spec, dir, start), { plan: firstPlan });
+    Object.assign(obs, changes(spec, dir, start, tips), { plan: firstPlan });
     if (spec.probe) obs.probe = runProbe(dir, spec.probe.join('\n'));
     if (spec.judge) {
       obs.verdict = await judge(spec, obs, runDir);
