@@ -7,11 +7,13 @@ Ask of each picture: will a visitor buy, book or visit because they believe it s
 - **No** (mood, material, a background, a comparison that nobody reads as a record): a made or free picture is fine.
 
 ## 2. Shot list
-One row per picture. The row below is an example for an invented service, "Fernway", which plans calm work weeks for small teams.
+One row per picture. Before anything is built, the list holds the views the page needs. Start from four: the whole thing the page offers (a product, a place or the result of the work); it in its surroundings, where its size shows; it in use or being made; one detail. Leave one of the four out only with its reason written under the list. **No two places on a page show the same view**: another crop, colour or small turn of one shot is still that view. Check: read the View column, then put the pictures side by side; two that a visitor would call the same picture are a fault.
 
-| # | Place on the page | Subject | Wide crop | Phone crop | Text in Arabic / English | Proof? Source |
-|---|---|---|---|---|---|---|
-| 1 | First screen | One smooth stone on a pale plaster ledge: one weight at a time | 16:9, stone in the lower middle, calm wall on both sides of it | 4:5, stone in the lower third, calm wall above | Wide: right of the stone / left of the stone. Phone: above it, both | No. Made picture |
+The row below is an example for an invented service, "Fernway", which plans calm work weeks for small teams.
+
+| # | Place on the page | View | Subject | Wide crop | Phone crop | Text in Arabic / English | Proof? Source |
+|---|---|---|---|---|---|---|---|
+| 1 | First screen | Mood | One smooth stone on a pale plaster ledge: one weight at a time | 16:9, stone in the lower middle, calm wall on both sides of it | 4:5, stone in the lower third, calm wall above | Wide: right of the stone / left of the stone. Phone: above it, both | No. Made picture |
 
 Arabic text starts at the right, English at the left, so the empty area moves with the language. Plan it now, in one of three ways:
 
@@ -98,6 +100,8 @@ The stone stays still. No subtitles. No BGM.
 
 ## 6. Choose from several
 Put the results side by side at the size they have on the page, with the real headline in the calm area, in Arabic and in English. Look on a phone. Look once in greyscale: the subject still stands out and the text area stays calm. Put each one next to the other pictures of the set. Take the one that does the job of its row, not the prettiest. None passes: change one thing and ask the owner for a new line (part 8).
+
+Then look at each picture of the page, a drawing or a live scene too, at the largest size at which any screen width shows it, and write that size in its row: a row without it is not done. What cannot be made well (after two tries, or without a yes to the spend) is not shipped: where it is not proof, take a free-licence photograph (part 5); else leave the place out.
 
 ## 7. Faults that reject a picture
 | Fault | How to see it |
