@@ -221,7 +221,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` exits 0.",
       "done": "trigger checks pass and the group review has no blocker.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T11",
@@ -328,7 +328,7 @@
       "effort": "M",
       "check": "`node tooling/skills/check-all.mjs` exits 0; the task cases of `ak-devops` and `ak-recovery` pass.",
       "done": "the group review has no blocker.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T16",
@@ -531,7 +531,7 @@
       "effort": "H",
       "check": "`pnpm verify` in a fresh skeleton passes; the new test reads the row of another tenant with the application role and gets nothing.",
       "done": "both reviewers have no blocker.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T24",
