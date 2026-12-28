@@ -1386,7 +1386,7 @@
       "effort": "M",
       "check": "Your record: iOS and Android, one form, one dialog, one grid",
       "done": "You decide",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T5.6",
@@ -1417,7 +1417,7 @@
       "effort": "H",
       "check": "`fill.sh` on the commit, full gate, negative and behaviour tests",
       "done": "Reviewed, pushed; the owner knows its id. Nothing says that 2.0.0 waits",
-      "status": "running"
+      "status": "joined"
     }
   ]
 }

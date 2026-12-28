@@ -6,7 +6,7 @@
 | Title | `tooling/session/` and the active `plan.mjs` join the list of protected paths, here and in every project copy |
 | Date | 2026-12-27 |
 | Author | Claude Code (agent) |
-| Status | Approved by the owner on 2026-12-27 (PD-182); waits as an owner patch: `CR-050-owner.patch` |
+| Status | Approved by the owner on 2026-12-27 (PD-182); the owner applied `CR-050-owner.patch` (`2efd5734`) |
 | Class | agent-guard |
 | Sources | PD-182 in `ai/DECISIONS.md` |
 | Impacted IDs | none; `.claude/hooks/protected-paths.conf`, its copy in `tooling/copy/edition/files/`, and two test files |

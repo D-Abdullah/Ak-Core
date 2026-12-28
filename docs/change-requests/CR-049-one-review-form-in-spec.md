@@ -6,7 +6,7 @@
 | Title | The specification names the review pack instead of the old modes, command and schema; Part 3.2 drops `agent-kit/` |
 | Date | 2026-12-26 |
 | Author | Claude Code (agent) |
-| Status | Approved by the owner on 2026-12-26 (PD-178); diff applied; the hook test waits as an owner patch |
+| Status | Approved by the owner on 2026-12-26 (PD-178); diff applied; the owner applied the patch for the hook test (`a24a2c8e`) |
 | Class | spec-text |
 | Sources | CR-047 (applied by plan task T4.25); CR-048 |
 | Impacted IDs | `AK-CORE.md` 3.2, 12.5, 23.1, 23.3, 25.1, Appendix A; TRD 7.3 and schema table; Master Prompt (introduction, MP-ORCH, P06, the module build prompt, P27, P29); plan T0.2, T3.6 |

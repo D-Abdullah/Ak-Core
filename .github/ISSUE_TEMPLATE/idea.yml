@@ -1,0 +1,27 @@
+name: Idea
+description: Suggest a change or an addition.
+title: "Idea: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: Who meets it, and when.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true
+  - type: textarea
+    id: other
+    attributes:
+      label: Other ways you considered
+  - type: checkboxes
+    id: work
+    attributes:
+      label: Work
+      options:
+        - label: I would like to make the change myself

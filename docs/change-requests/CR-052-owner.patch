@@ -1,0 +1,13 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index b9d8a127..593e0047 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -6,7 +6,7 @@
+ 
+ AK-Core is a governed foundation template. It combines a template repository, an enforced engineering workflow, a reusable kernel of 30 modules for backend, web and mobile, and an AI agent and tool ecosystem. Every future product starts from it. It must stay **project-agnostic and market-neutral**: no client names, client data or client-specific rules, ever.
+ 
+-Current state: the specification is written, and AK Default 2.0 is being built (`ai/waves/ak-default-2.0-plan.md`, CR-046). After it, the first project starts from one private copy and AK-Core is parked. Phase B and the stages AK0–AK9 in `docs/spec/AK-Core-Master-Implementation-Plan.md` are `PLANNED` and wait for the owner. Resume from `ai/HANDOFF.md`; `ai/prep/` is history. Until the 2.0 branch is merged, the plan, `ai/HANDOFF.md`, `docs/STRUCTURE.md`, CR-046, `check-language.mjs` and the ignore rule for `.scratch/` are only on `agent/claude/ak-default-2.0`: work there, not on `main`.
++Current state: the specification is written, and AK Default 2.0 is released (`ai/waves/ak-default-2.0-plan.md`, CR-046). After it, the first project starts from one private copy and AK-Core is parked. Phase B and the stages AK0–AK9 in `docs/spec/AK-Core-Master-Implementation-Plan.md` are `PLANNED` and wait for the owner. Resume from `ai/HANDOFF.md`; `ai/prep/` is history.
+ 
+ ## Sources of truth (read the relevant sections, never everything at once)
+ 

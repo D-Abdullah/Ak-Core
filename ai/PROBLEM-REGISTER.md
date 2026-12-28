@@ -4,6 +4,9 @@ Date: 2026-12-18. Author: agent (Claude Code subagent), read-only pass over the 
 Nothing in this file is APPROVED; only the owner approves. Every row cites its source; where a status could not be
 established from the sources it is marked UNVERIFIED.
 
+**Open points are listed in [BACKLOG.md](BACKLOG.md).** This file is the history of findings. A status here is the state
+when its row was last written; a row that the backlog does not cite was not checked again for the release of 2.0.0.
+
 ## 1. Header and scope
 
 **Scope.** Every failed item, problem, failed or interrupted review, residual risk and improvement need recorded during

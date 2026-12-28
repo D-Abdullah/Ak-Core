@@ -20,7 +20,7 @@ Nothing here is deleted without a yes. Nothing waits for it either.
 | # | What | Size | Recommendation |
 |---|---|---|---|
 | 7 | `ai/prep/evidence/`: test output of the finished pre-stage | 1,382 of the 1,593 files in `ai/prep/` | Keep here. The project copy does not take it |
-| 8 | One-time scripts that already ran: `tooling/validators/restructure-prep04.sh`, `ai/prep/rollback.sh` | 2 files | Delete after 2.0.0 |
+| 8 | One-time scripts that already ran: `tooling/validators/restructure-prep04.sh`, `ai/prep/rollback.sh` | 2 files | Deleted 2026-12-28, after 2.0.0 |
 
 ## Looked at and left alone
 
