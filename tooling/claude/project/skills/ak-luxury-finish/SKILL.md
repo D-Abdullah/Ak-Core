@@ -67,7 +67,7 @@ With reduced motion nothing travels and nothing is missing; short fades of colou
 
 ## 7. The Arabic page is an original
 
-Look at it as if there were no English page. The title is written for Arabic (skill `ak-copy-ar-en`), and its stress is weight or colour, never slant, letter spacing or capitals. No dot or mark is cut, also with the text at 200 %. Arrows, progress and drawers turn; logos, photographs, phone numbers and clocks do not.
+Look at it as if there were no English page. The title is written for Arabic (skill `ak-copy-ar-en`), and its stress is weight or colour, never slant, letter spacing or capitals. No dot or mark is cut, also with the text at 200 %. Arrows, progress and drawers turn; logos, photographs, phone numbers and clocks do not (a second picture file that was planned mirrored is fine).
 
 ## 8. Measure again, then let someone else look
 
