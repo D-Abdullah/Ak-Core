@@ -26,9 +26,13 @@ it('lists pings with exactly the fields of the contract', async () => {
   const url = `${system.apiUrl}/api/v1/pings`;
   const sent = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"label":"a"}' });
   expect(sent.status).toBe(201);
-  const body = (await (await fetch(url)).json()) as { items: object[] };
+  const listed = await fetch(url);
+  expect(listed.status).toBe(200);
+  const body = (await listed.json()) as { items: object[] };
   pingListSchema.parse(body);
-  // An empty list would prove nothing, and parse() alone drops a field that should never have left the server.
+  // An empty list would prove nothing, and parse() alone drops a field that should never have left the server,
+  // beside the items as well as inside one.
+  expect(Object.keys(body).sort()).toEqual(Object.keys(pingListSchema.shape).sort());
   expect(body.items).toHaveLength(1);
   expect(Object.keys(body.items[0]!).sort()).toEqual(Object.keys(pingSchema.shape).sort());
 });
@@ -47,7 +51,7 @@ During a release both run at once, and events that wait in the outbox or the que
 | A new field in an answer (`z.object`) | Drops it | Safe |
 | A new value in an enum of an answer (`status`) | Refuses the whole answer | Ship the readers first |
 | A new field in a request or an event (`z.strictObject`) | Refuses it | Ship the reader first |
-| A new required field in an event | The new worker refuses the waiting events | Make it optional until the queue is empty |
+| A new required field in an event | The new worker refuses the old events | Keep it optional until no old producer runs and the outbox, the queue and delayed or retried deliveries hold no old event |
 
 Pin each row that matters with a test that names an old payload written out as text, not built with today's schema:
 

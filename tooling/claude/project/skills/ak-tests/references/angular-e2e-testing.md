@@ -4,10 +4,10 @@ What is different because the page is Angular, rendered once in the build, Arabi
 
 ## Wait until the application runs
 
-The HTML is on screen before the application is alive, and there is no Angular hook for a test (no zone, no `whenStable` from outside). **Text typed before the scripts have run is thrown away:** with the scripts held back, a filled field was empty again after the start. So wait for something that only the running application shows. In the sample that is the list or its empty text, because the build renders no data:
+The HTML is on screen before the application is alive, and there is no Angular hook for a test (no zone, no `whenStable` from outside). **Text typed before the scripts have run is thrown away:** with the scripts held back, a filled field was empty again after the start. So wait for something that only the running application shows. In the sample that is the list or its empty text, because the build renders no data. Its "Loading…" line **is** in the built page, so "anything in the list area" is not enough:
 
 ```js
-const running = (page) => page.locator('section [aria-live] > *').first().waitFor();
+const running = (page) => page.locator('section [aria-live] > :is(ul, .ak-empty)').waitFor();
 ```
 
 A new page needs its own such sign. Without it a test is green on a fast machine and fails on a slow one.
@@ -44,7 +44,7 @@ async function visit(t, options) {
 }
 
 /** The build renders no data, so a list or its empty text means that the application is running. */
-const running = (page) => page.locator('section [aria-live] > *').first().waitFor();
+const running = (page) => page.locator('section [aria-live] > :is(ul, .ak-empty)').waitFor();
 
 test('the built page is Arabic and right to left before any script runs', async (t) => {
   const page = await visit(t, { javaScriptEnabled: false });

@@ -18,12 +18,14 @@ The second line needs no Git in the image. Give several files with commas. It fo
 | Entity or migration | the same, and `node tooling/patterns/migration-guard.mjs` |
 | `libs/kernel/backend/platform` | The whole suite: every module stands on it |
 | Jobs, outbox, retry | the whole suite and `bash scripts/app/outage-test.sh` |
-| `apps/web` | `pnpm typecheck`, `docker compose up --build --wait`, flow test |
-| `design/ak-default/exports/` | `docker compose up --build --wait`, flow test, the pictures if the project keeps them |
+| `apps/web` | `pnpm typecheck`, `docker compose up --build --wait`, flow test, and the accessibility test |
+| `design/ak-default/exports/` | `docker compose up --build --wait`, flow test, the accessibility test, the pictures if the project keeps them |
 | `infra/`, `compose.yaml`, `.dockerignore` | `docker compose up --build --wait`, flow test |
 | `tooling/eslint/`, `scripts/app/border-test.mjs` | `pnpm lint`, `node scripts/app/border-test.mjs` |
 | `package.json`, `pnpm-lock.yaml`, `tsconfig*.json`, `vitest.config.mjs` | Everything: `docker compose run --rm --build tools`, flow test |
 | Documents only | The checks named in `AGENTS.md` |
+
+**The accessibility test** is there when the project has `scripts/app/access.test.mjs`. Its command is in `ak-accessibility`, "The check that runs"; the flow test does not start it unless the project added it to the `page-test` stage.
 
 Each `vitest run`, `pnpm` and `node` above stands behind `docker compose run --rm --build tools`. A test that was named must also have run: read the count.
 
