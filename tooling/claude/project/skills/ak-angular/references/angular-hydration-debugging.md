@@ -51,4 +51,4 @@ For a fault without a known cause open the skill `ak-debug`.
 Also `hydrate on interaction`, `idle`, `hover`, `timer(...)`, `hydrate when condition()` and `hydrate never`. The placeholder shows when the part is not in the first HTML. Whether it is worth it: skill `ak-web-performance`.
 
 ---
-Sources, Angular 22.3.4, read on 2026-12-28: <https://angular.dev/guide/hydration>, <https://angular.dev/guide/incremental-hydration>, <https://angular.dev/guide/ssr>. `hydrate on viewport` was tried in a browser; Made on purpose and looked at in both builds: a table without `<tbody>` (NG0500), `window` in `ngOnInit`, `localStorage` in an `effect`, and a click, input and keys before the start. The other rows come from the guides.
+Sources, Angular 22.3.4, read on 2026-12-28: <https://angular.dev/guide/hydration>, <https://angular.dev/guide/incremental-hydration>, <https://angular.dev/guide/ssr>. `hydrate on viewport` was tried in a browser. Made on purpose and looked at in both builds: a table without `<tbody>` (NG0500), `window` in `ngOnInit`, `localStorage` in an `effect`, and a click, input and keys before the start. The other rows come from the guides.

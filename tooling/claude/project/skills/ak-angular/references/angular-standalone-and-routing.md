@@ -44,6 +44,8 @@ export class RequestPage {
 }
 ```
 
+**This reaches every `input` and `model` of a routed page:** one that the address does not name becomes `undefined`, its start value too. So the own state of the page, such as the picked tab, is a `signal`, not a `model`.
+
 What a person wants to keep after a reload or send as a link (filter, tab, page number) is a query value: `router.navigate([], { queryParams: { status }, queryParamsHandling: 'merge' })`. A value from the address is untrusted: check it before use.
 
 ## Links and guards
@@ -59,7 +61,7 @@ export const needsSession: CanActivateFn = (_route, state) =>
 
 - A guard returns the address to go to; do not call `navigate` and return false.
 - **An address with a guard needs `RenderMode.Client`**, or the build runs the guard: `angular-ssr-hybrid-rendering.md`.
-- `next` comes from the address, so anyone can write it. Looking at how it begins is not enough: a browser reads `/\evil.example` as another site. Compare the origin, then go there with the router only, `router.navigateByUrl(innerPath(next))`:
+- `next` comes from the address, so anyone can write it. Looking at how it begins is not enough: a browser reads `/\evil.example` as another site. Compare the origin, then go there with the router only, `router.navigateByUrl(innerPath(next))`. For a path of this site that no route matches, it rejects with NG04002: catch that and go to `/`, or the person stays on the sign-in page without a word:
 
 ```ts
 /** The value as a path of this site, or the home page when it leads anywhere else. */
