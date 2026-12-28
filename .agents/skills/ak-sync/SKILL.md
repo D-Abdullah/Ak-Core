@@ -33,7 +33,7 @@ Update pages of the checkout: `git -C /path/to/AK-Core ls-files "*UPDATE-*.md"`.
 
 ## 3. Write, after a yes
 
-Ask: "Apply <tag> to this project: <n> files, <m> conflicts?" Wait for a yes. Checkout or project changed since the report: show again. Run `git status --porcelain` once more, it must be empty: the script refuses only for files that it would write, and goes on in silence with an uncommitted file that is in conflict. Then the same command with `--apply`, its whole output kept in a file under `.scratch/_tmp/`.
+Ask: "Apply <tag> to this project: <n> files, <m> conflicts?" Wait for a yes. Checkout or project changed since the report: show again. Run `git status --porcelain` once more, it must be empty: the script stops only while a merge is unfinished or a file that the update has to do with is not committed, ignored, or hidden from Git with changes, and names each one; other uncommitted work it lists and goes on, and then nobody can tell the two apart for sure. Then the same command with `--apply`, its whole output kept in a file under `.scratch/_tmp/`.
 
 - Conflicting files stay as they are. Join each by hand, keeping the project's work, show it, commit; then `--apply --settled <file>` for a file that is really done, never to silence it.
 - A protected file that both sides changed is in no owner block: write the joined text as a patch under `.scratch/_tmp/` for the owner to apply, and settle it after that. `SHA256SUMS` and `sync-state.json` are never joined by hand: once the other files are joined, `node tooling/skills/sync.mjs` writes the second, and `bash tooling/validators/ds-checksums.sh` (after `git add` of those files) the first.
