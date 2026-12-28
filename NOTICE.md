@@ -123,7 +123,7 @@ source. The rights in those words stay with their authors.
 | What | Where | Licence | Source | Release |
 |---|---|---|---|---|
 | Subjects and parts of the rules of the skill `angular-developer`, rewritten for this repository. Copyright (c) 2010-2026 Google LLC | `tooling/claude/project/skills/ak-angular/` and its copies in `.claude/skills/` and `.agents/skills/` | MIT, [text](tooling/claude/project/skills/ak-angular/LICENSE-angular.txt) | [github.com/angular/skills, d7fa647](https://github.com/angular/skills/tree/d7fa647197e2f4dc35cb66db4d1b0c2d86be13a5), made from angular/angular at 70ea353 | repository |
-| Parts of the rules of the skills in `web-quality-skills`, rewritten for this repository. Copyright (c) 2026 Addy Osmani | `tooling/claude/project/skills/ak-web-performance/` and `tooling/claude/project/skills/ak-seo/` and their copies in `.claude/skills/` and `.agents/skills/` | MIT, [text](tooling/claude/project/skills/ak-seo/LICENSE-web-quality-skills.txt) | [github.com/addyosmani/web-quality-skills, afa8da9](https://github.com/addyosmani/web-quality-skills/tree/afa8da9) | repository |
+| Parts of the rules of the skills in `web-quality-skills`, rewritten for this repository. Copyright (c) 2026 Addy Osmani | `tooling/claude/project/skills/ak-web-performance/`, `tooling/claude/project/skills/ak-seo/` and `tooling/claude/project/skills/ak-accessibility/` and their copies in `.claude/skills/` and `.agents/skills/` | MIT, [text](tooling/claude/project/skills/ak-seo/LICENSE-web-quality-skills.txt) | [github.com/addyosmani/web-quality-skills, afa8da9](https://github.com/addyosmani/web-quality-skills/tree/afa8da9) | repository |
 
 ## Not from others
 
