@@ -529,7 +529,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker.
 
 ### T36 Correct the old texts
-- status: running
+- status: done
 - needs: T1
 - by: agent, sonnet low
 - files: `STATUS.md`, `ai/DECISION-INDEX.md`, `docs/spec/README.md`, `README.md` download part

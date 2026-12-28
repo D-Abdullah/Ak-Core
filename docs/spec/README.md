@@ -27,7 +27,7 @@ Precedence when documents disagree: `AK-CORE.md` Part 0.2. Conflicts are recorde
 |---|---|
 | Specification version | `2.0.0` (3 December 2026) |
 | Implementation | `PLANNED`: no kernel code exists. Current state: [STATUS.md](../../STATUS.md) |
-| Target | AK-Core `1.0.0` in about 24 weeks (range 22 to 26); R1 at week 9, R2 at week 14 |
+| Target | AK-Core `1.0.0`; R1 at week 9, R2 at week 14 |
 
 Documentation being complete does not mean implementation is complete. Each capability stays `PLANNED` until stored evidence shows it is `IMPLEMENTED` or `VERIFIED` (`AK-CORE.md` Part 0).
 
