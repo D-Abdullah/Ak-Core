@@ -354,7 +354,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: one fresh review has no blocker or major finding open.
 
 ### T21 Inspect every free tool of the catalog
-- status: planned
+- status: running
 - needs: T1
 - by: three readers, sonnet low, who return their rows; a fourth agent, sonnet low, alone writes the file
 - files: `docs/spec/tool-inspection-2026-12.md` (new)
@@ -376,7 +376,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: each of the twelve is pinned or refused with a reason.
 
 ### T23 Sample application: a real wall between tenants
-- status: planned
+- status: running
 - needs: T1
 - by: agent, strongest model, high; two separate reviewers
 - files: `tooling/copy/skeleton/infra/`, `tooling/copy/skeleton/apps/`, `tooling/copy/skeleton/tooling/eslint/`, `tooling/copy/skeleton/scripts/app/`, `tooling/copy/skeleton/libs/kernel/backend/platform/`, `tooling/copy/skeleton/libs/domain/ping/` (the connection and the migrations stand there)

@@ -475,7 +475,7 @@
       "effort": "L",
       "check": "`node tooling/validators/check-references.mjs` exits 0; the table has one row for each of the 136 tools.",
       "done": "every row has a status word from catalog 1.2 and a reason.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T22",
@@ -526,7 +526,7 @@
       "effort": "H",
       "check": "`pnpm verify` in a fresh skeleton passes; the new test reads the row of another tenant with the application role and gets nothing.",
       "done": "both reviewers have no blocker.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T24",
