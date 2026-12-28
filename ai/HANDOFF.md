@@ -7,8 +7,9 @@ The one state file of the agents: what is true now, ten lines at most per batch.
 ## Now: AK-Core 2.1.0 is being built (2026-12-28)
 
 - **Goal:** anyone can copy AK-Core and start a real project with 46 strong skills, checked tools and no missing setup. Two releases at the end: AK-Core 2.1.0 and the design system 2.0.1. Branch: `agent/claude/ak-core-2.1`, from `main` at `f7c8a270`; one draft pull request, not opened yet.
-- **T1 is written:** plan, graph, PD-198 to PD-208, CR-053. Its diff for the catalog is applied by T38, not before.
-- **Next:** see what is ready with `node tooling/waves/check-graph.mjs ai/waves/ak-core-2.1.json --ready`. First T2, T3, T4 (phase 1) and one task of phase 6, at most 4 writers. Briefs: `.scratch/_tmp/waves/<id>.md`; worktrees: `.claude/worktrees/<id>`; method: skill `ak-run-waves`.
+- **Joined:** T1 (plan, graph, PD-198 to PD-208, CR-053; its diff for the catalog is applied by T38, not before).
+- **Running since 2026-12-28:** T2, T3, T4, T27, each in `.claude/worktrees/ak21-<id>` on `agent/claude/ak-core-2.1-<id>`. If their session has ended, read the commits and `git status` there first, then join, or restart with the same brief.
+- **Next when a place is free:** T21, T23, T24, T25, T28, T29, T35, T36, at most 4 writers. Briefs: `.scratch/_tmp/waves/<id>.md`, made by `make-briefs.py` there; `status.py` there sets a status in the plan and the graph together. Method: skill `ak-run-waves`.
 - **The graph field `wave` stops at 5:** 1 to 5 are the phases of the plan, 5 also holds T37 to T40, and 0 is the work beside them (T21 to T36).
 - **Only the leader** runs `sync.mjs` and writes `.claude/skills/`, `.agents/skills/` and `tooling/copy/manifest.json`, once per join.
 - **The command guard refuses two harmless forms:** `git switch -c` (use `git branch`, then `git switch`) and a regular expression with a dot, a star and a question mark before a bracket, which it takes for a dot-env file. Write such a script with the file tool.
