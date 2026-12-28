@@ -721,7 +721,7 @@
       "effort": "M",
       "check": "`node --test tooling/copy/` passes; `node tooling/copy/make-copy.mjs <folder>` then `node tooling/copy/check-copy.mjs <folder>` exit 0.",
       "done": "a reader without knowledge of AK-Core names the first step from the guide alone.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T32",
