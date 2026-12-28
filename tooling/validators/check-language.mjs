@@ -2,6 +2,7 @@
 // AK-Core language check (no dependencies; Node >= 22). The repository is English: Arabic letters are allowed only as
 // product content of the design system, in samples and test data, and in history that exists already.
 // Usage: node tooling/validators/check-language.mjs [--base <ref>]      default base: origin/main
+//        node tooling/validators/check-language.mjs --all                  no base: see "Without a base"
 //        node tooling/validators/check-language.mjs --text <file>...    whole files, no allow list: the title and body
 //                                                                       of a pull request, or release notes
 // Checks, since the merge base with the base:
@@ -9,6 +10,11 @@
 //      held already is not a fault. A file in check-language.allow.json may hold Arabic;
 //   2. in an allowed code file, every added comment: it fails when it has more Arabic than Latin letters on its line;
 //   3. the name of every new or renamed file, every commit message in <base>..HEAD, and the branch name. No allow list.
+// Without a base (--all, or no --base in a repository that has no remote and no origin/main): every tracked and
+// untracked file, the staged content, HEAD and every commit message of HEAD. An old line then counts like a new one.
+// Not looked at: other branches, and the content of files in older commits. The output says so (NO BASE).
+// A history that is not complete is exit 2: a shallow clone without a base, or with a base whose way to HEAD is cut; and
+// a HEAD that cannot be read, unless it is a new branch in a repository that holds no commit at all.
 // Limits: UTF-8 only. Binary files are checked by name only, and so are files whose name says that they hold a secret.
 // Not found: Arabic as HTML entities, and Arabic that one commit adds and a later commit of the same branch removes.
 // Exit codes: 0 = clean; 1 = findings; 2 = usage error, unknown base, or nothing to check.
@@ -86,7 +92,8 @@ const checkText = (files) => {
   return { findings, summary: { textFilesChecked: files.length } };
 };
 
-const checkBranch = (base) => {
+// `base` null means no base on request. With `optional`, a missing base is none when there is no remote to give it.
+const checkBranch = (base, optional) => {
   // Inherited GIT_* variables (GIT_DIR, GIT_INDEX_FILE) could point git at another repository.
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
   let root = process.cwd();
@@ -98,12 +105,46 @@ const checkBranch = (base) => {
   };
   const list = (...a) => git(a).toString('utf8').split('\0').filter(Boolean);
   root = git(['rev-parse', '--show-toplevel']).toString('utf8').replace(/\n$/, '');
-  const ref = run(['rev-parse', '--verify', '--quiet', '--end-of-options', `${base}^{commit}`]);
-  if (ref.status !== 0) fail(`the base ${clean(base)} does not exist; fetch it or give another one with --base`);
-  const baseId = ref.stdout.toString().trim();
-  const mb = run(['merge-base', baseId, 'HEAD']);
-  if (mb.status !== 0) fail(`no merge base of ${clean(base)} and HEAD; the history is incomplete or unrelated`);
-  const from = mb.stdout.toString().trim();
+  // Status 1 is the "no" of these commands; anything else is a failure of Git, which ends the check.
+  const ask = (a) => {
+    const r = run(a);
+    if (r.status !== 0 && r.status !== 1) fail(`git ${a[0]} failed`);
+    return r;
+  };
+  // "No commit yet" has to be proven: HEAD names a branch that is not there, and no commit object exists.
+  const readHead = () => {
+    if (run(['rev-parse', '--verify', '--quiet', 'HEAD^{commit}']).status === 0) return true;
+    const name = run(['symbolic-ref', '--quiet', 'HEAD']);
+    const unborn = name.status === 0 && ask(['show-ref', '--verify', '--quiet', name.stdout.toString('utf8').trim()]).status === 1
+      && !/ commit /.test(git(['cat-file', '--batch-check', '--batch-all-objects']).toString('latin1'));
+    return unborn ? false : fail('HEAD cannot be read: the repository is damaged, or this branch has no commit although others have');
+  };
+  const head = readHead();
+  // The commits where a shallow clone was cut: their parents are not here.
+  const cuts = git(['rev-parse', '--is-shallow-repository']).toString('utf8').trim() === 'true'
+    ? new Set(linesOf(fs.readFileSync(path.resolve(root, git(['rev-parse', '--git-path', 'shallow']).toString('utf8').trim()), 'utf8')).filter(Boolean))
+    : null;
+  let baseId = null;
+  let from;
+  let noBase = base === null ? '--all' : null;
+  if (!noBase) {
+    const ref = ask(['rev-parse', '--verify', '--quiet', '--end-of-options', `${base}^{commit}`]);
+    if (ref.status === 0) baseId = ref.stdout.toString().trim();
+    else if (optional && !git(['remote']).toString('utf8').trim()) noBase = `this repository has no remote and no ${base}`;
+    else fail(`the base ${clean(base)} does not exist; fetch it or give another one with --base`);
+  }
+  if (baseId) {
+    const mb = run(['merge-base', baseId, 'HEAD']);
+    if (mb.status !== 0) fail(`no merge base of ${clean(base)} and HEAD; the history is incomplete or unrelated`);
+    from = mb.stdout.toString().trim();
+    if (cuts && git(['rev-list', `${baseId}..HEAD`]).toString('utf8').split('\n').some((id) => cuts.has(id))) {
+      fail(`the clone is shallow and the history between ${clean(base)} and HEAD is cut; fetch it all (git fetch --unshallow)`);
+    }
+  } else {
+    if (cuts) fail('the clone is shallow, so its history is not complete; fetch it all (git fetch --unshallow) and run again');
+    // The empty tree: against it, everything is new.
+    from = git(['hash-object', '-t', 'tree', '--stdin'], '').toString().trim();
+  }
   const isAllowed = readAllowList(root);
 
   // What changed: one list for each place that holds content. A rename keeps the old lines as old.
@@ -121,7 +162,7 @@ const checkBranch = (base) => {
     ...raw('diff-index', '', from),
     ...list('ls-files', '-o', '--exclude-standard', '-z').map((rel) => ({ label: '', rel, oldRel: rel, oldId: null, id: null, isNew: true })),
     ...raw('diff-index', 'staged ', '--cached', from),
-    ...raw('diff-tree', 'committed ', from, 'HEAD'),
+    ...(head ? raw('diff-tree', 'committed ', from, 'HEAD') : []),
   ].filter((c) => !c.label || !/^0+$/.test(c.id));
 
   const blobs = new Map();
@@ -177,24 +218,27 @@ const checkBranch = (base) => {
     for (const k of here) reported.add(k);
   }
 
-  const log = git(['log', '-z', '--format=%H%n%B', `${baseId}..HEAD`]).toString('utf8').split('\0').filter(Boolean);
+  const log = head ? git(['log', '-z', '--format=%H%n%B', baseId ? `${baseId}..HEAD` : 'HEAD']).toString('utf8').split('\0').filter(Boolean) : [];
   for (const entry of log) {
     const [hash, ...message] = linesOf(entry);
     for (const l of message) if (hasArabic(l)) findings.push(`ARABIC-COMMIT ${hash.slice(0, 10)} ${excerpt(l)}`);
   }
-  const branch = run(['symbolic-ref', '--quiet', '--short', 'HEAD']).stdout.toString('utf8').trim();
+  const branch = ask(['symbolic-ref', '--quiet', '--short', 'HEAD']).stdout.toString('utf8').trim();
   if (hasArabic(branch)) findings.push(`ARABIC-BRANCH ${excerpt(branch)}`);
   const nothing = !files.size && !log.length;
-  return { findings, nothing, summary: { filesChecked: files.size, filesByNameOnly: notRead.size, commitsChecked: log.length, branchChecked: Boolean(branch) } };
+  const note = noBase && `NO BASE: ${noBase}, so nothing says which lines are new. Every file${head ? ' and every commit of HEAD' : ''} was checked; an old line counts too.${head ? '' : ' There is no commit yet, so no commit message was checked.'} Not looked at: other branches, and the content of files in older commits.`;
+  return { findings, nothing, note, summary: { filesChecked: files.size, filesByNameOnly: notRead.size, commitsChecked: log.length, branchChecked: Boolean(branch) } };
 };
 
 const main = () => {
   const args = process.argv.slice(2);
   let result;
   if (args[0] === '--text') result = checkText(args.slice(1));
-  else if (!args.length) result = checkBranch('origin/main');
+  else if (!args.length) result = checkBranch('origin/main', true);
+  else if (args.length === 1 && args[0] === '--all') result = checkBranch(null);
   else if (args.length === 2 && args[0] === '--base' && args[1] && !args[1].startsWith('-')) result = checkBranch(args[1]);
-  else fail('unknown or incomplete argument; usage: check-language.mjs [--base <ref>] | --text <file>...');
+  else fail('unknown or incomplete argument; usage: check-language.mjs [--base <ref> | --all] | --text <file>...');
+  if (result.note) console.log(result.note);
   for (const f of result.findings) console.log(f);
   if (result.nothing) console.log('NOTHING CHECKED: no changed file and no commit since the base. This is not a pass; check --base.');
   console.log(JSON.stringify({ ...result.summary, findings: result.findings.length }));

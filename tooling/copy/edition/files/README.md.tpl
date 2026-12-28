@@ -14,6 +14,8 @@
 
 This repository is private. It started as a copy of AK-Core, the shared foundation that new projects start from, and is now a project of its own: the team may edit every file. Changes to copied parts are listed in [ai/CHANGES-FROM-AK-CORE.md](ai/CHANGES-FROM-AK-CORE.md).
 
+**New here?** Start with [the first day](docs/00-ak-core/first-day.md); a second person who joins reads [the page for a second developer](docs/00-ak-core/second-developer.md). The owner fills the marked blanks, on this page and the contact in [SECURITY.md](SECURITY.md).
+
 ## Reading paths
 
 | You are | Read, in this order |

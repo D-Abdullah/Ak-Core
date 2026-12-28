@@ -111,4 +111,4 @@ The command ends with an error when the build or one run fails, and your shell s
 
 ## Not set up yet
 
-Sign-in and permissions (every request is served, for the one tenant), TLS and a production setup, OpenAPI, OpenTelemetry spans and metrics, an error tool with source maps, alerts and CI. Do not put this stack on a network that others can reach.
+Sign-in and permissions (every request is served, for the one tenant), TLS and a production setup, OpenAPI, OpenTelemetry spans and metrics, an error tool with source maps, alerts, and a deploy job (the checks on GitHub start no application). Do not put this stack on a network that others can reach.
