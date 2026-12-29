@@ -1,10 +1,11 @@
 // AK Default — behaviour tests in Chromium for things that no card shows (1.0.1, RC101-01, 02, 04 and 05; RC101-R2-02 and 04, F-02, F-06, RC101-R3-05 and 06, PRB-DS-265). `npm run qa` runs them after run.ts.
 // Usage: node behaviour.test.ts [--tree <another design/ak-default folder>]   (with an older tree: to show that a test failed before its fix)
 // RC101-02 and RC101-05 are about texts: the browser shows what the platform does, and the texts must say the same.
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chartCases } from './charts-cases.ts';
@@ -2074,24 +2075,16 @@ for (const lang of ['ar', 'en']) for (const [platform, density] of [['', 'defaul
     await p.close(); } }
 
 // ── FIT (2.0.1, BL-129): the text in every input of a card fits its box at 320, 390 and 1280 px, with 100% and 200% text, in both languages.
-//    The pages get the fonts of a product; without them the widths would be those of a font of the machine
-{ const cards = readdirSync(join(DS, 'components')).filter((c) => { try { return read(`components/${c}/preview.html`).includes('<input'); } catch { return false; } }).sort();
-  // What stays cut, written here: a value or placeholder that is longer than the field can be at that width. The browser scrolls it while the field has the focus.
-  // "width/text size" per text. The dates at 320 px with usual text are cut by 3 px on the card page only, where the padding of the card leaves 89 px for them
-  const all = '320/100 320/200 390/200', big = '320/200 390/200', long = '320/100 320/200 390/200 1280/200';
-  const names = { 'Alexandra Montgomery-Whitfield': long, 'ألكسندرا مونتغمري-ويتفيلد': big }, list = { 'Name or request number': all, 'الاسم أو رقم الطلب': big }, mail = { 'layla@example.com': big };
-  const KEPT: Record<string, Record<string, string>> = {
-    CommandPalette: { 'supply contract': all, 'عقد التوريد': '320/200' },
-    DataGrid: { 'رقم الفاتورة أو مقدّم الطلب': all, 'Invoice number or requester': all, '-500': big },
-    DateRangePicker: { '10/03/2027': '320/100', '14/03/2027': '320/100' },
-    Dialog: { ...names, '000 000 00': '320/200' }, FormField: names, Password: { 'example-Pass-01': '320/200' },
-    Popover: { 'https://example.com/r/4812': long }, ReskinDemo: { 'Project Atlas': '320/200' },
-    SearchField: { 'اسم مقدّم الطلب أو رقم الطلب': all, 'Requester name or request number': '320/100 320/200 390/100 390/200' },
-    TemplateAdminList: list, TemplateAdminStates: list, TemplateCheckout: mail, TemplateSessionExpired: mail,
-    TemplateSettings: { ...mail, '+00 000 000 0000': big },
-    TextField: { '000 000 0000': '320/200', 'REQ-2026-004812': '320/200', 'Name or number': '320/200' },
-  };
-  const seen: Record<string, Record<string, string>> = {}; let measured = 0;
+//    The pages get the fonts of a product; without them the widths would be those of a font of the machine.
+//    fit-kept.json holds, per card, how many inputs are measured at each width and size, and what stays cut: by language and field, at which "width/size", by how many px.
+//    A person writes a change there after reading it: a run that differs leaves what it found in a file and names it.
+{ type Kept = { measured: Record<string, number>; cut: Record<string, Record<string, Record<string, number>>> };
+  const kept: Kept = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'fit-kept.json'), 'utf8'));
+  const found: Kept = { measured: {}, cut: {} }; let differs = false;
+  const FOUND = join(tmpdir(), 'ak-fit-found.json'), GROWS = 2; // px that a named cut may grow by before it fails
+  const cards = readdirSync(join(DS, 'components')).filter((c) => { try { return read(`components/${c}/preview.html`).includes('<input'); } catch { return false; } }).sort();
+  const gone = Object.keys(kept.measured).filter((c) => !cards.includes(c));
+  check('FIT', `every card of fit-kept.json is there: ${cards.length} cards have inputs`, !gone.length, { gone });
   for (const card of cards) {
     const p = await browser.newPage({ viewport: { width: 1280, height: 844 }, reducedMotion: 'reduce' });
     await p.route('http://ds.test/**', (route: any) => { const path = new URL(route.request().url()).pathname.replace(/^\/assets\/fonts\//, '/exports/fonts/');
@@ -2102,28 +2095,52 @@ for (const lang of ['ar', 'en']) for (const [platform, density] of [['', 'defaul
     for (const f of ['exports/fonts/font-face.css', 'tokens.css', 'components/bundle.css']) await p.addStyleTag({ url: `http://ds.test/${f}` });
     await p.addStyleTag({ content: '.pv-dirs { grid-template-columns: minmax(0, 1fr) !important; }' }); // one panel under the other, each as wide as the screen
     await p.evaluate(() => document.fonts.ready);
+    const counts: Record<string, number> = {}, narrow: string[] = [], cut: Record<string, Record<string, number>> = {};
     for (const width of [320, 390, 1280]) { await p.setViewportSize({ width, height: 844 });
-      for (const size of [100, 200]) {
-        const got: { n: number; cut: string[] } = await p.evaluate((size: number) => { document.documentElement.style.fontSize = `${size}%`;
-          const span = document.createElement('span'), cut: string[] = []; let n = 0; document.body.append(span);
-          for (const i of document.querySelectorAll('input')) {
+      for (const size of [100, 200]) { const at = `${width}/${size}`;
+        const got: { n: number; narrow: string[]; cut: [string, number][] } = await p.evaluate((size: number) => { document.documentElement.style.fontSize = `${size}%`;
+          const span = document.createElement('span'), narrow: string[] = [], cut: [string, number][] = [], seen: Record<string, number> = {}; let n = 0; document.body.append(span);
+          const inputs = [...document.querySelectorAll('input')].filter((i) => ['text', 'tel', 'email', 'url', 'search', 'password', 'number'].includes(i.type));
+          const langOf = (i: Element) => i.closest('[lang]')!.getAttribute('lang')!, english = inputs.filter((i) => langOf(i) === 'en'), place: Record<string, number> = {};
+          for (const i of inputs) {
+            // the name of the field, in English for both languages: what labels the input at the same place of the English panel. Two of one name are counted in
+            // the order of the page, the hidden ones too
+            const lang = langOf(i), at = (place[lang] = (place[lang] ?? 0) + 1) - 1, twin = english[at] ?? i;
+            const label = (twin.labels?.[0]?.textContent || twin.getAttribute('aria-label') || twin.placeholder || twin.id).trim().replace(/\s+/g, ' ').slice(0, 60);
+            const base = `${lang} | ${label}`; seen[base] = (seen[base] ?? 0) + 1;
+            const field = seen[base] > 1 ? `${base} #${seen[base]}` : base;
             const text = i.value || i.placeholder;
-            if (!['text', 'tel', 'email', 'url', 'search', 'password', 'number'].includes(i.type) || !text || !i.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || i.getBoundingClientRect().width <= 2) continue;
-            const s = getComputedStyle(i); n++;
+            if (!text || !i.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue; // hidden is left out by its visibility, never by its width
+            const s = getComputedStyle(i), room = Math.floor(i.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)); n++;
+            if (room < parseFloat(s.fontSize)) { narrow.push(`${field}: ${room} px`); continue; } // not as wide as one letter is high
             span.style.cssText = 'position: absolute; visibility: hidden; white-space: pre; top: 0; left: 0';
-            for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'fontVariantNumeric', 'fontFeatureSettings'] as const) span.style[k] = s[k];
-            span.textContent = i.type === 'password' ? '•'.repeat(text.length) : text; span.dir = 'auto';
-            if (Math.ceil(span.getBoundingClientRect().width) > Math.floor(i.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)) + 1) cut.push(text);
+            const look = i.value ? s : getComputedStyle(i, '::placeholder');
+            for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'fontVariantNumeric', 'fontFeatureSettings'] as const) span.style[k] = look[k];
+            span.textContent = i.type === 'password' && i.value ? '•'.repeat(i.value.length) : text; span.dir = 'auto'; // an empty password field shows its placeholder
+            const over = Math.ceil(span.getBoundingClientRect().width) - room;
+            if (over > 1) cut.push([field, over]);
           }
-          span.remove(); return { n, cut }; }, size);
-        measured += got.n;
-        for (const text of new Set(got.cut)) { const of = (seen[card] ??= {}); of[text] = `${of[text] ? `${of[text]} ` : ''}${width}/${size}`; }
+          span.remove(); return { n, narrow, cut }; }, size);
+        counts[at] = got.n; narrow.push(...got.narrow.map((x) => `${at}: ${x}`));
+        for (const [field, over] of got.cut) (cut[field] ??= {})[at] = over;
       } }
-    await p.close(); }
-  check('FIT', `the inputs of ${cards.length} cards are measured`, measured > 500, { measured });
-  for (const card of cards) { const got = seen[card] ?? {}, want = KEPT[card] ?? {};
-    const texts = [...new Set([...Object.keys(got), ...Object.keys(want)])].filter((t) => got[t] !== want[t]);
-    check('FIT', `${card}: no input cuts its text at 320, 390 or 1280 px, with 100% or 200% text${KEPT[card] ? `, but for what is named here: ${Object.keys(KEPT[card]).length}` : ''}`, !texts.length, texts.map((t) => ({ text: t, cut: got[t] ?? 'fits now: take it out of KEPT', kept: want[t] }))); } }
+    await p.close();
+    const want = kept.measured[card], here = kept.cut[card] ?? {}, numbers = Object.values(counts);
+    found.measured[card] = numbers[0]; if (Object.keys(cut).length) found.cut[card] = cut;
+    const counted = numbers.every((v) => v === want);
+    check('FIT', `${card}: ${want} inputs are measured at each width and size`, counted, { counts, want: want ?? 'a new card: give it its line in fit-kept.json', found: FOUND });
+    check('FIT', `${card}: every visible input with a text has room for it to show`, !narrow.length, narrow.slice(0, 6));
+    const wrong: string[] = [];
+    for (const field of new Set([...Object.keys(cut), ...Object.keys(here)])) for (const at of new Set([...Object.keys(cut[field] ?? {}), ...Object.keys(here[field] ?? {})])) {
+      const now = cut[field]?.[at], was = here[field]?.[at];
+      if (was === undefined) wrong.push(`new: ${field} at ${at}, ${now} px`);
+      else if (now === undefined) wrong.push(`fits now, take it out: ${field} at ${at}`);
+      else if (now > was + GROWS) wrong.push(`grown: ${field} at ${at}, ${was} to ${now} px`);
+    }
+    check('FIT', `${card}: no input cuts its text but where fit-kept.json names it, and by no more than ${GROWS} px above that`, !wrong.length, { wrong: wrong.length, first: wrong.slice(0, 4), found: FOUND });
+    differs ||= !counted || wrong.length > 0;
+  }
+  if (differs) writeFileSync(FOUND, `${JSON.stringify(found, null, 1)}\n`); }
 
 // ── LOW (2.0.1): on a low screen the popups that scroll keep a scroll padding. Without it Firefox leaves a control that gets the focus mostly out of sight
 //    (seen at 320 × 256 px with 200% text); Chromium does not, so the rule is checked here and the sight of the control was checked in Firefox by hand
