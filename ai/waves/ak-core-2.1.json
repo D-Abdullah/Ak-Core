@@ -915,7 +915,7 @@
       "effort": "M",
       "check": "`node tooling/skills/coverage.mjs`, `node tooling/validators/check-references.mjs` and `node tooling/validators/check-language.mjs` exit 0.",
       "done": "a second run of the script changes nothing.",
-      "status": "running",
+      "status": "joined",
       "ownsNote": "Also the guides in docs/ that the release changes; the report names them"
     },
     {
@@ -963,7 +963,7 @@
       "effort": "H",
       "check": "on the final commit pass `node tooling/skills/check-all.mjs`, `node tooling/skills/coverage.mjs`, `.claude/hooks/tests/test-hooks.sh`, `node --test tooling/copy/`, `node tooling/copy/make-copy.mjs <folder>` with `node tooling/copy/check-copy.mjs <folder>`, the trial update, and `tooling/validators/ds-qa-round.sh <folder>`; `gh pr checks` shows no failure.",
       "done": "the draft pull request is open and every block was tried in a throwaway clone or marked as not tried.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T41",

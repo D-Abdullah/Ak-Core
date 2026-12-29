@@ -551,7 +551,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both copies hold 47 skills with the visibility of the table above, and pass `check-copy.mjs`.
 
 ### T38 Bring the documents up to date
-- status: running
+- status: done
 - needs: T21, T35, T36, T37
 - by: agent, sonnet medium
 - files: `docs/spec/AK-CORE-CATALOG.md`, the eight other files in `docs/spec/` that say 266, `README.md`, `CHANGELOG.md`, `docs/` guides, `ai/BACKLOG.md`
@@ -573,7 +573,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: the owner said what they see and each point is fixed or has a row.
 
 ### T40 Full gate, final review and release blocks
-- status: planned
+- status: running
 - needs: T33, T35, T38, T39
 - by: orchestrator, high; final review by a fresh reviewer, strongest model
 - files: `ai/evidence-staging/`, `ai/reviews/`, `ai/HANDOFF.md`
