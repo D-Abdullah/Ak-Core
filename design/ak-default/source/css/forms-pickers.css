@@ -97,5 +97,7 @@
    takes the middle of the screen (--ak-screen, overlays-menu.css), and beside a control at the lower edge it was a few pixels high. A list keeps its six rows. */
 .ak-listbox[popover], .ak-calpop[popover] { box-sizing: border-box; min-inline-size: 0; max-inline-size: calc(100% - var(--space-16)); max-block-size: calc(var(--size-screen) - var(--space-16)); overflow: auto; overscroll-behavior: contain; }
 .ak-listbox[popover] { max-block-size: min(var(--density-row-height) * 6 + var(--space-8) + var(--border-width-default) * 2, var(--size-screen) - var(--space-16)); }
+/* on a low screen Firefox would leave a focused button mostly outside the box; with a padding the box scrolls until it is in sight */
+@media (max-height: {bp-sm-down}) { .ak-calpop[popover] { scroll-padding-block: 30%; } }
 /* :where() keeps these as weak as one class, so that the flip rules a product gives its own class still win */
 .ak-listbox:where([popover]), .ak-calpop:where([popover]) { position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ak-screen; }

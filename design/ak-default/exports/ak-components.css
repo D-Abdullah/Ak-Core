@@ -685,6 +685,8 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
    takes the middle of the screen (--ak-screen, overlays-menu.css), and beside a control at the lower edge it was a few pixels high. A list keeps its six rows. */
 .ak-listbox[popover], .ak-calpop[popover] { box-sizing: border-box; min-inline-size: 0; max-inline-size: calc(100% - var(--space-16)); max-block-size: calc(var(--size-screen) - var(--space-16)); overflow: auto; overscroll-behavior: contain; }
 .ak-listbox[popover] { max-block-size: min(var(--density-row-height) * 6 + var(--space-8) + var(--border-width-default) * 2, var(--size-screen) - var(--space-16)); }
+/* on a low screen Firefox would leave a focused button mostly outside the box; with a padding the box scrolls until it is in sight */
+@media (max-height: 479px) { .ak-calpop[popover] { scroll-padding-block: 30%; } }
 /* :where() keeps these as weak as one class, so that the flip rules a product gives its own class still win */
 .ak-listbox:where([popover]), .ak-calpop:where([popover]) { position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ak-screen; }
 /* ── Card ── */
@@ -754,6 +756,8 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 /* --ak-screen (overlays-menu.css): when no side of the control has room, the middle of the screen, scrolling inside */
 .ak-popover[popover], .ak-filterpanel[popover] { box-sizing: border-box; max-block-size: calc(var(--size-screen) - var(--space-16)); overflow: auto; overscroll-behavior: contain; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ak-screen; }
 @supports (anchor-name: --a) { .ak-popover[popover] { position-area: block-end span-inline-end; margin-block-start: var(--space-8); } }
+/* on a low screen Firefox would leave a focused button mostly outside the filter panel; with a padding the panel scrolls until it is in sight */
+@media (max-height: 479px) { .ak-filterpanel[popover] { scroll-padding-block: 30%; } }
 /* ── Table as cards: with data-stack, a narrow container shows one card per row and each cell names its column (data-label).
    The markup states the table roles, because a changed display can drop them. ── */
 .ak-table-wrap[data-stack] { container: ak-table / inline-size; }
@@ -1735,7 +1739,9 @@ dialog.ak-consent:not([open]) { display: none; }
 /* on a low screen (also 400% zoom) nothing is pinned: the pinned rows would leave no room for what is between them */
 @media (max-height: 479px) {
   .ak-sheet__head, .ak-actionsheet > .ak-actionsheet__group:last-child:not(:first-child) { position: static; }
-  .ak-sheet, .ak-actionsheet { scroll-padding-block: 0; }
+  .ak-sheet { scroll-padding-block: 0; }
+  /* Firefox leaves a control that gets the focus where it is while a small part of it shows; with a padding the box scrolls until the control is in sight */
+  .ak-actionsheet { scroll-padding-block: 30%; }
 }
 /* ── Pull to refresh ── */
 .ak-ptr { display: grid; justify-items: center; gap: var(--space-4); padding-block: var(--space-inset-sm); color: var(--color-text-secondary); }

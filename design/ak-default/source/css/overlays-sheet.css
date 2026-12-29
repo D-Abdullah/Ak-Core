@@ -29,5 +29,7 @@
 /* on a low screen (also 400% zoom) nothing is pinned: the pinned rows would leave no room for what is between them */
 @media (max-height: {bp-sm-down}) {
   .ak-sheet__head, .ak-actionsheet > .ak-actionsheet__group:last-child:not(:first-child) { position: static; }
-  .ak-sheet, .ak-actionsheet { scroll-padding-block: 0; }
+  .ak-sheet { scroll-padding-block: 0; }
+  /* Firefox leaves a control that gets the focus where it is while a small part of it shows; with a padding the box scrolls until the control is in sight */
+  .ak-actionsheet { scroll-padding-block: 30%; }
 }

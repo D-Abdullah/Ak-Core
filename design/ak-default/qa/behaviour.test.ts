@@ -2122,4 +2122,15 @@ for (const lang of ['ar', 'en']) for (const [platform, density] of [['', 'defaul
     const texts = [...new Set([...Object.keys(got), ...Object.keys(want)])].filter((t) => got[t] !== want[t]);
     check('FIT', `${card}: no input cuts its text at 320, 390 or 1280 px, with 100% or 200% text${KEPT[card] ? `, but for what is named here: ${Object.keys(KEPT[card]).length}` : ''}`, !texts.length, texts.map((t) => ({ text: t, cut: got[t] ?? 'fits now: take it out of KEPT', kept: want[t] }))); } }
 
+// ── LOW (2.0.1): on a low screen the popups that scroll keep a scroll padding. Without it Firefox leaves a control that gets the focus mostly out of sight
+//    (seen at 320 × 256 px with 200% text); Chromium does not, so the rule is checked here and the sight of the control was checked in Firefox by hand
+for (const [width, height, low] of [[320, 256, true], [1280, 800, false]] as const) {
+  const p = await page('ak-default.css', '<div class="ak-actionsheet">a</div><div class="ak-calpop" popover>b</div><div class="ak-filterpanel" popover>c</div>', 'data-theme="light"', {}, width);
+  await p.setViewportSize({ width, height });
+  const got: string[] = await p.evaluate(() => ['.ak-actionsheet', '.ak-calpop', '.ak-filterpanel'].map((s) => getComputedStyle(document.querySelector(s)!).scrollPaddingTop));
+  if (low) check('LOW', `${width} × ${height}: the action sheet, the calendar and the filter panel have a scroll padding`, got.every((v) => v === '30%'), got);
+  else check('LOW', `${width} × ${height}: the calendar and the filter panel have none`, got[1] === 'auto' && got[2] === 'auto', got);
+  await p.close();
+}
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);
