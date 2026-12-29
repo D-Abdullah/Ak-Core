@@ -106,7 +106,9 @@ Every reply of an agent ends with a block that says what the owner must do, or t
 
 ## Skills and commands
 
-In Claude Code a skill loads by itself when the request fits it, or by its name.
+All 47 are in [.claude/skills/](.claude/skills/). Nobody has to name one: the agent finds the right one by the table "Tool routing" in [CLAUDE.md](CLAUDE.md). Three start only when the owner types them: /ak-release-staging, /ak-release-production and /ak-sync (in Codex the name follows a dollar sign instead of the slash).
+
+Some that are useful to know by name:
 
 | Skill | Use it for |
 |---|---|
@@ -123,7 +125,7 @@ In Claude Code a skill loads by itself when the request fits it, or by its name.
 | [codex-review](.claude/skills/codex-review/SKILL.md), [codex-task](.claude/skills/codex-task/SKILL.md) | A Codex review or one Codex task that you start yourself |
 | [independent-ds-qa](.claude/skills/independent-ds-qa/SKILL.md) | An audit of the design system |
 
-**When Codex takes part:** it reviews a batch that Claude wrote, and the review step starts it without being asked. The skills codex-review and codex-task load only when you name them. A fresh Claude agent reviews instead when Codex wrote the change, has no usage left, fails or is slow. High-risk work gets two reviewers.
+**When Codex takes part:** it reviews a batch that Claude wrote, and the review step starts it without being asked. The skills codex-review and codex-task are for when you name Codex. A fresh Claude agent reviews instead when Codex wrote the change, has no usage left, fails or is slow. High-risk work gets two reviewers.
 
 The scripts behind the skills are listed in [tooling/](tooling/README.md); the commands planned for the `ak` program are [in the specification](docs/spec/README.md#the-ak-cli-all-planned).
 

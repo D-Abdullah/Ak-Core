@@ -97,7 +97,9 @@ flowchart TD
 
 ## Skills
 
-A skill loads by itself when the request fits it, or by its name. All are in the folder .claude/skills/.
+All 47 are in the folder .claude/skills/. Nobody has to name one: the agent finds the right one by the table "Tool routing" in [CLAUDE.md](CLAUDE.md). Three start only when the owner types them: /ak-release-staging, /ak-release-production and /ak-sync (in Codex the name follows a dollar sign instead of the slash).
+
+Some that are useful to know by name:
 
 | Skill | Use it for |
 |---|---|
@@ -114,7 +116,7 @@ A skill loads by itself when the request fits it, or by its name. All are in the
 | **codex-review**, **codex-task** | A Codex review or one Codex task that you start yourself |
 | **independent-ds-qa** | An audit of the design system |
 
-**When Codex takes part:** it reviews a batch that Claude wrote, and the review step starts it without being asked. The skills codex-review and codex-task load only when you name them. A fresh Claude agent reviews instead when Codex wrote the change, has no usage left, fails or is slow. High-risk work gets two reviewers.
+**When Codex takes part:** it reviews a batch that Claude wrote, and the review step starts it without being asked. The skills codex-review and codex-task are for when you name Codex. A fresh Claude agent reviews instead when Codex wrote the change, has no usage left, fails or is slow. High-risk work gets two reviewers.
 
 ## The system
 
