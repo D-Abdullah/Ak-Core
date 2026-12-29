@@ -486,7 +486,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker, and the setup tests stand in the owner block, because only the owner runs that suite.
 
 ### T33 One block for all protected files
-- status: running
+- status: done
 - needs: T3, T8, T9, T10, T11, T12, T13, T14, T17, T16, T19, T20, T41, T22, T31, T32
 - by: orchestrator, high; two separate reviewers
 - files: `docs/change-requests/CR-053-owner.patch`, `docs/change-requests/CR-053-owner-block.md`; for the texts of a copied project `tooling/copy/edition/`
@@ -540,7 +540,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: no text contradicts the decisions.
 
 ### T37 Proof with a trial copy and a trial update
-- status: planned
+- status: running
 - needs: T8, T9, T10, T11, T12, T13, T14, T17, T16, T19, T20, T41, T43, T44, T45, T46, T22, T26, T30, T31, T33, T34
 - by: agent, sonnet medium; result read by the orchestrator
 - files: `ai/evidence-staging/`
@@ -649,7 +649,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 
 ### T46 Test that the right skill opens without its name
-- status: running
+- status: done
 - needs: T33
 - by: led by the orchestrator; the requests by an agent, sonnet medium, that has not read the descriptions of the skills; the runs and corrections by another agent, sonnet high; review by a fresh reviewer, strongest model; a hook gets two reviewers
 - files: `tooling/evals/routing/` (new), the descriptions in `tooling/claude/project/skills/`, the rows in the patch and the block of T33, the entry of the request file in `tooling/validators/check-language.allow.json`

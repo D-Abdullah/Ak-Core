@@ -784,7 +784,7 @@
       "effort": "H",
       "check": "`.claude/hooks/tests/test-hooks.sh` passes in the clone; every old refusal still refuses.",
       "done": "both reviewers have no blocker and the block is ready for T46.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T34",
@@ -889,7 +889,7 @@
       "effort": "M",
       "check": "`node tooling/copy/rehearse.mjs <empty folder>` passes all steps; after the update the changed files are byte for byte the same and the deleted file is still missing.",
       "done": "both copies hold 47 skills with the visibility of the table above, and pass `check-copy.mjs`.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T38",
@@ -1099,7 +1099,7 @@
       "effort": "H",
       "check": "`node tooling/evals/routing/run.mjs` (made by this task) shows for each of the two models that the right skill opens in at least 95 of 100, no skill that costs or changes something opens wrongly, and no request ends with a question about which skill to use.",
       "done": "the numbers, the requests that still miss and what the owner should say are stored for the final report, also below the mark.",
-      "status": "running",
+      "status": "joined",
       "ownsNote": "In the skills only the descriptions; in the files of T33 only rows, the rule and, if needed, the hook, which gets two reviewers"
     }
   ]
