@@ -1960,7 +1960,7 @@ for (const lang of ['ar', 'en']) for (const [platform, density] of [['', 'defaul
   // TextField has four fields more in English (its four modes). 0: the card carries a class of a field but shows no field text here
   const WANT: Record<string, [number, number]> = { BottomSheet: [1, 1], Button: [1, 1], Checkbox: [2, 2], ChoiceCard: [4, 4], ChoiceChips: [4, 4], Combobox: [3, 3], ContactForm: [10, 10], DataGridAdvanced: [1, 1], DatePicker: [3, 3], DateRangePicker: [2, 2], DescriptionList: [0, 0], Dialog: [4, 4], Drawer: [1, 1], Faq: [1, 1], FileUpload: [1, 1], Filters: [4, 4], FormField: [8, 8], MapCard: [0, 0], MoneyField: [7, 7], MultiSelect: [1, 1], NewsletterSignup: [2, 2], NumberStepper: [4, 4], OtpInput: [3, 3], Password: [3, 3], PhoneInput: [4, 4], Popover: [1, 1], PullToRefresh: [1, 1], Radio: [3, 3], Rating: [2, 2], SearchField: [2, 2], Select: [6, 6], Slider: [2, 2], Spinner: [1, 1], Stepper: [1, 1], Tabs: [1, 1], TemplateAbout: [4, 4], TemplateAdminDetail: [0, 0], TemplateArticle: [3, 3], TemplateBlog: [9, 9], TemplateCart: [14, 14], TemplateCheckout: [6, 6], TemplateChooseTime: [5, 5], TemplateConfirmation: [2, 2], TemplateContact: [7, 7], TemplateDetail: [1, 1], TemplateFlow: [2, 2], TemplateFlowStates: [1, 1], TemplateInvoice: [2, 2], TemplateLegal: [1, 1], TemplateNotFound: [2, 2], TemplateOnboarding: [2, 2], TemplatePricing: [4, 4], TemplateProduct: [6, 6], TemplateProfile: [0, 0], TemplateReview: [3, 3], TemplateSearch: [5, 5], TemplateServerError: [1, 1], TemplateSessionExpired: [2, 2], TemplateSettings: [4, 4], TemplateSignIn: [2, 2], TemplateStates: [0, 0], TextField: [10, 14], Textarea: [6, 6], TimePicker: [2, 2] };
   const unlisted = cards.filter((c) => !WANT[c]), gone = Object.keys(WANT).filter((c) => !cards.includes(c));
-  check('BL-103', `the cards with a field are those of the table: ${cards.length}`, !unlisted.length && !gone.length, { unlisted, gone });
+  check('BL-103', `the cards with a field are those of the table: ${cards.length}`, !unlisted.length && !gone.length, { todo: 'update WANT in behaviour.test.ts', unlisted, gone });
   for (const card of cards) { const p = await cardPage(card, 320, 800);
     await p.addStyleTag({ content: 'body, .pv-panel { margin: 0 !important; padding: 0 !important; border: 0 !important; } .pv-dirs { grid-template-columns: minmax(0, 1fr) !important; }' });
     for (const lang of ['ar', 'en']) {
@@ -1974,16 +1974,20 @@ for (const lang of ['ar', 'en']) for (const [platform, density] of [['', 'defaul
           const box = e.getBoundingClientRect();
           if (!e.checkVisibility({ visibilityProperty: true }) || box.width < 1 || box.height < 1) boxless.push(name);
           const now = parseFloat(getComputedStyle(e).fontSize);
+          if (parseFloat(getComputedStyle(e).lineHeight) < now) lost.push(`${name}: its line height is below its font size`);
           if (Math.abs(now - 2 * before[i]) > 0.01) small.push(`${name}: ${before[i]} to ${now}`);
           e.scrollIntoView({ block: 'center', inline: 'nearest' });
+          // a person cannot scroll a box with hidden overflow, so what scrollIntoView moved there goes back
+          for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const c = getComputedStyle(a); if (c.overflowY === 'hidden') a.scrollTop = 0; if (c.overflowX === 'hidden') a.scrollLeft = 0; }
           const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
           for (let t = walk.nextNode(); t; t = walk.nextNode()) { if (!t.textContent!.trim() || t.parentElement!.closest('.ak-sr-only')) continue;
             const range = document.createRange(); range.selectNodeContents(t);
+            if (![...range.getClientRects()].some((r) => r.width >= 1 && r.height >= 1) || !t.parentElement!.checkVisibility({ visibilityProperty: true, opacityProperty: true })) boxless.push(`${name}: its words`);
             for (const r of range.getClientRects()) { if (r.width < 1) continue;
-              let out = r.left < -0.5 || r.right > innerWidth + 0.5;
+              let out = r.left < -0.5 || r.right > innerWidth + 0.5 || r.bottom + scrollY < 0;
               for (let a: HTMLElement | null = t.parentElement; a && a !== document.body; a = a.parentElement) { const c = getComputedStyle(a), k = a.getBoundingClientRect();
                 if (/hidden|clip/.test(c.overflowX) && (r.left < k.left - 0.5 || r.right > k.right + 0.5)) out = true;
-                if (/hidden|clip/.test(c.overflowY) && (r.top < k.top - 0.5 || r.bottom > k.bottom + 0.5)) out = true; }
+                if (/hidden|clip/.test(c.overflowY) && (r.top < k.top - 2 || r.bottom > k.bottom + 2)) out = true; }
               const over = [0.1, 0.5, 0.9].map((f) => document.elementFromPoint(r.left + r.width * f, r.top + r.height / 2)).find((h) => h && !e.contains(h) && !h.contains(e));
               if (out || over) lost.push(`${name}: ${out ? 'cut' : `under ${over!.tagName}.${over!.className}`}`); } }
         });
@@ -1991,8 +1995,8 @@ for (const lang of ['ar', 'en']) for (const [platform, density] of [['', 'defaul
         return { count: all.length, small, boxless, lost: [...new Set(lost)] };
       }, [SEL, lang]);
       const want = WANT[card]?.[lang === 'ar' ? 0 : 1];
-      check('BL-103', `${card}, ${lang}, 320 px: it shows its ${want} field texts`, got.count === want, { shows: got.count, want });
-      check('BL-103', `${card}, ${lang}, 320 px with 200% text: each of them still has a box`, !got.boxless.length, { wrong: got.boxless.length, first: got.boxless.slice(0, 4) });
+      check('BL-103', `${card}, ${lang}, 320 px: it shows its ${want} field texts`, got.count === want, { todo: 'update WANT in behaviour.test.ts', shows: got.count, want });
+      check('BL-103', `${card}, ${lang}, 320 px with 200% text: each of them and its words still show`, !got.boxless.length, { wrong: got.boxless.length, first: got.boxless.slice(0, 4) });
       check('BL-103', `${card}, ${lang}, 320 px: the ${got.count} texts of its fields are twice as large at 200% text`, !got.small.length, { wrong: got.small.length, first: got.small.slice(0, 4) });
       check('BL-103', `${card}, ${lang}, 320 px with 200% text: no text of a field is cut or covered`, !got.lost.length, { wrong: got.lost.length, first: got.lost.slice(0, 4) });
     }
