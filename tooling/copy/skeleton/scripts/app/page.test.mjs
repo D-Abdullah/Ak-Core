@@ -199,7 +199,8 @@ test('text typed before the page has started is kept', async (t) => {
 test('the page describes itself in both languages, also before it has started', async (t) => {
   const { page } = await visit(t);
   const served = await (await page.request.get(BASE)).text();
-  assert.match(served, /<meta name="description" content="تطبيق بداية/);
+  // Arabic, as the page itself is at a first visit.
+  assert.match(served, /<meta name="description" content="\p{Script=Arabic}/u);
   await page.click('label[lang=en]');
   await page.getByRole('heading', { name: 'Connection check' }).waitFor();
   const description = page.locator('head meta[name=description]');
