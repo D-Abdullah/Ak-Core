@@ -442,7 +442,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: every fault has a case that failed before.
 
 ### T29 Design system: labels, guides and unknown options
-- status: planned
+- status: done
 - needs: T1
 - by: agent, sonnet medium
 - files: `design/ak-default/source/templates/`, `design/ak-default/source/` styles of fields, `design/ak-default/qa/run.ts`, `design/ak-default/qa/negative.test.ts`
@@ -453,7 +453,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: the four rows can leave the backlog.
 
 ### T30 Design system patch 2.0.1
-- status: planned
+- status: running
 - needs: T27, T28, T29
 - by: agent, sonnet medium
 - files: `design/ak-default/` version, change list, built files and checksums

@@ -674,7 +674,7 @@
       "effort": "M",
       "check": "`npm run typecheck` and `node --test negative.test.ts` in `design/ak-default/qa` pass.",
       "done": "the four rows can leave the backlog.",
-      "status": "planned",
+      "status": "joined",
       "ownsNote": "In source/css/ only the forms*.css files"
     },
     {
@@ -697,7 +697,7 @@
       "effort": "M",
       "check": "`npm run build` leaves no difference in Git, and `tooling/validators/ds-checksums.sh` passes.",
       "done": "the pages open on a phone in the same network.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T31",
