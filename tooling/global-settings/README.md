@@ -1,6 +1,6 @@
 # Global settings block
 
-Seven small changes to the settings that Claude Code and Codex use in every project on this computer. Nothing here is installed. You choose the parts, and you run the commands. Each part can be taken or left alone, in any order.
+Seven small changes to the settings that Claude Code and Codex use in every project on this computer. Nothing is installed by having this folder: you choose the parts, and you run the commands. Which parts are already installed on a computer is not recorded here; a command without `--yes` shows what it would still change. Each part can be taken or left alone, in any order.
 
 ## The parts
 

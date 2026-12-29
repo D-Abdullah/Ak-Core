@@ -14,6 +14,9 @@ const CATALOG = 'docs/spec/AK-CORE-CATALOG.md';
 const SOURCE = 'tooling/claude/project/skills';
 const BROUGHT_FORWARD = new Set(['parallax-and-scroll-storytelling', 'gsap-motion-engineering',
   'threejs-scene-engineering', 'shader-and-webgl-engineering', '3d-performance-optimization']);
+/** The accepted additions that stand in their groups of Part 4: each still needs a heading that holds its ID. */
+const ADDITIONS = new Set(['valkey-redis-operations', 'zod-contract-engineering', 'claude-design-artifact-workflow',
+  'angular-aria-headless-components', 'market-profile-research', 'test-impact-selection', 'review-findings-triage']);
 /** A workflow ID whose skill has another name. */
 const ALIAS = { 'ak-change-request': 'change-request' };
 const SKILLS = 47;
@@ -39,7 +42,7 @@ export function catalogIds(text) {
     if (part !== 4 || !id(cells[0])) continue;
     const priority = cells[additions ? 3 : 2];
     if (!/^P[0-3]$/.test(priority)) continue;
-    if (priority === 'P0' || priority === 'P1') add(id(cells[0]), additions ? 'addition' : 'entry');
+    if (priority === 'P0' || priority === 'P1') add(id(cells[0]), additions || ADDITIONS.has(id(cells[0])) ? 'addition' : 'entry');
     else if (BROUGHT_FORWARD.has(id(cells[0]))) add(id(cells[0]), 'forward');
   }
   for (const kind of ['entry', 'addition', 'forward', 'workflow']) {

@@ -582,7 +582,7 @@ Implementation truth on 19 December 2026 (rows without a newer date are unchange
 | Repository | IMPLEMENTED (git with remote; `main` protected on 7 December 2026, evidence `ai/prep/evidence/branch-protection.txt`; public; tidy PLANNED, section 12.1) |
 | CLI | PLANNED |
 | Kernel modules (30) | PLANNED |
-| Skills (36 workflow, 266 specialist) | PLANNED |
+| Skills (36 workflow, 273 specialist) | The 36 workflow skills and the P0 and P1 specialist skills are written; see `AK-CORE-CATALOG.md` 1.7 |
 | Agents / subagents | PLANNED |
 | Hooks | IMPLEMENTED (bootstrap guardrails in `.claude/hooks/`; hook tests 186 passed on 7 December 2026, evidence `ai/prep/evidence/prep-01/hook-tests.txt`) |
 | MCP configuration | IMPLEMENTED (`.mcp.json`: Playwright MCP pinned at 0.0.86) |
@@ -673,7 +673,7 @@ If the owner chooses option (c) at A1.7 (no moves now), A2.1–A2.3 run once aft
 | A3.6 | K-07: the full QA gate on the release candidate with `tooling/validators/ds-qa-round.sh` (112 cards) | CC | Gate folder with results | Gate passes; results stored |
 | A3.7 | Independent reviews: `tooling/validators/ds-codex-audit.sh`, `ds-tech-auditor`, `ds-design-auditor` | CX + subagents; OW only when the bar cannot be met | Review records; a `PD` entry if the owner was asked | Release bar of MP-D-04 met. A3.8 stays blocked until the bar in force is met |
 | A3.8 | Release: pull request, owner merge, owner release approval, signed tag `ak-default-v1.0.1`, GitHub Release with tarball, `SHA256SUMS` and notes | OW + CC | Tag and release | Tag signature verifies (needs A2.5); release assets match `SHA256SUMS` |
-| A3.9 | Publish: sync the Claude design-system artifact from the signed tag with sha256 proof; the owner uploads the documents skill (`tooling/claude/claudeai/ak-default-documents/SKILL.md`) | CC + OW | Sync record | File count and hashes of the artifact equal the tag |
+| A3.9 | Publish: sync the Claude design-system artifact from the signed tag with sha256 proof; the owner uploads the documents skill (`tooling/claude/project/skills/ak-default-documents/SKILL.md`) | CC + OW | Sync record | File count and hashes of the artifact equal the tag |
 | A3.10 | Closure record: K-08 (product-type templates, APCA, device and screen-reader tests) and the fonts question (PRB-DS-017) move to track A4 (scope: MP-D-03, time: MP-D-06); the `00_Guide` generator stays `PLANNED` for T16.2 | CC | Closure record, `STATUS.md` | No AK Default item is open without a named home |
 
 **Exit of A3.** A3.8 and A3.9 done; A3.10 stored. Track A4 (section 16) can start. Phase B starts when every entry condition of section 13 is met.
