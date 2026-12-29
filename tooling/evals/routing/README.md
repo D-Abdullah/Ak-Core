@@ -15,7 +15,7 @@ node tooling/evals/routing/run.mjs --model sonnet --only r001,r091   # some requ
 node --test tooling/evals/routing/                                   # the grading, no session, no cost
 ```
 
-`--out <folder>` names the folder for the results (default: `.scratch/output/evals/routing/<time>/` of the main checkout). `--work <folder>` names where the throwaway copies are made (default: the temporary folder of the system); they are removed at the end. Exit code: 0 the pass mark is reached for every model that ran, 1 it is not, 2 usage or set-up error.
+`--out <folder>` names the folder for the results (default: `.scratch/output/evals/routing/<time>/` of the main checkout). `--work <folder>` names where the throwaway copies are made (default: the temporary folder of the system); they are removed at the end. That folder must not lie below the temporary folder of Claude Code itself (`/tmp/claude-…`): a session there gets no `CLAUDE.md`. The runner checks this with one short session before it starts, and stops. Exit code: 0 the pass mark is reached for every model that ran, 1 it is not, 2 usage or set-up error.
 
 ## What a session is
 
@@ -26,8 +26,8 @@ One headless session for each request and model, four side by side, started with
 | Folder | A fresh project copy (`make-copy.mjs`) from the committed tree, so commit first. Until the owner has run the block of CR-053, the runner applies its patch to a clone, so that the copy holds the table, the settings and the quiet skills |
 | Settings | Those of the copy only (`--setting-sources project`): no personal instructions, settings, skills or plugins, no skills or connectors of the account, no memory, no MCP server |
 | Models | `claude-opus-5-6` and `claude-sonnet-5-6`, effort medium (the default of the project) |
-| Allowed | Reading the copy and opening skills. `stop-hook.mjs` refuses everything else; a command that only looks is refused and the session goes on; the first other work (a command, an edit, a subagent, the web, a question to the person) ends it |
-| End | That first work, the answer, 8 turns, or 5 minutes. A session that broke off is `did not finish` and runs once more |
+| Allowed | Reading the copy and opening skills. There is no shell. `stop-hook.mjs` refuses a read outside the copy; the first other work (an edit, a subagent, the web) is refused and ends the session |
+| End | That first work, the answer, 10 turns, or 5 minutes. A session that broke off is `did not finish` and runs once more |
 
 The hooks of the copy run too (start of session, guards, progress), as they would for the owner.
 

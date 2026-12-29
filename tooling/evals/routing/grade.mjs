@@ -61,7 +61,7 @@ export function readRun(stream) {
     if (!run.tried.includes(skill)) run.tried.push(skill);
     if (!failed.has(id) && !run.opened.includes(skill)) run.opened.push(skill);
   }
-  const work = run.calls.find((name) => !['Skill', 'Read', 'Glob', 'Grep', 'TodoWrite', 'Bash'].includes(name));
+  const work = run.calls.find((name) => !['Skill', 'Read', 'Glob', 'Grep', 'TodoWrite'].includes(name));
   run.stoppedAt = work ?? null;
   return run;
 }

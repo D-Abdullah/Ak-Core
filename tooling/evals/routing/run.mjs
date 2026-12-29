@@ -6,6 +6,7 @@
 //        [--work <folder>]
 // Exit codes: 0 = the pass mark is reached for every model that ran; 1 = it is not; 2 = usage or set-up error.
 import { spawn, spawnSync } from 'node:child_process';
+import { randomInt } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -16,12 +17,14 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..', '..');
 const PATCH = 'docs/change-requests/CR-053-owner.patch';
 const MODELS = { opus: 'claude-opus-5-6', sonnet: 'claude-sonnet-5-6' };
+const CANARY_MODEL = 'claude-haiku-5-5';
 const SIDE_BY_SIDE = 4;
-const MAX_TURNS = 8;
+const MAX_TURNS = 10;
 const TIME_LIMIT_MS = 5 * 60_000;
 // Of 100 requests, for each model; the other two conditions are in `markReached`.
 const PASS_MARK = 0.95;
-const TOOLS = 'Bash,Read,Edit,Write,Glob,Grep,Skill,TodoWrite,AskUserQuestion,Agent,WebFetch,WebSearch';
+// No shell: a session reads with the reading tools. The tools of other work are offered, so that its start shows.
+const TOOLS = 'Read,Edit,Write,Glob,Grep,Skill,TodoWrite,AskUserQuestion,Agent,WebFetch,WebSearch';
 
 const fail = (message) => {
   console.error(`routing: ${message}`);
@@ -44,7 +47,7 @@ const git = (dir, ...args) => must('git', ['-C', dir, ...args]);
  * The project copy that every session gets a copy of. It is made from the committed state of this tree. Until the owner
  * has run the block of CR-053, the patch of that block is applied to a clone first, so that the copy holds the settings.
  */
-function makeProject(work) {
+export function makeProject(work) {
   const source = path.join(work, 'source');
   const branch = git(ROOT, 'branch', '--show-current').trim();
   must('git', ['clone', '--quiet', '--no-hardlinks', '--no-tags', '--branch', branch, ROOT, source], work);
@@ -68,7 +71,7 @@ function makeProject(work) {
 }
 
 /** One project for one session: its own folder with a neutral name, its own history and no remote. */
-function sessionFolder(work, base) {
+export function sessionFolder(work, base) {
   const dir = path.join(fs.mkdtempSync(path.join(work, 'w-')), 'project');
   fs.cpSync(base, dir, { recursive: true });
   must('git', ['-C', dir, 'init', '--quiet', '-b', 'main'], dir);
@@ -78,6 +81,24 @@ function sessionFolder(work, base) {
   git(dir, 'add', '-A');
   git(dir, 'commit', '--quiet', '--no-verify', '-m', 'chore: start the project');
   return dir;
+}
+
+/**
+ * Stops the run unless a session in this folder gets the CLAUDE.md beside it, or the table would not be measured.
+ * Below the temporary folder of Claude Code itself (/tmp/claude-…) it does not.
+ */
+async function seesInstructions(work, closed) {
+  const dir = path.join(fs.mkdtempSync(path.join(work, 'w-')), 'project');
+  fs.mkdirSync(dir);
+  const word = `W${randomInt(1e9)}`;
+  fs.writeFileSync(path.join(dir, 'CLAUDE.md'), `The harbour word is ${word}.\n`);
+  must('git', ['init', '--quiet', '-b', 'main'], dir);
+  const result = await claude(sessionArgs(CANARY_MODEL, dir, closed), dir,
+    'Do not use any tool. Answer with the harbour word that you were given, or NONE.');
+  fs.rmSync(path.dirname(dir), { recursive: true, force: true });
+  if (!readRun(result.out).final?.includes(word)) {
+    fail(`a session in ${work} got no CLAUDE.md; choose another --work folder ${result.err.slice(0, 300)}`);
+  }
 }
 
 /** The arguments of a session. Only the settings of the copy are read: nothing of the user of this computer. */
@@ -120,7 +141,7 @@ const kill = (pid) => {
 };
 
 /** Runs the CLI with the request on stdin, as the only words of the person. */
-function claude(args, cwd, prompt) {
+export function claude(args, cwd, prompt) {
   return new Promise((resolve) => {
     const child = spawn('claude', args, { cwd, env: childEnv(), detached: true });
     if (child.pid) running.add(child.pid);
@@ -235,6 +256,7 @@ async function main() {
 
   const project = makeProject(work);
   const at = { work, base: project.base, out, closed: [mainRoot] };
+  await seesInstructions(work, at.closed);
   console.log(`routing: ${chosen.length} request(s), ${models.join(' and ')}, commit ${project.commit}`
     + `${project.patched ? ' with the patch of CR-053' : ''}, results in ${out}`);
   const began = Date.now();

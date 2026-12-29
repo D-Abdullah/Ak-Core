@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { asksForSkill, judge, readRun, summary } from './grade.mjs';
 import { loadRequests, markReached, sessionArgs, table } from './run.mjs';
-import { decide, onlyLooks } from './stop-hook.mjs';
+import { decide } from './stop-hook.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -114,12 +114,7 @@ test('the hook lets a session read and open skills, and ends it at other work', 
   assert.equal(decide('Grep', { pattern: 'x', path: os.homedir() }, dir), 'refuse');
   assert.equal(decide('Glob', { pattern: '**/*.ts' }, dir), 'go');
   assert.equal(decide('Glob', { pattern: `${os.homedir()}/**` }, dir), 'refuse');
-  assert.equal(decide('Bash', { command: 'ls apps && cat ai/HANDOFF.md 2>/dev/null | head -5' }, dir), 'refuse');
-  assert.equal(decide('Bash', { command: 'git status --short' }, dir), 'refuse');
-  for (const command of ['npm test', 'node x.mjs', 'echo a > b', 'find . -delete', 'ls $(rm -r x)', 'git push', 'ls; rm a']) {
-    assert.equal(onlyLooks(command), false, command);
-  }
-  for (const tool of ['Edit', 'Write', 'Agent', 'AskUserQuestion', 'WebFetch', 'WebSearch', 'SomethingNew']) {
+  for (const tool of ['Bash', 'Edit','Write', 'Agent', 'AskUserQuestion', 'WebFetch', 'WebSearch', 'SomethingNew']) {
     assert.equal(decide(tool, {}, dir), 'stop', tool);
   }
   fs.rmSync(dir, { recursive: true, force: true });
