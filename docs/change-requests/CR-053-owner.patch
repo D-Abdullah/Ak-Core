@@ -778,10 +778,10 @@ index cf18395..522bda6 100644
    exit broken ? 3 : 0
  }
 diff --git a/.claude/hooks/tests/test-hooks.sh b/.claude/hooks/tests/test-hooks.sh
-index 7b2a631..2f89e83 100755
+index 7b2a631..7fbe4a9 100755
 --- a/.claude/hooks/tests/test-hooks.sh
 +++ b/.claude/hooks/tests/test-hooks.sh
-@@ -344,6 +344,458 @@ bash_case 0 $'git commit -m "$(cat <<\'EOF\'\ndocs: who merges\n\nIt isn\'t the
+@@ -344,6 +344,462 @@ bash_case 0 $'git commit -m "$(cat <<\'EOF\'\ndocs: who merges\n\nIt isn\'t the
  bash_case 0 $'git commit -m "docs: who merges\n\ngh pr merge 34 is refused"'
  bash_case 0 $'cd x\nset -e\ngh pr view 34'
  
@@ -1153,6 +1153,10 @@ index 7b2a631..2f89e83 100755
 +  bash_case 2 "$(stored "$c" $'x\n;git push origin main;')"
 +done
 +bash_case 2 "$(stored psql 'DROP DATABASE app;')"
++bash_case 2 "$(stored 'python3 -' ';ak approve AK-SPEC')"
++bash_case 2 "$(stored 'python3 -' ';run foo@latest')"
++bash_case 2 "$(stored 'python3 -' ';printenv')"
++bash_case 2 "$(stored 'python3 -' ';env;')"
 +bash_case 2 "$(stored 'cat > a.sh' ';git push origin main;' 'bash a.sh')"
 +bash_case 2 "$(stored 'cat > a.sh' ';git push origin main;' './a.sh')"
 +bash_case 2 "$(stored 'cat > a.sh' ';git push origin main;' '. a.sh')"
