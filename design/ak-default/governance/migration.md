@@ -320,7 +320,7 @@ The owner approved 2.0.0 on 2026-12-27 (PD-186). It is a major version. No token
 
 ## 2.0.0 → 2.0.1
 
-2.0.1 is a patch. It waits for the approval of the owner. No token or class is added, removed or renamed. One attribute is new and optional: `data-com-blank` on the sample cart. For most products there is nothing to do but take the new files: `exports/` (and `exports/charts/` if you use the chart adapter). One exception: the cart, the notification list (also on the notifications page) and the assistant are fixed in the script of their sample card. If you copied such a script into your product, copy it again.
+2.0.1 is a patch. No token or class is added, removed or renamed. One attribute is new and optional: `data-com-blank` on the sample cart. For most products there is nothing to do but take the new files: `exports/` (and `exports/charts/` if you use the chart adapter). One exception: the cart, the notification list (also on the notifications page) and the assistant are fixed in the script of their sample card. If you copied such a script into your product, copy it again.
 
 ### What behaves differently
 

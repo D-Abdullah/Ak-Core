@@ -3,9 +3,9 @@
 All notable changes to AK-Core. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer.
 Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPROVED by the owner).
 
-## [Unreleased]
+## [2.1.0] — 2026-12-29 — AK-Core 2.1.0, with AK Default 2.0.1
 
-AK-Core 2.1.0, with the design system patch AK Default 2.0.1. Not released.
+AK-Core 2.1.0, with the design system patch AK Default 2.0.1. Approved by the owner 2026-12-29 (PD-219, PD-218).
 
 ### Skills
 

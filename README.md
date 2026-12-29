@@ -20,7 +20,7 @@ Today's state, and what waits for the owner: [STATUS.md](STATUS.md).
 | Works | Where |
 |---|---|
 | The specification, as documents | [docs/spec/](docs/spec/README.md) |
-| The design system AK Default, version 2.0.0 ([releases](https://github.com/D-Abdullah/Ak-Core/releases)) | [design/ak-default/](design/ak-default/README.md) |
+| The design system AK Default, version 2.0.1 ([releases](https://github.com/D-Abdullah/Ak-Core/releases)) | [design/ak-default/](design/ak-default/README.md) |
 | Agent setup: 47 skills ([which](docs/spec/AK-CORE-CATALOG.md#17-skills-that-exist)), hooks, guards (scripts that block risky commands), review, long-session tools | `.claude/`, [tooling/](tooling/README.md) |
 | A tool that makes a private project copy, with a check of the result | [copy guide](docs/copy-guide/README.md) |
 | A small sample application in that copy: web page, API, worker, database, queue | [starting application](tooling/copy/skeleton/apps/README.md) |
@@ -133,11 +133,11 @@ The scripts behind the skills are listed in [tooling/](tooling/README.md); the c
 
 AK Default is brand-neutral. A product replaces one brand layer and leaves the components alone. It is Arabic (right to left) and English, in four modes: light, dark and two high-contrast ones. Values come from tokens only.
 
-To use it without the rest of AK-Core, download `ak-default-2.0.0.tar.gz` and `SHA256SUMS` from the [releases page](https://github.com/D-Abdullah/Ak-Core/releases) into one folder, then unpack and check:
+To use it without the rest of AK-Core, download `ak-default-2.0.1.tar.gz` and `SHA256SUMS` from the [releases page](https://github.com/D-Abdullah/Ak-Core/releases) into one folder, then unpack and check:
 
 ```bash
-tar -xzf ak-default-2.0.0.tar.gz
-cd ak-default-2.0.0
+tar -xzf ak-default-2.0.1.tar.gz
+cd ak-default-2.0.1
 sha256sum --check --quiet ../SHA256SUMS
 ```
 
@@ -148,7 +148,7 @@ This checks the unpacked files against the list that you downloaded, not against
 3. Set `dir`, `lang`, `data-theme` and `data-ak-platform` on `<html>`.
 4. Copy the markup of a component from `components/<Name>/preview.html`; the `README.md` beside it explains it.
 
-The values of these switches, the Angular and Expo reference code and the supported browsers are in [design/ak-default/README.md](design/ak-default/README.md). Version 2.0.0 passed its automatic checks and was tried on an iPhone and an Android phone, acceptable on both. That phone test was before the last look fixes, which were tried in Chromium only. No screen reader was used, neither in the checks nor on the phones. What else was not tried is in the [release notes](ai/waves/release-2.0/release-notes.md).
+The values of these switches, the Angular and Expo reference code and the supported browsers are in [design/ak-default/README.md](design/ak-default/README.md). Version 2.0.1 passed its automatic checks. The owner looked at its pages on a phone on 2026-12-29 and had nothing to fix; the phone and the browser were not named, and the last small changes came after that look. The release before it, 2.0.0, was tried on an iPhone and an Android phone, acceptable on both. No screen reader was used. What else was not tried is in the [release notes](ai/waves/release-2.1/notes-ak-default.md).
 
 ## Architecture and stack
 

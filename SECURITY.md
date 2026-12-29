@@ -8,7 +8,7 @@ are released from this repository, which also holds the specification, the agent
 | Part | Supported |
 |---|---|
 | Branch `main` | Yes |
-| AK-Core | No version is released yet: use `main` |
+| AK-Core 2.1.x | Yes |
 | AK Default 2.0.x | Yes |
 | AK Default 1.0.x and older versions | No |
 | Other branches | No |

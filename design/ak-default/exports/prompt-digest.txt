@@ -141,150 +141,150 @@ Motion: `--motion-duration-exit` var(--duration-fast) · `--motion-duration-feed
 
 ## Components
 
-- Button — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · APP · Admin
-- IconButton — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · APP · Admin
-- Link — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin
-- Icons — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- FormField — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- TextField — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Textarea — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Select — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Combobox — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin · APP
-- Checkbox — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Radio — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Switch — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Dialog — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin · APP
-- Toast — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Tooltip — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin
-- Tabs — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Badge — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- StatusTag — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Table — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin
-- ButtonGroup — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin
-- SplitButton — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin
-- FAB — APPROVED (2.0.0; 2.0.1 pending owner approval) — APP
-- Password — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- NumberStepper — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- PhoneInput — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- OtpInput — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- MultiSelect — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin
-- Slider — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- DatePicker — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- DateRangePicker — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin
-- TimePicker — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- FileUpload — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- SearchField — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- TopNav — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- MobileDrawer — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- Sidebar — APPROVED (2.0.0; 2.0.1 pending owner approval) — Admin
-- Breadcrumbs — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin
-- SegmentedControl — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Pagination — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin
-- Stepper — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- TabBar — APPROVED (2.0.0; 2.0.1 pending owner approval) — APP
-- CommandPalette — APPROVED (2.0.0; 2.0.1 pending owner approval) — Admin
-- Footer — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- Card — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- List — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- DataGrid — APPROVED (2.0.0; 2.0.1 pending owner approval) — Admin
-- BulkActionsBar — APPROVED (2.0.0; 2.0.1 pending owner approval) — Admin
-- Filters — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin
-- DescriptionList — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Avatar — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Popover — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin
-- Timeline — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Accordion — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- TreeView — APPROVED (2.0.0; 2.0.1 pending owner approval) — Admin
-- KpiStat — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin
-- ChartKit — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin
-- PriceDisplay — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Rating — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- CodeBlock — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin
-- Kbd — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin
-- Divider — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Alert — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- InlineMessage — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Drawer — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin
-- BottomSheet — APPROVED (2.0.0; 2.0.1 pending owner approval) — APP
-- ActionSheet — APPROVED (2.0.0; 2.0.1 pending owner approval) — APP
-- Progress — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Skeleton — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Spinner — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- ReskinDemo — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- EmptyState — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- ErrorState — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- OfflineBanner — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- PermissionDenied — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- ConsentBanner — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- AssistantChat — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · APP · Admin
-- Hero — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- SectionHeader — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- FeatureGrid — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- LogoStrip — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- Testimonial — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- PricingTable — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- Faq — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- CtaBand — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- NewsletterSignup — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- ContactForm — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- Gallery — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- VideoShell — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- MapCard — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · APP
-- SafeAreaScaffold — APPROVED (2.0.0; 2.0.1 pending owner approval) — APP
-- LargeTitleHeader — APPROVED (2.0.0; 2.0.1 pending owner approval) — APP
-- PullToRefresh — APPROVED (2.0.0; 2.0.1 pending owner approval) — APP
-- SwipeActions — APPROVED (2.0.0; 2.0.1 pending owner approval) — APP
-- PermissionPriming — APPROVED (2.0.0; 2.0.1 pending owner approval) — APP
-- InAppNotification — APPROVED (2.0.0; 2.0.1 pending owner approval) — APP
-- DataGridAdvanced — APPROVED (2.0.0; 2.0.1 pending owner approval) — Admin
-- LocaleReference — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- TemplateWebHome — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateDetail — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateFlow — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · APP
-- TemplateAdminList — APPROVED (2.0.0; 2.0.1 pending owner approval) — Admin
-- TemplateAdminDetail — APPROVED (2.0.0; 2.0.1 pending owner approval) — Admin
-- TemplateAppHome — APPROVED (2.0.0; 2.0.1 pending owner approval) — APP
-- TemplateAdminDetailStates — APPROVED (2.0.0; 2.0.1 pending owner approval) — Admin
-- TemplateAdminStates — APPROVED (2.0.0; 2.0.1 pending owner approval) — Admin
-- TemplateFlowStates — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateAppStates — APPROVED (2.0.0; 2.0.1 pending owner approval) — APP
-- TemplateDocument — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- Illustrations — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- Preferences — APPROVED (2.0.0; 2.0.1 pending owner approval) — web
-- ChoiceCard — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- ChoiceChips — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- MoneyField — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- StickyActionBar — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · APP
-- NotificationCentre — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin · APP
-- PriceBreakdown — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- MonthCalendar — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- CardRail — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- MediaViewer — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- ChatThread — APPROVED (2.0.0; 2.0.1 pending owner approval) — all
-- TemplateDashboard — APPROVED (2.0.0; 2.0.1 pending owner approval) — Admin
-- TemplateAssistant — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web · Admin
-- TemplateLegal — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateBlog — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateContact — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateAbout — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateSearch — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateArticle — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplatePricing — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateSignIn — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateOnboarding — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateSettings — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateProfile — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateNotifications — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateCheckout — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateConfirmation — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateReview — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateChooseTime — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateStates — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateNotFound — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateServerError — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateSessionExpired — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateMaintenance — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateProduct — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateCart — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateInvoice — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
-- TemplateEmail — APPROVED (2.0.0; 2.0.1 pending owner approval) — Web
+- Button — APPROVED (2.0.1) — Web · APP · Admin
+- IconButton — APPROVED (2.0.1) — Web · APP · Admin
+- Link — APPROVED (2.0.1) — Web · Admin
+- Icons — APPROVED (2.0.1) — all
+- FormField — APPROVED (2.0.1) — all
+- TextField — APPROVED (2.0.1) — all
+- Textarea — APPROVED (2.0.1) — all
+- Select — APPROVED (2.0.1) — all
+- Combobox — APPROVED (2.0.1) — Web · Admin · APP
+- Checkbox — APPROVED (2.0.1) — all
+- Radio — APPROVED (2.0.1) — all
+- Switch — APPROVED (2.0.1) — all
+- Dialog — APPROVED (2.0.1) — Web · Admin · APP
+- Toast — APPROVED (2.0.1) — all
+- Tooltip — APPROVED (2.0.1) — Web · Admin
+- Tabs — APPROVED (2.0.1) — all
+- Badge — APPROVED (2.0.1) — all
+- StatusTag — APPROVED (2.0.1) — all
+- Table — APPROVED (2.0.1) — Web · Admin
+- ButtonGroup — APPROVED (2.0.1) — Web · Admin
+- SplitButton — APPROVED (2.0.1) — Web · Admin
+- FAB — APPROVED (2.0.1) — APP
+- Password — APPROVED (2.0.1) — all
+- NumberStepper — APPROVED (2.0.1) — all
+- PhoneInput — APPROVED (2.0.1) — all
+- OtpInput — APPROVED (2.0.1) — all
+- MultiSelect — APPROVED (2.0.1) — Web · Admin
+- Slider — APPROVED (2.0.1) — all
+- DatePicker — APPROVED (2.0.1) — all
+- DateRangePicker — APPROVED (2.0.1) — Web · Admin
+- TimePicker — APPROVED (2.0.1) — all
+- FileUpload — APPROVED (2.0.1) — all
+- SearchField — APPROVED (2.0.1) — all
+- TopNav — APPROVED (2.0.1) — Web
+- MobileDrawer — APPROVED (2.0.1) — Web
+- Sidebar — APPROVED (2.0.1) — Admin
+- Breadcrumbs — APPROVED (2.0.1) — Web · Admin
+- SegmentedControl — APPROVED (2.0.1) — all
+- Pagination — APPROVED (2.0.1) — Web · Admin
+- Stepper — APPROVED (2.0.1) — all
+- TabBar — APPROVED (2.0.1) — APP
+- CommandPalette — APPROVED (2.0.1) — Admin
+- Footer — APPROVED (2.0.1) — Web
+- Card — APPROVED (2.0.1) — all
+- List — APPROVED (2.0.1) — all
+- DataGrid — APPROVED (2.0.1) — Admin
+- BulkActionsBar — APPROVED (2.0.1) — Admin
+- Filters — APPROVED (2.0.1) — Web · Admin
+- DescriptionList — APPROVED (2.0.1) — all
+- Avatar — APPROVED (2.0.1) — all
+- Popover — APPROVED (2.0.1) — Web · Admin
+- Timeline — APPROVED (2.0.1) — all
+- Accordion — APPROVED (2.0.1) — all
+- TreeView — APPROVED (2.0.1) — Admin
+- KpiStat — APPROVED (2.0.1) — Web · Admin
+- ChartKit — APPROVED (2.0.1) — Web · Admin
+- PriceDisplay — APPROVED (2.0.1) — all
+- Rating — APPROVED (2.0.1) — all
+- CodeBlock — APPROVED (2.0.1) — Web · Admin
+- Kbd — APPROVED (2.0.1) — Web · Admin
+- Divider — APPROVED (2.0.1) — all
+- Alert — APPROVED (2.0.1) — all
+- InlineMessage — APPROVED (2.0.1) — all
+- Drawer — APPROVED (2.0.1) — Web · Admin
+- BottomSheet — APPROVED (2.0.1) — APP
+- ActionSheet — APPROVED (2.0.1) — APP
+- Progress — APPROVED (2.0.1) — all
+- Skeleton — APPROVED (2.0.1) — all
+- Spinner — APPROVED (2.0.1) — all
+- ReskinDemo — APPROVED (2.0.1) — all
+- EmptyState — APPROVED (2.0.1) — all
+- ErrorState — APPROVED (2.0.1) — all
+- OfflineBanner — APPROVED (2.0.1) — all
+- PermissionDenied — APPROVED (2.0.1) — all
+- ConsentBanner — APPROVED (2.0.1) — Web
+- AssistantChat — APPROVED (2.0.1) — Web · APP · Admin
+- Hero — APPROVED (2.0.1) — Web
+- SectionHeader — APPROVED (2.0.1) — Web
+- FeatureGrid — APPROVED (2.0.1) — Web
+- LogoStrip — APPROVED (2.0.1) — Web
+- Testimonial — APPROVED (2.0.1) — Web
+- PricingTable — APPROVED (2.0.1) — Web
+- Faq — APPROVED (2.0.1) — Web
+- CtaBand — APPROVED (2.0.1) — Web
+- NewsletterSignup — APPROVED (2.0.1) — Web
+- ContactForm — APPROVED (2.0.1) — Web
+- Gallery — APPROVED (2.0.1) — Web
+- VideoShell — APPROVED (2.0.1) — Web
+- MapCard — APPROVED (2.0.1) — Web · APP
+- SafeAreaScaffold — APPROVED (2.0.1) — APP
+- LargeTitleHeader — APPROVED (2.0.1) — APP
+- PullToRefresh — APPROVED (2.0.1) — APP
+- SwipeActions — APPROVED (2.0.1) — APP
+- PermissionPriming — APPROVED (2.0.1) — APP
+- InAppNotification — APPROVED (2.0.1) — APP
+- DataGridAdvanced — APPROVED (2.0.1) — Admin
+- LocaleReference — APPROVED (2.0.1) — all
+- TemplateWebHome — APPROVED (2.0.1) — Web
+- TemplateDetail — APPROVED (2.0.1) — Web
+- TemplateFlow — APPROVED (2.0.1) — Web · APP
+- TemplateAdminList — APPROVED (2.0.1) — Admin
+- TemplateAdminDetail — APPROVED (2.0.1) — Admin
+- TemplateAppHome — APPROVED (2.0.1) — APP
+- TemplateAdminDetailStates — APPROVED (2.0.1) — Admin
+- TemplateAdminStates — APPROVED (2.0.1) — Admin
+- TemplateFlowStates — APPROVED (2.0.1) — Web
+- TemplateAppStates — APPROVED (2.0.1) — APP
+- TemplateDocument — APPROVED (2.0.1) — Web
+- Illustrations — APPROVED (2.0.1) — all
+- Preferences — APPROVED (2.0.1) — web
+- ChoiceCard — APPROVED (2.0.1) — all
+- ChoiceChips — APPROVED (2.0.1) — all
+- MoneyField — APPROVED (2.0.1) — all
+- StickyActionBar — APPROVED (2.0.1) — Web · APP
+- NotificationCentre — APPROVED (2.0.1) — Web · Admin · APP
+- PriceBreakdown — APPROVED (2.0.1) — all
+- MonthCalendar — APPROVED (2.0.1) — all
+- CardRail — APPROVED (2.0.1) — all
+- MediaViewer — APPROVED (2.0.1) — all
+- ChatThread — APPROVED (2.0.1) — all
+- TemplateDashboard — APPROVED (2.0.1) — Admin
+- TemplateAssistant — APPROVED (2.0.1) — Web · Admin
+- TemplateLegal — APPROVED (2.0.1) — Web
+- TemplateBlog — APPROVED (2.0.1) — Web
+- TemplateContact — APPROVED (2.0.1) — Web
+- TemplateAbout — APPROVED (2.0.1) — Web
+- TemplateSearch — APPROVED (2.0.1) — Web
+- TemplateArticle — APPROVED (2.0.1) — Web
+- TemplatePricing — APPROVED (2.0.1) — Web
+- TemplateSignIn — APPROVED (2.0.1) — Web
+- TemplateOnboarding — APPROVED (2.0.1) — Web
+- TemplateSettings — APPROVED (2.0.1) — Web
+- TemplateProfile — APPROVED (2.0.1) — Web
+- TemplateNotifications — APPROVED (2.0.1) — Web
+- TemplateCheckout — APPROVED (2.0.1) — Web
+- TemplateConfirmation — APPROVED (2.0.1) — Web
+- TemplateReview — APPROVED (2.0.1) — Web
+- TemplateChooseTime — APPROVED (2.0.1) — Web
+- TemplateStates — APPROVED (2.0.1) — Web
+- TemplateNotFound — APPROVED (2.0.1) — Web
+- TemplateServerError — APPROVED (2.0.1) — Web
+- TemplateSessionExpired — APPROVED (2.0.1) — Web
+- TemplateMaintenance — APPROVED (2.0.1) — Web
+- TemplateProduct — APPROVED (2.0.1) — Web
+- TemplateCart — APPROVED (2.0.1) — Web
+- TemplateInvoice — APPROVED (2.0.1) — Web
+- TemplateEmail — APPROVED (2.0.1) — Web
