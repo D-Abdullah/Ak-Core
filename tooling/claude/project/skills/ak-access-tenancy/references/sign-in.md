@@ -22,7 +22,13 @@ git apply .claude/skills/ak-access-tenancy/assets/platform.diff
 git apply .claude/skills/ak-access-tenancy/assets/samples.diff
 ```
 
-A message such as `patch does not apply` means that the project has changed this file. Then join **by hand**: open the difference and make its lines in each file of the next table, all of them. Do not force it, and do not stop at the files that fit. When the samples `ping` and `stock` are deleted, leave out `samples.diff` and their two tests, take their rows out of `apps/api/src/access.test.ts`, and write the test for your own module after [access-test.md](access-test.md).
+A message such as `patch does not apply` means that the project has changed the file that it names. The two differences do not touch the same files: one that is refused does not stop the other, but both have to be in before the project compiles. In a refused difference, leave out the files that were named and let the command do the others:
+
+```bash
+git apply --exclude=libs/kernel/backend/platform/src/platform.module.ts --exclude=libs/kernel/backend/platform/src/context.ts .claude/skills/ak-access-tenancy/assets/platform.diff
+```
+
+The names here are an example: one `--exclude` for each file that the message names, as it names it. Then join the files that you left out **by hand**: open the difference and make its lines there, all of them, and hold them against the next table. Never force it with `--reject`, and do not stop at the files that fit. When the samples `ping` and `stock` are deleted, leave out `samples.diff` and their two tests, take their rows out of `apps/api/src/access.test.ts`, and write the test for your own module after [access-test.md](access-test.md).
 
 ## By hand: every place, and what happens when it is forgotten
 
@@ -44,7 +50,7 @@ A message such as `patch does not apply` means that the project has changed this
 | Every controller | One mark on every method: `@Needs('<module>.<thing>.<action>')` or `@Public()` | 401 or 403 for everybody |
 | Test kits and older tests | They sign in: `samples.diff` shows it for `ping`, `stock` and `switches.test.ts` | They fail with 401 |
 
-**In neither difference, always by hand:**
+**In neither difference, always by hand. No type check, lint or test notices when one of these is missing,** so look at both yourself:
 
 1. `apps/README.md`, section "Not set up yet": it still says that every request is served without sign-in. Write what is true now.
 2. `apps/web/src/app/texts.ts`: `SIGN_IN_REQUIRED` and `NOT_ALLOWED` in Arabic and English, and both codes in `errorMessage`. Until then the page shows the general message.
@@ -64,7 +70,7 @@ curl -i http://127.0.0.1:47810/api/v1/pings
 
 Tried on 2026-12-28 in a new copy, joined with the two differences: 401 with the mark and without it; a person with the role `reader` read the list with the mark and got 403 without it.
 
-The way by hand was walked from beginning to end on 2026-12-29, by a script that makes each change of the table, in a copy that had lines of its own in `platform.module.ts`, `context.ts` and `ping.module.ts`, so that neither difference applied: types, lint, all 297 tests, the border check and the migration guard were green, and `curl` got 401. In the same copy without the guard line in `platform.module.ts`, **types and lint were green too** and `curl` got 200; only the tests saw it: 50 failed in three files, `apps/api/src/access.test.ts` among them. Not tried: a project without the samples, and one that has changed `http.ts` or `testing.ts`, the two longest places.
+The way by hand was walked on 2026-12-29 by a script, in a copy that had lines of its own in `platform.module.ts`, `context.ts` and `ping.module.ts`, so that neither difference applied: those three by hand, the other files with `--exclude`. Types, lint, all 297 tests, the border check and the migration guard were green. `curl` got 401, with the mark on `list` and, built again, without it. In such a copy without the guard line in `platform.module.ts`, **types and lint were green too** and `curl` got 200; only the tests saw it: 50 failed in three files, `apps/api/src/access.test.ts` among them. Not tried: a project without the samples, and one that has changed `http.ts` or `testing.ts`, the two longest places.
 
 ## Make it yours
 
