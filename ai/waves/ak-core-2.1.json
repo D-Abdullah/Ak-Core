@@ -889,7 +889,7 @@
       "effort": "M",
       "check": "`node tooling/copy/rehearse.mjs <empty folder>` passes all steps; after the update the changed files are byte for byte the same and the deleted file is still missing.",
       "done": "both copies hold 47 skills with the visibility of the table above, and pass `check-copy.mjs`.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T38",
@@ -915,7 +915,7 @@
       "effort": "M",
       "check": "`node tooling/skills/coverage.mjs`, `node tooling/validators/check-references.mjs` and `node tooling/validators/check-language.mjs` exit 0.",
       "done": "a second run of the script changes nothing.",
-      "status": "planned",
+      "status": "running",
       "ownsNote": "Also the guides in docs/ that the release changes; the report names them"
     },
     {

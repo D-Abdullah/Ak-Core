@@ -540,7 +540,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: no text contradicts the decisions.
 
 ### T37 Proof with a trial copy and a trial update
-- status: running
+- status: done
 - needs: T8, T9, T10, T11, T12, T13, T14, T17, T16, T19, T20, T41, T43, T44, T45, T46, T22, T26, T30, T31, T33, T34
 - by: agent, sonnet medium; result read by the orchestrator
 - files: `ai/evidence-staging/`
@@ -551,7 +551,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both copies hold 47 skills with the visibility of the table above, and pass `check-copy.mjs`.
 
 ### T38 Bring the documents up to date
-- status: planned
+- status: running
 - needs: T21, T35, T36, T37
 - by: agent, sonnet medium
 - files: `docs/spec/AK-CORE-CATALOG.md`, the eight other files in `docs/spec/` that say 266, `README.md`, `CHANGELOG.md`, `docs/` guides, `ai/BACKLOG.md`
