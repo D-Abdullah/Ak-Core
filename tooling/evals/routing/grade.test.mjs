@@ -6,7 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { asksForSkill, judge, readRun, summary } from './grade.mjs';
-import { loadRequests, markReached, sessionArgs, table } from './run.mjs';
+import { loadRequests, markReached, savedRow, sessionArgs, table } from './run.mjs';
 import { decide } from './stop-hook.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -145,7 +145,27 @@ test('the pass mark and the table', () => {
   assert.match(table([{ id: 'x', kind: 'none', language: 'en', want: [] }], [row(true)]), /\| x \| none \| en \| none \| none \| passed \|/);
 });
 
-test('the stored requests: a hundred, each wanted skill is a row of the table, no text names a skill', () => {
+test('a saved session is taken again, only for the same commit', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'ak-saved-'));
+  fs.mkdirSync(path.join(out, 'm'));
+  assert.equal(savedRow(out, 'm', 'r1', 'abc'), null);
+  fs.writeFileSync(path.join(out, 'm', 'r1.row.json'), '{"id":"r1","commit":"abc"}');
+  assert.equal(savedRow(out, 'm', 'r1', 'abc').id, 'r1');
+  assert.throws(() => savedRow(out, 'm', 'r1', 'def'), /another --out/);
+  fs.rmSync(out, { recursive: true, force: true });
+});
+
+test('the limit of the account is seen', () => {
+  const limited = (events) => readRun(events.map((e) => JSON.stringify(e)).join('\n'));
+  const at = limited([{ type: 'rate_limit_event', rate_limit_info: { status: 'allowed', unifiedWindows: { seven_day: { utilization: 0.6 } } } }]);
+  assert.equal(at.limited, false);
+  assert.equal(at.limitUsed, 0.6);
+  assert.equal(limited([{ type: 'rate_limit_event', rate_limit_info: { status: 'rejected' } }]).limited, true);
+  assert.equal(limited([{ type: 'result', subtype: 'success', is_error: true, result: "You've hit your weekly limit" }]).limited, true);
+  assert.equal(limited([{ type: 'result', subtype: 'success', is_error: false, result: 'The rate limit of the API is 100.' }]).limited, false);
+});
+
+test('the stored requests:a hundred, each wanted skill is a row of the table, no text names a skill', () => {
   const requests = loadRequests();
   const root = path.resolve(HERE, '..', '..', '..');
   const md = fs.readFileSync(path.join(root, 'tooling/copy/edition/files/CLAUDE.md.tpl'), 'utf8');

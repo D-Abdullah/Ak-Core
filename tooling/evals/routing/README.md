@@ -15,7 +15,7 @@ node tooling/evals/routing/run.mjs --model sonnet --only r001,r091   # some requ
 node --test tooling/evals/routing/                                   # the grading, no session, no cost
 ```
 
-`--out <folder>` names the folder for the results (default: `.scratch/output/evals/routing/<time>/` of the main checkout). `--work <folder>` names where the throwaway copies are made (default: the temporary folder of the system); they are removed at the end. That folder must not lie below the temporary folder of Claude Code itself (`/tmp/claude-…`): a session there gets no `CLAUDE.md`. The runner checks this with one short session before it starts, and stops. Exit code: 0 the pass mark is reached for every model that ran, 1 it is not, 2 usage or set-up error.
+`--out <folder>` names the folder for the results (default: `.scratch/output/evals/routing/<time>/` of the main checkout). Each session is saved there as it ends, and the same command with the same `--out` runs only what is missing, so a stopped run goes on; rows of another commit are refused. `--minutes <n>` starts no new session after that time. At the limit of the account the run stops and keeps what it has; it never changes the model. Both give exit code 3. `--work <folder>` names where the throwaway copies are made (default: the temporary folder of the system); they are removed at the end. That folder must not lie below the temporary folder of Claude Code itself (`/tmp/claude-…`): a session there gets no `CLAUDE.md`. The runner checks this with one short session before it starts, and stops. Exit code: 0 the pass mark is reached for every model that ran, 1 it is not, 2 usage or set-up error.
 
 ## What a session is
 

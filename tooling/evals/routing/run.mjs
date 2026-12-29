@@ -3,8 +3,10 @@
 // requests.json, in a fresh copy of a project, with the settings of that copy alone. A session only reads and opens
 // skills; the first other work ends it (stop-hook.mjs). It changes nothing in this repository.
 // Usage: node tooling/evals/routing/run.mjs [--model opus|sonnet|both] [--only r001,r002] [--out <folder>]
-//        [--work <folder>]
-// Exit codes: 0 = the pass mark is reached for every model that ran; 1 = it is not; 2 = usage or set-up error.
+//        [--work <folder>] [--minutes <n>]
+// Each session is saved as it ends; the same command with the same --out runs only what is missing.
+// Exit codes: 0 = the pass mark is reached for every model that ran; 1 = it is not; 2 = usage or set-up error;
+// 3 = not every session ran (--minutes, or the account is at its limit).
 import { spawn, spawnSync } from 'node:child_process';
 import { randomInt } from 'node:crypto';
 import fs from 'node:fs';
@@ -164,7 +166,7 @@ export function claude(args, cwd, prompt) {
   });
 }
 
-async function oneSession(request, model, { work, base, out, closed }) {
+async function oneSession(request, model, { work, base, out, closed, commit }) {
   const attempt = async (nr) => {
     const dir = sessionFolder(work, base);
     const began = Date.now();
@@ -179,6 +181,8 @@ async function oneSession(request, model, { work, base, out, closed }) {
   };
   let { run, seconds } = await attempt(0);
   let again = false;
+  // The account is at its limit: this request counts as not run, and the run stops.
+  if (run.limited && !finished(run)) return null;
   // A session that broke off runs once more; both count for time and tokens.
   if (!finished(run)) {
     const first = { run, seconds };
@@ -186,12 +190,16 @@ async function oneSession(request, model, { work, base, out, closed }) {
     again = true;
     seconds += first.seconds;
     for (const key of ['tokens', 'output', 'cost']) run[key] = (run[key] ?? 0) + (first.run[key] ?? 0);
+    if (run.limited && !finished(run)) return null;
   }
   const verdict = judge(request, run);
-  const row = { id: request.id, model, kind: request.kind, language: request.language, want: request.want,
+  const row = { id: request.id, model, commit, kind: request.kind, language: request.language, want: request.want,
     also_fine: request.also_fine, opened: run.opened, tried: run.tried, stoppedAt: run.stoppedAt, turns: run.turns,
     end: run.end, again, seconds, tokens: run.tokens, output: run.output, cost: run.cost, ...verdict,
-    asked: verdict.asked, questions: run.asked, said: run.texts.join('\n').slice(0, 1500) };
+    asked: verdict.asked, questions: run.asked, answeredBy: run.answeredBy, limitUsed: run.limitUsed,
+    said: run.texts.join('\n').slice(0, 1500) };
+  // Saved at once: a restart of the computer then costs only the sessions that were running.
+  fs.writeFileSync(path.join(out, model, `${request.id}.row.json`), JSON.stringify(row, null, 2));
   let word = 'DID NOT FINISH';
   if (verdict.finished) word = verdict.passed ? 'PASS' : 'FAIL';
   console.log(`${word} ${model} ${request.id} ${seconds}s opened: ${run.opened.join(', ') || 'none'}`
@@ -221,14 +229,24 @@ export function table(requests, rows) {
   return lines.join('\n');
 }
 
+/** The row that an earlier call saved for this request and model, or null. Rows of another commit never mix in. */
+export function savedRow(out, model, id, commit) {
+  const file = path.join(out, model, `${id}.row.json`);
+  if (!fs.existsSync(file)) return null;
+  const row = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (row.commit !== commit) throw new Error(`${file} was measured at ${row.commit}, not at ${commit}: use another --out`);
+  return row;
+}
+
 function options(argv) {
-  const opts = { model: 'both', only: null, out: null, work: os.tmpdir() };
+  const opts = { model: 'both', only: null, out: null, work: os.tmpdir(), minutes: null };
   for (let i = 0; i < argv.length; i += 2) {
-    const key = { '--model': 'model', '--only': 'only', '--out': 'out', '--work': 'work' }[argv[i]];
+    const key = { '--model': 'model', '--only': 'only', '--out': 'out', '--work': 'work', '--minutes': 'minutes' }[argv[i]];
     if (!key || argv[i + 1] === undefined) fail(`unknown or incomplete argument: ${argv[i]}`);
     opts[key] = argv[i + 1];
   }
   if (opts.model !== 'both' && !MODELS[opts.model]) fail(`unknown model ${opts.model}`);
+  if (opts.minutes !== null && !(Number(opts.minutes) > 0)) fail('--minutes needs a number above 0');
   return opts;
 }
 
@@ -255,20 +273,36 @@ async function main() {
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(130));
 
   const project = makeProject(work);
-  const at = { work, base: project.base, out, closed: [mainRoot] };
+  const at = { work, base: project.base, out, closed: [mainRoot], commit: project.commit };
   await seesInstructions(work, at.closed);
   console.log(`routing: ${chosen.length} request(s), ${models.join(' and ')}, commit ${project.commit}`
     + `${project.patched ? ' with the patch of CR-053' : ''}, results in ${out}`);
   const began = Date.now();
-  const queue = models.flatMap((model) => chosen.map((request) => [request, model]));
   const rows = [];
+  const queue = [];
+  for (const model of models) {
+    for (const request of chosen) {
+      const saved = savedRow(out, model, request.id, project.commit);
+      if (saved) rows.push(saved);
+      else queue.push([request, model]);
+    }
+  }
+  if (rows.length) console.log(`routing: ${rows.length} session(s) already saved in this folder, ${queue.length} to run`);
+  const until = opts.minutes === null ? Infinity : began + Number(opts.minutes) * 60_000;
+  let limited = false;
   const worker = async () => {
-    for (let next = queue.shift(); next; next = queue.shift()) rows.push(await oneSession(next[0], next[1], at));
+    while (queue.length && !limited && Date.now() < until) {
+      const [request, model] = queue.shift();
+      const row = await oneSession(request, model, at);
+      if (row) rows.push(row);
+      else limited = true;
+    }
   };
   await Promise.all(Array.from({ length: SIDE_BY_SIDE }, worker));
   rows.sort((a, b) => a.model.localeCompare(b.model) || a.id.localeCompare(b.id));
+  const open = models.length * chosen.length - rows.length;
   const result = {
-    commit: project.commit, patched: project.patched, maxTurns: MAX_TURNS, wallSeconds: Math.round((Date.now() - began) / 1000),
+    commit: project.commit, patched: project.patched, maxTurns: MAX_TURNS, notRun: open,
     models: Object.fromEntries(models.map((m) => [m, { id: MODELS[m], ...summary(rows.filter((r) => r.model === m)) }])),
     rows,
   };
@@ -278,7 +312,11 @@ async function main() {
     console.log(`routing: ${model}: ${s.passed} of ${s.requests} passed, ${s.didNotFinish} did not finish, ${s.costly} costly, `
       + `${s.asked} asked, ${s.tokens} tokens (${s.outputTokens} written), ${s.cost} USD, ${s.sessionSeconds} session seconds`);
   }
-  console.log(`routing: ${result.wallSeconds} seconds in all, table in ${path.join(out, 'results.md')}`);
+  const used = Math.max(0, ...rows.map((r) => r.limitUsed ?? 0));
+  console.log(`routing: ${Math.round((Date.now() - began) / 1000)} seconds, ${open} session(s) not run, account limit used up to `
+    + `${used}, table in ${path.join(out, 'results.md')}`);
+  if (limited) console.log('routing: STOPPED: the account is at its limit. Run the same command again later.');
+  if (open) process.exit(3);
   process.exit(Object.values(result.models).every(markReached) ? 0 : 1);
 }
 

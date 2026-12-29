@@ -12,7 +12,7 @@ const SKILL_FILE = /(?:^|\/)(?:\.claude|\.agents|tooling\/claude\/project)\/skil
 /** What a session did: opened skills in order, texts, questions, the work that ended it, use, and how it ended. */
 export function readRun(stream) {
   const run = { init: null, opened: [], tried: [], texts: [], asked: [], calls: [], stoppedAt: null, turns: null,
-    tokens: null, output: null, cost: null, end: 'no result' };
+    tokens: null, output: null, cost: null, end: 'no result', answeredBy: [], limitUsed: null, limited: false };
   const candidates = [];
   const failed = new Set();
   const messages = new Set();
@@ -24,6 +24,12 @@ export function readRun(stream) {
       continue;
     }
     if (event.type === 'system' && event.subtype === 'init') run.init = event;
+    if (event.type === 'rate_limit_event') {
+      const info = event.rate_limit_info ?? {};
+      const used = Object.values(info.unifiedWindows ?? {}).map((w) => w.utilization ?? 0).concat(info.utilization ?? 0);
+      run.limitUsed = Math.max(run.limitUsed ?? 0, ...used);
+      if (info.status === 'rejected') run.limited = true;
+    }
     // A subagent never starts here; an event of one would not be a choice of the main session.
     if (event.parent_tool_use_id) continue;
     if (event.type === 'user' && Array.isArray(event.message?.content)) {
@@ -55,6 +61,8 @@ export function readRun(stream) {
       else if (event.subtype === 'success' && !event.is_error) run.end = 'ok';
       else run.end = `${event.subtype}: ${String(event.result ?? '').slice(0, 200)}`;
       run.final = String(event.result ?? '');
+      run.answeredBy = Object.keys(event.modelUsage ?? {});
+      if (event.is_error && /(?:usage|rate|session|weekly) limit|limit reached|hit your (?:\w+ )?limit/i.test(run.final)) run.limited = true;
     }
   }
   for (const { id, skill } of candidates) {
