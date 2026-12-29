@@ -46,10 +46,13 @@ stop() { printf 'STOPPED: %s\n' "$*" >&2; exit 1; }
 # Whatever goes wrong before the commit: take the patch out again.
 undo() {
   code=$?
-  trap - EXIT INT TERM
+  trap - EXIT
+  trap '' INT TERM
   rm -f -- "${index:-}"
   if [ "$applied" = yes ]; then
-    if git apply --reverse --index "$patch"; then echo 'STOPPED: the patch is taken out again, nothing was committed.' >&2
+    if [ "$(git rev-parse 'HEAD^{tree}')" = "$want" ]; then echo 'STOPPED: right after the commit, which is complete. Run the block once more, it ends with DONE.' >&2
+    elif [ -z "$(git status --porcelain)" ]; then echo 'STOPPED: nothing was changed.' >&2
+    elif git apply --reverse --index "$patch"; then echo 'STOPPED: the patch is taken out again, nothing was committed.' >&2
     else echo 'STOPPED: the patch could not be taken out. Do nothing more in this folder and tell the agent.' >&2; fi
     [ "$code" != 0 ] || code=1
   fi
@@ -74,10 +77,8 @@ GIT_INDEX_FILE="$index" git apply --cached "$patch" || stop 'the patch does not 
 want="$(GIT_INDEX_FILE="$index" git write-tree)"
 
 if [ -z "$(git status --porcelain)" ]; then
-  trap '' INT TERM # one short step that must not stop halfway
-  git apply --index "$patch"
   applied=yes
-  trap 'exit 130' INT TERM
+  git apply --index "$patch"
   echo '1 of 3: applied'
 elif [ "$(git write-tree)" = "$want" ] && git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
   applied=yes
@@ -96,7 +97,6 @@ node tooling/validators/scan-secrets.mjs </dev/null
 if [ "$(git write-tree)" != "$want" ] || ! git diff --quiet; then stop 'something changed while the tests ran.'; fi
 echo '2 of 3: tested'
 
-trap '' INT TERM # from here on it ends by itself
 git commit --quiet -m 'feat(agents)!: routing table, stronger guards and settings of 2.1.0 (CR-053)' </dev/null
 applied=no
 [ "$(git rev-parse 'HEAD^{tree}')" = "$want" ] || stop 'the commit does not hold exactly the patch. Do not push it and tell the agent.'
