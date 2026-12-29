@@ -31,7 +31,7 @@ bash .claude/skills/ak-recovery/verify.sh '<the folder that backup.sh printed>' 
 ```
 
 - `backup.sh [folder]` (default `../backups`; never inside the project or any Git working tree) makes a new folder for this run, readable by you only, with the dump and the row counts of the same snapshot. The application keeps running. A failed run leaves every earlier backup as it was.
-- `verify.sh <folder> <new name> [--remove-drill]` restores into a stack of that name, which must own no container, volume or network yet. It compares the counts and starts the API, not the worker, so no event of the dump is sent. Only then it writes `verified`. **Without that mark the dump is not a backup.** A later drill takes the mark away when the dump does not restore or its counts differ, not when it fails for another reason (a build, the network); keep the last proven one.
+- `verify.sh <folder> <new name> [--remove-drill]` restores into a stack of that name, which must own no container, volume or network yet. It compares the counts and starts the API, not the worker, so no event of the dump is sent. Only then it writes `verified`. **Without that mark the dump is not a backup.** The mark goes only when the backup is proven bad, in a drill or in a real recovery: `pg_restore` names a fault of the dump, or the counts differ. A build, a full disk, a database that does not answer or an interrupted run leave it, and the message says so; keep the last proven one.
 - The stopped drill keeps its volumes. Use `--remove-drill` when the owner said that drills may remove what they made.
 - Write down date, size, how long it took and the result.
 
@@ -59,10 +59,11 @@ In this order, and stop when the harm stops:
    bash .claude/skills/ak-recovery/restore.sh '<proven backup folder>' app_recovery_1 recovery1
    ```
 
-   It stops the API and the worker (no new writes, no jobs), restores into the new database, compares the counts and shows three things. Act on them **before** the switch:
+   It stops the API and the worker (no new writes, no jobs), restores into the new database and compares the counts. A table of the backup that is gone after `migrate` stops it; add `--removed public.<table>` only for one that a migration removes on purpose. Act on what it shows **before** the switch:
    - **Safety switches** that differ from the database in use: set each in the new one (the command is printed).
    - **Work in the old queue** and **sent events that are not finished**: they do not run again by themselves. The owner decides for each: leave it, redo it by hand, or set `published_at` to null (the handler must bear a second run). A new queue prefix leaves the old jobs untouched.
    - **Unsent events**: they run as soon as the worker starts, so outside effects need their idempotency key.
+   - **Deleted people**: `ak-database`, `deletion.md` part 6, before `switch.sh`, with the API and the worker stopped; the owner says yes.
 
    If it fails after the stop, nothing was switched: `docker compose start api worker` starts the old application again. `switch.sh` accepts only the database that this run restored.
 

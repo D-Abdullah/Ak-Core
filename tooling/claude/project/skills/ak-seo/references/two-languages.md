@@ -130,6 +130,7 @@ An address that only the browser draws (`RenderMode.Client`) has no file: take t
 	@client path /account /account/*
 	handle @client {
 		root * /srv
+		header ?Cache-Control no-cache
 		encode zstd gzip
 		rewrite * /index.csr.html
 		file_server

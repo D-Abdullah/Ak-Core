@@ -2,6 +2,7 @@
 -- again by itself. A module with its own records adds its own question here. To run one sent event again, after the
 -- owner's yes: UPDATE outbox_events SET published_at = NULL WHERE id = '<id>';  (the handler must bear a second run)
 -- A project that has removed a sample has no table of it: the question is then left out, and the output says so.
+-- A table that the backup holds and migrate removes is another matter: restore.sh stops before this list.
 SELECT to_regclass('pings') IS NOT NULL AS has_checks, to_regclass('stock_payments') IS NOT NULL AS has_payments \gset
 \if :has_checks
   \echo '   sent, check still pending:'

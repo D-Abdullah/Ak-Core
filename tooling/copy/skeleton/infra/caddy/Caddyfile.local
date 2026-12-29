@@ -9,7 +9,8 @@
 	# whole request, so the filter is here and not at the site. Without headers (the referring page is one of
 	# them) or client address. The address and the host name of a request are cut before a name and password,
 	# and at the first ? # ; or &, also when it is written as %3F or %253F: what follows can hold tokens and
-	# personal data. A token that is a part of the path itself is not found: put none there.
+	# personal data. Not found: a mark in mixed encoding such as %2%353F, a password in an address that stands
+	# inside the path, a token that is a part of the path, and the method, which is written as sent.
 	log default {
 		output stdout
 		format filter {
@@ -21,8 +22,8 @@
 				request>client_ip delete
 				request>remote_port delete
 				user_id delete
-				request>uri regexp `(?i)^((?:[^/?#]*//)?)[^/?#]*(@)|([?#;&]|%(?:25)*(?:3f|23|3b|26)).*` `${1}${3}…${2}`
-				request>host regexp `(?i)^((?:[^/?#]*//)?)[^/?#]*(@)|([?#;&]|%(?:25)*(?:3f|23|3b|26)).*` `${1}${3}…${2}`
+				request>uri regexp `(?i)^((?:[^/?#]*//)?)(?:[^/?#]*(?:[;&]|%(?:25)*(?:3f|23|3b|26))[^/?#]*(?:@|%(?:25)*40)[^/?#]*|[^/?#]*(@|%(?:25)*40))|([?#;&]|%(?:25)*(?:3f|23|3b|26)).*` `${1}${3}…${2}`
+				request>host regexp `(?i)^((?:[^/?#]*//)?)(?:[^/?#]*(?:[;&]|%(?:25)*(?:3f|23|3b|26))[^/?#]*(?:@|%(?:25)*40)[^/?#]*|[^/?#]*(@|%(?:25)*40))|([?#;&]|%(?:25)*(?:3f|23|3b|26)).*` `${1}${3}…${2}`
 			}
 		}
 	}
@@ -60,6 +61,10 @@
 	# A font or icon that is not there is an error, never the page.
 	handle /assets/* {
 		root * /srv
+		# Answered here, so that it keeps the safety headers above and is not kept by the browser.
+		@absent not file
+		header @absent Cache-Control no-cache
+		respond @absent 404
 		encode zstd gzip
 		file_server
 	}
@@ -71,6 +76,7 @@
 	#	@client path /account /account/*
 	#	handle @client {
 	#		root * /srv
+	#		header ?Cache-Control no-cache
 	#		encode zstd gzip
 	#		rewrite * /index.csr.html
 	#		file_server
@@ -83,6 +89,9 @@
 	}
 	handle @page {
 		root * /srv
+		# The browser asks each time whether a page has changed: an old one names files that a new build no longer
+		# has. A hashed file keeps its year from above.
+		header ?Cache-Control no-cache
 		encode zstd gzip
 		try_files {path} {path}/index.html
 		file_server
@@ -93,6 +102,7 @@
 	# an API that is away.
 	handle {
 		header X-Robots-Tag noindex
+		header Cache-Control no-cache
 		# A browser that reloads this page asks "changed since I got it?". The answer to that has no body and
 		# would be sent with the status 404, so the reader would see an empty page.
 		request_header -If-*

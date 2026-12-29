@@ -3,6 +3,8 @@
 # database beside the one in use, compares the counts, prepares the rights, and shows what a person has to decide.
 # It never switches the application and never writes to the database in use. Run from the root of the project:
 #   bash .claude/skills/ak-recovery/restore.sh <proven backup folder> <new database name> <new queue prefix>
+# A table of the backup that is gone after migrate stops the run. When a migration removes it on purpose, say so:
+#   ... <new queue prefix> --removed public.<table>   (once for each table)
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 . "$here/stack.sh"
@@ -15,6 +17,13 @@ prefix="${3:-}"
 [ "$(head -n 1 "$folder/verified")" = "$(sha256sum "$folder/app.dump" | cut -d ' ' -f 1)" ] || die "the dump is not the one that was proven"
 [[ "$new" =~ ^[a-z][a-z0-9_]{2,62}$ ]] || die "give a new database name: small letters, digits and _"
 [[ "$prefix" =~ ^[a-z][a-z0-9_-]{2,}$ ]] || die "give a new queue prefix: small letters, digits, - and _"
+removed=""
+shift 3
+while [ $# -gt 0 ]; do
+  [ "$1" = "--removed" ] && [[ "${2:-}" =~ ^[A-Za-z0-9_]+\.[A-Za-z0-9_]+$ ]] || die "unknown option: $* (only --removed <schema.table>)"
+  removed+="$2"$'\n'
+  shift 2
+done
 
 require_running postgres
 require_running valkey
@@ -38,15 +47,28 @@ after_stop() {
   echo "   docker compose start api worker" >&2
 }
 trap after_stop EXIT
+trap 'echo "interrupted: this run proves nothing, and the mark of the backup stays" >&2; exit 130' INT TERM HUP
 echo "stopping the API and the worker: no new writes and no jobs from here on"
 docker compose stop api worker
-docker compose exec -T postgres sh -c 'exec createdb -U "$POSTGRES_USER" "$1"' sh "$new"
-docker compose exec -T postgres sh -c 'exec pg_restore --exit-on-error --single-transaction --no-owner --no-acl -U "$POSTGRES_USER" -d "$1"' sh "$new" <"$folder/app.dump" ||
-  die "the restore failed; $new stays as it is and $old is untouched. Try again with another new name"
+docker compose exec -T postgres sh -c 'exec createdb -U "$POSTGRES_USER" "$1"' sh "$new" || not_proven "$new could not be made"
+said="$(docker compose exec -T postgres sh -c 'exec pg_restore --exit-on-error --single-transaction --no-owner --no-acl -U "$POSTGRES_USER" -d "$1"' sh "$new" <"$folder/app.dump" 2>&1)" ||
+  restore_failed "$folder" "$said"
 counts="$(mktemp "$folder/counts.recovery.XXXXXX")"
-owner_psql "$new" -q -At <"$here/counts.sql" >"$counts"
-diff "$folder/counts.source" "$counts" || die "the counts differ; do not switch"
-POSTGRES_DB="$new" docker compose run --rm --build --no-deps migrate
+held="$(owner_psql "$new" -q -At <"$here/counts.sql")" || not_proven "the rows could not be counted"
+printf '%s\n' "$held" >"$counts" || true
+same_counts "$folder" "$held"
+POSTGRES_DB="$new" docker compose run --rm --build --no-deps migrate || not_proven "migrate failed on $new"
+
+# migrate may remove a table, and its rows with it. Only what the caller names as removed on purpose may be gone.
+after="$(owner_psql "$new" -At -c "SELECT schemaname || '.' || tablename FROM pg_tables")" || not_proven "the tables could not be read after migrate"
+gone=""
+while IFS='|' read -r table rows; do
+  [ -n "$table" ] || continue
+  grep -qxF -- "$table" <<<"$after" || grep -qxF -- "$table" <<<"$removed" || gone+="   $table ($rows rows)"$'\n'
+done <<<"$held"
+[ -z "$gone" ] || die "migrate removed tables that the backup holds:
+${gone}No mark is written, so switch.sh refuses $new. If each removal is meant, run again with new names and
+--removed <table> for each of them. If not, the migration is wrong: do not switch."
 
 echo
 echo "== restored into $new; the application still points to $old =="
@@ -64,6 +86,7 @@ for set in delayed prioritized failed; do
 done
 echo "3. In the dump, sent events whose work is not finished, and events not yet sent:"
 owner_psql "$new" <"$here/unfinished.sql"
+echo "4. Deleted people: ak-database, deletion.md part 6, before switch.sh, with the API and the worker stopped; the owner says yes."
 
 # Only after the whole list: switch.sh takes a database whose list was shown to the end. The mark fits this database
 # of this run only, for the same random value stands in the database and in the folder.

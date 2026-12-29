@@ -18,6 +18,8 @@ const serving = (caddy, docker) => {
   const found = [];
   if (!/^\s*encode zstd gzip\s*$/m.test(active)) found.push('the skeleton does not compress: the skill says it does');
   if (!active.includes('header @hashed Cache-Control "public, max-age=31536000, immutable"')) found.push('the skeleton keeps no hashed file for a year: the skill says it does');
+  const hashed = active.match(/^\t@hashed \{\n([\s\S]*?)^\t\}/m)?.[1] ?? '';
+  if (!/^\t\tfile \{/m.test(hashed)) found.push('the skeleton marks a hashed name for a year also when no file is there');
   if (!/^COPY --from=build \/repo\/apps\/web\/public\/ \/srv\/$/m.test(docker)) found.push('the web image does not copy apps/web/public/: the skill says it does');
   return found;
 };
@@ -34,6 +36,7 @@ const broken = {
   'compression commented out': serving(caddy.replace(/^(\s*)encode zstd gzip$/gm, '$1# encode zstd gzip'), docker),
   'no long cache': serving(caddy.replace('header @hashed Cache-Control', 'header @hashed X-Cache'), docker),
   'public files not copied': serving(caddy, docker.replace('COPY --from=build /repo/apps/web/public/ /srv/', '')),
+  'a hashed name without a file': serving(caddy.replace(/\t\tfile \{\n\t\t\troot \/srv\n\t\t\}\n/, ''), docker),
 };
 for (const [label, noticed] of Object.entries(broken)) if (noticed.length <= serving(caddy, docker).length) found.push(`a changed skeleton passed (${label})`);
 if (!/LCP: 4000, CLS: 0\.25, INP: 500/.test(read('tooling/copy/skeleton/apps/web/src/app/recorder.ts'))) found.push('the limits of the recorder changed');

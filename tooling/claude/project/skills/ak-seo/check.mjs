@@ -31,7 +31,12 @@ const caddy = read('tooling/copy/skeleton/infra/caddy/Caddyfile.local');
 const found = HERE.filter((path) => !existsSync(new URL(`tooling/copy/skeleton/${path}`, repo))).map((path) => `not in the skeleton: ${path}`);
 if (!existsSync(new URL('tooling/copy/page-example/README.md', repo))) found.push('the page example is gone');
 if (read('tooling/copy/skeleton/apps/web/angular.json').includes('"assets"')) found.push('the skeleton copies public files now: the skill says ng build does not');
-if (!/^COPY --from=build \/repo\/apps\/web\/public\/ \/srv\/$/m.test(read('tooling/copy/skeleton/infra/docker/Dockerfile'))) found.push('the web image does not copy apps/web/public/: the skill says it does');
+// The 404 pages of the skeleton come first, so that a page of the project with the same name wins.
+const copies = (docker) => /^COPY infra\/caddy\/404\.html infra\/caddy\/404\.en\.html \/srv\/\nCOPY --from=build \/repo\/apps\/web\/public\/ \/srv\/$/m.test(docker);
+const docker = read('tooling/copy/skeleton/infra/docker/Dockerfile');
+if (!copies(docker)) found.push('the web image does not copy the 404 pages and then apps/web/public/: the skill says it does');
+if (copies(docker.replace(/^(COPY infra\/caddy\/404\.html.*\n)(COPY --from=build .*\n)/m, '$2$1'))) found.push('a changed skeleton passed (the 404 pages win over the project)');
+if (copies(docker.replace(/^COPY infra\/caddy\/404\.html.*\n/m, ''))) found.push('a changed skeleton passed (no 404 pages in the image)');
 found.push(...drift(index, caddy));
 // Each changed skeleton must be noticed.
 const broken = {

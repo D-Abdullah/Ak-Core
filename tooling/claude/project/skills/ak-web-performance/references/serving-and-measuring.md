@@ -24,6 +24,7 @@ And in each block that serves files, one line under `root * /srv`:
 Why this shape:
 
 - `file` is needed. Without it, the 404 for an old script after a new release carries a year of cache, and the browser keeps that answer.
+- Pages and 404 answers are sent with `Cache-Control: no-cache` (`header ?Cache-Control no-cache` in the blocks that send pages), so the browser asks again and a new build is seen at once.
 - `encode` stands in the block of the static files, so the API answers are not compressed.
 - Fonts and pictures carry no hash in their names, so they get no long cache here.
 - This file owns compression and the long cache. The changes of `ak-seo` (real 404, `noindex`, addresses that are not prerendered) leave these lines alone. A new `handle` block that serves files takes its own `encode` line.
