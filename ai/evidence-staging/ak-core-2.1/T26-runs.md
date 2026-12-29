@@ -1,6 +1,6 @@
 # T26: the runs of the sample application (BL-052, BL-112)
 
-Date 2026-12-29 (UTC). Run on a laptop. Commit under test: `b84bff32`, plus the test change of `57eaf1a2`. Stack: fresh copy (`make-copy.mjs`) with the page example put in (`files/` and `skeleton.patch`), Docker Compose.
+Date 2026-12-29 (UTC). Run on a laptop. Commit under test: `b84bff32`, plus the test change of `57eaf1a2`; the runs marked "after" add the repair of fault 1. Stack: fresh copy (`make-copy.mjs`) with the page example put in (`files/` and `skeleton.patch`), Docker Compose.
 
 | Run | Command | Exit | Numbers |
 |---|---|---|---|
@@ -8,13 +8,16 @@ Date 2026-12-29 (UTC). Run on a laptop. Commit under test: `b84bff32`, plus the 
 | Build | `docker compose run --rm --build tools pnpm build` | 0 | |
 | Type check of the page | `... tools pnpm --filter @app/web typecheck` | 0 | |
 | Tests | `... tools pnpm test` | 0 | 23 files, 223 tests |
-| All checks | `docker compose run --rm tools` (`pnpm verify`) | **1** | border test fails, see fault 1 |
+| All checks | `docker compose run --rm tools` (`pnpm verify`) | **1** | before the repair: border test fails, see fault 1 |
+| All checks, after | the same, with `--build` | 0 | 23 files, 223 tests; no `NOT REFUSED`; migration guard 0 refused |
+| Page example, after | as above | 0 | 16 of 16 |
+| Menu test, fallback taken out, after | new test | 1 | fails at "a tap beside the panel" |
 | Page example | `... page-test node --test scripts/app/requests.test.mjs` | 0 | 16 of 16 |
 | Web server | `bash infra/caddy/web-test.sh` | 0 | 73 lines `ok` |
 | Flow | `bash scripts/app/flow-test.sh` | 0 | 17 of 17 page tests |
 | Outage | `bash scripts/app/outage-test.sh` | 0 | 217 s, `outage test passed` |
-| k6 2.4.0, holds | `k6 run --no-usage-report -e BASE_URL=http://127.0.0.1:47890 tooling/patterns/load.k6.js` | 0 | 50 users, 20 s; 5327 requests, 264/s, p95 266 ms, 100 holds of 100, unexpected 0 |
-| k6 2.4.0, read and create | throwaway script, `shared-iterations`: 100 x (`POST` and `GET /api/v1/pings`) | 0 | 200 requests, 0 failed, p95 33 ms |
+| k6 2.4.0, holds | `k6 run --no-usage-report -e BASE_URL=http://127.0.0.1:47890 tooling/patterns/load.k6.js` | 0 | load average about 38 from other work, so not a capacity: 50 users, 20 s; 5327 requests, 264/s, p95 266 ms, 100 holds of 100, unexpected 0 |
+| k6 2.4.0, read and create | throwaway script, `shared-iterations`: 100 x (`POST` and `GET /api/v1/pings`) | 0 | load average about 38, so not a capacity: 200 requests, 0 failed, p95 33 ms |
 | Menu test, fallback taken out | `closeMenuBeside` no longer closes; new test | 1 | fails at "a tap beside the panel" |
 | Menu test, fallback taken out | the same build; test of before | 0 | passes, so it did not test the fallback |
 | Menu test, fallback in place | new test, in the 16 above | 0 | |
@@ -35,9 +38,9 @@ Chromium of the page test image; `colorScheme` dark, and `forcedColors` active w
 - Forced colours: the dot of a status is not drawn and leaves a gap (`design/ak-default/exports/ak-components.css:275`, no rule for forced colours). The text still says the status.
 - The pictures use the committed exports of the design system, which the rehearsal shows to be behind their sources.
 
-## Faults found (not repaired here)
+## Faults found
 
-1. A project that takes the page example gets a red `pnpm verify`: the migration guard reads `HTMLButtonElement.prototype` in `apps/web/src/app/requests/requests-page.ts:132` as a change of a prototype (`tooling/patterns/migration-guard.mjs:839`). The next step of the border test then says `NOT REFUSED: a planted migration that drops a column`, because it wants a clean run before it.
+1. **Repaired.** A project that took the page example got a red `pnpm verify`: the migration guard refused the read `HTMLButtonElement.prototype` in `apps/web/src/app/requests/requests-page.ts:132`, and the border test then said `NOT REFUSED: a planted migration that drops a column`, because it wants a clean run before it. The page now asks the menu button itself (`'commandForElement' in opener`) inside the click handler, so nothing of it runs while the page is prerendered. The guard is unchanged. For the backlog: `tooling/patterns/migration-guard.mjs:839` refuses every `.prototype` and `.__proto__`, reads too, in all of `apps/` and `libs/` (except `Object.prototype.hasOwnProperty.call` and `.toString.call`); its message says "changing" and names no way out, so it does not help somebody who only tests for a browser feature.
 2. The status dot in forced colours (above).
 3. No k6 version or image is pinned in the project (the tool list only proposes 2.4.0), and `load.k6.js` creates but does not read.
 
