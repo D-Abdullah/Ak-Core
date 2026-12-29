@@ -2070,4 +2070,56 @@ for (const lang of ['ar', 'en']) for (const [platform, density] of [['', 'defaul
     }
     await p.close(); } }
 
+// ── FIT (2.0.1, BL-129): the text in every input of a card fits its box at 320, 390 and 1280 px, with 100% and 200% text, in both languages.
+//    The pages get the fonts of a product; without them the widths would be those of a font of the machine
+{ const cards = readdirSync(join(DS, 'components')).filter((c) => { try { return read(`components/${c}/preview.html`).includes('<input'); } catch { return false; } }).sort();
+  // What stays cut, written here: a value or placeholder that is longer than the field can be at that width. The browser scrolls it while the field has the focus.
+  // "width/text size" per text. The dates at 320 px with usual text are cut by 3 px on the card page only, where the padding of the card leaves 89 px for them
+  const all = '320/100 320/200 390/200', big = '320/200 390/200', long = '320/100 320/200 390/200 1280/200';
+  const names = { 'Alexandra Montgomery-Whitfield': long, 'ألكسندرا مونتغمري-ويتفيلد': big }, list = { 'Name or request number': all, 'الاسم أو رقم الطلب': big }, mail = { 'layla@example.com': big };
+  const KEPT: Record<string, Record<string, string>> = {
+    CommandPalette: { 'supply contract': all, 'عقد التوريد': '320/200' },
+    DataGrid: { 'رقم الفاتورة أو مقدّم الطلب': all, 'Invoice number or requester': all, '-500': big },
+    DateRangePicker: { '10/03/2027': '320/100', '14/03/2027': '320/100' },
+    Dialog: { ...names, '000 000 00': '320/200' }, FormField: names, Password: { 'example-Pass-01': '320/200' },
+    Popover: { 'https://example.com/r/4812': long }, ReskinDemo: { 'Project Atlas': '320/200' },
+    SearchField: { 'اسم مقدّم الطلب أو رقم الطلب': all, 'Requester name or request number': '320/100 320/200 390/100 390/200' },
+    TemplateAdminList: list, TemplateAdminStates: list, TemplateCheckout: mail, TemplateSessionExpired: mail,
+    TemplateSettings: { ...mail, '+00 000 000 0000': big },
+    TextField: { '000 000 0000': '320/200', 'REQ-2026-004812': '320/200', 'Name or number': '320/200' },
+  };
+  const seen: Record<string, Record<string, string>> = {}; let measured = 0;
+  for (const card of cards) {
+    const p = await browser.newPage({ viewport: { width: 1280, height: 844 }, reducedMotion: 'reduce' });
+    await p.route('http://ds.test/**', (route: any) => { const path = new URL(route.request().url()).pathname.replace(/^\/assets\/fonts\//, '/exports/fonts/');
+      if (path.endsWith('.woff2')) return route.fulfill({ contentType: 'font/woff2', body: readFileSync(join(DS, path)) });
+      const body = path === '/exports/fonts/font-face.css' ? read(path).replaceAll('font-display: optional', 'font-display: block') : path === '/components/bundle.css' ? read(path).replace(/@font-face\s*\{[^}]*\}\n?/g, '') : read(path);
+      return route.fulfill({ contentType: path.endsWith('.css') ? 'text/css' : 'text/html; charset=utf-8', body }); });
+    await p.goto(`http://ds.test/components/${card}/preview.html`);
+    for (const f of ['exports/fonts/font-face.css', 'tokens.css', 'components/bundle.css']) await p.addStyleTag({ url: `http://ds.test/${f}` });
+    await p.addStyleTag({ content: '.pv-dirs { grid-template-columns: minmax(0, 1fr) !important; }' }); // one panel under the other, each as wide as the screen
+    await p.evaluate(() => document.fonts.ready);
+    for (const width of [320, 390, 1280]) { await p.setViewportSize({ width, height: 844 });
+      for (const size of [100, 200]) {
+        const got: { n: number; cut: string[] } = await p.evaluate((size: number) => { document.documentElement.style.fontSize = `${size}%`;
+          const span = document.createElement('span'), cut: string[] = []; let n = 0; document.body.append(span);
+          for (const i of document.querySelectorAll('input')) {
+            const text = i.value || i.placeholder;
+            if (!['text', 'tel', 'email', 'url', 'search', 'password', 'number'].includes(i.type) || !text || !i.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || i.getBoundingClientRect().width <= 2) continue;
+            const s = getComputedStyle(i); n++;
+            span.style.cssText = 'position: absolute; visibility: hidden; white-space: pre; top: 0; left: 0';
+            for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'fontVariantNumeric', 'fontFeatureSettings'] as const) span.style[k] = s[k];
+            span.textContent = i.type === 'password' ? '•'.repeat(text.length) : text; span.dir = 'auto';
+            if (Math.ceil(span.getBoundingClientRect().width) > Math.floor(i.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)) + 1) cut.push(text);
+          }
+          span.remove(); return { n, cut }; }, size);
+        measured += got.n;
+        for (const text of new Set(got.cut)) { const of = (seen[card] ??= {}); of[text] = `${of[text] ? `${of[text]} ` : ''}${width}/${size}`; }
+      } }
+    await p.close(); }
+  check('FIT', `the inputs of ${cards.length} cards are measured`, measured > 500, { measured });
+  for (const card of cards) { const got = seen[card] ?? {}, want = KEPT[card] ?? {};
+    const texts = [...new Set([...Object.keys(got), ...Object.keys(want)])].filter((t) => got[t] !== want[t]);
+    check('FIT', `${card}: no input cuts its text at 320, 390 or 1280 px, with 100% or 200% text${KEPT[card] ? `, but for what is named here: ${Object.keys(KEPT[card]).length}` : ''}`, !texts.length, texts.map((t) => ({ text: t, cut: got[t] ?? 'fits now: take it out of KEPT', kept: want[t] }))); } }
+
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

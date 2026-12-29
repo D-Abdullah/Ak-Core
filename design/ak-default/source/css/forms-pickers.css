@@ -85,8 +85,8 @@
 .ak-rangepop { display: flex; gap: var(--space-inline-md); }
 .ak-rangepop > .pv-stack, .ak-rangepop > :last-child { min-inline-size: 0; grid-template-columns: minmax(0, 1fr); } /* the calendar fits its column with text spacing */
 .ak-rangepop > .ak-presets { padding-inline-end: var(--space-inline-md); border-inline-end: var(--border-width-hairline) solid var(--color-border-subtle); }
-.ak-rangefields { display: flex; align-items: center; gap: var(--space-inline-sm); }
-.ak-rangefields > .ak-control { flex: 1; min-inline-size: 0; }
+.ak-rangefields { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); }
+.ak-rangefields > .ak-control { flex: 1 1 calc(var(--font-size-body-md) * 7.5); min-inline-size: 0; } /* in text units: with large text the two dates go under each other and are not cut */
 @media (max-width: {bp-md-down}) { .ak-calpop { inline-size: auto; } .ak-rangepop { flex-direction: column; } .ak-rangepop > .ak-presets { border-inline-end: 0; padding-inline-end: 0; display: flex; flex-wrap: wrap; } .ak-presets button { inline-size: auto; } }
 
 /* ── Time picker list ── */
