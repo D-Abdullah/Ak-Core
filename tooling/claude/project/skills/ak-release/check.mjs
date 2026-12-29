@@ -179,7 +179,7 @@ const SENTENCES = [
   '**A migration comes first**', 'A person may export the two in their terminal; an agent puts them into each command, because its calls keep no variable', '**A check counts only when it passed**',
   'It cannot be seen: ask the owner, and write that it was not seen.', "Only the owner's own words answer it: then write `- release approved:",
   'is `NOT RUN` with its reason, never a pass', '**the question to the owner is not asked**', 'never staging or production',
-  'Link both from `docs/14-releases/README.md`', 'until the owner adds', '**before** the candidate is taken',
+  'Link both from `docs/14-releases/README.md`', 'names `docs/14-releases/notes-*.md`', 'there the owner adds it','**before** the candidate is taken',
   'the template was never tried on a hosted database', 'no command undoes a migration', 'never an agent on a database that is not local',
   'The worker has its own list', 'Never reuse its key', 'No percentages, targeting or A/B measurement exists', 'Leave the answer empty',
   '`- release approved: <version> commit <hash> to <target> · by: owner · date: YYYY-MM-DD`',
@@ -192,8 +192,8 @@ const ORDER = [
 /** Sentences that only speak of the three skills; the neighbour check must let them stand. */
 const HARMLESS = ['Never open `ak-release-production` yourself.', 'The owner starts it with `/ak-release-staging`.'];
 const refusedHarmless = () => HARMLESS.filter((text) => opened([{ path: 'x.md', text }]).length).map((text) => `the neighbour check refuses a harmless sentence: ${text}`);
-/** A copy lets no release note hold Arabic by itself; if it ever does, the skill has to say something else. */
-const NOTES_ALLOWED = () => (read('tooling/copy/manifest.json').includes('docs/14-releases/notes') ? ['a copy now allows the notes by itself; take the request to the owner out of the skill'] : []);
+/** The skill says that a copy lets the release notes hold Arabic; the manifest has to bring that line. */
+const NOTES_ALLOWED = () => (read('tooling/copy/manifest.json').includes('"docs/14-releases/notes-*.md"') ? [] : ['a copy does not allow Arabic in the release notes, and the skill says it does']);
 
 export function releaseProblems({ skill, others }) {
   const found = NAMED.filter((p) => !inCopy(p) && !existsSync(new URL(`tooling/copy/${p}`, repo))).map((p) => `not in what a copy gets: ${p}`);

@@ -11,6 +11,11 @@
 | Sources | CR-SD-09 revisions 2 to 4 (`ai/prep/setup-redesign/CR-SD-09-unattended-runs.md`); CONFLICT-SD-10, -12, -15, -17; PD-027; plan task A2.4 and plan 13.2, batch 1 |
 | Impacted IDs | AK-CORE 24.3, 24.4 (`guard-paths` row), 24.8, 26.1 (`DESIGN-APPROVED` row). Related, not changed: 2.4, 19.8, 26.1.2 |
 
+> **Note of 2026-12-29, before anyone applies this.** Two places are out of date and must be changed in the diffs first:
+>
+> 1. Blocks 1 and 2 carry the sentence "the user baseline sets `permissions.disableBypassPermissionsMode: "disable"`". Since task T32 of the 2.1.0 plan no script sets this value: the permission mode is a choice of the owner. Leave the sentence out.
+> 2. Where this document or CONFLICT-SD-16 speaks of deny rules of the form `Write(...)`: Claude Code accepts them and never matches them (VERIFIED, <https://code.claude.com/docs/en/permissions.md>, 2026-12-29). They are taken out with CR-053; `Edit(...)` covers every tool that writes a file.
+
 ## 1. Reason
 
 The owner approved CR-SD-09 on 2026-12-18 and changed it twice on 2026-12-19: local only (4.2a), then locked (4.2b). The scripts and settings follow it. The specification does not:

@@ -12,6 +12,7 @@ import { checkAll } from './check-all.mjs';
 import { catalogIds, coverage } from './coverage.mjs';
 import { STATE, sync } from './sync.mjs';
 import './check-own.test.mjs';
+import './routing.test.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SOURCE = 'tooling/claude/project/skills';

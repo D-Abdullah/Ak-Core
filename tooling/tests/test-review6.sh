@@ -34,15 +34,15 @@ grep -q 'work dir' "$S/r105i.out" && grep -q 'work dir' "$S/r105b.out" || r=1 # 
 [[ -e "$h/.ak-setup.lock.d" || -e "$h2/.ak-setup.lock.d" ]] && r=1
 res "R-105: a failed work-dir mktemp removes nothing and releases the lock (rc=$rci,$rcb; removals: $(cat "$S/rmtree.log" 2>/dev/null | wc -l))" $r
 
-# R-110: the baseline denies agent Read, Edit and Write on the plaintext backup tree (moved/ and installed/ copies),
+# R-110: the baseline denies agent Read and Edit (every tool that writes) on the plaintext backup tree (moved/ and installed/ copies),
 # and the validator fails AC-06 when one of those rules is missing.
 BL="$ROOT/tooling/claude/global/settings.baseline.json"
 r=0
-for rule in 'Read(~/backups/ak-setup/**)' 'Edit(~/backups/ak-setup/**)' 'Write(~/backups/ak-setup/**)'; do
+for rule in 'Read(~/backups/ak-setup/**)' 'Edit(~/backups/ak-setup/**)'; do
   jq -e --arg r "$rule" '.permissions.deny | index($r) != null' "$BL" >/dev/null || r=1
 done
 grep -q "Read(~/backups/ak-setup/\*\*)" "$ROOT/tooling/validators/check-agent-setup.sh" || r=1
-res "R-110: baseline denies Read/Edit/Write on ~/backups/ak-setup/** and the validator checks it" $r
+res "R-110: baseline denies Read/Edit on ~/backups/ak-setup/** and the validator checks it" $r
 
 echo "review6: pass=$pass fail=$fail (tree: $ROOT)"
 (( fail == 0 ))

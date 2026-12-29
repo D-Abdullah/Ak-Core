@@ -39,7 +39,7 @@ const DELIVERED = {
   'docs/README.md': 'T4.11', 'docs/15-plan/': 'T4.11', 'scripts/docs/': 'T4.11', 'apps/': 'T4.11', 'libs/': 'T4.11',
   'design/ak-default/': 'T4.7', 'tooling/agents/': 'T4.7', 'tooling/validators/': 'T4.7', '.claude/hooks/tests/test-hooks.sh': 'T4.7',
   'docs/standards/13-code.md': 'T4.7', 'tooling/code-rules/check.mjs': 'T4.7', 'scripts/plan/person.mjs': 'T4.14',
-  'docs/00-ak-core/LICENSE-AK-Core.txt': 'manifest.json',
+  'docs/00-ak-core/LICENSE-AK-Core.txt': 'manifest.json', '.agents/skills/': 'manifest.json',
 };
 // Words in backticks that name no file of the repository: branch names, labels, tool words, paths inside a folder
 // that the same line names, and commands of common tools.
@@ -51,10 +51,18 @@ const PLAIN = new Set([
   'npx --no-install playwright install chromium', 'pre-push: refused', 'HEAD:main', 'git grep -n "\\[\\[FILL[:]"',
   'git config core.hooksPath .githooks', 'git push --dry-run origin HEAD:master', 'git push --no-verify', 'design/', 'docs/',
 ]);
+// Only the table "Tool routing" of CLAUDE.md names skills, subagents and connected tools. That each has one row there is
+// the question of tooling/skills/routing.mjs.
+const ROUTED = new Set(['SKILL.md', 'gh']);
+const repo = path.join(here, '../../..');
+for (const name of fs.readdirSync(path.join(repo, 'tooling/claude/project/skills'))) ROUTED.add(name).add(`/${name}`);
+for (const file of fs.readdirSync(path.join(repo, '.claude/agents'))) ROUTED.add(file.replace(/\.md$/, ''));
+for (const name of Object.keys(JSON.parse(fs.readFileSync(path.join(repo, '.mcp.json'), 'utf8')).mcpServers)) ROUTED.add(name);
 // Files of the document tree and the skeleton that the edition may link to.
 const OUTSIDE_EDITION = [
   'apps/README.md', 'apps/web/README.md', 'docs/README.md', 'docs/01-client/README.md', 'docs/07-data/README.md',
-  'docs/15-plan/README.md', 'docs/00-ak-core/LICENSE-AK-Core.txt',
+  'docs/15-plan/README.md', 'docs/00-ak-core/LICENSE-AK-Core.txt', 'docs/00-ak-core/first-day.md',
+  'docs/00-ak-core/second-developer.md', 'SECURITY.md',
 ];
 const ALLOWED_HOSTS = ['docs.github.com'];
 
@@ -121,6 +129,7 @@ const stored = fs.readdirSync(filesDir, { recursive: true, withFileTypes: true }
   .filter((e) => !e.isDirectory())
   .map((e) => path.relative(filesDir, path.join(e.parentPath, e.name)).split(path.sep).join('/'));
 for (const s of stored) if (!entries.some((e) => e.source === s)) bad(`files/${s}`, 'not listed in map.json');
+for (const { target } of entries) if (/^\.claude\/agents\/[^/]+\.md$/.test(target)) ROUTED.add(path.posix.basename(target, '.md'));
 const targets = new Map();
 for (const { source, target, executable } of entries) {
   if (target.startsWith('/') || target.split('/').includes('..')) { bad('map.json', `target outside the copy: ${target}`); continue; }
@@ -168,7 +177,7 @@ for (const [target, text] of targets) {
   if (!target.endsWith('.md')) continue;
   text.split('\n').forEach((line, i) => {
     for (const [, span] of line.matchAll(/`([^`]+)`/g)) {
-      if (PLAIN.has(span)) continue;
+      if (PLAIN.has(span) || target === 'CLAUDE.md' && line.startsWith('| ') && ROUTED.has(span)) continue;
       // In a command, the words that look like paths are what must exist; any other span is a path or a name itself.
       const words = span.split(' ');
       const names = words.length > 1 ? words.filter((w) => w.includes('/')) : words;
