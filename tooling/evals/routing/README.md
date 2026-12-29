@@ -52,3 +52,22 @@ The counts `passedButWantedNotFirst` and `passedWithOtherSkills` show passes tha
 ## Results
 
 In the results folder: `results.md` (each request, what each model opened, passed or not), `results.json` (also tokens, time, cost as the CLI reports it, what was said) and one event stream per session. One session of a request is one observation: sessions differ from run to run.
+
+## Measured on 2026-12-29
+
+| Model | First run | After two rounds of corrections | Pass mark |
+|---|---|---|---|
+| Opus 5.6 | 94 | 97 | **Missed**: once, in a request about a live outage, it also read the text of `ak-release-production`, which only the owner starts. It started nothing; by the rule set before the run this counts |
+| Sonnet 5.6 | 90 | 98 | Reached |
+
+No session asked which skill to use. A reviewer that had not written the table graded 114 of the 200 sessions again with the same result, and wrote 15 requests of its own (8 in Egyptian Arabic): 15 of 15 with both models.
+
+What the numbers do not say:
+
+- One run each: a few points up or down is chance.
+- Skills only. No server was connected, there was no shell, and no subagent could start, so the rows for tools and subagents are not measured.
+- Every request was the first message in an empty starter project, at medium effort. A long conversation and a real code base are not measured. Codex is not measured: there is no allowed way for free requests.
+- The rule for `large` (the first wanted skill opened, the others named in order) was made milder right after a trial of five requests, before the first full run. If every wanted skill has to open, the last run gives 98 for Sonnet and 96 for Opus.
+- "Asked which skill to use" is found in the text of the answers; the sessions had no question window.
+- The sentence "Open them before you search or ask" also makes sessions open more: with Sonnet 35 instead of 14 opened a skill beside the wanted one, and the tokens rose by 14 percent. Of ten that the reviewer read, seven were useful.
+- Nothing notices yet that a row or a description changed after the measurement: whoever changes one runs the test again.
