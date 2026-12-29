@@ -1099,7 +1099,7 @@
       "effort": "H",
       "check": "`node tooling/evals/routing/run.mjs` (made by this task) shows for each of the two models that the right skill opens in at least 95 of 100, no skill that costs or changes something opens wrongly, and no request ends with a question about which skill to use.",
       "done": "the numbers, the requests that still miss and what the owner should say are stored for the final report, also below the mark.",
-      "status": "planned",
+      "status": "running",
       "ownsNote": "In the skills only the descriptions; in the files of T33 only rows, the rule and, if needed, the hook, which gets two reviewers"
     }
   ]

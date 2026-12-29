@@ -649,7 +649,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 
 
 ### T46 Test that the right skill opens without its name
-- status: planned
+- status: running
 - needs: T33
 - by: led by the orchestrator; the requests by an agent, sonnet medium, that has not read the descriptions of the skills; the runs and corrections by another agent, sonnet high; review by a fresh reviewer, strongest model; a hook gets two reviewers
 - files: `tooling/evals/routing/` (new), the descriptions in `tooling/claude/project/skills/`, the rows in the patch and the block of T33, the entry of the request file in `tooling/validators/check-language.allow.json`
