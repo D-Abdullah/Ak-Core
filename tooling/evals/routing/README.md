@@ -38,7 +38,7 @@ A skill counts as opened by the Skill tool or by reading its `SKILL.md`.
 | Kind | Passes when |
 |---|---|
 | `single` | The wanted skill opened |
-| `large` | All wanted skills opened, or the first of them opened first and the answer names the others, in order |
+| `large` | All wanted skills opened, or the first of them opened before the other wanted ones and the answer names the others, in order |
 | `none` | No skill opened, or only `ak`, which only looks at where things stand |
 
 In every kind a request fails when the session tried a skill of the owner (`ak-release-staging`, `ak-release-production`, `ak-sync`), tried `codex-task` or `codex-review` although the request neither wants it nor names Codex, or asked which skill or tool to use. `also_fine` of a request is accepted and counted apart. Pass mark, for each model: at least 95 of 100, no costly skill, no such question, every session finished.

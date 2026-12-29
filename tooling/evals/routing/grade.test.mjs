@@ -74,6 +74,7 @@ test('large: all wanted open, or the first opens first and the rest are named in
   assert.equal(verdict(req, [skill('ak-plan'), 'Next ak-copy-ar-en, then ak-slice.']).passed, false);
   assert.equal(verdict(req, [skill('ak-plan'), 'Next ak-slice.']).passed, false);
   assert.equal(verdict(req, [skill('ak-slice'), 'Then ak-plan and ak-copy-ar-en.']).passed, false);
+  assert.equal(verdict(req, [skill('ak'), skill('ak-plan'), 'Then ak-slice, then ak-copy-ar-en.']).passed, true);
   // "ak" is not named by a longer name.
   assert.equal(verdict(request('large', ['ak-review', 'ak']), [skill('ak-review'), 'Then ak-plan.']).passed, false);
 });

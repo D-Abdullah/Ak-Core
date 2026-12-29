@@ -105,7 +105,8 @@ export function judge(request, run) {
   } else if (kind === 'single') {
     if (!run.opened.includes(want[0])) verdict.why.push(`${want[0]} not opened`);
   } else if (!want.every((s) => run.opened.includes(s))) {
-    if (run.opened[0] !== want[0]) verdict.why.push(`${want[0]} did not open first`);
+    // First of the wanted ones: a look at the state before it takes nothing from the order of the work.
+    if (run.opened.find((s) => want.includes(s)) !== want[0]) verdict.why.push(`${want[0]} did not open first`);
     else {
       const all = run.texts.join('\n');
       const places = want.slice(1).filter((s) => !run.opened.includes(s)).map((s) => [s, mention(all, s)]);
