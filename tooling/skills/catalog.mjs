@@ -164,7 +164,7 @@ export function render(text, root = REPO) {
   out = block(out, 'skills', [
     `${rows.length} skills exist in \`${SKILLS}/\`: ${verified} \`VERIFIED\`, ${rows.length - verified} \`IMPLEMENTED\`. Each is at version AK-Core ${version}, under the MIT licence (parts adapted from other work: \`NOTICE.md\`). \`sync.mjs\` copies them to \`.claude/skills/\` and \`.agents/skills/\`.`,
     '',
-    `**What \`VERIFIED\` rests on:** the skill passed its review, and the requests of \`${ROUTING}\` showed on ${measured} that it opens without being named (Opus and Sonnet; the numbers and the misses stand in its \`README.md\`). **It is not** proof that each entry below the skill was tried in a real project, that the advice works there, that Codex opens it, or an approval of the owner. An entry has the status of the skill that holds it.`,
+    `**What \`VERIFIED\` rests on:** the skill passed its review, and the requests of \`${ROUTING}\` showed on ${measured ?? '(no stored measurement)'} that it opens without being named (Opus and Sonnet; the numbers and the misses stand in its \`README.md\`). **It is not** proof that each entry below the skill was tried in a real project, that the advice works there, that Codex opens it, or an approval of the owner. An entry has the status of the skill that holds it.`,
     '',
     '| Skill | Status | Opens | Entries of Parts 3 and 4 |',
     '|---|---|---|---|',

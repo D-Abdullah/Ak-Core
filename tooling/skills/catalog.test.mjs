@@ -46,7 +46,7 @@ test('a skill that is gone is no longer VERIFIED', (t) => {
 test('without a measurement nothing is VERIFIED', (t) => {
   const root = copy(t);
   writeFileSync(join(root, 'tooling/evals/routing/README.md'), 'not measured\n');
-  assert.doesNotMatch(render(text, root), /\| VERIFIED \|/);
+  assert.match(render(text, root), /: 0 `VERIFIED`, 47 `IMPLEMENTED`/);
 });
 
 test('a skill that only the owner starts is IMPLEMENTED', () => {
