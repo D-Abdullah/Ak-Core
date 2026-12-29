@@ -51,6 +51,47 @@ The first try was in one shell call with a filter pattern, and the guard refused
 
 Skills of the updated project after the block, as in the new copy: Claude 47, of them 10 with a description at the start and 2 more by path, 32 name only, 3 only the owner (one headless `/context` session, 42 listed); Codex from its files 47, 44 listed, 3 closed.
 
+## Why this first trial ends with findings (added in T40, 2026-12-29)
+
+It does not meet the check of T37 ("both copies pass `check-copy.mjs`") and was not able to: `check-copy.mjs` compares a project with an untouched copy, so each file with work of the project is a finding, and the three conflicts were never joined or settled. The 8 findings after the block are:
+
+| Finding | Why |
+|---|---|
+| `README.md`, `.editorconfig`, `tsconfig.base.json` | changed by the project |
+| `apps/api/src/main.ts`, `libs/kernel/backend/platform/package.json` | changed by the project, conflict left open |
+| `SECURITY.md` | the project's own page at a path that 2.1.0 brings, conflict left open |
+| `apps/api/src/bookings.ts` | added by the project |
+| `ai/CHANGES-FROM-AK-CORE.md` | still lists the three open files |
+
+The list is worked out from the stored output of the run before the block (26 lines), less the 18 that the block closes (12 protected files, 5 paths named in the two missing workflows, 1 missing table); the output after the block was not stored.
+
+## The missing proof: an untouched copy, to the end (T40, 2026-12-29)
+
+A project made by `make-copy.mjs` of the tag `ak-default-v2.0.0`, with no change of its own, committed (`check-copy.mjs` of 2.0.0: 0 findings). Source: a clean clone of `agent/claude/ak-core-2.1-T40` at `a1cb7c65`. The checkout has no release tag, so each report starts with `THIS CHECKOUT IS NOT A RELEASE`. Linux, Node 24.
+
+| Command | Exit | Result |
+|---|---|---|
+| `update` | 0 | nothing written |
+| `update --apply`, then a commit | 0 | 903 files written (317 updated, 586 added), 1025 same, 0 conflicts, 12 protected |
+| the owner block, as a call of its own, then a commit | 0 | backup of 11 files; 12 protected files and the origin note written |
+| `update` | 0 | 0 to update, 1940 same, 0 conflicts, 0 protected |
+| `check-copy.mjs <project>` | 0 | 1941 files, **0 findings** |
+| A fresh copy of the same source, `check-copy.mjs` | 0 | 1941 files, 0 findings |
+
+No step beyond these was asked for by the report: an untouched copy has no conflict to settle.
+
+A third project had its own `README.md`, `.editorconfig`, `apps/api/src/main.ts` and `SECURITY.md` (source at `6125b4b0`):
+
+| Command | Exit | Result |
+|---|---|---|
+| `update`, then `update --apply` and a commit | 1, 1 | 3 conflicts (`README.md`, `SECURITY.md`, `apps/api/src/main.ts`) |
+| `--settled README.md`, then `--settled apps/api/src/main.ts` without a commit between | 1, 2 | the second refuses: the origin note is not committed |
+| a commit after each `--settled`, the three files | 1, 1, 0 | no conflict left |
+| the owner block, a commit, `update` | 0, 0 | 0 to update, 4 kept, 0 protected |
+| `check-copy.mjs <project>` | 1 | 4 findings: exactly the four files with work of the project |
+
+Not tried in a whole project: changed protected files (the tests of the update tool cover them), and the start of an updated application.
+
 ## Skills in the updated project, between `--apply` and the owner block
 
 From the files: 47 for Claude, none name-only (no `skillOverrides`), 3 that only the owner starts, 2 with `paths`. One headless `/context` session (Claude Code 2.1.358): 42 listed, 5 of them without a description (the list is at its budget). Codex, from its files: 47, of which 44 listed.
