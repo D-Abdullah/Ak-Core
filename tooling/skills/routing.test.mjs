@@ -29,6 +29,10 @@ test('the table of a copied project has one row for everything that a copy holds
   assert.deepEqual(routingFaults(table, held), []);
 });
 
+test('AGENTS.md of a copied project leads every agent to the table', () => {
+  assert.match(read('tooling/copy/edition/files/AGENTS.md.tpl'), /"Tool routing" in \[CLAUDE\.md\]\(CLAUDE\.md#tool-routing\)/);
+});
+
 const row = (name) => table.split('\n').find((l) => l.endsWith(`| \`${name}\` |`));
 const cases = {
   'a new skill without a row': [table, { ...held, skills: [...held.skills, { name: 'ak-new' }] }, /has no row: ak-new/],
