@@ -37,4 +37,4 @@ Claude: from the files, and from one headless `/context` session started as `too
 
 ## README of the copy
 
-Its table "Skills" names 13 of the 47 skills.
+Its table "Skills" named 13 of the 47 skills and did not say how the rest are found. Corrected afterwards in `tooling/copy/edition/files/README.md.tpl` and the root `README.md`; the copy above was made before that.

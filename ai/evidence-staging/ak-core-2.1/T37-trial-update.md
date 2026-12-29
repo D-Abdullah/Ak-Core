@@ -6,7 +6,18 @@ Run on 2026-12-29 in throwaway clones. Source of the update: branch `agent/claud
 
 Five changed files (`README.md`, `apps/api/src/main.ts`, `libs/kernel/backend/platform/package.json`, `.editorconfig`, `tsconfig.base.json`), one deleted (`libs/domain/ping/src/stock/reconcile.test.ts`), one added (`apps/api/src/bookings.ts`), one own file at a path that 2.1.0 brings (`SECURITY.md`).
 
-**Not tried, refused:** the changed `CLAUDE.md` and the own entry in `.claude/settings.json`. The guard of the writing session refused both edits (`AK-Core guard: write to protected path`). `node --test tooling/update-copy/` has cases for an owner block on changed settings.
+**Not tried, refused:** the changed `CLAUDE.md` and the own entry in `.claude/settings.json`. The guard of the writing session refused both edits (`AK-Core guard: write to protected path`).
+
+**Shown by the tests, not tried in the trial project** (`tooling/update-copy/update-copy.test.mjs`; the steering file there is `AGENTS.md`, no case names `CLAUDE.md`):
+
+| Case | Shows |
+|---|---|
+| "joins settings that the project has changed, makes a backup, and may run twice" | own `allow` entry, `model` and `skillOverrides` stay; new entries arrive |
+| "a protected file that both changed is a conflict and is not in the block" | an own steering file stays byte for byte and stays a conflict |
+| "settings that are no JSON are a conflict and stay as they are" | changed settings are never overwritten |
+| "the command for --settled comes only after --apply, for one file, the settings last and after the block" | the order for changed settings and a changed steering file |
+| "a later --apply that has only the owner block left refuses work in one of its files" | uncommitted settings stop the run |
+| "what an earlier run and the owner block wrote is not named, later work of the team is" | the same project, second start |
 
 ## Runs, in this order
 
@@ -26,9 +37,21 @@ Five changed files (`README.md`, `apps/api/src/main.ts`, `libs/kernel/backend/pl
 
 The 4 conflicts: `README.md`, `SECURITY.md`, `apps/api/src/main.ts`, `libs/kernel/backend/platform/package.json`. The 26 findings: the 12 protected files not yet written, 8 files of the project's own, 5 named paths of the two missing workflows, 1 missing table "Tool routing".
 
-**Not tried, refused:** the owner block, its second run, and with it `check-copy.mjs` and the skills of the finished project. The writer's shell call that held the block also held a filter with a pattern, and the guard refused the whole call: `command word built from a glob, expansion or tilde is not allowed: ^?? (use a literal path)`.
+## The owner block, run afterwards in the trial project
 
-## Skills in the updated project, before the owner block
+The first try was in one shell call with a filter pattern, and the guard refused the whole call (`command word built from a glob, expansion or tilde is not allowed`). The leader then asked for the block as a call of its own; the guard let it pass. Project before it: `09072b7`, `git status` empty. Source as above (`c63788ee`), made from `d3aec4fb`: the integration branch has moved since.
+
+| Command | Exit | Result |
+|---|---|---|
+| `bash <extracted block>` | 0 | backup of 11 files; 12 protected files written and the origin note; `Done` |
+| the same again | 0 | `Already done ... Nothing was written.` |
+| `update --apply` after a commit | 1 | nothing to write; 3 conflicts (`SECURITY.md`, `apps/api/src/main.ts`, `libs/kernel/backend/platform/package.json`), 3 kept, 0 protected |
+| `check-copy.mjs <project>` | 1 | 8 findings, all files of the project's own work |
+| `check-copy.mjs <project> --own-files` | 1 | 7 findings, the same without the added file |
+
+Skills of the updated project after the block, as in the new copy: Claude 47, of them 10 with a description at the start and 2 more by path, 32 name only, 3 only the owner (one headless `/context` session, 42 listed); Codex from its files 47, 44 listed, 3 closed.
+
+## Skills in the updated project, between `--apply` and the owner block
 
 From the files: 47 for Claude, none name-only (no `skillOverrides`), 3 that only the owner starts, 2 with `paths`. One headless `/context` session (Claude Code 2.1.358): 42 listed, 5 of them without a description (the list is at its budget). Codex, from its files: 47, of which 44 listed.
 
