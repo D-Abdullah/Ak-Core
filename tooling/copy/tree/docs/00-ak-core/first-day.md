@@ -17,7 +17,7 @@ The commands are for a bash-style terminal, the usual one on Linux and macOS. Th
 3. **Open** <http://127.0.0.1:47810>. The page starts in Arabic; choose English at the top. Type a name and press "Run check". The check should change to "Done": all the parts work together.
 4. **Stop** with `docker compose down`. Your data stays. Adding `--volumes` deletes it.
 
-If it says `port is already allocated` or `address already in use`, something else holds the port: run `WEB_PORT=47820 docker compose up --build --wait` and open that port. Other faults: `apps/README.md`, "Common faults".
+If it says `port is already allocated` or `address already in use`, something else holds the port. It can be for a moment only (Linux also hands out this number to outgoing connections), so first run the same command again. If the message stays, run `WEB_PORT=47820 docker compose up --build --wait` and open that port. Other faults: `apps/README.md`, "Common faults".
 
 To check automatically, run `bash scripts/app/flow-test.sh` while the project runs (`export WEB_PORT=47820` first if you changed the port). It needs bash and curl, downloads a browser the first time (a few hundred megabytes) and adds one row to your local database. When all is right, the last line is `flow test passed`.
 

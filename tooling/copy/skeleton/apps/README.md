@@ -86,7 +86,7 @@ The page takes its look from `design/ak-default/exports/`: style sheets, fonts a
 
 | You see | Cause and first step |
 |---|---|
-| `port is already allocated` | Another program has the port: set `WEB_PORT` |
+| `port is already allocated`, `address already in use` | Something holds the port, sometimes for a moment only: run the command again; if it stays, set `WEB_PORT` |
 | The database refuses the password of the owner (`migrate` fails) | The volume keeps the first `POSTGRES_PASSWORD`: set that one again, or `docker compose down --volumes` (deletes the data) |
 | `is not bound by the row rules of the tenants` | The API or the worker got the login of the owner: give it the user of the application (see the two connections) |
 | `it starts with a stored value of app.…` | The user, the database or the server gives every new connection a value that a row rule reads: a tenant (`app.tenant_id`) or the way of the relay (`app.outbox_relay`). The message has the statement that takes it away. Other stored `app.…` values may stay |
