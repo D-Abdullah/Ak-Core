@@ -1,39 +1,152 @@
 diff --git a/.claude/hooks/guard-bash.sh b/.claude/hooks/guard-bash.sh
-index 32ab8b9..f18a820 100755
+index 32ab8b9..a1750f4 100755
 --- a/.claude/hooks/guard-bash.sh
 +++ b/.claude/hooks/guard-bash.sh
-@@ -75,6 +75,137 @@ check_merge() {
-      && has "$1" '[[:space:]](-X|--method|-f|--field|--raw-field|--input)'; then
-     ak_block "merging through the GitHub API is owner-only"
+@@ -14,6 +14,11 @@ cmd="$(ak_field '.tool_input.command')"
+ [[ -z "$cmd" ]] && exit 0
+ PROJECT_RULES="${AK_GUARD_PROJECT_RULES:-1}"
+ 
++# Claude Code stops this script after the 10 seconds of the settings. `onFailure: "block"` beside it then refuses the
++# command, but only since version 2.1.295; before that the command would run. So the script gives up earlier by itself.
++started="${EPOCHSECONDS:-0}"
++in_time() { (( ${EPOCHSECONDS:-0} - started < 7 )) || ak_block "this command takes too long to check; split it into smaller ones"; }
++
+ c="$(printf '%s' "$cmd" | tr '\n' ' ')"
+ dequote() { tr -d "\"'\\\\"; }
+ cn="$(printf '%s' "$c" | dequote)"
+@@ -77,10 +82,330 @@ check_merge() {
    fi
-+  # A query that comes from a file, a variable or another command cannot be read here, so a merge in it would pass.
-+  if has "$1" '[[:space:]]graphql([[:space:]]|$)' \
-+     && has "$1" $'[[:space:]](--input|(-f|--field|--raw-field)[[:space:]=]*query=(@|_([[:space:]]|$)|[$\025]))'; then
-+    ak_block "write the GraphQL query into the command, so that it can be read; one from a file or a variable is refused"
+ }
+ 
++# segments.awk puts one control character in the place of each sign that stood in quotes, and \030 in front of a part
++# that the shell fills in, such as "$x" or $(cat f).
++MARKS='\001\002\003\004\005\006\007\010\016\017\020\021\022\023\024\025'
++unmark() { printf '%s' "$1" | LC_ALL=C tr -d '\026\030' | LC_ALL=C tr "$MARKS" ' \t\n;|&()<>#`{}!$'; }
++filled() { [[ "$1" == *$'\030'* || "$1" == *'$'* ]]; }
++
++# Writing to main through the GitHub API is a push to main. Reads pass, and writes to other branches where the branch
++# stands in the command. Reads $raw, the command as segments.awk gives it.
++MAIN_API="changing main/master through the GitHub API is never allowed; push a branch and open a PR"
++check_api() {
++  local all=() i j w ch rest key value method='' address='' input=0 write=0 take='' fields=() raw_address branch=''
++  read -r -a all <<< "$(bare "${raw#"${raw%%[![:space:]]*}"}")"
++  i=1
++  while [[ "${all[i]:-}" == -* ]]; do
++    if [[ "${all[i]}" == -R || "${all[i]}" == --repo ]]; then i=$((i+1)); fi
++    i=$((i+1))
++  done
++  if [[ "${all[i]:-}" == repo && "${all[i+1]:-}" == sync ]]; then
++    [[ " ${all[*]} " == *" --help "* ]] || ak_block "gh repo sync can move main/master on GitHub; use git fetch and git merge"
++    return 0
 +  fi
-+  # The same as a push to the branch: any call on its ref that is not a plain read.
-+  if has "$1" 'git/refs/heads(/|%2f)(main|master)([[:space:]?]|$)'; then
-+    if has "$1" '[[:space:]](-X|--method)[[:space:]=]*(patch|put|post|delete)([[:space:]]|$)' \
-+       || { has "$1" '[[:space:]](-f|--field|--raw-field|--input)' && ! has "$1" '[[:space:]](-X|--method)[[:space:]=]*get([[:space:]]|$)'; }; then
-+      ak_block "changing main/master through the GitHub API is never allowed; push a branch and open a PR"
++  [[ "${all[i]:-}" == api ]] || return 0
++  for (( i = i + 1; i < ${#all[@]}; i++ )); do
++    w="${all[i]}"
++    if [[ -n "$take" ]]; then
++      case "$take" in method) method="$w";; field) fields+=("$w");; input) input=1;; esac
++      take=''; continue
 +    fi
++    case "$w" in
++      --method=*) method="${w#*=}";;
++      --field=*|--raw-field=*) fields+=("${w#*=}");;
++      --input=*) input=1;;
++      --method) take=method;; --field|--raw-field) take=field;; --input) take=input;;
++      --header|--hostname|--jq|--template|--preview|--cache) take=other;;
++      --*) ;;
++      -?*)
++        for (( j = 1; j < ${#w}; j++ )); do
++          ch="${w:j:1}"; rest="${w:j+1}"; rest="${rest#=}"
++          case "$ch" in X) take=method;; [fF]) take=field;; [Hpqt]) take=other;; *) continue;; esac
++          if [[ -n "$rest" ]]; then
++            case "$take" in method) method="$rest";; field) fields+=("$rest");; esac
++            take=''
++          fi
++          break
++        done;;
++      *) [[ -n "$address" ]] || address="$w";;
++    esac
++  done
++  if [[ -n "$method" ]]; then
++    case "$(unmark "${method^^}")" in GET|HEAD) ;; *) write=1;; esac
++  elif (( ${#fields[@]} || input )); then write=1; fi
++
++  # The address as GitHub reads it: no host in front, no %2F, no query behind.
++  raw_address="$address"; address="$(unmark "$address")"
++  for (( i = 0; i < 100; i++ )); do
++    [[ "$address" =~ %([0-9A-Fa-f][0-9A-Fa-f]) ]] || break
++    printf -v ch '%b' "\\x${BASH_REMATCH[1]}"
++    address="${address/"${BASH_REMATCH[0]}"/"$ch"}"
++  done
++  address="${address,,}"; address="${address%%[?#]*}"
++  if [[ "$address" =~ ^https?://[^/]+/(.*)$ ]]; then address="${BASH_REMATCH[1]}"; fi
++  while [[ "$address" == *//* ]]; do address="${address//\/\///}"; done
++  address="${address#/}"; address="${address#api/v3/}"; address="${address#api/graphql}"; address="${address%/}"
++
++  if [[ "$address" == graphql || -z "$address" ]]; then
++    # A query that comes from a file, a variable or another command cannot be read here, so a merge in it would pass.
++    if (( input || inside_filled )); then ak_block "$QUERY_HERE"; fi
++    for w in ${fields[@]+"${fields[@]}"}; do
++      filled "${w%%=*}" && ak_block "$QUERY_HERE"
++      key="$(unmark "${w%%=*}")"; value="${w#*=}"
++      [[ "$key" == query ]] || continue
++      if filled "$value"; then ak_block "$QUERY_HERE"; fi
++      value="$(unmark "$value")"
++      if [[ "$value" == @* ]]; then ak_block "$QUERY_HERE"; fi
++      has "$value" '(createCommitOnBranch|updateRef|deleteRef|(create|update|delete)(BranchProtectionRule|RepositoryRuleset))' && ak_block "$MAIN_API"
++    done
++    return 0
 +  fi
++  (( write )) || return 0
++  if filled "$raw_address" && [[ "$address" != */* ]]; then ak_block "write the address of a changing gh api call into the command, so that it can be read"; fi
++  if [[ "$address" =~ (^|/)(pulls/[^/]+/merge|merges)$ ]]; then ak_block "merging through the GitHub API is owner-only"; fi
++  if [[ "$address" =~ (^|/)git/refs/heads/(main|master|\{branch\}|:branch|.*\$.*)$ || "$address" =~ (^|/)git/refs/heads$ \
++     || "$address" =~ (^|/)branches/[^/]+/protection(/|$) || "$address" =~ (^|/)branches/(main|master)/rename$ || "$address" =~ (^|/)rulesets(/|$) ]] \
++     || { filled "$raw_address" && [[ "$address" =~ (^|/)git/refs/heads/_?$ ]]; }; then ak_block "$MAIN_API"; fi
++  # These write to the default branch unless another one is named.
++  if [[ "$address" =~ [^/]/contents(/|$) || "$address" =~ (^|/)merge-upstream$ ]]; then
++    for w in ${fields[@]+"${fields[@]}"}; do
++      if filled "${w%%=*}"; then branch=main; break; fi
++      [[ "$(unmark "${w%%=*}")" == branch ]] || continue
++      value="$(unmark "${w#*=}")"; value="${value#refs/heads/}"
++      case "$value" in ''|@*|main|master|HEAD) branch=main; break;; esac
++      if filled "${w#*=}"; then branch=main; break; fi
++      branch="$value"
++    done
++    if (( input )) || [[ -z "$branch" || "$branch" == main ]]; then ak_block "$MAIN_API"; fi
++  fi
++  return 0
 +}
++QUERY_HERE="write the GraphQL query into the command, so that it can be read; one from a file or a variable is refused"
 +
 +# ---------- Shell commands that write to a protected path ----------
-+# The list is the one of guard-paths.sh, so what the edit tools may not change is not changed from the shell either.
-+# Seen: redirects and the usual commands that write, move or remove a file they name. Not seen: a path in a variable, a
-+# folder copied over the whole project, and what a script, an interpreter, a patch or `git checkout` writes.
++# The list is the one of guard-paths.sh, so what the edit tools may not change is not changed by the usual shell commands
++# either: redirects, and the commands in WRITERS when they write, move or remove a file they name.
++# WHAT STAYS OPEN, in this part and in the one on the GitHub API above. This guard is a second line, not a wall:
++#   - a path or an address that stands in a variable, in braces such as {a,b}, or comes through xargs;
++#   - what a script, an interpreter (node, python), a patch, `git apply`, `git stash`, `git merge` or a tar file writes;
++#   - a folder that is copied over the whole project, and a command that is not in WRITERS;
++#   - the GitHub API through curl or another program, `gh release`, tags, and a `gh` alias or extension.
++# The review of the pull request and the branch protection of GitHub stand behind it.
 +WRITERS='sed|perl|tee|cp|mv|install|ln|rsync|rm|unlink|shred|truncate|touch|chmod|chown|chgrp|patch|dd|sort|curl|wget|git'
-+from=()  # folders that a relative path may start from
-+enter() { # a folder the command changes into
-+  local dir="$1"
-+  # `cd -` or a folder that is not written out: it may be the one the session started in.
-+  case "$dir" in -|_*|*'$'*|*$'\025'*) from+=("$session"); return 0;; esac
-+  case "$dir" in "~") dir="${HOME:-/}";; "~/"*) dir="${HOME:-}/${dir#"~/"}";; esac
-+  [[ "$dir" == /* ]] || dir="${from[0]}/$dir"
-+  if [[ -d "$dir" && "$dir" != "${from[0]}" ]]; then from+=("$dir"); fi
-+  return 0
++MANY=2000  # paths that one command may name, wildcards opened
++from=()    # folders that a relative path may start from
++last=''    # the folder that the last `cd` led to
++enter() {  # a folder the command changes into; the ones before it stay, because a `cd` in ( ) ends with it
++  local dir="$1" old
++  if [[ "$dir" == $'\030_/'* ]]; then dir="$(ak_root)/${dir#*/}"; fi
++  dir="$(unmark "$dir")"
++  case "$dir" in
++    # `cd -` or a folder that is not written out: it may be the one the session started in.
++    -|_*|*'$'*) dir="$session";;
++    "~") dir="${HOME:-/}";;
++    "~/"*) dir="${HOME:-}/${dir#"~/"}";;
++    /*) ;;
++    *) dir="$last/$dir";;
++  esac
++  last="$dir"
++  for old in "${from[@]}"; do [[ "$old" != "$dir" ]] || return 0; done
++  from+=("$dir")
++  (( ${#from[@]} <= 40 )) || ak_block "this command changes the folder too often to be checked; split it"
 +}
 +is_folder() {
 +  local dir
@@ -42,22 +155,24 @@ index 32ab8b9..f18a820 100755
 +}
 +start_folder() {
 +  session="$(ak_field .cwd)"; session="${session:-$(ak_root)}"
-+  from=("$session")
++  from=("$session"); last="$session"
 +  # `cd <folder> && ...` in front: everything after it starts there. Any other `cd` only adds a folder.
 +  if [[ "$cmd" =~ ^[[:space:]]*cd[[:space:]]+([A-Za-z0-9_./~+-]+)[[:space:]]*(&&|;|$'\n') ]]; then
 +    enter "${BASH_REMATCH[1]}"
-+    if (( ${#from[@]} > 1 )); then from=("${from[1]}"); fi
++    if [[ -d "$last" ]]; then from=("$last"); written=("${written[@]:1}"); else from=("$session"); last="$session"; fi
 +  fi
 +}
 +
-+# no_write <path> [tree]: refuses when the path is protected. "tree": also when a protected path lies below it.
++# no_write <path> [tree]: notes a path that the command writes. "tree": a protected path below it counts too.
++# judge_targets looks at all of them at the end, after every other rule, in one go.
 +declare -A looked=()
++targets=(); trees=()
 +no_write() {
-+  local path="$1" how="${2:-}" dir full hit hits
++  local path="$1" how="${2:-}" dir full
++  # `$(git rev-parse --show-toplevel)/x` and other commands in front of a path: most likely the project.
++  if [[ "$path" == $'\030_/'* ]]; then path="$(ak_root)/${path#*/}"; fi
++  if [[ "$path" == *[$'\001'-$'\026'$'\030']* ]]; then path="$(unmark "$path")"; fi
 +  case "$path" in ''|-|_|/dev/*|[0-9]) return 0;; esac
-+  if [[ "$path" == *[$'\001'-$'\026']* ]]; then
-+    path="$(printf '%s' "$path" | LC_ALL=C tr -d '\026' | LC_ALL=C tr '\001\002\003\004\005\006\007\010\016\017\020\021\022\023\024\025' ' \t\n;|&()<>#`{}!$')"
-+  fi
 +  case "$path" in
 +    "~/"*|'$HOME/'*|'${HOME}/'*) path="${HOME:-}/${path#*/}";;
 +    '$PWD/'*|'${PWD}/'*) path="./${path#*/}";;
@@ -67,69 +182,152 @@ index 32ab8b9..f18a820 100755
 +    full="$path"; [[ "$path" == /* ]] || full="$dir/$path"
 +    [[ -z "${looked["$how:$full"]:-}" ]] || continue
 +    looked["$how:$full"]=1
-+    hits=("$full")
-+    if [[ "$full" == *[*?[]* ]]; then while IFS= read -r hit; do hits+=("$hit"); done < <(compgen -G "$full"); fi
-+    for hit in "${hits[@]}"; do
-+      [[ "$hit" =~ (^|/)\.env(\.[A-Za-z0-9_-]+)*\.example(\.[^/]*)?$ ]] && continue
-+      if ak_protected "$hit" || { [[ "$how" == tree ]] && ak_holds_protected "$hit"; }; then
-+        ak_block "a shell command that writes to protected path '${ak_names[0]}' (rule: $ak_rule)"
-+      fi
-+    done
++    if [[ "$how" == tree ]]; then trees+=("$full"); else targets+=("$full"); fi
++    (( ${#targets[@]} + ${#trees[@]} <= MANY )) || ak_block "this command names too many files to be checked; split it or name a folder"
++  done
++}
++# Adds what the wildcards among the paths open. A pattern can open a whole disk, so a child process does it, with an end.
++open_wildcards() { # name of the list
++  local -n list="$1"
++  local path wild=() found=() text code
++  for path in ${list[@]+"${list[@]}"}; do [[ "$path" != *[*?[]* ]] || wild+=("$path"); done
++  (( ${#wild[@]} )) || return 0
++  text="$(set -o pipefail; timeout -k 1 2 bash -c 'shopt -s globstar; for p; do compgen -G "$p"; done; exit 0' _ "${wild[@]}" 2>/dev/null | head -n "$((MANY + 1))")"; code=$?
++  [[ -z "$text" ]] || mapfile -t found <<< "$text"
++  if (( code != 0 || ${#list[@]} + ${#found[@]} > MANY )); then ak_block "the wildcards of this command open too many files to be checked; name the folder more exactly"; fi
++  list+=(${found[@]+"${found[@]}"})
++}
++judge_targets() {
++  local path n=0
++  open_wildcards targets; open_wildcards trees
++  ak_resolve ${targets[@]+"${targets[@]}"} ${trees[@]+"${trees[@]}"}
++  for path in ${targets[@]+"${targets[@]}"} '' ${trees[@]+"${trees[@]}"}; do
++    in_time
++    if [[ -z "$path" ]]; then n=1; continue; fi  # from here on: trees
++    [[ "$path" =~ (^|/)\.env(\.[A-Za-z0-9_-]+)*\.example(\.[^/]*)?$ ]] && continue
++    if ak_protected "$path" || { (( n )) && ak_holds_protected "$path"; }; then
++      ak_block "a shell command that writes to protected path '${ak_names[0]}' (rule: $ak_rule)"
++    fi
 +  done
 +}
 +
 +judge_write() { # one simple command as segments.awk gives it
-+  local core word w i dest n script=0 value='' files=() all=()
++  local core word w ch rest i j n skip out into value='' dest='' script=0 inside=0 remote=0 staged=0 made=0 files=() all=()
 +  if [[ "$1" == $'\027'* ]]; then no_write "${1:1}"; return 0; fi
-+  if [[ "$1" =~ ^[[:space:]]*(cd|pushd)[[:space:]]+(--[[:space:]]+)?([^[:space:]]+) ]]; then enter "${BASH_REMATCH[3]}"; return 0; fi
++  if [[ "$1" =~ ^[[:space:]]*(builtin[[:space:]]+)?(cd|pushd)([[:space:]]+-[PLe@-]+)*([[:space:]]+([^[:space:]]+))?[[:space:]]*$ ]]; then
++    enter "${BASH_REMATCH[5]:-"~"}"; return 0
++  fi
 +  [[ "$1" =~ (^|[[:space:]/])($WRITERS)([[:space:]]|$) ]] || return 0
 +  core="${1#"${1%%[![:space:]]*}"}"
 +  [[ "$core" =~ ^($WRITERS)[[:space:]] ]] || core="$(bare "$core")"
 +  read -r -a all <<< "$core"
 +  word="${all[0]:-}"; word="${word##*/}"
 +  [[ "$word" =~ ^($WRITERS)$ ]] || return 0
-+  if [[ "$word" == git ]]; then  # `git rm` and `git mv`, also behind `git -C <folder>`
++  if [[ "$word" == git ]]; then
++    # `git -C <folder>` counts for this one command, so `from` and `last` are its own here.
++    local base=("${from[@]}") last="$last"
 +    i=1
 +    while [[ "${all[i]:-}" == -* ]]; do
-+      if [[ "${all[i]}" == -C ]]; then enter "${all[i+1]:-.}"; i=$((i+1)); fi
++      case "${all[i]}" in
++        -C) i=$((i+1)); w="$(unmark "${all[i]:-.}")"
++            for (( j = 0; j < ${#base[@]}; j++ )); do if [[ "$w" == /* ]]; then base[j]="$w"; else base[j]="${base[j]}/$w"; fi; done;;
++        --git-dir|--work-tree|--namespace) i=$((i+1));;
++      esac
 +      i=$((i+1))
 +    done
-+    [[ "${all[i]:-}" == rm || "${all[i]:-}" == mv ]] || return 0
-+    word="${all[i]}"; all=("${all[@]:i}")
++    word="${all[i]:-}"
++    case "$word" in rm|mv|restore|checkout) ;; *) return 0;; esac
++    all=("${all[@]:i}")
++    local from=("${base[@]}")
 +  fi
-+  # The words that are no option. `value` is the option whose value comes next.
++  # Letters of the options that have a value: `out` a file that is written, `into` a folder that is written into.
++  skip=''; out=''; into=''
++  case "$word" in
++    sed) skip=l;; perl) skip='';;
++    cp|mv|ln) into=t; skip=S;;
++    install) into=t; skip=Smog;;
++    rsync) skip=efBTM@;;
++    sort) out=o; skip=ktST;;
++    curl) out=oDc; skip=AbCdeEFHKmPQrtTuUwxXyYz;;
++    wget) out=Ooa; into=P; skip=UeTtwQlARDIXiB;;
++    patch) out=or; into=d; skip=ipBDFgVYz;;
++    truncate) skip=sr;; touch) skip=tdr;; shred) skip=ns;;
++    restore) skip=s;;
++  esac
 +  for (( i = 1; i < ${#all[@]}; i++ )); do
 +    w="${all[i]}"
 +    if [[ -n "$value" ]]; then
-+      case "$value" in into) dest="$w";; out) no_write "$w";; script) script=1;; esac
++      case "$value" in into) dest="$w";; out) no_write "$w";; esac
 +      value=''; continue
 +    fi
-+    case "$word:$w" in
-+      *:--) files+=("${all[@]:i+1}"); break;;
-+      cp:-t|mv:-t|ln:-t|install:-t|*:--target-directory) value=into;;
-+      *:--target-directory=*) dest="${w#*=}";;
-+      sort:-o|curl:-o|wget:-O|*:--output|*:--output-document) value=out;;
-+      *:--output=*|*:--output-document=*) no_write "${w#*=}";;
-+      sort:-o*|curl:-o*|wget:-O*) no_write "${w:2}";;
-+      sed:-e|sed:-f|sed:--expression|sed:--file|perl:-e|perl:-E) value=script;;
-+      sed:--expression=*|sed:--file=*) script=1;;
-+      dd:of=*) no_write "${w#of=}";;
-+      *:-*) ;;
-+      *) files+=("$w");;
++    case "$w" in
++      --) files+=("${all[@]:i+1}"); break;;
++      --*)
++        # Long options may be cut short: --target, --in-place, --out.
++        case "$word:$w" in
++          sed:--i*) inside=1;;
++          sed:--e*|sed:--fi*) script=1; value=skip;;
++          cp:--t*|mv:--t*|ln:--t*|install:--t*|wget:--directory-p*|patch:--di*|curl:--output-dir|curl:--output-dir=*) value=into;;
++          sort:--o*|curl:--output|curl:--output=*|curl:--dump-header*|curl:--cookie-jar*|wget:--output*|wget:--append*|patch:--o*|patch:--rej*) value=out;;
++          curl:--remote-name*) remote=1;;
++          restore:--staged) staged=$((staged | 1));; restore:--worktree) staged=$((staged | 2));;
++          checkout:--orphan) return 0;;
++          install:--d*) made=1;;
++          touch:--d*|touch:--r*|touch:--t*|truncate:--*|install:--[mog]*|sort:--[kfbt]*|restore:--so*|rsync:--exclude*|rsync:--include*|rsync:--filter*|rsync:--rsh*) value=skip;;
++        esac
++        if [[ -n "$value" && "$w" == *=* ]]; then
++          w="${w#*=}"
++          case "$value" in into) dest="$w";; out) no_write "$w";; esac
++          value=''
++        fi;;
++      -?*)
++        # Short options may be joined, and a value may follow without a blank: -pi, -fsSLo FILE, -oFILE.
++        for (( j = 1; j < ${#w}; j++ )); do
++          ch="${w:j:1}"; rest="${w:j+1}"
++          case "$word:$ch" in
++            sed:i|perl:i) inside=1; break;;  # what follows is the ending of the backup
++            sed:[ef]|perl:[eE]) script=1; [[ -n "$rest" ]] || value=skip; break;;
++            perl:[MmIFxCD]) break;;
++            curl:O) remote=1; continue;;
++            wget:n) j=$((j+1)); continue;;
++            install:d) made=1; continue;;
++            restore:S) staged=$((staged | 1)); continue;;
++            restore:W) staged=$((staged | 2)); continue;;
++            checkout:[bB]) return 0;;
++          esac
++          if [[ -n "$out" && "$out" == *"$ch"* ]]; then value=out
++          elif [[ -n "$into" && "$into" == *"$ch"* ]]; then value=into
++          elif [[ -n "$skip" && "$skip" == *"$ch"* ]]; then value=skip
++          else continue; fi
++          if [[ -n "$rest" ]]; then
++            case "$value" in into) dest="$rest";; out) no_write "$rest"; [[ "$word:$ch" != wget:O ]] || remote=-1;; esac
++            value=''
++          elif [[ "$word:$ch" == wget:O ]]; then remote=-1; fi
++          break
++        done;;
++      *) if [[ "$word:$w" == dd:of=* ]]; then no_write "${w#of=}"; else files+=("$w"); fi;;
 +    esac
 +  done
 +  n=${#files[@]}
 +  case "$word" in
 +    sed|perl)
 +      # Only with -i do they write, and the first word is then the script, unless it came with -e.
-+      if [[ "$word" == sed ]]; then [[ "$core" =~ [[:space:]](-[nErsuz]*i|--in-place) ]] || return 0
-+      else [[ "$core" =~ [[:space:]]-[pnlawes0-7]*i ]] || return 0; fi
++      (( inside )) || return 0
 +      for (( i = script ? 0 : 1; i < n; i++ )); do no_write "${files[i]}"; done;;
-+    tee|unlink|shred|truncate|touch|patch) for w in ${files[@]+"${files[@]}"}; do no_write "$w"; done;;
-+    rm|chmod|chown|chgrp) for w in ${files[@]+"${files[@]}"}; do no_write "$w" tree; done;;
++    tee|unlink|shred|truncate|touch) for w in ${files[@]+"${files[@]}"}; do no_write "$w"; done;;
++    patch) if (( n )); then no_write "${dest:+$dest/}${files[0]}"; fi;;
++    restore) if (( staged != 1 )); then for w in ${files[@]+"${files[@]}"}; do no_write "$w" tree; done; fi;;
++    rm|chmod|chown|chgrp|checkout) for w in ${files[@]+"${files[@]}"}; do no_write "$w" tree; done;;
++    curl|wget)
++      # Without a name for the file it takes the last part of the address.
++      if [[ "$word" == wget && "$remote" == 0 ]]; then remote=1; fi
++      if (( remote > 0 )); then
++        for w in ${files[@]+"${files[@]}"}; do w="${w%%\?*}"; w="${w##*/}"; no_write "${dest:-.}/${w:-index.html}"; done
++      fi;;
 +    cp|mv|install|ln|rsync)
-+      if [[ -z "${dest:-}" ]]; then (( n > 1 )) || return 0; dest="${files[n-1]}"; n=$((n-1)); fi
-+      if is_folder "$dest"; then no_write "$dest"; else no_write "$dest" tree; fi
++      if (( made )); then for w in ${files[@]+"${files[@]}"}; do no_write "$w"; done; return 0; fi
++      if [[ -z "$dest" ]]; then (( n > 1 )) || return 0; dest="${files[n-1]}"; n=$((n-1)); fi
++      if [[ "$word" != rsync ]] && is_folder "$dest"; then no_write "$dest"; else no_write "$dest" tree; fi
 +      for (( i = 0; i < n; i++ )); do
 +        w="${files[i]%/}"
 +        if [[ "$word" == mv ]]; then no_write "$w" tree; fi
@@ -137,26 +335,63 @@ index 32ab8b9..f18a820 100755
 +      done;;
 +  esac
 +  return 0
- }
- 
++}
++
  # judge <command> [read]: "read" says that segments.awk read the command as a shell does, so quoted text is still one word.
-@@ -176,7 +307,9 @@ judge_read() { # text, how deep `sh -c` is nested
+ # Two kinds of rules need that: they would refuse a text that only talks about a merge.
+ judge() {
+   local seg core word args pkgs p how="${2:-}"
++  in_time
+   seg="$(printf '%s' "$1" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
+   [[ -z "$seg" ]] && return 0
+   # Drop leading assignments and wrappers to find the command word.
+@@ -114,7 +439,7 @@ judge() {
+       fi;;
+     gh)
+       printf '%s' "$args" | grep -Eq 'auth[[:space:]]+token|--show-token' && ak_block "printing GitHub tokens is never allowed"
+-      if [[ "$how" == read ]]; then check_merge "$args"; fi;;
++      if [[ "$how" == read ]]; then check_merge "$args"; check_api; fi;;
+     find)
+       printf '%s' "$args" | grep -Eq '(^|[[:space:]])-(exec|execdir|ok|okdir|delete|fprint|fprintf|fls)([[:space:]]|$)' \
+         && ak_block "find with exec/delete/write actions is not allowed";;
+@@ -170,13 +495,19 @@ WRAP="$WRAP|xargs([[:space:]]+-[InPLdsa][[:space:]]+$WORD|[[:space:]]+-$WORD)*"
+ WRAP="$WRAP|if|then|elif|else|while|until|do|!|[{]"
+ bare() { printf '%s' "$1" | sed -E "s#^(($WRAP)[[:space:]]+)*##"; }
+ 
++inside_filled=0  # the text of a `sh -c "..."` holds a part that the outer shell fills in
+ judge_read() { # text, how deep `sh -c` is nested
+-  local list seg core
++  local list raw seg core
+   list="$(printf '%s' "$1" | LC_ALL=C awk -f "$(dirname "$0")/segments.awk")" \
      || list="$list"$'\n'"$(printf '%s' "$1" | dequote | sed -E 's/(\&\&|\|\||\$\(|[;|&()`])/\n/g')"  # an open quote: split roughly as well
-   while IFS= read -r seg; do
-     [[ -z "${seg// /}" ]] && continue
+-  while IFS= read -r seg; do
+-    [[ -z "${seg// /}" ]] && continue
 -    # No rule looks at these words, and each command costs about 20 ms.
-+    judge_write "$seg"
-+    [[ "$seg" == $'\027'* ]] && continue
++  while IFS= read -r raw; do
++    [[ -z "${raw// /}" ]] && continue
++    in_time
++    # Writes are judged last: opening paths takes time, and no other rule may wait for that.
++    written+=("$raw")
++    [[ "$raw" == $'\027'* ]] && continue
++    seg="${raw//$'\030'/}"
 +    # No other rule looks at these words, and each command costs about 20 ms.
      [[ "$seg" =~ ^[[:space:]]*(echo|printf|cd|ls|cat|head|tail|mkdir|cp|test)([[:space:]]|$) ]] && continue
      has "$seg" "^[[:space:]]*((export|env|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*)[[:space:]]+)*GIT_CONFIG_(KEY_[0-9]+|PARAMETERS)=[^[:space:]]*core[.]hookspath" \
        && ak_block "git with config override is not allowed"
-@@ -189,5 +322,6 @@ judge_read() { # text, how deep `sh -c` is nested
-     judge_read "$(printf '%s' "$core" | LC_ALL=C tr '\001\002\003\004\005\006\007\010\016\017\020\021\022\023\024\025' ' \t\n;|&()<>#`{}!$')" $(( $2 + 1 ))
+@@ -186,8 +517,13 @@ judge_read() { # text, how deep `sh -c` is nested
+     elif [[ "$core" =~ ^eval[[:space:]]+(.*)$ ]]; then core="${BASH_REMATCH[1]}"
+     else continue; fi
+     (( $2 < 4 )) || ak_block "shells nested this deep cannot be checked"
+-    judge_read "$(printf '%s' "$core" | LC_ALL=C tr '\001\002\003\004\005\006\007\010\016\017\020\021\022\023\024\025' ' \t\n;|&()<>#`{}!$')" $(( $2 + 1 ))
++    if filled "$raw"; then inside_filled=1; fi
++    judge_read "$(unmark "$core")" $(( $2 + 1 ))
    done <<< "$list"
  }
-+start_folder
++written=()
  judge_read "$cmd" 0
++start_folder
++for seg in ${written[@]+"${written[@]}"}; do in_time; judge_write "$seg"; done
++judge_targets
  exit 0
 diff --git a/.claude/hooks/guard-paths.sh b/.claude/hooks/guard-paths.sh
 index 3360e51..51a3eeb 100755
@@ -201,10 +436,10 @@ index 3360e51..51a3eeb 100755
 +ak_protected "$p" && ak_block "write to protected path '${ak_names[0]}' (rule: $ak_rule)"
  exit 0
 diff --git a/.claude/hooks/lib.sh b/.claude/hooks/lib.sh
-index f304961..e756768 100755
+index f304961..a7aa03e 100755
 --- a/.claude/hooks/lib.sh
 +++ b/.claude/hooks/lib.sh
-@@ -8,3 +8,67 @@ ak_block() { printf 'AK-Core guard: %s\n' "$1" >&2; exit 2; }
+@@ -8,3 +8,81 @@ ak_block() { printf 'AK-Core guard: %s\n' "$1" >&2; exit 2; }
  ak_require_jq() { command -v jq >/dev/null 2>&1 || ak_block "jq is required by AK-Core guard hooks; install jq"; }
  ak_field() { printf '%s' "$ak_input" | jq -r "$1 // empty" 2>/dev/null; }
  ak_root() { printf '%s' "${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"; }
@@ -219,21 +454,35 @@ index f304961..e756768 100755
 +  while IFS= read -r re || [[ -n "$re" ]]; do [[ -z "$re" || "$re" == \#* ]] || ak_rules+=("$re"); done < "$conf"
 +}
 +
-+# Every name that a path is matched under: relative to the project root, absolute, and relative to each checkout or
-+# worktree that holds it. `..`, `.` and `//` are resolved first (review R-03). Fills ak_names; the first one is for messages.
++# Links, `..`, `.` and `//` are resolved before a path is matched (review R-03). `realpath` is asked once about each
++# folder: a command can name hundreds of files. ak_resolve asks about many paths in one call.
 +declare -A ak_real=()
++ak_split() { # path -> ak_key, what `realpath` is asked about, and ak_leaf, the name behind it
++  local abs leaf
++  case "$1" in /*) abs="$1";; *) abs="${ak_root_path:=$(ak_root)}/$1";; esac
++  leaf="${abs##*/}"; ak_key="${abs%/*}"; ak_leaf="/$leaf"
++  if [[ -z "$ak_key" || -z "$leaf" || "$leaf" == . || "$leaf" == .. || -L "$abs" ]]; then ak_key="$abs"; ak_leaf=''; fi
++}
++ak_resolve() {
++  local path i keys=() real=()
++  for path in "$@"; do
++    ak_split "$path"
++    if [[ -z "${ak_real["$ak_key"]:-}" ]]; then ak_real["$ak_key"]="$ak_key"; keys+=("$ak_key"); fi
++  done
++  (( ${#keys[@]} )) || return 0
++  mapfile -d '' -t real < <(realpath -zm -- "${keys[@]}" 2>/dev/null)
++  if (( ${#real[@]} != ${#keys[@]} )); then ak_block "a path of this command cannot be resolved"; fi
++  for (( i = 0; i < ${#keys[@]}; i++ )); do ak_real["${keys[i]}"]="${real[i]}"; done
++}
++
++# Every name that a path is matched under: relative to the project root, absolute, and relative to each checkout or
++# worktree that holds it. Fills ak_names; the first one is for messages.
 +ak_name_path() {
-+  local root abs d leaf
++  local root abs d
 +  root="${ak_root_path:=$(ak_root)}"
-+  case "$1" in /*) abs="$1";; *) abs="$root/$1";; esac
-+  # One `realpath` for each folder, not for each file: a command can name hundreds.
-+  d="${abs%/*}"; leaf="${abs##*/}"
-+  if [[ -z "$d" || -z "$leaf" || "$leaf" == . || "$leaf" == .. || -L "$abs" ]]; then
-+    abs="$(realpath -m -- "$abs" 2>/dev/null || printf '%s' "$abs")"
-+  else
-+    [[ -n "${ak_real["$d"]:-}" ]] || ak_real["$d"]="$(realpath -m -- "$d" 2>/dev/null || printf '%s' "$d")"
-+    abs="${ak_real["$d"]%/}/$leaf"
-+  fi
++  ak_resolve "$1"; ak_split "$1"
++  abs="${ak_real["$ak_key"]}"
++  if [[ -n "$ak_leaf" ]]; then abs="${abs%/}$ak_leaf"; fi
 +  case "$abs" in "$root"/*) ak_names=("${abs#"$root"/}" "$abs");; *) ak_names=("$abs" "$abs");; esac
 +  d="${abs%/*}"
 +  while [[ -n "$d" ]]; do
@@ -273,10 +522,10 @@ index f304961..e756768 100755
 +  return 1
 +}
 diff --git a/.claude/hooks/segments.awk b/.claude/hooks/segments.awk
-index cf18395..607c4d6 100644
+index cf18395..438beaf 100644
 --- a/.claude/hooks/segments.awk
 +++ b/.claude/hooks/segments.awk
-@@ -4,8 +4,9 @@
+@@ -4,8 +4,10 @@
  # text inside quotes is not taken for a command and a command on its own line is not missed. It is no full shell
  # parser: a command put together from variables is not seen.
  #
@@ -284,11 +533,12 @@ index cf18395..607c4d6 100644
 -# one control character, so a quoted text stays one word. The guard turns it back with `tr` (same order as in MARKS).
 +# Output: quotes and redirects are gone. The file that a redirect writes stands on a line of its own behind the sign
 +# \027, before its command. A blank or a sign with a meaning for the shell that stood in quotes becomes one control
-+# character, so a quoted text stays one word. The guard turns it back with `tr` (same order as in MARKS).
++# character, so a quoted text stays one word. The guard turns it back with `tr` (same order as in MARKS). \030 stands in
++# front of a part of a word that the shell fills in: $( ), backticks, or "$x" in double quotes.
  # The body of a here-document is data and left out, unless a shell reads it. With an unquoted end word the shell still
  # runs $( ) and backticks in it, so those are read.
  # Exit code 3: a quote, a parenthesis or a here-document was left open, so the split cannot be trusted.
-@@ -19,8 +20,11 @@ BEGIN {
+@@ -19,8 +21,11 @@ BEGIN {
  
  function mark(ch,   at) { at = index(SIGNS, ch); return at ? substr(MARKS, at, 1) : ch }
  function add(ch) { buf[depth] = buf[depth] ch }
@@ -301,9 +551,33 @@ index cf18395..607c4d6 100644
    gsub(/>[^ \t]*/, " ", line)
    if (line ~ /[^ \t]/) print line
  }
-@@ -104,8 +108,9 @@ END {
+@@ -77,8 +82,9 @@ END {
+     if (type[depth] == "d") {
+       if (ch == "\"") close_quote()
+       else if (ch == "\\") { i++; ch = substr(text, i, 1); if (ch != "\n") add(mark(ch)) }
+-      else if (two == "$(") { add("_"); i++; open("c", ")", 0) }
+-      else if (ch == "`") { add("_"); open("c", "`", 0) }
++      else if (two == "$(") { add("\030_"); i++; open("c", ")", 0) }
++      else if (ch == "`") { add("\030_"); open("c", "`", 0) }
++      else if (ch == "$" && substr(text, i + 1, 1) ~ /[A-Za-z0-9_{@*#?!$-]/) add("\030" mark(ch))
+       else add(mark(ch))
+       continue
+     }
+@@ -96,16 +102,19 @@ END {
+       if (i > size) broken = 1
+     }
+     else if (ch == "\"") { sub(/[$]$/, "", buf[depth]); open("d", "", 0) }
+-    else if (two == "$(") { add("_"); i++; open("c", ")", sums[depth] || substr(text, i + 1, 1) == "(") }
++    else if (two == "$(") { add("\030_"); i++; open("c", ")", sums[depth] || substr(text, i + 1, 1) == "(") }
+     else if (ch == "`" && ends[depth] == "`") { finish(); depth-- }
+-    else if (ch == "`") { add("_"); open("c", "`", 0) }
++    else if (ch == "`") { add("\030_"); open("c", "`", 0) }
+     else if (ch == "(") { finish(); open("c", ")", sums[depth] || two == "((") }
+     else if (ch == ")") { finish(); if (ends[depth] == ")") depth-- }
      else if (ch == "#" && buf[depth] ~ /(^|[ \t])$/) { while (i < size && substr(text, i + 1, 1) != "\n") i++ }
      else if (ch == "<" && two == "<<" && substr(text, i, 3) != "<<<" && !sums[depth]) { i = heredoc(i + 2) - 1 }
++    # `bash <<< 'text'` runs the text as `bash -c 'text'` does.
++    else if (substr(text, i, 3) == "<<<" && buf[depth] ~ /(^|[ \t\/])(ba|z|da|k)?sh([ \t]|$)/) { add(" -c "); i += 2; while (substr(text, i + 1, 1) ~ /[ \t]/) i++ }
      else if (ch == "<" || ch == ">" || two == "&>") {
 -      sub(/(^|[ \t])[0-9]+$/, " ", buf[depth]); add(" >")
 +      sub(/(^|[ \t])[0-9]+$/, " ", buf[depth]); add(ch == "<" && two != "<>" ? " ><" : " >")
@@ -313,10 +587,10 @@ index cf18395..607c4d6 100644
      }
      else if (ch == "\n") { finish(); i = skip_bodies(i + 1) - 1 }
 diff --git a/.claude/hooks/tests/test-hooks.sh b/.claude/hooks/tests/test-hooks.sh
-index 7b2a631..e78e3f9 100755
+index 7b2a631..f019aab 100755
 --- a/.claude/hooks/tests/test-hooks.sh
 +++ b/.claude/hooks/tests/test-hooks.sh
-@@ -344,6 +344,173 @@ bash_case 0 $'git commit -m "$(cat <<\'EOF\'\ndocs: who merges\n\nIt isn\'t the
+@@ -344,6 +344,336 @@ bash_case 0 $'git commit -m "$(cat <<\'EOF\'\ndocs: who merges\n\nIt isn\'t the
  bash_case 0 $'git commit -m "docs: who merges\n\ngh pr merge 34 is refused"'
  bash_case 0 $'cd x\nset -e\ngh pr view 34'
  
@@ -468,6 +742,161 @@ index 7b2a631..e78e3f9 100755
 +gh api -X PATCH repos/o/r/pulls/34 -f title=x
 +EOF
 +
++# --- guard-bash: more spellings of a write, and folders followed step by step (review of T33) ---
++while IFS= read -r c; do [[ -n "$c" ]] && bash_case 2 "$c"; done <<'EOF'
++sed -i -es/a/b/ AGENTS.md
++sed -e's/a/b/' -i AGENTS.md
++sed -bi s/a/b/ AGENTS.md
++sed --in-pl s/a/b/ AGENTS.md
++perl -pi -e's/a/b/' AGENTS.md
++cp -rt .claude/hooks /tmp/lib.sh
++cp -vt.claude/hooks /tmp/lib.sh
++mv --target=.claude/hooks /tmp/lib.sh
++curl -fsSLo AGENTS.md https://example.com/a
++curl -oAGENTS.md https://example.com/a
++curl --output=AGENTS.md https://example.com/a
++curl -sD AGENTS.md https://example.com/a
++curl --output-dir .claude/hooks -O https://example.com/lib.sh
++cd .claude/hooks && curl -O https://example.com/lib.sh?raw=1
++wget -qO AGENTS.md https://example.com/a
++wget --output-document=AGENTS.md https://example.com/a
++wget -P .claude/hooks https://example.com/lib.sh
++wget https://example.com/AGENTS.md
++sort -uo AGENTS.md a
++sort --output=AGENTS.md a
++sort -oAGENTS.md a
++patch -o AGENTS.md a.txt a.diff
++patch AGENTS.md a.diff
++rsync -a --delete /tmp/x/ ./.claude/
++rsync -a /tmp/x/ .claude
++git checkout HEAD~1 -- AGENTS.md
++git restore --source HEAD~1 AGENTS.md
++git restore -SW AGENTS.md
++touch .claude/h*/lib.sh
++echo x > "$(git rev-parse --show-toplevel)/AGENTS.md"
++bash <<< 'echo x > AGENTS.md'
++bash <<< 'gh pr merge 3'
++cd docs && cd .. && echo x > AGENTS.md
++cd docs/spec && cd .. && cd .. && echo x > AGENTS.md
++cd docs/spec; cd ..; ls; cd ..; sed -i s/a/b/ AGENTS.md
++cd -P docs && echo x > ../AGENTS.md
++git -C docs rm ../AGENTS.md
++git -C docs -C .. mv AGENTS.md x.md
++cd docs && git -C .. rm -f AGENTS.md
++EOF
++while IFS= read -r c; do [[ -n "$c" ]] && bash_case 0 "$c"; done <<'EOF'
++sed -ne '1,5p' AGENTS.md
++sed -e 's/i/x/' AGENTS.md
++perl -Mstrict -ne 'print' AGENTS.md
++cp -t /tmp AGENTS.md
++cp -S .bak docs/a.md docs/b.md
++curl -fsSL -H 'x-output: AGENTS.md' https://example.com/a
++curl -o /tmp/a https://example.com/AGENTS.md
++curl -O https://example.com/a.txt
++wget -qO- https://example.com/AGENTS.md
++wget -nv -P /tmp https://example.com/AGENTS.md
++sort -t o -k 2 AGENTS.md
++rsync -a --exclude AGENTS.md docs/ /tmp/docs/
++rsync -a docs/ /tmp/.claude-copy/
++git restore --staged AGENTS.md
++git checkout -b governance
++git checkout agent/claude/x
++git diff -- AGENTS.md
++cat <<< 'echo x > AGENTS.md'
++rm -f docs/*.tmp
++rm -f *.nothing
++EOF
++
++# Wildcards open what is on the disk, and `git -C` counts for its own command only.
++wt="$(mktemp -d)" || exit 1; mkdir -p "$wt/repo/docs"; echo 'gitdir: /nowhere' > "$wt/repo/.git"; echo x > "$wt/repo/AGENTS.md"; echo x > "$wt/repo/docs/a.md"
++cwd_case 2 "$wt/repo" 'rm -f AGENT?.md'
++cwd_case 2 "$wt/repo" 'rm -f *.md'
++cwd_case 2 "$wt/repo" 'cd docs && rm -f ../*.md'
++cwd_case 0 "$wt/repo" 'rm -f docs/*.md'
++cwd_case 0 "$wt/repo" 'cd docs && git -C .. status --short && echo x > AGENTS.md'
++cwd_case 0 "$wt/repo" 'cd docs && git -C .. rm -f docs/a.md && echo x > AGENTS.md'
++cwd_case 2 "$wt/repo" 'cd docs && git -C .. status --short && cd .. && echo x > AGENTS.md'
++rm -rf "$wt"
++
++# --- guard-bash: more ways to change main through the GitHub API (review of T33) ---
++while IFS= read -r c; do [[ -n "$c" ]] && bash_case 2 "$c"; done <<'EOF'
++gh api -X PATCH repos/o/r/git/refs/heads%2Fmain -f sha=a
++gh api -X PATCH repos/o/r/git/refs%2fheads%2fmain -f sha=a
++gh api -X PATCH repos/o/r/git/refs/heads/%6dain -f sha=a
++gh api -X PATCH 'repos/{owner}/{repo}/git/refs/heads/{branch}' -f sha=a
++gh api -X PATCH "repos/o/r/git/refs/heads/$B" -f sha=a
++gh api -X PATCH "$ADDRESS" -f sha=a
++gh api -iXPATCH https://api.github.com/repos/o/r/git/refs/heads/main -fsha=a
++gh api -X "$METHOD" repos/o/r/git/refs/heads/main
++gh api -X PUT repos/o/r/contents/README.md -f message=x -f content=eA== -f branch=main
++gh api -X PUT repos/o/r/contents/README.md -f message=x -f content=eA==
++gh api -X PUT repos/o/r/contents/README.md -f message=x -f content=eA== -f branch="$B"
++gh api -X PUT repos/o/r/contents/README.md -f branch=refs/heads/main
++gh api -X PUT repos/o/r/contents/README.md --input body.json
++gh api -X DELETE 'repos/o/r/contents/README.md' -f message=x -f sha=a
++gh api repos/o/r/merge-upstream -f branch=main
++gh api -X DELETE repos/o/r/branches/main/protection
++gh api repos/o/r/rulesets/3 -X DELETE
++gh api -X PUT repos/o/r/pulls%2F3%2Fmerge
++gh repo sync o/r --branch main --force
++gh api graphql -f query='mutation { createCommitOnBranch(input: {}) { clientMutationId } }'
++gh api graphql -f query='mutation { updateRef(input: {refId: "x", oid: "y"}) { clientMutationId } }'
++gh api graphql -f query='mutation { updateRefs(input: {}) { clientMutationId } }'
++gh api graphql -f query='mutation { deleteBranchProtectionRule(input: {}) { clientMutationId } }'
++gh api graphql -f query="$(cat q) "
++gh api graphql -f query=" $(cat q)"
++gh api graphql -f query=" $Q"
++gh api graphql -f query=$Q
++gh api graphql -f query=`cat q`
++gh api graphql -f "$FIELD"
++gh api /graphql -F query=@q
++gh api https://api.github.com/graphql -F query=@q
++gh api --input=- graphql
++bash -c "gh api graphql -f query='$Q'"
++EOF
++bash_case 2 $'gh api graphql -f query="\n$Q"'
++while IFS= read -r c; do [[ -n "$c" ]] && bash_case 0 "$c"; done <<'EOF'
++gh api repos/o/r/contents/README.md
++gh api repos/o/r/contents/README.md --jq .sha
++gh api -X GET repos/o/r/contents/README.md -f ref=main
++gh api -X PUT repos/o/r/contents/README.md -f message=x -f content=eA== -f branch=agent/claude/x
++gh api repos/o/r/branches/main/protection
++gh api repos/o/r/rulesets
++gh api "repos/$REPO/pulls/3/comments"
++gh api "repos/$REPO/issues/3/comments" -f body="see refs/heads/main"
++gh api repos/o/r/issues/3/comments -f body='updateRef and createCommitOnBranch are refused'
++gh api repos/o/r/actions/runs --paginate -q '.workflow_runs[].id'
++gh api graphql -F number="$N" -f query='query($number: Int!) { repository(owner: "o", name: "r") { issue(number: $number) { id } } }'
++gh api graphql -f query='mutation { addComment(input: {subjectId: "x", body: "y"}) { clientMutationId } }'
++gh repo view o/r
++gh repo sync --help
++EOF
++
++# --- guard-bash: nothing long or wide keeps an old rule from its answer, and the guard gives up before its time ends ---
++long_case() { # expect(0|2) name command
++  local got begin="$EPOCHSECONDS"
++  jq -n --rawfile c <(printf '%s' "$3") '{tool_name:"Bash",tool_input:{command:$c}}' | CLAUDE_PROJECT_DIR="$ROOT" "$H/guard-bash.sh" >/dev/null 2>&1; got=$?
++  [[ "$got" == "$1" && $((EPOCHSECONDS - begin)) -lt 10 ]] && ok || ko "guard-bash expected $1 got $got after $((EPOCHSECONDS - begin)) s: $2"
++}
++names="$(printf 'out/d%s/f.txt ' $(seq 1500))"
++long_case 2 "a wide wildcard" 'touch /usr/share/*/*/*'
++long_case 2 "a wide wildcard, then a merge" $'touch /usr/share/*/*/*\ngh pr merge 3'
++long_case 2 "a wide wildcard, then an inner change of the hooks" $'touch /usr/share/*/*/*\nbash -c "cd x; git config core.hooksPath /tmp/x"'
++long_case 2 "1500 paths, then a merge" "rm -f $names"$'\ngh pr merge 3'
++long_case 2 "1500 paths and a protected one" "rm -f $names AGENTS.md"
++long_case 0 "1500 paths" "rm -f $names"
++long_case 2 "1500 paths inside bash -c, then a merge" "bash -c 'rm -f $names; gh pr merge 3'"
++long_case 2 "more paths than can be checked" "rm -f $names ${names//out/other}"
++long_case 2 "3000 commands, then a merge" "$(printf 'mv a%s docs/b\n' $(seq 3000))"$'\ngh pr merge 3'
++
++# --- the guards refuse when their list of rules is gone ---
++bare_hooks="$(mktemp -d)" || exit 1; cp "$H/guard-bash.sh" "$H/guard-paths.sh" "$H/lib.sh" "$H/segments.awk" "$bare_hooks/"
++for g in guard-bash guard-paths; do
++  jq -n '{tool_input:{command:"rm -f docs/a.md",file_path:"docs/a.md"}}' | CLAUDE_PROJECT_DIR="$ROOT" "$bare_hooks/$g.sh" >/dev/null 2>&1; got=$?
++  [[ "$got" == 2 ]] && ok || ko "$g without protected-paths.conf expected 2 got $got"
++done
++rm -rf "$bare_hooks"
++
 +# --- settings.json: the second layer in front of the guard files (BL-067) ---
 +while IFS= read -r rule; do
 +  jq -e --arg r "$rule" '.permissions.deny | index($r)' "$ROOT/.claude/settings.json" >/dev/null && ok || ko "settings.json does not deny $rule"
@@ -486,12 +915,20 @@ index 7b2a631..e78e3f9 100755
 +# Claude Code accepts such a rule and never matches it; Edit(...) covers every tool that writes a file.
 +jq -e '[.permissions[]? | arrays[] | select(test("^(Write|MultiEdit|NotebookEdit|Glob|Grep)[(]"))] == []' "$ROOT/.claude/settings.json" >/dev/null \
 +  && ok || ko "settings.json holds a path rule that never matches; use Edit(...) or Read(...)"
++# A guard that fails or runs past its time blocks (Claude Code 2.1.295 or newer).
++for g in guard-bash guard-paths; do
++  jq -e --arg g "/$g.sh" '[.hooks.PreToolUse[].hooks[] | select(.command | endswith($g))] | length == 1 and all(.onFailure == "block")' "$ROOT/.claude/settings.json" >/dev/null \
++    && ok || ko "settings.json: $g has no onFailure: block"
++done
++# What is allowed without a question must not cover what the guard is there for.
++jq -e '[.permissions.allow[]? | select(test("^Bash([(]([*]|(git|gh|rm|sed|cp|mv|bash|sh|zsh|sudo|curl)([ :*)]|$)).*)?$"))] == []' "$ROOT/.claude/settings.json" >/dev/null \
++  && ok || ko "settings.json allows a whole family of commands without a question"
 +
  # --- settings.json: every hook command points to a file that exists, and the lines of tooling/session are all there ---
  while IFS= read -r line; do
    f="$(printf '%s' "$line" | grep -Eo '(\.claude|tooling)/[A-Za-z0-9_./-]+' | head -n 1)"
 diff --git a/.claude/settings.json b/.claude/settings.json
-index 88abd11..1772994 100644
+index 88abd11..6455569 100644
 --- a/.claude/settings.json
 +++ b/.claude/settings.json
 @@ -32,17 +32,51 @@
@@ -548,6 +985,26 @@ index 88abd11..1772994 100644
    "hooks": {
      "SessionStart": [
        {
+@@ -83,7 +117,8 @@
+           {
+             "type": "command",
+             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-bash.sh",
+-            "timeout": 10
++            "timeout": 10,
++            "onFailure": "block"
+           }
+         ]
+       },
+@@ -93,7 +128,8 @@
+           {
+             "type": "command",
+             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-paths.sh",
+-            "timeout": 10
++            "timeout": 10,
++            "onFailure": "block"
+           }
+         ]
+       },
 diff --git a/.github/workflows/checks.yml b/.github/workflows/checks.yml
 new file mode 100644
 index 0000000..2969121
@@ -660,7 +1117,7 @@ index 0000000..b5e6346
 +          printf '%s\n\n%s\n\n%s\n' "$TITLE" "$BODY" "$BRANCH" > "$RUNNER_TEMP/pull-request.txt"
 +          node tooling/validators/check-language.mjs --text "$RUNNER_TEMP/pull-request.txt"
 diff --git a/AGENTS.md b/AGENTS.md
-index 593e004..6c752c1 100644
+index 593e004..1586175 100644
 --- a/AGENTS.md
 +++ b/AGENTS.md
 @@ -15,7 +15,7 @@ Current state: the specification is written, and AK Default 2.0 is released (`ai
@@ -668,7 +1125,7 @@ index 593e004..6c752c1 100644
  | `docs/spec/AK-CORE.md` (index; one file per Part in `docs/spec/core/`) | Normative rules: lifecycle, gates, approval matrix, kernel, architecture, security, testing, agent/tool governance, schemas |
  | `docs/spec/AK-CORE-BRS.md` / `-PRD.md` / `-SRS.md` / `-TRD.md` | AK-Core as a product: BG/BR, CAP/FEAT, FR/NFR/ACC, ADRs |
 -| `docs/spec/AK-CORE-CATALOG.md` | Skills (36 workflow, 266 specialist), tools, MCP servers, agents, hosts |
-+| `docs/spec/AK-CORE-CATALOG.md` | Skills (36 workflow, 273 specialist), tools, MCP servers, agents, hosts |
++| `docs/spec/AK-CORE-CATALOG.md` | Skills (workflow and specialist), tools, MCP servers, agents, hosts |
  | `docs/spec/AK-Core-Master-Implementation-Plan.md` | Stages AK0–AK9, weekly tasks `T<week>.<n>`, gates `AK-SPEC` … `AK-1.0` |
  | `docs/spec/AK-Core-Master-Prompt.md` | `MP-ORCH` (build orchestrator) and prompts P00–P44 |
  | `design/ak-default/` | AK Default design system (tokens, components, foundations, governance, QA). Single source of truth; the Claude design-system artifact is a downstream copy synced from the signed release tag `ak-default-vX.Y.Z` |
@@ -681,7 +1138,7 @@ index 593e004..6c752c1 100644
  
  ## Working rhythm
  
-+- Before any work, every agent and subagent, Codex included, reads the table "Tool routing" in [CLAUDE.md](CLAUDE.md#tool-routing) and opens the skills that fit. Codex finds the same skills in `.agents/skills/`.
++- Codex, and every agent that does not load `CLAUDE.md` by itself: read the table "Tool routing" in [CLAUDE.md](CLAUDE.md#tool-routing) first. The skills it names lie in `.agents/skills/`.
  - Work runs in waves of a task graph in `ai/waves/`. Each task has an owner of its files, a check and a done rule.
  - Temporary work (plans, notes, screenshots, logs) goes to `.scratch/`, which Git ignores. Where other files go: `docs/STRUCTURE.md`.
  - Start or resume any session from `ai/HANDOFF.md`. `MP-ORCH` (`docs/spec/AK-Core-Master-Prompt.md`, Part B) is used again when the stages AK0–AK9 start.
@@ -692,7 +1149,7 @@ index 593e004..6c752c1 100644
 -The `ak` CLI, the workspace and CI arrive in AK3–AK4.
 +GitHub runs the checks of `.github/workflows/` on each pull request. The `ak` CLI and the workspace arrive in AK3–AK4.
 diff --git a/CLAUDE.md b/CLAUDE.md
-index 807a215..8b2ce07 100644
+index 807a215..0fb43b0 100644
 --- a/CLAUDE.md
 +++ b/CLAUDE.md
 @@ -11,33 +11,71 @@
@@ -747,15 +1204,15 @@ index 807a215..8b2ce07 100644
 +| A page that tells its story through a film that moves as the visitor scrolls | `ak-scroll-world` |
 +| Movement that follows the scroll, or an object in 3D | `ak-motion-3d` |
 +| Being found by Google, or how a link looks when it is shared | `ak-seo` |
-+| Pages that load slowly or jump while they load | `ak-web-performance` |
++| Pages that are slow to load for everybody, all the time, or that jump while they load | `ak-web-performance` |
 +| Pages that everybody can use: keyboard, screen reader, large text, strong contrast | `ak-accessibility` |
 +| An app for the phone or the desktop | `ak-apps` |
 +| How the system is built: a large technical choice and its record, the borders between parts | `ak-architecture` |
-+| What another program sends and gets: data, errors, versions, messages from and to other systems | `ak-api` |
++| What another program may send and gets back: the form of the data, errors, versions, webhooks | `ak-api` |
 +| A new part of the server, an address, a job in the background, a schedule or a cache. Read a file of that kind first, then open the skill; when there is none yet, read its `SKILL.md` | `ak-backend` |
 +| What is stored and how: tables, changes to them, slow questions to the database, import, deletion | `ak-database` |
 +| Signing in, who may see or do what, one company never sees the data of another | `ak-access-tenancy` |
-+| Admin pages, who changed what, departments, attachments, Excel, notifications, a look for each customer | `ak-product-modules` |
++| Admin pages, who changed what, departments, attachments, Excel, notifications, connecting another system such as accounting, a look for each customer | `ak-product-modules` |
 +| A prompt, a feature with AI, or how good its answers are | `ak-ai-engineering` |
 +| The local setup does not start, a new setting, checks on GitHub, what running it costs | `ak-devops` |
 +| Something is broken or wrong and nobody knows why | `ak-debug` |
@@ -764,10 +1221,10 @@ index 807a215..8b2ce07 100644
 +| May an agent do this alone; a new tool or connected server; a text that tells the agent what to do; a guard that refused | `ak-agent-safety` |
 +| Proof before you say that something is done or works | `evidence-capture` |
 +| A second look at finished work by someone who did not make it, or what to do with the findings | `ak-review` |
-+| The same look by Codex, when Codex is named | `codex-review` |
-+| Codex writes the code of one clear task | `codex-task` |
++| The owner names Codex for the second look | `codex-review` |
++| The owner names Codex to write the code of one clear task | `codex-task` |
 +| A full check of the design system, or whether changed pictures of pages are a mistake | `independent-ds-qa` |
-+| The running site is down, slow or shows errors to users | `ak-operations` |
++| The running site is down, shows errors to users, or became slow today | `ak-operations` |
 +| Backups, lost or damaged data, going back after a bad release | `ak-recovery` |
 +| Getting a release ready: is it ready, what changed for users, in which order | `ak-release` |
 +| Putting a version on the test server, putting it live, or taking a newer AK-Core. Only the owner starts these, by typing the name; say so when one is the next step | `/ak-release-staging`, `/ak-release-production`, `/ak-sync` |
@@ -776,16 +1233,16 @@ index 807a215..8b2ce07 100644
 +| Pull requests, issues and checks on GitHub | `gh` (command) |
 +| Facts from a long document (specification, plan, prompts, design system), as a short brief with `file:line` | `spec-reader` (subagent) |
 +| A reviewer with fresh eyes, when Codex does not review | `independent-reviewer` (subagent) |
-+| Handing a review or a task to Codex | `codex-dispatcher` (subagent) |
++| You hand a review or a task to Codex yourself, and nobody named Codex | `codex-dispatcher` (subagent) |
 +| The design system check, technical half: build, checksums, automatic accessibility | `ds-tech-auditor` (subagent) |
 +| The design system check, visual half: Arabic and English, states, order on the page | `ds-design-auditor` (subagent) |
 +
-+The limits stay: spending money, sending files of the owner to a service, deleting, merging, releasing, production and secrets need a yes of the owner, also when a row fits.
++The limits stay, also when a row fits. Spending money, sending files of the owner to a service, sending messages to people, deleting, production and secrets need a yes of the owner. What agents never do (merge, tag, release, publish) stays so, also after a yes.
  
  ## Guardrails (hooks in `.claude/hooks/`, tests: `.claude/hooks/tests/test-hooks.sh`)
  
 -`guard-bash` and `guard-paths` block secret reads, destructive commands, force/main pushes, merging a pull request, a changed `core.hooksPath`, `@latest`, unversioned `npm -g` installs, gate approvals and direct `codex exec` (pattern checks are defense in depth, not a sandbox); `format-and-check` validates JSON/shell/YAML after edits; `session-start`, `stop-progress` (asks once per batch) and `checkpoint` keep state current; `context-hook.mjs` says when to hand over, `quick-check.mjs` checks the changed files once before the session stops (both in `tooling/session/`), and `plan.mjs hook` refuses a plan with open questions. Never weaken a guard to get work done; propose a change request instead.
-+`guard-bash` and `guard-paths` block secret reads, destructive commands, writes to a protected path (from the shell too), force/main pushes, merging a pull request, a changed `core.hooksPath`, `@latest`, unversioned `npm -g` installs, gate approvals and direct `codex exec` (pattern checks are defense in depth, not a sandbox); `format-and-check` validates JSON/shell/YAML after edits; `session-start`, `stop-progress` (asks once per batch) and `checkpoint` keep state current; `context-hook.mjs` says when to hand over, `quick-check.mjs` checks the changed files once before the session stops (both in `tooling/session/`), and `plan.mjs hook` refuses a plan with open questions. Never weaken a guard to get work done; propose a change request instead.
++`guard-bash` and `guard-paths` block secret reads, destructive commands, the usual shell writes to a protected path, force/main pushes, merging a pull request, a changed `core.hooksPath`, `@latest`, unversioned `npm -g` installs, gate approvals and direct `codex exec` (pattern checks are defense in depth, not a sandbox); `format-and-check` validates JSON/shell/YAML after edits; `session-start`, `stop-progress` (asks once per batch) and `checkpoint` keep state current; `context-hook.mjs` says when to hand over, `quick-check.mjs` checks the changed files once before the session stops (both in `tooling/session/`), and `plan.mjs hook` refuses a plan with open questions. Never weaken a guard to get work done; propose a change request instead.
  
  ## Red lines
  
@@ -822,7 +1279,7 @@ index 3adc4ca..0c32a03 100644
  // A claim with `null` for a command was not asked of the guard. The result says so.
  const NOT_ASKED = REFUSED.filter(([, command]) => !command).map(([words]) => words);
 diff --git a/tooling/copy/manifest.json b/tooling/copy/manifest.json
-index 0a3e4c4..99769e6 100644
+index cf76c22..8857b5b 100644
 --- a/tooling/copy/manifest.json
 +++ b/tooling/copy/manifest.json
 @@ -64,6 +64,8 @@
@@ -844,10 +1301,10 @@ index 0a3e4c4..99769e6 100644
      { "in": ".claude/hooks/guard-bash.sh", "find": "binding controls\n# are the permission rules, CODEOWNERS and branch protection.", "with": "a command can be written in a way\n# that they do not see. On a free private repository no server rule stops a push, so these patterns and the push hook\n# are what there is.", "optional": true },
      { "in": ".claude/hooks/format-and-check.sh", "pattern": "parser exists\\. Prettier/ESLint/typecheck[^\\n]*", "with": "parser exists." },
 diff --git a/tooling/skills/routing.test.mjs b/tooling/skills/routing.test.mjs
-index 5d56de4..cf7fe7d 100644
+index c734220..0bf67da 100644
 --- a/tooling/skills/routing.test.mjs
 +++ b/tooling/skills/routing.test.mjs
-@@ -59,3 +59,22 @@ for (const [label, [text, holds, fault]] of Object.entries(cases)) {
+@@ -122,3 +122,31 @@ for (const [label, [text, holds, fault]] of Object.entries(cases)) {
      assert.match(routingFaults(text, holds).join('\n'), fault);
    });
  }
@@ -859,7 +1316,16 @@ index 5d56de4..cf7fe7d 100644
 +test('CLAUDE.md of this repository has one row for everything, with the words that a copy gets', () => {
 +  assert.deepEqual(routingFaults(own, { ...held, agents: [...held.agents, 'spec-reader'] }), []);
 +  assert.deepEqual(rowsOf(own).filter((l) => !l.includes('`spec-reader`')), rowsOf(table));
-+  assert.match(read('AGENTS.md'), /table "Tool routing" in \[CLAUDE\.md\]\(CLAUDE\.md#tool-routing\)/);
++  assert.match(read('AGENTS.md'), /does not load `CLAUDE\.md` by itself: read the table "Tool routing" in \[CLAUDE\.md\]\(CLAUDE\.md#tool-routing\)/);
++});
++
++test('the limits under the table and AGENTS.md of this repository say the same', () => {
++  assert.ok(own.trimEnd().includes(LIMITS));
++  assert.match(read('AGENTS.md'), /agents do not merge, push to `main`, force-push, tag, release, publish, delete data or approve a gate/);
++});
++
++test('the settings allow without a question only what they allowed when this was reviewed', () => {
++  assert.deepEqual(JSON.parse(read('.claude/settings.json')).permissions.allow, ['Bash(.claude/hooks/tests/test-hooks.sh)', 'Bash(node tooling/validators/*)']);
 +});
 +
 +test('the settings list by name only the skills that the standard names, and each of them is there', () => {

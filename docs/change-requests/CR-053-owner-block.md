@@ -2,15 +2,16 @@
 
 Status: PROPOSED. Run it only after the agent says that the test with 100 requests (task T46) is over: a corrected row changes the patch.
 
-It applies [CR-053-owner.patch](CR-053-owner.patch), tests the result and commits it on the branch `agent/claude/ak-core-2.1`. It pushes nothing. It takes a few minutes, most of them for the tests.
+It adds one commit with [CR-053-owner.patch](CR-053-owner.patch) to the branch `agent/claude/ak-core-2.1`. The commit is made and tested in a copy in a temporary folder. Your folder changes only at the very end, in one step, when every test has passed. It pushes nothing. It takes a few minutes, most of them for the tests.
 
 ## What changes for you
 
 - **You never name a skill or a tool.** You write or dictate as you like. The agent looks into a table in `CLAUDE.md`, opens what fits and says in one line what it uses and why. Codex reads the same table.
 - **Three things only you start**, by typing the name: `/ak-release-staging`, `/ak-release-production`, `/ak-sync`. The agent tells you when one of them is the next step.
-- **Your yes is still asked** for spending money, sending your files to a service, deleting, merging, releasing, production and secrets.
+- **Your yes is still asked** for spending money, sending your files to a service, sending messages to people, deleting, production and secrets. Merging, tagging, releasing and publishing stay with you, also after a yes.
 - **Each conversation starts lighter.** Of 47 skills, 32 show only their name until the table leads to them.
-- **The guards stop more.** An agent can no longer change a protected file with a shell command (`sed -i`, `cp`, `rm`, `> file`), nor change `main` through the GitHub API, nor send GitHub a query that the guard cannot read. Everything that was refused before is still refused.
+- **The guards see more.** They now also refuse the usual shell commands that write to a protected file (`sed -i`, `cp`, `rm`, `> file`), the usual ways to change `main` through the GitHub API with `gh`, and a query to GitHub that they cannot read. What they refused before is still refused. If a guard breaks or takes too long, the command does not run (Claude Code 2.1.295 or newer; for an older version its documentation promises nothing).
+- **What the guards still do not see.** They read the text of a command and are a second line, not a wall. A script, a program such as Node or Python, a patch, a name inside a variable, tags and releases, or another way to GitHub than `gh` can still get past them. Behind them stand your look at each pull request and the branch protection of GitHub.
 - **Answers are in English**, also when you write in Arabic (`AGENTS.md`, rule 10; your decision PD-165).
 - **GitHub checks every pull request** of AK-Core: secrets, links, language, guards, skills and the tests of the tools. It is free for a public repository, may only read, and holds no secret. It does not run the full gate of the design system.
 - **The switched-off sandbox is written down** as a risk that you accepted (PD-027). The setup check then says `RISK` instead of `FAIL`.
@@ -29,8 +30,8 @@ Without an answer the first option holds, and you can run the block. Answer in t
 
 ## Before you run it
 
-- One terminal, in the main folder of AK-Core, on the branch `agent/claude/ak-core-2.1`.
-- No agent is working in that folder at the same moment.
+- One terminal, in the main folder of AK-Core, on the branch `agent/claude/ak-core-2.1`, with nothing uncommitted.
+- No agent is working in that folder at the same moment. If the branch moves while the tests run, the block stops and changes nothing.
 
 ## The block
 
@@ -38,74 +39,136 @@ Copy it as a whole.
 
 ```bash
 bash -s <<'BLOCK'
-set -eu
-patch=docs/change-requests/CR-053-owner.patch
-branch=agent/claude/ak-core-2.1
-applied=no
-stop() { printf 'STOPPED: %s\n' "$*" >&2; exit 1; }
-# Whatever goes wrong before the commit: take the patch out again.
-undo() {
-  code=$?
-  trap - EXIT
-  trap '' INT TERM
-  rm -f -- "${index:-}"
-  if [ "$applied" = yes ]; then
-    if [ "$(git rev-parse 'HEAD^{tree}')" = "$want" ]; then echo 'STOPPED: right after the commit, which is complete. Run the block once more, it ends with DONE.' >&2
-    elif [ -z "$(git status --porcelain)" ]; then echo 'STOPPED: nothing was changed.' >&2
-    elif git apply --reverse --index "$patch"; then echo 'STOPPED: the patch is taken out again, nothing was committed.' >&2
-    else echo 'STOPPED: the patch could not be taken out. Do nothing more in this folder and tell the agent.' >&2; fi
-    [ "$code" != 0 ] || code=1
+main() {
+  set -euo pipefail
+  branch=agent/claude/ak-core-2.1
+  patch=docs/change-requests/CR-053-owner.patch
+  title='feat(agents)!: routing table, stronger guards and settings of 2.1.0 (CR-053)'
+  work='' reason='' moving=no
+  unset CDPATH CLAUDE_PROJECT_DIR
+  for name in "${!GIT_@}"; do unset "$name"; done
+  trap finish EXIT
+  trap 'reason="it was interrupted"; exit 130' INT TERM HUP
+
+  # 1. The folder of the owner is only read.
+  reason='this is not the main folder of AK-Core'
+  top="$(git rev-parse --show-toplevel)"
+  cd "$top"
+  test -f "$patch"
+  look
+  if [ "$now" != "$branch" ]; then stop "the branch here is $now, not $branch"; fi
+  if [ -n "$state" ]; then printf '%s\n' "$state"; stop 'there are changes or new files that are not committed'; fi
+  before="$head"
+  reason='origin/main is not known here; run: git fetch origin'
+  base="$(git merge-base HEAD origin/main)"
+  reason='Git does not know your name and email address'
+  GIT_AUTHOR_NAME="$(git config user.name)"; GIT_AUTHOR_EMAIL="$(git config user.email)"
+  export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+
+  # 2. The commit is made and tested in a copy. No commit hook runs, so nothing can slip into it.
+  reason='the copy could not be made'
+  work="$(mktemp -d)"
+  git clone --quiet --no-hardlinks --no-tags --branch "$branch" "$top" "$work/copy"
+  cd "$work/copy"
+  look
+  if [ "$head" != "$before" ] || [ -n "$state" ]; then stop 'the copy is not the same as this folder'; fi
+  if git apply --check --index "$patch" 2>"$work/why"; then
+    reason='the commit could not be made'
+    git apply --index "$patch"
+    tree="$(git write-tree)"
+    commit="$(git commit-tree "$tree" -p "$before" -m "$title")"
+    git update-ref "refs/heads/$branch" "$commit"
+    echo '1 of 3: the commit is made, in a copy. Now the tests.'
+    tests
+  else
+    applied_before
+    if [ "$found" != "$before" ]; then commit="$before"; tests; fi
+    echo 'It was applied before. Nothing was changed.'
+    echo 'DONE: CR-053 is in this branch'
+    exit 0
   fi
-  exit "$code"
+  echo '2 of 3: tested. Now your folder.'
+
+  # 3. The branch of the owner moves to the tested commit, if nothing changed here in the meantime.
+  cd "$top"
+  look
+  if [ "$now" != "$branch" ] || [ "$head" != "$before" ]; then stop 'the branch moved while the tests ran; run the block again'; fi
+  if [ -n "$state" ]; then printf '%s\n' "$state"; stop 'the folder changed while the tests ran'; fi
+  reason='the tested commit could not be fetched from the copy'
+  git fetch --quiet --no-tags "$work/copy" "refs/heads/$branch"
+  fetched="$(git rev-parse FETCH_HEAD)"
+  if [ "$fetched" != "$commit" ]; then stop 'the fetched commit is not the tested one'; fi
+  moving=yes
+  trap '' INT TERM HUP
+  # In a session of its own, so that Ctrl-C does not reach Git while it writes the files.
+  setsid --wait git merge --ff-only --no-overwrite-ignore --quiet "$commit" || echo 'Git did not finish the move.' >&2
+  look
+  if [ "$head" = "$commit" ] && [ "$now" = "$branch" ] && [ -z "$state" ]; then
+    echo '3 of 3: your branch holds the tested commit.'
+    echo 'DONE: CR-053 is in this branch'
+    exit 0
+  fi
+  if [ "$head" = "$before" ] && [ -z "$state" ]; then moving=no; stop 'Git refused to move the branch; its reason stands above'; fi
+  git --no-pager log --oneline -3
+  printf '%s\n' "$state"
+  stop 'your branch or folder is not exactly the tested commit; the lines above show it'
 }
-trap undo EXIT
-trap 'exit 130' INT TERM
-
-[ -f "$patch" ] || stop 'this is not the main folder of AK-Core. Nothing was changed.'
-[ "$(git branch --show-current)" = "$branch" ] || stop "the branch is not $branch. Nothing was changed."
-if [ -z "$(git status --porcelain)" ] && git apply --check --reverse "$patch" 2>/dev/null; then
-  echo 'It was applied before. Nothing was changed.'
-  echo 'DONE: CR-053 is in this branch'
-  exit 0
-fi
-
-# The state that the patch must lead to, worked out beside the real one.
-index="$(mktemp)"
-rm -f -- "$index"
-GIT_INDEX_FILE="$index" git read-tree HEAD
-GIT_INDEX_FILE="$index" git apply --cached "$patch" || stop 'the patch does not fit this state of the branch. Nothing was changed.'
-want="$(GIT_INDEX_FILE="$index" git write-tree)"
-
-if [ -z "$(git status --porcelain)" ]; then
-  applied=yes
-  git apply --index "$patch"
-  echo '1 of 3: applied'
-elif [ "$(git write-tree)" = "$want" ] && git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
-  applied=yes
-  echo '1 of 3: an earlier run stopped after this step, going on from there'
-else
-  git status --short
-  stop 'there are changes that are not committed. Nothing was changed.'
-fi
-
-.claude/hooks/tests/test-hooks.sh </dev/null
-node tooling/skills/sync.mjs --check </dev/null
-node --test --test-reporter=dot tooling/skills/skills.test.mjs tooling/copy/edition/check-edition.test.mjs </dev/null
-node tooling/validators/check-references.mjs </dev/null
-node tooling/validators/check-language.mjs </dev/null
-node tooling/validators/scan-secrets.mjs </dev/null
-if [ "$(git write-tree)" != "$want" ] || ! git diff --quiet; then stop 'something changed while the tests ran.'; fi
-echo '2 of 3: tested'
-
-git commit --quiet -m 'feat(agents)!: routing table, stronger guards and settings of 2.1.0 (CR-053)' </dev/null
-applied=no
-[ "$(git rev-parse 'HEAD^{tree}')" = "$want" ] || stop 'the commit does not hold exactly the patch. Do not push it and tell the agent.'
-echo '3 of 3: committed'
-echo 'DONE: CR-053 is in this branch'
+stop() { reason="$1"; exit 1; }
+finish() {
+  code=$?
+  trap '' INT TERM HUP
+  if [ -n "$work" ]; then cd / && rm -rf -- "$work"; fi
+  if [ "$code" = 0 ]; then return; fi
+  printf 'STOPPED: %s.\n' "$reason" >&2
+  if [ "$moving" = no ]; then echo 'Nothing was changed in your folder.' >&2
+  else echo 'Do not push. Run the block once more; if it does not end with DONE, tell the agent. What you had committed is not lost.' >&2; fi
+}
+look() { # each answer of Git is caught first, so a Git that fails stops the block
+  reason='Git cannot read the state of the folder'
+  now="$(git symbolic-ref --short HEAD)"
+  head="$(git rev-parse HEAD)"
+  state="$(git status --porcelain)"
+}
+applied_before() { # a commit of this branch that is exactly its parent with the patch
+  found=''
+  reason='Git cannot read the history'
+  list="$(git rev-list --no-merges --full-history HEAD -- governance/accepted-risks.json)"
+  for one in $list; do
+    GIT_INDEX_FILE="$work/index" git read-tree "$one^"
+    if GIT_INDEX_FILE="$work/index" git apply --cached "$patch" 2>/dev/null; then
+      want="$(GIT_INDEX_FILE="$work/index" git write-tree)"
+      have="$(git rev-parse "$one^{tree}")"
+      if [ "$want" = "$have" ]; then found="$one"; break; fi
+    fi
+  done
+  if [ -z "$found" ]; then cat "$work/why" >&2; stop 'the patch does not fit this state of the branch, and no commit holds exactly the patch; tell the agent'; fi
+}
+tests() {
+  reason='the tests of the guards did not pass'
+  .claude/hooks/tests/test-hooks.sh
+  reason='the copies of the skills are not up to date; tell the agent'
+  node tooling/skills/sync.mjs --check
+  reason='the tests of the skills, the edition or the workflows did not pass'
+  node --test --test-reporter=dot tooling/skills/skills.test.mjs tooling/copy/edition/check-edition.test.mjs tooling/validators/tests/workflows.test.mjs
+  reason='the check of links, language or secrets did not pass'
+  node tooling/validators/check-references.mjs
+  node tooling/validators/check-language.mjs --base "$base"
+  node tooling/validators/scan-secrets.mjs
+  look
+  if [ "$head" != "$commit" ] || [ -n "$state" ]; then stop 'something changed in the copy while the tests ran'; fi
+}
+main </dev/null
 BLOCK
 ```
 
-**The last line must be `DONE: CR-053 is in this branch`.** Every other end means that nothing was committed, or the line above it says what to do. You may run the block again at any time: a second run changes nothing, and a run after a power cut goes on from there.
+**The last line must be `DONE: CR-053 is in this branch`.** After any other end, the line `STOPPED` gives the reason, and the line below it says whether your folder was changed.
+
+You may run it again at any time. When the commit is already there, it changes nothing; if other commits came after it, it tests that state first.
+
+**If the computer goes off:**
+
+- Before the line `2 of 3`: nothing in your folder has changed. A temporary folder may be left in `/tmp`. Run the block again.
+- In the moment between `2 of 3` and `DONE`: run the block again. It ends with `DONE`, or it says that something is not committed. In that case Git was cut off while it wrote the files: tell the agent. What you had committed is not lost.
 
 Then start a new conversation, so that the settings and the table are loaded.
 
