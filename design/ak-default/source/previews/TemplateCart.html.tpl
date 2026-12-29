@@ -87,7 +87,7 @@ document.querySelectorAll('[data-com-cart]').forEach(function (cart) {
   // The build wrote one amount of zero in the currency of the project. Putting another number where the zero stands keeps its sign,
   // its place and its spaces; asking the browser for the currency could show another sign than the rest of the page.
   function money(value) {
-    var digits = Number.isInteger(value) ? 0 : 2, lang = root.closest('[lang]').lang;
+    var digits = Number.isInteger(value) ? 0 : 2, lang = (root.closest('[lang]') || document.documentElement).lang || 'en';
     var number = new Intl.NumberFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
     // a discount takes its minus sign from the second sample, which the build wrote for minus one
     if (value < 0) return cart.dataset.comMinus.replace('1', function () { return number.replace('-', ''); });

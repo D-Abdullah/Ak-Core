@@ -123,14 +123,26 @@ document.querySelectorAll('[data-ak-component="NotificationCentre"]:not([data-re
     /* the product may add rows and start or end loads in one step: the order of the changes says which rows came while nothing was loading.
        A row that was there before (taken out, or added by a load) is not news when it is drawn again or moved */
     var turns = changes.filter(function (c) { return c.target === list && c.attributeName === 'aria-busy'; });
-    var each = function (nodes, run) { nodes.forEach(function (node) { if (node.nodeType !== 1) return; if (node.matches('.ak-notice')) run(node.dataset.id); node.querySelectorAll('.ak-notice').forEach(function (row) { run(row.dataset.id); }); }); };
+    /* an added day group is read as it is now: a row that was put into it later belongs to its own, later change */
+    var last = new Map();
+    changes.forEach(function (c, i) { c.addedNodes.forEach(function (node) { last.set(node, i); }); });
+    var each = function (nodes, i, run) {
+      nodes.forEach(function (node) {
+        if (node.nodeType !== 1) return;
+        if (node.matches('.ak-notice')) run(node.dataset.id);
+        node.querySelectorAll('.ak-notice').forEach(function (row) {
+          for (var el = row; el !== node; el = el.parentNode) if (last.get(el) > i) return;
+          run(row.dataset.id);
+        });
+      });
+    };
     var there = new Set(), news = new Set(), later = new Set(), turn = 0, busy = turns.length ? turns[0].oldValue === 'true' : loading;
-    if (turns.length) changes.forEach(function (c) {
+    if (turns.length) changes.forEach(function (c, i) {
       if (c === turns[turn]) { turn++; busy = turn < turns.length ? turns[turn].oldValue === 'true' : loading; return; }
-      each(c.removedNodes, function (id) { if (!news.has(id)) there.add(id); });
-      each(c.addedNodes, function (id) {
+      each(c.removedNodes, i, function (id) { if (!news.has(id)) there.add(id); });
+      each(c.addedNodes, i, function (id) {
         if (news.has(id)) return;
-        if (busy && news.size) later.add(id);
+        if (busy && news.size && !seen.has(id) && !there.has(id)) later.add(id);
         if (busy || there.has(id)) there.add(id); else news.add(id);
       });
     });
