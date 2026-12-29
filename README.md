@@ -207,7 +207,7 @@ A mistake is written down with its real cause. When the owner had to correct it,
 
 ## Copy it into a new project
 
-The copy is a private project that stands alone: nobody has to open AK-Core again, and the team may edit every file. Follow the [copy guide](docs/copy-guide/README.md), which also says how to set the project's own words and brand and how to prove that the copy works.
+The copy is a private project that stands alone: nobody has to open AK-Core again, and the team may edit every file. Follow the [copy guide](docs/copy-guide/README.md), which also says how to set the project's own words and brand and how to prove that the copy works. A project that was made from 2.0.0 is brought to 2.1 with [the update steps](tooling/copy/UPDATE-2.1.md).
 
 In the copy, a new feature has its page in `apps/web/src/app/`, its API part in a module below `libs/domain/`, and its document in `docs/15-plan/features/`. The README of the copy says more.
 

@@ -4,12 +4,93 @@ Steps for a project that was made from 2.0.0. Two parts of the sample applicatio
 
 ## Run the update
 
-A project made from 2.0.0 has no update tool yet, so run it from a clean checkout of AK-Core at the 2.1 release tag, with its whole history. The project has to be committed in Git.
+A project made from 2.0.0 has no update tool yet, so run it from a clean checkout of AK-Core at the 2.1 release tag, with its whole history:
 
-1. `node <AK-Core>/tooling/update-copy/update-copy.mjs --project <your project>` shows what would happen and writes nothing. Exit 1 means conflicts, and the report is complete; exit 2 means refused. The line `From AK-Core 0.0.0` is right for 2.0.0.
-2. The same with `--apply` writes. It stops before the first write when a file that the update has to do with is not committed, and names each one; a merge that is not finished stops it too.
-3. Join each conflict by hand, commit, and name the file with `--settled`. A file that you removed stays removed until `--restore`.
-4. A person runs the owner block that the report prints, in a terminal (`bash` or `zsh`): the guards, `.claude/settings.json`, `.mcp.json`, `AGENTS.md`, `CLAUDE.md` and the two workflows are protected files. Until then every skill shows in full, and the new guards and workflows are missing.
+```bash
+git clone https://github.com/D-Abdullah/Ak-Core.git ak-core-2.1
+git -C ak-core-2.1 switch --detach ak-core-v2.1.0
+```
+
+In the commands below, `<AK-Core>` is that folder and `<project>` is the folder of your project. Commit your project first, so that `git -C <project> status --short` prints nothing: then the commits below hold the update and nothing else. A person or an agent does steps 1 to 3; step 4 and a changed protected file need a person.
+
+Exit codes of the update tool: 0 = no conflict is left, 1 = conflicts are left (the report is complete) or a write failed, 2 = refused and nothing written.
+
+### 1. Look
+
+```bash
+node <AK-Core>/tooling/update-copy/update-copy.mjs --project <project>
+```
+
+It writes nothing. Exit 0, or 1 when it found conflicts. The line `From AK-Core 0.0.0` is right for 2.0.0.
+
+### 2. Write, then commit
+
+```bash
+node <AK-Core>/tooling/update-copy/update-copy.mjs --project <project> --apply
+git -C <project> add -A .
+git -C <project> commit -m "chore: update to AK-Core 2.1, ordinary files"
+```
+
+Exit 0, or 1 while conflicts are open. The files of your own work stay as they are. Exit 2 and a list of files means that Git does not hold them as they are on disk: commit them and run again. A merge that is not finished stops it too.
+
+### 3. Conflicts, one by one
+
+Skip the protected files here (`.claude/hooks/`, `.claude/settings.json`, `.mcp.json`, `AGENTS.md`, `CLAUDE.md`, `.github/workflows/`). For each other file that the report lists under `CONFLICTS`: take over by hand what you want of the difference in the report (nothing, if your file is right as it is). If you changed the file, commit it:
+
+```bash
+git -C <project> add <file>
+git -C <project> commit -m "chore: join <file> with AK-Core 2.1"
+```
+
+Then name it, and commit what that wrote:
+
+```bash
+node <AK-Core>/tooling/update-copy/update-copy.mjs --project <project> --apply --settled <file>
+git -C <project> commit -am "chore: settle <file>"
+```
+
+Exit 1 while other conflicts are open, 0 after the last one. Commit after each `--settled`, because it writes the note `ai/CHANGES-FROM-AK-CORE.md`: the next run refuses while that note is not committed. A file that you removed stays removed; `--apply --restore <file>` brings it back. Do all of this before you install or start the project: an updated file may need the new version of yours.
+
+### 4. The owner block (a person)
+
+```bash
+node <AK-Core>/tooling/update-copy/update-copy.mjs --project <project> --apply
+```
+
+The report holds a block that starts `node --input-type=module - <<'AK_OWNER_BLOCK'` and ends `AK_OWNER_BLOCK`. It writes the protected files. Read the part `WHAT THE OWNER BLOCK CHANGES` (all of it: add `--full`), then a person pastes the block into a terminal (`bash` or `zsh`). It makes a backup under `.scratch/_tmp/` first and ends with `Done: <n> protected file(s) written`, exit 0; on an untouched copy of 2.0.0 there are 12. It refuses when a file changed after the report was made: run the command again and take the new block. Then look and commit:
+
+```bash
+git -C <project> diff
+git -C <project> add -A .
+git -C <project> commit -m "chore: update to AK-Core 2.1, protected files"
+```
+
+Until the block has run, the new guards and workflows are missing, and so are the settings that list most skills by name only. The tool says then that all skills show in full; in the one session that was tried, Claude Code listed 42 of the 47, 5 of them without a description, because its list of skills has a size limit.
+
+### 5. Protected files that you changed (last)
+
+A protected file that both you and AK-Core changed is not in the block, or only in part:
+
+- `.claude/settings.json`: the block joins it. Your own entries stay, and every `deny` and `ask` rule stays; with no clash there is nothing more to do. Where you and AK-Core changed the same entry, yours stays and the file is still a conflict. Look at it after the block, commit, and settle it last: `--apply --settled .claude/settings.json`, exit 0.
+- `AGENTS.md`, `CLAUDE.md` and the guards: a person joins them by hand, then commits and settles them as in step 3. `CLAUDE.md` needs the new table "Tool routing".
+
+### 6. The final check
+
+```bash
+node <AK-Core>/tooling/update-copy/update-copy.mjs --project <project>
+node <AK-Core>/tooling/copy/check-copy.mjs <project>
+```
+
+The first says `0 files can be updated, no conflict` and ends with exit 0. The second compares your project with an untouched copy of 2.1, so its result depends on your own work:
+
+- A project with no work of its own ends with exit 0 and 0 findings.
+- A project with work of its own ends with exit 1 and one finding for each file that differs or was added. That is expected: read each line and check that it is your file. `--own-files` leaves the files that you added out of the count.
+
+It does not run your code. Install and run your tests and checks, after the two parts below.
+
+### What was tried
+
+On 2026-12-29, on Linux, with copies made from 2.0.0, before 2.1 had a release tag: an untouched copy (steps 1, 2, 4 and 6: exit 0, `check-copy.mjs` 0 findings) and a copy with its own `README.md`, `.editorconfig`, `apps/api/src/main.ts` and `SECURITY.md` (steps 1 to 4 and 6: three conflicts, then `check-copy.mjs` exit 1 with exactly those four files). Step 5 was not tried on a whole copy; the tests of the update tool cover it on a small one. The application of an updated project was not started.
 
 ## What is new in your project
 
