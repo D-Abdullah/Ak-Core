@@ -666,3 +666,29 @@ Date: 2026-12-26. Author: Claude (plan tasks T5.2 to T5.4). Status: APPROVED by 
 **Phone test of the owner.** Done by the owner on 2026-12-27 on an iPhone and an Android phone, acceptable on both; there are small points that the owner did not describe, they do not hold the release; models, system versions and a result per page were not noted. The phone test was before all of the last look changes, and these were tried in Chromium only, not in Safari or Firefox and not on a phone. The owner looked at before and after pictures of the ten look fixes and approved them on 2026-12-27. The look changes of the last four points were made after that; the owner looked at before and after pictures of them and approved them on 2026-12-28.
 
 **Not checked.** No screen reader was used, neither in the gate nor in the phone test. The VoiceOver and TalkBack pass is no release condition any more (PD-183). The gate did not run in Firefox or Safari. The Expo and Angular kits were checked by their own tests, not on a device. No reader read the whole candidate: the parts of each reader are in `review/SUMMARY.txt` and in PD-175.
+
+## 22. 2.0.1: patch
+
+Date: 2026-12-29. Author: Claude (plan task T30). Status: IMPLEMENTED, release candidate, pending owner approval (D-07). What changed for a product is in `governance/migration.md` (2.0.0 → 2.0.1). Each of the changes to the sources was reviewed in its own task of the plan (T27 to T29). A review of the version and its texts by a second model (Codex, 2026-12-29) gave four findings: the new cart attribute was not named and an old cart read "undefined" for an empty field; the notification list lost a row added between two loads of one step; the sample contact form limit was missing in the migration notes; the change list overstated the cart repair. All four were repaired. The re-check found that the repair of the list broke a case: rows in a day group added in the same step (a live row could stay unannounced or a loaded one be announced, and an older row drawn again be announced). That is repaired, the same rule now stands in the copy of the script on the notifications page, which did not look at `aria-busy` before, and the sample cart counts again on a page that names no language. Nine new behaviour checks fail on the files before this correction and pass now. This last correction has not been reviewed.
+
+The checks ran on one Linux computer with Node 24.23.0, in Chromium. A row marked "before the repair" ran on the files as they were before the findings of the review were repaired, and was not run again.
+
+| Check | Result |
+| --- | --- |
+| Build (`npm run build`) | OK 2.0.1: 324 colour tokens, 125 pairs × 4 modes and two demo themes, 147 component previews, 75 icons. A second build changes nothing |
+| Typecheck of the QA tools | Passed on the final files |
+| Behaviour tests (`qa/behaviour.test.ts`) | 2031 checks, 0 failed |
+| Negative tests (`qa/negative.test.ts`) | 379 cases passed, 0 failed |
+| Browser run (`node run.ts`) | Before the repair, which changed NotificationCentre and TemplateCart: the six cards whose own files changed (NotificationCentre, TemplateAssistant, TemplateCart, FormField, Textarea, TemplateFlowStates), all four modes and three densities: 6 cards, 8422 checks, 0 findings outside `qa/accepted.json`. A run of all cards was started and stopped without a result. On the final files: NotificationCentre, TemplateCart and TemplateNotifications, 0 findings |
+| Expo reference | Before the repair: install from the lock file, typecheck and 9 accessibility checks passed |
+| Angular reference | Before the repair: install from the lock file and typecheck passed |
+| Pictures against 2.0.0 (tag `ak-default-v2.0.0`) | Before the repair: all 151 cards, Arabic and English, light and dark, 390 and 1280 px: 1208 pairs of pictures, 0 differ. At a root font size of 200% the field label of the FormField card is 28 px, where 2.0.0 keeps 14 px. On the final files: NotificationCentre, TemplateCart and TemplateNotifications against the files before the last correction, Arabic and English, light and dark, 390 and 1280 px: 24 pairs, 0 differ |
+| Domain words | The build stops when a word of a client's field stands in the skill `ak-default-documents`, tried on a throwaway copy |
+
+**Not checked.** The full gate (`tooling/validators/ds-qa-round.sh`) has not run on this version, and neither have the stored accessibility trees (`--aria`). No Firefox, no Safari, no screen reader. The kits were not run on a device.
+
+**Open.** From the limits that 2.0.0 planned for 2.0.1: BL-005 (the Arabic stand-in font) and BL-099 (centred popups under CSS `zoom`) are not repaired; BL-102 is documented in the type guide and behaves as before. BL-103, BL-106 and BL-107 are fixed. BL-129, left over from BL-103: with only the root font size raised, labels of checkboxes and radio buttons and the text of buttons keep their size on pages not marked as web, and at 1280 px and 200% the phone number of ContactForm is cut inside its input (older than 2.0.1).
+
+**A repair of BL-099 was tried after these checks and taken out.** Cause: a popup that the browser centres has `margin: auto`; when it is too tall its margins turn negative, so it "fits" and never takes the fallback to the middle of the screen. A height limit of 100% plus a sliver put all 240 measured cases on the screen (92 were off), but it also cut a calendar that a product places beside its control with flip rules of its own, down to 18 px at zoom 1. The limit and the two ways out in the guides stand. After this, one comment in the CSS lost its backlog number: no rule changed.
+
+**Phone test of the owner.** Waiting. Not done for 2.0.1.

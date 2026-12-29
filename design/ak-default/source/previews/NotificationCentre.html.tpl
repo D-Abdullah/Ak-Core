@@ -70,19 +70,37 @@ document.querySelectorAll('[data-ak-component="NotificationCentre"]:not([data-re
   };
   rows().forEach(function (row) { seen.add(row.dataset.id); });
   new MutationObserver(function (changes) {
-    var loading = list.getAttribute('aria-busy') === 'true', end = -1;
-    changes.forEach(function (c, i) { if (c.target === list && c.attributeName === 'aria-busy' && c.oldValue === 'true') end = i; });
-    /* the product may add the rows and end the loading in one step: the order of the changes says which rows came after the end.
-       A row that was taken out after the end was there before it, so drawing it again or moving it is not news */
-    var there = new Set(), after = new Set();
-    var each = function (nodes, run) { nodes.forEach(function (node) { if (node.nodeType !== 1) return; if (node.matches('.ak-notice')) run(node.dataset.id); node.querySelectorAll('.ak-notice').forEach(function (row) { run(row.dataset.id); }); }); };
-    if (end >= 0) changes.slice(end + 1).forEach(function (c) {
-      each(c.removedNodes, function (id) { if (!after.has(id)) there.add(id); });
-      each(c.addedNodes, function (id) { if (!there.has(id)) after.add(id); });
+    var loading = list.getAttribute('aria-busy') === 'true';
+    /* the product may add rows and start or end loads in one step: the order of the changes says which rows came while nothing was loading.
+       A row that was there before (taken out, or added by a load) is not news when it is drawn again or moved */
+    var turns = changes.filter(function (c) { return c.target === list && c.attributeName === 'aria-busy'; });
+    /* an added day group is read as it is now: a row that was put into it later belongs to its own, later change */
+    var last = new Map();
+    changes.forEach(function (c, i) { c.addedNodes.forEach(function (node) { last.set(node, i); }); });
+    var each = function (nodes, i, run) {
+      nodes.forEach(function (node) {
+        if (node.nodeType !== 1) return;
+        if (node.matches('.ak-notice')) run(node.dataset.id);
+        node.querySelectorAll('.ak-notice').forEach(function (row) {
+          for (var el = row; el !== node; el = el.parentNode) if (last.get(el) > i) return;
+          run(row.dataset.id);
+        });
+      });
+    };
+    var there = new Set(), news = new Set(), later = new Set(), turn = 0, busy = turns.length ? turns[0].oldValue === 'true' : loading;
+    if (turns.length) changes.forEach(function (c, i) {
+      if (c === turns[turn]) { turn++; busy = turn < turns.length ? turns[turn].oldValue === 'true' : loading; return; }
+      each(c.removedNodes, i, function (id) { if (!news.has(id)) there.add(id); });
+      each(c.addedNodes, i, function (id) {
+        if (news.has(id)) return;
+        if (busy && news.size && !seen.has(id) && !there.has(id)) later.add(id);
+        if (busy || there.has(id)) there.add(id); else news.add(id);
+      });
     });
-    var isNews = function (row) { return !seen.has(row.dataset.id) && (end < 0 || after.has(row.dataset.id)); };
-    var all = rows(), first = all.findIndex(function (row) { return !isNews(row); });
-    var fresh = loading ? [] : all.filter(function (row, i) { return isNews(row) && row.hasAttribute('data-unread') && (first < 0 || i < first); });
+    var isNews = function (row) { return !seen.has(row.dataset.id) && (!turns.length || news.has(row.dataset.id)); };
+    /* news stands above the rows that are there; what a later load put on top of it does not count */
+    var all = rows(), first = all.findIndex(function (row) { return !isNews(row) && !later.has(row.dataset.id); });
+    var fresh = loading && !turns.length ? [] : all.filter(function (row, i) { return isNews(row) && row.hasAttribute('data-unread') && (first < 0 || i < first); });
     all.forEach(function (row) { seen.add(row.dataset.id); });
     count();
     if (fresh.length) say(fresh.length === 1 ? root.dataset.akNew.replace('#title', function () { return fresh[0].querySelector('.ak-notice__title a').textContent; }) : root.dataset.akMany.replace('#n', fresh.length));

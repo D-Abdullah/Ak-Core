@@ -48,6 +48,8 @@
 /* Notification centre behaviour: mark one or all as read, keep the number on the bell, and announce each new notification once, politely.
    The product loads, renders and saves. The list is newest first: a new notification is announced when the product adds
    its unread row (with its own data-id) above the rows that are there. Older rows added below, and rows already read, are not announced.
+   While the product loads the list, it sets aria-busy="true" on .ak-notices__body: rows that come then are counted and not announced.
+   It may add the loaded rows and remove the attribute in one step; rows that it adds after removing it, also in that step, are news.
    The component sends "ak-notices-read" (detail: ids) so that the product can save the change. */
 document.querySelectorAll('[data-ak-component="NotificationCentre"]:not([data-ready])').forEach(function (root) {
   var list = root.querySelector('.ak-notices__body');
@@ -70,13 +72,42 @@ document.querySelectorAll('[data-ak-component="NotificationCentre"]:not([data-re
     if (some.length) root.dispatchEvent(new CustomEvent('ak-notices-read', { bubbles: true, detail: { ids: some.map(function (row) { return row.dataset.id; }) } }));
   };
   rows().forEach(function (row) { seen.add(row.dataset.id); });
-  new MutationObserver(function () {
-    var all = rows(), first = all.findIndex(function (row) { return seen.has(row.dataset.id); });
-    var fresh = all.filter(function (row, i) { return !seen.has(row.dataset.id) && row.hasAttribute('data-unread') && (first < 0 || i < first); });
+  new MutationObserver(function (changes) {
+    var loading = list.getAttribute('aria-busy') === 'true';
+    /* the product may add rows and start or end loads in one step: the order of the changes says which rows came while nothing was loading.
+       A row that was there before (taken out, or added by a load) is not news when it is drawn again or moved */
+    var turns = changes.filter(function (c) { return c.target === list && c.attributeName === 'aria-busy'; });
+    /* an added day group is read as it is now: a row that was put into it later belongs to its own, later change */
+    var last = new Map();
+    changes.forEach(function (c, i) { c.addedNodes.forEach(function (node) { last.set(node, i); }); });
+    var each = function (nodes, i, run) {
+      nodes.forEach(function (node) {
+        if (node.nodeType !== 1) return;
+        if (node.matches('.ak-notice')) run(node.dataset.id);
+        node.querySelectorAll('.ak-notice').forEach(function (row) {
+          for (var el = row; el !== node; el = el.parentNode) if (last.get(el) > i) return;
+          run(row.dataset.id);
+        });
+      });
+    };
+    var there = new Set(), news = new Set(), later = new Set(), turn = 0, busy = turns.length ? turns[0].oldValue === 'true' : loading;
+    if (turns.length) changes.forEach(function (c, i) {
+      if (c === turns[turn]) { turn++; busy = turn < turns.length ? turns[turn].oldValue === 'true' : loading; return; }
+      each(c.removedNodes, i, function (id) { if (!news.has(id)) there.add(id); });
+      each(c.addedNodes, i, function (id) {
+        if (news.has(id)) return;
+        if (busy && news.size && !seen.has(id) && !there.has(id)) later.add(id);
+        if (busy || there.has(id)) there.add(id); else news.add(id);
+      });
+    });
+    var isNews = function (row) { return !seen.has(row.dataset.id) && (!turns.length || news.has(row.dataset.id)); };
+    /* news stands above the rows that are there; what a later load put on top of it does not count */
+    var all = rows(), first = all.findIndex(function (row) { return !isNews(row) && !later.has(row.dataset.id); });
+    var fresh = loading && !turns.length ? [] : all.filter(function (row, i) { return isNews(row) && row.hasAttribute('data-unread') && (first < 0 || i < first); });
     all.forEach(function (row) { seen.add(row.dataset.id); });
     count();
     if (fresh.length) say(fresh.length === 1 ? root.dataset.akNew.replace('#title', function () { return fresh[0].querySelector('.ak-notice__title a').textContent; }) : root.dataset.akMany.replace('#n', fresh.length));
-  }).observe(list, { childList: true, subtree: true });
+  }).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-busy'], attributeOldValue: true });
   /* on a phone the panel covers the page, so it closes when the focus leaves it: a focus behind it would not be seen */
   var panel = root.querySelector('.ak-notices[popover]');
   if (panel) panel.addEventListener('focusout', function (e) { if (e.relatedTarget && !panel.contains(e.relatedTarget) && e.relatedTarget !== bell) panel.hidePopover(); });

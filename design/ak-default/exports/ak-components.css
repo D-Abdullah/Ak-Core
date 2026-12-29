@@ -1,4 +1,4 @@
-/* AK Default 2.0.0 — reference component CSS (tokens only). Load after exports/ak-default.css. Generated from source/components.css. */
+/* AK Default 2.0.1 — reference component CSS (tokens only). Load after exports/ak-default.css. Generated from source/components.css. */
 @layer ak.components {
 /* AK Default — component layer (framework-neutral reference implementation).
    Tokens only: the build lints this file and fails on any raw color, length or duration.
@@ -97,7 +97,17 @@ dialog:is(.ak-dialog, .ak-drawer, .ak-sidepanel, .ak-palette, .ak-sheet, .ak-act
 .ak-field__error { display: flex; gap: var(--space-inline-xs); align-items: flex-start; color: var(--color-feedback-danger-text); margin: 0; }
 .ak-field__error .ak-icon { --density-icon-size: var(--size-icon-sm); color: var(--color-feedback-danger-icon); margin-block-start: var(--space-2); }
 .ak-field__meta { display: flex; justify-content: space-between; gap: var(--space-inline-sm); }
-.ak-field__counter { color: var(--color-text-muted); font-variant-numeric: tabular-nums; margin-inline-start: auto; }
+.ak-field__counter { color: var(--color-text-muted); font-variant-numeric: tabular-nums; margin-inline-start: auto; white-space: nowrap; }
+/* Larger text: the label, hint, error and counter of a field and the legend of a group follow the root font size, on every platform. The size of the style in px is the floor,
+   so nothing changes at the usual root size or below it; the rem token of the same style grows with the root. A hint that is a lead or a kicker (.body-lg, .overline) keeps its own rule */
+:is(.ak-field__label, legend).label { font-size: max(var(--type-label-size), var(--font-size-label)); }
+:is(.ak-field__label, legend).label:lang(ar) { font-size: max(var(--type-label-size-ar), var(--font-size-label-ar)); }
+:is(.ak-field__hint, .ak-field__error, .ak-field__counter).caption { font-size: max(var(--type-caption-size), var(--font-size-caption)); }
+:is(.ak-field__hint, .ak-field__error, .ak-field__counter).caption:lang(ar) { font-size: max(var(--type-caption-size-ar), var(--font-size-caption-ar)); }
+.ak-field__hint.body-sm { font-size: max(var(--type-body-sm-size), var(--font-size-body-sm)); }
+.ak-field__hint.body-sm:lang(ar) { font-size: max(var(--type-body-sm-size-ar), var(--font-size-body-sm-ar)); }
+.ak-field__hint.body-md { font-size: max(var(--type-body-md-size), var(--font-size-body-md)); }
+.ak-field__hint.body-md:lang(ar) { font-size: max(var(--type-body-md-size-ar), var(--font-size-body-md-ar)); }
 
 /* ── Text input, textarea, select (shared control box) ── */
 /* What stands in a field follows a larger root font size: the size of the density, plus what the root adds to the body size. That is nothing at the normal root size,
