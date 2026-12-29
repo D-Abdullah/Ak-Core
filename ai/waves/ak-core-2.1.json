@@ -963,7 +963,7 @@
       "effort": "H",
       "check": "on the final commit pass `node tooling/skills/check-all.mjs`, `node tooling/skills/coverage.mjs`, `.claude/hooks/tests/test-hooks.sh`, `node --test tooling/copy/`, `node tooling/copy/make-copy.mjs <folder>` with `node tooling/copy/check-copy.mjs <folder>`, the trial update, and `tooling/validators/ds-qa-round.sh <folder>`; `gh pr checks` shows no failure.",
       "done": "the draft pull request is open and every block was tried in a throwaway clone or marked as not tried.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T41",

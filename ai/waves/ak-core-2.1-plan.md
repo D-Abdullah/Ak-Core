@@ -573,7 +573,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: the owner said what they see and each point is fixed or has a row.
 
 ### T40 Full gate, final review and release blocks
-- status: running
+- status: done
 - needs: T33, T35, T38, T39
 - by: orchestrator, high; final review by a fresh reviewer, strongest model
 - files: `ai/evidence-staging/`, `ai/reviews/`, `ai/HANDOFF.md`
