@@ -1,5 +1,5 @@
 diff --git a/.claude/hooks/guard-bash.sh b/.claude/hooks/guard-bash.sh
-index 32ab8b9..0a47c78 100755
+index 32ab8b9..99705f5 100755
 --- a/.claude/hooks/guard-bash.sh
 +++ b/.claude/hooks/guard-bash.sh
 @@ -14,6 +14,11 @@ cmd="$(ak_field '.tool_input.command')"
@@ -14,7 +14,7 @@ index 32ab8b9..0a47c78 100755
  c="$(printf '%s' "$cmd" | tr '\n' ' ')"
  dequote() { tr -d "\"'\\\\"; }
  cn="$(printf '%s' "$c" | dequote)"
-@@ -77,10 +82,330 @@ check_merge() {
+@@ -77,10 +82,337 @@ check_merge() {
    fi
  }
  
@@ -198,14 +198,21 @@ index 32ab8b9..0a47c78 100755
 +  list+=(${found[@]+"${found[@]}"})
 +}
 +judge_targets() {
-+  local path n=0
++  local path n=0 names=() fits=1
 +  open_wildcards targets; open_wildcards trees
 +  ak_resolve ${targets[@]+"${targets[@]}"} ${trees[@]+"${trees[@]}"}
++  # With many paths `grep` first asks about all of them in one go; mostly none fits a rule. Its status 1 is a clear no.
++  if (( ${#targets[@]} + ${#trees[@]} > 20 )); then
++    ak_load_rules
++    for path in ${targets[@]+"${targets[@]}"} ${trees[@]+"${trees[@]}"}; do in_time; ak_name_path "$path"; names+=("${ak_names[@]}"); done
++    printf '%s\n' "${names[@]}" | grep -E -- "$ak_joined" >/dev/null
++    (( PIPESTATUS[1] != 1 )) || fits=0
++  fi
 +  for path in ${targets[@]+"${targets[@]}"} '' ${trees[@]+"${trees[@]}"}; do
 +    in_time
 +    if [[ -z "$path" ]]; then n=1; continue; fi  # from here on: trees
 +    [[ "$path" =~ (^|/)\.env(\.[A-Za-z0-9_-]+)*\.example(\.[^/]*)?$ ]] && continue
-+    if ak_protected "$path" || { (( n )) && ak_holds_protected "$path"; }; then
++    if { (( fits )) && ak_protected "$path"; } || { (( n )) && ak_holds_protected "$path"; }; then
 +      ak_block "a shell command that writes to protected path '${ak_names[0]}' (rule: $ak_rule)"
 +    fi
 +  done
@@ -345,7 +352,7 @@ index 32ab8b9..0a47c78 100755
    seg="$(printf '%s' "$1" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
    [[ -z "$seg" ]] && return 0
    # Drop leading assignments and wrappers to find the command word.
-@@ -114,7 +439,7 @@ judge() {
+@@ -114,7 +446,7 @@ judge() {
        fi;;
      gh)
        printf '%s' "$args" | grep -Eq 'auth[[:space:]]+token|--show-token' && ak_block "printing GitHub tokens is never allowed"
@@ -354,7 +361,18 @@ index 32ab8b9..0a47c78 100755
      find)
        printf '%s' "$args" | grep -Eq '(^|[[:space:]])-(exec|execdir|ok|okdir|delete|fprint|fprintf|fls)([[:space:]]|$)' \
          && ak_block "find with exec/delete/write actions is not allowed";;
-@@ -164,19 +489,25 @@ while IFS= read -r seg; do judge "$seg"; done <<< "$segments"
+@@ -157,26 +489,35 @@ judge() {
+ 
+ # ---------- First split: at every separator, quoted or not ----------
+ segments="$(printf '%s' "$cn" | sed -E 's/(\&\&|\|\||\$\(|[;|&()`])/\n/g')"
+-while IFS= read -r seg; do judge "$seg"; done <<< "$segments"
++# Bash leaves a function at some errors and goes on behind it. So each stage says at its end that it got there.
++ended=''
++judge_split() { local seg; while IFS= read -r seg; do judge "$seg"; done <<< "$segments"; ended+='split '; }
++judge_split
+ 
+ # ---------- Second split: as a shell reads it ----------
+ # It sees what the first one misses: a command on its own line, behind `then`, `do`, `!`, `{`, `timeout` or `xargs`, and
  # inside `sh -c "..."` or `eval`.
  WORD='[^[:space:]]+'
  WRAP="[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*|command|builtin|exec|nohup|coproc|time([[:space:]]+-p)?|env([[:space:]]+[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*)+"
@@ -385,7 +403,7 @@ index 32ab8b9..0a47c78 100755
      [[ "$seg" =~ ^[[:space:]]*(echo|printf|cd|ls|cat|head|tail|mkdir|cp|test)([[:space:]]|$) ]] && continue
      has "$seg" "^[[:space:]]*((export|env|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*)[[:space:]]+)*GIT_CONFIG_(KEY_[0-9]+|PARAMETERS)=[^[:space:]]*core[.]hookspath" \
        && ak_block "git with config override is not allowed"
-@@ -186,8 +517,13 @@ judge_read() { # text, how deep `sh -c` is nested
+@@ -186,8 +527,20 @@ judge_read() { # text, how deep `sh -c` is nested
      elif [[ "$core" =~ ^eval[[:space:]]+(.*)$ ]]; then core="${BASH_REMATCH[1]}"
      else continue; fi
      (( $2 < 4 )) || ak_block "shells nested this deep cannot be checked"
@@ -393,18 +411,25 @@ index 32ab8b9..0a47c78 100755
 +    if filled "$raw"; then inside_filled=1; fi
 +    judge_read "$(unmark "$core")" $(( $2 + 1 ))
    done <<< "$list"
++  if (( $2 == 0 )); then ended+='read '; fi
++}
++judge_writes() {
++  local seg
++  start_folder
++  for seg in ${written[@]+"${written[@]}"}; do in_time; judge_write "$seg"; done
++  judge_targets
++  ended+='writes'
  }
 +written=()
  judge_read "$cmd" 0
-+start_folder
-+for seg in ${written[@]+"${written[@]}"}; do in_time; judge_write "$seg"; done
-+judge_targets
++judge_writes
++[[ "$ended" == 'split read writes' ]] || ak_block "the check of this command did not reach its end"
  exit 0
 diff --git a/.claude/hooks/guard-paths.sh b/.claude/hooks/guard-paths.sh
-index 3360e51..51a3eeb 100755
+index 3360e51..d533508 100755
 --- a/.claude/hooks/guard-paths.sh
 +++ b/.claude/hooks/guard-paths.sh
-@@ -1,31 +1,13 @@
+@@ -1,31 +1,16 @@
  #!/usr/bin/env bash
  # PreToolUse(Edit|Write|MultiEdit|NotebookEdit): block writes to protected paths.
 -# Patterns live in protected-paths.conf (one extended regex per line). The path is normalized first
@@ -440,25 +465,34 @@ index 3360e51..51a3eeb 100755
 -    [[ "$name" =~ $re ]] && ak_block "write to protected path '$rel' (rule: $re)"
 -  done
 -done < "$conf"
-+ak_protected "$p" && ak_block "write to protected path '${ak_names[0]}' (rule: $ak_rule)"
++# Bash goes on after an error in a function, so only a clear no lets the write through.
++answer=''
++if ak_protected "$p"; then ak_block "write to protected path '${ak_names[0]}' (rule: $ak_rule)"; else answer=no; fi
++[[ "$answer" == no ]] || ak_block "the check of this path did not reach its end"
  exit 0
 diff --git a/.claude/hooks/lib.sh b/.claude/hooks/lib.sh
-index f304961..a7aa03e 100755
+index f304961..847c1a2 100755
 --- a/.claude/hooks/lib.sh
 +++ b/.claude/hooks/lib.sh
-@@ -8,3 +8,81 @@ ak_block() { printf 'AK-Core guard: %s\n' "$1" >&2; exit 2; }
+@@ -8,3 +8,97 @@ ak_block() { printf 'AK-Core guard: %s\n' "$1" >&2; exit 2; }
  ak_require_jq() { command -v jq >/dev/null 2>&1 || ak_block "jq is required by AK-Core guard hooks; install jq"; }
  ak_field() { printf '%s' "$ak_input" | jq -r "$1 // empty" 2>/dev/null; }
  ak_root() { printf '%s' "${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"; }
 +
-+# The rules of protected-paths.conf, read once.
-+ak_rules=()
++# The rules of protected-paths.conf, read once: ak_rules, all of them joined into one, and the plain text that each one
++# begins with, up to its first sign that stands for something else, such as `[` or `$`.
++ak_rules=(); ak_plain=(); ak_joined=''
 +ak_load_rules() {
-+  local conf re
++  local conf re plain
 +  (( ${#ak_rules[@]} )) && return 0
 +  conf="$(dirname "${BASH_SOURCE[0]}")/protected-paths.conf"
 +  [[ -r "$conf" ]] || ak_block "protected-paths.conf is missing"
-+  while IFS= read -r re || [[ -n "$re" ]]; do [[ -z "$re" || "$re" == \#* ]] || ak_rules+=("$re"); done < "$conf"
++  while IFS= read -r re || [[ -n "$re" ]]; do
++    [[ -z "$re" || "$re" == \#* ]] && continue
++    plain="${re#^}"; plain="${plain#'(^|/)'}"; plain="${plain//\\./.}"; plain="${plain%%[\[\(\\\$*+?]*}"
++    ak_rules+=("$re"); ak_plain+=("$plain"); ak_joined+="${ak_joined:+|}($re)"
++  done < "$conf"
++  (( ${#ak_rules[@]} )) || ak_block "protected-paths.conf holds no rule"
 +}
 +
 +# Links, `..`, `.` and `//` are resolved before a path is matched (review R-03). `realpath` is asked once about each
@@ -484,18 +518,27 @@ index f304961..a7aa03e 100755
 +
 +# Every name that a path is matched under: relative to the project root, absolute, and relative to each checkout or
 +# worktree that holds it. Fills ak_names; the first one is for messages.
++ak_named=''
++declare -A ak_tops=()  # folder -> the checkouts that hold it, one per line, looked up once
++ak_find_tops() {
++  local d="$1" up=''
++  # The key ends with a slash, because the folder `/` is an empty text here and Bash takes no empty key.
++  [[ -z "${ak_tops["$d/"]+x}" ]] || return 0
++  if [[ "$d" == */* ]]; then ak_find_tops "${d%/*}"; up="${ak_tops["${d%/*}/"]}"; fi
++  if [[ -n "$d" ]] && [[ -e "$d/.git" || "$d" == */.claude/worktrees/* && "${d##*/.claude/worktrees/}" != */* ]]; then up+="$d"$'\n'; fi
++  ak_tops["$d/"]="$up"
++}
 +ak_name_path() {
 +  local root abs d
++  if [[ -n "$1" && "$1" == "$ak_named" ]]; then return 0; fi
++  ak_named="$1"
 +  root="${ak_root_path:=$(ak_root)}"
 +  ak_resolve "$1"; ak_split "$1"
 +  abs="${ak_real["$ak_key"]}"
 +  if [[ -n "$ak_leaf" ]]; then abs="${abs%/}$ak_leaf"; fi
 +  case "$abs" in "$root"/*) ak_names=("${abs#"$root"/}" "$abs");; *) ak_names=("$abs" "$abs");; esac
-+  d="${abs%/*}"
-+  while [[ -n "$d" ]]; do
-+    if [[ -e "$d/.git" || "$d" == */.claude/worktrees/* && "${d##*/.claude/worktrees/}" != */* ]]; then ak_names+=("${abs#"$d"/}"); fi
-+    d="${d%/*}"
-+  done
++  ak_find_tops "${abs%/*}"
++  while IFS= read -r d; do [[ -z "$d" ]] || ak_names+=("${abs#"$d"/}"); done <<< "${ak_tops["${abs%/*}/"]}"
 +}
 +
 +# True when a rule protects the path; ak_rule is that rule and ak_names[0] the path.
@@ -505,8 +548,11 @@ index f304961..a7aa03e 100755
 +  ak_name_path "$1"
 +  # Example env files are documentation, never secrets.
 +  [[ "${ak_names[1]}" =~ (^|/)\.env(\.[A-Za-z0-9_-]+)*\.example$ ]] && return 1
-+  for re in "${ak_rules[@]}"; do
-+    for name in "${ak_names[@]}"; do
++  for name in "${ak_names[@]}"; do
++    # Most paths fit no rule. Status 1 is a clear no; anything else is looked at rule by rule.
++    [[ "$name" =~ $ak_joined ]]
++    (( $? == 1 )) && continue
++    for re in "${ak_rules[@]}"; do
 +      if [[ "$name" =~ $re ]]; then ak_rule="$re"; return 0; fi
 +    done
 +  done
@@ -516,14 +562,12 @@ index f304961..a7aa03e 100755
 +# True when the path is a folder that a protected path lies in, such as `.claude` or `governance`: whoever removes or
 +# replaces the folder removes the file. A whole checkout is no such folder: a throwaway clone may be deleted.
 +ak_holds_protected() {
-+  local re name plain
++  local i name
 +  ak_load_rules
 +  ak_name_path "$1"
-+  for re in "${ak_rules[@]}"; do
-+    # The rule as plain text, up to its first sign that stands for something else, such as `[` or `$`.
-+    plain="${re#^}"; plain="${plain#'(^|/)'}"; plain="${plain//\\./.}"; plain="${plain%%[\[\(\\\$*+?]*}"
++  for (( i = 0; i < ${#ak_rules[@]}; i++ )); do
 +    for name in "${ak_names[@]}"; do
-+      if [[ "$plain" == "$name"/* ]]; then ak_rule="$re"; return 0; fi
++      if [[ "${ak_plain[i]}" == "$name"/* ]]; then ak_rule="${ak_rules[i]}"; return 0; fi
 +    done
 +  done
 +  return 1
@@ -594,10 +638,10 @@ index cf18395..438beaf 100644
      }
      else if (ch == "\n") { finish(); i = skip_bodies(i + 1) - 1 }
 diff --git a/.claude/hooks/tests/test-hooks.sh b/.claude/hooks/tests/test-hooks.sh
-index 7b2a631..604387a 100755
+index 7b2a631..a14dba7 100755
 --- a/.claude/hooks/tests/test-hooks.sh
 +++ b/.claude/hooks/tests/test-hooks.sh
-@@ -344,6 +344,338 @@ bash_case 0 $'git commit -m "$(cat <<\'EOF\'\ndocs: who merges\n\nIt isn\'t the
+@@ -344,6 +344,350 @@ bash_case 0 $'git commit -m "$(cat <<\'EOF\'\ndocs: who merges\n\nIt isn\'t the
  bash_case 0 $'git commit -m "docs: who merges\n\ngh pr merge 34 is refused"'
  bash_case 0 $'cd x\nset -e\ngh pr view 34'
  
@@ -887,6 +931,7 @@ index 7b2a631..604387a 100755
 +  jq -n --rawfile c <(printf '%s' "$3") '{tool_name:"Bash",tool_input:{command:$c}}' | CLAUDE_PROJECT_DIR="$ROOT" "$H/guard-bash.sh" >/dev/null 2>&1; got=$?
 +  [[ "$got" == "$1" && $((EPOCHSECONDS - begin)) -lt 10 ]] && ok || ko "guard-bash expected $1 got $got after $((EPOCHSECONDS - begin)) s: $2"
 +}
++long_case 2 "a wildcard over the whole disk that finds nothing" 'rm -f /**/*.nothing-has-this-name'
 +names="$(printf 'out/d%s/f.txt ' $(seq 1500))"
 +long_case 2 "a wide wildcard" 'touch /usr/share/*/*/*'
 +long_case 2 "a wide wildcard, then a merge" $'touch /usr/share/*/*/*\ngh pr merge 3'
@@ -903,6 +948,17 @@ index 7b2a631..604387a 100755
 +for g in guard-bash guard-paths; do
 +  jq -n '{tool_input:{command:"rm -f docs/a.md",file_path:"docs/a.md"}}' | CLAUDE_PROJECT_DIR="$ROOT" "$bare_hooks/$g.sh" >/dev/null 2>&1; got=$?
 +  [[ "$got" == 2 ]] && ok || ko "$g without protected-paths.conf expected 2 got $got"
++done
++echo '# only a comment' > "$bare_hooks/protected-paths.conf"
++for g in guard-bash guard-paths; do
++  jq -n '{tool_input:{command:"rm -f docs/a.md",file_path:"docs/a.md"}}' | CLAUDE_PROJECT_DIR="$ROOT" "$bare_hooks/$g.sh" >/dev/null 2>&1; got=$?
++  [[ "$got" == 2 ]] && ok || ko "$g with an empty protected-paths.conf expected 2 got $got"
++done
++# An error inside the check is no permission: Bash would go on behind the function that broke off.
++cp "$H/protected-paths.conf" "$bare_hooks/"; echo 'ak_name_path() { declare -A t=(); t[""]=1; ak_names=(x x); }' >> "$bare_hooks/lib.sh"
++for g in guard-bash guard-paths; do
++  jq -n '{tool_input:{command:"rm -f docs/a.md",file_path:"docs/a.md"}}' | CLAUDE_PROJECT_DIR="$ROOT" "$bare_hooks/$g.sh" >/dev/null 2>&1; got=$?
++  [[ "$got" == 2 ]] && ok || ko "$g with an error inside the check expected 2 got $got"
 +done
 +rm -rf "$bare_hooks"
 +
