@@ -131,6 +131,13 @@ The first sentence of the new text is true only when the gate of the release com
 
 `DS/governance/phone-test.md` needs no change.
 
+## What the release commit of 2026-12-29 does beyond this list
+
+- `check-released.json`: the note `from` names the approved tree, not a tag, because the tag comes later.
+- `qa-report.md`, section 22: the sentence on the gate says that it passed on the approved content before (`ac8daad3`), and the last correction names its reader.
+- `README.md`, `CHANGELOG.md`, `notes-ak-core.md`: the workflows of this repository ran on GitHub with pull request 38; those of a copy did not.
+- `README.md`, `design/README.md`: the download and the tag are there once the owner has published.
+
 ## Then
 
 `bash ai/waves/release-2.1/release.sh check <release commit>`: before the gate, the only refusal is the missing gate result. A line that it

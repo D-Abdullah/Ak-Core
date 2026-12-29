@@ -38,7 +38,7 @@ This release goes with AK Default 2.0.1, tag `ak-default-v2.0.1`, which has its 
 
 ## What was not tried
 
-- The workflows have not run on GitHub.
+- The workflows that a project copy brings have not run on GitHub. Those of this repository ran there and passed.
 - Before this release, the release scripts had run only against a stand-in for GitHub.
 - macOS and Windows, a phone app on a device, a real payment provider and a hosted database.
 - The update was tried on Linux with copies made from 2.0.0; the application of an updated project was not started.

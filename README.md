@@ -25,7 +25,7 @@ Today's state, and what waits for the owner: [STATUS.md](STATUS.md).
 | A tool that makes a private project copy, with a check of the result | [copy guide](docs/copy-guide/README.md) |
 | A small sample application in that copy: web page, API, worker, database, queue | [starting application](tooling/copy/skeleton/apps/README.md) |
 
-**Not built yet (`PLANNED`):** the separate `ak` program for the terminal (`/ak`, typed in the chat, does work today), the 30 kernel modules (shared parts that every product needs, such as sign-in), the pipeline that releases and deploys a product, and the stages AK0 to AK9 of the roadmap. A workflow that runs the checks of this repository on a pull request is written in `.github/workflows/`; it has not run on GitHub. A copy brings a `ci.yml` of its own, which runs its checks and tests; it has not run on GitHub either. The sample application has no sign-in, permissions or production setup yet; [its own list](tooling/copy/skeleton/apps/README.md#not-set-up-yet) says what else is missing. The documents of the specification say what AK-Core is meant to become, not what exists.
+**Not built yet (`PLANNED`):** the separate `ak` program for the terminal (`/ak`, typed in the chat, does work today), the 30 kernel modules (shared parts that every product needs, such as sign-in), the pipeline that releases and deploys a product, and the stages AK0 to AK9 of the roadmap. A workflow that runs the checks of this repository on a pull request stands in `.github/workflows/`; it ran on GitHub for the first time on 2026-12-29 and passed. A copy brings a `ci.yml` of its own, which runs its checks and tests; that one has not run on GitHub. The sample application has no sign-in, permissions or production setup yet; [its own list](tooling/copy/skeleton/apps/README.md#not-set-up-yet) says what else is missing. The documents of the specification say what AK-Core is meant to become, not what exists.
 
 ## Start in five minutes
 
@@ -133,7 +133,7 @@ The scripts behind the skills are listed in [tooling/](tooling/README.md); the c
 
 AK Default is brand-neutral. A product replaces one brand layer and leaves the components alone. It is Arabic (right to left) and English, in four modes: light, dark and two high-contrast ones. Values come from tokens only.
 
-To use it without the rest of AK-Core, download `ak-default-2.0.1.tar.gz` and `SHA256SUMS` from the [releases page](https://github.com/D-Abdullah/Ak-Core/releases) into one folder, then unpack and check:
+To use it without the rest of AK-Core, download `ak-default-2.0.1.tar.gz` and `SHA256SUMS` from the [releases page](https://github.com/D-Abdullah/Ak-Core/releases) (they are there once the owner has published 2.0.1) into one folder, then unpack and check:
 
 ```bash
 tar -xzf ak-default-2.0.1.tar.gz

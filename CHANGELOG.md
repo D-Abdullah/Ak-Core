@@ -58,7 +58,7 @@ AK-Core 2.1.0, with the design system patch AK Default 2.0.1. Approved by the ow
 - The open points are in `ai/BACKLOG.md`. In the design system among them: a popup centred by the browser under CSS `zoom` can run off the screen; the Arabic stand-in font is sized on Linux only; in WebKit on Linux two Arabic marks stand wrongly.
 - At large text some things stay cut or small. With only the root font size raised, the labels of checkboxes and radio buttons and the text of buttons keep their size on pages that are not marked as web (BL-129). In the sample cards the two dates of the date range picker are cut by 3 px at 320 px with usual text, and long values or placeholders are cut in 14 other cards at 200% text, in eight of them also at 320 px with usual text (BL-134).
 - A skill that opens is not proof that its advice was tried in a real project.
-- Never tried: the workflows on GitHub, a real release with these scripts, macOS and Windows, a phone app on a device, a real payment provider.
+- Never tried: the workflows of a project copy on GitHub (those of this repository ran and passed), a real release with these scripts, macOS and Windows, a phone app on a device, a real payment provider.
 - Safari on an iPhone: not looked at on purpose. The browser of the owner's phone test was not named.
 
 ### Removed
