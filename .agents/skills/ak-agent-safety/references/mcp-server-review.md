@@ -24,12 +24,12 @@ A database server gets a role that can only read, on local data without real peo
 ## Facts about Claude Code
 
 - An interactive session asks before it uses a server from `.mcp.json`. Runs with `claude -p`, the Agent SDK and most cloud sessions load such servers **without asking**. A name in `disabledMcpjsonServers` keeps a server out in every mode.
-- `.mcp.json` is not a protected file. A server goes into it only after the yes, and the review of a batch looks at every change of it.
-- Single tools can be denied with a rule `mcp__<server>__<tool>`. The settings are a protected file: propose the change as a patch.
+- `.mcp.json` is a protected file, like the settings. After the yes, propose a new or changed server as a patch; a person applies it.
+- Single tools can be denied with a rule `mcp__<server>__<tool>`, by a patch of the settings.
 - Before a tool runs, the hooks of the project look at shell commands, file edits and a plan that is handed over; none looks at a call of a server.
 
 ## After the review, and removal
 
-Write the record ([tool adoption](tool-adoption.md)), with the tool list that you reviewed. After a version change, read the tools and descriptions again. To remove a server: its entry in `.mcp.json`, its names in the settings (a patch), and revoke its credential.
+Write the record ([tool adoption](tool-adoption.md)), with the tool list that you reviewed. After a version change, read the tools and descriptions again. To remove a server: its entry in `.mcp.json` and its names in the settings (one patch), and revoke its credential.
 
 Sources, read on 2026-12-28: <https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices>, <https://modelcontextprotocol.io/specification/2026-07-28/server/tools>, <https://code.claude.com/docs/en/mcp>, <https://code.claude.com/docs/en/permissions>.

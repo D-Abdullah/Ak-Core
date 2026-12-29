@@ -107,6 +107,7 @@ const cases = {
   'a subagent called a skill': [table.replace('`independent-reviewer` (subagent)', '`independent-reviewer`'), held, /is not written as `independent-reviewer` \(subagent\)/],
   'a need that is too long': [table.replace('Being found by Google', 'Being found by Google '.repeat(12)), held, /letters, at most/],
   'no rule above the table': [table.replace('Never ask the owner which skill or tool to use. ', ''), held, /no longer says: Never ask the owner/],
+  'no word to open before searching': [table.replace('Open them before you search or ask', 'Open them'), held, /no longer says: Open them before you search or ask/],
   'no limits': [table.replace('The limits stay', 'No limits'), held, /text under the table is not exactly/],
   'limits that lose one': [table.replace('sending messages to people, ', ''), held, /text under the table is not exactly/],
   'limits with an exception in them': [table.replace('need a yes of the owner. What', 'need a yes of the owner, but not when a row fits. What'), held, /text under the table is not exactly/],
