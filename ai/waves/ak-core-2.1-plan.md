@@ -221,7 +221,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker.
 
 ### T9 Write ak-backend and ak-api
-- status: running
+- status: done
 - needs: T7
 - by: two agents, sonnet medium
 - files: `tooling/claude/project/skills/ak-backend/`, `tooling/claude/project/skills/ak-api/`
@@ -398,7 +398,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker.
 
 ### T25 Sample application: logs without secrets and without gaps
-- status: running
+- status: done
 - needs: T1, T27; starts after T23, which changes files beside `redact.ts`
 - by: agent, sonnet high; two separate reviewers
 - files: `tooling/copy/skeleton/libs/contracts/platform/`, `tooling/copy/skeleton/libs/` files that hold `redact.ts`, `tooling/copy/debug-kit/`
@@ -518,7 +518,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker.
 
 ### T35 Release scripts for two version lines
-- status: running
+- status: done
 - needs: T1
 - by: agent, sonnet high; two separate reviewers
 - files: `ai/waves/release-2.1/` (new), `VERSION`

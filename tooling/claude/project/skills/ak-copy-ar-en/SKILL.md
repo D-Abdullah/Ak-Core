@@ -48,6 +48,15 @@ Format with `Intl` in the code, locales `ar-EG-u-nu-latn` (Western digits) and `
 
 Put the texts in the page, picture it in both languages at 360 px, and read the Arabic as someone who never saw the English. A button is one to three words; no text is cut at 320 px with 200% text.
 
+## 8. A text that changes later
+
+- Both languages change together, in the same change. One of them alone is a fault, also for "only a typo" when the meaning moves.
+- The meaning stays: keep the key. The meaning changes: a new key, and the old one goes, so that no page shows the old promise.
+- Look for the same sentence elsewhere (page, email, notification, help text) and for its term in the glossary, and change them too.
+- Who reads it before it ships: someone who reads Arabic as a first language, on the page and not in a table. Nobody did: say so under "Not read in the page".
+
+Check: search the project for the old wording in both languages; nothing is left. Every key has a text in both.
+
 ## Stop and ask
 
 - What happened to money or data (saved, charged, sent), or a promise (a reply time, a refund), goes into a text only when the code or a requirement proves it. Else the text leaves it out and the question goes to the owner; where trying again could then pay or send twice, the text says how to check first.
