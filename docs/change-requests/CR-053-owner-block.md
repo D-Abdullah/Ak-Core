@@ -74,8 +74,10 @@ GIT_INDEX_FILE="$index" git apply --cached "$patch" || stop 'the patch does not 
 want="$(GIT_INDEX_FILE="$index" git write-tree)"
 
 if [ -z "$(git status --porcelain)" ]; then
+  trap '' INT TERM # one short step that must not stop halfway
   git apply --index "$patch"
   applied=yes
+  trap 'exit 130' INT TERM
   echo '1 of 3: applied'
 elif [ "$(git write-tree)" = "$want" ] && git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
   applied=yes
@@ -94,6 +96,7 @@ node tooling/validators/scan-secrets.mjs </dev/null
 if [ "$(git write-tree)" != "$want" ] || ! git diff --quiet; then stop 'something changed while the tests ran.'; fi
 echo '2 of 3: tested'
 
+trap '' INT TERM # from here on it ends by itself
 git commit --quiet -m 'feat(agents)!: routing table, stronger guards and settings of 2.1.0 (CR-053)' </dev/null
 applied=no
 [ "$(git rev-parse 'HEAD^{tree}')" = "$want" ] || stop 'the commit does not hold exactly the patch. Do not push it and tell the agent.'
