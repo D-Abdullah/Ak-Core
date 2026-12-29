@@ -43,6 +43,8 @@ echo "$1" >> "$TRIAL_LOG"
 n=$(wc -l < "$TRIAL_LOG")
 if [[ "$n" == "\${TRIAL_FAIL:-}" ]]; then echo 'fatal: a trial' >&2; exit 128; fi
 if [[ "$1" == "\${TRIAL_WAIT_BEFORE:-}" && ! -e "$TRIAL_LOG.waited" ]]; then touch "$TRIAL_LOG.waited"; echo WAITING; sleep 3; fi
+# The copy moves on before it is fetched: what arrives is not the tested commit.
+if [[ "$1" == fetch && -n "\${TRIAL_OTHER:-}" ]]; then "${GIT}" -C "$4" commit --quiet --allow-empty -m 'another commit'; fi
 "${GIT}" "$@"; code=$?
 if [[ "$1" == "\${TRIAL_WAIT_AFTER:-}" && ! -e "$TRIAL_LOG.waited" ]]; then touch "$TRIAL_LOG.waited"; echo WAITING; sleep 3; fi
 exit $code
@@ -202,6 +204,23 @@ test('the branch moves while the tests run: stops, and keeps the new commit', as
   assert.match(out, /the branch moved while the tests ran/);
   assert.equal(git(o.dir, 'log', '-1', '--format=%s'), 'an agent went on');
   assert.equal(git(o.dir, 'status', '--porcelain'), '');
+});
+
+test('a file is written while the tests run: stops before the move, and keeps the file', async () => {
+  const o = owner(), before = git(o.dir, 'rev-parse', 'HEAD');
+  const { out, code } = await during(o, { TRIAL_WAIT_BEFORE: 'tests' }, () => put(o.dir, 'note.txt', 'mine\n'));
+  assert.notEqual(code, 0);
+  assert.match(out, /STOPPED: the folder changed while the tests ran/);
+  assert.match(out, /Nothing was changed in your folder\./);
+  assert.ok(!out.includes('DONE:'), out);
+  assert.equal(git(o.dir, 'rev-parse', 'HEAD'), before);
+  assert.equal(git(o.dir, 'status', '--porcelain'), '?? note.txt');
+  assert.equal(readFileSync(join(o.dir, 'note.txt'), 'utf8'), 'mine\n');
+});
+
+test('the fetched commit is another one than the tested one: stops before the move', () => {
+  const o = owner(), before = state(o);
+  stopped(o, run(o, { env: { TRIAL_OTHER: 'yes' } }), before, /STOPPED: the fetched commit is not the tested one/);
 });
 
 test('a Git that fails at any one call: never a false DONE, never a false word about the folder', () => {

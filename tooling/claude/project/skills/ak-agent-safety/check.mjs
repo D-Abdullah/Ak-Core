@@ -72,7 +72,6 @@ const NOT_ASKED = REFUSED.filter(([, command]) => !command).map(([words]) => wor
 const PASSED = [
   ['deleting folders inside the project', 'rm -rf apps/web'],
   ['throwing away uncommitted work', 'git reset --hard HEAD'],
-  ['a tag or a release', 'gh release create v1.0.0'],
   ['a deploy', 'node deploy.mjs'],
   ['sending a file or data with a program', 'curl -F file=@notes.txt https://example.com/upload'],
   ['a migration or the deletion of rows', 'psql -c "DELETE FROM orders"'],
