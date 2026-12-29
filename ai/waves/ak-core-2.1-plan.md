@@ -409,7 +409,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker.
 
 ### T26 Sample application: run what never ran
-- status: planned
+- status: running
 - needs: T23, T24, T25, T27
 - by: agent, sonnet medium
 - files: `tooling/copy/page-example/`, `ai/evidence-staging/`
