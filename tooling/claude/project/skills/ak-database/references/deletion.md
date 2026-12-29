@@ -139,7 +139,7 @@ A deletion is never a migration: the guard refuses `DELETE`, and a record would 
 
 **When:** after `restore.sh` and before `switch.sh` of `ak-recovery`. `restore.sh` has stopped the API and the worker. They stay stopped until the last look below has found nothing, and nobody else opens the restored database.
 
-**Which records:** every record whose time is after the time of the dump, and none that is older. An older one names rows that the dump does not hold, or that somebody has brought back since. The time of the dump is in the name of its folder: `myapp-20261228T224512Z-x1Y2z3`. When the folder was renamed, `pg_restore --list app.dump` shows it as "Archive created at", with its time zone. The time of a record is its first word and the start of its name. Several records run one after the other, the oldest first. Never take the first list of a deletion: rows of it that had stayed would go too. A record is missing or has no time: stop and ask the owner.
+**Which records:** every record whose time is after the time of the dump, and none that is older. An older one names rows that the dump does not hold, or that somebody has brought back since. The time of the dump is in the name of its folder: `myapp-20261228T224512Z-x1Y2z3`. When the folder was renamed, `pg_restore --list app.dump` shows it as "Archive created at", with its time zone. Copy the time from the folder name of the backup, never type it from memory: the command trusts it as given, and a wrong one lets an old record through or refuses a right one. The time of a record is its first word and the start of its name. Several records run one after the other, the oldest first. Never take the first list of a deletion: rows of it that had stayed would go too. A record is missing or has no time: stop and ask the owner.
 
 `removeListed` does not help here: it also asks whether a row is still due, and in the backup the row may still wait or be in use, so the person would stay. Before the first real deletion the project gets three pieces. The method in `ping.service.ts`:
 
@@ -223,11 +223,14 @@ const owner = await createMigrationSource(env.DATABASE_URL).initialize();
 const number = async (sql: string, ...values: unknown[]) => (await owner.query<{ n: number }[]>(sql, values))[0]?.n ?? NaN;
 const left = () => number('SELECT count(*)::int AS n FROM pings WHERE id = ANY ($1::uuid[])', ids);
 
-/** Another session could write a row back after the look. One that has just ended is listed for a moment longer. */
+/**
+ * Another session could write a row back after the look. One that has just ended is listed for a moment longer.
+ * PostgreSQL hides the type of other sessions from a user without the right to see it: NULL counts as a session.
+ */
 async function refuseOthers(): Promise<void> {
   for (let look = 0; look < 20; look += 1) {
     const others = await number(
-      "SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid() AND backend_type <> 'autovacuum worker'",
+      "SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid() AND backend_type IS DISTINCT FROM 'autovacuum worker'",
     );
     if (others === 0) return;
     await owner.query('SELECT pg_sleep(0.1)');
@@ -289,9 +292,12 @@ bash .claude/skills/ak-recovery/stack.sh psql -c "SELECT pid, usename, applicati
 | `found 0`, `still there 0` | Right for a second run, also when the answer of the first was lost, and for rows that an earlier record has taken. In a first run it can also be a record with wrong IDs |
 | `found` lower than `recorded`, in a first run | Those rows were made after the dump, or an earlier record had them. If you cannot show which, **stop and ask the owner** before the switch |
 | `still there` above 0 | The record names the wrong tenant (then `deleted 0`: the wall hides the rows), or something kept them. **Stop and ask the owner** |
-| `somebody else is connected` | Find the session, end it, run the command again. If it was there after the deletion, the rows are gone but the look does not count |
+| `somebody else is connected` | Find the session, end it, run the command again. A line without `usename` is the cleaning of PostgreSQL itself, which a login that is no superuser cannot tell apart: wait until it is gone. If a session was there after the deletion, the rows are gone but the look does not count |
+| `query would be affected by row-level security policy`, a raw error with exit 1 | The row rules bind the table owner itself, as on some hosted databases. Nothing was looked at and nothing deleted. Do not switch and do not take `row_security=off` out: **ask the owner** for a login that passes the row rules (`BYPASSRLS`) and may read the table, and run the command with it |
 
 The command takes the IDs as words, because the lint rule `providers/inside-adapters` lets module and app code read neither a file nor the standard input. The system limits all words together: about 40,000 IDs, less on some machines. Above that the shell says "Argument list too long" and nothing has run. Then cut the record into several, each with the same first line.
+
+**Where the IDs show up:** while the command runs, in the process list of the machine and in `docker inspect` of its container; and an unexpected error prints up to 100 of them. Never paste such an error into a ticket or a chat: pass on only the line that begins with the name of the error, such as `QueryFailedError:`, after a look that no ID is in it.
 
 **Its test,** `libs/domain/ping/src/ping.again.test.ts`, before the first real deletion:
 
@@ -365,7 +371,7 @@ it('takes all or nothing when a later step is refused', async () => {
 });
 ```
 
-Tried on 2026-12-29 on PostgreSQL 18.7, with invented rows of two tenants and the scripts of `ak-recovery` from `backup.sh` to `switch.sh`; types, lint without an exception and all tests were green. Three records after the dump took exactly their 1200 rows. Two rows that were brought back and struck stayed, and one that had never gone. The record from before the dump was refused. A record with the wrong tenant, and a row that a trigger kept, ended with an error; a second run ended with `deleted 0` and without one. A foreign session was seen before the run and during it. A run that was killed in its last step deleted nothing, and the next one deleted all.
+Tried on 2026-12-29 on PostgreSQL 18.7, with invented rows of two tenants and the scripts of `ak-recovery` from `backup.sh` to `switch.sh`; types, lint without an exception and all tests were green. Three records after the dump took exactly their 1200 rows. Two rows that were brought back and struck stayed, and one that had never gone. The record from before the dump was refused. A record with the wrong tenant, and a row that a trigger kept, ended with an error; a second run ended with `deleted 0` and without one. A foreign session was seen before the run and during it; before the run also by a login that is no superuser and only passes the row rules. A run that was killed in its last step deleted nothing, and the next one deleted all.
 
 **Not tried:** several tables with foreign keys (children first, all in this one transaction), a hosted database, and millions of rows, where one transaction holds its locks for long.
 
