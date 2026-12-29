@@ -26,7 +26,8 @@
 | 1.4.0 | 0.15.0 | 2026-12-05 | APPROVED by the owner 2026-12-05 |
 | — | 1.0.0 | 2026-12-08 | APPROVED by the owner 2026-12-14 (PD-016); released that day (tag `ak-default-v1.0.0`) |
 | — | 1.0.1 | 2026-12-20 | APPROVED by the owner 2026-12-22 (PD-131) |
-| — | {{VERSION}} | 2026-12-25 | {{RELEASE_STATUS}} |
+| — | 2.0.0 | 2026-12-25 | APPROVED by the owner 2026-12-27 (PD-186) |
+| — | {{VERSION}} | 2026-12-29 | {{RELEASE_STATUS}} |
 
 Dates are those recorded in this file and in `governance/qa-report.md`; 0.11.1–0.13.1 carry the date of the audit rounds that produced them (2026-12-04).
 
@@ -61,7 +62,8 @@ Dates are those recorded in this file and in `governance/qa-report.md`; 0.11.1�
 | Reference implementations for core controls (`platforms/`: Angular 22.3.2 strictTemplates, Expo SDK 58.1.1 strict TS), hover/pressed contrast in the runner, sort-target fix, Expo theme keyed by mode, Arabic font families and border widths in the Expo theme, `.ak-scrim` | IMPLEMENTED in 0.15.0; independent rounds 8 and 9 with fixes (§12); scorecard 88/100 with the agents' round-9 ratings (lower rating where they differed), 3 above the DS-47 bar; round-9 fixes author-verified; **APPROVED by the owner 2026-12-05** (supersedes the pending 0.11.1–0.14.0 approvals) |
 | Release 1.0.0: first stable public version; 0.15.0 plus the AK-PREP repository changes (PREP-07) and the D-10 fixes of rounds 0–5 (round 0: clean-environment QA; D-10 round-N review fixes, N = 1–5, answer review round N) (component CSS, tokens, QA runner, build gates, platform kits, some cards; see the changelog) | **APPROVED by the owner 2026-12-14** (PD-016: release bar "no critical or high finding open, lower ones recorded as known issues"); released 2026-12-14 |
 | Release 1.0.1: closes the known issues K-01, K-02, K-04 and K-06 of 1.0.0 (QA runner roles, copy gate, "reserve", card review), K-07 with the full gate of this version, not K-08, and answers the audit rounds 1 to 3 of 1.0.1; no token, class or attribute is removed or renamed (one QA rule has a new name, see *Deprecations*), some behaviours change (see `governance/migration.md`); no authored design value changes (the exported dark DTCG `elevation.1` to `elevation.5` are corrected; the reference kits gain optional API) | APPROVED by the owner 2026-12-22 (PD-131) |
-| Release {{VERSION}}: AK Default 2.0, a major version: shipped fonts, motion levels, client themes, visitor preferences, chart adapter, illustrations, email files, new components and page templates, stricter gates; what a product changes is in `governance/migration.md` (1.0.1 → 2.0.0) | {{RELEASE_STATUS}} |
+| Release 2.0.0: AK Default 2.0, a major version: shipped fonts, motion levels, client themes, visitor preferences, chart adapter, illustrations, email files, new components and page templates, stricter gates; what a product changes is in `governance/migration.md` (1.0.1 → 2.0.0) | APPROVED by the owner 2026-12-27 (PD-186) |
+| Release {{VERSION}}: a patch of 2.0: five behaviour faults, field texts that follow the root font size, two guide texts, unknown options of the QA tools refused, two packages of the Expo reference; no token, class or attribute is added, removed or renamed; what a product changes is in `governance/migration.md` (2.0.0 → 2.0.1) | {{RELEASE_STATUS}} |
 | Screen-reader passes (VoiceOver, TalkBack, NVDA; no release condition any more, PD-183), device tests beyond the owner's phone test of 2.0.0, native-speaker Arabic review, production Angular/Expo libraries in AK-Core, Codex audit | PLANNED (need people, devices or AK-Core) |
 
 ## How AK-Core consumes this system
@@ -107,7 +109,11 @@ Exception to the deprecation rule, which keeps an old name as an alias for at le
 
 ## Changelog
 
-- **{{VERSION}}** ({{RELEASE_STATUS}}) — AK Default 2.0, a major version, started on 2026-12-25 (CR-046, PD-148 to PD-155). No token is removed or renamed; three classes of the old Hero are removed (see *Deprecations*). What a product has to change, and what looks or behaves differently, is in `governance/migration.md` (1.0.1 → 2.0.0).
+- **{{VERSION}}** ({{RELEASE_STATUS}}) — Patch release of 2.0. No token, class or attribute is added, removed or renamed. What a product has to do, and what behaves differently, is in `governance/migration.md` (2.0.0 → 2.0.1).
+  - **Behaviour.** The sample cart counts no half-typed number; the notification list announces rows that come in the same step as the end of a load; the sample assistant leaves a reader of older messages where they are and keeps the message box in sight; the chart adapter refuses a table cell whose number the reader does not see as written.
+  - **Text.** Labels, hints, errors, counters and group legends of fields grow with the root font size. The type guide names the limit of Arabic text at weight 700, and the colour guide asks 7:1 for large text in high contrast, as the build does.
+  - **Tools and packages.** `qa/run.ts` and `qa/negative.test.ts` refuse an option they do not know. The Expo reference installs `minimatch` 11.0.10 and `node-forge` 1.5.0.
+- **2.0.0** (APPROVED by the owner 2026-12-27 (PD-186)) — AK Default 2.0, a major version, started on 2026-12-25 (CR-046, PD-148 to PD-155). No token is removed or renamed; three classes of the old Hero are removed (see *Deprecations*). What a product has to change, and what looks or behaves differently, is in `governance/migration.md` (1.0.1 → 2.0.0).
   - **New.** Font files in `exports/fonts/`; three motion levels with reveals and signature moments; client themes with spacing, motion level and motif; visitor preferences; a chart adapter; illustrations; email files; new components and many page templates; four product recipes; a settings file for the facts of one project. The token values changed with the new type scale.
   - **Gates.** The build and the browser gate are stricter, and each new check has a case that fails without it (`qa/negative.test.ts`, `qa/behaviour.test.ts`).
   - **The 41 findings left open at 1.0.1** (PRB-DS-214 to 252, 254 and 255). Looked up on 2026-12-26 in `ai/PROBLEM-REGISTER.md`: 37 are fixed, 3 are closed as history of 1.0.1 (233, 247 and 252), and 1 is rejected as not reproducible (246). None is open.

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NotificationCentre — AK Default 2.0.0</title>
+<title>NotificationCentre — AK Default 2.0.1</title>
 </head>
 <body class="pv">
 <div class="pv-dirs pv-dirs--stack">
@@ -94,6 +94,7 @@
    The product loads, renders and saves. The list is newest first: a new notification is announced when the product adds
    its unread row (with its own data-id) above the rows that are there. Older rows added below, and rows already read, are not announced.
    While the product loads the list, it sets aria-busy="true" on .ak-notices__body: rows that come then are counted and not announced.
+   It may add the loaded rows and remove the attribute in one step; rows that it adds after removing it, also in that step, are news.
    Every row after that is announced, also into an empty list. Without the attribute, every new unread row is announced, the first load too.
    The component sends "ak-notices-read" (detail: ids) so that the product can save the change. */
 document.querySelectorAll('[data-ak-component="NotificationCentre"]:not([data-ready])').forEach(function (root) {
@@ -118,10 +119,19 @@ document.querySelectorAll('[data-ak-component="NotificationCentre"]:not([data-re
   };
   rows().forEach(function (row) { seen.add(row.dataset.id); });
   new MutationObserver(function (changes) {
-    /* the product may add the rows and end the loading in one step, so a load that has just ended still counts as loading */
-    var loading = list.getAttribute('aria-busy') === 'true' || changes.some(function (c) { return c.target === list && c.attributeName === 'aria-busy' && c.oldValue === 'true'; });
-    var all = rows(), first = all.findIndex(function (row) { return seen.has(row.dataset.id); });
-    var fresh = loading ? [] : all.filter(function (row, i) { return !seen.has(row.dataset.id) && row.hasAttribute('data-unread') && (first < 0 || i < first); });
+    var loading = list.getAttribute('aria-busy') === 'true', end = -1;
+    changes.forEach(function (c, i) { if (c.target === list && c.attributeName === 'aria-busy' && c.oldValue === 'true') end = i; });
+    /* the product may add the rows and end the loading in one step: the order of the changes says which rows came after the end.
+       A row that was taken out after the end was there before it, so drawing it again or moving it is not news */
+    var there = new Set(), after = new Set();
+    var each = function (nodes, run) { nodes.forEach(function (node) { if (node.nodeType !== 1) return; if (node.matches('.ak-notice')) run(node.dataset.id); node.querySelectorAll('.ak-notice').forEach(function (row) { run(row.dataset.id); }); }); };
+    if (end >= 0) changes.slice(end + 1).forEach(function (c) {
+      each(c.removedNodes, function (id) { if (!after.has(id)) there.add(id); });
+      each(c.addedNodes, function (id) { if (!there.has(id)) after.add(id); });
+    });
+    var isNews = function (row) { return !seen.has(row.dataset.id) && (end < 0 || after.has(row.dataset.id)); };
+    var all = rows(), first = all.findIndex(function (row) { return !isNews(row); });
+    var fresh = loading ? [] : all.filter(function (row, i) { return isNews(row) && row.hasAttribute('data-unread') && (first < 0 || i < first); });
     all.forEach(function (row) { seen.add(row.dataset.id); });
     count();
     if (fresh.length) say(fresh.length === 1 ? root.dataset.akNew.replace('#title', function () { return fresh[0].querySelector('.ak-notice__title a').textContent; }) : root.dataset.akMany.replace('#n', fresh.length));
