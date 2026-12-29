@@ -2,6 +2,24 @@
 
 Steps for a project that was made from 2.0.0. Two parts of the sample application need more than new files: the wall between tenants in the database, and `bullmq` 6. Do them one after the other, each with its own backup, first on a copy of the data.
 
+## Run the update
+
+A project made from 2.0.0 has no update tool yet, so run it from a clean checkout of AK-Core at the 2.1 release tag, with its whole history. The project has to be committed in Git.
+
+1. `node <AK-Core>/tooling/update-copy/update-copy.mjs --project <your project>` shows what would happen and writes nothing. Exit 1 means conflicts, and the report is complete; exit 2 means refused. The line `From AK-Core 0.0.0` is right for 2.0.0.
+2. The same with `--apply` writes. It stops before the first write when a file that the update has to do with is not committed, and names each one; a merge that is not finished stops it too.
+3. Join each conflict by hand, commit, and name the file with `--settled`. A file that you removed stays removed until `--restore`.
+4. A person runs the owner block that the report prints, in a terminal (`bash` or `zsh`): the guards, `.claude/settings.json`, `.mcp.json`, `AGENTS.md`, `CLAUDE.md` and the two workflows are protected files. Until then every skill shows in full, and the new guards and workflows are missing.
+
+## What is new in your project
+
+- **On GitHub:** `.github/workflows/ci.yml` checks each pull request and each push to `main`, `.github/workflows/pull-request-text.yml` checks the title and text of a pull request, `.github/dependabot.yml` opens update pull requests each week, and there is a pull request form. In a project that sits in a subfolder of a larger repository GitHub reads none of them: join them into the `.github/` of the root yourself.
+- **Documents:** `SECURITY.md` (fill in the contact) and two guides, `docs/00-ak-core/first-day.md` and `docs/00-ak-core/second-developer.md`. A file of your own at one of these paths stays, and is named as a conflict.
+- **Language check:** `check-language.mjs --all` checks every file and every commit message, without a base. In a shallow clone it ends with exit 2: fetch the whole history.
+- **Web server:** it compresses, keeps built files cached, answers a real 404 and runs as a user without rights. If you changed `infra/caddy/Caddyfile.local`, it is a conflict: compare by hand, then `bash infra/caddy/web-test.sh` on the running stack.
+- **Skills:** `CLAUDE.md` gets a table "Tool routing", and most skills show only their name until the table leads to them. If `CLAUDE.md` holds work of your own, the report names it: bring the table over, or those skills may not open by themselves.
+- **Connected tools:** `.mcp.json` is now a protected file. An agent prepares a change, a person applies it.
+
 ## The wall between tenants
 
 From 2.1 the API and the worker sign in with a database user of their own, and the database shows them only the rows of the tenant they work for. What it does and what it does not stop: `apps/README.md` ("The two connections to the database") and `libs/kernel/backend/platform/README.md` ("The wall between tenants").
