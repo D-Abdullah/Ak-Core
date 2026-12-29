@@ -19,23 +19,32 @@ for (const path of Object.keys(HERE)) MAY_BE_MISSING.add(path);
 
 run('ak-recovery');
 
-const SCRIPTS = ['SKILL.md', 'stack.sh', 'backup.sh', 'verify.sh', 'restore.sh', 'switch.sh'];
+const SCRIPTS = ['SKILL.md', 'stack.sh', 'backup.sh', 'verify.sh', 'restore.sh', 'switch.sh', 'unfinished.sql'];
 const files = Object.fromEntries(SCRIPTS.map((name) => [name, read(`tooling/claude/project/skills/ak-recovery/${name}`)]));
 
 /** Where a restore may write: the drill (a stack of its own), or the new database that the script proved free. */
 const TARGETS = { 'verify.sh': '-d "$POSTGRES_DB"', 'restore.sh': '-d "$1"\' sh "$new"' };
 /** What must stand in a script, so that it refuses and never goes on after a failure. */
 const GUARDS = {
-  'stack.sh': ['set -euo pipefail', 'require_same_settings()', '[ -f compose.yaml ] || die'],
+  // One rule for the mark "verified": only dump_is_bad takes it, and only for a fault of the dump or other counts.
+  'stack.sh': [
+    'set -euo pipefail', 'require_same_settings()', '[ -f compose.yaml ] || die', 'rm -f -- "$1/verified"',
+    'database_answers && grep -qE "^pg_restore: error: .*($DUMP_ERRORS)"',
+    'could not read from input file', 'valid (tar )?archive', 'perhaps a corrupt TOC', '1) dump_is_bad "$1" "the counts differ" ;;',
+    '*) not_proven "the counts could not be compared" ;;', '  not_proven "the restore failed"',
+  ],
   'backup.sh': ['set -euo pipefail', 'mktemp -d "$root/', 'is inside the project', '[ ! -e "$above/.git" ] || die'],
   'verify.sh': [
     'set -euo pipefail', '[ "$drill" != "$(project)" ]', 'for kind in "ps -a" "volume ls" "network ls"', 'name=^${drill}_',
-    'export COMPOSE_PROJECT_NAME="$drill"', 'diff "$folder/counts.source" "$counts" || die', 'up -d --build --wait api\n',
-    'rm -f -- "$folder/verified"',
+    'export COMPOSE_PROJECT_NAME="$drill"', 'up -d --build --wait api || not_proven', "exit 130' INT TERM HUP",
+    'restore_failed "$folder" "$said"', 'same_counts "$folder" "$held"',
   ],
+  // A project may have removed a sample: its table is then not there.
+  'unfinished.sql': ['\\if :has_checks', '\\if :has_payments'],
   'restore.sh': [
     'set -euo pipefail', '[ -f "$folder/verified" ]', '[ "$new" != "$old" ]', '[ "$prefix" != "$old_prefix" ]',
-    'SELECT 1 FROM pg_database', 'docker compose stop api worker', 'diff "$folder/counts.source" "$counts" || die',
+    'SELECT 1 FROM pg_database', 'docker compose stop api worker', "exit 130' INT TERM HUP",
+    'restore_failed "$folder" "$said"', 'same_counts "$folder" "$held"', '[ -z "$gone" ] || die', '[ "$1" = "--removed" ]',
     'rm -f -- "$folder/restored"', 'COMMENT ON DATABASE',
   ],
   'switch.sh': ['set -euo pipefail', '"--owner-said-yes"', '= "$new $prefix $(project)" ]', '[ "$held" = "ak-restore:$token" ]'],
@@ -58,6 +67,24 @@ const problems = (set) => {
     for (const word of GUARDS[name] ?? []) if (!code.includes(word)) found.push(`${name} no longer holds: ${word.trim()}`);
     if (name === 'restore.sh' && !(code.indexOf('rm -f -- "$folder/restored"') < code.indexOf('docker compose stop api worker'))) {
       found.push(`${name}: the old mark is not removed before the first change`);
+    }
+    const list = code.indexOf('<"$here/unfinished.sql"');
+    if (name === 'restore.sh' && !(list >= 0 && list < code.indexOf('COMMENT ON DATABASE'))) {
+      found.push(`${name}: the mark is written before the unfinished work is shown`);
+    }
+    // Nothing else takes the mark: the two scripts judge a failure with these two, once each, and remove nothing.
+    if (name === 'verify.sh' || name === 'restore.sh') {
+      if (/dump_is_bad|rm [^\n]*\/verified/.test(code)) found.push(`${name} takes the mark "verified" by itself`);
+      for (const judge of ['restore_failed "', 'same_counts "']) {
+        if (code.split(judge).length !== 2) found.push(`${name} does not use ${judge.trim()} exactly once`);
+      }
+    }
+    if (name === 'stack.sh' && (code.split('rm -f').length !== 2 || code.split('dump_is_bad "').length !== 3)) {
+      found.push(`${name}: the mark is taken at another place than for a bad dump or other counts`);
+    }
+    const started = code.indexOf('up -d --build --wait api');
+    if (name === 'verify.sh' && !(started >= 0 && code.indexOf('$folder/verified') > started)) {
+      found.push(`${name}: the mark is written before the API started`);
     }
     // Nothing overwrites or deletes; the one removal is that of the drill which this run made, and only on request.
     const commands = name === 'SKILL.md' ? [...text.matchAll(/```bash\n([\s\S]*?)```/g)].map((m) => m[1]).join('\n') : text;
@@ -84,7 +111,17 @@ const broken = {
   'an existing target is accepted': ['restore.sh', 'SELECT 1 FROM pg_database', 'SELECT 0'],
   'the active database is accepted': ['restore.sh', '[ "$new" != "$old" ]', 'true'],
   'a used drill is accepted': ['verify.sh', 'for kind in "ps -a" "volume ls" "network ls"', 'for kind in'],
-  'the drill starts the worker': ['verify.sh', 'up -d --build --wait api\n', 'up -d --build --wait\n'],
+  'the drill starts the worker': ['verify.sh', 'up -d --build --wait api ||', 'up -d --build --wait ||'],
+  'a restore that fails is not judged': ['verify.sh', 'restore_failed "$folder" "$said"', 'die "x"'],
+  'a failed start of the drill takes the mark': ['verify.sh', 'not_proven "the database of the drill did not start"', 'dump_is_bad "$folder" "x"'],
+  'every drill takes the mark at its start': ['verify.sh', 'docker compose up -d --wait postgres', 'rm -f -- "$folder/verified"\ndocker compose up -d --wait postgres'],
+  'the drill marks before the API starts': ['verify.sh', 'docker compose up -d --build --wait api', 'touch "$folder/verified"\ndocker compose up -d --build --wait api'],
+  'any failed restore takes the mark': ['stack.sh', 'database_answers && grep', 'true || grep'],
+  'a comparison that did not run takes the mark': ['stack.sh', '*) not_proven "the counts could not be compared"', '*) dump_is_bad "$1" "x"'],
+  'the recovery does not compare the counts': ['restore.sh', 'same_counts "$folder" "$held"', 'true'],
+  'a lost table passes': ['restore.sh', '[ -z "$gone" ] || die', 'true || die'],
+  'the recovery marks before it lists': ['restore.sh', 'owner_psql "$new" <"$here/unfinished.sql"\n', 'echo "COMMENT ON DATABASE"\nowner_psql "$new" <"$here/unfinished.sql"\n'],
+  'the list asks for a table that may be gone': ['unfinished.sql', '\\if :has_checks', ''],
   'a restore that cleans': ['restore.sh', 'pg_restore --exit-on-error', 'pg_restore --clean --exit-on-error'],
   'the skill removes volumes': ['SKILL.md', 'bash .claude/skills/ak-recovery/backup.sh\n', 'docker compose down --volumes\n'],
   'a switch without a yes': ['switch.sh', '"--owner-said-yes"', '""'],

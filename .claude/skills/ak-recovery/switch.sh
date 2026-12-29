@@ -28,3 +28,5 @@ echo "the application now uses $new with the queue prefix $prefix; the old datab
 echo "Every later docker compose command needs both values. In this shell:"
 echo "   export POSTGRES_DB=$new QUEUE_PREFIX=$prefix"
 echo "A person writes them where the settings of this machine live."
+echo "Deleted people: ak-database, deletion.md part 6, before switch.sh, with the API and the worker stopped; the owner says yes."
+echo "If that was not done: docker compose stop api worker, do it now, then start them again."

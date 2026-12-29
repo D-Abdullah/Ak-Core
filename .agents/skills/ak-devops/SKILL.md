@@ -29,7 +29,7 @@ First start of a clone: Docker with Compose v2, Node as in `.nvmrc`, `jq`; then 
 
 - `.dockerignore` is an allow list. A new root folder or file that the build needs gets a `!` line, or the build does not see it. Never widen it to `docs/`, `private/` or environment files.
 - These images are for development: `server` keeps sources and development packages. A production image is a new final stage with only the built output and the runtime packages, a plan of its own for the owner.
-- `server` runs as `node`. `web` (Caddy) sets no user and runs as root: check with `docker compose exec web id`.
+- `server` runs as `node`, `web` (Caddy) as uid 10001, each service of the application with a read-only file system and no capability (`x-locked` in `compose.local.yml`). `bash infra/caddy/web-test.sh` checks `web`, `api` and `worker`.
 - A secret never goes into `ARG`, `ENV` or `COPY`: it stays readable in the image.
 
 ## environment-configuration

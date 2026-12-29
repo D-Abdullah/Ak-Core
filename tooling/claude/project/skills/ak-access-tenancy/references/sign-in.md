@@ -127,7 +127,7 @@ The first version of the web application has one page and no router; the router 
 
 1. Copy `page-access.ts` to `apps/web/src/app/` and `pages.access.test.mjs` to `scripts/app/`.
 2. Every entry of `routes.ts` gets `data: { access: ... }`, and the list goes through `closedByDefault`. A group of addresses does not hand its decision down: each page in it has its own.
-3. In `main.server.ts` name the public pages with `RenderMode.Prerender`, and `**` with `RenderMode.Client`. Otherwise the build asks who is signed in, where nobody is. `try_files` of the web server then ends with `/index.csr.html`.
+3. In `main.server.ts` name the public pages with `RenderMode.Prerender`, and `**` with `RenderMode.Client`. Otherwise the build asks who is signed in, where nobody is. Name each address that only the browser draws in the `@client` block of `infra/caddy/Caddyfile.local` too, never `*`: without it a reload of that page answers 404, and `*` would hide the public pages that the build rendered.
 4. Each address gets its row in the test. The test cannot see an address that you did not write there; the type check and the closed default can.
 
 When the API cannot say who is signed in, no page opens and Angular reports a failed navigation: show the general error there (`withNavigationErrorHandler`), not the sign-in page.

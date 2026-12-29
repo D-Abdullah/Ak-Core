@@ -37,6 +37,8 @@ You need Docker with Compose v2. Run everything from the root of the project.
 
 No settings file is needed: every setting has a default for one developer machine.
 
+`bash infra/caddy/web-test.sh` checks the web server of the running stack (`WEB_PORT` from the shell): compression and caching, the 404 pages, the public and licence files, that `web`, `api` and `worker` run without root on a read-only file system, and that no token in an address reaches the log. For that last part it stops the API and starts it again.
+
 ## Settings
 
 Set one in the shell, or in a file `.env` beside `compose.yaml` that Git ignores. The flow test reads `WEB_PORT` from the shell only.

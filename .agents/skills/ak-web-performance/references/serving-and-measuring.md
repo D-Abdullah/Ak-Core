@@ -2,7 +2,7 @@
 
 ## Compression and caching in Caddy
 
-In `infra/caddy/Caddyfile.local`, two additions. Above the last `handle` block:
+`infra/caddy/Caddyfile.local` has both already. A deployed web server needs the same. In the site block:
 
 ```caddy
 	# Kept for a year: only a file that exists and carries the hash of its content in its name.
@@ -15,7 +15,7 @@ In `infra/caddy/Caddyfile.local`, two additions. Above the last `handle` block:
 	header @hashed Cache-Control "public, max-age=31536000, immutable"
 ```
 
-Inside that last `handle` block, one line under `root * /srv`:
+And in each block that serves files, one line under `root * /srv`:
 
 ```caddy
 		encode zstd gzip
@@ -23,7 +23,8 @@ Inside that last `handle` block, one line under `root * /srv`:
 
 Why this shape:
 
-- `file` is needed. Without it, the address of an old script after a new release gets the home page (`try_files`) with a year of cache, and the browser keeps HTML as a script.
+- `file` is needed. Without it, the 404 for an old script after a new release carries a year of cache, and the browser keeps that answer.
+- Pages and 404 answers are sent with `Cache-Control: no-cache` (`header ?Cache-Control no-cache` in the blocks that send pages), so the browser asks again and a new build is seen at once.
 - `encode` stands in the block of the static files, so the API answers are not compressed.
 - Fonts and pictures carry no hash in their names, so they get no long cache here.
 - This file owns compression and the long cache. The changes of `ak-seo` (real 404, `noindex`, addresses that are not prerendered) leave these lines alone. A new `handle` block that serves files takes its own `encode` line.
@@ -35,7 +36,7 @@ js=$(curl -s http://127.0.0.1:47810/ | grep -o 'main-[A-Z0-9]*\.js' | head -1)
 curl -s -D - -o /dev/null -H 'Accept-Encoding: zstd, gzip' "http://127.0.0.1:47810/$js" | grep -iE 'content-encoding|cache-control'
 ```
 
-Both lines must appear. Bytes sent for the skeleton, plain and with zstd: script 652 kB and 174 kB, styles 389 kB and 55 kB, together 1041 kB and 229 kB. The 172 kB that the build prints is its estimate, not what Caddy sends. Then run `bash scripts/app/flow-test.sh`.
+Both lines must appear; `bash infra/caddy/web-test.sh` checks this and the other rules of the web server on the whole running stack. Bytes sent for the skeleton, plain and with zstd: script 652 kB and 174 kB, styles 389 kB and 55 kB, together 1041 kB and 229 kB. The 172 kB that the build prints is its estimate, not what Caddy sends. Then run `bash scripts/app/flow-test.sh`.
 
 ## Lighthouse CI 0.18.0
 
@@ -90,7 +91,7 @@ Only the package was tried: it was started directly, not through `npx`, on a sta
 
 | Condition | LCP Arabic / English | CLS Arabic / English |
 |---|---|---|
-| As shipped | 4.31 s / 4.30 s | 0.000 / 0.119 |
+| Without the two rules | 4.31 s / 4.30 s | 0.000 / 0.119 |
 | Compression and cache | 0.99 s / 0.98 s | 0.000 / 0.121 |
 | Plus preload of Arabic Regular | 1.36 s / 1.34 s | 0.000 / 0.121 |
 

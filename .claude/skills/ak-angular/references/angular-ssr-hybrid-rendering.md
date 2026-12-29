@@ -21,11 +21,11 @@ So the first answer holds the text of the page in Arabic, and **no data**: the d
 
 | Way | Rule before `**` | What happens |
 |---|---|---|
-| The values are known in the build (articles, services) | `{ path: 'items/:id', renderMode: RenderMode.Prerender, getPrerenderParams: async () => [{ id: '1' }, { id: '2' }] }` | A file for each. An unknown one falls back to the browser |
+| The values are known in the build (articles, services) | `{ path: 'items/:id', renderMode: RenderMode.Prerender, getPrerenderParams: async () => [{ id: '1' }, { id: '2' }] }` | A file for each. An unknown one has no file and answers 404 |
 | They are not known, or they are private (a request) | `{ path: 'items/:id', renderMode: RenderMode.Client }` | No file for the address. The build also writes `index.csr.html`, an empty page that starts the application |
 | **The address has a guard** | `{ path: 'private', renderMode: RenderMode.Client }` | The guard runs in the browser, where the session is. Without this rule it runs in the build, where nobody is signed in: the file of the address becomes a "Redirecting" page that sends **everybody** to the sign-in page first |
 
-An address without a file gets what `try_files` in `Caddyfile.local` names last. **Today that is `/index.html`, the prerendered home page**, in the skeleton and in the page example: the right page follows without an error, but the reader sees the home page first, and a search engine gets its text. `/index.csr.html` as the last name repairs that, but the file exists only when the project has a rule for `Client`. Change both together, and say so in the report: the file belongs to the web server and not to the page.
+An address without a file answers 404 (`Caddyfile.local`). **So name each address with `RenderMode.Client` in the `@client` block of that file**, commented out in the skeleton: the address then gets `/index.csr.html`, never the home page. Without it, a reload answers 404; `bash infra/caddy/web-test.sh` finds that for the addresses in `ROUTES`. The block wins over a file, so name no rendered address there. Say in the report that you changed it: the file belongs to the web server and not to the page.
 
 In `getPrerenderParams`, `inject()` works only before the first `await`.
 

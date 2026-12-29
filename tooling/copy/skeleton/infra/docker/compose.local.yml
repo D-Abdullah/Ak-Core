@@ -8,7 +8,15 @@ x-logging: &logging
     max-size: "10m"
     max-file: "3"
 
+# A container that only serves: it cannot change its own files and holds no right of the system.
+x-locked: &locked
+  read_only: true
+  cap_drop: ["ALL"]
+  security_opt: ["no-new-privileges:true"]
+
 x-server: &server
+  <<: *locked
+  tmpfs: ["/tmp"]
   build:
     context: ../..
     dockerfile: infra/docker/Dockerfile
@@ -113,6 +121,9 @@ services:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 
   web:
+    <<: *locked
+    # Where Caddy writes its own small files; nothing in them has to stay. The owner is the user of the image.
+    tmpfs: ["/data:mode=700,uid=10001,gid=10001"]
     build:
       context: ../..
       dockerfile: infra/docker/Dockerfile
