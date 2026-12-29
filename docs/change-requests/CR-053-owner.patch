@@ -656,7 +656,7 @@ index f304961..847c1a2 100755
 +  return 1
 +}
 diff --git a/.claude/hooks/segments.awk b/.claude/hooks/segments.awk
-index cf18395..ace892e 100644
+index cf18395..522bda6 100644
 --- a/.claude/hooks/segments.awk
 +++ b/.claude/hooks/segments.awk
 @@ -4,12 +4,18 @@
@@ -680,7 +680,7 @@ index cf18395..ace892e 100644
  
  BEGIN {
    SIGNS = " \t\n;|&()<>#`{}!$"
-@@ -19,8 +25,18 @@ BEGIN {
+@@ -19,8 +25,19 @@ BEGIN {
  
  function mark(ch,   at) { at = index(SIGNS, ch); return at ? substr(MARKS, at, 1) : ch }
  function add(ch) { buf[depth] = buf[depth] ch }
@@ -693,6 +693,7 @@ index cf18395..ace892e 100644
 +}
 +function finish(   line, rest) {
    line = buf[depth]; buf[depth] = ""
++  if (strip && line ~ /[.]git\/|hooks\//) runs = 1  # Git runs a hook by itself
 +  if (strip) { gsub(/>[^ \t]*/, " ", line); if (!only_stores(line)) runs = 1; return }
 +  # `>file` is a file that is written, `><file` one that is only read.
 +  for (rest = line; match(rest, />[^ \t]*/); rest = substr(rest, RSTART + RLENGTH))
@@ -700,7 +701,7 @@ index cf18395..ace892e 100644
    gsub(/>[^ \t]*/, " ", line)
    if (line ~ /[^ \t]/) print line
  }
-@@ -50,10 +66,10 @@ function heredoc(at,   ch, word, tabs, quote, plain) {
+@@ -50,10 +67,10 @@ function heredoc(at,   ch, word, tabs, quote, plain) {
    return at
  }
  # Called behind a line end: jumps over the bodies that start here.
@@ -713,7 +714,7 @@ index cf18395..ace892e 100644
      for (;;) {
        if (at > size) { broken = 1; break }
        stop = index(substr(text, at), "\n")
-@@ -63,22 +79,24 @@ function skip_bodies(at,   n, stop, line, body) {
+@@ -63,22 +80,24 @@ function skip_bodies(at,   n, stop, line, body) {
        body = body line "\n"
      }
      # Read at the end, as one text in double quotes.
@@ -742,7 +743,7 @@ index cf18395..ace892e 100644
        else add(mark(ch))
        continue
      }
-@@ -96,16 +114,19 @@ END {
+@@ -96,16 +115,19 @@ END {
        if (i > size) broken = 1
      }
      else if (ch == "\"") { sub(/[$]$/, "", buf[depth]); open("d", "", 0) }
@@ -765,7 +766,7 @@ index cf18395..ace892e 100644
        while (substr(text, i + 1, 1) ~ /[ \t]/) i++
      }
      else if (ch == "\n") { finish(); i = skip_bodies(i + 1) - 1 }
-@@ -114,5 +135,10 @@ END {
+@@ -114,5 +136,10 @@ END {
    }
    if (depth != 1) broken = 1
    while (depth > 0) { finish(); depth-- }
@@ -777,10 +778,10 @@ index cf18395..ace892e 100644
    exit broken ? 3 : 0
  }
 diff --git a/.claude/hooks/tests/test-hooks.sh b/.claude/hooks/tests/test-hooks.sh
-index 7b2a631..760eb65 100755
+index 7b2a631..2f89e83 100755
 --- a/.claude/hooks/tests/test-hooks.sh
 +++ b/.claude/hooks/tests/test-hooks.sh
-@@ -344,6 +344,457 @@ bash_case 0 $'git commit -m "$(cat <<\'EOF\'\ndocs: who merges\n\nIt isn\'t the
+@@ -344,6 +344,458 @@ bash_case 0 $'git commit -m "$(cat <<\'EOF\'\ndocs: who merges\n\nIt isn\'t the
  bash_case 0 $'git commit -m "docs: who merges\n\ngh pr merge 34 is refused"'
  bash_case 0 $'cd x\nset -e\ngh pr view 34'
  
@@ -1155,6 +1156,7 @@ index 7b2a631..760eb65 100755
 +bash_case 2 "$(stored 'cat > a.sh' ';git push origin main;' 'bash a.sh')"
 +bash_case 2 "$(stored 'cat > a.sh' ';git push origin main;' './a.sh')"
 +bash_case 2 "$(stored 'cat > a.sh' ';git push origin main;' '. a.sh')"
++bash_case 2 "$(stored 'cat > .git/hooks/pre-commit' ';git push origin main;' 'git commit -m x')"
 +bash_case 2 $'cat <<\'EOF\' | python3\n;git push origin main;\nEOF'
 +bash_case 2 $'cat <<\'EOF\' |\n;git push origin main;\nEOF\npython3'
 +bash_case 2 $'{ cat <<\'EOF\'\n;git push origin main;\nEOF\n} | node'
