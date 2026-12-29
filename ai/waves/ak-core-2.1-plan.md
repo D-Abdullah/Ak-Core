@@ -453,7 +453,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: the four rows can leave the backlog.
 
 ### T30 Design system patch 2.0.1
-- status: running
+- status: done
 - needs: T27, T28, T29
 - by: agent, sonnet medium
 - files: `design/ak-default/` version, change list, built files and checksums

@@ -699,7 +699,7 @@
       "effort": "M",
       "check": "`npm run build` leaves no difference in Git, and `tooling/validators/ds-checksums.sh` passes.",
       "done": "the pages open on a phone in the same network.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T31",
