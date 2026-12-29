@@ -85,6 +85,10 @@ describe('a job', () => {
     await queue.close();
   });
 
+  it('does not start with an address whose database number it would ignore', () => {
+    expect(() => start({}, { valkeyUrl: `${valkeyUrl}/2` })).toThrow(/database number/);
+  });
+
   it('runs once, also when its event is published twice', async () => {
     let runs = 0;
     start({ run: async () => void (runs += 1) });

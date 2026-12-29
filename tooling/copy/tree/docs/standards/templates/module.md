@@ -1,6 +1,6 @@
 # {{TITLE}} ({{ID}})
 
-Created {{DATE}}. Layers: `domain/`, `application/`, `infrastructure/`, `interface/`. Tests are in `tests/`.
+Created {{DATE}}. The code and its tests go in `src/`, beside a `package.json` and a `tsconfig.json`: the skill `ak-backend` has the steps.
 
 ## Purpose
 

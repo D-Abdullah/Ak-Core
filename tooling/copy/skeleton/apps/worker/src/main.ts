@@ -3,24 +3,23 @@
  * health addresses.
  */
 import 'reflect-metadata';
-import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { z } from 'zod';
-import { pingDatabase, PingWorkerModule } from '@app/ping';
+import { pingDatabase } from '@app/ping';
 import {
   commonSettings,
   configureLog,
   createDataSource,
   FrameworkLog,
   JobRunner,
-  JobsModule,
   log,
   openForApplication,
   outboxDatabase,
-  PlatformModule,
   readSettings,
   serveHealth,
+  settingsDatabase,
 } from '@app/platform';
+import { WorkerModule } from './worker.module.js';
 
 const settings = readSettings(
   commonSettings.extend({
@@ -34,23 +33,15 @@ const settings = readSettings(
 );
 configureLog('worker', settings.LOG_LEVEL);
 
-const dataSource = await openForApplication(createDataSource(settings.DATABASE_URL, outboxDatabase, pingDatabase));
+const dataSource = await openForApplication(createDataSource(settings.DATABASE_URL, outboxDatabase, settingsDatabase, pingDatabase));
 
-@Module({
-  imports: [
-    PlatformModule.forRoot(dataSource),
-    JobsModule.forRoot({
-      valkeyUrl: settings.VALKEY_URL,
-      queuePrefix: settings.QUEUE_PREFIX,
-      concurrency: settings.JOB_CONCURRENCY,
-      outboxPollMs: settings.OUTBOX_POLL_MS,
-    }),
-    PingWorkerModule,
-  ],
-})
-class WorkerModule {}
-
-const app = await NestFactory.createApplicationContext(WorkerModule, { logger: new FrameworkLog(), abortOnError: false });
+const worker = WorkerModule.forRoot(dataSource, {
+  valkeyUrl: settings.VALKEY_URL,
+  queuePrefix: settings.QUEUE_PREFIX,
+  concurrency: settings.JOB_CONCURRENCY,
+  outboxPollMs: settings.OUTBOX_POLL_MS,
+});
+const app = await NestFactory.createApplicationContext(worker, { logger: new FrameworkLog(), abortOnError: false });
 app.enableShutdownHooks();
 
 const jobs = app.get(JobRunner);
