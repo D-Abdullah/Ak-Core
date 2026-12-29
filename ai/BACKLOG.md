@@ -76,7 +76,6 @@ in code" means the code was read and still shows it; nothing was run.
 | BL-040 | The Angular and Expo kits were never run on a device or simulator | Run both on a device | A recorded result | 2.0.1 | NOTES; LOG (T3.6, T5.4f) |
 | BL-041 | The email files were never opened in a real mail program; nothing was printed on a real printer | Try both | A recorded result per program | 2.0.1 | LOG (T3.7, bold home page) |
 | BL-042 | No single reader read the whole 2.0.0 candidate (who read what: PD-175) | Read the parts that only a generator wrote, at the next release | The record of the next release names a reader per part | 2.0.1 | NOTES |
-| BL-043 | Ask the owner: the phone test of 2026-12-27 on an iPhone and an Android phone was acceptable, but there are small points that were not described | Ask the owner what the points are and file each one | Each point is a row here, or the owner says there is none | 2.0.1 | PD-182; the owner describes them later: PD-192 |
 | BL-100 | The last look fixes (PD-187) were tried in Chromium only, not in Safari, Firefox or on a phone | Try them in Safari, Firefox and on a phone | A recorded result per browser and for the phone | 2.0.1 | Fixes of PD-187 |
 
 ## F. Project copy: sample application and security
