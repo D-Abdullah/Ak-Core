@@ -1136,6 +1136,9 @@ for (const lang of ['en', 'ar'] as const) for (const [width, height] of [[390, 8
   await p.addStyleTag({ content: 'html { font-size: 200% !important; }' }); await p.evaluate(() => scrollTo(0, 0)); await p.locator('textarea').focus();
   const big = await p.evaluate(() => { const r = document.querySelector('textarea')!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, view: innerHeight, wide: document.documentElement.scrollWidth - innerWidth, form: document.querySelector('.ak-chat__composer')!.getBoundingClientRect().height }; });
   check('BL-007', `${lang}, ${width} × ${height}, 200% text: the focused message box is in sight, the composer leaves half the screen free, and nothing scrolls sideways`, big.top >= 0 && big.bottom <= big.view + 0.5 && big.form <= big.view / 2 && big.wide <= 0, big);
+  // WebKit does not grow the frame around a message box that is stretched in it, and the text ran out of the frame at 200% text
+  const inFrame = await p.evaluate(() => { const a = document.querySelector('textarea')!, r = a.getBoundingClientRect(), f = a.parentElement!.getBoundingClientRect(); return { self: getComputedStyle(a).alignSelf, inside: r.top >= f.top && r.bottom <= f.bottom + 0.5 }; });
+  check('BL-007', `${lang}, ${width} × ${height}, 200% text: the message box is inside its frame and not stretched in it`, inFrame.inside && inFrame.self === 'flex-end', inFrame);
   await p.setViewportSize({ width: 320, height: 256 }); const low = await p.locator('.ak-chat__composer').evaluate((f: Element) => getComputedStyle(f).position);
   check('BL-007', `${lang}: on a screen too low to read beside it, the composer does not stick`, low === 'static', low);
   await p.close(); }
