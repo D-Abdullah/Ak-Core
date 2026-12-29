@@ -392,8 +392,11 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-numstep > button:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { color: var(--color-text-disabled); cursor: not-allowed; background: var(--color-action-disabled-bg); }
 
 /* ── Phone input ── */
-.ak-phone { padding-inline-start: 0; }
-.ak-phone__country { all: unset; display: inline-flex; align-items: center; gap: var(--space-4); align-self: stretch; padding-inline: var(--density-control-padding-inline) var(--space-inset-sm);
+/* The number goes under the country when the row is too narrow for a full one (7.5 body sizes hold ten digits). The country button is pulled
+   over the field's start padding, so a number on its own line keeps that padding and does not touch the edge. */
+.ak-phone { flex-wrap: wrap; }
+.ak-phone > input { flex-basis: calc(var(--font-size-body-md) * 7.5); }
+.ak-phone__country { all: unset; margin-inline-start: calc(var(--density-control-padding-inline) * -1); min-block-size: var(--ak-hit, 0px); display: inline-flex; align-items: center; gap: var(--space-4); align-self: stretch; padding-inline: var(--density-control-padding-inline) var(--space-inset-sm);
   border-inline-end: var(--border-width-hairline) solid var(--color-border-default); color: var(--color-text-primary); font-family: var(--font-text); font-size: var(--ak-field-text, var(--density-text-body)); cursor: pointer; white-space: nowrap; }
 .ak-phone__country:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
 .ak-phone__country:focus-visible { box-shadow: inset 0 0 0 var(--border-width-focus) var(--color-focus-ring); }
@@ -670,8 +673,8 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
 .ak-rangepop { display: flex; gap: var(--space-inline-md); }
 .ak-rangepop > .pv-stack, .ak-rangepop > :last-child { min-inline-size: 0; grid-template-columns: minmax(0, 1fr); } /* the calendar fits its column with text spacing */
 .ak-rangepop > .ak-presets { padding-inline-end: var(--space-inline-md); border-inline-end: var(--border-width-hairline) solid var(--color-border-subtle); }
-.ak-rangefields { display: flex; align-items: center; gap: var(--space-inline-sm); }
-.ak-rangefields > .ak-control { flex: 1; min-inline-size: 0; }
+.ak-rangefields { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-sm); }
+.ak-rangefields > .ak-control { flex: 1 1 calc(var(--font-size-body-md) * 7.5); min-inline-size: 0; } /* in text units: with large text the two dates go under each other and are not cut */
 @media (max-width: 767px) { .ak-calpop { inline-size: auto; } .ak-rangepop { flex-direction: column; } .ak-rangepop > .ak-presets { border-inline-end: 0; padding-inline-end: 0; display: flex; flex-wrap: wrap; } .ak-presets button { inline-size: auto; } }
 
 /* ── Time picker list ── */
@@ -682,6 +685,8 @@ th[aria-sort] .ak-table__sort .ak-icon { color: var(--color-text-primary); }
    takes the middle of the screen (--ak-screen, overlays-menu.css), and beside a control at the lower edge it was a few pixels high. A list keeps its six rows. */
 .ak-listbox[popover], .ak-calpop[popover] { box-sizing: border-box; min-inline-size: 0; max-inline-size: calc(100% - var(--space-16)); max-block-size: calc(var(--size-screen) - var(--space-16)); overflow: auto; overscroll-behavior: contain; }
 .ak-listbox[popover] { max-block-size: min(var(--density-row-height) * 6 + var(--space-8) + var(--border-width-default) * 2, var(--size-screen) - var(--space-16)); }
+/* on a low screen Firefox would leave a focused button mostly outside the box; with a padding the box scrolls until it is in sight */
+@media (max-height: 479px) { .ak-calpop[popover] { scroll-padding-block: 30%; } }
 /* :where() keeps these as weak as one class, so that the flip rules a product gives its own class still win */
 .ak-listbox:where([popover]), .ak-calpop:where([popover]) { position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ak-screen; }
 /* ── Card ── */
@@ -751,6 +756,8 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 /* --ak-screen (overlays-menu.css): when no side of the control has room, the middle of the screen, scrolling inside */
 .ak-popover[popover], .ak-filterpanel[popover] { box-sizing: border-box; max-block-size: calc(var(--size-screen) - var(--space-16)); overflow: auto; overscroll-behavior: contain; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ak-screen; }
 @supports (anchor-name: --a) { .ak-popover[popover] { position-area: block-end span-inline-end; margin-block-start: var(--space-8); } }
+/* on a low screen Firefox would leave a focused button mostly outside the filter panel; with a padding the panel scrolls until it is in sight */
+@media (max-height: 479px) { .ak-filterpanel[popover] { scroll-padding-block: 30%; } }
 /* ── Table as cards: with data-stack, a narrow container shows one card per row and each cell names its column (data-label).
    The markup states the table roles, because a changed display can drop them. ── */
 .ak-table-wrap[data-stack] { container: ak-table / inline-size; }
@@ -1166,7 +1173,8 @@ a.ak-list__text { color: inherit; text-decoration: none; }
 @media print { .ak-chips[data-scroll] { flex-wrap: wrap; overflow: visible; } }
 /* ── Money field (an amount with its currency) ──
    Places the currency beside the amount inside .ak-control. Formatting and limits are behaviour, not styles. */
-.ak-money > input { font-variant-numeric: tabular-nums; }
+.ak-money { flex-wrap: wrap; } /* with large text in a narrow field a currency choice goes on its own line, so the amount is not cut */
+.ak-money > input { font-variant-numeric: tabular-nums; flex-basis: calc(var(--font-size-body-md) * 5.5); }
 /* In a left-to-right language the currency stands before the number, in Arabic after it. */
 .ak-money:dir(ltr) > .ak-money__currency { order: -1; }
 .ak-control.ak-money > .ak-money__select { appearance: auto; flex: none; inline-size: auto; align-self: stretch; min-inline-size: max(var(--size-target-touch), var(--ak-hit, 0px)); border: 0; border-radius: var(--radius-xs); background: none; color: var(--color-text-primary); font-family: var(--font-text); font-size: var(--ak-field-text); }
@@ -1233,7 +1241,7 @@ dialog.ak-consent:not([open]) { display: none; }
 @media (prefers-reduced-motion: no-preference) { .ak-typing > i { animation: ak-pulse var(--duration-loop) var(--easing-standard) infinite alternate; } .ak-typing > i:nth-child(2) { animation-delay: var(--motion-stagger); } .ak-typing > i:nth-child(3) { animation-delay: calc(var(--motion-stagger) * 2); } }
 .ak-chat__composer { display: grid; gap: var(--space-stack-xs); padding: 0 var(--space-inset-md) var(--space-inset-md); }
 .ak-chat__composer > .ak-control { align-items: flex-end; padding-block: var(--space-4); padding-inline-end: var(--space-4); }
-.ak-chat__composer > .ak-control > textarea { box-sizing: border-box; min-block-size: max(calc(var(--space-24) + var(--space-16)), var(--ak-hit, 0px)); padding-block: var(--space-8); resize: none; } /* the message box is a 44 px target in touch contexts */
+.ak-chat__composer > .ak-control > textarea { box-sizing: border-box; min-block-size: max(calc(var(--space-24) + var(--space-16)), var(--ak-hit, 0px)); padding-block: var(--space-8); resize: none; align-self: flex-end; } /* the message box is a 44 px target in touch contexts; not stretched, so in WebKit the frame grows with it */
 .ak-chat__note { color: var(--color-text-muted); margin: 0; }
 .ak-chat__suggest { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); }
 .ak-chat__suggest > button { all: unset; padding: var(--space-4) var(--space-inset-sm); border-radius: var(--radius-pill); border: var(--border-width-hairline) solid var(--color-border-default); color: var(--color-text-primary); cursor: pointer; }
@@ -1731,7 +1739,9 @@ dialog.ak-consent:not([open]) { display: none; }
 /* on a low screen (also 400% zoom) nothing is pinned: the pinned rows would leave no room for what is between them */
 @media (max-height: 479px) {
   .ak-sheet__head, .ak-actionsheet > .ak-actionsheet__group:last-child:not(:first-child) { position: static; }
-  .ak-sheet, .ak-actionsheet { scroll-padding-block: 0; }
+  .ak-sheet { scroll-padding-block: 0; }
+  /* Firefox leaves a control that gets the focus where it is while a small part of it shows; with a padding the box scrolls until the control is in sight */
+  .ak-actionsheet { scroll-padding-block: 30%; }
 }
 /* ── Pull to refresh ── */
 .ak-ptr { display: grid; justify-items: center; gap: var(--space-4); padding-block: var(--space-inset-sm); color: var(--color-text-secondary); }

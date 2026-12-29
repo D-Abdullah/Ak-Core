@@ -1,6 +1,7 @@
 /* ── Money field (an amount with its currency) ──
    Places the currency beside the amount inside .ak-control. Formatting and limits are behaviour, not styles. */
-.ak-money > input { font-variant-numeric: tabular-nums; }
+.ak-money { flex-wrap: wrap; } /* with large text in a narrow field a currency choice goes on its own line, so the amount is not cut */
+.ak-money > input { font-variant-numeric: tabular-nums; flex-basis: calc(var(--font-size-body-md) * 5.5); }
 /* In a left-to-right language the currency stands before the number, in Arabic after it. */
 .ak-money:dir(ltr) > .ak-money__currency { order: -1; }
 .ak-control.ak-money > .ak-money__select { appearance: auto; flex: none; inline-size: auto; align-self: stretch; min-inline-size: max(var(--size-target-touch), var(--ak-hit, 0px)); border: 0; border-radius: var(--radius-xs); background: none; color: var(--color-text-primary); font-family: var(--font-text); font-size: var(--ak-field-text); }
