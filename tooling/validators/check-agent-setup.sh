@@ -374,9 +374,9 @@ for hk in 'PostToolUse Bash on-commit.mjs' 'SessionEnd - on-session-end.mjs'; do
     || g6+=("FAIL daily-report hook $sc not registered exactly once under hooks.$ev")
 done
 # SEC-01: code the hooks run (guard, daily-report skill) and the settings themselves are protected from agent edits.
-for rule in 'Edit(~/.claude/hooks/**)' 'Write(~/.claude/hooks/**)' 'Edit(~/.claude/skills/**)' 'Write(~/.claude/skills/**)' \
-            'Edit(~/.claude/settings*.json)' 'Write(~/.claude/settings*.json)' \
-            'Read(~/backups/ak-setup/**)' 'Edit(~/backups/ak-setup/**)' 'Write(~/backups/ak-setup/**)'; do
+# Edit(...) covers every tool that writes a file; a Write(...) rule never matches, so none is asked for.
+for rule in 'Edit(~/.claude/hooks/**)' 'Edit(~/.claude/skills/**)' 'Edit(~/.claude/settings*.json)' \
+            'Read(~/backups/ak-setup/**)' 'Edit(~/backups/ak-setup/**)'; do
   jq -e --arg r "$rule" '(.permissions.deny // []) | index($r) != null' "$CL/settings.json" >/dev/null 2>&1 \
     || g6+=("FAIL self-protection deny rule missing in user settings: $rule")
 done
@@ -574,16 +574,14 @@ jq -e '(.max_budget_usd | type == "number" and . > 0) and (.max_turns | type == 
   || d10+=("tooling/agents/unattended.config.json: budget, turns or version pin not set")
 if insp "$PROJ/.claude/settings.json"; then
   # Both exact rules, each on its own (Codex F-05, review F8); either spelling, relative or root-anchored, is accepted.
-  for t10 in Edit Write; do
-    jq -e --arg t "$t10" '(.permissions.deny // []) as $d | ($d | index("\($t)(.github/workflows/**)")) != null or ($d | index("\($t)(/.github/workflows/**)")) != null' \
-      "$PROJ/.claude/settings.json" >/dev/null 2>&1 || p10+=("project settings do not deny $t10(.github/workflows/**) (owner patch)")
-  done
+  jq -e '(.permissions.deny // []) as $d | ($d | index("Edit(.github/workflows/**)")) != null or ($d | index("Edit(/.github/workflows/**)")) != null' \
+    "$PROJ/.claude/settings.json" >/dev/null 2>&1 || p10+=("project settings do not deny Edit(.github/workflows/**) (owner patch)")
 fi
 grep -qxF '^\.github/workflows/' "$PROJ/.claude/hooks/protected-paths.conf" 2>/dev/null \
   || p10+=("guard-paths does not protect .github/workflows/ (owner patch)")
 if (( ${#d10[@]} )); then r AC-10 FAIL "${d10[*]}"
 elif (( ${#p10[@]} )); then r AC-10 PENDING "launcher, hook and budget present; no auto/bypass/dontAsk default; open: ${p10[*]}"
-else r AC-10 MANUAL "launcher, guard, approver and budget present; no auto/bypass/dontAsk default; agent Edit/Write of workflows denied. Unattended runs are local only (CR-SD-09 4.2a): no push or PR; the launcher compares origin refs after each invocation. Live: tooling/agents/run-unattended.sh --dry-run, then one headless run that calls tooling/agents/run-codex-review.sh on a fixture and stores a schema-valid review"; fi
+else r AC-10 MANUAL "launcher, guard, approver and budget present; no auto/bypass/dontAsk default; agent edits of workflows denied. Unattended runs are local only (CR-SD-09 4.2a): no push or PR; the launcher compares origin refs after each invocation. Live: tooling/agents/run-unattended.sh --dry-run, then one headless run that calls tooling/agents/run-codex-review.sh on a fixture and stores a schema-valid review"; fi
 
 # AC-09 — Desktop parity: needs a Desktop Code tab session.
 r AC-09 MANUAL "from a Desktop Code tab in AK-Core run this script (or the AC-02..AC-04 probes) and compare with this file"

@@ -14,7 +14,7 @@
 #   - Claude Code version equals the pin in tooling/agents/unattended.config.json (the probe must succeed);
 #   - a fresh validator run exits 0 with "fails=0", AC-05 hardened, AC-10 MANUAL, and no PENDING line other than AC-07
 #     (AC-07 PENDING is accepted only with the stored adapter selftest summary showing 5/5 over unchanged adapters);
-#   - .claude/settings.json denies exactly Edit(.github/workflows/**) and Write(.github/workflows/**);
+#   - .claude/settings.json denies exactly Edit(.github/workflows/**), which covers every tool that writes a file;
 #   - no allow rule in any settings scope pre-approves every Bash command or the agent adapters.
 # The run: up to max_runs invocations of
 #   claude -p --permission-mode auto --permission-prompts none --output-format json --max-turns <left> --max-budget-usd <left>
@@ -123,8 +123,8 @@ on_branch() { [[ "$(git symbolic-ref --quiet --short HEAD 2>/dev/null)" == "$BR"
 CV="$(timeout 20 claude --version </dev/null 2>/dev/null)" || refuse "claude --version failed"
 CV="$(printf '%s\n' "$CV" | head -1 | awk '{print $1}')"
 [[ "$CV" == "$PIN" ]] || refuse "claude version '$CV' differs from the pin '$PIN' (update the pin only after review)"
-jq -e '(.permissions.deny // []) as $d | ($d | index("Edit(.github/workflows/**)")) != null and ($d | index("Write(.github/workflows/**)")) != null' \
-  .claude/settings.json >/dev/null 2>&1 || refuse ".claude/settings.json does not deny Edit(.github/workflows/**) and Write(.github/workflows/**)"
+jq -e '(.permissions.deny // []) | index("Edit(.github/workflows/**)") != null' \
+  .claude/settings.json >/dev/null 2>&1 || refuse ".claude/settings.json does not deny Edit(.github/workflows/**)"
 allow_hits="$(for f in "$HOME/.claude/settings.json" .claude/settings.json .claude/settings.local.json; do
   [[ -f "$f" ]] && jq -r '.permissions.allow[]? | select(test("^Bash(\\(\\*?\\))?$|^Bash\\((\\*|tooling/agents/)"))' "$f" 2>/dev/null; done)"
 # Push, gh, remote and network commands are blocked by the PreToolUse guard whatever the allow rules say (read-only
