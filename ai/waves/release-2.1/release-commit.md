@@ -86,11 +86,11 @@ After the last change below `DS/`: `tooling/validators/ds-checksums.sh`, after `
 
 | Old | New |
 |---|---|
-| `The design system AK Default, version 2.0.0 ([releases](…))` | `The design system AK Default, version 2.0.1 ([releases](…))` |
+| `The design system AK Default, version 2.0.0 (` then the link to the releases | `The design system AK Default, version 2.0.1 (` then the same link |
 | ``download `ak-default-2.0.0.tar.gz` and `SHA256SUMS` `` | ``download `ak-default-2.0.1.tar.gz` and `SHA256SUMS` `` |
 | `tar -xzf ak-default-2.0.0.tar.gz` | `tar -xzf ak-default-2.0.1.tar.gz` |
 | `cd ak-default-2.0.0` | `cd ak-default-2.0.1` |
-| `Version 2.0.0 passed its automatic checks and was tried on an iPhone and an Android phone, acceptable on both. That phone test was before the last look fixes, which were tried in Chromium only. No screen reader was used, neither in the checks nor on the phones. What else was not tried is in the [release notes](ai/waves/release-2.0/release-notes.md).` | `Version 2.0.1 passed its automatic checks. The owner looked at its pages on a phone on 2026-12-29 and had nothing to fix; the phone and the browser were not named, and the last small changes came after that look. The release before it, 2.0.0, was tried on an iPhone and an Android phone, acceptable on both. No screen reader was used. What else was not tried is in the [release notes](ai/waves/release-2.1/notes-ak-default.md).` |
+| `Version 2.0.0 passed its automatic checks and was tried on an iPhone and an Android phone, acceptable on both. That phone test was before the last look fixes, which were tried in Chromium only. No screen reader was used, neither in the checks nor on the phones. What else was not tried is in the release notes.`, whose link goes to `ai/waves/release-2.0/release-notes.md` | `Version 2.0.1 passed its automatic checks. The owner looked at its pages on a phone on 2026-12-29 and had nothing to fix; the phone and the browser were not named, and the last small changes came after that look. The release before it, 2.0.0, was tried on an iPhone and an Android phone, acceptable on both. No screen reader was used. What else was not tried is in the release notes.`, with the link going to `ai/waves/release-2.1/notes-ak-default.md` |
 
 The first sentence of the new text is true only when the gate of the release commit has passed; it does not leave the branch before that.
 
@@ -101,7 +101,7 @@ The first sentence of the new text is true only when the gate of the release com
 | `> **Last updated:**` | `2026-12-29` | the day of the release commit |
 | `Goal now` | `AK-Core 2.1.0 with the design system patch 2.0.1: …` | `The release of AK-Core 2.1.0 with the design system patch 2.0.1, approved {date}: …` |
 | `Released` | ``AK Default 2.0.0, … tag `ak-default-v2.0.0`) `` | the same, then `. AK-Core 2.1.0 and AK Default 2.0.1: approved by the owner {date} (PD-{core}, PD-{ds}), not published yet` |
-| `What works today` | `What 2.1.0 changes: [CHANGELOG.md](CHANGELOG.md), "Unreleased". 2.1.0 and 2.0.1 are not released` | `What 2.1.0 changes: [CHANGELOG.md](CHANGELOG.md), "2.1.0". 2.1.0 and 2.0.1 are approved, not published yet` |
+| `What works today` | `"Unreleased". 2.1.0 and 2.0.1 are not released`, after the link to `CHANGELOG.md` | `"2.1.0". 2.1.0 and 2.0.1 are approved, not published yet`, after the same link |
 | `Where the work is`, last sentence | `Now: the last tasks of 2.1.0 (…)` | `Now: the release of 2.1.0 (…)` |
 | `Done for 2.1.0:` | `… (phone and browser not named; the last small changes came after that look). …` | add `You approved both releases on {date}.` before `Left, when the agents ask` |
 
