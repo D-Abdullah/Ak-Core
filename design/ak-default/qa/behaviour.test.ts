@@ -1956,7 +1956,11 @@ for (const lang of ['ar', 'en']) for (const [platform, density] of [['', 'defaul
 //    The class of a hint also dims the lead, the kicker or a note of a page (.body-lg, .overline, or no type class outside a field): those are not hints of a field
 { const cards = readdirSync(join(DS, 'components')).filter((c) => { try { return /ak-field__(label|hint|error)/.test(read(`components/${c}/preview.html`)); } catch { return false; } }).sort();
   const SEL = '.ak-field__label, .ak-field__error, .ak-field__counter, .ak-field__hint:is(.caption, .body-sm, .body-md), :is(.ak-field, .ak-fieldset) .ak-field__hint:not(.body-lg, .overline), legend:not(.ak-sr-only)';
-  check('BL-103', `cards with a field: ${cards.length}`, cards.length >= 10, cards);
+  // The field texts that each card shows, [Arabic, English], written here and not read from the page under test. A new card with a field gets its line.
+  // TextField has four fields more in English (its four modes). 0: the card carries a class of a field but shows no field text here
+  const WANT: Record<string, [number, number]> = { BottomSheet: [1, 1], Button: [1, 1], Checkbox: [2, 2], ChoiceCard: [4, 4], ChoiceChips: [4, 4], Combobox: [3, 3], ContactForm: [10, 10], DataGridAdvanced: [1, 1], DatePicker: [3, 3], DateRangePicker: [2, 2], DescriptionList: [0, 0], Dialog: [4, 4], Drawer: [1, 1], Faq: [1, 1], FileUpload: [1, 1], Filters: [4, 4], FormField: [8, 8], MapCard: [0, 0], MoneyField: [7, 7], MultiSelect: [1, 1], NewsletterSignup: [2, 2], NumberStepper: [4, 4], OtpInput: [3, 3], Password: [3, 3], PhoneInput: [4, 4], Popover: [1, 1], PullToRefresh: [1, 1], Radio: [3, 3], Rating: [2, 2], SearchField: [2, 2], Select: [6, 6], Slider: [2, 2], Spinner: [1, 1], Stepper: [1, 1], Tabs: [1, 1], TemplateAbout: [4, 4], TemplateAdminDetail: [0, 0], TemplateArticle: [3, 3], TemplateBlog: [9, 9], TemplateCart: [14, 14], TemplateCheckout: [6, 6], TemplateChooseTime: [5, 5], TemplateConfirmation: [2, 2], TemplateContact: [7, 7], TemplateDetail: [1, 1], TemplateFlow: [2, 2], TemplateFlowStates: [1, 1], TemplateInvoice: [2, 2], TemplateLegal: [1, 1], TemplateNotFound: [2, 2], TemplateOnboarding: [2, 2], TemplatePricing: [4, 4], TemplateProduct: [6, 6], TemplateProfile: [0, 0], TemplateReview: [3, 3], TemplateSearch: [5, 5], TemplateServerError: [1, 1], TemplateSessionExpired: [2, 2], TemplateSettings: [4, 4], TemplateSignIn: [2, 2], TemplateStates: [0, 0], TextField: [10, 14], Textarea: [6, 6], TimePicker: [2, 2] };
+  const unlisted = cards.filter((c) => !WANT[c]), gone = Object.keys(WANT).filter((c) => !cards.includes(c));
+  check('BL-103', `the cards with a field are those of the table: ${cards.length}`, !unlisted.length && !gone.length, { unlisted, gone });
   for (const card of cards) { const p = await cardPage(card, 320, 800);
     await p.addStyleTag({ content: 'body, .pv-panel { margin: 0 !important; padding: 0 !important; border: 0 !important; } .pv-dirs { grid-template-columns: minmax(0, 1fr) !important; }' });
     for (const lang of ['ar', 'en']) {
@@ -1964,9 +1968,11 @@ for (const lang of ['ar', 'en']) for (const [platform, density] of [['', 'defaul
         const all = [...document.querySelectorAll<HTMLElement>(sel)].filter((e) => e.closest('[lang]')!.getAttribute('lang') === lang && !e.closest('.ak-sr-only') && e.checkVisibility({ visibilityProperty: true }));
         document.documentElement.style.fontSize = ''; const before = all.map((e) => parseFloat(getComputedStyle(e).fontSize));
         document.documentElement.style.fontSize = '200%';
-        const small: string[] = [], lost: string[] = [];
+        const small: string[] = [], lost: string[] = [], boxless: string[] = [];
         all.forEach((e, i) => {
           const name = `${e.className || e.tagName} "${e.textContent!.trim().slice(0, 30)}"`;
+          const box = e.getBoundingClientRect();
+          if (!e.checkVisibility({ visibilityProperty: true }) || box.width < 1 || box.height < 1) boxless.push(name);
           const now = parseFloat(getComputedStyle(e).fontSize);
           if (Math.abs(now - 2 * before[i]) > 0.01) small.push(`${name}: ${before[i]} to ${now}`);
           e.scrollIntoView({ block: 'center', inline: 'nearest' });
@@ -1975,14 +1981,18 @@ for (const lang of ['ar', 'en']) for (const [platform, density] of [['', 'defaul
             const range = document.createRange(); range.selectNodeContents(t);
             for (const r of range.getClientRects()) { if (r.width < 1) continue;
               let out = r.left < -0.5 || r.right > innerWidth + 0.5;
-              for (let a: HTMLElement | null = t.parentElement; a && a !== document.body; a = a.parentElement) { const c = getComputedStyle(a); if (!/hidden|clip/.test(c.overflowX)) continue; const k = a.getBoundingClientRect(); if (r.left < k.left - 0.5 || r.right > k.right + 0.5) out = true; }
+              for (let a: HTMLElement | null = t.parentElement; a && a !== document.body; a = a.parentElement) { const c = getComputedStyle(a), k = a.getBoundingClientRect();
+                if (/hidden|clip/.test(c.overflowX) && (r.left < k.left - 0.5 || r.right > k.right + 0.5)) out = true;
+                if (/hidden|clip/.test(c.overflowY) && (r.top < k.top - 0.5 || r.bottom > k.bottom + 0.5)) out = true; }
               const over = [0.1, 0.5, 0.9].map((f) => document.elementFromPoint(r.left + r.width * f, r.top + r.height / 2)).find((h) => h && !e.contains(h) && !h.contains(e));
-              const inDialog = !!e.closest('[role="dialog"], dialog');
-              if (out || (over && !inDialog)) lost.push(`${name}: ${out ? 'cut' : `under ${over!.tagName}.${over!.className}`}`); } }
+              if (out || over) lost.push(`${name}: ${out ? 'cut' : `under ${over!.tagName}.${over!.className}`}`); } }
         });
         document.documentElement.style.fontSize = '';
-        return { count: all.length, small, lost: [...new Set(lost)] };
+        return { count: all.length, small, boxless, lost: [...new Set(lost)] };
       }, [SEL, lang]);
+      const want = WANT[card]?.[lang === 'ar' ? 0 : 1];
+      check('BL-103', `${card}, ${lang}, 320 px: it shows its ${want} field texts`, got.count === want, { shows: got.count, want });
+      check('BL-103', `${card}, ${lang}, 320 px with 200% text: each of them still has a box`, !got.boxless.length, { wrong: got.boxless.length, first: got.boxless.slice(0, 4) });
       check('BL-103', `${card}, ${lang}, 320 px: the ${got.count} texts of its fields are twice as large at 200% text`, !got.small.length, { wrong: got.small.length, first: got.small.slice(0, 4) });
       check('BL-103', `${card}, ${lang}, 320 px with 200% text: no text of a field is cut or covered`, !got.lost.length, { wrong: got.lost.length, first: got.lost.slice(0, 4) });
     }

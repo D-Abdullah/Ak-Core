@@ -24,8 +24,11 @@ import { gateCases } from './gate-cases.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 // BL-033: an option that this file does not know ends the run
-{ const known = ['--old', '--case', '--jobs'], args = process.argv.slice(2);
-  for (let i = 0; i < args.length; i += 2) if (!known.includes(args[i]) || args[i + 1] === undefined || args[i + 1].startsWith('--')) { console.error(`negative.test.ts: ${known.includes(args[i]) ? `${args[i]} needs a value` : `unknown option: ${args[i]}`} (known: ${known.join(', ')})`); process.exit(2); } }
+{ const known = ['--old', '--case', '--jobs'], args = process.argv.slice(2), bare: string[] = [];
+  const stop = (what: string) => { console.error(`negative.test.ts: ${what} (known: ${known.join(', ')})`); process.exit(2); };
+  // an unknown word is named first, also when it stands where an option misses its value
+  for (let i = 0; i < args.length; i++) { if (!known.includes(args[i])) stop(`unknown option: ${args[i]}`); else if (args[i + 1] !== undefined && !args[i + 1].startsWith('--')) i++; else bare.push(args[i]); }
+  if (bare.length) stop(`${bare[0]} needs a value`); }
 const opt = (k: string) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? undefined : process.argv[i + 1]; };
 const OLD = opt('old'), WANTED = opt('case')?.split(','), JOBS = Number(opt('jobs') ?? Math.max(1, Math.min(12, availableParallelism() - 4)));
 if (!Number.isInteger(JOBS) || JOBS < 1) { console.error('negative.test.ts: --jobs needs a whole number above 0'); process.exit(2); }
@@ -637,6 +640,8 @@ const REVIEW: (Case | Check | Build)[] = [
   { id: 'BL-033c', what: 'an option written with =', args: `${D} --jobs=2`, setup: card(FINE), expect: { stop: /unknown option: --jobs=2 / } },
   // --case nosuch stands behind it, so that a file that accepts the unknown option still ends at once
   { id: 'BL-033d', what: 'an option that negative.test.ts does not know', check: async () => { const r = await node(['negative.test.ts', '--cases', 'x', '--case', 'nosuch'], HERE); return r.status === 2 && /unknown option: --cases /.test(r.stderr) ? '' : `exit ${r.status}, ${r.stderr.slice(0, 200)}`; } },
+  { id: 'BL-033e', what: 'an unknown option right after an option of negative.test.ts that lacks its value', check: async () => { const r = await node(['negative.test.ts', '--case', '--cases', 'x'], HERE); return r.status === 2 && /unknown option: --cases /.test(r.stderr) ? '' : `exit ${r.status}, ${r.stderr.slice(0, 200)}`; } },
+  { id: 'BL-033f', what: 'an unknown option right after an option of run.ts that lacks its value', args: '--only --visuals', setup: card(FINE), expect: { stop: /unknown option: --visuals / } },
 ];
 const GATE = gateCases({ files: FILES, root: ROOT, here: HERE, node, card, rule });
 const LIST: (Case | Check | Build)[] = [...CASES, ...GATE.cases, ...PARTS, ...CHECKS, ...BUILDS, ...REVIEW, OWN, CUT, ...GATE.checks];
