@@ -92,7 +92,7 @@ ECharts ships its licence and notice files: see [the chart guide](design/ak-defa
 
 | Direct packages | Licence |
 |---|---|
-| Angular, NestJS, TypeORM, Zod, BullMQ, Express, `pg`, Pino, Nx, ESLint, `typescript-eslint`, Vitest | MIT |
+| Angular, NestJS, TypeORM, Zod, BullMQ, `ioredis` 5.11.1 (its licence checked on 2026-12-29), Express, `pg`, Pino, Nx, ESLint, `typescript-eslint`, Vitest | MIT |
 | TypeScript, RxJS, `reflect-metadata`, Playwright | Apache-2.0 |
 | `tslib` | 0BSD |
 
