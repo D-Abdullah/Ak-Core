@@ -1,6 +1,9 @@
 // The page in a real browser, against the running stack. The first test goes all the way to the worker. The
 // others answer the API from the test itself, to make outages and slow answers that cannot be asked for.
 // It does not look at layout or colours beyond what a test names. Run: bash scripts/app/flow-test.sh
+// Angular compares the server's page with the browser's page only in a build without optimization, and tells a
+// mismatch (NG05xx) in the console only. To look for one, set "optimization": false in apps/web/angular.json and
+// run this again, which builds again; an optimized build stays quiet.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import process from 'node:process';
@@ -19,15 +22,19 @@ before(async () => {
 after(() => browser?.close());
 
 /** A visit of its own. `prepare` runs before the page is loaded; script errors are collected in `errors`. */
-async function visit(t, prepare, options) {
+async function visit(t, prepare, options, load) {
   const context = await browser.newContext(options);
   t.after(() => context.close());
   const page = await context.newPage();
   page.setDefaultTimeout(10_000);
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  // Angular catches its own errors, so a mismatch never reaches pageerror.
+  page.on('console', (line) => {
+    if (/\bNG0?5\d\d\b/.test(line.text())) errors.push(line.text());
+  });
   await prepare?.(page);
-  await page.goto(BASE);
+  await page.goto(BASE, load);
   return { page, errors };
 }
 
@@ -158,6 +165,46 @@ test('a refused name is tied to its field', async (t) => {
   assert.match(await description.textContent(), /[0-9a-f]{32}/);
   await page.locator('#label:focus').waitFor();
   assert.equal(await page.locator('[role=alert]').count(), 0);
+});
+
+test('a refused name is also said when the focus is already in its field', async (t) => {
+  const { page } = await visit(t);
+  const said = page.locator('form [role=status]');
+  // Before Angular runs, Enter would send the form the browser's own way.
+  await page.locator('section .ak-list, section .ak-empty').waitFor();
+  // From the button the focus moves to the field, which reads its message itself.
+  await submit(page);
+  await page.locator('#label[aria-invalid=true]:focus').waitFor();
+  assert.equal(await said.textContent({ timeout: 1000 }), '');
+  await page.keyboard.press('Enter');
+  await said.filter({ hasText: /\S/ }).waitFor();
+});
+
+test('text typed before the page has started is kept', async (t) => {
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  const scripts = (page) =>
+    page.route('**/*.js', async (route) => {
+      await held;
+      await route.continue();
+    });
+  const { page } = await visit(t, scripts, undefined, { waitUntil: 'commit' });
+  await page.fill('#label', 'typed early');
+  release();
+  // The list, or the note that it is empty, stands there only once Angular runs.
+  await page.locator('section .ak-list, section .ak-empty').waitFor();
+  assert.equal(await page.inputValue('#label'), 'typed early');
+});
+
+test('the page describes itself in both languages, also before it has started', async (t) => {
+  const { page } = await visit(t);
+  const served = await (await page.request.get(BASE)).text();
+  assert.match(served, /<meta name="description" content="تطبيق بداية/);
+  await page.click('label[lang=en]');
+  await page.getByRole('heading', { name: 'Connection check' }).waitFor();
+  const description = page.locator('head meta[name=description]');
+  assert.equal(await description.count(), 1);
+  assert.match(await description.getAttribute('content'), /^A starter application/);
 });
 
 test('a browser that refuses storage still gets the list and the language switch', async (t) => {

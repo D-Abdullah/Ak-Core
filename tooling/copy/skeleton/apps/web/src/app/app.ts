@@ -4,6 +4,7 @@
  */
 import { DOCUMENT } from '@angular/common';
 import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
+import { Meta } from '@angular/platform-browser';
 import type { Ping } from '@app/contracts-ping';
 import { PING_LABEL_MAX } from '@app/contracts-ping';
 import { ApiError, createPing, listPings, onCall } from './api';
@@ -27,6 +28,7 @@ export class App {
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly recorder = inject(Recorder);
+  private readonly meta = inject(Meta);
   private readonly labelField = viewChild.required<ElementRef<HTMLInputElement>>('labelField');
   private timer?: ReturnType<typeof setTimeout>;
   /** Number of the newest read of the list. An answer to an older one is thrown away. */
@@ -38,10 +40,13 @@ export class App {
   readonly languageNames = LANGUAGE_NAMES;
   readonly language = signal<Language>('ar');
   readonly texts = computed(() => TEXTS[this.language()]);
-  readonly draft = signal('');
+  /** Starts with what was typed into the server's page before Angular ran: the first binding would empty the field. */
+  readonly draft = signal(this.document.querySelector<HTMLInputElement>('#label')?.value ?? '');
   readonly sending = signal(false);
   /** Undefined until the first answer. */
   readonly pings = signal<Ping[] | undefined>(undefined);
+  /** The focus was in the field when the name was refused: nothing moves, so a live region has to say it. */
+  readonly sayRefusal = signal(false);
   /** Why the last send was refused or failed. */
   private readonly sendError = signal<ApiError | undefined>(undefined);
   /** Why the list cannot be read. */
@@ -61,6 +66,7 @@ export class App {
       this.document.documentElement.lang = language;
       this.document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
       this.document.title = TEXTS[language].appName;
+      this.meta.updateTag({ name: 'description', content: TEXTS[language].description });
     });
     // Browser only: the build renders the page without data and without storage.
     afterNextRender(() => {
@@ -82,6 +88,7 @@ export class App {
     if (this.sending()) return;
     this.sending.set(true);
     this.sendError.set(undefined);
+    this.sayRefusal.set(false);
     const sent = this.draft();
     try {
       await createPing(sent);
@@ -91,8 +98,12 @@ export class App {
     } catch (error) {
       this.sendError.set(apiError(error));
       this.recorder.report({ code: 'CLIENT_FORM_FAILED', component: 'TextField', traceId: this.sendError()?.traceId }, true);
-      // Back to the field, once it carries its message, so that both are read out together.
-      if (this.refusedName()) afterNextRender(() => this.labelField().nativeElement.focus(), { injector: this.injector });
+      if (this.refusedName()) {
+        const field = this.labelField().nativeElement;
+        const inField = this.document.activeElement === field;
+        // After a render, when the field carries its message: back to it, so that both are read out together.
+        afterNextRender(() => (inField ? this.sayRefusal.set(true) : field.focus()), { injector: this.injector });
+      }
     } finally {
       this.sending.set(false);
     }
