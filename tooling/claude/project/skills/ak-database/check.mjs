@@ -2,6 +2,7 @@
 // where this repository keeps that part of a copy, the versions and limits it states must be those of the skeleton, and
 // the sentences that keep data safe must stay. It does not run the SQL: that needs a database.
 // Usage: node tooling/claude/project/skills/ak-database/check.mjs
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { MAY_BE_MISSING, run } from '../ak/check.mjs';
 
@@ -28,15 +29,50 @@ const MUST_SAY = {
   'SKILL.md': ['Always stop for the owner', 'binds new and changed rows at once', 'as the application, not as `app`', 'Never take over what TypeORM would generate', 'to be confirmed by a professional', 'read, never worked around', 'stops every insert', 'ON CONFLICT (tenant_id, old_id) DO NOTHING'],
   'references/change-in-steps.md': ['Two releases', 'Never answer the message with `row_security = on`', 'schema-first.sh && docker compose up', 'The way back', 'Nothing here is done on a hosted database before the owner has said yes', 'ALTER COLUMN label DROP NOT NULL', 'One transaction, never single statements', 'ALTER TABLE orders FORCE ROW LEVEL SECURITY;\nALTER TABLE lines FORCE ROW LEVEL SECURITY;\nCOMMIT;'],
   'references/slow-query.md': ['LEAKPROOF', 'Never fill or measure on real data', 'BYPASSRLS', '< .scratch/plan.sql', "sh -ec 'pg_dump"],
-  'references/deletion.md': ['always stops for the owner', 'to be confirmed by a professional', 'A restore brings the deleted people back', "every((key) => key === 'tenantId')", 'Backups keep everything', 'Never use the code of a rule for a list', '{ ...due(before), id: In(approved.slice(', 'not `@DeleteDateColumn`', 'AK-Core ships no tried function for this.', 'only what was really deleted, tenant by tenant', 'It deletes by tenant and recorded ID alone', 'It compares the number of deleted rows with the number of recorded IDs', 'Then check that none is left', 'The yes of the owner for it is part of the yes for the restore', 'with `SET LOCAL row_security = off` as in part 5, step 2', 'a restore is not finished while recorded people are back', 'SET LOCAL row_security = off;'],
+  'references/deletion.md': ['always stops for the owner', 'to be confirmed by a professional', 'A restore brings the deleted people back', "every((key) => key === 'tenantId')", 'Backups keep everything', 'Never use the code of a rule for a list', '{ ...due(before), id: In(approved.slice(', 'not `@DeleteDateColumn`', 'No address and no job calls it', 'Keep the one transaction', '**Not tried:** several tables with foreign keys', 'SET LOCAL row_security = off;', 'Those rows stayed, and the list without them is what was really deleted.', 'never the start of the run', '**A row that is brought back later under its old ID is struck from its record at once,**', 'after `restore.sh` and before `switch.sh`', 'They stay stopped until the last look below has found nothing', 'every record whose time is after the time of the dump, and none that is older', 'the oldest first', 'Never take the first list of a deletion', 'looks as the table owner, over all tenants', 'The yes of the owner is part of the yes for the restore', `FROM pg_stat_activity WHERE datname = 'app_recovery_1'`, '--owner-said-yes $(cat "$record")', 'once more for each record, so for each tenant. Each has to say `still there 0` and end with 0. Only then `switch.sh`.', 'a restore is not finished while recorded people are back:** nobody works with the result, and the owner hears it.', '**The last look decides, not the number of deleted rows:**', 'If you cannot show which, **stop and ask the owner** before the switch', 'The record names the wrong tenant (then `deleted 0`: the wall hides the rows), or something kept them. **Stop and ask the owner**', 'the rows are gone but the look does not count', 'a second run ended with `deleted 0` and without one', 'A run that was killed in its last step deleted nothing, and the next one deleted all.', 'A record is missing or has no time: stop and ask the owner.', '| `found 0`, `still there 0` | Right for a second run, also when the answer of the first was lost,', 'Copy the time from the folder name of the backup', 'Never paste such an error into a ticket or a chat', 'Do not switch and do not take `row_security=off` out'],
   'audit.sql': ['BEGIN TRANSACTION READ ONLY;', 'proleakproof', '[0:i.indnkeyatts - 1]', 'unnest(l.conkey, l.confkey)', 'pg_stat_progress_create_index'],
   'plan.sql': ['BEGIN TRANSACTION READ ONLY;', 'SET LOCAL ROLE', 'ROLLBACK;'],
   'fill.sql': ['SET row_security = off;', 'AND id > done', 'id = ANY (step) AND label_key IS NULL;', "SELECT :'tenant'::uuid", 'all_rows = 0 THEN', 'RAISE EXCEPTION'],
   'schema-first.sh': ['set -euo pipefail', 'docker compose port web 8080', '^127\\.0\\.0\\.1:', '--no-deps migrate ||', '= 201 ]', 'exit 1'],
 };
 
-function problems(texts) {
+/**
+ * Code of deletion.md that ran on a real PostgreSQL, as a whole: what stands in the block, and its SHA-256. After a change
+ * run it again as part 6 of the page says (restore, records, wrong tenant, second run, foreign session, also with
+ * a login that is no superuser), then write the new value.
+ */
+const TRIED = {
+  'the function deleteAgainAfterRestore': ['async deleteAgainAfterRestore(', '2c762dec550e7b6a956de207259aed0f58cff4c932f7aa2dbc384466cc92bd63'],
+  'the way in, ping.again.ts': ['export function deletePingsAgain(', 'db410774c9d280542da853e9ab3e4ee1bd1dc134f2bf3efa27cda132b584ce33'],
+  'the command delete-again.ts': ['class Stop extends Error', '6fdfebe93cf3e2b0cf48f59f7a575f501745cda37e64c38fb8426958d7925626'],
+  'the test ping.again.test.ts': ["from 'vitest'", 'fdf5badf628243633694fd48297c42d1d13f3e1673a281349f0b96f4e3ec47f8'],
+};
+const blocksOf = (page) => [...page.matchAll(/```ts\n([\s\S]*?)```/g)].map((found) => found[1]);
+
+/** The tried blocks that are not the same any more, each with what to do. */
+function changedBlocks(page) {
   const found = [];
+  for (const [name, [word, tried]] of Object.entries(TRIED)) {
+    const blocks = blocksOf(page).filter((block) => block.includes(word));
+    if (blocks.length !== 1) {
+      found.push(`references/deletion.md: ${blocks.length} code blocks hold "${word}", and exactly one has to be ${name}`);
+      continue;
+    }
+    const now = createHash('sha256').update(blocks[0]).digest('hex');
+    if (now !== tried) found.push(`references/deletion.md: the code block of ${name} has changed since it was tried. Try it again on a stack, as part 6 of the page says; only then enter its new value under TRIED in check.mjs: ${now}`);
+  }
+  return found;
+}
+
+/** The two commands that a person copies: the first only looks, the second has the yes of the owner. */
+function examples(page) {
+  const commands = [...page.matchAll(/```bash\n([\s\S]*?)```/g)].flatMap((block) => block[1].split('\n')).filter((line) => line.includes('delete-again.js'));
+  const yes = commands.map((line) => line.includes('--owner-said-yes'));
+  return yes.join() === 'false,true' ? [] : ['references/deletion.md: of the two example commands the first has to be the look, without --owner-said-yes, and the second the deletion, with it'];
+}
+
+function problems(texts) {
+  const found = [...changedBlocks(texts['references/deletion.md']), ...examples(texts['references/deletion.md'])];
   for (const [file, words] of Object.entries(MUST_SAY)) for (const word of words) if (!texts[file].includes(word)) found.push(`${file} no longer says: ${word}`);
   // No block that a person copies deletes data or a database, or takes the wall away.
   for (const [file, text] of Object.entries(texts)) {
@@ -104,13 +140,37 @@ const broken = {
   'a script that does not compare the database': change('schema-first.sh', '\nrequire_same_settings\n', '\n'),
   'a script that compares after the first run': change('schema-first.sh', '\nrequire_same_settings\n', '\ndocker compose run --rm --no-deps migrate\nrequire_same_settings\n'),
   'a hosted database without the owner': change('references/change-in-steps.md', 'Nothing here is done on a hosted database before the owner has said yes.', ''),
-  'a restore that asks what is due': change('references/deletion.md', 'It deletes by tenant and recorded ID alone', 'It deletes what is still due'),
   'a restore that is finished with deleted people in it': change('references/deletion.md', 'a restore is not finished while recorded people are back', 'a restore is finished'),
-  'a missing function that nobody hears of': change('references/deletion.md', '**AK-Core ships no tried function for this.** ', ''),
+  'a restore function that asks what is due': change('references/deletion.md', 'pings.remove({ id: In(recorded.slice(', 'pings.remove({ ...due(before), id: In(recorded.slice('),
+  'a restore function that can stop half way': change('references/deletion.md', 'return this.dataSource.transaction(async (manager) => {', 'return (async (manager) => {'),
+  'a restore function that skips every second step': change('references/deletion.md', 'from < recorded.length; from += CLEAN_UP_STEP)', 'from < recorded.length; from += 2 * CLEAN_UP_STEP)'),
+  'a restore function that says the length of the list': change('references/deletion.md', '      return removed;\n    });', '      return recorded.length;\n    });'),
+  'a restore function that swallows an error': change('references/deletion.md', 'In(recorded.slice(from, from + CLEAN_UP_STEP)) });', 'In(recorded.slice(from, from + CLEAN_UP_STEP)) }).catch(() => 0);'),
+  'a way in for any tenant': change('references/deletion.md', 'tenantId: tenantIdSchema.parse(tenant), traceId', 'tenantId: SINGLE_TENANT_ID, traceId'),
+  'a command that ends well with a row left': change('references/deletion.md', 'if (still > 0) throw new Stop(', 'if (still < 0) throw new Stop('),
+  'a command that looks before it deletes only': change('references/deletion.md', '  const still = await left();', '  const still = found - deleted;'),
+  'a command that does not see a foreign session': change('references/deletion.md', '  await refuseOthers();\n  const found', '  const found'),
+  'a command that takes an old record': change('references/deletion.md', 'given.data.deletedAt <= given.data.dump', 'false'),
+  'a test that expects less': change('references/deletion.md', '.rejects.toThrow(', '.resolves.not.toThrow('),
+  'a wrong tenant that nobody hears of': change('references/deletion.md', 'The record names the wrong tenant (then `deleted 0`: the wall hides the rows), or something kept them.', 'Run it again.'),
+  'fewer rows that are simply fine': change('references/deletion.md', 'If you cannot show which, **stop and ask the owner** before the switch', 'That is fine'),
+  'a count that decides': change('references/deletion.md', '**The last look decides, not the number of deleted rows:**', 'The number decides:'),
+  'a record that is the whole list': change('references/deletion.md', 'Those rows stayed, and the list without them is what was really deleted.', 'The list is what was deleted.'),
+  'a brought-back row that stays in its record': change('references/deletion.md', ' is struck from its record at once,**', ' may stay in its record,**'),
+  'records of any age': change('references/deletion.md', 'and none that is older', 'and older ones too'),
+  'a last look for one tenant': change('references/deletion.md', 'once more for each record, so for each tenant', 'once more for one record'),
+  'a look that the wall blinds': change('references/deletion.md', 'looks as the table owner, over all tenants', 'looks as the application'),
+  'a result that is used at once': change('references/deletion.md', 'nobody works with the result, and the owner hears it.', 'the result can be used.'),
+  'a switch before the last look': change('references/deletion.md', 'and end with 0. Only then `switch.sh`.', 'and end with 0.'),
+  'a retry result that is lost': change('references/deletion.md', 'A run that was killed in its last step deleted nothing, and the next one deleted all.', ''),
+  'limits that nobody hears of': change('references/deletion.md', '**Not tried:** several tables with foreign keys', ''),
   'a deletion without the owner': change('references/deletion.md', 'always stops for the owner', 'is done at once'),
   'a remove with the tenant alone': change('references/deletion.md', "Object.keys(where).every((key) => key === 'tenantId')", 'Object.keys(where).length === 0'),
   'a list that takes what is due now': change('references/deletion.md', 'id: In(approved.slice(', 'other: In(approved.slice('),
   'counts that say 0 for a bound role': change('references/deletion.md', 'SET LOCAL row_security = off;', ''),
+  'a look that deletes': change('references/deletion.md', '20261228T224512Z $(cat "$record")', '20261228T224512Z --owner-said-yes $(cat "$record")'),
+  'a missing record that stops nobody': change('references/deletion.md', 'A record is missing or has no time: stop and ask the owner.', 'A record is missing or has no time: go on without it.'),
+  'a second run that counts as an error': change('references/deletion.md', '| Right for a second run, also when the answer of the first was lost,', '| An error in a second run,'),
   'a plan that may write': change('plan.sql', 'BEGIN TRANSACTION READ ONLY;', 'BEGIN;'),
   'a plan that keeps its changes': change('plan.sql', 'ROLLBACK;', 'COMMIT;'),
   'a block that deletes a database': change('references/slow-query.md', 'createdb', 'dropdb'),
@@ -119,7 +179,8 @@ const broken = {
   'rules lifted and not put back': change('references/change-in-steps.md', 'ALTER TABLE lines FORCE ROW LEVEL SECURITY;\n', ''),
   'a script that goes on after an error': change('schema-first.sh', 'set -euo pipefail', 'set -u'),
 };
-for (const [label, text] of Object.entries(broken)) if (problems(text).length <= problems(texts).length) found.push(`a broken skill passed (${label})`);
+// While the skill itself has a problem, a version broken at the same place says nothing new: these wait until it is solved.
+if (!problems(texts).length) for (const [label, text] of Object.entries(broken)) if (!problems(text).length) found.push(`a broken skill passed (${label})`);
 
 // The skeleton changed in one place: exactly the facts that this makes untrue are reported.
 const LOG = 'log_min_duration_statement=500';

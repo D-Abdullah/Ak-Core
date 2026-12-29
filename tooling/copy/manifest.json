@@ -239,7 +239,8 @@
       "scripts/models", "scripts/models/package.json", "scripts/models/compress-model.mjs",
       "scripts/app/schema-first.sh", "scripts/app/directions.test.mjs", "scripts/app/look.test.mjs", "scripts/app/pictures",
       "libs/domain/ping/src/ping.contract.test.ts", "libs/domain/ping/src/ping.list.test.ts", "libs/contracts/ping/src/index.test.ts",
-      "docs/08-api/openapi.yaml", "libs/contracts/notes", "libs/domain/notes", "libs/kernel/backend/platform/src/timetable.ts"
+      "docs/08-api/openapi.yaml", "libs/contracts/notes", "libs/domain/notes", "libs/kernel/backend/platform/src/timetable.ts",
+      "apps/api/src/delete-again.ts", "libs/domain/ping/src/ping.again.ts", "libs/domain/ping/src/ping.again.test.ts"
     ],
     "mustNotExist": [
       ".claude/worktrees/**", ".scratch/**", "**/node_modules/**", "ai/prep/**", "ai/waves/ak-default*", "ai/evidence-staging/**",

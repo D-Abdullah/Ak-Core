@@ -119,23 +119,262 @@ COMMIT;
    The second line matters. A table owner whom the row rules bind (hosted database) otherwise reads 0 before and 0 after, and both look like success. With it there is an error; then count tenant by tenant, with `SET LOCAL app.tenant_id = '<tenant>'` in the place of that line.
 3. **Show the owner** each table with its number and one sentence: goes, stays, why. A backup that was tried (`ak-recovery`) is the only way back; say how long it keeps the deleted data.
 4. **After the yes:** `removeListed` with exactly this list and its time. It may delete fewer than the list has: those rows have changed since. They stay; tell the owner, and never fill up with others.
-5. **Write the record of the deletion** at once, also when the run broke off: look up which IDs of the list are still in the table, tenant by tenant and never with a mixed list, in a read-only transaction as in step 2. Those rows stayed, and the list without them is what was really deleted. Into a file beside the backups: tenant, these IDs, which request, when, who agreed. No name of the person who was deleted. The first list has no use any more.
+5. **Write the record of the deletion** at once, also when the run broke off: look up which IDs of the list are still in the table, tenant by tenant and never with a mixed list, in a read-only transaction as in step 2. Those rows stayed, and the list without them is what was really deleted. One file for each tenant and table, in a folder beside the backups, such as `../deletions/20261229T101500Z-<tenant>-pings.txt`. Its first line holds the time, the tenant and the table, then comes one ID on each line, and nothing else:
+
+```text
+20261229T101500Z 01900000-0000-7000-8000-000000000001 pings
+01900000-0000-7000-8000-00000000b001
+01900000-0000-7000-8000-00000000b002
+```
+
+   The time is that of this look, in UTC (`date -u +%Y%m%dT%H%M%SZ`), never the start of the run: a dump that was made in between would otherwise look newer than the deletion. Which request it was and who agreed goes into a second file of the same name with `.about.md`. No name of the person who was deleted. The first list has no use any more.
+
+   **A row that is brought back later under its old ID is struck from its record at once,** in the same piece of work: take its line out of every record. Otherwise the next restore deletes it again. A record without an ID left is not run any more.
 6. **Count again** as in step 2. More rows gone than the record has is a stop.
-7. **A restore brings the deleted people back.** They go again before anybody works with the result: part 6. When the last backup that holds these rows has run out, the record goes too, with the yes of the owner.
+7. **A restore brings the deleted people back.** They go again before `switch.sh`, while the API and the worker are stopped: part 6. When the last backup that holds these rows has run out, the record goes too, with the yes of the owner.
 
 A deletion is never a migration: the guard refuses `DELETE`, and a record would only hide a decision that belongs to the owner.
 
 ## 6. After a restore: delete again
 
-**AK-Core ships no tried function for this.** `removeListed` does not help: it also asks whether a row is still due, and in the backup the row may still wait or be in use, so the person would stay. The project writes a function of its own, before its first real deletion:
+**When:** after `restore.sh` and before `switch.sh` of `ak-recovery`. `restore.sh` has stopped the API and the worker. They stay stopped until the last look below has found nothing, and nobody else opens the restored database.
 
-1. It takes the IDs from the record of the deletion (part 5, step 5): only what was really deleted, tenant by tenant. Never the first list: rows of it that had stayed would go too.
-2. It deletes by tenant and recorded ID alone, in small steps, and asks for nothing else. Its name says that it is for after a restore, so that nobody takes it for the normal way.
-3. It compares the number of deleted rows with the number of recorded IDs. A wrong tenant gives 0 without an error. Fewer is right only for rows that the backup does not hold.
-4. Then check that none is left: look up all recorded IDs as the table owner, for all tenants, with `SET LOCAL row_security = off` as in part 5, step 2. Without that line a hosted database shows 0 although the rows are there; with it there may be an error, and then look tenant by tenant.
-5. The yes of the owner for it is part of the yes for the restore (`ak-recovery`). Tell them the number of rows before.
+**Which records:** every record whose time is after the time of the dump, and none that is older. An older one names rows that the dump does not hold, or that somebody has brought back since. The time of the dump is in the name of its folder: `myapp-20261228T224512Z-x1Y2z3`. When the folder was renamed, `pg_restore --list app.dump` shows it as "Archive created at", with its time zone. Copy the time from the folder name of the backup, never type it from memory: the command trusts it as given, and a wrong one lets an old record through or refuses a right one. The time of a record is its first word and the start of its name. Several records run one after the other, the oldest first. Never take the first list of a deletion: rows of it that had stayed would go too. A record is missing or has no time: stop and ask the owner.
 
-Its test uses a backup from before the deletion: the recorded rows go in whatever state the backup has them, the ones that had stayed are still there, the other tenant is unchanged. **Until the function has passed this test, a restore is not finished while recorded people are back:** nobody works with the result, and the owner hears it.
+`removeListed` does not help here: it also asks whether a row is still due, and in the backup the row may still wait or be in use, so the person would stay. Before the first real deletion the project gets three pieces. The method in `ping.service.ts`:
+
+```ts
+  /**
+   * Only after a restore, never as the normal way: deletes again what stands in the record of a deletion, all of it or
+   * nothing. It does not ask whether a row is due, because the backup may hold it in an older state.
+   */
+  async deleteAgainAfterRestore(recorded: readonly PingId[]): Promise<number> {
+    return this.dataSource.transaction(async (manager) => {
+      const pings = tenantRows(manager, PingRow);
+      let removed = 0;
+      for (let from = 0; from < recorded.length; from += CLEAN_UP_STEP) {
+        removed += await pings.remove({ id: In(recorded.slice(from, from + CLEAN_UP_STEP)) });
+      }
+      return removed;
+    });
+  }
+```
+
+Keep the one transaction. Without it an interrupted run left 198 of 1198 recorded rows. No address and no job calls it.
+
+The way in for the command, `libs/domain/ping/src/ping.again.ts`, exported from the `index.ts` of the module as `seedPings` is:
+
+```ts
+/**
+ * Deletes the recorded rows of one tenant again, for the command that runs after a restore. Nothing else calls it.
+ */
+import type { DataSource } from 'typeorm';
+import { newTraceId, tenantIdSchema } from '@app/contracts-platform';
+import { pingIdSchema } from '@app/contracts-ping';
+import { runInContext } from '@app/platform';
+import { PingService } from './ping.service.js';
+
+/** Says how many rows it deleted. */
+export function deletePingsAgain(dataSource: DataSource, tenant: string, recorded: readonly string[]): Promise<number> {
+  const ids = recorded.map((id) => pingIdSchema.parse(id));
+  return runInContext({ tenantId: tenantIdSchema.parse(tenant), traceId: newTraceId() }, () => new PingService(dataSource).deleteAgainAfterRestore(ids));
+}
+```
+
+The command, `apps/api/src/delete-again.ts`. It deletes as the user of the application, behind the wall, and looks as the table owner, over all tenants:
+
+```ts
+/**
+ * Only after a restore: deletes again what one record of a deletion names, in the restored database, and looks whether
+ * one of these rows is left in any tenant. Without --owner-said-yes it only looks. It ends with an error while a row is
+ * left. It needs both users of the database, so it runs in the service `migrate`.
+ *
+ *   node apps/api/dist/delete-again.js <restored database> <time of the dump> [--owner-said-yes] <the words of the record>
+ */
+import 'reflect-metadata';
+import { z } from 'zod';
+import { deletePingsAgain } from '@app/ping';
+import { commonSettings, configureLog, createMigrationSource, openForApplication, readApplicationRole, readSettings } from '@app/platform';
+import { appDataSource } from './database.js';
+
+/** A reason to stop that the operator has to read. */
+class Stop extends Error {}
+
+const YES = '--owner-said-yes';
+const TIME = z.string().regex(/^\d{8}T\d{6}Z$/);
+const GIVEN = z.object({ database: z.string().min(1), dump: TIME, deletedAt: TIME, tenant: z.uuid(), table: z.literal('pings'), ids: z.array(z.uuid()).min(1) });
+
+const env = readSettings(commonSettings);
+configureLog('delete-again', env.LOG_LEVEL);
+const words = process.argv.slice(2);
+const [database, dump, deletedAt, tenant, table, ...ids] = words.filter((word) => word !== YES);
+
+/** The same database, for the user of the application. */
+function applicationUrl(): string {
+  const { user, password } = readApplicationRole();
+  const address = new URL(env.DATABASE_URL);
+  address.username = encodeURIComponent(user);
+  address.password = encodeURIComponent(password);
+  return address.href;
+}
+
+// The owner of the tables, with row_security=off: it sees every tenant, or gets an error. Never a wrong 0.
+const owner = await createMigrationSource(env.DATABASE_URL).initialize();
+const number = async (sql: string, ...values: unknown[]) => (await owner.query<{ n: number }[]>(sql, values))[0]?.n ?? NaN;
+const left = () => number('SELECT count(*)::int AS n FROM pings WHERE id = ANY ($1::uuid[])', ids);
+
+/**
+ * Another session could write a row back after the look. One that has just ended is listed for a moment longer.
+ * PostgreSQL hides the type of other sessions from a user without the right to see it: NULL counts as a session.
+ */
+async function refuseOthers(): Promise<void> {
+  for (let look = 0; look < 20; look += 1) {
+    const others = await number(
+      "SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid() AND backend_type IS DISTINCT FROM 'autovacuum worker'",
+    );
+    if (others === 0) return;
+    await owner.query('SELECT pg_sleep(0.1)');
+  }
+  throw new Stop('somebody else is connected to this database. Stop the API, the worker and every other session, then run this again');
+}
+
+try {
+  const given = GIVEN.safeParse({ database, dump, deletedAt, tenant, table, ids });
+  if (!given.success) throw new Stop(`wrong or missing: ${[...new Set(given.error.issues.map((issue) => issue.path[0]))].join(', ')}`);
+  const [now] = await owner.query<{ name: string }[]>('SELECT current_database() AS name');
+  if (now?.name !== database) throw new Stop(`this is the database ${now?.name}, not ${database}: set POSTGRES_DB for this command`);
+  if (given.data.deletedAt <= given.data.dump) throw new Stop('this deletion is older than the dump: its rows are not in it, or somebody has brought them back');
+
+  await refuseOthers();
+  const found = await left();
+  let deleted = 0;
+  if (words.includes(YES)) {
+    const application = await openForApplication(appDataSource(applicationUrl()));
+    try {
+      deleted = await deletePingsAgain(application, given.data.tenant, given.data.ids);
+    } finally {
+      await application.destroy();
+    }
+    await refuseOthers();
+  }
+  const still = await left();
+  process.stdout.write(`recorded ${ids.length}, found ${found}, deleted ${deleted}, still there ${still}\n`);
+  if (still > 0) throw new Stop(words.includes(YES) ? 'recorded rows are still there. Nobody works with this database; ask the owner' : 'nothing was deleted, this was only a look');
+} catch (error) {
+  if (!(error instanceof Stop)) throw error;
+  process.stderr.write(`Refused: ${error.message}\n`);
+  process.exitCode = 1;
+} finally {
+  await owner.destroy();
+}
+```
+
+For each record, first the look, then after the yes the deletion. The yes of the owner is part of the yes for the restore (`ak-recovery`); tell them the number "found" before:
+
+```bash
+record=../deletions/20261229T101500Z-01900000-0000-7000-8000-000000000001-pings.txt
+POSTGRES_DB=app_recovery_1 docker compose run --rm --no-deps migrate node apps/api/dist/delete-again.js app_recovery_1 20261228T224512Z $(cat "$record")
+POSTGRES_DB=app_recovery_1 docker compose run --rm --no-deps migrate node apps/api/dist/delete-again.js app_recovery_1 20261228T224512Z --owner-said-yes $(cat "$record")
+```
+
+It refuses to start, and to end well, while another session is in the restored database. Who that is:
+
+```bash
+bash .claude/skills/ak-recovery/stack.sh psql -c "SELECT pid, usename, application_name, state FROM pg_stat_activity WHERE datname = 'app_recovery_1'"
+```
+
+**The last look:** when all records have run, the first of the two commands once more for each record, so for each tenant. Each has to say `still there 0` and end with 0. Only then `switch.sh`. **Until the last look finds none, a restore is not finished while recorded people are back:** nobody works with the result, and the owner hears it.
+
+**The last look decides, not the number of deleted rows:**
+
+| What it says | What it means |
+|---|---|
+| `found 0`, `still there 0` | Right for a second run, also when the answer of the first was lost, and for rows that an earlier record has taken. In a first run it can also be a record with wrong IDs |
+| `found` lower than `recorded`, in a first run | Those rows were made after the dump, or an earlier record had them. If you cannot show which, **stop and ask the owner** before the switch |
+| `still there` above 0 | The record names the wrong tenant (then `deleted 0`: the wall hides the rows), or something kept them. **Stop and ask the owner** |
+| `somebody else is connected` | Find the session, end it, run the command again. A line without `usename` is the cleaning of PostgreSQL itself, which a login that is no superuser cannot tell apart: wait until it is gone. If a session was there after the deletion, the rows are gone but the look does not count |
+| `query would be affected by row-level security policy`, a raw error with exit 1 | The row rules bind the table owner itself, as on some hosted databases. Nothing was looked at and nothing deleted. Do not switch and do not take `row_security=off` out: **ask the owner** for a login that passes the row rules (`BYPASSRLS`) and may read the table, and run the command with it |
+
+The command takes the IDs as words, because the lint rule `providers/inside-adapters` lets module and app code read neither a file nor the standard input. The system limits all words together: about 40,000 IDs, less on some machines. Above that the shell says "Argument list too long" and nothing has run. Then cut the record into several, each with the same first line.
+
+**Where the IDs show up:** while the command runs, in the process list of the machine and in `docker inspect` of its container; and an unexpected error prints up to 100 of them. Never paste such an error into a ticket or a chat: pass on only the line that begins with the name of the error, such as `QueryFailedError:`, after a look that no ID is in it.
+
+**Its test,** `libs/domain/ping/src/ping.again.test.ts`, before the first real deletion:
+
+```ts
+/**
+ * Deleting again after a restore: the recorded rows in any state, of one tenant, and nothing else.
+ */
+import { randomUUIDv7 } from 'node:crypto';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { newTraceId, tenantIdSchema } from '@app/contracts-platform';
+import type { TenantId } from '@app/contracts-platform';
+import { openTestApplication, outboxDatabase } from '@app/platform';
+import type { DataSource } from 'typeorm';
+import { deletePingsAgain } from './ping.again.js';
+import { pingDatabase } from './ping.entity.js';
+import { freshDatabase } from './ping.testkit.js';
+
+const anna = tenantIdSchema.parse(randomUUIDv7());
+const basim = tenantIdSchema.parse(randomUUIDv7());
+let owner: DataSource;
+let application: DataSource;
+
+const idsOf = async (tenant: TenantId, where = 'true') =>
+  (await owner.query<{ id: string }[]>(`SELECT id FROM pings WHERE tenant_id = $1 AND ${where} ORDER BY id`, [tenant])).map((row) => row.id);
+
+beforeEach(async () => {
+  const fresh = await freshDatabase();
+  owner = fresh.dataSource;
+  application = await openTestApplication(fresh.url, outboxDatabase, pingDatabase);
+  // As a backup holds them: more rows than two steps, and the first three still wait.
+  for (const tenant of [anna, basim]) {
+    await owner.query(
+      `INSERT INTO pings (id, tenant_id, label, status, trace_id)
+       SELECT uuidv7(), $1, 'n' || g, CASE WHEN g <= 3 THEN 'pending' ELSE 'done' END, $2 FROM generate_series(1, 1203) g`,
+      [tenant, newTraceId()],
+    );
+  }
+});
+
+afterEach(async () => {
+  await application?.destroy();
+  await owner?.destroy();
+});
+
+it('takes the recorded rows in whatever state they are, and a second run takes nothing', async () => {
+  const stay = await idsOf(anna, "label IN ('n500', 'n501')");
+  const recorded = await idsOf(anna, "label NOT IN ('n500', 'n501')");
+  expect(await deletePingsAgain(application, anna, recorded)).toBe(1201);
+  expect(await idsOf(anna)).toEqual(stay);
+  expect(await deletePingsAgain(application, anna, recorded)).toBe(0);
+  expect(await idsOf(anna)).toEqual(stay);
+  expect(await idsOf(basim)).toHaveLength(1203);
+});
+
+it('takes nothing with the record of another tenant', async () => {
+  expect(await deletePingsAgain(application, anna, await idsOf(basim))).toBe(0);
+  expect(await idsOf(anna)).toHaveLength(1203);
+  expect(await idsOf(basim)).toHaveLength(1203);
+});
+
+it('takes all or nothing when a later step is refused', async () => {
+  const recorded = await idsOf(anna);
+  const other = owner.createQueryRunner();
+  await other.startTransaction();
+  // Another session holds the last row, so the last step waits until the database refuses it after 5 seconds.
+  await other.query('SELECT 1 FROM pings WHERE id = $1 FOR UPDATE', [recorded.at(-1)]);
+  await expect(deletePingsAgain(application, anna, recorded)).rejects.toThrow('statement timeout');
+  await other.rollbackTransaction();
+  await other.release();
+  expect(await idsOf(anna)).toEqual(recorded);
+});
+```
+
+Tried on 2026-12-29 on PostgreSQL 18.7, with invented rows of two tenants and the scripts of `ak-recovery` from `backup.sh` to `switch.sh`; types, lint without an exception and all tests were green. Three records after the dump took exactly their 1200 rows. Two rows that were brought back and struck stayed, and one that had never gone. The record from before the dump was refused. A record with the wrong tenant, and a row that a trigger kept, ended with an error; a second run ended with `deleted 0` and without one. A foreign session was seen before the run and during it; before the run also by a login that is no superuser and only passes the row rules. A run that was killed in its last step deleted nothing, and the next one deleted all.
+
+**Not tried:** several tables with foreign keys (children first, all in this one transaction), a hosted database, and millions of rows, where one transaction holds its locks for long.
+
 
 ## 7. The test of a deletion
 
