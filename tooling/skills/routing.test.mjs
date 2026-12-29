@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { heldBy, routingFaults } from './routing.mjs';
+import { LIMITS, heldBy, routingFaults } from './routing.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (path) => readFileSync(join(REPO, path), 'utf8');
@@ -34,6 +34,63 @@ test('AGENTS.md of a copied project leads every agent to the table', () => {
 });
 
 const row = (name) => table.split('\n').find((l) => l.endsWith(`| \`${name}\` |`));
+// Words of the need that only this skill serves: two rows that changed their skills would lead every request astray.
+const NEEDS = {
+  'ak': 'Where things stand',
+  'ak-plan': 'A plan before',
+  'ak-run-waves': 'several tasks',
+  'ak-context': 'conversation is full',
+  'ak-product': 'first talk with a client',
+  'ak-requirements': 'What the product must do',
+  'ak-research': 'competitor',
+  'change-request': 'already approved',
+  'ak-default-documents': 'specification or other project document',
+  'ak-docs': 'out of date',
+  'ak-page-map': 'Which pages',
+  'ak-art-direction': 'should look before',
+  'ak-prototype': 'click through',
+  'ak-default-design-system': 'Colours',
+  'ak-slice': 'one real page',
+  'ak-angular': 'Code of the web pages',
+  'ak-copy-ar-en': 'words on a page',
+  'ak-luxury-finish': 'more expensive',
+  'ak-scroll-world': 'a film',
+  'ak-motion-3d': '3D',
+  'ak-seo': 'Google',
+  'ak-web-performance': 'slow to load',
+  'ak-accessibility': 'screen reader',
+  'ak-apps': 'phone or the desktop',
+  'ak-architecture': 'technical choice',
+  'ak-api': 'webhooks',
+  'ak-backend': 'part of the server',
+  'ak-database': 'stored',
+  'ak-access-tenancy': 'Signing in',
+  'ak-product-modules': 'Admin pages',
+  'ak-ai-engineering': 'prompt',
+  'ak-devops': 'local setup',
+  'ak-debug': 'nobody knows why',
+  'ak-tests': 'Which tests',
+  'ak-security': 'attacks',
+  'ak-agent-safety': 'an agent do this alone',
+  'evidence-capture': 'Proof before',
+  'ak-review': 'second look at finished work',
+  'codex-review': 'names Codex for the second look',
+  'codex-task': 'names Codex to write',
+  'independent-ds-qa': 'full check of the design system',
+  'ak-operations': 'running site is down',
+  'ak-recovery': 'Backups',
+  'ak-release': 'release ready',
+};
+test('each row leads to the skill of its need', () => {
+  assert.deepEqual(Object.keys(NEEDS).sort(), held.skills.filter((s) => !s.ownerOnly).map((s) => s.name).sort());
+  for (const [name, words] of Object.entries(NEEDS)) assert.ok(row(name)?.includes(words), `the row of ${name} does not say: ${words}`);
+});
+
+test('the limits under the table do not say more or less than AGENTS.md of a copied project', () => {
+  assert.match(read('tooling/copy/edition/files/AGENTS.md.tpl'), /no merge, tag or release by an agent/);
+  assert.match(LIMITS, /What agents never do \(merge, tag, release, publish\) stays so, also after a yes\.$/);
+});
+
 const cases = {
   'a new skill without a row': [table, { ...held, skills: [...held.skills, { name: 'ak-new' }] }, /has no row: ak-new/],
   'a new subagent without a row': [table, { ...held, agents: [...held.agents, 'new-agent'] }, /has no row: new-agent/],
@@ -50,7 +107,13 @@ const cases = {
   'a subagent called a skill': [table.replace('`independent-reviewer` (subagent)', '`independent-reviewer`'), held, /is not written as `independent-reviewer` \(subagent\)/],
   'a need that is too long': [table.replace('Being found by Google', 'Being found by Google '.repeat(12)), held, /letters, at most/],
   'no rule above the table': [table.replace('Never ask the owner which skill or tool to use. ', ''), held, /no longer says: Never ask the owner/],
-  'no limits': [table.replace('The limits stay', 'No limits'), held, /limits under the table are gone/],
+  'no limits': [table.replace('The limits stay', 'No limits'), held, /text under the table is not exactly/],
+  'limits that lose one': [table.replace('sending messages to people, ', ''), held, /text under the table is not exactly/],
+  'limits with an exception in them': [table.replace('need a yes of the owner. What', 'need a yes of the owner, but not when a row fits. What'), held, /text under the table is not exactly/],
+  'limits with an exception behind them': [table.replace('also after a yes.', 'also after a yes. In a hurry they do not count.'), held, /text under the table is not exactly/],
+  'an empty file': ['', held, /no section "Tool routing"/],
+  'a connected tool with the name of a command': [table, { ...held, servers: [...held.servers, 'gh'] }, /two different things have this name.*gh/],
+  'a subagent with the name of a skill': [table, { ...held, agents: [...held.agents, 'ak-seo'] }, /two different things have this name.*ak-seo/],
   'no table': [table.replace('## Tool routing', '## Tools'), held, /no section "Tool routing"/],
 };
 for (const [label, [text, holds, fault]] of Object.entries(cases)) {

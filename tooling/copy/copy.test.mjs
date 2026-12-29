@@ -363,6 +363,7 @@ describe('check-copy', () => {
     assert.match(withGuide(table.replace(/^.*`ak-plan`.*\n/m, '')).stderr, /routing: CLAUDE\.md: has no row: ak-plan/);
     assert.match(withGuide(table.replace('`ak-plan` |', '`ak-gone` |')).stderr, /routing: CLAUDE\.md: names something that is not here: ak-gone/);
     assert.match(withGuide('# Guide\n').stderr, /routing: CLAUDE\.md: no section "Tool routing"/);
+    assert.match(withGuide('').stderr, /routing: CLAUDE\.md: no section "Tool routing"/);
   });
   test('fails on a checksum list that does not fit', () => fault(/checksums: design\/ak-default\/SHA256SUMS/, (p) => p('design/ak-default/package.json', '{ }\n')));
   test('fails when the origin note has no commit', () => fault(/does not name the AK-Core commit/, (p) => p('ai/CHANGES-FROM-AK-CORE.md', 'commit [[FILL: commit hash]]\n')));

@@ -48,7 +48,7 @@ Jobs, outbox or queue changed: also `bash scripts/app/outage-test.sh`. Then walk
 
 The record, in English, is `docs/14-releases/<version>.md`. The notes are `docs/14-releases/notes-<version>.md`, for the people who use the product, in Arabic and English (`ak-copy-ar-en`): what they can do now, what behaves differently, what stops and for how long, what they have to do, known limits. No commit message and no module name. Each line stands on a commit of the range; commits without a line are listed as internal. What stays behind a switch that is off is not announced.
 
-Link both from `docs/14-releases/README.md`: `node scripts/docs/check.mjs` fails a document that no page leads to. The Arabic fails `node tooling/validators/check-language.mjs` until the owner adds `{ "path": "docs/14-releases/notes-*.md", "reason": "Product content: release notes in the users' languages" }` to `tooling/validators/check-language.allow.json`, **before** the candidate is taken.
+Link both from `docs/14-releases/README.md`: `node scripts/docs/check.mjs` fails a document that no page leads to. Arabic may stand in the notes: `tooling/validators/check-language.allow.json` names `docs/14-releases/notes-*.md`. In a project made before AK-Core 2.1 that line is missing; there the owner adds it **before** the candidate is taken.
 
 ## database-deployment-safety
 

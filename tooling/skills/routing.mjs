@@ -15,7 +15,8 @@ const LONGEST = 190; // letters of a need; CLAUDE.md is loaded in every session
 const RULE = ['Open every skill that fits, in the order in which the work needs them', 'say in one short line which ones you use and why',
   'Look again when the work changes its kind', 'Never ask the owner which skill or tool to use', 'If none fits, say so', 'use the next best one',
   'A brief for a subagent names the skills of its task'];
-const LIMITS = /^The limits stay: spending money, sending files of the owner to a service, deleting, merging, releasing, production and secrets need a yes of the owner/m;
+// The whole text under the table, from its first to its last word: an exception behind it would open what it closes.
+export const LIMITS = 'The limits stay, also when a row fits. Spending money, sending files of the owner to a service, sending messages to people, deleting, production and secrets need a yes of the owner. What agents never do (merge, tag, release, publish) stays so, also after a yes.';
 
 const front = (text) => /^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? '';
 
@@ -43,14 +44,18 @@ export function routingFaults(text, { skills, agents, servers }) {
   if (rows.length < 3 || !/^\|[-| ]+\|$/.test(rows[1])) return ['the section holds no table'];
   const above = lines.slice(0, start).join('\n');
   for (const words of RULE) if (!above.includes(words)) faults.push(`the rule above the table no longer says: ${words}`);
-  if (!LIMITS.test(lines.slice(start).join('\n'))) faults.push('the limits under the table are gone');
+  const under = lines.slice(start).filter((l) => !l.startsWith('|')).join('\n').trim();
+  if (under !== LIMITS) faults.push(`the text under the table is not exactly: ${LIMITS}`);
 
-  const known = new Map([
+  const entries = [
     ...skills.map((s) => [s.ownerOnly ? `/${s.name}` : s.name, { kind: '', ...s }]),
     ...agents.map((name) => [name, { kind: ' (subagent)' }]),
     ...servers.map((name) => [name, { kind: ' (connected tool)' }]),
     ...COMMANDS.map((name) => [name, { kind: ' (command)' }]),
-  ]);
+  ];
+  const known = new Map(entries);
+  // A row names a thing by its name only, so two things with one name could share a row unseen.
+  for (const [name] of entries.filter(([n], i) => entries.findIndex(([m]) => m === n) !== i)) faults.push(`two different things have this name, rename one: ${name}`);
   const seen = new Map();
   const needs = new Set();
   for (const row of rows.slice(2)) {

@@ -244,7 +244,7 @@ function main(argv) {
 
   // The table that leads to a skill without its name fits what this copy holds.
   const guide = texts.get('CLAUDE.md');
-  if (guide) for (const f of routingFaults(guide, heldBy([...texts.keys()], (rel) => texts.get(rel)))) bad('routing', 'CLAUDE.md', f);
+  if (guide !== undefined) for (const f of routingFaults(guide, heldBy([...texts.keys()], (rel) => texts.get(rel)))) bad('routing', 'CLAUDE.md', f);
 
   const list = `${DESIGN}SHA256SUMS`;
   if (have.has(list)) {

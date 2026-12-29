@@ -37,15 +37,15 @@
 | A page that tells its story through a film that moves as the visitor scrolls | `ak-scroll-world` |
 | Movement that follows the scroll, or an object in 3D | `ak-motion-3d` |
 | Being found by Google, or how a link looks when it is shared | `ak-seo` |
-| Pages that load slowly or jump while they load | `ak-web-performance` |
+| Pages that are slow to load for everybody, all the time, or that jump while they load | `ak-web-performance` |
 | Pages that everybody can use: keyboard, screen reader, large text, strong contrast | `ak-accessibility` |
 | An app for the phone or the desktop | `ak-apps` |
 | How the system is built: a large technical choice and its record, the borders between parts | `ak-architecture` |
-| What another program sends and gets: data, errors, versions, messages from and to other systems | `ak-api` |
+| What another program may send and gets back: the form of the data, errors, versions, webhooks | `ak-api` |
 | A new part of the server, an address, a job in the background, a schedule or a cache. Read a file of that kind first, then open the skill; when there is none yet, read its `SKILL.md` | `ak-backend` |
 | What is stored and how: tables, changes to them, slow questions to the database, import, deletion | `ak-database` |
 | Signing in, who may see or do what, one company never sees the data of another | `ak-access-tenancy` |
-| Admin pages, who changed what, departments, attachments, Excel, notifications, a look for each customer | `ak-product-modules` |
+| Admin pages, who changed what, departments, attachments, Excel, notifications, connecting another system such as accounting, a look for each customer | `ak-product-modules` |
 | A prompt, a feature with AI, or how good its answers are | `ak-ai-engineering` |
 | The local setup does not start, a new setting, checks on GitHub, what running it costs | `ak-devops` |
 | Something is broken or wrong and nobody knows why | `ak-debug` |
@@ -54,10 +54,10 @@
 | May an agent do this alone; a new tool or connected server; a text that tells the agent what to do; a guard that refused | `ak-agent-safety` |
 | Proof before you say that something is done or works | `evidence-capture` |
 | A second look at finished work by someone who did not make it, or what to do with the findings | `ak-review` |
-| The same look by Codex, when Codex is named | `codex-review` |
-| Codex writes the code of one clear task | `codex-task` |
+| The owner names Codex for the second look | `codex-review` |
+| The owner names Codex to write the code of one clear task | `codex-task` |
 | A full check of the design system, or whether changed pictures of pages are a mistake | `independent-ds-qa` |
-| The running site is down, slow or shows errors to users | `ak-operations` |
+| The running site is down, shows errors to users, or became slow today | `ak-operations` |
 | Backups, lost or damaged data, going back after a bad release | `ak-recovery` |
 | Getting a release ready: is it ready, what changed for users, in which order | `ak-release` |
 | Putting a version on the test server, putting it live, or taking a newer AK-Core. Only the owner starts these, by typing the name; say so when one is the next step | `/ak-release-staging`, `/ak-release-production`, `/ak-sync` |
@@ -65,8 +65,8 @@
 | Looking at a page in a browser, clicking through it, taking pictures of it | `playwright` (connected tool) |
 | Pull requests, issues and checks on GitHub | `gh` (command) |
 | A reviewer with fresh eyes, when Codex does not review | `independent-reviewer` (subagent) |
-| Handing a review or a task to Codex | `codex-dispatcher` (subagent) |
+| You hand a review or a task to Codex yourself, and nobody named Codex | `codex-dispatcher` (subagent) |
 | The design system check, technical half: build, checksums, automatic accessibility | `ds-tech-auditor` (subagent) |
 | The design system check, visual half: Arabic and English, states, order on the page | `ds-design-auditor` (subagent) |
 
-The limits stay: spending money, sending files of the owner to a service, deleting, merging, releasing, production and secrets need a yes of the owner, also when a row fits.
+The limits stay, also when a row fits. Spending money, sending files of the owner to a service, sending messages to people, deleting, production and secrets need a yes of the owner. What agents never do (merge, tag, release, publish) stays so, also after a yes.

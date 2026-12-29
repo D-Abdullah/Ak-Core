@@ -192,8 +192,8 @@ const ORDER = [
 /** Sentences that only speak of the three skills; the neighbour check must let them stand. */
 const HARMLESS = ['Never open `ak-release-production` yourself.', 'The owner starts it with `/ak-release-staging`.'];
 const refusedHarmless = () => HARMLESS.filter((text) => opened([{ path: 'x.md', text }]).length).map((text) => `the neighbour check refuses a harmless sentence: ${text}`);
-/** A copy lets no release note hold Arabic by itself; if it ever does, the skill has to say something else. */
-const NOTES_ALLOWED = () => (read('tooling/copy/manifest.json').includes('docs/14-releases/notes') ? ['a copy now allows the notes by itself; take the request to the owner out of the skill'] : []);
+/** The skill says that a copy lets the release notes hold Arabic; the manifest has to bring that line. */
+const NOTES_ALLOWED = () => (read('tooling/copy/manifest.json').includes('"docs/14-releases/notes-*.md"') ? [] : ['a copy does not allow Arabic in the release notes, and the skill says it does']);
 
 export function releaseProblems({ skill, others }) {
   const found = NAMED.filter((p) => !inCopy(p) && !existsSync(new URL(`tooling/copy/${p}`, repo))).map((p) => `not in what a copy gets: ${p}`);
