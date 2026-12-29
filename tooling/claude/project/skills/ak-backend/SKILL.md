@@ -39,7 +39,8 @@ One new module, here `notes` with a list and a create. In this order:
 | `apps/api/src/database.ts` | `notesDatabase` in `APP_DATABASES` |
 | `apps/api/src/api.module.ts` | `NotesApiModule` |
 | `apps/api/package.json`, `apps/api/tsconfig.json` | the dependency and the reference |
-| `apps/worker/src/worker.module.ts`, `apps/worker/src/main.ts`, its `package.json` and `tsconfig.json` | only with a job: the worker module in `worker.module.ts` **and** `notesDatabase` in `createDataSource` |
+| `apps/worker/package.json`, `apps/worker/tsconfig.json` | with a job, a switch or a number: the dependency and the reference |
+| `apps/worker/src/worker.module.ts`, `apps/worker/src/main.ts` | only with a job: the worker module in `worker.module.ts` **and** `notesDatabase` in `createDataSource` |
 | `apps/api/src/settings-registry.ts`, `apps/worker/src/settings-registry.ts` | only with a switch or number, the same in both |
 
 Then the lockfile: `docker compose run --rm --user "$(id -u):$(id -g)" lock`.

@@ -8,7 +8,7 @@ The project runs **Valkey 9.2.2** and holds the queue in it. It is started with 
 |---|---|
 | Commands | `valkey-cli`, `valkey-server`; the library is `ioredis` and BullMQ names Redis everywhere |
 | Address | `VALKEY_URL` must start with `redis://`. The worker refuses `valkey://` and `rediss://` |
-| Encryption and database number | `connectionOf` in `jobs.ts` takes host, port, user and password only. A number after the port is ignored without a word, and there is no TLS. A hosted store that asks for TLS needs a change in the platform, decided by the owner |
+| Encryption and database number | `connectionOf` in `jobs.ts` takes host, port, user and password only, and the worker refuses to start with a database number, a path or an option in the address. There is no TLS. A hosted store that asks for TLS needs a change in the platform, decided by the owner |
 | Features of newer Redis versions and Redis modules | Not to be assumed. Look the command up for Valkey 9.2 before you use it |
 
 ## Memory
