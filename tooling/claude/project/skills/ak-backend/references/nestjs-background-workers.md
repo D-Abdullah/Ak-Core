@@ -4,9 +4,9 @@ The worker is its own program (`apps/worker/src/main.ts`) without HTTP addresses
 
 ## Wiring a module into it
 
-Import the `...WorkerModule`, add the module's `DatabaseParts` to `createDataSource` (without it the first query fails: no metadata for the entity), and add the package to `package.json` and `tsconfig.json`.
+Import the `...WorkerModule` in `apps/worker/src/worker.module.ts`, add the module's `DatabaseParts` to `createDataSource` in `main.ts` (without it the first query fails: no metadata for the entity), and add the package to `package.json` and `tsconfig.json`.
 
-**Switches in a job:** the worker starts `PlatformModule.forRoot(dataSource)` without a registry, so `RuntimeSettings` there knows no setting and `isOn` throws. A job that reads one needs the registry of the module passed as the second argument, `buildRegistry(...)` as in `apps/api/src/settings-registry.ts`.
+**Switches in a job:** the worker reads the list in `apps/worker/src/settings-registry.ts`, the same as the API's; a test beside it refuses a difference. A setting that is not in it makes `isOn` in a job throw.
 
 ## Start and stop
 

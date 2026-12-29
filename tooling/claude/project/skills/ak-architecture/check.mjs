@@ -19,7 +19,7 @@ const HERE = Object.fromEntries([
     'eslint.config.mjs', 'compose.yaml', 'pnpm-workspace.yaml', 'tsconfig.json', 'libs/domain/ping',
     'libs/domain/ping/src/stock/payment-provider.ts', 'libs/contracts/ping', 'libs/contracts/ping/src/index.ts',
     'libs/kernel/backend/platform', 'libs/kernel/backend/platform/src/index.ts', 'apps/api', 'apps/worker',
-    'apps/worker/src/main.ts', 'scripts/app/border-test.mjs', 'tooling/eslint/module-borders.mjs',
+    'apps/worker/src/main.ts', 'apps/worker/src/worker.module.ts', 'scripts/app/border-test.mjs', 'tooling/eslint/module-borders.mjs',
     'tooling/eslint/providers.mjs', 'libs/domain/', 'apps/api/src', 'apps/worker/src', 'libs/kernel', 'libs/contracts',
   ]),
   ...from(TREE, [
@@ -60,8 +60,8 @@ const kinds = JSON.parse(read('tooling/copy/scripts/docs/kinds.json')).kinds;
 for (const [kind, path] of [['trd', LATER[1]], ['architecture', LATER[2]]]) {
   if (kinds[kind]?.path !== path) found.push(`new.mjs no longer writes ${kind} to ${path}`);
 }
-if (!kinds.module.extra.some((extra) => extra.path.includes('/tests/'))) {
-  found.push('the module script no longer writes tests/: the warning in modular-monolith-design is out of date');
+if (kinds.module.extra) {
+  found.push('the module script writes more than the document: the sentence in modular-monolith-design is out of date');
 }
 const FACTS = [
   [`${SKELETON}/eslint.config.mjs`, "{ sourceTag: 'type:domain', onlyDependOnLibsWithTags: ['type:domain',"],
