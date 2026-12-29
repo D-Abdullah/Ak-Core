@@ -1,5 +1,5 @@
 diff --git a/.claude/hooks/guard-bash.sh b/.claude/hooks/guard-bash.sh
-index 32ab8b9..a1750f4 100755
+index 32ab8b9..0a47c78 100755
 --- a/.claude/hooks/guard-bash.sh
 +++ b/.claude/hooks/guard-bash.sh
 @@ -14,6 +14,11 @@ cmd="$(ak_field '.tool_input.command')"
@@ -126,7 +126,7 @@ index 32ab8b9..a1750f4 100755
 +#   - what a script, an interpreter (node, python), a patch, `git apply`, `git stash`, `git merge` or a tar file writes;
 +#   - a folder that is copied over the whole project, and a command that is not in WRITERS;
 +#   - the GitHub API through curl or another program, `gh release`, tags, and a `gh` alias or extension.
-+# The review of the pull request and the branch protection of GitHub stand behind it.
++# Behind it stand the review of the pull request and, where it is on, the branch protection of GitHub.
 +WRITERS='sed|perl|tee|cp|mv|install|ln|rsync|rm|unlink|shred|truncate|touch|chmod|chown|chgrp|patch|dd|sort|curl|wget|git'
 +MANY=2000  # paths that one command may name, wildcards opened
 +from=()    # folders that a relative path may start from
@@ -354,7 +354,14 @@ index 32ab8b9..a1750f4 100755
      find)
        printf '%s' "$args" | grep -Eq '(^|[[:space:]])-(exec|execdir|ok|okdir|delete|fprint|fprintf|fls)([[:space:]]|$)' \
          && ak_block "find with exec/delete/write actions is not allowed";;
-@@ -170,13 +495,19 @@ WRAP="$WRAP|xargs([[:space:]]+-[InPLdsa][[:space:]]+$WORD|[[:space:]]+-$WORD)*"
+@@ -164,19 +489,25 @@ while IFS= read -r seg; do judge "$seg"; done <<< "$segments"
+ # inside `sh -c "..."` or `eval`.
+ WORD='[^[:space:]]+'
+ WRAP="[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*|command|builtin|exec|nohup|coproc|time([[:space:]]+-p)?|env([[:space:]]+[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*)+"
+-WRAP="$WRAP|sudo([[:space:]]+-$WORD)*|nice([[:space:]]+-n[[:space:]]+-?[0-9]+|[[:space:]]+-$WORD)*"
++WRAP="$WRAP|sudo([[:space:]]+-[ugp][[:space:]]+$WORD|[[:space:]]+-$WORD)*|nice([[:space:]]+-n[[:space:]]+-?[0-9]+|[[:space:]]+-$WORD)*"
+ WRAP="$WRAP|timeout([[:space:]]+-[ks][[:space:]]+$WORD|[[:space:]]+-$WORD)*[[:space:]]+[0-9.]+[smhd]?"
+ WRAP="$WRAP|xargs([[:space:]]+-[InPLdsa][[:space:]]+$WORD|[[:space:]]+-$WORD)*"
  WRAP="$WRAP|if|then|elif|else|while|until|do|!|[{]"
  bare() { printf '%s' "$1" | sed -E "s#^(($WRAP)[[:space:]]+)*##"; }
  
@@ -587,10 +594,10 @@ index cf18395..438beaf 100644
      }
      else if (ch == "\n") { finish(); i = skip_bodies(i + 1) - 1 }
 diff --git a/.claude/hooks/tests/test-hooks.sh b/.claude/hooks/tests/test-hooks.sh
-index 7b2a631..f019aab 100755
+index 7b2a631..604387a 100755
 --- a/.claude/hooks/tests/test-hooks.sh
 +++ b/.claude/hooks/tests/test-hooks.sh
-@@ -344,6 +344,336 @@ bash_case 0 $'git commit -m "$(cat <<\'EOF\'\ndocs: who merges\n\nIt isn\'t the
+@@ -344,6 +344,338 @@ bash_case 0 $'git commit -m "$(cat <<\'EOF\'\ndocs: who merges\n\nIt isn\'t the
  bash_case 0 $'git commit -m "docs: who merges\n\ngh pr merge 34 is refused"'
  bash_case 0 $'cd x\nset -e\ngh pr view 34'
  
@@ -783,6 +790,8 @@ index 7b2a631..f019aab 100755
 +git -C docs rm ../AGENTS.md
 +git -C docs -C .. mv AGENTS.md x.md
 +cd docs && git -C .. rm -f AGENTS.md
++sudo -u me sed -i s/a/b/ AGENTS.md
++sudo -u me gh pr merge 3
 +EOF
 +while IFS= read -r c; do [[ -n "$c" ]] && bash_case 0 "$c"; done <<'EOF'
 +sed -ne '1,5p' AGENTS.md
