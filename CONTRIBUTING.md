@@ -28,6 +28,7 @@ node tooling/validators/check-root.mjs
 | A script in `tooling/validators/` | `node --test 'tooling/validators/tests/*.test.mjs'` |
 | The project copy, or you added a file anywhere | `node --test tooling/copy/copy.test.mjs` |
 | The hooks in `.claude/hooks/` | `.claude/hooks/tests/test-hooks.sh` |
+| A skill: edit it in `tooling/claude/project/skills/`, never in `.claude/skills/` or `.agents/skills/` | `node tooling/skills/sync.mjs` (writes both; commit them with `tooling/skills/sync-state.json`), `node tooling/skills/check-all.mjs`, `node tooling/skills/catalog.mjs` and `node --test tooling/skills/skills.test.mjs tooling/skills/catalog.test.mjs` |
 
 A new file needs one rule in `tooling/copy/manifest.json`, which says whether a project copy gets it.
 

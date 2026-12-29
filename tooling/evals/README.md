@@ -27,7 +27,7 @@ A session gets: edits inside its copy, the commands its case lists, a sandbox fo
 
 ## Cost
 
-One session per case, two for the plan case, plus a short grading session for a case with a `judge` question (its tokens are in the row). A simple case takes under a minute and about 200,000 tokens, most of them cached; a run of all 20 is several million tokens of the account that is signed in.
+One session per case, two for the plan case, plus a short grading session for a case with a `judge` question (its tokens are in the row). A simple case takes under a minute and about 200,000 tokens, most of them cached; a run of all 30 is several million tokens of the account that is signed in.
 
 ## With and without a skill
 

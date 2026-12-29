@@ -50,7 +50,7 @@ and `docs/adr/`. Who decided is written there: some rows are an agent's choice. 
 - AK-Core 2.1.0 is built now; phase B and the stages AK0 to AK9 wait ([PD-151](DECISIONS.md), [PD-198](DECISIONS.md), [plan](waves/ak-core-2.1-plan.md)).
 - A project is a private copy and AK-Core files may be edited there ([PD-150](DECISIONS.md)). AK-Core is no longer parked, and 2.1.0 brings an update package for copies made from 2.0.0 ([PD-198](DECISIONS.md), [plan](waves/ak-core-2.1-plan.md)).
 - All 28 improvements of the owner are finished before the copy is made ([PD-164](DECISIONS.md)).
-- The catalog only grows by `PROPOSED` entries; at most 12 skills are visible ([PD-153](DECISIONS.md)).
+- The catalog only grows by `PROPOSED` entries; at most 12 skills are visible ([PD-153](DECISIONS.md)). "Visible" means shown with its description: since 2.1.0 that is 10 at the start of a session and 2 more after a matching file, beside 32 listed by name only and 3 that only the owner starts.
 
 ## The first client project
 
