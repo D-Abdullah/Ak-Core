@@ -13,6 +13,8 @@
 
 Nothing is applied. The change is in two patch files beside this document.
 
+> **Note of 2026-12-29.** The validator patch has been in the repository since task T32 of the 2.1.0 plan. The record (`CR-034-owner.patch`) goes in with the block in [CR-053-owner-block.md](CR-053-owner-block.md). The notes below mark what no longer holds; the text around them stays as it was approved.
+
 ## 1. Reason
 
 PD-027 switched the Bash sandbox off for good. Setup check AC-05 (`tooling/validators/check-agent-setup.sh`) still fails whenever any scope has `sandbox.enabled: false`. So the setup can never be confirmed (plan step A2.1), although the owner decided.
@@ -38,6 +40,8 @@ The file has exactly one valid content, byte for byte. The version in the `HEAD`
 | `tooling/tests/test-agent-setup.sh` | The full suite runs the new test |
 
 The installer and the template `settings.baseline.json` do not change: a fresh install has the sandbox on, and the owner switches it off in the user settings afterwards. An installer option can come later through its own change request, when a fresh install needs it.
+
+> **Note of 2026-12-29: no longer so.** Since task T32 the template has `sandbox.enabled: false`, so a fresh install has the sandbox off. **CONFLICT:** this paragraph and option (e) of section 6 (rejected) against the approved plan of 2.1.0, task T32 ("a new install follows the decision sandbox off", PD-027). Resolution: the plan is newer and the owner approved it, so it holds. What stays true: AC-05 fails while the sandbox is off and no valid record is there.
 
 ### 2.3 Result of AC-05
 
@@ -93,6 +97,8 @@ The installer and the template `settings.baseline.json` do not change: a fresh i
 | Another person installs from a tree that holds the record | The sandbox is installed on. Question 2 covers the case that they switch it off. A product copy must not take the record over |
 | `fails=0` is read as "no risk" | The `RISK` line stands in every result file |
 
+> **Note of 2026-12-29.** "The sandbox is installed on" no longer holds (note in 2.2): a person who installs from this tree has it off, and AC-05 shows `RISK` to them too. The rule on copies is kept: `tooling/copy/manifest.json` leaves `governance/` out.
+
 Rollback: revert the commit and set `sandbox.enabled` to `true`. Without the record, "off" fails again.
 
 ## 6. Options
@@ -131,6 +137,8 @@ Limits:
 - The full suite `test-agent-setup.sh` was not run, because it starts the real `claude` and `codex` programs with the real home in their environment.
 
 ### For the owner only, after the decision
+
+> **Note of 2026-12-29: do not run the two blocks below.** `git apply` refuses the validator patch, because it is applied already. The block in [CR-053-owner-block.md](CR-053-owner-block.md) takes their place.
 
 Agents do not run these blocks. Use a new branch with nothing uncommitted. A block that does not end with its `DONE` line has stopped, and nothing may be committed then.
 
