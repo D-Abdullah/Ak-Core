@@ -30,7 +30,7 @@ Read what exists first: `docs/06-architecture/adr/README.md` (what is already de
 
 ## What a green lint does not prove
 
-The border check is silent in these cases, all tried: a module imports another module; a `type:` or `platform:` tag is missing; a library stands outside the folders of `pnpm-workspace.yaml`; a disable comment in the kernel; a dependency that is not declared (the type check fails instead). What to do for each: [dependency-boundary-enforcement](references/dependency-boundary-enforcement.md). After a change of borders, plant one wrong import and see it refused.
+The border check is silent in these cases, all tried: a module imports another module; a `type:` or `platform:` tag is missing; a library stands outside the folders of `pnpm-workspace.yaml`; a disable comment in the web page; a dependency that is not declared (the type check fails instead). What to do for each: [dependency-boundary-enforcement](references/dependency-boundary-enforcement.md). After a change of borders, plant one wrong import and see it refused.
 
 ## The other subjects: open only the one you need
 

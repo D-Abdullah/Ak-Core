@@ -152,7 +152,7 @@ function plan(argv) {
     edit(indexFile, (t) => addLine(t, kindName, `- [${id} ${title}](${linkFrom(indexFile)})${parent ? ` (${parent.id})` : ''}`, indexFile));
     edit(table.index, (t) => setRow(t, kindName, (c) => { c[3] = ' started '; }, table.index));
   }
-  return { opts, id, files, edits };
+  return { opts, id, files, edits, note: kind.note };
 }
 
 run((argv) => {
@@ -164,7 +164,7 @@ run((argv) => {
     console.error(`${e.message}\nNothing was written.`);
     return 1;
   }
-  const { opts, id, files, edits } = p;
+  const { opts, id, files, edits, note } = p;
   for (const f of files) {
     if (opts.preview) console.log(`would write ${f.path}`);
     else {
@@ -182,5 +182,6 @@ run((argv) => {
     }
   }
   if (id) console.log(`${opts.preview ? 'ID would be' : 'ID'} ${id}`);
+  if (note) console.log(note);
   return 0;
 }, USAGE);

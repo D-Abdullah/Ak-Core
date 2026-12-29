@@ -26,7 +26,7 @@ You need Docker with Compose v2. Run everything from the root of the project.
 | Check that no job is lost in outages (about five minutes) | `bash scripts/app/outage-test.sh` |
 | Lint, type check, tests, border check | `docker compose run --rm --build tools` |
 | Run one test file | `docker compose run --rm --build tools pnpm exec vitest run ping.tenant` |
-| Follow one request, or the error ID a user saw | `node tooling/debug-kit/trace.mjs <id>` (in the template: `node ../debug-kit/trace.mjs <id>`) |
+| Follow one request, or the error ID a user saw | `node tooling/debug-kit/trace.mjs <id>` |
 | See the new warnings and errors | `node tooling/debug-kit/errors.mjs` |
 | List the switches and settings, or change one | `docker compose run --rm --build api node apps/api/dist/set-setting.js [<key> <value> --who <name> --reason <text>]` |
 | Refuse a migration that loses data | `docker compose run --rm --build tools node tooling/patterns/migration-guard.mjs` |
@@ -53,7 +53,7 @@ Set one in the shell, or in a file `.env` beside `compose.yaml` that Git ignores
 | `JOB_CONCURRENCY` | `5` | Jobs one worker runs at a time |
 | `OUTBOX_POLL_MS` | `250` | Wait between two looks at the outbox |
 
-Compose fills the rest for the containers; it matters only when a part runs outside Docker: `DATABASE_URL`, `PGUSER`, `PGPASSWORD`, `APP_DATABASE_USER` and `APP_DATABASE_PASSWORD` (`migrate` sets up this user; the tests set up one of their own, with the same password and the name `<APP_DATABASE_USER>_test`, and leave the installed one alone), `VALKEY_URL` (`redis://host:port`), `PORT` (API, 3000), `HEALTH_PORT` (worker, 3001), `TEST_DATABASE_URL` (a database ending in `_test`, which the tests empty).
+Compose fills the rest for the containers; it matters only when a part runs outside Docker: `DATABASE_URL`, `PGUSER`, `PGPASSWORD`, `APP_DATABASE_USER` and `APP_DATABASE_PASSWORD` (`migrate` sets up this user; the tests set up one of their own, with the same password and the name `<APP_DATABASE_USER>_test`, and leave the installed one alone), `VALKEY_URL` (`redis://host:port`; a database number or a path is refused at the start, `QUEUE_PREFIX` keeps projects apart), `PORT` (API, 3000), `HEALTH_PORT` (worker, 3001), `TEST_DATABASE_URL` (a database ending in `_test`, which the tests empty).
 
 ## The two connections to the database
 
@@ -86,7 +86,7 @@ The page takes its look from `design/ak-default/exports/`: style sheets, fonts a
 
 | You see | Cause and first step |
 |---|---|
-| `port is already allocated` | Another program has the port: set `WEB_PORT` |
+| `port is already allocated`, `address already in use` | Something holds the port, sometimes for a moment only: run the command again; if it stays, set `WEB_PORT` |
 | The database refuses the password of the owner (`migrate` fails) | The volume keeps the first `POSTGRES_PASSWORD`: set that one again, or `docker compose down --volumes` (deletes the data) |
 | `is not bound by the row rules of the tenants` | The API or the worker got the login of the owner: give it the user of the application (see the two connections) |
 | `it starts with a stored value of app.…` | The user, the database or the server gives every new connection a value that a row rule reads: a tenant (`app.tenant_id`) or the way of the relay (`app.outbox_relay`). The message has the statement that takes it away. Other stored `app.…` values may stay |

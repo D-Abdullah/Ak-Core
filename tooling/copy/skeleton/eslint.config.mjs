@@ -60,4 +60,6 @@ export default defineConfig(
     plugins: { providers },
     rules: { 'providers/inside-adapters': 'error' },
   },
+  // Every module trusts the kernel: no comment there switches a rule off either.
+  { files: ['libs/kernel/**/*.{ts,mts,cts,tsx}'], linterOptions: { noInlineConfig: true } },
 );

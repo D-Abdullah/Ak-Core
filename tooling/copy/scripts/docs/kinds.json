@@ -27,13 +27,7 @@
     "feature": { "command": "feature", "dir": "docs/15-plan/features", "path": "{id}-{slug}/README.md", "id": { "prefix": "F", "width": 3 }, "index": "docs/15-plan/features/README.md", "template": "feature" },
     "module": {
       "command": "module", "dir": "libs/domain", "path": "{slug}/README.md", "id": { "prefix": "MOD-", "width": 2 }, "index": "libs/domain/README.md", "template": "module",
-      "extra": [
-        { "path": "libs/domain/{slug}/domain/README.md", "template": "layer-domain" },
-        { "path": "libs/domain/{slug}/application/README.md", "template": "layer-application" },
-        { "path": "libs/domain/{slug}/infrastructure/README.md", "template": "layer-infrastructure" },
-        { "path": "libs/domain/{slug}/interface/README.md", "template": "layer-interface" },
-        { "path": "libs/domain/{slug}/tests/{slug}.test.ts", "template": "module-test.ts" }
-      ]
+      "note": "Only the module document is written. The package, src/ and the tests: the skill ak-backend, part ak-backend-module."
     },
     "page": {
       "command": "page", "dir": "docs/09-design/pages", "path": "{id}-{slug}.md", "id": { "prefix": "{app}-{group}-", "width": 2 }, "apps": { "web": "WEB", "admin": "ADM", "mobile": "APP" }, "index": "docs/09-design/pages/README.md", "template": "page",

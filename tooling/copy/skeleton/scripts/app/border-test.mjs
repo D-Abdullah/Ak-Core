@@ -94,6 +94,7 @@ const allowed = [
 const inWorker = (line) => `import { log } from '@app/platform';\n${line}\n`;
 const loud = [
   ['libs/domain/ping/src/planted.ts', "console.log('x');\n", 'no-console'],
+  ['libs/kernel/backend/platform/src/planted.ts', "// eslint-disable-next-line\nconsole.log('x');\n", 'no-console'],
   ['apps/web/src/planted.ts', "console.error('x');\n", 'no-console'],
   ['apps/worker/src/planted.ts', inWorker("log.error({ code: 'NO_SUCH_CODE' }, 'a.b');"), 'logs/known-code'],
   ['apps/worker/src/planted.ts', inWorker("log.warn({ count: 1 }, 'a.b');"), 'logs/known-code'],

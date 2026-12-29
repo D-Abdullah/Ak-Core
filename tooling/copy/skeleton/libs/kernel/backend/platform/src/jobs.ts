@@ -232,6 +232,13 @@ export class JobRunner implements OnApplicationBootstrap, OnApplicationShutdown 
 }
 
 function connectionOf(valkeyUrl: string): RedisOptions {
+  // Only host, port, user and password reach the client. The text is judged as it was typed, because the URL parser
+  // takes segments such as /jobs/.. or /%2E away. The message never holds the address: it has a password.
+  if (!/^redis:\/\/[^/?#]*\/?$/i.test(valkeyUrl.trim())) {
+    throw new Error(
+      'VALKEY_URL takes redis://host:port only: a database number, path or option in it would be ignored. Keep projects apart with QUEUE_PREFIX.',
+    );
+  }
   const url = new URL(valkeyUrl);
   return {
     host: url.hostname,
