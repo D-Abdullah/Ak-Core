@@ -1,0 +1,263 @@
+{
+ "measured": {
+  "BottomSheet": 2,
+  "Card": 0,
+  "Checkbox": 0,
+  "ChoiceCard": 0,
+  "ChoiceChips": 0,
+  "Combobox": 6,
+  "CommandPalette": 4,
+  "ContactForm": 8,
+  "DataGrid": 4,
+  "DatePicker": 2,
+  "DateRangePicker": 4,
+  "Dialog": 4,
+  "FileUpload": 0,
+  "Filters": 0,
+  "FormField": 4,
+  "MoneyField": 8,
+  "MultiSelect": 0,
+  "NewsletterSignup": 2,
+  "NotificationCentre": 0,
+  "NumberStepper": 4,
+  "OtpInput": 4,
+  "Password": 4,
+  "PhoneInput": 6,
+  "Popover": 2,
+  "Preferences": 0,
+  "PricingTable": 0,
+  "Radio": 0,
+  "Rating": 0,
+  "ReskinDemo": 6,
+  "SearchField": 6,
+  "SegmentedControl": 0,
+  "Slider": 4,
+  "Table": 0,
+  "TemplateAdminList": 2,
+  "TemplateAdminStates": 6,
+  "TemplateBlog": 0,
+  "TemplateCart": 6,
+  "TemplateCheckout": 4,
+  "TemplateChooseTime": 0,
+  "TemplateContact": 0,
+  "TemplateFlow": 0,
+  "TemplateFlowStates": 0,
+  "TemplateNotFound": 0,
+  "TemplateNotifications": 0,
+  "TemplateOnboarding": 0,
+  "TemplatePricing": 0,
+  "TemplateProduct": 0,
+  "TemplateProfile": 0,
+  "TemplateReview": 0,
+  "TemplateSearch": 2,
+  "TemplateSessionExpired": 2,
+  "TemplateSettings": 4,
+  "TemplateSignIn": 0,
+  "TextField": 20,
+  "TimePicker": 2
+ },
+ "cut": {
+  "CommandPalette": {
+   "en | Search pages, actions or requests #2": {
+    "320/100": 2,
+    "320/200": 129,
+    "390/200": 59
+   },
+   "ar | Search pages, actions or requests #2": {
+    "320/200": 25
+   }
+  },
+  "DataGrid": {
+   "ar | Search invoices": {
+    "320/100": 6,
+    "320/200": 169,
+    "390/200": 99
+   },
+   "en | Search invoices": {
+    "320/100": 49,
+    "320/200": 251,
+    "390/200": 181
+   },
+   "ar | Amount for INV-2026-000477": {
+    "320/200": 8,
+    "390/200": 8
+   }
+  },
+  "DateRangePicker": {
+   "ar | Period from": {
+    "320/100": 3
+   },
+   "ar | Period to": {
+    "320/100": 3
+   },
+   "en | Period from": {
+    "320/100": 3
+   },
+   "en | Period to": {
+    "320/100": 3
+   }
+  },
+  "Dialog": {
+   "en | Full name": {
+    "320/100": 66,
+    "320/200": 308,
+    "390/200": 238,
+    "1280/200": 34
+   },
+   "ar | Full name": {
+    "320/200": 143,
+    "390/200": 73
+   },
+   "ar | Mobile number": {
+    "320/200": 61
+   },
+   "en | Mobile number": {
+    "320/200": 61
+   }
+  },
+  "FormField": {
+   "en | Full name": {
+    "320/100": 2,
+    "320/200": 244,
+    "390/200": 174,
+    "1280/200": 34
+   },
+   "ar | Full name": {
+    "320/200": 79,
+    "390/200": 9
+   }
+  },
+  "Password": {
+   "ar | Current password": {
+    "320/200": 53
+   },
+   "en | Current password": {
+    "320/200": 53
+   }
+  },
+  "Popover": {
+   "ar | Share link": {
+    "320/100": 38,
+    "320/200": 241,
+    "390/200": 191,
+    "1280/200": 191
+   },
+   "en | Share link": {
+    "320/100": 38,
+    "320/200": 241,
+    "390/200": 191,
+    "1280/200": 191
+   }
+  },
+  "ReskinDemo": {
+   "en | Search requests": {
+    "320/200": 10
+   },
+   "en | Search requests #2": {
+    "320/200": 10
+   },
+   "en | Search requests #3": {
+    "320/200": 10
+   }
+  },
+  "SearchField": {
+   "ar | Search requests": {
+    "320/100": 19,
+    "320/200": 205,
+    "390/200": 135
+   },
+   "en | Search requests": {
+    "320/100": 89,
+    "320/200": 348,
+    "390/100": 19,
+    "390/200": 278
+   }
+  },
+  "TemplateAdminList": {
+   "en | Search requests": {
+    "320/100": 20,
+    "320/200": 203,
+    "390/200": 133
+   },
+   "ar | Search requests": {
+    "320/200": 73,
+    "390/200": 3
+   }
+  },
+  "TemplateAdminStates": {
+   "en | Search requests": {
+    "320/100": 20,
+    "320/200": 203,
+    "390/200": 133
+   },
+   "en | Search requests #3": {
+    "320/100": 20,
+    "320/200": 203,
+    "390/200": 133
+   },
+   "ar | Search requests": {
+    "320/200": 73,
+    "390/200": 3
+   },
+   "ar | Search requests #3": {
+    "320/200": 73,
+    "390/200": 3
+   }
+  },
+  "TemplateCheckout": {
+   "ar | Email for the receipt": {
+    "320/200": 98,
+    "390/200": 28
+   },
+   "en | Email for the receipt": {
+    "320/200": 98,
+    "390/200": 28
+   }
+  },
+  "TemplateSessionExpired": {
+   "ar | Email": {
+    "320/200": 148,
+    "390/200": 78
+   },
+   "en | Email": {
+    "320/200": 148,
+    "390/200": 78
+   }
+  },
+  "TemplateSettings": {
+   "ar | Email": {
+    "320/200": 98,
+    "390/200": 28
+   },
+   "ar | Mobile (optional)": {
+    "320/200": 77,
+    "390/200": 7
+   },
+   "en | Email": {
+    "320/200": 98,
+    "390/200": 28
+   },
+   "en | Mobile (optional)": {
+    "320/200": 77,
+    "390/200": 7
+   }
+  },
+  "TextField": {
+   "ar | Mobile number focus": {
+    "320/200": 35
+   },
+   "ar | Request number": {
+    "320/200": 70
+   },
+   "en | Find a project": {
+    "320/200": 37
+   },
+   "en | Mobile number focus": {
+    "320/200": 35
+   },
+   "en | Request number": {
+    "320/200": 70
+   }
+  }
+ }
+}

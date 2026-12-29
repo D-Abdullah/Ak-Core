@@ -1,10 +1,11 @@
 // AK Default — behaviour tests in Chromium for things that no card shows (1.0.1, RC101-01, 02, 04 and 05; RC101-R2-02 and 04, F-02, F-06, RC101-R3-05 and 06, PRB-DS-265). `npm run qa` runs them after run.ts.
 // Usage: node behaviour.test.ts [--tree <another design/ak-default folder>]   (with an older tree: to show that a test failed before its fix)
 // RC101-02 and RC101-05 are about texts: the browser shows what the platform does, and the texts must say the same.
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chartCases } from './charts-cases.ts';
@@ -1136,6 +1137,9 @@ for (const lang of ['en', 'ar'] as const) for (const [width, height] of [[390, 8
   await p.addStyleTag({ content: 'html { font-size: 200% !important; }' }); await p.evaluate(() => scrollTo(0, 0)); await p.locator('textarea').focus();
   const big = await p.evaluate(() => { const r = document.querySelector('textarea')!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, view: innerHeight, wide: document.documentElement.scrollWidth - innerWidth, form: document.querySelector('.ak-chat__composer')!.getBoundingClientRect().height }; });
   check('BL-007', `${lang}, ${width} × ${height}, 200% text: the focused message box is in sight, the composer leaves half the screen free, and nothing scrolls sideways`, big.top >= 0 && big.bottom <= big.view + 0.5 && big.form <= big.view / 2 && big.wide <= 0, big);
+  // WebKit does not grow the frame around a message box that is stretched in it, and the text ran out of the frame at 200% text
+  const inFrame = await p.evaluate(() => { const a = document.querySelector('textarea')!, r = a.getBoundingClientRect(), f = a.parentElement!.getBoundingClientRect(); return { self: getComputedStyle(a).alignSelf, inside: r.top >= f.top && r.bottom <= f.bottom + 0.5 }; });
+  check('BL-007', `${lang}, ${width} × ${height}, 200% text: the message box is inside its frame and not stretched in it`, inFrame.inside && inFrame.self === 'flex-end', inFrame);
   await p.setViewportSize({ width: 320, height: 256 }); const low = await p.locator('.ak-chat__composer').evaluate((f: Element) => getComputedStyle(f).position);
   check('BL-007', `${lang}: on a screen too low to read beside it, the composer does not stick`, low === 'static', low);
   await p.close(); }
@@ -2069,5 +2073,84 @@ for (const lang of ['ar', 'en']) for (const [platform, density] of [['', 'defaul
       check('BL-103', `${card}, ${lang}, 320 px with 200% text: no text of a field is cut or covered`, !got.lost.length, { wrong: got.lost.length, first: got.lost.slice(0, 4) });
     }
     await p.close(); } }
+
+// ── FIT (2.0.1, BL-129): the text in every input of a card fits its box at 320, 390 and 1280 px, with 100% and 200% text, in both languages.
+//    The pages get the fonts of a product; without them the widths would be those of a font of the machine.
+//    fit-kept.json holds, per card, how many inputs are measured at each width and size, and what stays cut: by language and field, at which "width/size", by how many px.
+//    A person writes a change there after reading it: a run that differs leaves what it found in a file and names it.
+{ type Kept = { measured: Record<string, number>; cut: Record<string, Record<string, Record<string, number>>> };
+  const kept: Kept = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'fit-kept.json'), 'utf8'));
+  const found: Kept = { measured: {}, cut: {} }; let differs = false;
+  const FOUND = join(tmpdir(), 'ak-fit-found.json'), GROWS = 2; // px that a named cut may grow by before it fails
+  const cards = readdirSync(join(DS, 'components')).filter((c) => { try { return read(`components/${c}/preview.html`).includes('<input'); } catch { return false; } }).sort();
+  const gone = Object.keys(kept.measured).filter((c) => !cards.includes(c));
+  check('FIT', `every card of fit-kept.json is there: ${cards.length} cards have inputs`, !gone.length, { gone });
+  for (const card of cards) {
+    const p = await browser.newPage({ viewport: { width: 1280, height: 844 }, reducedMotion: 'reduce' });
+    await p.route('http://ds.test/**', (route: any) => { const path = new URL(route.request().url()).pathname.replace(/^\/assets\/fonts\//, '/exports/fonts/');
+      if (path.endsWith('.woff2')) return route.fulfill({ contentType: 'font/woff2', body: readFileSync(join(DS, path)) });
+      const body = path === '/exports/fonts/font-face.css' ? read(path).replaceAll('font-display: optional', 'font-display: block') : path === '/components/bundle.css' ? read(path).replace(/@font-face\s*\{[^}]*\}\n?/g, '') : read(path);
+      return route.fulfill({ contentType: path.endsWith('.css') ? 'text/css' : 'text/html; charset=utf-8', body }); });
+    await p.goto(`http://ds.test/components/${card}/preview.html`);
+    for (const f of ['exports/fonts/font-face.css', 'tokens.css', 'components/bundle.css']) await p.addStyleTag({ url: `http://ds.test/${f}` });
+    await p.addStyleTag({ content: '.pv-dirs { grid-template-columns: minmax(0, 1fr) !important; }' }); // one panel under the other, each as wide as the screen
+    await p.evaluate(() => document.fonts.ready);
+    const counts: Record<string, number> = {}, narrow: string[] = [], cut: Record<string, Record<string, number>> = {};
+    for (const width of [320, 390, 1280]) { await p.setViewportSize({ width, height: 844 });
+      for (const size of [100, 200]) { const at = `${width}/${size}`;
+        const got: { n: number; narrow: string[]; cut: [string, number][] } = await p.evaluate((size: number) => { document.documentElement.style.fontSize = `${size}%`;
+          const span = document.createElement('span'), narrow: string[] = [], cut: [string, number][] = [], seen: Record<string, number> = {}; let n = 0; document.body.append(span);
+          const inputs = [...document.querySelectorAll('input')].filter((i) => ['text', 'tel', 'email', 'url', 'search', 'password', 'number'].includes(i.type));
+          const langOf = (i: Element) => i.closest('[lang]')!.getAttribute('lang')!, english = inputs.filter((i) => langOf(i) === 'en'), place: Record<string, number> = {};
+          for (const i of inputs) {
+            // the name of the field, in English for both languages: what labels the input at the same place of the English panel. Two of one name are counted in
+            // the order of the page, the hidden ones too
+            const lang = langOf(i), at = (place[lang] = (place[lang] ?? 0) + 1) - 1, twin = english[at] ?? i;
+            const label = (twin.labels?.[0]?.textContent || twin.getAttribute('aria-label') || twin.placeholder || twin.id).trim().replace(/\s+/g, ' ').slice(0, 60);
+            const base = `${lang} | ${label}`; seen[base] = (seen[base] ?? 0) + 1;
+            const field = seen[base] > 1 ? `${base} #${seen[base]}` : base;
+            const text = i.value || i.placeholder;
+            if (!text || !i.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue; // hidden is left out by its visibility, never by its width
+            const s = getComputedStyle(i), room = Math.floor(i.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)); n++;
+            if (room < parseFloat(s.fontSize)) { narrow.push(`${field}: ${room} px`); continue; } // not as wide as one letter is high
+            span.style.cssText = 'position: absolute; visibility: hidden; white-space: pre; top: 0; left: 0';
+            const look = i.value ? s : getComputedStyle(i, '::placeholder');
+            for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'fontVariantNumeric', 'fontFeatureSettings'] as const) span.style[k] = look[k];
+            span.textContent = i.type === 'password' && i.value ? '•'.repeat(i.value.length) : text; span.dir = 'auto'; // an empty password field shows its placeholder
+            const over = Math.ceil(span.getBoundingClientRect().width) - room;
+            if (over > 1) cut.push([field, over]);
+          }
+          span.remove(); return { n, narrow, cut }; }, size);
+        counts[at] = got.n; narrow.push(...got.narrow.map((x) => `${at}: ${x}`));
+        for (const [field, over] of got.cut) (cut[field] ??= {})[at] = over;
+      } }
+    await p.close();
+    const want = kept.measured[card], here = kept.cut[card] ?? {}, numbers = Object.values(counts);
+    found.measured[card] = numbers[0]; if (Object.keys(cut).length) found.cut[card] = cut;
+    const counted = numbers.every((v) => v === want);
+    check('FIT', `${card}: ${want} inputs are measured at each width and size`, counted, { counts, want: want ?? 'a new card: give it its line in fit-kept.json', found: FOUND });
+    check('FIT', `${card}: every visible input with a text has room for it to show`, !narrow.length, narrow.slice(0, 6));
+    const wrong: string[] = [];
+    for (const field of new Set([...Object.keys(cut), ...Object.keys(here)])) for (const at of new Set([...Object.keys(cut[field] ?? {}), ...Object.keys(here[field] ?? {})])) {
+      const now = cut[field]?.[at], was = here[field]?.[at];
+      if (was === undefined) wrong.push(`new: ${field} at ${at}, ${now} px`);
+      else if (now === undefined) wrong.push(`fits now, take it out: ${field} at ${at}`);
+      else if (now > was + GROWS) wrong.push(`grown: ${field} at ${at}, ${was} to ${now} px`);
+    }
+    check('FIT', `${card}: no input cuts its text but where fit-kept.json names it, and by no more than ${GROWS} px above that`, !wrong.length, { wrong: wrong.length, first: wrong.slice(0, 4), found: FOUND });
+    differs ||= !counted || wrong.length > 0;
+  }
+  if (differs) writeFileSync(FOUND, `${JSON.stringify(found, null, 1)}\n`); }
+
+// ── LOW (2.0.1): on a low screen the popups that scroll keep a scroll padding. Without it Firefox leaves a control that gets the focus mostly out of sight
+//    (seen at 320 × 256 px with 200% text); Chromium does not, so the rule is checked here and the sight of the control was checked in Firefox by hand
+for (const [width, height, low] of [[320, 256, true], [1280, 800, false]] as const) {
+  const p = await page('ak-default.css', '<div class="ak-actionsheet">a</div><div class="ak-calpop" popover>b</div><div class="ak-filterpanel" popover>c</div>', 'data-theme="light"', {}, width);
+  await p.setViewportSize({ width, height });
+  const got: string[] = await p.evaluate(() => ['.ak-actionsheet', '.ak-calpop', '.ak-filterpanel'].map((s) => getComputedStyle(document.querySelector(s)!).scrollPaddingTop));
+  if (low) check('LOW', `${width} × ${height}: the action sheet, the calendar and the filter panel have a scroll padding`, got.every((v) => v === '30%'), got);
+  else check('LOW', `${width} × ${height}: the calendar and the filter panel have none`, got[1] === 'auto' && got[2] === 'auto', got);
+  await p.close();
+}
 
 console.log(`chromium ${browser.version()}; ${ran} checks, failed: ${failed}`); await browser.close(); process.exit(failed ? 1 : 0);

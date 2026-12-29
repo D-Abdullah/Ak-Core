@@ -1,0 +1,61 @@
+# The checks of AK-Core on GitHub: the ones that need only Bash, Git, jq and Node. The full gate of the design system
+# (tooling/validators/ds-qa-round.sh) and the setup tests of the owner's computer do not run here.
+# Rights are read only, no secret is used, and every action is pinned to a full commit with its version beside it.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One group for each pull request: a newer push stops the older run. Each push to main has a group of its own, because
+# a run of main checks the language of its own push only.
+concurrency:
+  group: checks-${{ github.event_name == 'push' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Secrets
+        run: node tooling/validators/scan-secrets.mjs
+
+      - name: Links
+        run: node tooling/validators/check-references.mjs
+
+      - name: Repository root
+        run: node tooling/validators/check-root.mjs
+
+      # Since the start of the pull request or of the push. The title, text and branch name of a pull request are
+      # checked by pull-request-text.yml.
+      - name: Language
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node tooling/validators/check-language.mjs --base "$BASE"
+
+      - name: Guards
+        run: .claude/hooks/tests/test-hooks.sh
+
+      - name: Skills
+        run: |
+          node tooling/skills/sync.mjs --check
+          node tooling/skills/check-all.mjs
+
+      - name: Tests of the tools
+        run: >-
+          node --test tooling/skills/skills.test.mjs tooling/copy/copy.test.mjs tooling/copy/edition/check-edition.test.mjs
+          tooling/update-copy/update-copy.test.mjs tooling/waves/waves.test.mjs tooling/session/session.test.mjs
+          'tooling/validators/tests/*.test.mjs'

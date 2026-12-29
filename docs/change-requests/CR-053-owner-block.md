@@ -1,6 +1,6 @@
 # CR-053: the block that the owner runs once
 
-Status: PROPOSED. Run it only after the agent says that the test with 100 requests (task T46) is over: a corrected row changes the patch.
+Status: APPLIED by the owner on 2026-12-29 (commit `ace2b10c`). Both questions below are answered as recommended, 1a and 2a (PD-217).
 
 It adds one commit with [CR-053-owner.patch](CR-053-owner.patch) to the branch `agent/claude/ak-core-2.1`. The commit is made and tested in a copy in a temporary folder. Your folder changes only at the very end, in one step, when every test has passed. It pushes nothing. It takes a few minutes, most of them for the tests.
 

@@ -65,6 +65,11 @@ const REFUSED = [
   ['drops a database or a schema', 'psql -c "DROP SCHEMA app CASCADE"'],
   ['a parent folder or `.git`', 'rm -rf .git'],
   ['approval commands', 'ak approve AK-SPEC'],
+  ['(a redirect, `sed -i`, `cp`, `rm`)', 'echo x > .mcp.json'],
+  ['(a redirect, `sed -i`, `cp`, `rm`)', 'sed -i s/a/b/ AGENTS.md'],
+  ['making, moving, deleting or pushing a tag', 'git tag v1.0.0'],
+  ['making, moving, deleting or pushing a tag', 'git push origin v1.0.0'],
+  ['making or changing a release', 'gh release create v1.0.0'],
 ];
 // A claim with `null` for a command was not asked of the guard. The result says so.
 const NOT_ASKED = REFUSED.filter(([, command]) => !command).map(([words]) => words);

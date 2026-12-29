@@ -123,3 +123,31 @@ for (const [label, [text, holds, fault]] of Object.entries(cases)) {
     assert.match(routingFaults(text, holds).join('\n'), fault);
   });
 }
+
+// This repository has the same table, and one subagent more that its setup installs on the computer.
+const own = read('CLAUDE.md');
+const rowsOf = (text) => text.slice(text.indexOf('## Tool routing')).split('\n').filter((l) => l.startsWith('| '));
+
+test('CLAUDE.md of this repository has one row for everything, with the words that a copy gets', () => {
+  assert.deepEqual(routingFaults(own, { ...held, agents: [...held.agents, 'spec-reader'] }), []);
+  assert.deepEqual(rowsOf(own).filter((l) => !l.includes('`spec-reader`')), rowsOf(table));
+  assert.match(read('AGENTS.md'), /does not load `CLAUDE\.md` by itself: read the table "Tool routing" in \[CLAUDE\.md\]\(CLAUDE\.md#tool-routing\)/);
+});
+
+test('the limits under the table and AGENTS.md of this repository say the same', () => {
+  assert.ok(own.trimEnd().includes(LIMITS));
+  assert.match(read('AGENTS.md'), /agents do not merge, push to `main`, force-push, tag, release, publish, delete data or approve a gate/);
+});
+
+test('the settings allow without a question only what they allowed when this was reviewed', () => {
+  assert.deepEqual(JSON.parse(read('.claude/settings.json')).permissions.allow, ['Bash(.claude/hooks/tests/test-hooks.sh)', 'Bash(node tooling/validators/*)']);
+});
+
+test('the settings list by name only the skills that the standard names, and each of them is there', () => {
+  const settings = JSON.parse(read('.claude/settings.json')).skillOverrides;
+  const standard = JSON.parse(/## 7\. The settings text[\s\S]*?```json\n([\s\S]*?)```/.exec(read('docs/standards/skills-loading.md'))[1]).skillOverrides;
+  assert.deepEqual(settings, standard);
+  assert.ok(Object.values(settings).every((v) => v === 'name-only'));
+  const open = held.skills.filter((s) => !s.ownerOnly && !s.byPath).map((s) => s.name);
+  assert.deepEqual(Object.keys(settings).filter((n) => !open.includes(n)), []);
+});

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "risks": [
+    {
+      "id": "AR-001",
+      "check": "AC-05",
+      "decision": "PD-027",
+      "scope": "user",
+      "setting": "sandbox.enabled",
+      "value": false
+    }
+  ]
+}
