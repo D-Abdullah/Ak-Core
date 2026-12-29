@@ -76,7 +76,25 @@ const jobs = read(`${PLATFORM}jobs.ts`);
 const manifests = ['', 'apps/api/', 'apps/worker/', 'apps/web/', 'libs/kernel/backend/platform/', 'libs/domain/ping/']
   .map((folder) => read(`${SKELETON}${folder}package.json`)).join();
 const workspace = read(`${SKELETON}pnpm-workspace.yaml`);
+/** The log of the web server: address and host name are cut, also at an encoded mark. Comments do not count. */
+const logCut = (text) => {
+  const active = text.replace(/(^|\s)#.*$/gm, '$1');
+  return ['uri', 'host'].every((field) => active.split('\n').some((line) => line.includes(`request>${field} regexp `) && line.includes('(?:3f|23|3b|26)')));
+};
+/** No service that only serves can change its own files or holds a right of the system, and the page server is not root. */
+const locked = (file, docker) => ['read_only: true', 'cap_drop: ["ALL"]'].every((line) => file.includes(`\n  ${line}\n`))
+  && (file.match(/^ {2,4}<<: \*locked$/gm) ?? []).length === 2 && /^USER 10001:10001$/m.test(docker);
+const dockerfile = read(`${SKELETON}infra/docker/Dockerfile`);
+// Each damage must be noticed.
+const unnoticed = {
+  'a host name that is not cut': logCut(caddy.replace('request>host regexp', 'request>host replace')),
+  'an encoded mark that is not cut': logCut(caddy.replace(/\(\?:3f\|23\|3b\|26\)/g, '')),
+  'a web server as root': locked(compose, dockerfile.replace('USER 10001:10001', 'USER 0')),
+  'a service that can write': locked(compose.replace('<<: *locked', ''), dockerfile),
+};
+for (const [label, passes] of Object.entries(unnoticed)) if (passes) found.push(`a changed skeleton passed: ${label}`);
 const facts = {
+  'the services of the application are locked and the web image runs as uid 10001': locked(compose, dockerfile),
   "http.ts sets BODY_LIMIT to '16kb'": /^const BODY_LIMIT = '16kb';$/m.test(http),
   'http.ts reads bodies with express.json only': /express\.json\(\{ limit: BODY_LIMIT \}\)/.test(http) && !/urlencoded|express\.(text|raw)\(/.test(http),
   'http.ts registers the schema pipe for all parameters': http.includes('new StandardSchemaValidationPipe({ transform: true })'),
@@ -88,7 +106,7 @@ const facts = {
   'the local Caddyfile sets three safety headers, no content policy and no HSTS':
     ['X-Content-Type-Options nosniff', 'Referrer-Policy no-referrer', 'X-Frame-Options DENY'].every((line) => caddy.includes(line))
     && !/Content-Security-Policy|Strict-Transport-Security/.test(caddy),
-  'the log filter of the local Caddyfile cuts the query and leaves the path': caddy.includes('request>uri regexp \\?.*'),
+  'the log filter of the local Caddyfile cuts address and host name at a query, also when encoded': logCut(caddy),
   'the compose file publishes one port, on 127.0.0.1':
     (compose.match(/^ {4}ports:/gm) ?? []).length === 1 && compose.includes('"127.0.0.1:${WEB_PORT:-47810}:8080"'),
   'the compose file sets no password for Valkey': !/requirepass|VALKEY_PASSWORD/.test(compose),

@@ -12,7 +12,7 @@ The rules are `depConstraints` in `eslint.config.mjs`, over the tags in each `pa
 | `platform:` tag missing | any platform allowed | Give both tags; check with `pnpm exec nx show project <name> --json` |
 | `type:` tag missing | any layer allowed | The same |
 | Library outside the workspace globs | nothing checked, lint green | Add the glob, then plant a wrong import and see it refused |
-| `// eslint-disable` in the kernel | switches the rule off | Never write it; search with `git grep -n "eslint-disable" -- apps libs` before review. The config ignores such comments in modules, contracts, API and worker only |
+| `// eslint-disable` in the web page | switches the rule off | Never write it; search with `git grep -n "eslint-disable" -- apps libs` before review. The config ignores such comments in modules, contracts, kernel, API and worker |
 | A dependency missing in `package.json` | lint green, the type check fails | Run `pnpm typecheck` with lint; declare it, then lint again, because a circle shows only then |
 
 A project with no tags at all is the loud case: its imports are refused, though the message does not say that a tag is missing.

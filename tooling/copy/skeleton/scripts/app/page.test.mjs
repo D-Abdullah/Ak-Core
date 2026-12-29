@@ -1,6 +1,9 @@
 // The page in a real browser, against the running stack. The first test goes all the way to the worker. The
 // others answer the API from the test itself, to make outages and slow answers that cannot be asked for.
 // It does not look at layout or colours beyond what a test names. Run: bash scripts/app/flow-test.sh
+// Angular compares the server's page with the browser's page only in a build without optimization, and tells a
+// mismatch (NG05xx) in the console only. To look for one, set "optimization": false in apps/web/angular.json and
+// run this again, which builds again; an optimized build stays quiet.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import process from 'node:process';
@@ -18,17 +21,28 @@ before(async () => {
 });
 after(() => browser?.close());
 
-/** A visit of its own. `prepare` runs before the page is loaded; script errors are collected in `errors`. */
-async function visit(t, prepare, options) {
+/**
+ * A visit of its own. `prepare` runs before the page is loaded. Every visit must end without a script error and
+ * without a mismatch; a test that causes errors on purpose says so with `expectErrors()`.
+ */
+async function visit(t, prepare, options, load) {
   const context = await browser.newContext(options);
-  t.after(() => context.close());
+  const errors = [];
+  let expected = false;
+  t.after(async () => {
+    await context.close();
+    if (!expected) assert.deepEqual(errors, []);
+  });
   const page = await context.newPage();
   page.setDefaultTimeout(10_000);
-  const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  // Angular catches its own errors, so a mismatch never reaches pageerror.
+  page.on('console', (line) => {
+    if (/\bNG0?5\d\d\b/.test(line.text())) errors.push(line.text());
+  });
   await prepare?.(page);
-  await page.goto(BASE);
-  return { page, errors };
+  await page.goto(BASE, load);
+  return { page, expectErrors: () => (expected = true) };
 }
 
 const ping = (label, status = 'done') => ({
@@ -62,7 +76,7 @@ const submit = (page) => page.click('button[type=submit]');
 const row = (page, label) => page.locator('li', { hasText: label });
 
 test('a check goes from the page through the worker and back', async (t) => {
-  const { page, errors } = await visit(t);
+  const { page } = await visit(t);
   const label = `page test ${Date.now()}`;
   await page.fill('#label', label);
   await submit(page);
@@ -70,7 +84,6 @@ test('a check goes from the page through the worker and back', async (t) => {
   const traceId = await row(page, label).locator('bdi.ak-ltr-wrap').textContent();
   assert.match(traceId, /^[0-9a-f]{32}$/);
   assert.equal(await page.inputValue('#label'), '');
-  assert.deepEqual(errors, []);
   // flow-test.sh looks for this trace in the database and in the logs.
   console.log(`page-trace: ${traceId}`);
 });
@@ -160,9 +173,50 @@ test('a refused name is tied to its field', async (t) => {
   assert.equal(await page.locator('[role=alert]').count(), 0);
 });
 
+test('a refused name is also said when the focus is already in its field', async (t) => {
+  const { page } = await visit(t);
+  const said = page.locator('form [role=status]');
+  // Before Angular runs, Enter would send the form the browser's own way.
+  await page.locator('section .ak-list, section .ak-empty').waitFor();
+  // From the button the focus moves to the field, which reads its message itself.
+  await submit(page);
+  await page.locator('#label[aria-invalid=true]:focus').waitFor();
+  assert.equal(await said.textContent({ timeout: 1000 }), '');
+  await page.keyboard.press('Enter');
+  await said.filter({ hasText: /\S/ }).waitFor();
+});
+
+test('text typed before the page has started is kept', async (t) => {
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  const scripts = (page) =>
+    page.route('**/*.js', async (route) => {
+      await held;
+      await route.continue();
+    });
+  const { page } = await visit(t, scripts, undefined, { waitUntil: 'commit' });
+  await page.fill('#label', 'typed early');
+  release();
+  // The list, or the note that it is empty, stands there only once Angular runs.
+  await page.locator('section .ak-list, section .ak-empty').waitFor();
+  assert.equal(await page.inputValue('#label'), 'typed early');
+});
+
+test('the page describes itself in both languages, also before it has started', async (t) => {
+  const { page } = await visit(t);
+  const served = await (await page.request.get(BASE)).text();
+  // Arabic, as the page itself is at a first visit.
+  assert.match(served, /<meta name="description" content="\p{Script=Arabic}/u);
+  await page.click('label[lang=en]');
+  await page.getByRole('heading', { name: 'Connection check' }).waitFor();
+  const description = page.locator('head meta[name=description]');
+  assert.equal(await description.count(), 1);
+  assert.match(await description.getAttribute('content'), /^A starter application/);
+});
+
 test('a browser that refuses storage still gets the list and the language switch', async (t) => {
   const stub = api({ reads: () => answer({ items: [ping('no storage')] }) });
-  const { page, errors } = await visit(t, async (p) => {
+  const { page } = await visit(t, async (p) => {
     await p.addInitScript(() => {
       Object.defineProperty(window, 'localStorage', {
         get() {
@@ -175,7 +229,6 @@ test('a browser that refuses storage still gets the list and the language switch
   await row(page, 'no storage').waitFor();
   await page.click('label[lang=en]');
   await page.getByRole('heading', { name: 'Connection check' }).waitFor();
-  assert.deepEqual(errors, []);
 });
 
 test('the theme follows the light, dark and contrast settings of the system', async (t) => {
@@ -241,10 +294,11 @@ test('a failed call is recorded with its trace and without what was typed', asyn
 test('an uncaught error shows an error ID, is sent without its message and keeps the console quiet', async (t) => {
   const sent = logs();
   const written = [];
-  const { page } = await visit(t, async (p) => {
+  const { page, expectErrors } = await visit(t, async (p) => {
     p.on('console', (line) => written.push(line.text()));
     await sent.prepare(p);
   });
+  expectErrors();
   await page.locator('h1').waitFor();
   await page.evaluate(() => {
     setTimeout(() => {
@@ -264,7 +318,8 @@ test('an uncaught error shows an error ID, is sent without its message and keeps
 test('lines wait without a connection and are sent when it is back', async (t) => {
   let away = true;
   const sent = logs(() => away);
-  const { page } = await visit(t, sent.prepare);
+  const { page, expectErrors } = await visit(t, sent.prepare);
+  expectErrors();
   await page.locator('h1').waitFor();
   await page.context().setOffline(true);
   await page.evaluate(() => {

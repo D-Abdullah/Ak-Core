@@ -114,44 +114,36 @@ export class AboutPage {
 
 ## The web server: `infra/caddy/Caddyfile.local`
 
-Compression and the long cache belong to `ak-web-performance` ([serving-and-measuring](../../ak-web-performance/references/serving-and-measuring.md)); the changes here leave its lines alone. Two changes; take the lists of addresses from the project. A deployed web server needs the same rules.
+The real 404 is there: an address without a file of its own answers 404 with `404.html`, under `/en` with `404.en.html`. Compression and the long cache belong to `ak-web-performance` ([serving-and-measuring](../../ak-web-performance/references/serving-and-measuring.md)). The project adds two things; take the lists of addresses from the project. A deployed web server needs the same rules.
 
-In the last `handle` block, replace only the `try_files` line. Only a file that exists is served, never `/index.html` for everything else:
-
-```caddyfile
-		try_files {path} {path}/index.html =404
-```
-
-Above the last `handle` block:
+Anywhere in the site block:
 
 ```caddyfile
 	# Addresses that answer but must not be found by a search engine.
-	@private path /requests /requests/* /account/* /index.csr.html
+	@private path /requests /requests/* /account /account/* /index.csr.html
 	header @private X-Robots-Tag "noindex"
+```
 
-	# Addresses that the browser alone builds (RenderMode.Client) get the empty start page.
-	@client path /account/*
+An address that only the browser draws (`RenderMode.Client`) has no file: take the comment marks off the `@client` block of the file and name the address there. It then gets the empty start page:
+
+```caddyfile
+	@client path /account /account/*
 	handle @client {
 		root * /srv
+		header ?Cache-Control no-cache
+		encode zstd gzip
 		rewrite * /index.csr.html
-		file_server
-	}
-
-	# A missing address answers 404, with a page of its own.
-	handle_errors 404 {
-		header X-Robots-Tag "noindex"
-		root * /srv
-		rewrite * /404.html
 		file_server
 	}
 ```
 
-- **Each public page needs its own prerendered file.** An address without one now answers 404, and so does a new client-only address until it stands in `@client`.
-- Without `RenderMode.Client` anywhere, leave the `@client` block out. Angular then writes no `index.csr.html`.
+- **Each public page needs its own prerendered file.** An address without one answers 404.
+- The `@client` block wins over a file: name no address there that the build renders.
+- Do not move the 404 into `handle_errors`: with an error route Caddy no longer logs its own errors, such as an API that is away.
 
 ## `apps/web/public/`
 
-A new folder, copied by the `assets` entry of `SKILL.md`.
+A new folder. The web image copies it to the top of the site; `ng build` alone does not.
 
 `robots.txt`:
 
@@ -182,7 +174,7 @@ Sitemap: https://www.example.com/sitemap.xml
 </urlset>
 ```
 
-`404.html` (its own file, no script, both languages). `ARABIC_TITLE` and `ARABIC_BACK_HOME` stand for the Arabic heading and link text (`ak-copy-ar-en`); replace all of them, then `grep -c ARABIC_ apps/web/public/404.html` prints 0:
+The skeleton sends a plain page in both languages (`infra/caddy/404.html` and `404.en.html`). For its own, the project puts `404.html`, and `404.en.html` for `/en`, into this folder. `404.html` (its own file, no script, both languages): `ARABIC_TITLE` and `ARABIC_BACK_HOME` stand for the Arabic heading and link text (`ak-copy-ar-en`); replace all of them, then `grep -c ARABIC_ apps/web/public/404.html` prints 0:
 
 ```html
 <!doctype html>
@@ -222,6 +214,7 @@ for a in /about /en/about /no-such-page; do
   echo "== $a"
   curl -s -D - "http://127.0.0.1:47810$a" | tr -d '\r' | grep -oE '^HTTP.*|<html[^>]*>|<title>[^<]*</title>|<meta name="description"[^>]*>|<link rel="(canonical|alternate)"[^>]*>'
 done
+bash infra/caddy/web-test.sh
 bash scripts/app/flow-test.sh
 ```
 
@@ -238,4 +231,4 @@ Sources, read on 2026-12-28 through Context7 and web search, not opened directly
 - <https://developers.google.com/search/docs/appearance/structured-data/sd-policies>
 - That FAQ boxes ended in 2026 (only a search summary of the update list, not confirmed): <https://developers.google.com/search/updates>
 
-Angular (current documentation, tried with 22.3, read 2026-12-28): <https://angular.dev/api/platform-browser/Meta>; what the build renders, and `afterNextRender` not running there: <https://angular.dev/guide/ssr>, <https://angular.dev/api/core/afterNextRender>. Caddy (tried with 2.11.9): <https://caddyserver.com/docs/caddyfile/directives/handle_errors>, <https://caddyserver.com/docs/caddyfile/directives/try_files>.
+Angular (current documentation, tried with 22.3, read 2026-12-28): <https://angular.dev/api/platform-browser/Meta>; what the build renders, and `afterNextRender` not running there: <https://angular.dev/guide/ssr>, <https://angular.dev/api/core/afterNextRender>. Caddy (tried with 2.11.9, read 2026-12-29): <https://caddyserver.com/docs/caddyfile/directives/header>, <https://caddyserver.com/docs/caddyfile/directives/handle_errors>.

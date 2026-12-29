@@ -18,7 +18,7 @@ Measure, change one thing, measure again the same way. Never report a gain witho
 
 `apps/web/src/app/recorder.ts` reports a visit only above the **Poor** limit, so a page between Good and Poor is silent. Its CLS adds up every shift, which is stricter than the real measure.
 
-**First cause in this project:** `infra/caddy/Caddyfile.local` sends everything uncompressed and without a cache rule. The fix took the median LCP of the skeleton from 4.3 s to 1.0 s in Arabic and in English (lab, slowed phone, API answering): [serving-and-measuring](references/serving-and-measuring.md). A deployed web server needs the same two things. This skill owns compression and caching; `ak-seo` owns addresses, languages and the real 404.
+**Already in place:** `infra/caddy/Caddyfile.local` compresses the built files and keeps the hashed ones for a year (`bash infra/caddy/web-test.sh` checks it on the running stack). The two rules took the median LCP of the skeleton from 4.3 s to 1.0 s in Arabic and in English (lab, slowed phone, API answering): [serving-and-measuring](references/serving-and-measuring.md). A deployed web server needs the same two things. This skill owns compression and caching; `ak-seo` owns addresses, languages and the real 404.
 
 **Tools.** The skeleton has no speed tool: only the recorder and Playwright. Install neither of these without a yes of the owner, always at this version. Lighthouse CI `0.18.0`, for budgets on a page: run here against the running skeleton. Chrome DevTools MCP `1.17.0`, for a trace and its causes: tried only as a package, not through the command given and not against a running stack. Commands: the same reference file. A score is not a result: report LCP, CLS and bytes, with the conditions (phone size, network, CPU, number of runs).
 
@@ -38,7 +38,7 @@ An error stops `pnpm build`, and with it the image of `web`. Sizes are counted b
 
 The skeleton serves no pictures and has no tool to make sizes.
 
-1. **A place for files.** Without `"assets": [{ "glob": "**/*", "input": "public" }]` in the same `options`, a file in a new folder `apps/web/public/` is not copied, and its address answers with the home page and status 200: a broken picture without a 404.
+1. **A place for files.** The web image copies a new folder `apps/web/public/` to the top of the site: a file `a.webp` in its folder `pictures` answers at `/pictures/a.webp`, a missing one with 404. `ng build` alone does not copy it (no `assets` entry in `apps/web/angular.json`).
 2. **Size on a phone:** the width of the file is the shown CSS width times 2 (a full-width picture on a 390 px phone: 800 px). Offer 480, 800 and 1600 px; wider only for a picture that really is shown wider. Starting limit for the first picture of a page: **200 kB at 800 px**. That is our number, not a standard.
 3. **Format:** WebP or AVIF for photographs, SVG for drawings. Cut and compress before the file enters the repository; a new image tool or service needs a yes.
 4. **Markup.** The first picture is never `loading="lazy"`; every other one below the fold is. `sizes` says how wide it is shown:

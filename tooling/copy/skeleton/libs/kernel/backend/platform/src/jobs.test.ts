@@ -85,6 +85,27 @@ describe('a job', () => {
     await queue.close();
   });
 
+  // The test server asks for no password, so it takes any: the encoded one only has to get through the check.
+  const secured = `redis://default:s%2Fcret@${valkey.host}:${valkey.port}`;
+
+  it.each(['/2', '/jobs/..', '/2/..', '/%2E', '//', '?db=2', '#2'])('does not start with %s in the address, which it would ignore', (end) => {
+    let message = 'it started';
+    try {
+      start({}, { valkeyUrl: `${secured}${end}` });
+    } catch (error) {
+      message = (error as Error).message;
+    }
+    expect(message).toMatch(/database number/);
+    expect(message).not.toContain('cret');
+  });
+
+  it.each(['', '/'])('runs with an encoded password and "%s" behind the port', async (end) => {
+    let runs = 0;
+    start({ run: async () => void (runs += 1) }, { valkeyUrl: `${secured}${end}` });
+    await emit();
+    await until(() => runs === 1);
+  });
+
   it('runs once, also when its event is published twice', async () => {
     let runs = 0;
     start({ run: async () => void (runs += 1) });

@@ -24,16 +24,18 @@ done
 counts="$(mktemp "$folder/counts.restored.XXXXXX")"
 export COMPOSE_PROJECT_NAME="$drill"
 trap 'docker compose stop >/dev/null 2>&1 || true' EXIT
-# The mark of an earlier drill goes before this one starts: after a failed drill the dump does not count as proven.
-rm -f -- "$folder/verified"
-docker compose up -d --wait postgres
+# An interrupted run ends here, before anything judges the backup.
+trap 'echo "interrupted: this run proves nothing, and the mark of the backup stays" >&2; exit 130' INT TERM HUP
+docker compose up -d --wait postgres || not_proven "the database of the drill did not start"
 database="$(running_setting postgres POSTGRES_DB)"
 [ "$(owner_psql "$database" -At -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")" = 0 ] || die "the drill database is not empty"
-docker compose exec -T postgres sh -c 'exec pg_restore --exit-on-error --single-transaction --no-owner --no-acl -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <"$folder/app.dump"
-owner_psql "$database" -q -At <"$here/counts.sql" >"$counts"
-diff "$folder/counts.source" "$counts" || die "the counts differ; this backup is not proven"
+said="$(docker compose exec -T postgres sh -c 'exec pg_restore --exit-on-error --single-transaction --no-owner --no-acl -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <"$folder/app.dump" 2>&1)" ||
+  restore_failed "$folder" "$said"
+held="$(owner_psql "$database" -q -At <"$here/counts.sql")" || not_proven "the rows could not be counted"
+printf '%s\n' "$held" >"$counts" || true
+same_counts "$folder" "$held"
 # migrate makes the database user of the application with its rights; the API then connects as that user.
-docker compose up -d --build --wait api
+docker compose up -d --build --wait api || not_proven "the API did not start on the restored database"
 
 stamp="$(mktemp "$folder/verified.XXXXXX")"
 {

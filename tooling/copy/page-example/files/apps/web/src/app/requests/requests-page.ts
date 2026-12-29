@@ -128,10 +128,12 @@ export class RequestsPage {
    */
   openMenu(event: Event): void {
     const drawer = this.drawer().nativeElement;
+    const opener = event.currentTarget as HTMLElement;
+    // Asked of the button itself: it has the property only where the browser knows invoker commands.
     // A popover opened before the page came to life stays the browser's: showModal() would throw on it.
-    if ('commandForElement' in HTMLButtonElement.prototype || drawer.matches(':popover-open')) return;
+    if ('commandForElement' in opener || drawer.matches(':popover-open')) return;
     event.preventDefault();
-    this.menuOpener = event.currentTarget as HTMLElement;
+    this.menuOpener = opener;
     drawer.showModal();
   }
 

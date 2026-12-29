@@ -5,7 +5,7 @@ Runtime, code and HTTP of this stack. Packages: `supply-chain-security`. Images 
 ## Runtime
 
 - Node is pinned: `.nvmrc`, `engines` in `package.json`, and by digest in `infra/docker/Dockerfile`. Compare it with the security releases at <https://nodejs.org/en/blog/vulnerability> when you review; a pin does not update itself.
-- The API and the worker run as `node`. The web server image runs as root. All images are for development.
+- The API and the worker run as `node`, the web server as a user without rights. All three have a read-only file system and no capability (`compose.local.yml`). All images are for development.
 
 ## Code
 

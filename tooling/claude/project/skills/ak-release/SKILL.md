@@ -66,7 +66,7 @@ The steps (add, fill, switch, remove later) belong to `ak-database`. New migrati
 What there is: `switchSetting` and `integerSetting` in a module, listed in `apps/api/src/settings-registry.ts`, read with `RuntimeSettings.isOn`, changed without a release with `apps/api/src/set-setting.ts` (for the single tenant of the starting application); the database keeps the history. **No percentages, targeting or A/B measurement exists**; an experiment is something the project adds after the owner's yes.
 
 - A new feature: `default: false`, `canBeOff: true`, `whenUnreadable: false`. The server refuses when off, not only the page. Test both states.
-- **The worker starts without a registry** (`apps/worker/src/main.ts`): `isOn` in a job throws. Give `PlatformModule.forRoot` there a `buildRegistry` of the same lists, with a test of the job.
+- **The worker has its own list** (`apps/worker/src/settings-registry.ts`): a switch that a job reads is added there too, or `isOn` in the job throws. Add a test of the job.
 - Off hides new behaviour. It undoes no data, and a queued job still runs unless its handler asks.
 - Write down when the switch goes. After the owner says the feature stays, remove the definition and the old branch. **Never reuse its key:** the stored value stays in `setting_values`, and a new switch of that name would read it.
 

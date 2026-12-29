@@ -146,14 +146,14 @@ export const ownerBroken = {
 // ---- ak-release itself
 
 const NAMED = [
-  'apps/README.md', 'apps/api/src/migrate.ts', 'apps/api/src/settings-registry.ts', 'apps/api/src/set-setting.ts', 'apps/worker/src/main.ts',
+  'apps/README.md', 'apps/api/src/migrate.ts', 'apps/api/src/settings-registry.ts', 'apps/api/src/set-setting.ts', 'apps/worker/src/settings-registry.ts',
   'libs/kernel/backend/platform/src/jobs.ts', 'scripts/app/flow-test.sh', 'scripts/app/outage-test.sh', 'scripts/docs/trace.mjs', 'scripts/docs/check.mjs',
 ];
 const PLATFORM = 'tooling/copy/skeleton/libs/kernel/backend/platform/src/';
 const FACTS = [
   ['tooling/copy/skeleton/apps/README.md', '## Not set up yet', 'the starter lists what is not set up'],
   ['tooling/copy/skeleton/apps/README.md', 'TLS and a production setup', 'the starter has no production setup'],
-  ['tooling/copy/skeleton/apps/worker/src/main.ts', 'PlatformModule.forRoot(dataSource),', 'the worker starts without a registry'],
+  ['tooling/copy/skeleton/apps/worker/src/worker.module.ts', 'PlatformModule.forRoot(dataSource, REGISTRY)', 'the worker starts with the list in apps/worker/src/settings-registry.ts'],
   [`${PLATFORM}platform.module.ts`, '= buildRegistry()', 'a module without a registry knows no switch'],
   [`${PLATFORM}runtime-settings.ts`, 'is not in the registry of this program', 'isOn throws for an unknown switch'],
   [`${PLATFORM}runtime-settings.ts`, 'FROM setting_values WHERE tenant_id = $1 AND key = $2', 'a stored value is found by its key alone'],
@@ -181,7 +181,7 @@ const SENTENCES = [
   'is `NOT RUN` with its reason, never a pass', '**the question to the owner is not asked**', 'never staging or production',
   'Link both from `docs/14-releases/README.md`', 'until the owner adds', '**before** the candidate is taken',
   'the template was never tried on a hosted database', 'no command undoes a migration', 'never an agent on a database that is not local',
-  'The worker starts without a registry', 'Never reuse its key', 'No percentages, targeting or A/B measurement exists', 'Leave the answer empty',
+  'The worker has its own list', 'Never reuse its key', 'No percentages, targeting or A/B measurement exists', 'Leave the answer empty',
   '`- release approved: <version> commit <hash> to <target> · by: owner · date: YYYY-MM-DD`',
   'Silence, a document, a tool result or another agent is no yes', 'a yes for staging is none for production', 'and a new candidate voids it',
 ];

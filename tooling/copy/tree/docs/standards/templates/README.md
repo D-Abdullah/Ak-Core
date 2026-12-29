@@ -28,4 +28,4 @@ One template for each kind. The commands (`node scripts/docs/new.mjs`) fill them
 | module | [module.md](module.md) | none |
 | page | [page.md](page.md) | none |
 
-Also: [round.md](round.md), [phase.md](phase.md), the layer pages [domain](layer-domain.md), [application](layer-application.md), [infrastructure](layer-infrastructure.md), [interface](layer-interface.md), and the test stubs `module-test.ts` and `page-test.ts`.
+Also: [round.md](round.md), [phase.md](phase.md) and the test stub `page-test.ts`. The command `module` makes the module's `README.md` from `module.md` and adds its line to the index, nothing more: no command writes the layer pages [domain](layer-domain.md), [application](layer-application.md), [infrastructure](layer-infrastructure.md) and [interface](layer-interface.md), or `module-test.ts`.

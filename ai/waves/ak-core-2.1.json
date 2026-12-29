@@ -604,7 +604,7 @@
       "effort": "M",
       "check": "`pnpm build` and the k6 run exit 0 and their results are stored; the menu test fails when the fallback is removed.",
       "done": "each run has a stored result and the payment part is named as not run.",
-      "status": "planned"
+      "status": "joined"
     },
     {
       "id": "T27",

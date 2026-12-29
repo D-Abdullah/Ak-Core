@@ -58,8 +58,11 @@ docker compose up --build --wait web
 
 The first finds wrong types in templates too. The third is the release build: it stops at an address without a rule, and it must keep working. **But it hides faults.** With `window` in `ngOnInit` or in an `effect` it ends well and says nothing, and its page writes no NG0500 to the console. So build once more without optimisation, and put that build into the running web server:
 
+The web server is read-only, so the second line makes it writable for this look only.
+
 ```bash
 docker compose run --build --name angular-plain tools pnpm --filter @app/web exec ng build --optimization=false --output-path dist/plain
+printf 'services:\n  web:\n    read_only: false\n' | docker compose -f compose.yaml -f - up -d --wait --force-recreate --no-deps web
 docker cp angular-plain:/repo/apps/web/dist/plain/browser/. - | docker compose cp - web:/srv
 docker rm angular-plain
 ```

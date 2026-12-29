@@ -9,6 +9,7 @@ export const LANGUAGE_NAMES: Record<Language, string> = { ar: 'العربية', 
 
 const en = {
   appName: 'Starter app',
+  description: 'A starter application that checks the way from a page to the API, the database, the queue and the worker.',
   language: 'Language',
   title: 'Connection check',
   intro: 'Each check goes from this page to the API, the database, the queue and the worker, and comes back here.',
@@ -34,6 +35,7 @@ const en = {
 
 const ar: typeof en = {
   appName: 'تطبيق البداية',
+  description: 'تطبيق بداية يفحص المسار من الصفحة إلى واجهة البرمجة ثم قاعدة البيانات فقائمة المهام فالعامل.',
   language: 'اللغة',
   title: 'فحص الاتصال',
   intro: 'ينتقل كل فحص من هذه الصفحة إلى واجهة البرمجة ثم قاعدة البيانات فقائمة المهام فالعامل، ثم يعود إلى هنا.',
