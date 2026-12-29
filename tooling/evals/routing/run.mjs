@@ -23,6 +23,8 @@ const CANARY_MODEL = 'claude-haiku-5-5';
 const SIDE_BY_SIDE = 4;
 const MAX_TURNS = 10;
 const TIME_LIMIT_MS = 5 * 60_000;
+// The share of the limit of the account above which no new session starts.
+const MAX_USED = 0.85;
 // Of 100 requests, for each model; the other two conditions are in `markReached`.
 const PASS_MARK = 0.95;
 // No shell: a session reads with the reading tools. The tools of other work are offered, so that its start shows.
@@ -295,7 +297,7 @@ async function main() {
       const [request, model] = queue.shift();
       const row = await oneSession(request, model, at);
       if (row) rows.push(row);
-      else limited = true;
+      if (!row || (row.limitUsed ?? 0) > MAX_USED) limited = true;
     }
   };
   await Promise.all(Array.from({ length: SIDE_BY_SIDE }, worker));
@@ -315,7 +317,7 @@ async function main() {
   const used = Math.max(0, ...rows.map((r) => r.limitUsed ?? 0));
   console.log(`routing: ${Math.round((Date.now() - began) / 1000)} seconds, ${open} session(s) not run, account limit used up to `
     + `${used}, table in ${path.join(out, 'results.md')}`);
-  if (limited) console.log('routing: STOPPED: the account is at its limit. Run the same command again later.');
+  if (limited) console.log(`routing: STOPPED: the account is at its limit or above ${MAX_USED} of it. Run the same command again later.`);
   if (open) process.exit(3);
   process.exit(Object.values(result.models).every(markReached) ? 0 : 1);
 }

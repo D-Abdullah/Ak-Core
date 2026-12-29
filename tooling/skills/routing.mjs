@@ -13,6 +13,7 @@ const LONGEST = 190; // letters of a need; CLAUDE.md is loaded in every session
 
 // What has to stand above and under the table.
 const RULE = ['Open every skill that fits, in the order in which the work needs them', 'say in one short line which ones you use and why',
+  'Open them before you search or ask (only a file that a row tells you to read comes first), one for each part of the request, also when you cannot find yet what it names',
   'Look again when the work changes its kind', 'Never ask the owner which skill or tool to use', 'If none fits, say so', 'use the next best one',
   'A brief for a subagent names the skills of its task'];
 // The whole text under the table, from its first to its last word: an exception behind it would open what it closes.
