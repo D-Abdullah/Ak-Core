@@ -320,13 +320,13 @@ The owner approved 2.0.0 on 2026-12-27 (PD-186). It is a major version. No token
 
 ## 2.0.0 → 2.0.1
 
-2.0.1 is a patch. It waits for the approval of the owner. No token, class or attribute is added, removed or renamed. For most products there is nothing to do but take the new files: `exports/` (and `exports/charts/` if you use the chart adapter). One exception: the cart, the notification list and the assistant are fixed in the script of their sample card. If you copied such a script into your product, copy it again.
+2.0.1 is a patch. It waits for the approval of the owner. No token or class is added, removed or renamed. One attribute is new and optional: `data-com-blank` on the sample cart. For most products there is nothing to do but take the new files: `exports/` (and `exports/charts/` if you use the chart adapter). One exception: the cart, the notification list and the assistant are fixed in the script of their sample card. If you copied such a script into your product, copy it again.
 
 ### What behaves differently
 
 | Where | 2.0.0 | 2.0.1 | Action |
 | --- | --- | --- | --- |
-| Sample cart, a quantity field | While "25" was typed with a highest number of 9, the total kept the price of "2" | Text that is no number of the range counts nothing: the total goes back to the last finished number. The message stands again when the field is left with the same wrong text, and a screen reader hears what the field shows, "Blank" for an empty one | Copy the script again, with `data-com-blank` on the cart |
+| Sample cart, a quantity field | While "25" was typed with a highest number of 9, the total counted "2" and kept it | A number of the range still counts at once, so the total shows the price of "2" for a moment; at "25", which is outside the range, it goes back to the last finished number. The message stands again when the field is left with the same wrong text, and a screen reader hears what the field shows, "Blank" for an empty one | Copy the script again. Your markup stays as it is; `data-com-blank` on the cart is optional and sets the word for an empty field (without it: "فارغ" in Arabic, "Blank" otherwise) |
 | NotificationCentre | New rows that came in the same step as the end of a load were counted and not announced | Rows added before `aria-busy` is removed are counted; rows added after that, also in the same step, are announced | Copy the script again. Add the loaded rows first, then remove `aria-busy` |
 | Sample assistant page | A finished or repeated answer scrolled to itself, also while you read older messages, and the message box could leave the screen | The page follows an answer only while you follow the newest one; after Stop goes away, the message box stays in sight | Copy the script again |
 | Chart adapter, a table cell that holds a form control and no `data-value` | The text beside the control was read as the value | The cell is refused (a tick box or radio button beside a number is still read) | Put the number in `data-value` |
@@ -350,4 +350,4 @@ The release of 2.0.0 planned these for 2.0.1. They are not repaired:
 - Under the CSS property `zoom` above 1 a calendar or filter panel that the browser centres can run off the screen (the row on overlays in 1.0.1 → 2.0.0 names two ways out).
 - Arabic `strong` inside text of weight 700 does not stand out by weight. The type guide now says what to use instead.
 
-Also: with only the root font size raised, the labels of checkboxes and radio buttons and the text of buttons keep their size on pages that are not marked as web.
+Also: with only the root font size raised, the labels of checkboxes and radio buttons and the text of buttons keep their size on pages that are not marked as web. And in the sample contact form at 1280 px with 200% text, the phone number is cut inside its field; this is older than 2.0.1. Check your own forms with a country code at that width and text size.

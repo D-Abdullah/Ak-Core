@@ -1871,6 +1871,10 @@ for (const lang of ['en', 'ar']) {
   await type('4'); await field.press('Control+a'); await field.press('Delete'); const emptied = await state();
   await field.press('Tab'); const blank = await state();
   check('BL-002', `${lang}: an empty field is heard as empty, not as the number that is counted`, [emptied, blank].every((s) => s.value === '' && s.heard === (lang === 'ar' ? 'فارغ' : 'Blank')) && blank.error, { emptied, blank });
+  // markup of 2.0.0 with the new script: the cart has no word for an empty field
+  await at.locator('[data-com-cart]').evaluate((cart: Element) => cart.removeAttribute('data-com-blank'));
+  await type('4'); await field.press('Control+a'); await field.press('Delete'); const bare = await state();
+  check('BL-002', `${lang}: without data-com-blank an empty field is still heard as empty, in the language of the page`, bare.value === '' && bare.heard === (lang === 'ar' ? 'فارغ' : 'Blank'), bare);
   await type('10'); const ten = await state();
   check('BL-002', `${lang}: a number whose first digit is valid too counts when it is whole`, ten.value === '10' && ten.now === '10' && !ten.bad && ten.amount === '1,500'.replace(',', ''), ten);
   await p.close();
@@ -1878,7 +1882,7 @@ for (const lang of ['en', 'ar']) {
 
 // ── BL-106: rows that the product adds after it has ended the loading, in the same step, are news: one announcement
 for (const lang of ['en', 'ar']) {
-  const run = async (how: 'one' | 'two' | 'drawn again' | 'moved') => {
+  const run = async (how: 'one' | 'two' | 'drawn again' | 'moved' | 'second load' | 'still loading' | 'loaded on top') => {
     const p = await browser.newPage();
     await p.setContent(read('components/NotificationCentre/preview.html').replace(/<li class="ak-notice"[\s\S]*?<\/li>/g, ''));
     const got = await p.evaluate(async ([lang, how]: string[]) => {
@@ -1893,6 +1897,12 @@ for (const lang of ['en', 'ar']) {
       if (how === 'two') list.insertAdjacentHTML('afterbegin', row('d', 'Fourth'));
       if (how === 'drawn again') list.innerHTML = row('a', 'First') + row('b', 'Second');
       if (how === 'moved') list.prepend(list.lastElementChild!);
+      if (how === 'second load' || how === 'still loading' || how === 'loaded on top') {
+        list.insertAdjacentHTML('afterbegin', row('c', 'Third'));
+        body.setAttribute('aria-busy', 'true');
+        list.insertAdjacentHTML(how === 'loaded on top' ? 'afterbegin' : 'beforeend', row('e', 'Older'));
+        if (how !== 'still loading') body.removeAttribute('aria-busy');
+      }
       await later();
       return { badge: root.querySelector('.ak-bell__count')!.textContent, said };
     }, [lang, how]);
@@ -1901,6 +1911,8 @@ for (const lang of ['en', 'ar']) {
   check('BL-106', `${lang}: a row added after the end of loading, in the same step, is announced once, and the number counts it`, one.badge === '3' && one.said.length === 1 && one.said[0].includes('Third') && !one.said[0].includes('First'), one);
   const two = await run('two');
   check('BL-106', `${lang}: two such rows are one announcement that says 2`, two.badge === '4' && two.said.length === 1 && two.said[0].includes('2') && !two.said[0].includes('Third'), two);
+  for (const how of ['second load', 'still loading', 'loaded on top'] as const) { const got = await run(how);
+    check('BL-106', `${lang}: a row added between two loads of one step is announced once (${how})`, got.badge === '4' && got.said.length === 1 && got.said[0].includes('Third') && !got.said[0].includes('Older'), got); }
   for (const how of ['drawn again', 'moved'] as const) { const got = await run(how);
     check('BL-106', `${lang}: the loaded rows ${how} after the end of loading stay silent`, got.badge === '2' && got.said.length === 0, got); }
 }

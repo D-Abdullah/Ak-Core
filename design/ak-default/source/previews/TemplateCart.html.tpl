@@ -124,7 +124,11 @@ document.querySelectorAll('[data-com-cart]').forEach(function (cart) {
     return /^[0-9]+$/.test(text) && Number(text) >= limit(input, 'min') && Number(text) <= limit(input, 'max');
   }
   // what a screen reader says for the field's own text; an empty text would leave it the counted number, which is not on the screen
-  function heard(input) { input.setAttribute('aria-valuetext', input.value || cart.dataset.comBlank); }
+  // data-com-blank is optional: without it the word follows the language of the field
+  function heard(input) {
+    var lang = input.closest('[lang]');
+    input.setAttribute('aria-valuetext', input.value || cart.dataset.comBlank || (lang && /^ar\b/i.test(lang.getAttribute('lang')) ? 'فارغ' : 'Blank'));
+  }
   function mark(input, bad) {
     var error = document.getElementById(input.dataset.comError), hint = input.getAttribute('aria-describedby').split(' ')[0];
     error.hidden = !bad;
