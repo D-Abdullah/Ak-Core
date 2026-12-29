@@ -113,10 +113,7 @@ in code" means the code was read and still shows it; nothing was run.
 
 | ID | What is wrong, and where | Task | Check that proves it is done | Target | Source |
 |---|---|---|---|---|---|
-| BL-066 | `.claude/hooks/guard-bash.sh` does not read `protected-paths.conf`: a shell write such as `sed -i` or a redirect into a protected path is not refused; only the edit tools are. Older than CR-050 | Add a rule for shell writes with hook tests, as an owner patch | Hook tests: both writes are refused, a read passes | 2.0.1 | Independent review of CR-050, 2026-12-27 |
-| BL-067 | `.claude/settings.json` has no `Edit(...)` deny entry for `tooling/session/**` and `.claude/skills/ak-plan/plan.mjs`, so these paths have one layer where the hooks have two | Add both entries and a hook test, in the same owner patch as BL-066 | The hook test fails without the entries | 2.0.1 | Independent review of CR-050, 2026-12-27 |
 | BL-068 | The Bash guard needs about 20 ms per command line, so a command of 450 lines or more can pass its limit of 10 seconds | Make the guard faster, or refuse a command too long to check | A timed hook test with 1,000 lines | Next stage | HANDOFF |
-| BL-069 | The Bash guard lets `gh api graphql -F query=@file` and a direct `PATCH` of `git/refs/heads/main` pass | Refuse both, as an owner patch | Hook tests | Next stage | HANDOFF |
 | BL-070 | The hook test does not notice `disableAllHooks`, `async` or a tiny `timeout` on a guard (`.claude/hooks/tests/test-hooks.sh`). Read in code | Extend the test, as an owner patch | The test fails for each of the three | Next stage | LOG (CR-049, F1) |
 | BL-071 | Stop check: a file whose tool is missing stays pending. Page map: unusual code fences hide the rest of a document; `none: and FR-001` passes as a reason; the README is silent on `env npx` | Fix or document each | Session and page-map tests | Next stage | LOG (T5.4a) |
 | BL-072 | A `--not-secret` exception of the review pack can match two files when a file name holds `:<line>=`, and it covers its whole line. Not re-tried | Match the exact file and place | A test in `tooling/review/review.test.mjs` | Next stage | LOG (T4.13) |
