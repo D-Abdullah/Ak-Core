@@ -488,7 +488,9 @@
         "T21",
         "T27"
       ],
-      "after": [],
+      "after": [
+        "T6"
+      ],
       "owns": [
         "tooling/tools/",
         ".mcp.json",
@@ -782,7 +784,7 @@
       "effort": "H",
       "check": "`.claude/hooks/tests/test-hooks.sh` passes in the clone; every old refusal still refuses.",
       "done": "both reviewers have no blocker and the block is ready for T46.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T34",

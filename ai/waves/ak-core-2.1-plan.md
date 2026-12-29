@@ -486,7 +486,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - done when: both reviewers have no blocker, and the setup tests stand in the owner block, because only the owner runs that suite.
 
 ### T33 One block for all protected files
-- status: planned
+- status: running
 - needs: T3, T8, T9, T10, T11, T12, T13, T14, T17, T16, T19, T20, T41, T22, T31, T32
 - by: orchestrator, high; two separate reviewers
 - files: `docs/change-requests/CR-053-owner.patch`, `docs/change-requests/CR-053-owner-block.md`; for the texts of a copied project `tooling/copy/edition/`
