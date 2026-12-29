@@ -90,9 +90,9 @@ postgres, with -p <name> for a drill), then run again with new names."
 
 # What pg_restore says when the dump itself is at fault: it cannot be read, or its rows do not go in. An error that is
 # not in this list, such as a full disk or a lost connection, proves nothing.
-DUMP_ERRORS='could not read from input file|input file is too short|input file does not appear to be a valid archive'
+DUMP_ERRORS='could not read from input file|input file is too short|input file does not appear to be a valid (tar )?archive'
 DUMP_ERRORS+='|could not (un|de)compress|did not find magic string|unsupported version|could not find block ID'
-DUMP_ERRORS+='|unexpected data offset|found unexpected block|unrecognized data block|invalid byte sequence'
+DUMP_ERRORS+='|perhaps a corrupt TOC|unexpected data offset|found unexpected block|unrecognized data block|invalid byte sequence'
 DUMP_ERRORS+='|invalid input|duplicate key value|violates [a-z -]*constraint'
 
 # restore_failed <backup folder> <what pg_restore said>

@@ -29,7 +29,8 @@ const GUARDS = {
   // One rule for the mark "verified": only dump_is_bad takes it, and only for a fault of the dump or other counts.
   'stack.sh': [
     'set -euo pipefail', 'require_same_settings()', '[ -f compose.yaml ] || die', 'rm -f -- "$1/verified"',
-    'database_answers && grep -qE "^pg_restore: error: .*($DUMP_ERRORS)"', '1) dump_is_bad "$1" "the counts differ" ;;',
+    'database_answers && grep -qE "^pg_restore: error: .*($DUMP_ERRORS)"',
+    'could not read from input file', 'valid (tar )?archive', 'perhaps a corrupt TOC', '1) dump_is_bad "$1" "the counts differ" ;;',
     '*) not_proven "the counts could not be compared" ;;', '  not_proven "the restore failed"',
   ],
   'backup.sh': ['set -euo pipefail', 'mktemp -d "$root/', 'is inside the project', '[ ! -e "$above/.git" ] || die'],
