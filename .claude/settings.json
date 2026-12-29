@@ -32,17 +32,51 @@
       "Edit(/.claude/settings.json)",
       "Edit(/.claude/settings.local.json)",
       "Edit(/.claude/hooks/**)",
+      "Edit(/.claude/skills/ak-plan/plan.mjs)",
+      "Edit(/tooling/session/**)",
       "Edit(/governance/**)",
       "Edit(/.github/CODEOWNERS)",
       "Edit(.github/workflows/**)",
-      "Write(.github/workflows/**)",
       "Edit(/.github/workflows/**)",
-      "Write(/.github/workflows/**)",
       "Bash(*ak.js approve*)"
     ],
     "defaultMode": "default"
   },
   "enabledMcpjsonServers": ["playwright"],
+  "skillOverrides": {
+    "ak-access-tenancy": "name-only",
+    "ak-accessibility": "name-only",
+    "ak-agent-safety": "name-only",
+    "ak-ai-engineering": "name-only",
+    "ak-api": "name-only",
+    "ak-apps": "name-only",
+    "ak-architecture": "name-only",
+    "ak-context": "name-only",
+    "ak-database": "name-only",
+    "ak-default-documents": "name-only",
+    "ak-devops": "name-only",
+    "ak-docs": "name-only",
+    "ak-motion-3d": "name-only",
+    "ak-operations": "name-only",
+    "ak-page-map": "name-only",
+    "ak-product": "name-only",
+    "ak-product-modules": "name-only",
+    "ak-prototype": "name-only",
+    "ak-recovery": "name-only",
+    "ak-release": "name-only",
+    "ak-requirements": "name-only",
+    "ak-research": "name-only",
+    "ak-scroll-world": "name-only",
+    "ak-security": "name-only",
+    "ak-seo": "name-only",
+    "ak-tests": "name-only",
+    "ak-web-performance": "name-only",
+    "change-request": "name-only",
+    "codex-review": "name-only",
+    "codex-task": "name-only",
+    "evidence-capture": "name-only",
+    "independent-ds-qa": "name-only"
+  },
   "hooks": {
     "SessionStart": [
       {
@@ -83,7 +117,8 @@
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-bash.sh",
-            "timeout": 10
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       },
@@ -93,7 +128,8 @@
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-paths.sh",
-            "timeout": 10
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       },

@@ -64,6 +64,8 @@
     { "reason": "read for the origin note", "paths": ["VERSION"] },
     { "reason": "replaced by the hooks of the edition", "paths": [".claude/hooks/session-start.sh", ".claude/hooks/stop-progress.sh", ".claude/hooks/checkpoint.sh", ".claude/hooks/protected-paths.conf"] },
     { "reason": "names the owner of AK-Core; a private repository on the free plan has no code owner rules", "paths": [".github/CODEOWNERS"] },
+    { "reason": "the checks of AK-Core on GitHub; the tree brings the ones of a project", "paths": [".github/workflows/"] },
+    { "reason": "risks that the owner of AK-Core accepted for one computer", "paths": ["governance/"] },
     { "reason": "how others send changes to the public repository of AK-Core: the MIT licence of contributions, its own checks and its public contact; a private project writes its own", "paths": [".github/ISSUE_TEMPLATE/", ".github/pull_request_template.md"] },
     { "reason": "lists the folders of AK-Core", "paths": [".markdownlint-cli2.jsonc"] },
     { "reason": "unattended runs, locked in AK-Core, and the tool that builds prompts from the specification", "paths": ["tooling/agents/README.md", "tooling/agents/run-unattended.sh", "tooling/agents/unattended-guard.sh", "tooling/agents/unattended-permission.sh", "tooling/agents/unattended.config.json", "tooling/agents/open-draft-pr.sh", "tooling/agents/build-prompts.sh", "tooling/agents/selftest/"] },
@@ -85,7 +87,7 @@
   ],
   "edits": [
     { "in": ".agents/skills/README.md", "find": "**Does not belong here:** Edits by hand.", "with": "**Does not belong here:** Edits by hand. To change a skill, edit `tooling/claude/project/skills/<name>/`, then run `node tooling/skills/sync.mjs`: it writes this folder and `.claude/skills/`. `node tooling/skills/sync.mjs --check` says whether both are current. Commit `tooling/skills/sync-state.json` with the copies." },
-    { "in": ".claude/settings.json", "find": "\"deny\": [", "with": "\"deny\": [\n      \"Edit(/.githooks/**)\",\n      \"Edit(/LICENSE)\"," },
+    { "in": ".claude/settings.json", "find": "\"deny\": [", "with": "\"deny\": [\n      \"Edit(/.githooks/**)\",\n      \"Edit(/LICENSE)\",\n      \"Edit(/.mcp.json)\"," },
     { "in": ".claude/hooks/guard-bash.sh", "pattern": "# Source: AK-CORE\\.md[^\\n]*", "with": "# Blocks commands that would read secrets, destroy data, or merge or push where only a person may." },
     { "in": ".claude/hooks/guard-bash.sh", "find": "binding controls\n# are the permission rules, CODEOWNERS and branch protection.", "with": "a command can be written in a way\n# that they do not see. On a free private repository no server rule stops a push, so these patterns and the push hook\n# are what there is.", "optional": true },
     { "in": ".claude/hooks/format-and-check.sh", "pattern": "parser exists\\. Prettier/ESLint/typecheck[^\\n]*", "with": "parser exists." },
