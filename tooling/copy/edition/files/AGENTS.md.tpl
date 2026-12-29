@@ -7,6 +7,7 @@
 | Need | Read |
 |---|---|
 | Where things stand, what comes next | [ai/HANDOFF.md](ai/HANDOFF.md), then [STATUS.md](STATUS.md). In Claude Code, type /ak |
+| Which skill or tool fits a request, before any work, for every agent and subagent | "Tool routing" in [CLAUDE.md](CLAUDE.md#tool-routing). Codex finds the same skills in `.agents/skills/` |
 | Any project document | [docs/README.md](docs/README.md) |
 | The one plan we all work from, and the decision log (`DECISIONS.md` beside it) | [docs/15-plan/README.md](docs/15-plan/README.md) |
 | Mistakes already made and how to avoid them, before you write | The row "Lessons" in [docs/README.md](docs/README.md) |

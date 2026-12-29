@@ -353,6 +353,17 @@ describe('check-copy', () => {
     fs.rmSync(path.join(folder, '.agents/skills/ak-plan'), { recursive: true });
     assert.match(check(folder, root).stderr, /skills: \.agents\/skills\/ak-plan\/SKILL\.md: missing/);
   });
+  test('fails on a table "Tool routing" that does not fit what the copy holds', () => {
+    const real = fs.readFileSync(path.join(here, 'edition/files/CLAUDE.md.tpl'), 'utf8');
+    // The rule, the limits and the rows for `ak-plan` and `gh` of the real table: this small copy holds no more.
+    const table = real.slice(real.indexOf('## Tool routing')).split('\n').filter((l) => !l.startsWith('| ') || /^\| What is needed|`(ak-plan|gh)`/.test(l)).join('\n');
+    const withGuide = (text) => { const root = source(({ put: p }) => p('copy/skeleton/CLAUDE.md', text)); return check(make(root).folder, root); };
+    const good = withGuide(table);
+    assert.equal(good.status, 0, good.stderr);
+    assert.match(withGuide(table.replace(/^.*`ak-plan`.*\n/m, '')).stderr, /routing: CLAUDE\.md: has no row: ak-plan/);
+    assert.match(withGuide(table.replace('`ak-plan` |', '`ak-gone` |')).stderr, /routing: CLAUDE\.md: names something that is not here: ak-gone/);
+    assert.match(withGuide('# Guide\n').stderr, /routing: CLAUDE\.md: no section "Tool routing"/);
+  });
   test('fails on a checksum list that does not fit', () => fault(/checksums: design\/ak-default\/SHA256SUMS/, (p) => p('design/ak-default/package.json', '{ }\n')));
   test('fails when the origin note has no commit', () => fault(/does not name the AK-Core commit/, (p) => p('ai/CHANGES-FROM-AK-CORE.md', 'commit [[FILL: commit hash]]\n')));
 });
@@ -657,7 +668,7 @@ describe('check-copy and the repository of the owner', () => {
 describe('rehearse', () => {
   /** A made-up AK-Core that holds the tools themselves, because a rehearsal copies the tree that it stands in. */
   const root = source(({ manifest, put: p }) => {
-    for (const rel of ['copy/rehearse.mjs', 'copy/make-copy.mjs', 'copy/check-copy.mjs', 'copy/manifest.mjs', 'copy/snapshot.mjs', 'copy/edition/process-text.mjs', 'validators/check-references.mjs', 'skills/sync.mjs']) {
+    for (const rel of ['copy/rehearse.mjs', 'copy/make-copy.mjs', 'copy/check-copy.mjs', 'copy/manifest.mjs', 'copy/snapshot.mjs', 'copy/edition/process-text.mjs', 'validators/check-references.mjs', 'skills/sync.mjs', 'skills/routing.mjs']) {
       p(`tooling/${rel}`, fs.readFileSync(path.join(here, '..', rel)));
     }
     manifest.leave.push({ paths: ['tooling/copy/', 'tooling/validators/', 'tooling/skills/'], reason: 'tools' });
