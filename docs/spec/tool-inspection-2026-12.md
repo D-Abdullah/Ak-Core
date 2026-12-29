@@ -22,10 +22,10 @@ The table has 136 entries. 104 of them are free. "Free" means usable without pay
 | Status | All entries | Free entries |
 |---|---|---|
 | PROPOSED | 23 | 15 |
-| TRIAL | 58 | 55 |
+| TRIAL | 57 | 54 |
 | APPROVED | 1 | 1 |
 | RESTRICTED | 19 | 13 |
-| REJECTED | 14 | 11 |
+| REJECTED | 15 | 12 |
 | DEPRECATED | 2 | 1 |
 | DEFERRED | 19 | 8 |
 | Total | 136 | 104 |
@@ -170,7 +170,7 @@ The order is the order of the catalog. The words in "Reason" come from three rea
 | 21st.dev | 10 | MCP, CLI, plugin | account (API key) | magic MCP 0.2.3 | ISC (magic-mcp) | DEFERRED | Same tool as plg-21st (21st.dev plugin). Stricter status, see section 5. Account entry; requests go to 21st.dev; React-centric. Its source comments show an install line with `@latest`: not to be used | github.com/21st-dev/magic-mcp | 2026-12-28 |
 | Storybook | 10 | component workshop | free | see Part 9 | see Part 9 | TRIAL | Same tool as storybook. See the storybook row in Part 9 | github.com/storybookjs/storybook | 2026-12-28 |
 | Angular CDK | 10 | library | free | 22.3.5 | MIT | TRIAL | Proposal, not tried. No install scripts; native | github.com/angular/components | 2026-12-28 |
-| Angular Aria | 10 | library | free | 22.3.5 | MIT | TRIAL | Proposal, not tried. No install scripts; native | github.com/angular/components | 2026-12-28 |
+| Angular Aria | 10 | library | free | 22.3.4 | MIT | REJECTED | Tried after this reading and refused for listbox and menu: the CDK does the same (`tooling/tools/README.md`). Its tabs, toolbar, grid and combobox were not tried | github.com/angular/components | 2026-12-28 |
 | GSAP + ScrollTrigger | 10 | motion library | free | 3.15.1 | own "no charge" licence (gsap.com/standard-license), not open source; no licence file in repository | PROPOSED | Licence check not passed: the terms page was not read, owner accepts it first | github.com/greensock/GSAP, npm gsap | 2026-12-28 |
 | Lenis | 10 | scroll library | free | 1.3.32 | MIT | PROPOSED | Public marketing pages only; adds motion that needs reduced-motion handling | github.com/darkroomengineering/lenis | 2026-12-28 |
 | Three.js | 10 | 3D library | free | r188 (npm 0.188.0) | MIT | PROPOSED | Only where a page needs 3D | github.com/mrdoob/three.js | 2026-12-28 |
