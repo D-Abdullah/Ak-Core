@@ -2,6 +2,8 @@
 
 The copy is a new, private project that holds everything it needs: after these steps nobody has to open AK-Core again. It takes no Git history of AK-Core with it.
 
+A project that was made from 2.0.0 is brought to 2.1 with [the update steps](../../tooling/copy/UPDATE-2.1.md).
+
 ## Before you start
 
 - Node 24, Git, Bash, `jq` and `patch`.
@@ -70,7 +72,7 @@ The build still refuses the words that AK-Core refuses, until the project says o
 | `locales` | `arabic`, `english` and the `table` of the locale reference. |
 | `bannedWords` | The brand, payment and phrasing words that no page may show. |
 | `domainWords` | Your own lists plus a `reason`, or `{ "off": "the reason" }`. A reason has 15 characters or more. With lists, `english` and `arabicNouns` hold at least one word each. |
-| `pendingReleaseStatus` | Keep it equal to `RELEASE_STATUS` in `source/tokens/release.ts`. |
+| `pendingReleaseStatus` | Leave it as it is. It is the status text of a version that still waits for approval, so it has to say "pending" and must not say "approved"; the build stops otherwise and names this rule. Only while a version waits does the build ask `RELEASE_STATUS` in `source/tokens/release.ts` to be equal to it: for an approved version that line says `APPROVED` and stays different. |
 
 2. `source/templates/content.md.tpl` holds the glossary. The last column of a row is the word that the build refuses: put `—` there when your interface needs that word (for example `Approved` or `Pending`).
 3. `source/copy-exceptions.json` lists the allowed uses of refused words. Keep it in step with the glossary: the build fails on an entry that matches nothing.

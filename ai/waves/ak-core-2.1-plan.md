@@ -471,7 +471,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
 - purpose: checks on GitHub, update alerts, pull request form, security page, guide for the first day and for a second developer, skills for Codex; BL-063.
 - steps: workflow with actions pinned to a full commit and only read rights; Dependabot weekly and grouped; the guide says what each step costs and what leaves the machine (Context7 sends the question text, never files); the language check works without a remote.
 - interfaces: the workflow of AK-Core itself is written as text for T33. If the guard also refuses the workflow file inside the copy tree, that file goes into the block of T33 too.
-- check: `node --test tooling/copy/` passes; `node tooling/copy/make-copy.mjs <folder>` then `node tooling/copy/check-copy.mjs <folder>` exit 0.
+- check: `node --test tooling/copy/copy.test.mjs` passes; `node tooling/copy/make-copy.mjs <folder>` then `node tooling/copy/check-copy.mjs <folder>` exit 0.
 - done when: a reader without knowledge of AK-Core names the first step from the guide alone.
 
 ### T32 The setup script leaves the owner's permission mode alone
@@ -585,7 +585,7 @@ Each is a named step with its catalog ID in the heading, in `map.json` and in th
   - Prepare the text for the Claude Code Project of AK-Core with the new state, in `.scratch/notes/claude-project-2.1.md`. The owner saves it after the release.
   - The final report gives the owner the number of T46 that passed, the requests that still miss, and what to say in those cases; and the plain sentence of T45 on its level.
 - interfaces: stops here; merge, tags and releases belong to the owner. Only the tested commit is released: the tag block stops when the files of the merge commit differ from it.
-- check: on the final commit pass `node tooling/skills/check-all.mjs`, `node tooling/skills/coverage.mjs`, `.claude/hooks/tests/test-hooks.sh`, `node --test tooling/copy/`, `node tooling/copy/make-copy.mjs <folder>` with `node tooling/copy/check-copy.mjs <folder>`, the trial update, and `tooling/validators/ds-qa-round.sh <folder>`; `gh pr checks` shows no failure.
+- check: on the final commit pass `node tooling/skills/check-all.mjs`, `node tooling/skills/coverage.mjs`, `.claude/hooks/tests/test-hooks.sh`, `node --test tooling/copy/copy.test.mjs`, `node tooling/copy/make-copy.mjs <folder>` with `node tooling/copy/check-copy.mjs <folder>`, the trial update, and `tooling/validators/ds-qa-round.sh <folder>`; `gh pr checks` shows no failure.
 - done when: the draft pull request is open and every block was tried in a throwaway clone or marked as not tried.
 
 

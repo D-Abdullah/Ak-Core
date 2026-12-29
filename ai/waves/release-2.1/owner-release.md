@@ -14,12 +14,19 @@ The names stand in [names.sh](names.sh). Agents do not merge, tag or publish: yo
 | # | Who | Step |
 |---|---|---|
 | 1 | Owner | Looks at the pages on the phone and tells the agent the result |
-| 2 | Owner | Says in the session: "The release of AK Default 2.0.1 is approved." and "The release of AK-Core 2.1.0 is approved." |
+| 2 | Owner | Says in the session: "The release of AK Default 2.0.1 is approved." and "The release of AK-Core 2.1.0 is approved." With the first sentence, also: "I accept BL-005, BL-099 and BL-102 for 2.0.1." (below the table) |
 | 3 | Agent | Makes the **release commit**, checks it, runs the full gate on it, gets it reviewed, pushes it, and tells you its id |
 | 4 | Owner | Merges the pull request with a **merge commit**. A squash or a rebase leaves the release commit out of the history of `main`, and block 1 then refuses |
 | 5 | Owner | Runs block 0 (types the id), then block 1 (tags), then block 2 (releases) |
 | 6 | Owner | Adds the tag rule (last section) |
 | 7 | Agent | Checks the published releases and writes them into the records |
+
+**Why three limits are accepted by name.** They count as major (PD-080), so the approval of the design system says that you accept them,
+and the decision row of step 3 records it:
+
+- **BL-005:** the Arabic stand-in font, shown until IBM Plex Sans Arabic arrives, is sized only against one font on Linux.
+- **BL-099:** under the CSS property `zoom` above 1, a popup that the browser centres can run off the screen.
+- **BL-102:** Arabic `strong` inside text of weight 700 does not stand out by weight; the type guide says what to use instead.
 
 ## What the release commit holds (step 3, for the agent)
 

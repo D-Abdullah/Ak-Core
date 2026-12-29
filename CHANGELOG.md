@@ -9,7 +9,7 @@ AK-Core 2.1.0, with the design system patch AK Default 2.0.1. Not released.
 
 ### Skills
 
-- 47 skills in `tooling/claude/project/skills/`, up from ten: from requirements, plans and design through Angular, the server, the database, APIs, mobile and desktop, security, tests, releases and recovery, to motion, 3D and a page that scrolls through a film. Four skills that were on the owner's computer only (change request, evidence, design system, documents) now live in the project, so a copy has them, for Claude and for Codex.
+- 47 skills in `tooling/claude/project/skills/`, up from 13: from requirements, plans and design through Angular, the server, the database, APIs, mobile and desktop, security, tests, releases and recovery, to motion, 3D and a page that scrolls through a film. Four skills that were on the owner's computer only (change request, evidence, design system, documents) now live in the project, so a copy has them, for Claude and for Codex.
 - The catalog says for each entry whether a skill holds it: 273 specialist entries, the P0 and P1 ones written.
 - Three skills (release to staging, release to production, update from AK-Core) start only when the owner types them.
 
@@ -29,7 +29,7 @@ AK-Core 2.1.0, with the design system patch AK Default 2.0.1. Not released.
 
 ### Design system: AK Default 2.0.1
 
-- Behaviour faults are fixed in the sample cart, the notification list, the assistant page and the chart adapter. Labels, hints and error messages of fields follow a larger text size; dates, phone numbers and amounts are not cut there. In popups on low screens the focused button stays in sight in Firefox. No token or class is added, removed or renamed; one attribute of the sample cart is new and optional. What a product changes: `design/ak-default/governance/migration.md` (2.0.0 → 2.0.1).
+- Behaviour faults are fixed in the sample cart, the notification list, the assistant page and the chart adapter. Labels, hints and error messages of fields follow a larger text size. At 200% text the phone, date range and money fields of the sample cards no longer cut their text where the row is narrow (measured in Chromium and Firefox); other inputs are still cut, see the known limits. In popups on low screens the focused button stays in sight in Firefox. No token or class is added, removed or renamed; one attribute of the sample cart is new and optional. What a product changes: `design/ak-default/governance/migration.md` (2.0.0 → 2.0.1).
 - `node-forge` 1.5.0 in the Expo reference closes three security alerts.
 
 ### Tools
@@ -38,7 +38,7 @@ AK-Core 2.1.0, with the design system patch AK Default 2.0.1. Not released.
 
 ### Guards and settings
 
-- The guards stop more: merging a pull request, a changed hooks path, the usual shell commands that write to a protected file, changes to `main` through the GitHub API, and tags and releases by an agent. A guard that breaks or takes too long blocks the command (Claude Code 2.1.295 or newer). They read the text of a command and are a second line, not a wall.
+- The guards stop more: merging a pull request, a changed hooks path, the usual shell commands that write to a protected file, changes to `main` through the GitHub API, and tags and releases by an agent. The Bash guard blocks a command that it cannot check within 7 seconds; a guard that breaks, or that Claude Code stops at its limit, blocks the command too (Claude Code 2.1.295 or newer). They read the text of a command and are a second line, not a wall.
 - GitHub checks each pull request of this repository: secrets, links, language, guards, skills and the tests of the tools.
 - The setup scripts no longer change the permission mode of the owner; a new installation has the sandbox off, recorded as an accepted risk.
 - `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue forms and a pull request template for the public repository.
@@ -56,8 +56,10 @@ AK-Core 2.1.0, with the design system patch AK Default 2.0.1. Not released.
 ### Known limits
 
 - The open points are in `ai/BACKLOG.md`. In the design system among them: a popup centred by the browser under CSS `zoom` can run off the screen; the Arabic stand-in font is sized on Linux only; in WebKit on Linux two Arabic marks stand wrongly.
+- At large text some things stay cut or small. With only the root font size raised, the labels of checkboxes and radio buttons and the text of buttons keep their size on pages that are not marked as web (BL-129). In the sample cards the two dates of the date range picker are cut by 3 px at 320 px with usual text, and long values or placeholders are cut in 14 other cards at 200% text, in eight of them also at 320 px with usual text (BL-134).
 - A skill that opens is not proof that its advice was tried in a real project.
-- Never tried: the workflows on GitHub, a real release with these scripts, macOS and Windows, a phone app on a device, a real payment provider, Safari on an iPhone.
+- Never tried: the workflows on GitHub, a real release with these scripts, macOS and Windows, a phone app on a device, a real payment provider.
+- Safari on an iPhone: not looked at on purpose. The browser of the owner's phone test was not named.
 
 ### Removed
 

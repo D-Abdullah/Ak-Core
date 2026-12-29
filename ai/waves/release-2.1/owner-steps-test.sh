@@ -97,6 +97,7 @@ if [[ "${1:-}" == --mutate && -z "${AK_TRIAL_W:-}" ]]; then
     mutant release.sh check 'the phone result opens with Passed' 's/ \&\& $result =~ ^Passed.* \]\] ||$/ ]] ||/'
     mutant release.sh check 'no marked place in the notes' 's/^    hits="$(grep -n -E -- "$marks" .*/    status=1/'
     mutant release.sh check 'SECURITY.md is looked at' 's/"all|SECURITY.md" //'
+    mutant release.sh check 'README.md does not offer the release before' 's/pattern+="|$download"/:/'
     mutant checks.mjs check 'the date of the change list' 's/if (coreDate \&\& heading/if (false \&\& heading/'
     mutant checks.mjs check 'the approval row of AK-Core' 's/if (!coreDate) problems.push/if (false) problems.push/'
     mutant checks.mjs check 'a later row that withdraws an approval counts' 's/takesBack.test(row.text)/false/'
@@ -406,6 +407,17 @@ for f in README.md STATUS.md design/README.md design/ak-default/README.md design
     -e 's/has not approved/has approved/g' -e 's/pending owner approval/approved/g' \
     -e 's/last released version is 2\.0\.0/last released version is 2.0.1/g' -e 's/last release of AK Default is 2\.0\.0/last release of AK Default is 2.0.1/g' "$W/src/$f"
 done
+# The sentences of 2026-12-29 that release-commit.md changes, as far as check looks for them.
+sed -i -e 's/AK Default, version 2\.0\.0/AK Default, version 2.0.1/' -e 's/ak-default-2\.0\.0/ak-default-2.0.1/g' \
+  -e 's/Version 2\.0\.0 passed/The release before it, 2.0.0, passed/' "$W/src/README.md"
+sed -i -e 's/"Unreleased"/[2.1.0]/' -e 's/are not released/are approved, not published yet/' "$W/src/STATUS.md"
+sed -i -e 's/No version is released yet: use `main`/2.1.x/' "$W/src/SECURITY.md"
+sed -i -e 's/last approved release of AK Default is 2\.0\.0/last approved release of AK Default is 2.0.1/' "$W/src/design/README.md"
+sed -i -e 's/which waits for the approval of the owner\./which the owner approved./' -e 's/last approved release is `2\.0\.0`/release before it is `2.0.0`/' \
+  "$W/src/design/ak-default/README.md"
+sed -i -e 's/ Version 2\.0\.1 is a release candidate: its changes wait for the owner (D-07)\.//' \
+  "$W/src/design/ak-default/foundations/06-component-inventory.md"
+sed -i -e 's/It waits for the approval of the owner\./The owner approved it./' "$W/src/design/ak-default/governance/migration.md"
 git -C "$W/src" add -A || exit 2
 (cd "$W/src" && bash tooling/validators/ds-checksums.sh) > "$W/sums.log" 2>&1 || { cat "$W/sums.log"; exit 2; }
 git -C "$W/src" add -A && git -C "$W/src" commit -q --allow-empty -m "test: the release commit" || exit 2
@@ -758,6 +770,30 @@ check_cases() {
     seal
     refused "a waiting text in $f" "$f:"
   done
+  # The sentences as the files of 2026-12-29 hold them, each alone in its file.
+  while IFS='|' read -r f line; do
+    variant
+    case "$f" in
+      CHANGELOG.md) sed -i "/^## \[2\.1\.0\]/a $line" "$W/src/$f" ;;
+      *) printf '%s\n' "$line" >> "$W/src/$f" ;;
+    esac
+    seal
+    refused "today's sentence of $f: ${line:0:60}" "$f:"
+  done <<'TODAY'
+STATUS.md|What 2.1.0 changes: CHANGELOG.md, "Unreleased".
+STATUS.md|2.1.0 and 2.0.1 are not released
+SECURITY.md|AK-Core: No version is released yet: use `main`
+CHANGELOG.md|AK-Core 2.1.0, with the design system patch AK Default 2.0.1. Not released.
+README.md|The design system AK Default, version 2.0.0 ([releases](https://github.com/D-Abdullah/Ak-Core/releases))
+README.md|To use it without the rest of AK-Core, download `ak-default-2.0.0.tar.gz` and `SHA256SUMS`
+README.md|cd ak-default-2.0.0
+README.md|Version 2.0.0 passed its automatic checks and was tried on an iPhone and an Android phone, acceptable on both.
+design/README.md|The last approved release of AK Default is 2.0.0 (its tag is `ak-default-v2.0.0`).
+design/ak-default/README.md|Release: this folder holds `2.0.1`, which waits for the approval of the owner.
+design/ak-default/README.md|The last approved release is `2.0.0` (2026-12-27, PD-186).
+design/ak-default/governance/migration.md|2.0.1 is a patch. It waits for the approval of the owner.
+design/ak-default/foundations/06-component-inventory.md|Version 2.0.1 is a release candidate: its changes wait for the owner (D-07).
+TODAY
   variant
   printf '\n## [1.0.1] older\n\nAK Default 2.0.0 is not released yet.\n' >> "$W/src/CHANGELOG.md"
   sed -i 's/^## 22\. /## 21b. old\n\nStatus: IMPLEMENTED, not released.\n\n&/' "$W/src/$qa"

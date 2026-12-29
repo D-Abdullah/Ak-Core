@@ -25,7 +25,7 @@ Today's state, and what waits for the owner: [STATUS.md](STATUS.md).
 | A tool that makes a private project copy, with a check of the result | [copy guide](docs/copy-guide/README.md) |
 | A small sample application in that copy: web page, API, worker, database, queue | [starting application](tooling/copy/skeleton/apps/README.md) |
 
-**Not built yet (`PLANNED`):** the separate `ak` program for the terminal (`/ak`, typed in the chat, does work today), the 30 kernel modules (shared parts that every product needs, such as sign-in), the CI of a product, and the stages AK0 to AK9 of the roadmap. A workflow that runs the checks of this repository on a pull request is written in `.github/workflows/`; it has not run on GitHub. The sample application has no sign-in, permissions or production setup yet; [its own list](tooling/copy/skeleton/apps/README.md#not-set-up-yet) says what else is missing. The documents of the specification say what AK-Core is meant to become, not what exists.
+**Not built yet (`PLANNED`):** the separate `ak` program for the terminal (`/ak`, typed in the chat, does work today), the 30 kernel modules (shared parts that every product needs, such as sign-in), the pipeline that releases and deploys a product, and the stages AK0 to AK9 of the roadmap. A workflow that runs the checks of this repository on a pull request is written in `.github/workflows/`; it has not run on GitHub. A copy brings a `ci.yml` of its own, which runs its checks and tests; it has not run on GitHub either. The sample application has no sign-in, permissions or production setup yet; [its own list](tooling/copy/skeleton/apps/README.md#not-set-up-yet) says what else is missing. The documents of the specification say what AK-Core is meant to become, not what exists.
 
 ## Start in five minutes
 
@@ -207,7 +207,7 @@ A mistake is written down with its real cause. When the owner had to correct it,
 
 ## Copy it into a new project
 
-The copy is a private project that stands alone: nobody has to open AK-Core again, and the team may edit every file. Follow the [copy guide](docs/copy-guide/README.md), which also says how to set the project's own words and brand and how to prove that the copy works.
+The copy is a private project that stands alone: nobody has to open AK-Core again, and the team may edit every file. Follow the [copy guide](docs/copy-guide/README.md), which also says how to set the project's own words and brand and how to prove that the copy works. A project that was made from 2.0.0 is brought to 2.1 with [the update steps](tooling/copy/UPDATE-2.1.md).
 
 In the copy, a new feature has its page in `apps/web/src/app/`, its API part in a module below `libs/domain/`, and its document in `docs/15-plan/features/`. The README of the copy says more.
 
@@ -220,7 +220,7 @@ In the copy, a new feature has its page in `apps/web/src/app/`, its API part in 
 
 ## Questions people ask
 
-**Is AK-Core ready to use?** The copy, the design system and the agent setup work. The kernel, the `ak` program, the CI of a product and the stages AK0 to AK9 are only planned.
+**Is AK-Core ready to use?** The copy, the design system and the agent setup work. The kernel, the `ak` program, the release and deploy pipeline of a product and the stages AK0 to AK9 are only planned.
 
 **May I use it?** Yes, also commercially, under the [MIT License](LICENSE). Material of others keeps its own licence: [NOTICE.md](NOTICE.md).
 

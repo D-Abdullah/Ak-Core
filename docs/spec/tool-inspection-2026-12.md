@@ -22,8 +22,8 @@ The table has 136 entries. 104 of them are free. "Free" means usable without pay
 | Status | All entries | Free entries |
 |---|---|---|
 | PROPOSED | 23 | 15 |
-| TRIAL | 57 | 54 |
-| APPROVED | 1 | 1 |
+| TRIAL | 58 | 55 |
+| APPROVED | 0 | 0 |
 | RESTRICTED | 19 | 13 |
 | REJECTED | 15 | 12 |
 | DEPRECATED | 2 | 1 |
@@ -112,7 +112,7 @@ The order is the order of the catalog. The words in "Reason" come from three rea
 | mcp-filesystem (Filesystem MCP) | 8 | MCP server | Free | 2.6.0 | Apache-2.0 and MIT (project in transition) | REJECTED | Overlap (check 6) with the native file tools and `guard-paths`; the repository calls its servers reference implementations, not production-ready | https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem | 2026-12-28 |
 | mcp-claude-design (Claude Design MCP, `/design-sync`) | 8 | Vendor feature | Account (Claude plan) | `/design-sync` needs Claude Code >=2.1.329 | not found | DEPRECATED | The old standalone MCP and projects no longer work (site closed 2026-12-14). CONFLICT: the help page says `/design-sync` now publishes a design system to Claude artifacts, so the catalog's "UNVERIFIED after that date" can be revisited by the owner | https://support.claude.com/en/articles/17440474 | 2026-12-28 |
 | mcp-caveman-shrink (`caveman-shrink`) | 8 | MCP proxy / catalog compressor | Free | 2.0.0 in the repository; npm `caveman-shrink` is 0.1.1 (MIT) | Apache-2.0 (repository) | REJECTED | Catalog reason: compression risks hiding information; its README calls description reduction lossy. The launcher downloads a binary. CONFLICT: repository and npm versions and licences differ | https://github.com/JuliusBrussee/caveman/tree/main/shrink | 2026-12-28 |
-| git | 9 | CLI | free | 2.98.0 | GPL-2.0 (COPYING) | APPROVED | Catalog says APPROVED-baseline. Distro package version on the machine may differ | github.com/git/git | 2026-12-28 |
+| git | 9 | CLI | free | 2.98.0 | GPL-2.0 (COPYING) | TRIAL | A baseline: on the machine before the catalog, which called it APPROVED-baseline. No decision of the owner approves it, so the status here was corrected from APPROVED to TRIAL on 2026-12-29. Distro package version on the machine may differ | github.com/git/git | 2026-12-28 |
 | gh | 9 | CLI | account (GitHub) | 2.108.0 | MIT | TRIAL | Account entry. Has telemetry; `GH_TELEMETRY` or `DO_NOT_TRACK` turns it off (source) | github.com/cli/cli | 2026-12-28 |
 | node | 9 | runtime | free | 24.24.0 LTS (2026-12-07) | MIT, with bundled third-party terms | TRIAL | Proposal, checks 3, 4 not fully read; check 8: not tried. Newest GitHub release is a 27 alpha: pin the 24 line | nodejs.org/dist, github.com/nodejs/node | 2026-12-28 |
 | pnpm | 9 | package manager | free | 12.31.0 | MIT | TRIAL | Proposal, not tried. npm package has preinstall and postinstall (`node install.js`, swaps in the native binary); Corepack runs no lifecycle scripts (comment in install.js) | github.com/pnpm/pnpm | 2026-12-28 |

@@ -130,7 +130,7 @@ section_of() { # <file> <start of the heading> <name of the file>: the one secti
 }
 
 check_texts() { # no text may still say that this release waits, and each release needs finished notes
-  local version pair file first lines waits marks previous how start status hits found=0 ds=design/ak-default
+  local version pair file first lines waits marks previous core new download pattern how start status hits found=0 ds=design/ak-default
   version="$(git show "$REL:VERSION")"
   [[ $version == "$CORE_VERSION" ]] || refuse "VERSION of the release commit says \"$version\", not $CORE_VERSION"
   marks='(^|[^A-Za-z])(TODO|FIXME|TBD|XXX|FILL)([^A-Za-z]|$)|<[A-Z][A-Z0-9_ -]*>'
@@ -149,13 +149,17 @@ check_texts() { # no text may still say that this release waits, and each releas
       while IFS= read -r start; do printf '%s: %.160s\n' "$file" "$start" >&2; done <<< "$hits"
     fi
   done
-  previous="${DS_PREVIOUS//./\\.}"
+  previous="${DS_PREVIOUS//./\\.}" core="${CORE_VERSION//./\\.}" new="${DS_VERSION//./\\.}"
   waits='not released yet|not yet released|IMPLEMENTED, not released|has not approved|not yet approved|owner approves the release'
   waits+="|$previous\`? is the last release|last release of AK Default is $previous|last released version is( $previous|\$)"
   waits+='|release candidate, pending|pending owner approval|git switch agent/|git switch` line below'
   waits+='|A real phone was not part of the gate, and|Not checked\.\*\* A real phone|<PHONE_RESULT>|<PD>|TO-FILL'
   # shellcheck disable=SC2016 # the backticks are those of the text that is looked for
   waits+='|has no release of product code|VERSION` is `0\.0\.0'
+  waits+="|($core|$new)\`? (is|are) not released|(^|[.] )not released[.]|no version is released|\"Unreleased\""
+  waits+="|waits for the approval|changes wait for the owner|is a release candidate|last approved release( of AK Default)? is .?$previous"
+  # README.md alone tells how to get the design system, so it must not offer the release before this one.
+  download="version $previous([^0-9.]|[.][^0-9]|\$)|ak-default-$previous([^0-9]|\$)"
   # all: the whole file, which describes the present. section: the one section that starts so.
   # lines: only the lines that name this version or its placeholder; older versions tell there what was true then.
   local texts=(
@@ -174,14 +178,16 @@ check_texts() { # no text may still say that this release waits, and each releas
       lines) awk -v v="$DS_VERSION" 'index($0, v) || /\{\{VERSION\}\}/' "$TMP/text" > "$TMP/part" ;;
     esac
     status=0
-    hits="$(grep -n -i -E -- "$waits" "$TMP/part")" || status=$?
+    pattern="$waits"
+    if [[ $file == README.md ]]; then pattern+="|$download"; fi
+    hits="$(grep -n -i -E -- "$pattern" "$TMP/part")" || status=$?
     ((status < 2)) || refuse "grep failed on $file"
     if ((status == 0)); then
       found=1
       while IFS= read -r start; do printf '%s: %.160s\n' "$file" "$start" >&2; done <<< "$hits"
     fi
   done
-  ((found == 0)) || refuse 'the lines above say that the release still waits, or lack a result'
+  ((found == 0)) || refuse 'the lines above say that the release still waits, offer the release before it, or lack a result'
 }
 
 check_phone_result() { # read from the one section of this version, so that the result of another release never counts

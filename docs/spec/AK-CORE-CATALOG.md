@@ -130,7 +130,9 @@ Generated copies are never edited by hand (`guard-paths` blocks them); `ak skill
 <!-- generated:skills -->
 47 skills exist in `tooling/claude/project/skills/`: 44 `VERIFIED`, 3 `IMPLEMENTED`. Each is at version AK-Core 2.1.0, under the MIT licence (parts adapted from other work: `NOTICE.md`). `sync.mjs` copies them to `.claude/skills/` and `.agents/skills/`.
 
-**What `VERIFIED` rests on:** the skill passed its review, and the requests of `tooling/evals/routing/` showed on 2026-12-29 that it opens without being named (Opus and Sonnet; the numbers and the misses stand in its `README.md`). **It is not** proof that each entry below the skill was tried in a real project, that the advice works there, that Codex opens it, or an approval of the owner. An entry has the status of the skill that holds it.
+**What `VERIFIED` rests on:** the stored result of one routing run, `tooling/evals/routing/measured.json` (2026-12-29), and nothing else: for a skill marked so, Opus and Sonnet each opened it in at least one passed request that wanted it, and no request names a skill. The numbers and the misses stand in `tooling/evals/routing/README.md`. A skill that only the owner starts stays `IMPLEMENTED`. The script reads no review result, so the status says nothing about a review. **It is not** proof that each entry below the skill was tried in a real project, that the advice works there, that Codex opens it, or an approval of the owner. An entry has the status of the skill that holds it.
+
+The column Opens is read from the files and settings of this repository; it is not what one session was seen to list.
 
 | Skill | Status | Opens | Entries of Parts 3 and 4 |
 |---|---|---|---|
@@ -144,8 +146,8 @@ Generated copies are never edited by hand (`guard-paths` blocks them); `ak skill
 | `ak-debug` | VERIFIED | by its description | 5 |
 | `ak-review` | VERIFIED | by its description | 5 |
 | `ak-default-design-system` | VERIFIED | by its description | 8 |
-| `ak-angular` | VERIFIED | by its description | 14 |
-| `ak-backend` | VERIFIED | by its description | 11 |
+| `ak-angular` | VERIFIED | by its description, and only after Claude has read a matching file (`paths`) | 14 |
+| `ak-backend` | VERIFIED | by its description, and only after Claude has read a matching file (`paths`) | 11 |
 | `ak-context` | VERIFIED | listed by its name only | 5 |
 | `ak-agent-safety` | VERIFIED | listed by its name only | 7 |
 | `ak-research` | VERIFIED | listed by its name only | 5 |
@@ -205,7 +207,7 @@ Deterministic extraction (script over the blueprint's Part 11 tables, 3 December
 Since AK-Core 2.1 the seven accepted additions (P0 and P1) stand in their groups of Part 4; the two P2 proposals do not.
 
 <!-- generated:counts -->
-The catalog holds **273** specialist entries: P0 76, P1 132, P2 and P3 65 (P2 58, P3 7). They are the 266 of the blueprint and 7 accepted additions.
+The catalog holds **273** specialist entries: P0 76, P1 132, P2 and P3 65 (P2 58, P3 7). They are the 266 of the blueprint and 7 accepted additions. By what exists: 213 stand in a written skill, 60 are `PLANNED`, 0 point at a file that is missing.
 <!-- /generated:counts -->
 
 | Domain | Name | Count |
@@ -239,7 +241,7 @@ The catalog holds **273** specialist entries: P0 76, P1 132, P2 and P3 65 (P2 58
 
 Workflow skills run the lifecycle (`AK-CORE.md` Part 2). They load specialist skills on demand and never replace them. The 32 retained skills come from `AK-CORE.md` 1.0.0 Part 24.5; 4 were added by this edition. Since AK-Core 2.1 one written skill holds several of these rows: the column Place names it (1.7).
 
-Invocation rule: side-effect skills (deploy, release, sync) carry `disable-model-invocation: true` and run only when the Orchestrator's workflow or the owner calls them explicitly.
+Invocation rule: side-effect skills (deploy, release, sync) carry `disable-model-invocation: true` and run only when the owner types them. No agent starts them, the Orchestrator included, and a yes of the owner in the chat does not change that. An agent never merges, tags, releases or publishes, also not after asking.
 
 | # | Skill | State / stage | Invocation | Prompt(s) | Gate | Outputs | Primary specialist skills | Subagents | Status | Place |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -266,7 +268,7 @@ Invocation rule: side-effect skills (deploy, release, sync) carry `disable-model
 | 21 | `ak-frontend-page` | FRONTEND_BUILD | model | P14 | FRONTEND-REVIEWED | pages, stories, tests | angular-component-engineering, angular-ssr-hybrid-rendering, accessible-motion | frontend-builder | VERIFIED | `ak-slice/SKILL.md` |
 | 22 | `ak-wire` | INTEGRATION | model | P15 | INTEGRATION | typed clients, wired pages, E2E | contract-testing, e2e-playwright-testing, realtime-reconnection-design | frontend-builder, test-engineer | VERIFIED | `ak-slice/SKILL.md` |
 | 23 | `ak-verify-full` | FULL_VERIFICATION | model | P16, P37, P38 | FULL-VERIFICATION | full evidence set | release-acceptance-testing, load-and-stress-testing, backup-and-restore-validation | test-engineer | VERIFIED | `evidence-capture/SKILL.md` |
-| 24 | `ak-release-staging` | STAGING | **orchestrator/owner only** (`disable-model-invocation: true`) | P17 | STAGING-VERIFIED | staging deploy, UAT record, GO-NO-GO draft | ci-cd-pipeline-engineering, database-deployment-safety | release-manager | IMPLEMENTED | `ak-release-staging/SKILL.md` |
+| 24 | `ak-release-staging` | STAGING | **owner only** (`disable-model-invocation: true`) | P17 | STAGING-VERIFIED | staging deploy, UAT record, GO-NO-GO draft | ci-cd-pipeline-engineering, database-deployment-safety | release-manager | IMPLEMENTED | `ak-release-staging/SKILL.md` |
 | 25 | `ak-release-production` | PRODUCTION | **owner only** (`disable-model-invocation: true`) | P18 | PRODUCTION-APPROVED, POST-RELEASE | production release record | production-change-approval, rollback-and-recovery | release-manager | IMPLEMENTED | `ak-release-production/SKILL.md` |
 | 26 | `ak-change-request` | CHANGE_REQUEST (side) | model | P20, P40 | — | CR/SCR record, updated docs | change-control, scope-control | architect | VERIFIED | `change-request/SKILL.md` |
 | 27 | `ak-debug` | any | model | P22 | — | DEBUG-<id>.md evidence | systematic-debugging, root-cause-analysis | test-engineer | VERIFIED | `ak-debug/SKILL.md` |
@@ -847,11 +849,11 @@ Defaults: least privilege, read-only, repository-scoped tokens, known egress, pi
 
 | ID | Server | Publisher / source | Transport | Intended tools / scope | Auth & secrets | Data egress | Write capability allowed | Initial status | Removal | Version | Licence | Checked |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| mcp-github | GitHub MCP | GitHub (`github/github-mcp-server`; remote `https://api.githubcopilot.com/mcp/`) | Streamable HTTP | Toolsets `repos, issues, pull_requests, actions` in **read-only** mode (`/readonly` URL or `X-MCP-Readonly`); PR creation via `gh` under `ask` permission | Fine-grained PAT or OAuth, repo-scoped, env var | Code/issue metadata to GitHub (already the host) | No (PR create via `gh`, merge via `ask`) | DEFERRED | Remove entry; revoke token | v2.4.2 | MIT | read 2026-12-28 |
+| mcp-github | GitHub MCP | GitHub (`github/github-mcp-server`; remote `https://api.githubcopilot.com/mcp/`) | Streamable HTTP | Toolsets `repos, issues, pull_requests, actions` in **read-only** mode (`/readonly` URL or `X-MCP-Readonly`); PR creation via `gh` under `ask` permission | Fine-grained PAT or OAuth, repo-scoped, env var | Code/issue metadata to GitHub (already the host) | No (PR create via `gh`; an agent never merges) | DEFERRED | Remove entry; revoke token | v2.4.2 | MIT | read 2026-12-28 |
 | mcp-playwright | Playwright MCP | Microsoft (`microsoft/playwright-mcp`) | stdio | Browser automation against `localhost` and staging allowlist | none | Screenshots stay local | No | TRIAL | Remove entry | 0.0.88 | Apache-2.0 | read 2026-12-28 |
 | mcp-chrome-devtools | Chrome DevTools MCP | Chrome DevTools team | stdio | Performance traces, console, network | none | local | No | TRIAL | Remove entry | 1.17.0 | BSD-3-Clause | tried 2026-12-28 |
-| mcp-context7 | Context7 | Upstash (`upstash/context7`; package `@upstash/context7-mcp`) | stdio (project scope, pinned in `.mcp.json`; the user entry `tooling/claude/global/mcp.user.json` still pins 4.9.14) | Library docs lookup | none (keyless); a key, if ever needed, from the OS keyring at process start | Library names/queries to Context7 | No | TRIAL | `claude mcp remove --scope user context7` | 4.9.20 | MIT | tried 2026-12-28 |
-| mcp-serena | Serena | Oraios (`oraios/serena`, MIT) | stdio | Symbol find/references/replace-body, context `claude-code` (duplicate shell/file tools disabled) | none | local | Code edits within workspace only | TRIAL | Remove entry; `uv tool uninstall serena-agent` | 2.1.0 | GPL-3.0-or-later | read 2026-12-28 |
+| mcp-context7 | Context7 | Upstash (`upstash/context7`; package `@upstash/context7-mcp`) | stdio (project scope, pinned in `.mcp.json`; the user entry `tooling/claude/global/mcp.user.json` still pins 4.9.14) | Library docs lookup | none (keyless); a key, if ever needed, from the OS keyring at process start | Library names/queries to Context7 | No | TRIAL | Project entry: a person removes it from `.mcp.json` (a protected file). An old user entry: `claude mcp remove --scope user context7` | 4.9.20 | MIT | tried 2026-12-28 |
+| mcp-serena | Serena | Oraios (`oraios/serena`; the application is GPL-3.0-or-later, its part SolidLSP is MIT) | stdio | Symbol find/references/replace-body, context `claude-code` (duplicate shell/file tools disabled) | none | local | Code edits within workspace only | TRIAL | Remove entry; `uv tool uninstall serena-agent` | 2.1.0 | GPL-3.0-or-later | read 2026-12-28 |
 | mcp-postgres-archived | `@modelcontextprotocol/server-postgres` | MCP reference servers (archived May 2025) | stdio | — | — | — | — | REJECTED | Remove from all configs | 0.6.2 | MIT | read 2026-12-28 |
 | mcp-postgres-ro | Maintained read-only PostgreSQL MCP (candidate chosen at AK3) | TBD at AK3 (must be maintained, read-only enforced server-side) | stdio | Schema inspection, `EXPLAIN`, read queries on **local/staging** only | DB role with `default_transaction_read_only = on`, `statement_timeout`, no PII datasets | local | No | TRIAL | Remove entry; drop role | 1.2.0 | PostgreSQL | tried 2026-12-28 |
 | mcp-postgres-crystaldba | `postgres-mcp` | Crystal DBA | stdio | Schema and query plans | DB role | local | No | REJECTED: refused, its database layer could not be seen behind its text check | Nothing to remove | 0.4.0 | MIT | tried 2026-12-28 |
@@ -875,7 +877,7 @@ Every tool: exact version pinned in its `agent-kit/catalogs/tooling/*.yaml` entr
 
 | ID | Role | Install | Verify | Vendor dependency | Data exposure | Credentials / permissions | Initial status | Version | Licence | Checked |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `git` | Version control | distro package | `git --version` | all | none | — | APPROVED | 2.98.0 | GPL-2.0 | read 2026-12-28 |
+| `git` | Version control. On the machine before this catalog (a baseline), which is no approval of the owner | distro package | `git --version` | all | none | — | TRIAL | 2.98.0 | GPL-2.0 | read 2026-12-28 |
 | `gh` | GitHub CLI: issues, PRs, projects, releases, attestations | official apt repo | `gh --version` | GitHub | GitHub | repo-scoped auth | TRIAL | 2.108.0 | MIT | read 2026-12-28 |
 | `node` | Runtime — Node.js 24 LTS (decision T1); 26 tested in CI | `fnm` + `.nvmrc` | `node -v` | — | — | — | TRIAL | 24.24.0 LTS | MIT, with bundled third-party terms | read 2026-12-28 |
 | `pnpm` | Package manager via Corepack (`packageManager` pinned) | `corepack enable` | `pnpm -v` | npm registry | — | — | TRIAL | 12.31.0 | MIT | read 2026-12-28 |
@@ -892,12 +894,12 @@ Every tool: exact version pinned in its `agent-kit/catalogs/tooling/*.yaml` entr
 | `testcontainers` | PostgreSQL/Valkey containers in tests | devDependency | test run | — | image pulls | docker | REJECTED: refused, `compose.yaml` already gives the tests both | 12.2.3 | MIT | tried 2026-12-28 |
 | `playwright` | E2E, design QA screenshots, PDF rendering | devDependency + browsers | `pnpm exec playwright --version` | — | — | — | TRIAL | 1.66.1 | Apache-2.0 | read 2026-12-28 |
 | `storybook` | Component workshop + interaction tests (Angular) | devDependency | `pnpm storybook --version` | — | telemetry: disable | — | TRIAL | 11.1.0 | MIT | read 2026-12-28 |
-| `spectral` | OpenAPI lint with AK-Core ruleset | devDependency | `spectral --version` | — | — | — | DEFERRED: refused, it found none of three real faults | 6.17.1 | Apache-2.0 | tried 2026-12-28 |
+| `spectral` | OpenAPI lint with AK-Core ruleset | devDependency | `spectral --version` | — | — | — | DEFERRED: refused for now, found none of three real faults | 6.17.1 | Apache-2.0 | tried 2026-12-28 |
 | `oasdiff` | OpenAPI breaking-change detection | release binary / container | `oasdiff --version` | — | — | — | TRIAL | 1.46.0 | Apache-2.0 | tried 2026-12-28 |
 | `openapi-to-postman` | Generate Postman collection from OpenAPI | devDependency | script | — | — | — | PROPOSED | 6.5.0 | Apache-2.0 | read 2026-12-28 |
 | `newman` | Run Postman journeys in CI | devDependency | `newman --version` | — | — | — | PROPOSED | 6.2.3 | Apache-2.0 | read 2026-12-28 |
 | `orval` | Typed API clients + MSW mocks from OpenAPI | devDependency | `orval --version` | — | — | — | REJECTED: refused, a second source of truth for types | 8.56.0 | MIT | tried 2026-12-28 |
-| `msw` | Mock Service Worker for contract-driven frontend work | devDependency | test run | — | — | — | REJECTED: refused, the mock file of `ak-slice` is enough | 3.0.13 | MIT | tried 2026-12-28 |
+| `msw` | Mock Service Worker for contract-driven frontend work | devDependency | test run | — | — | — | REJECTED: refused, `mock.ts` of `ak-slice` is enough | 3.0.13 | MIT | tried 2026-12-28 |
 | `k6` | Load/stress/soak | official package | `k6 version` | — | — | — | PROPOSED | 2.4.0 | AGPL-3.0 | read 2026-12-28 |
 | `lighthouse-ci` | Web performance budgets | devDependency | `lhci --version` | — | — | — | TRIAL | 0.18.0 | Apache-2.0 | tried 2026-12-28 |
 | `axe-core` | Accessibility checks (Playwright/Storybook) | devDependency | test run | — | — | — | TRIAL | 4.14.1 | MPL-2.0 | read 2026-12-28 |
@@ -905,7 +907,7 @@ Every tool: exact version pinned in its `agent-kit/catalogs/tooling/*.yaml` entr
 | `dependency-cruiser` | Dependency rules / cycles fitness functions | devDependency | `depcruise --version` | — | — | — | TRIAL | 18.9.1 | MIT | read 2026-12-28 |
 | `semgrep` | SAST | pipx/container | `semgrep --version` | — | metrics: disable (`--metrics=off`) | — | TRIAL | 1.190.0 | engine LGPL-2.1 | read 2026-12-28 |
 | `gitleaks` | Secret scanning (pre-commit + CI) | release binary | `gitleaks version` | — | — | — | TRIAL | 8.30.1 | MIT | tried 2026-12-28 |
-| `trivy` | Image/dependency vulnerability scanning | official repo | `trivy --version` | — | vuln DB download | — | REJECTED: refused, a second tool for the work of syft and grype | 0.77.0 | Apache-2.0 | tried 2026-12-28 |
+| `trivy` | Image/dependency vulnerability scanning | official repo | `trivy --version` | — | vuln DB download | — | REJECTED: refused, a second tool for the same work | 0.77.0 | Apache-2.0 | tried 2026-12-28 |
 | `grype` | SBOM vulnerability re-scan | release binary | `grype version` | — | vuln DB | — | TRIAL | 0.124.0 | Apache-2.0 | tried 2026-12-28 |
 | `syft` | SBOM generation (CycloneDX/SPDX) | release binary | `syft version` | — | — | — | TRIAL | 1.58.0 | Apache-2.0 | tried 2026-12-28 |
 | `cosign` | Keyless image signing via GitHub OIDC | release binary | `cosign version` | Sigstore | transparency log | OIDC | PROPOSED | 3.1.7 | Apache-2.0 | read 2026-12-28 |
@@ -943,7 +945,7 @@ Generated code from any tool passes the Angular design-to-code contract (`AK-COR
 | 21st.dev (MCP, CLI, plugin) | Component discovery | Mostly React-centric | DEFERRED | magic MCP 0.2.3 | ISC | read 2026-12-28 |
 | Storybook | Component workshop, docs, interaction and visual tests | Native Angular support | TRIAL | see Part 9 | see Part 9 | read 2026-12-28 |
 | Angular CDK | Overlay, a11y, listbox, menu, dialog, drag-drop, scrolling, layout | Native | TRIAL | 22.3.5 | MIT | read 2026-12-28 |
-| Angular Aria (`@angular/aria`) | Headless accessible directives (stable in Angular 22) | Native | REJECTED: refused, the CDK does the same for listbox and menu | 22.3.4 | MIT | tried 2026-12-28 |
+| Angular Aria (`@angular/aria`) | Headless accessible directives (stable in Angular 22) | Native | REJECTED: refused for listbox and menu, the CDK does the same | 22.3.4 | MIT | tried 2026-12-28 |
 | GSAP + ScrollTrigger | Orchestrated/scroll motion | Framework-agnostic; SSR-guarded service | PROPOSED | 3.15.1 | own "no charge" licence, not open source | read 2026-12-28 |
 | Lenis | Smooth scrolling (public pages only) | Framework-agnostic | PROPOSED | 1.3.32 | MIT | read 2026-12-28 |
 | Three.js | 3D scenes, lazy with static fallback | Framework-agnostic | PROPOSED | r188 | MIT | read 2026-12-28 |
