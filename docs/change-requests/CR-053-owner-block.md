@@ -2,7 +2,7 @@
 
 Status: PROPOSED. Run it only after the agent says that the test with 100 requests (task T46) is over: a corrected row changes the patch.
 
-It applies [CR-053-owner.patch](CR-053-owner.patch), tests the result and commits it on the branch `agent/claude/ak-core-2.1`. It pushes nothing. It takes about three minutes.
+It applies [CR-053-owner.patch](CR-053-owner.patch), tests the result and commits it on the branch `agent/claude/ak-core-2.1`. It pushes nothing. It takes a few minutes, most of them for the tests.
 
 ## What changes for you
 
