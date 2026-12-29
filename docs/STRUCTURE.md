@@ -17,7 +17,7 @@ The full layout rules are in `docs/spec/core/part-03-repository-layouts.md`. Thi
 | History of the pre-stage, nothing new goes there | `ai/prep/` |
 | Scripts | `tooling/`, one folder per purpose |
 | Everything that only the private project copy gets | `tooling/copy/`; how to make the copy: `docs/copy-guide/README.md` |
-| Agent settings, hooks and skills | Source in `tooling/claude/`; `.claude/` is the copy in use |
+| Agent settings, hooks and skills | Source in `tooling/claude/`; `.claude/` is the copy in use. A skill is edited in `tooling/claude/project/skills/`; `node tooling/skills/sync.mjs` then writes `.claude/skills/` (Claude Code) and `.agents/skills/` (Codex) |
 | Temporary AI work | `.scratch/` |
 
 ## Names and places

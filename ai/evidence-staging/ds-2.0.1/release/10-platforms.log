@@ -1,0 +1,32 @@
+# 2026-12-29T13:47:47Z step=10-platforms dir=ds/qa
+$ npm run platforms
+
+> platforms
+> npm --prefix ../platforms/angular run typecheck && npm --prefix ../platforms/expo run typecheck
+
+
+> @ak-core/ak-default-angular@2.0.1 typecheck
+> ngc -p tsconfig.json
+
+
+> @ak-core/ak-default-expo@2.0.1 typecheck
+> tsc -p tsconfig.json && node check/accessibility.test.mjs
+
+✔ nothing moves while the motion setting is not known (91.375277ms)
+✔ motion starts once the system says that it may (34.03175ms)
+✔ a setting that cannot be read starts no motion and adds no contrast (28.526801ms)
+✔ a late answer does not undo a newer request for less motion (19.941811ms)
+✔ a late answer does not bring the motion back to an older state (21.668942ms)
+✔ darkerSystemColorsChanged: a late answer does not undo a newer request for contrast (16.316859ms)
+✔ darkerSystemColorsChanged: the first answer is used (20.733757ms)
+✔ highTextContrastChanged: a late answer does not undo a newer request for contrast (16.476237ms)
+✔ highTextContrastChanged: the first answer is used (14.612571ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 268.118767
+exit=0

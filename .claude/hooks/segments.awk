@@ -4,8 +4,10 @@
 # text inside quotes is not taken for a command and a command on its own line is not missed. It is no full shell
 # parser: a command put together from variables is not seen.
 #
-# Output: quotes and redirects are gone. A blank or a sign with a meaning for the shell that stood in quotes becomes
-# one control character, so a quoted text stays one word. The guard turns it back with `tr` (same order as in MARKS).
+# Output: quotes and redirects are gone. The file that a redirect writes stands on a line of its own behind the sign
+# \027, before its command. A blank or a sign with a meaning for the shell that stood in quotes becomes one control
+# character, so a quoted text stays one word. The guard turns it back with `tr` (same order as in MARKS). \030 stands in
+# front of a part of a word that the shell fills in: $( ), backticks, or "$x" in double quotes.
 # The body of a here-document is data and left out, unless a shell reads it. With an unquoted end word the shell still
 # runs $( ) and backticks in it, so those are read.
 # Exit code 3: a quote, a parenthesis or a here-document was left open, so the split cannot be trusted.
@@ -19,8 +21,11 @@ BEGIN {
 
 function mark(ch,   at) { at = index(SIGNS, ch); return at ? substr(MARKS, at, 1) : ch }
 function add(ch) { buf[depth] = buf[depth] ch }
-function finish(   line) {
+function finish(   line, rest) {
   line = buf[depth]; buf[depth] = ""
+  # `>file` is a file that is written, `><file` one that is only read.
+  for (rest = line; match(rest, />[^ \t]*/); rest = substr(rest, RSTART + RLENGTH))
+    if (RLENGTH > 1 && substr(rest, RSTART + 1, 1) != "<") print "\027" substr(rest, RSTART + 1, RLENGTH - 1)
   gsub(/>[^ \t]*/, " ", line)
   if (line ~ /[^ \t]/) print line
 }
@@ -77,8 +82,9 @@ END {
     if (type[depth] == "d") {
       if (ch == "\"") close_quote()
       else if (ch == "\\") { i++; ch = substr(text, i, 1); if (ch != "\n") add(mark(ch)) }
-      else if (two == "$(") { add("_"); i++; open("c", ")", 0) }
-      else if (ch == "`") { add("_"); open("c", "`", 0) }
+      else if (two == "$(") { add("\030_"); i++; open("c", ")", 0) }
+      else if (ch == "`") { add("\030_"); open("c", "`", 0) }
+      else if (ch == "$" && substr(text, i + 1, 1) ~ /[A-Za-z0-9_{@*#?!$-]/) add("\030" mark(ch))
       else add(mark(ch))
       continue
     }
@@ -96,16 +102,19 @@ END {
       if (i > size) broken = 1
     }
     else if (ch == "\"") { sub(/[$]$/, "", buf[depth]); open("d", "", 0) }
-    else if (two == "$(") { add("_"); i++; open("c", ")", sums[depth] || substr(text, i + 1, 1) == "(") }
+    else if (two == "$(") { add("\030_"); i++; open("c", ")", sums[depth] || substr(text, i + 1, 1) == "(") }
     else if (ch == "`" && ends[depth] == "`") { finish(); depth-- }
-    else if (ch == "`") { add("_"); open("c", "`", 0) }
+    else if (ch == "`") { add("\030_"); open("c", "`", 0) }
     else if (ch == "(") { finish(); open("c", ")", sums[depth] || two == "((") }
     else if (ch == ")") { finish(); if (ends[depth] == ")") depth-- }
     else if (ch == "#" && buf[depth] ~ /(^|[ \t])$/) { while (i < size && substr(text, i + 1, 1) != "\n") i++ }
     else if (ch == "<" && two == "<<" && substr(text, i, 3) != "<<<" && !sums[depth]) { i = heredoc(i + 2) - 1 }
+    # `bash <<< 'text'` runs the text as `bash -c 'text'` does.
+    else if (substr(text, i, 3) == "<<<" && buf[depth] ~ /(^|[ \t\/])(ba|z|da|k)?sh([ \t]|$)/) { add(" -c "); i += 2; while (substr(text, i + 1, 1) ~ /[ \t]/) i++ }
     else if (ch == "<" || ch == ">" || two == "&>") {
-      sub(/(^|[ \t])[0-9]+$/, " ", buf[depth]); add(" >")
+      sub(/(^|[ \t])[0-9]+$/, " ", buf[depth]); add(ch == "<" && two != "<>" ? " ><" : " >")
       while (substr(text, i + 1, 1) ~ /[<>&|]/) i++
+      if (substr(text, i + 1, 2) ~ /^![ \t]/) i++  # zsh: `>! file` writes over a file
       while (substr(text, i + 1, 1) ~ /[ \t]/) i++
     }
     else if (ch == "\n") { finish(); i = skip_bodies(i + 1) - 1 }

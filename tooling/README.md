@@ -13,6 +13,9 @@
 | [evals/](evals/README.md) | Evaluation set for the way of working (a run costs model usage) |
 | [global-settings/](global-settings/README.md) | Changes to the owner's global settings, one part at a time, with undo |
 | [review/](review/README.md) | `review.mjs`: builds one review pack and checks the findings, with its prompt, standards and schema |
+| `skills/` | Scripts over the skills: `sync.mjs` writes the copies in `.claude/skills/` and `.agents/skills/` from [claude/project/skills/](claude/project/skills/), `coverage.mjs` compares them with the catalog, `catalog.mjs` writes the catalog tables, `routing.mjs` checks the table "Tool routing" |
+| [tools/](tools/README.md) | The outside tools that were tried: verdict, pinned version, licence and how to start each one |
+| `update-copy/` | `update-copy.mjs` brings a project that was copied from AK-Core to a newer version. [Steps for 2.1](copy/UPDATE-2.1.md) |
 | [session/](session/README.md) | Hooks for long sessions: context meter, quick stop check, run log, and the rule from a mistake to a guard |
 | [waves/](waves/README.md) | Checks of the task graph, of file ownership and of test runs |
 | [validators/](validators/README.md) | Checks of the repository, the agent setup and the design system |

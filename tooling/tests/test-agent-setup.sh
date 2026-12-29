@@ -109,7 +109,7 @@ assert "plugins TRIAL-pending and disabled; defaultMode default" bash -c 'jq -e 
 assert "lock records the complete project MCP definition" jq -e --slurpfile m .mcp.json '.projectMcp == $m[0].mcpServers' tooling/claude/global/plugins.lock.json
 assert "no user name, personal mount or home path in setup docs, evidence or the daily-report skill" bash -c "! grep -rlE '$UN|/run/media/[a-z]|/h[o]me/' ai/prep/setup-redesign ai/prep/evidence/setup-redesign tooling/claude/global/skills/daily-report --include=*.md --include=*.txt --include=*.log --include=*.mjs --include=*.json | grep -vF '$EREL/'"
 assert "R-81/D-13: daily-report ships generic (no project labels, placeholder sign-off, never sends)" jq -e '.projectLabels == {} and .autoSend == false and (.signOff | all(startswith("<")))' tooling/claude/global/skills/daily-report/config.json
-assert "SEC-01: baseline denies Edit and Write on the hook code (~/.claude/hooks, ~/.claude/skills) and the settings" jq -e '[.permissions.deny[]] as $d | ["Edit(~/.claude/hooks/**)","Write(~/.claude/hooks/**)","Edit(~/.claude/skills/**)","Write(~/.claude/skills/**)","Edit(~/.claude/settings*.json)","Write(~/.claude/settings*.json)"] | all(. as $r | $d | index($r) != null)' tooling/claude/global/settings.baseline.json
+assert "SEC-01: baseline denies edits of the hook code (~/.claude/hooks, ~/.claude/skills) and the settings, and holds no Write(...) rule, which never matches" jq -e '[.permissions.deny[]] as $d | (["Edit(~/.claude/hooks/**)","Edit(~/.claude/skills/**)","Edit(~/.claude/settings*.json)"] | all(. as $r | $d | index($r) != null)) and ($d | all(startswith("Write(") | not))' tooling/claude/global/settings.baseline.json
 assert "R-81: baseline registers the daily-report PostToolUse(Bash) and SessionEnd hooks" jq -e '([.hooks.PostToolUse[] | select(.matcher=="Bash") | .hooks[].command] | index("node \"$HOME/.claude/skills/daily-report/scripts/hooks/on-commit.mjs\"")) != null and ([.hooks.SessionEnd[].hooks[].command] | index("node \"$HOME/.claude/skills/daily-report/scripts/hooks/on-session-end.mjs\"")) != null' tooling/claude/global/settings.baseline.json
 assert "design v8: rollback script and merge-only file removed" bash -c "[ ! -e tooling/rollback-agent-setup.sh ] && [ ! -e tooling/claude/global/remove-allow.json ]"
 assert "design v8: installer has no delete, quarantine or overwrite operation" bash -c "! grep -nE 'rm -rf|rm -f|quarantine|mv -T -f|mv -f|--fresh|age-keygen|\\\$AGE' $I | grep -vE '^[0-9]+: *#' | grep -vE 'rm -rf -- \"\\\$\{tmp|rm -f -- \"\\\$t\"'"
@@ -253,6 +253,7 @@ assert "SEC-06: no part of a quoted secret in anything the hooks wrote; every id
 step "SEC-03: the report's V5 secret control still fires with the shared patterns (exit 1 expected)" 1 env HOME="$DRH" node "$DRH/.claude/skills/daily-report/scripts/report.mjs" --demo-secret
 step "second install into the now non-empty home -> refused" 65 $I --with-codex --home "$H3"
 step "check-agent-setup on the fresh install" 0 $V --home "$H3" "$E"
+assert "a default install is RISK, not a pass" bash -c "$V --home $H3 $S/evr > $S/risk.out 2>&1; rc=\$?; grep -E '^AC-05 +RISK ' $S/risk.out && [ \$rc -eq 0 ]"
 assert "no user name, home or temp paths in the repository evidence" bash -c "! grep -lE '$UN|/h[o]me/|/tmp/' $E/agent-setup-check-*.txt"
 H9="$S/h9"; mkdir -p "$H9/.claude"; : > "$H9/.ak-setup-test-home"
 step "Claude-only install into a home with an EMPTY ~/.claude dir" 0 $I --home "$H9"
@@ -317,7 +318,7 @@ step "copy of the installed home passes" 0 $V --home "$H4" "$S/ev"
 vfail() { $V --home "$H4" "$S/ev" > "$S/v.out" 2>&1; grep -E "^$1 +FAIL.*$2" "$S/v.out"; }
 export -f vfail; export V H4 S
 cp "$H4/.claude/settings.json" "$S/settings.ok"
-jq '.sandbox.allowUnsandboxedCommands = true' "$S/settings.ok" > "$H4/.claude/settings.json"; step "AC-05 FAIL when allowUnsandboxedCommands=true" 0 vfail AC-05 ''
+jq '.sandbox.allowUnsandboxedCommands = true' "$S/settings.ok" > "$H4/.claude/settings.json"; step "AC-05 FAIL when allowUnsandboxedCommands=true" 0 vfail AC-05 'allowUnsandboxedCommands=true'
 jq '.sandbox.network.allowedDomains += ["evil.example"]' "$S/settings.ok" > "$H4/.claude/settings.json"; step "AC-05 FAIL when the network allow list is wider than the baseline" 0 vfail AC-05 'outside the baseline'
 jq '.sandbox.enabled = null' "$S/settings.ok" > "$H4/.claude/settings.json"; step "R-79: AC-05 FAIL on an explicit null sandbox.enabled" 0 vfail AC-05 'non-boolean'
 jq '.sandbox = null' "$S/settings.ok" > "$H4/.claude/settings.json"; step "R-79: AC-05 FAIL on sandbox = null" 0 vfail AC-05 'wrong type'
@@ -395,6 +396,7 @@ jq '.sandbox.enabled = {"note": "PERSONAL-MARKER-7QX"}' "$S/settings.ok" > "$H4/
 step "R-64: non-boolean sandbox value with a personal marker -> AC-05 FAIL" 0 bash -c "$V --home $H4 $S/ev4m > $S/v4m.out 2> $S/v4m.err; grep -E '^AC-05 +FAIL' $S/v4m.out"
 assert "R-64: the marker is absent from stdout, stderr and the evidence directory" bash -c "! grep -rq PERSONAL-MARKER-7QX $S/v4m.out $S/v4m.err $S/ev4m"
 cp "$S/settings.ok" "$H4/.claude/settings.json"
+step "CR-034: AC-05 accepted risk (tooling/tests/test-ac05-accepted-risk.sh)" 0 env TMPDIR="$S" bash "$REPO/tooling/tests/test-ac05-accepted-risk.sh"
 # Codex review 5: daily-report (R-85, R-87..R-89, R-97..R-103) and installer/backup/validator (R-86, R-90..R-96, R-104)
 step "Codex review 5: daily-report regression tests (tooling/tests/test-daily-report-review5.mjs)" 0 env TMPDIR="$S" node "$REPO/tooling/tests/test-daily-report-review5.mjs"
 step "Codex review 5: installer, backup and validator regression tests (tooling/tests/test-setup-review5.sh)" 0 env TMPDIR="$S" bash "$REPO/tooling/tests/test-setup-review5.sh" "$REPO"

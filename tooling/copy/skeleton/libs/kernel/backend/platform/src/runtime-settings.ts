@@ -2,14 +2,15 @@
  * Switches and business numbers that the owner changes without a release: a typed registry in the code,
  * values for each tenant in the database, and a history of every change that the database writes itself.
  * Values are read from the database each time (no cache). It does not sign anyone in: whoever calls `set`
- * says who is asking, and the history keeps the database user beside that name. It cannot stop someone who may
- * change the tables or their triggers, or who writes to the database as the user of the program; that needs
- * separate database users. It is not the feature flag module of the product (no targeting, no rollout), and it
- * holds no secret.
+ * says who is asking, and the history keeps the database user beside that name. The user of the program cannot
+ * change the tables, their triggers or the history, but it can add to the history; the owner of the tables can
+ * do anything. It is not the feature flag module of the product (no targeting, no rollout), and it holds no
+ * secret.
  */
 import { DataSource } from 'typeorm';
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 import { currentContext } from './context.js';
+import { inTenant } from './database.js';
 import type { DatabaseParts } from './database.js';
 import { log } from './log.js';
 
@@ -119,12 +120,15 @@ export class RuntimeSettings {
     const reason = change.reason.trim();
     if (!who || !reason || who.length > 200 || reason.length > 500) throw new SettingRefused('A change names who asks and why');
 
-    await this.dataSource.query(
-      `INSERT INTO setting_values (tenant_id, key, value, changed_by, reason, changed_at)
-       VALUES ($1, $2, $3::jsonb, $4, $5, clock_timestamp())
-       ON CONFLICT (tenant_id, key) DO UPDATE
-       SET value = excluded.value, changed_by = excluded.changed_by, reason = excluded.reason, changed_at = excluded.changed_at`,
-      [currentContext().tenantId, key, JSON.stringify(value), who, reason],
+    const { tenantId } = currentContext();
+    await inTenant(this.dataSource.manager, (manager) =>
+      manager.query(
+        `INSERT INTO setting_values (tenant_id, key, value, changed_by, reason, changed_at)
+         VALUES ($1, $2, $3::jsonb, $4, $5, clock_timestamp())
+         ON CONFLICT (tenant_id, key) DO UPDATE
+         SET value = excluded.value, changed_by = excluded.changed_by, reason = excluded.reason, changed_at = excluded.changed_at`,
+        [tenantId, key, JSON.stringify(value), who, reason],
+      ),
     );
     log.info({ setting: key }, 'settings.changed');
   }
@@ -139,7 +143,9 @@ export class RuntimeSettings {
     const { tenantId } = currentContext();
     let rows: { value: unknown }[];
     try {
-      rows = await this.dataSource.query('SELECT value FROM setting_values WHERE tenant_id = $1 AND key = $2', [tenantId, definition.key]);
+      rows = await inTenant(this.dataSource.manager, (manager) =>
+        manager.query<{ value: unknown }[]>('SELECT value FROM setting_values WHERE tenant_id = $1 AND key = $2', [tenantId, definition.key]),
+      );
     } catch (error) {
       log.warn({ code: 'SETTING_UNREADABLE', setting: definition.key, error }, 'settings.unreadable');
       return definition.whenUnreadable;
@@ -231,5 +237,9 @@ class CreateSettings1798300800000 implements MigrationInterface {
   }
 }
 
-/** The two tables of this file. */
-export const settingsDatabase: DatabaseParts = { entities: [], migrations: [CreateSettings1798300800000] };
+/** The two tables of this file. The program adds to the history, through the trigger, and never reads it. */
+export const settingsDatabase: DatabaseParts = {
+  entities: [],
+  migrations: [CreateSettings1798300800000],
+  rights: { setting_values: ['SELECT', 'INSERT', 'UPDATE'], setting_changes: ['INSERT'] },
+};

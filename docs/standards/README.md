@@ -25,7 +25,7 @@ One standard and one filled sample for each document that a project starts from.
 | 12 | System patterns | What must hold in a large and sensitive system, before and after its first real data? | [12-system-patterns.md](12-system-patterns.md) | the sample application of the copy |
 | 13 | Code | Can a developer who is new to the code understand it without asking? | [13-code.md](13-code.md) | inside the standard |
 
-The Page Map standard (task B4.2) is a separate piece of work under `docs/standards/page-map/`.
+The Page Map standard (task B4.2) is a separate piece of work under `docs/standards/page-map/`. How a quiet skill gets opened, with the tests behind it, stands in [skills-loading.md](skills-loading.md); it is a test record and no document standard.
 
 ## 1. What these files add
 

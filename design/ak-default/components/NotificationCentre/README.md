@@ -20,7 +20,7 @@ A list of notifications by day, opened from a bell that says how many are unread
 | aria-label on .ak-bell | "Notifications, 3 unread" | The number is part of the name; the badge is hidden from screen readers. |
 | data-unread | on .ak-notice | Dot, heavier title and the word Unread. |
 | data-id | on .ak-notice | A new unread row above the known ones is announced once; older rows below are not. |
-| aria-busy="true" | on .ak-notices__body, while the product loads the list | Rows that come then are counted and not announced; remove it when the rows are in. Set it before the first load: without it (the default) every new unread row is announced, the first load too. |
+| aria-busy="true" | on .ak-notices__body, while the product loads the list | Rows that come then are counted and not announced. Within one step the order counts: add the loaded rows first, then remove it; rows added after that are announced as news. Set it before the first load: without it (the default) every new unread row is announced, the first load too. |
 | data-ak-none / data-ak-some / data-ak-new / data-ak-many / data-ak-all | texts | The words of the bell and of the announcements, in the language of the page. |
 | ak-notices-read | fired with the ids | The product saves what was read. |
 

@@ -1,18 +1,20 @@
 /**
  * What a page (or later a mobile or desktop client) may send to the log address, and the small queue that
  * keeps it until it is sent. The client and the server use this one file: the client builds lines with it,
- * and the server trusts none of them and checks each again. It touches no screen, storage or network itself.
+ * and the server trusts none of them: it brings each inside its limits (`client-bounds.ts`) and checks it
+ * again. It touches no screen, storage or network itself.
  *
  * Nothing typed, no name, no token and no card or phone number may be in a line. That is why there is no free
  * text: a message is kept only when it is one of the known messages of the browser itself, a stack keeps only
  * function names and positions, and everything else is a fixed word, a number or an ID.
  */
 import { z } from 'zod';
+import { AMOUNT_MAX, CLIENT_BATCH_MAX, safeMs, safePath, safeRelease, safeValue, withoutQuery } from './client-bounds.js';
+
+export { CLIENT_BATCH_MAX, boundedBatch } from './client-bounds.js';
 
 /** Path of the log address, under the API. */
 export const CLIENT_LOG_PATH = '/api/v1/client-logs';
-/** Events of one request. */
-export const CLIENT_BATCH_MAX = 10;
 /** Events that wait on a device without a connection; the oldest is dropped first. */
 export const CLIENT_QUEUE_MAX = 50;
 /** Largest body the address reads. */
@@ -114,9 +116,9 @@ export const clientEventSchema = z.strictObject({
   method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']).optional(),
   path: path.optional(),
   status: z.number().int().min(0).max(599).optional(),
-  ms: z.number().int().min(0).max(3_600_000).optional(),
+  ms: z.number().int().min(0).max(AMOUNT_MAX).optional(),
   measure: z.enum(['LCP', 'CLS', 'INP']).optional(),
-  value: z.number().min(0).max(3_600_000).optional(),
+  value: z.number().min(0).max(AMOUNT_MAX).optional(),
   component: word.optional(),
   count: z.number().int().min(1).max(100_000).optional(),
   steps: z.array(step).max(10).optional(),
@@ -152,17 +154,17 @@ export function toClientEvent(report: Report, at: number): ClientEvent | undefin
     code: report.code,
     traceId: report.traceId,
     at,
-    page: report.page,
+    page: safePath(report.page),
     online: report.online,
     name: report.error === undefined ? undefined : ((ERROR_NAMES as readonly unknown[]).includes(name) ? name : 'Error'),
     message: safeMessage(message),
     frames: frames.length ? frames : undefined,
     method: report.method,
-    path: report.path,
+    path: report.path === undefined ? undefined : safePath(report.path),
     status: report.status,
-    ms: report.ms === undefined ? undefined : Math.round(report.ms),
+    ms: report.ms === undefined ? undefined : safeMs(report.ms),
     measure: report.measure,
-    value: report.value,
+    value: report.value === undefined ? undefined : safeValue(report.value),
     component: word.safeParse(report.component).data,
     count: report.count,
     steps: report.steps?.filter((s) => step.safeParse(s).success).slice(-10),
@@ -215,7 +217,10 @@ export class ClientQueue {
     const at = this.parts.now();
     const line = toClientEvent(report, at);
     if (!line) return undefined;
-    const key = [line.code, line.message, line.frames?.[0], line.method, line.path, line.status, line.component, line.measure].join('|');
+    // Two paths that a line writes alike can be two failures, so the path is compared as it was reported. It
+    // stays in the memory of this page: it is neither stored nor sent.
+    const where = withoutQuery(report.path).slice(0, 2000);
+    const key = [line.code, line.message, line.frames?.[0], line.method, where, line.status, line.component, line.measure].join('|');
     const id = `${line.code}|${line.traceId}`;
     if (shown ? this.seen.has(id) : at - (this.seen.get(key) ?? -REPEAT_MS) < REPEAT_MS) return undefined;
     this.seen.set(key, at);
@@ -249,7 +254,7 @@ export class ClientQueue {
         count += 1;
       }
       const batch = this.events.slice(0, count);
-      const body: ClientBatch = { ...this.parts.info, sentAt: this.parts.now(), events: batch };
+      const body: ClientBatch = { ...this.parts.info, release: safeRelease(this.parts.info.release), sentAt: this.parts.now(), events: batch };
       const status = await this.parts.send(JSON.stringify(body));
       const taken = status >= 200 && status < 300;
       if (!taken && ![400, 413, 415].includes(status)) return false;

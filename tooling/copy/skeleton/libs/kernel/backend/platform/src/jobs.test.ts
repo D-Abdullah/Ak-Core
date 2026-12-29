@@ -5,7 +5,7 @@
 import { randomUUIDv7 } from 'node:crypto';
 import { connect, createServer } from 'node:net';
 import type { Socket } from 'node:net';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Queue, Worker } from 'bullmq';
 import { z } from 'zod';
 import { newTraceId, SINGLE_TENANT_ID } from '@app/contracts-platform';
@@ -14,15 +14,19 @@ import { runInContext } from './context.js';
 import { JobRegistry, JobRunner } from './jobs.js';
 import type { JobSettings } from './jobs.js';
 import { addToOutbox, OutboxEvent, outboxDatabase } from './outbox.js';
-import { emptyTestDatabase } from './testing.js';
+import { emptyTestDatabase, openTestApplication } from './testing.js';
 
 const valkeyUrl = process.env['VALKEY_URL']!;
 const valkey = { host: new URL(valkeyUrl).hostname, port: Number(new URL(valkeyUrl).port || 6379) };
+/** The owner of the tables: it looks at the events of every tenant. */
 let dataSource: DataSource;
+/** The user of the application, as whom the runner and the relay work. */
+let app: DataSource;
 const running: JobRunner[] = [];
 
 beforeAll(async () => {
   dataSource = await emptyTestDatabase(process.env['TEST_DATABASE_URL']!, outboxDatabase);
+  app = await openTestApplication(process.env['TEST_DATABASE_URL']!, outboxDatabase);
 });
 
 // Also after a failed test: a runner that stays would take the events of the next one.
@@ -32,11 +36,12 @@ afterEach(async () => {
 });
 
 afterAll(async () => {
+  await app?.destroy();
   await dataSource?.destroy();
 });
 
 /** A runner with keys of its own and one handler for the topic `test`. */
-function start(handler: { run?: () => Promise<void>; giveUp?: () => Promise<void> }, settings: Partial<JobSettings> = {}) {
+function start(handler: { run?: (payload: unknown) => Promise<void>; giveUp?: () => Promise<void> }, settings: Partial<JobSettings> = {}) {
   const prefix = `test-${randomUUIDv7()}`;
   const registry = new JobRegistry();
   registry.register({
@@ -46,14 +51,14 @@ function start(handler: { run?: () => Promise<void>; giveUp?: () => Promise<void
     giveUp: handler.giveUp ?? (async () => {}),
   });
   const all = { valkeyUrl, queuePrefix: prefix, concurrency: 1, outboxPollMs: 50, sweepMs: 100, ...settings };
-  const runner = new JobRunner(all, registry, dataSource);
+  const runner = new JobRunner(all, registry, app);
   runner.onApplicationBootstrap();
   running.push(runner);
   return { runner, prefix: all.queuePrefix };
 }
 
 const emit = () =>
-  runInContext({ tenantId: SINGLE_TENANT_ID, traceId: newTraceId() }, () => addToOutbox(dataSource.manager, 'test', {}));
+  runInContext({ tenantId: SINGLE_TENANT_ID, traceId: newTraceId() }, () => addToOutbox(app.manager, 'test', {}));
 
 async function until(ask: () => boolean | Promise<boolean>, ms = 10_000): Promise<void> {
   const deadline = Date.now() + ms;
@@ -80,6 +85,27 @@ describe('a job', () => {
     await queue.close();
   });
 
+  // The test server asks for no password, so it takes any: the encoded one only has to get through the check.
+  const secured = `redis://default:s%2Fcret@${valkey.host}:${valkey.port}`;
+
+  it.each(['/2', '/jobs/..', '/2/..', '/%2E', '//', '?db=2', '#2'])('does not start with %s in the address, which it would ignore', (end) => {
+    let message = 'it started';
+    try {
+      start({}, { valkeyUrl: `${secured}${end}` });
+    } catch (error) {
+      message = (error as Error).message;
+    }
+    expect(message).toMatch(/database number/);
+    expect(message).not.toContain('cret');
+  });
+
+  it.each(['', '/'])('runs with an encoded password and "%s" behind the port', async (end) => {
+    let runs = 0;
+    start({ run: async () => void (runs += 1) }, { valkeyUrl: `${secured}${end}` });
+    await emit();
+    await until(() => runs === 1);
+  });
+
   it('runs once, also when its event is published twice', async () => {
     let runs = 0;
     start({ run: async () => void (runs += 1) });
@@ -89,6 +115,30 @@ describe('a job', () => {
     await until(published);
     await new Promise((resolve) => setTimeout(resolve, 500));
     expect(runs).toBe(1);
+  });
+
+  it('runs once when the publishing of a batch breaks off behind it', async () => {
+    const runs: string[] = [];
+    const { runner } = start({ run: async (payload) => void runs.push((payload as { name: string }).name) });
+    const queue = runner['queue']!;
+    const add = queue.add.bind(queue);
+    const sent: string[] = [];
+    vi.spyOn(queue, 'add').mockImplementation((topic, data, options) => {
+      sent.push((data as { payload: { name: string } }).payload.name);
+      return sent.length === 2 ? Promise.reject(new Error('planted')) : add(topic, data, options);
+    });
+    // In one transaction, so that the relay finds both at once. They have the same time then: either may be first.
+    await runInContext({ tenantId: SINGLE_TENANT_ID, traceId: newTraceId() }, () =>
+      app.transaction(async (manager) => {
+        for (const name of ['first', 'second']) await addToOutbox(manager, 'test', { name });
+      }),
+    );
+    await until(() => runs.length >= 2);
+    await until(published);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    // The whole batch goes out again; the queue drops the first event, whose ID it has already.
+    expect([sent.slice(0, 2).sort(), sent.slice(2).sort()]).toEqual([['first', 'second'], ['first', 'second']]);
+    expect(runs.sort()).toEqual(['first', 'second']);
   });
 
   it('is given up later when the module could not be told at once', async () => {

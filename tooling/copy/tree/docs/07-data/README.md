@@ -14,7 +14,7 @@
 4. Let the guard read it: `docker compose run --rm --build tools node tooling/patterns/migration-guard.mjs`.
 5. Apply it on your machine: `docker compose up --build --wait`. It runs the new migrations before the API starts.
 
-The guard refuses what loses data or breaks the release that still runs: removing or renaming a column, changing its type, or a new column with a rule such as `NOT NULL`. A new column without a rule passes. A removal goes in steps. The whole list and the steps: `tooling/patterns/README.md`.
+The guard refuses what loses data or breaks the release that still runs: removing or renaming a column, changing its type, or a new column with a rule such as `NOT NULL` and no default. A new column without a rule passes, and so does `NOT NULL` with a default that is never NULL (a literal, `now()`). A removal goes in steps. The whole list and the steps: `tooling/patterns/README.md`.
 
 ## Money and time
 

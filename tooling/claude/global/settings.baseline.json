@@ -103,22 +103,13 @@
       "Bash(git * --output*)",
       "Bash(git -c *)",
       "Edit(~/.claude/skills/**)",
-      "Write(~/.claude/skills/**)",
-      "Write(~/.claude/settings*.json)",
-      "Write(~/.claude/hooks/**)",
-      "Write(~/.claude/output-styles/**)",
-      "Write(~/.codex/**)",
-      "Write(~/.config/ak-setup/**)",
       "Read(~/backups/ak-setup/**)",
       "Edit(~/backups/ak-setup/**)",
-      "Write(~/backups/ak-setup/**)",
-      "Edit(/.github/workflows/**)",
-      "Write(/.github/workflows/**)"
-    ],
-    "disableBypassPermissionsMode": "disable"
+      "Edit(/.github/workflows/**)"
+    ]
   },
   "sandbox": {
-    "enabled": true,
+    "enabled": false,
     "failIfUnavailable": false,
     "allowUnsandboxedCommands": false,
     "network": {

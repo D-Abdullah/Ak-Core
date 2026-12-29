@@ -1,0 +1,1106 @@
+{
+  "plan": "ai/waves/ak-core-2.1-plan.md",
+  "waves": "1 to 5 are the phases 1 to 5 of the plan; 5 also holds the phases 7 and 8 (T37 to T40); 0 runs beside them",
+  "tasks": [
+    {
+      "id": "T1",
+      "wave": 1,
+      "title": "Record the order and prepare the branch",
+      "needs": [],
+      "after": [],
+      "owns": [
+        "docs/change-requests/CR-053-skills-and-setup.md",
+        "docs/change-requests/INDEX.md",
+        "ai/DECISIONS.md",
+        "ai/waves/ak-core-2.1-plan.md",
+        "ai/waves/ak-core-2.1.json",
+        "ai/HANDOFF.md"
+      ],
+      "by": [
+        "I"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node tooling/waves/check-graph.mjs ai/waves/ak-core-2.1.json --ready` prints `GRAPH OK`; `node tooling/validators/check-language.mjs` exits 0; before the first push, a search for the name of any client in the new files and commit messages finds nothing. The names to search for stand in `~/.claude/plans/private-notes-backup.md` on the laptop and are never written into a file of the repository.",
+      "done": "that search was clean and the first commit is pushed on the branch.",
+      "status": "joined"
+    },
+    {
+      "id": "T2",
+      "wave": 1,
+      "title": "Scripts for copies, coverage and all checks",
+      "needs": [
+        "T1"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/skills/",
+        "tooling/copy/check-copy.mjs",
+        "tooling/copy/copy.test.mjs",
+        "tooling/copy/manifest.json",
+        "tooling/copy/manifest.mjs",
+        ".agents/skills/ak-plan/plan.mjs"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node --test tooling/skills/` passes, with one case where a removed ID makes it fail; `node tooling/skills/coverage.mjs --planned` exits 0.",
+      "done": "249 IDs are placed once each.",
+      "status": "joined"
+    },
+    {
+      "id": "T3",
+      "wave": 1,
+      "title": "Test how quiet skills behave",
+      "needs": [
+        "T1"
+      ],
+      "after": [],
+      "owns": [
+        "docs/standards/skills-loading.md"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "H",
+      "check": "`claude --version` and the stored answers of each test run stand in the document, each point with yes or no.",
+      "done": "every point has a tested answer, or the fallback of the risk list is chosen and written down.",
+      "status": "joined"
+    },
+    {
+      "id": "T4",
+      "wave": 1,
+      "title": "Comparison with and without a skill",
+      "needs": [
+        "T1"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/evals/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node --test tooling/evals/` passes; a compare run on `ak-copy-ar-en` saves two results.",
+      "done": "one command gives both results and their cost.",
+      "status": "joined"
+    },
+    {
+      "id": "T5",
+      "wave": 2,
+      "title": "Write ak-luxury-finish",
+      "needs": [
+        "T2",
+        "T3"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-luxury-finish/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "H",
+      "check": "`node tooling/skills/check-all.mjs` finds no fault in this skill.",
+      "done": "one fresh review has no blocker or major finding open.",
+      "status": "joined"
+    },
+    {
+      "id": "T6",
+      "wave": 2,
+      "title": "Write ak-angular",
+      "needs": [
+        "T2",
+        "T3"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-angular/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "H",
+      "check": "`node tooling/skills/check-all.mjs` exits 0; every reference file has a source and a date.",
+      "done": "all 14 entries have a heading.",
+      "status": "joined"
+    },
+    {
+      "id": "T7",
+      "wave": 2,
+      "title": "Try the three skills on real tasks and show both results",
+      "needs": [
+        "T4",
+        "T5",
+        "T6",
+        "T42"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/evals/",
+        "tooling/claude/project/skills/ak-copy-ar-en/SKILL.md",
+        "tooling/claude/project/skills/ak-angular/references/angular-forms-validation.md",
+        "tooling/claude/project/skills/ak-context/SKILL.md"
+      ],
+      "by": [
+        "I"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node tooling/evals/run.mjs --compare ak-angular` saves two results, and the same for the other two; the reviewer names the difference for each.",
+      "done": "each skill shows a clear difference or is rewritten once; the results were sent to the owner.",
+      "status": "joined",
+      "ownsNote": "Only the cases of the three comparisons"
+    },
+    {
+      "id": "T8",
+      "wave": 3,
+      "title": "Write ak-access-tenancy and ak-database",
+      "needs": [
+        "T7",
+        "T23"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-access-tenancy/",
+        "tooling/claude/project/skills/ak-database/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "H",
+      "effort": "H",
+      "check": "`node tooling/skills/check-all.mjs` exits 0; the task case of each skill passes.",
+      "done": "both reviewers have no blocker.",
+      "status": "joined"
+    },
+    {
+      "id": "T9",
+      "wave": 3,
+      "title": "Write ak-backend and ak-api",
+      "needs": [
+        "T7"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-backend/",
+        "tooling/claude/project/skills/ak-api/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node tooling/skills/check-all.mjs` exits 0; the task case of `ak-backend` passes.",
+      "done": "one group review with T8, one fix pass, no blocker.",
+      "status": "joined"
+    },
+    {
+      "id": "T10",
+      "wave": 4,
+      "title": "Write ak-tests and ak-accessibility",
+      "needs": [
+        "T7"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-tests/",
+        "tooling/claude/project/skills/ak-accessibility/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node tooling/skills/check-all.mjs` exits 0.",
+      "done": "trigger checks pass and the group review has no blocker.",
+      "status": "joined"
+    },
+    {
+      "id": "T11",
+      "wave": 4,
+      "title": "Write ak-web-performance and ak-seo",
+      "needs": [
+        "T7"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-web-performance/",
+        "tooling/claude/project/skills/ak-seo/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node tooling/skills/check-all.mjs` exits 0.",
+      "done": "trigger checks pass and the group review has no blocker.",
+      "status": "joined"
+    },
+    {
+      "id": "T12",
+      "wave": 4,
+      "title": "Write ak-security and ak-agent-safety",
+      "needs": [
+        "T7"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-security/",
+        "tooling/claude/project/skills/ak-agent-safety/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "H",
+      "effort": "H",
+      "check": "`node tooling/skills/check-all.mjs` exits 0; the task case of `ak-security` finds a planted fault.",
+      "done": "both reviewers have no blocker.",
+      "status": "joined"
+    },
+    {
+      "id": "T13",
+      "wave": 5,
+      "title": "Write ak-product, ak-requirements and ak-research",
+      "needs": [
+        "T7"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-product/",
+        "tooling/claude/project/skills/ak-requirements/",
+        "tooling/claude/project/skills/ak-research/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node tooling/skills/check-all.mjs` exits 0.",
+      "done": "trigger checks pass and the group review has no blocker.",
+      "status": "joined"
+    },
+    {
+      "id": "T14",
+      "wave": 5,
+      "title": "Write ak-architecture and ak-docs",
+      "needs": [
+        "T7"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-architecture/",
+        "tooling/claude/project/skills/ak-docs/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node tooling/skills/check-all.mjs` exits 0.",
+      "done": "trigger checks pass and the group review has no blocker.",
+      "status": "joined"
+    },
+    {
+      "id": "T15",
+      "wave": 5,
+      "title": "Write ak-devops, ak-operations and ak-recovery",
+      "needs": [
+        "T7"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-devops/",
+        "tooling/claude/project/skills/ak-operations/",
+        "tooling/claude/project/skills/ak-recovery/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node tooling/skills/check-all.mjs` exits 0; the task cases of `ak-devops` and `ak-recovery` pass.",
+      "done": "the group review has no blocker.",
+      "status": "joined"
+    },
+    {
+      "id": "T16",
+      "wave": 5,
+      "title": "Write ak-release and the three skills only the owner starts",
+      "needs": [
+        "T15",
+        "T34"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-release/",
+        "tooling/claude/project/skills/ak-release-staging/",
+        "tooling/claude/project/skills/ak-release-production/",
+        "tooling/claude/project/skills/ak-sync/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "H",
+      "effort": "H",
+      "check": "`node tooling/skills/check-all.mjs` exits 0; the trigger check shows that Claude does not open the three by itself.",
+      "done": "both reviewers have no blocker.",
+      "status": "joined"
+    },
+    {
+      "id": "T17",
+      "wave": 5,
+      "title": "Write ak-ai-engineering, ak-apps and ak-product-modules",
+      "needs": [
+        "T7"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-ai-engineering/",
+        "tooling/claude/project/skills/ak-apps/",
+        "tooling/claude/project/skills/ak-product-modules/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node tooling/skills/check-all.mjs` exits 0.",
+      "done": "trigger checks pass and the group review has no blocker.",
+      "status": "joined"
+    },
+    {
+      "id": "T18",
+      "wave": 5,
+      "title": "Move the shared skills into the project",
+      "needs": [
+        "T2",
+        "T3"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-default-design-system/",
+        "tooling/claude/project/skills/change-request/",
+        "tooling/claude/project/skills/evidence-capture/",
+        "tooling/claude/project/skills/ak-default-documents/",
+        "tooling/claude/global/skills/",
+        "tooling/claude/claudeai/",
+        "tooling/install-agent-setup.sh"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node tooling/skills/check-all.mjs` and `node tooling/validators/check-references.mjs` exit 0; `shellcheck tooling/install-agent-setup.sh` finds nothing new.",
+      "done": "no file names the old places.",
+      "status": "joined"
+    },
+    {
+      "id": "T19",
+      "wave": 5,
+      "title": "Improve the existing skills and add the folded steps",
+      "needs": [
+        "T7",
+        "T18",
+        "T22"
+      ],
+      "after": [
+        "T44",
+        "T45"
+      ],
+      "owns": [
+        "tooling/claude/project/skills/ak/",
+        "tooling/claude/project/skills/ak-plan/",
+        "tooling/claude/project/skills/ak-slice/",
+        "tooling/claude/project/skills/ak-review/",
+        "tooling/claude/project/skills/ak-debug/",
+        "tooling/claude/project/skills/ak-art-direction/",
+        "tooling/claude/project/skills/ak-page-map/",
+        "tooling/claude/project/skills/codex-review/",
+        "tooling/claude/project/skills/codex-task/",
+        "tooling/claude/project/skills/independent-ds-qa/",
+        "tooling/claude/project/skills/ak-angular/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node tooling/skills/check-all.mjs` exits 0; `node tooling/skills/coverage.mjs --planned` finds all 36 workflow IDs and the seven additions.",
+      "done": "the group review has no blocker.",
+      "status": "joined",
+      "ownsNote": "ak-plan without plan.mjs; in ak-angular only the part on Angular Aria"
+    },
+    {
+      "id": "T20",
+      "wave": 2,
+      "title": "Write ak-scroll-world",
+      "needs": [
+        "T2",
+        "T3"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-scroll-world/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node tooling/skills/check-all.mjs` finds no fault in this skill; the browser check shows a complete page with the film blocked.",
+      "done": "one fresh review has no blocker or major finding open.",
+      "status": "joined"
+    },
+    {
+      "id": "T21",
+      "wave": 0,
+      "title": "Inspect every free tool of the catalog",
+      "needs": [
+        "T1"
+      ],
+      "after": [],
+      "owns": [
+        "docs/spec/tool-inspection-2026-12.md"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "L",
+      "check": "`node tooling/validators/check-references.mjs` exits 0; the table has one row for each of the 136 tools.",
+      "done": "every row has a status word from catalog 1.2 and a reason.",
+      "status": "joined"
+    },
+    {
+      "id": "T22",
+      "wave": 0,
+      "title": "Try the useful tools and pin what passes",
+      "needs": [
+        "T21",
+        "T27"
+      ],
+      "after": [
+        "T6"
+      ],
+      "owns": [
+        "tooling/tools/",
+        ".mcp.json",
+        "tooling/claude/global/plugins.lock.json",
+        "tooling/claude/project/skills/ak-angular/SKILL.md",
+        "tooling/copy/skeleton/package.json",
+        "tooling/copy/skeleton/pnpm-lock.yaml"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node tooling/validators/scan-secrets.mjs` exits 0; each pinned tool has a stored trial with command and result.",
+      "done": "each of the twelve is pinned or refused with a reason.",
+      "status": "joined"
+    },
+    {
+      "id": "T23",
+      "wave": 0,
+      "title": "Sample application: a real wall between tenants",
+      "needs": [
+        "T1"
+      ],
+      "after": [
+        "T27"
+      ],
+      "owns": [
+        "tooling/copy/skeleton/infra/",
+        "tooling/copy/skeleton/apps/",
+        "tooling/copy/skeleton/tooling/eslint/",
+        "tooling/copy/skeleton/scripts/app/",
+        "tooling/copy/skeleton/libs/kernel/backend/platform/",
+        "tooling/copy/skeleton/libs/domain/ping/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "H",
+      "effort": "H",
+      "check": "`pnpm verify` in a fresh skeleton passes; the new test reads the row of another tenant with the application role and gets nothing.",
+      "done": "both reviewers have no blocker.",
+      "status": "joined"
+    },
+    {
+      "id": "T24",
+      "wave": 0,
+      "title": "Sample application: refunded amounts",
+      "needs": [
+        "T1"
+      ],
+      "after": [
+        "T23"
+      ],
+      "owns": [
+        "tooling/copy/skeleton/libs/domain/ping/src/stock/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "H",
+      "effort": "H",
+      "check": "`pnpm test` in the skeleton passes with the new case.",
+      "done": "both reviewers have no blocker.",
+      "status": "joined"
+    },
+    {
+      "id": "T25",
+      "wave": 0,
+      "title": "Sample application: logs without secrets and without gaps",
+      "needs": [
+        "T1",
+        "T27"
+      ],
+      "after": [
+        "T23"
+      ],
+      "owns": [
+        "tooling/copy/skeleton/libs/contracts/platform/",
+        "tooling/copy/skeleton/libs/kernel/backend/platform/",
+        "tooling/copy/debug-kit/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "H",
+      "effort": "H",
+      "check": "`pnpm test` in the skeleton passes, with one new case per fault that failed before.",
+      "done": "both reviewers have no blocker.",
+      "status": "joined"
+    },
+    {
+      "id": "T26",
+      "wave": 0,
+      "title": "Sample application: run what never ran",
+      "needs": [
+        "T23",
+        "T24",
+        "T25",
+        "T27"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/copy/page-example/",
+        "ai/evidence-staging/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`pnpm build` and the k6 run exit 0 and their results are stored; the menu test fails when the fallback is removed.",
+      "done": "each run has a stored result and the payment part is named as not run.",
+      "status": "joined"
+    },
+    {
+      "id": "T27",
+      "wave": 0,
+      "title": "Close the four security alerts",
+      "needs": [
+        "T1"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/copy/skeleton/pnpm-lock.yaml",
+        "design/ak-default/platforms/expo/package-lock.json",
+        "design/ak-default/platforms/expo/package.json",
+        "tooling/copy/skeleton/pnpm-workspace.yaml",
+        "tooling/copy/skeleton/libs/kernel/backend/platform/package.json",
+        "tooling/copy/skeleton/libs/kernel/backend/platform/src/jobs.ts",
+        "tooling/copy/UPDATE-2.1.md"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`pnpm install --frozen-lockfile` and `npm ci` exit 0; `pnpm why cron-parser` shows the fixed version; the outage test, the border test and the web build pass. If one fails because of the upgrade, that alert stays open with a written reason and the other three fixes join.",
+      "done": "the fixed versions stand in both lock files; GitHub closes the alerts after the merge.",
+      "status": "joined"
+    },
+    {
+      "id": "T28",
+      "wave": 0,
+      "title": "Design system: behaviour faults",
+      "needs": [
+        "T1"
+      ],
+      "after": [],
+      "owns": [
+        "design/ak-default/source/previews/",
+        "design/ak-default/exports/charts/",
+        "design/ak-default/qa/charts-cases.ts",
+        "design/ak-default/qa/behaviour.test.ts"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node run.ts --only <Card>` in `design/ak-default/qa` passes for each changed card.",
+      "done": "every fault has a case that failed before.",
+      "status": "joined"
+    },
+    {
+      "id": "T29",
+      "wave": 0,
+      "title": "Design system: labels, guides and unknown options",
+      "needs": [
+        "T1"
+      ],
+      "after": [],
+      "owns": [
+        "design/ak-default/source/templates/",
+        "design/ak-default/source/css/",
+        "design/ak-default/qa/run.ts",
+        "design/ak-default/qa/negative.test.ts"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`npm run typecheck` and `node --test negative.test.ts` in `design/ak-default/qa` pass.",
+      "done": "the four rows can leave the backlog.",
+      "status": "joined",
+      "ownsNote": "In source/css/ only the forms*.css files"
+    },
+    {
+      "id": "T30",
+      "wave": 0,
+      "title": "Design system patch 2.0.1",
+      "needs": [
+        "T27",
+        "T28",
+        "T29"
+      ],
+      "after": [],
+      "owns": [
+        "design/ak-default/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`npm run build` leaves no difference in Git, and `tooling/validators/ds-checksums.sh` passes.",
+      "done": "the pages open on a phone in the same network.",
+      "status": "joined"
+    },
+    {
+      "id": "T31",
+      "wave": 0,
+      "title": "Everything a new copy is missing",
+      "needs": [
+        "T2"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/copy/tree/.github/",
+        "tooling/copy/tree/SECURITY.md",
+        "tooling/copy/tree/docs/00-ak-core/",
+        "tooling/copy/tree/.agents/",
+        "tooling/validators/check-language.mjs"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node --test tooling/copy/` passes; `node tooling/copy/make-copy.mjs <folder>` then `node tooling/copy/check-copy.mjs <folder>` exit 0.",
+      "done": "a reader without knowledge of AK-Core names the first step from the guide alone.",
+      "status": "joined"
+    },
+    {
+      "id": "T32",
+      "wave": 0,
+      "title": "The setup script leaves the owner's permission mode alone",
+      "needs": [
+        "T18"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/global/settings.baseline.json",
+        "tooling/install-agent-setup.sh",
+        "tooling/update-agent-setup.sh",
+        "tooling/validators/check-agent-setup.sh",
+        "tooling/tests/test-update-agent-setup.sh"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "H",
+      "effort": "H",
+      "check": "`shellcheck` on the four scripts finds nothing new; a search for `disableBypassPermissionsMode` finds only the test that forbids it.",
+      "done": "both reviewers have no blocker, and the setup tests stand in the owner block, because only the owner runs that suite.",
+      "status": "joined"
+    },
+    {
+      "id": "T33",
+      "wave": 0,
+      "title": "One block for all protected files",
+      "needs": [
+        "T3",
+        "T8",
+        "T9",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14",
+        "T17",
+        "T16",
+        "T19",
+        "T20",
+        "T41",
+        "T22",
+        "T31",
+        "T32"
+      ],
+      "after": [],
+      "owns": [
+        "docs/change-requests/CR-053-owner.patch",
+        "docs/change-requests/CR-053-owner-block.md",
+        "tooling/copy/edition/"
+      ],
+      "by": [
+        "I"
+      ],
+      "risk": "H",
+      "effort": "H",
+      "check": "`.claude/hooks/tests/test-hooks.sh` passes in the clone; every old refusal still refuses.",
+      "done": "both reviewers have no blocker and the block is ready for T46.",
+      "status": "joined"
+    },
+    {
+      "id": "T34",
+      "wave": 0,
+      "title": "Update package for projects made from 2.0.0",
+      "needs": [
+        "T2"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/update-copy/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "H",
+      "effort": "H",
+      "check": "`node --test tooling/update-copy/` passes, with cases for changed, deleted, moved and uncommitted files, a symlink, a new file whose path is taken, a larger repository (root and subfolder), and the owner block on settings that the project had changed.",
+      "done": "both reviewers have no blocker.",
+      "status": "joined"
+    },
+    {
+      "id": "T35",
+      "wave": 0,
+      "title": "Release scripts for two version lines",
+      "needs": [
+        "T1"
+      ],
+      "after": [],
+      "owns": [
+        "ai/waves/release-2.1/",
+        "VERSION"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "H",
+      "effort": "H",
+      "check": "the test of the owner steps, run as `ai/waves/release-2.1/owner-steps-test.sh` against a stand-in for GitHub, passes.",
+      "done": "both reviewers have no blocker.",
+      "status": "joined"
+    },
+    {
+      "id": "T36",
+      "wave": 0,
+      "title": "Correct the old texts",
+      "needs": [
+        "T1"
+      ],
+      "after": [],
+      "owns": [
+        "STATUS.md",
+        "ai/DECISION-INDEX.md",
+        "docs/spec/README.md",
+        "README.md"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "L",
+      "check": "`node tooling/validators/check-references.mjs` and `node tooling/validators/check-language.mjs` exit 0.",
+      "done": "no text contradicts the decisions.",
+      "status": "joined"
+    },
+    {
+      "id": "T37",
+      "wave": 5,
+      "title": "Proof with a trial copy and a trial update",
+      "needs": [
+        "T8",
+        "T9",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14",
+        "T17",
+        "T16",
+        "T19",
+        "T20",
+        "T41",
+        "T43",
+        "T22",
+        "T26",
+        "T30",
+        "T31",
+        "T33",
+        "T34",
+        "T44",
+        "T45",
+        "T46"
+      ],
+      "after": [],
+      "owns": [
+        "ai/evidence-staging/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node tooling/copy/rehearse.mjs <empty folder>` passes all steps; after the update the changed files are byte for byte the same and the deleted file is still missing.",
+      "done": "both copies hold 47 skills with the visibility of the table above, and pass `check-copy.mjs`.",
+      "status": "joined"
+    },
+    {
+      "id": "T38",
+      "wave": 5,
+      "title": "Bring the documents up to date",
+      "needs": [
+        "T21",
+        "T35",
+        "T36",
+        "T37"
+      ],
+      "after": [],
+      "owns": [
+        "docs/spec/",
+        "README.md",
+        "CHANGELOG.md",
+        "ai/BACKLOG.md"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node tooling/skills/coverage.mjs`, `node tooling/validators/check-references.mjs` and `node tooling/validators/check-language.mjs` exit 0.",
+      "done": "a second run of the script changes nothing.",
+      "status": "joined",
+      "ownsNote": "Also the guides in docs/ that the release changes; the report names them"
+    },
+    {
+      "id": "T39",
+      "wave": 5,
+      "title": "The owner looks at the pages on the phone",
+      "needs": [
+        "T30",
+        "T45"
+      ],
+      "after": [],
+      "owns": [
+        "design/ak-default/"
+      ],
+      "by": [
+        "owner",
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node run.ts --only <Card>` passes for each card that changed after the look.",
+      "done": "the owner said what they see and each point is fixed or has a row.",
+      "status": "joined"
+    },
+    {
+      "id": "T40",
+      "wave": 5,
+      "title": "Full gate, final review and release blocks",
+      "needs": [
+        "T33",
+        "T35",
+        "T38",
+        "T39"
+      ],
+      "after": [],
+      "owns": [
+        "ai/evidence-staging/",
+        "ai/reviews/",
+        "ai/HANDOFF.md"
+      ],
+      "by": [
+        "I"
+      ],
+      "risk": "N",
+      "effort": "H",
+      "check": "on the final commit pass `node tooling/skills/check-all.mjs`, `node tooling/skills/coverage.mjs`, `.claude/hooks/tests/test-hooks.sh`, `node --test tooling/copy/`, `node tooling/copy/make-copy.mjs <folder>` with `node tooling/copy/check-copy.mjs <folder>`, the trial update, and `tooling/validators/ds-qa-round.sh <folder>`; `gh pr checks` shows no failure.",
+      "done": "the draft pull request is open and every block was tried in a throwaway clone or marked as not tried.",
+      "status": "joined"
+    },
+    {
+      "id": "T41",
+      "wave": 2,
+      "title": "Write ak-motion-3d",
+      "needs": [
+        "T2",
+        "T3"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-motion-3d/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "H",
+      "check": "`node tooling/skills/check-all.mjs` finds no fault in this skill; the test page passes in Arabic and English, at phone and laptop width, with reduced motion and with WebGL off.",
+      "done": "one fresh review has no blocker or major finding open.",
+      "status": "joined"
+    },
+    {
+      "id": "T42",
+      "wave": 2,
+      "title": "Write ak-context",
+      "needs": [
+        "T2",
+        "T3"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-context/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "`node tooling/skills/check-all.mjs` finds no fault in this skill.",
+      "done": "it passes the rules for every skill.",
+      "status": "joined"
+    },
+    {
+      "id": "T43",
+      "wave": 2,
+      "title": "Hand over the three skills for early use",
+      "needs": [
+        "T5",
+        "T20",
+        "T41"
+      ],
+      "after": [],
+      "owns": [
+        "docs/standards/README.md"
+      ],
+      "by": [
+        "I"
+      ],
+      "risk": "N",
+      "effort": "M",
+      "check": "each of the three opens by its name in the throwaway copy; the copy command refuses a folder that is already there.",
+      "done": "the owner has the block.",
+      "status": "joined"
+    },
+    {
+      "id": "T44",
+      "wave": 2,
+      "title": "Extend ak-art-direction with pictures and the luxury route",
+      "needs": [
+        "T43"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-art-direction/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "H",
+      "check": "`node tooling/skills/check-all.mjs ak-art-direction` and `node tooling/skills/coverage.mjs --skill ak-art-direction` exit 0.",
+      "done": "one fresh review has no blocker or major finding open after one fix pass.",
+      "status": "joined"
+    },
+    {
+      "id": "T45",
+      "wave": 2,
+      "title": "Prove one luxury page, from a short request to the end",
+      "needs": [
+        "T44",
+        "T7",
+        "T20",
+        "T41"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/claude/project/skills/ak-art-direction/",
+        "tooling/claude/project/skills/ak-luxury-finish/",
+        "tooling/claude/project/skills/ak-scroll-world/",
+        "tooling/claude/project/skills/ak-motion-3d/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "H",
+      "check": "Pictures in both languages and widths, with reduced motion and with WebGL off; no axe finding; the table answers seven points for three sites; `git status --short` shows nothing of the page.",
+      "done": "the page, the table and a plain sentence on its level are ready for T39.",
+      "status": "joined",
+      "ownsNote": "Only for the one round of corrections; the page stays in .scratch/_tmp/"
+    },
+    {
+      "id": "T46",
+      "wave": 5,
+      "title": "Test that the right skill opens without its name",
+      "needs": [
+        "T33"
+      ],
+      "after": [],
+      "owns": [
+        "tooling/evals/routing/",
+        "tooling/claude/project/skills/",
+        "tooling/validators/check-language.allow.json",
+        "docs/change-requests/CR-053-owner.patch",
+        "docs/change-requests/CR-053-owner-block.md",
+        "tooling/copy/edition/"
+      ],
+      "by": [
+        "C"
+      ],
+      "risk": "N",
+      "effort": "H",
+      "check": "`node tooling/evals/routing/run.mjs` (made by this task) shows for each of the two models that the right skill opens in at least 95 of 100, no skill that costs or changes something opens wrongly, and no request ends with a question about which skill to use.",
+      "done": "the numbers, the requests that still miss and what the owner should say are stored for the final report, also below the mark.",
+      "status": "joined",
+      "ownsNote": "In the skills only the descriptions; in the files of T33 only rows, the rule and, if needed, the hook, which gets two reviewers"
+    }
+  ]
+}

@@ -9,3 +9,5 @@
 /* --ak-screen (overlays-menu.css): when no side of the control has room, the middle of the screen, scrolling inside */
 .ak-popover[popover], .ak-filterpanel[popover] { box-sizing: border-box; max-block-size: calc(var(--size-screen) - var(--space-16)); overflow: auto; overscroll-behavior: contain; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ak-screen; }
 @supports (anchor-name: --a) { .ak-popover[popover] { position-area: block-end span-inline-end; margin-block-start: var(--space-8); } }
+/* on a low screen Firefox would leave a focused button mostly outside the filter panel; with a padding the panel scrolls until it is in sight */
+@media (max-height: {bp-sm-down}) { .ak-filterpanel[popover] { scroll-padding-block: 30%; } }

@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { checksumList } from './manifest.mjs';
+import { checksumList, planCopy } from './manifest.mjs';
 import { sameEntries, snapshot as entriesOf } from './snapshot.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -341,6 +341,30 @@ describe('check-copy', () => {
   test('fails on a link in the folder', () => fault(/a link; a copy holds real files only/, (p, folder) => fs.symlinkSync('/etc/hostname', path.join(folder, 'docs/out'))));
   test('fails on a skill that is missing', () => fault(/skills: \.claude\/skills\/ak-plan\/SKILL\.md: missing/, (p, folder) => fs.rmSync(path.join(folder, '.claude/skills/ak-plan'), { recursive: true })));
   test('fails on two copies of a skill that differ', () => fault(/differs from \.claude\/skills\/ak-plan\/SKILL\.md/, (p, folder) => append(folder, '.claude/skills/ak-plan/SKILL.md', 'more\n')));
+  test('fails on a skill for other agents that is missing or differs from the source', () => {
+    const root = source(({ manifest, put: p }) => {
+      manifest.copy.push({ from: '.agents/skills/' });
+      p('.agents/skills/ak-plan/SKILL.md', SKILL);
+    });
+    const { folder } = make(root);
+    assert.equal(check(folder, root).status, 0);
+    fs.appendFileSync(path.join(folder, '.agents/skills/ak-plan/SKILL.md'), 'more\n');
+    assert.match(check(folder, root).stderr, /skills: tooling\/claude\/project\/skills\/ak-plan\/SKILL\.md: differs from \.agents\/skills\/ak-plan\/SKILL\.md/);
+    fs.rmSync(path.join(folder, '.agents/skills/ak-plan'), { recursive: true });
+    assert.match(check(folder, root).stderr, /skills: \.agents\/skills\/ak-plan\/SKILL\.md: missing/);
+  });
+  test('fails on a table "Tool routing" that does not fit what the copy holds', () => {
+    const real = fs.readFileSync(path.join(here, 'edition/files/CLAUDE.md.tpl'), 'utf8');
+    // The rule, the limits and the rows for `ak-plan` and `gh` of the real table: this small copy holds no more.
+    const table = real.slice(real.indexOf('## Tool routing')).split('\n').filter((l) => !l.startsWith('| ') || /^\| What is needed|`(ak-plan|gh)`/.test(l)).join('\n');
+    const withGuide = (text) => { const root = source(({ put: p }) => p('copy/skeleton/CLAUDE.md', text)); return check(make(root).folder, root); };
+    const good = withGuide(table);
+    assert.equal(good.status, 0, good.stderr);
+    assert.match(withGuide(table.replace(/^.*`ak-plan`.*\n/m, '')).stderr, /routing: CLAUDE\.md: has no row: ak-plan/);
+    assert.match(withGuide(table.replace('`ak-plan` |', '`ak-gone` |')).stderr, /routing: CLAUDE\.md: names something that is not here: ak-gone/);
+    assert.match(withGuide('# Guide\n').stderr, /routing: CLAUDE\.md: no section "Tool routing"/);
+    assert.match(withGuide('').stderr, /routing: CLAUDE\.md: no section "Tool routing"/);
+  });
   test('fails on a checksum list that does not fit', () => fault(/checksums: design\/ak-default\/SHA256SUMS/, (p) => p('design/ak-default/package.json', '{ }\n')));
   test('fails when the origin note has no commit', () => fault(/does not name the AK-Core commit/, (p) => p('ai/CHANGES-FROM-AK-CORE.md', 'commit [[FILL: commit hash]]\n')));
 });
@@ -645,10 +669,10 @@ describe('check-copy and the repository of the owner', () => {
 describe('rehearse', () => {
   /** A made-up AK-Core that holds the tools themselves, because a rehearsal copies the tree that it stands in. */
   const root = source(({ manifest, put: p }) => {
-    for (const rel of ['copy/rehearse.mjs', 'copy/make-copy.mjs', 'copy/check-copy.mjs', 'copy/manifest.mjs', 'copy/snapshot.mjs', 'copy/edition/process-text.mjs', 'validators/check-references.mjs']) {
+    for (const rel of ['copy/rehearse.mjs', 'copy/make-copy.mjs', 'copy/check-copy.mjs', 'copy/manifest.mjs', 'copy/snapshot.mjs', 'copy/edition/process-text.mjs', 'validators/check-references.mjs', 'skills/sync.mjs', 'skills/routing.mjs']) {
       p(`tooling/${rel}`, fs.readFileSync(path.join(here, '..', rel)));
     }
-    manifest.leave.push({ paths: ['tooling/copy/', 'tooling/validators/'], reason: 'tools' });
+    manifest.leave.push({ paths: ['tooling/copy/', 'tooling/validators/', 'tooling/skills/'], reason: 'tools' });
     p('tooling/copy/manifest.json', JSON.stringify(manifest));
   });
   const rehearse = (folder, more = {}) => spawnSync(process.execPath, [path.join(root, 'tooling/copy/rehearse.mjs'), folder], { encoding: 'utf8', env: { ...env, ...more } });
@@ -739,6 +763,79 @@ describe('the licence notice of AK-Core in a copy', () => {
     const { copy, check: rules } = JSON.parse(fs.readFileSync(path.join(here, 'manifest.json'), 'utf8'));
     assert.equal(copy.find((c) => c.from === 'LICENSE')?.to, NOTICE);
     assert.deepEqual(rules.mustHold, [{ path: NOTICE, sameAs: 'LICENSE' }]);
+  });
+});
+
+// The real manifest of AK-Core: the files of the skills and of their sync tool, written as a copy gets them.
+let planned;
+function skillsOfCopy() {
+  planned ??= planCopy(path.resolve(here, '../..'), path.join(here, 'manifest.json')).targets;
+  const folder = temp();
+  const wanted = ['.claude/skills/', '.agents/skills/', 'tooling/claude/project/skills/', 'tooling/skills/'];
+  for (const [rel, file] of planned) if (wanted.some((w) => rel.startsWith(w))) put(folder, rel, file.data, file.executable ? 0o755 : 0o644);
+  const sync = (...args) => spawnSync(process.execPath, [path.join(folder, 'tooling/skills/sync.mjs'), ...args], { encoding: 'utf8', env });
+  const read = (rel) => fs.readFileSync(path.join(folder, rel), 'utf8');
+  return { folder, sync, read, targets: planned };
+}
+const BOTH = ['.claude', '.agents'];
+
+describe('the skills of a fresh copy', () => {
+  test('can be renewed in both targets with the sync tool that the copy gets', () => {
+    const { folder, sync, read, targets } = skillsOfCopy();
+    assert.deepEqual([...targets.keys()].filter((t) => t.startsWith('tooling/skills/')).sort(), ['tooling/skills/sync-state.json', 'tooling/skills/sync.mjs']);
+    assert.match(targets.get('.agents/skills/README.md').data.toString('utf8'), /node tooling\/skills\/sync\.mjs/);
+    let r = sync('--check');
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    const source = 'tooling/claude/project/skills/ak-art-direction/SKILL.md';
+    const changed = `${read(source)}\nOne more line.\n`;
+    put(folder, source, changed);
+    r = sync('--check');
+    assert.equal(r.status, 1, r.stdout);
+    r = sync();
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    for (const agent of BOTH) assert.equal(read(`${agent}/skills/ak-art-direction/SKILL.md`), changed);
+    assert.equal(sync('--check').status, 0);
+  });
+
+  test('come with the state that sync.mjs itself would write, so nothing drifts and nothing changes', () => {
+    const { sync, read } = skillsOfCopy();
+    const state = read('tooling/skills/sync-state.json');
+    const check = sync('--check');
+    assert.equal(check.status, 0, check.stdout);
+    assert.match(check.stdout, /0 drift, 0 refused/);
+    assert.equal(sync().status, 0);
+    assert.equal(read('tooling/skills/sync-state.json'), state);
+    const again = planCopy(path.resolve(here, '../..'), path.join(here, 'manifest.json')).targets;
+    assert.equal(again.get('tooling/skills/sync-state.json').data.toString('utf8'), state);
+  });
+
+  test('follow the order of work of a project: page design comes before the database design', () => {
+    const { read } = skillsOfCopy();
+    for (const base of ['.claude/skills', '.agents/skills', 'tooling/claude/project/skills']) for (const skill of ['ak-art-direction', 'ak-prototype']) {
+      const text = read(path.join(base, skill, 'SKILL.md'));
+      assert.match(text, /comes before the database design and waits for no approval of it/, path.join(base, skill));
+      assert.doesNotMatch(text, /has approved the database design/, path.join(base, skill));
+    }
+  });
+
+  test('keep the same hand edit of both targets, made before the first run', () => {
+    const { folder, sync, read } = skillsOfCopy();
+    const files = BOTH.map((agent) => `${agent}/skills/ak-debug/SKILL.md`);
+    for (const rel of files) put(folder, rel, 'by hand\n');
+    const r = sync();
+    assert.equal(r.status, 1, r.stdout);
+    for (const rel of files) {
+      assert.match(r.stdout, new RegExp(`REFUSED ${rel.replaceAll('.', '\\.')}: changed here`));
+      assert.equal(read(rel), 'by hand\n');
+    }
+  });
+
+  test('lose a file in both targets when its source is deleted before the first run', () => {
+    const { folder, sync } = skillsOfCopy();
+    fs.rmSync(path.join(folder, 'tooling/claude/project/skills/ak-copy-ar-en/faults.md'));
+    const r = sync();
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    for (const agent of BOTH) assert.ok(!fs.existsSync(path.join(folder, agent, 'skills/ak-copy-ar-en/faults.md')), agent);
   });
 });
 

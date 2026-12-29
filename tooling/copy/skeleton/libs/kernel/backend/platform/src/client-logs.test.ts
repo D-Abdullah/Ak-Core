@@ -27,14 +27,20 @@ const event = toClientEvent(report, 1000)!;
 type LogLine = Record<string, unknown> & { error?: { stack: string } };
 const batch = (events: unknown[], extra: object = {}) => JSON.stringify({ ...info, sentAt: 3000, events, ...extra });
 
-/** Runs the address alone, posts to it and returns the statuses and the log lines. */
+/**
+ * Runs the address alone, posts to it and returns the statuses and the log lines. `at` sets the clock of the
+ * budgets and `wall` the time of day, which is the same when not given; `realClocks` leaves the address its own.
+ */
 async function post(
-  requests: { body: string; headers?: Record<string, string>; at?: number }[],
+  requests: { body: string; headers?: Record<string, string>; at?: number; wall?: number; before?: () => unknown }[],
   limits?: ClientLogLimits,
   tenantOf = () => SINGLE_TENANT_ID,
+  realClocks = false,
 ) {
   let clock = 0;
-  const app = express().use('/logs', clientLogs(tenantOf, limits, () => clock));
+  let day = 0;
+  const handler = realClocks ? clientLogs(tenantOf, limits) : clientLogs(tenantOf, limits, () => clock, () => day);
+  const app = express().use('/logs', handler);
   const server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/logs`;
@@ -43,8 +49,10 @@ async function post(
   process.stdout.write = ((chunk: string) => (lines.push(String(chunk)), true)) as typeof process.stdout.write;
   const statuses: number[] = [];
   try {
-    for (const { body, headers, at } of requests) {
+    for (const { body, headers, at, wall, before } of requests) {
       clock = at ?? Date.now();
+      day = wall ?? clock;
+      await before?.();
       const response = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body });
       statuses.push(response.status);
     }
@@ -89,7 +97,6 @@ test('the address trusts no field: an unknown one, a free message or a wrong val
     batch([{ ...event, service: 'api' }]),
     batch([{ ...event, name: 'Error', message: 'whatever a caller likes' }]),
     batch([{ ...event, code: 'INTERNAL_ERROR' }]),
-    batch([{ ...event, page: '/?q=secret' }]),
     batch([{ ...event, traceId: 'x\nforged' }]),
     batch([event], { level: 'error' }),
     batch([]),
@@ -98,6 +105,10 @@ test('the address trusts no field: an unknown one, a free message or a wrong val
   const { statuses, lines } = await post(wrong.map((body) => ({ body })));
   assert.deepEqual(statuses, wrong.map(() => 400));
   assert.deepEqual(lines.map((l) => l.event), ['client.refused']);
+  // A query is not refused: the server removes it itself before its check, and it never reaches the log.
+  const query = await post([{ body: batch([{ ...event, page: '/?q=secret' }]) }]);
+  assert.deepEqual([query.statuses, query.lines[0]?.page], [[204], '/']);
+  assert.ok(!query.text.includes('secret'));
 });
 
 test('too large, compressed and another content type are refused', async () => {
@@ -218,6 +229,171 @@ test('one address that uses its full share for ten minutes takes nothing from an
   assert.deepEqual(other, Array(10).fill(204));
   const greedy = statuses.filter((status, i) => i % 31 !== 30 && status === 204).length;
   assert.ok(greedy >= 10 && greedy <= 13, `${greedy} batches of the first address`);
+});
+
+test('addresses that take all they can get leave room for a quiet one', { timeout: 30_000 }, async () => {
+  const body = fullBatch();
+  const from = (address: string, at: number, text = body) => ({ body: text, at, headers: { 'x-forwarded-for': address } });
+  // Ten ordinary lines, from an address that was quiet: a new one every ten seconds.
+  const report = batch(Array(10).fill(event));
+  // Each new address has one batch like a quiet one, so those of the greedy take the first minutes.
+  for (const [count, settled] of [[3, 1], [8, 5]] as const) {
+    const requests = Array.from({ length: 10 }, (_, minute) =>
+      [
+        ...Array.from({ length: 20 }, (__, i) => Array.from({ length: count }, (___, n) => from(`10.0.0.${n + 1}`, minute * 60_000 + i * 2900))).flat(),
+        ...Array.from({ length: 6 }, (__, i) => from(`10.0.${minute + 1}.${i}`, minute * 60_000 + 5000 + i * 10_000, report)),
+      ].toSorted((a, b) => a.at - b.at),
+    ).flat();
+    const { statuses } = await post(requests);
+    const quiet = statuses.filter((_, i) => requests[i]!.body === report);
+    assert.deepEqual(quiet.slice(settled * 6), Array((10 - settled) * 6).fill(204), `the quiet ones, beside ${count}`);
+    // The greedy are slowed down, not shut out.
+    assert.ok(statuses.filter((status, i) => requests[i]!.body === body && status === 204).length >= 10);
+  }
+});
+
+test('a path that the format does not take costs no line: it is cut or covered', async () => {
+  const long = `api/v1/${'part/'.repeat(30)}end`;
+  const cases: [path: string, written: string][] = [
+    ['api/v1/pings', 'api/v1/pings'],
+    ['api/v1/reports/summary.pdf', 'api/v1/reports/_'],
+    ['api/v1/users/jane.roe@example.com/pings', 'api/v1/users/_/pings'],
+    ['api/v1/pings%3Ftoken%3Dabc', 'api/v1/pings'],
+    ['api/v1/pings?token=abc', 'api/v1/pings'],
+    ['api/v1/pings#token=abc', 'api/v1/pings'],
+    ['api/v1/caf\u00e9', 'api/v1/_'],
+    [long, `api/v1/${'part/'.repeat(14)}_`],
+    ['x'.repeat(200), '_'],
+    ['', '_'],
+  ];
+  const lines = cases.map(([path]) => toClientEvent({ ...report, code: 'CLIENT_API_FAILED', status: 500, page: path, path }, 1000));
+  assert.deepEqual(lines.map((line) => line?.path), cases.map(([, written]) => written));
+  assert.deepEqual(lines.map((line) => line?.page), cases.map(([, written]) => written));
+  assert.ok(lines.every((line) => line!.path!.length <= 80));
+  const { statuses } = await post([{ body: batch(lines) }]);
+  assert.deepEqual(statuses, [204]);
+});
+
+test('a release with a slash or a space does not lose every batch', async () => {
+  for (const [release, written] of [['release/1.2 beta', 'release-1.2-beta'], ['x'.repeat(60), 'x'.repeat(40)], ['', 'unknown'], ['1.2.0+7', '1.2.0+7']]) {
+    const sent: string[] = [];
+    const queue = new ClientQueue({ info: { ...info, release: release! }, load: () => null, save: () => undefined, send: async (body) => (sent.push(body), 204), now: () => 1000 });
+    queue.add(report);
+    await queue.flush();
+    const { statuses, lines } = await post([{ body: sent[0]! }]);
+    assert.deepEqual(statuses, [204], release);
+    assert.equal(lines[0]?.release, written);
+  }
+});
+
+/** An invented secret with a slash in it: what follows the slash must go as well. */
+const CANARY = ['demo', 'CanaryTail'].join('/');
+const WITH_QUERY = [
+  `api/v1/pings?token=${CANARY}`,
+  `api/v1/pings#token=${CANARY}`,
+  `api/v1/pings;token=${CANARY}`,
+  `api/v1/pings%3Ftoken=${CANARY}`,
+  `api/v1/pings%3ftoken=${CANARY}`,
+  `api/v1/pings%23token=${CANARY}`,
+  `api/v1/pings%3Btoken=${CANARY}`,
+  `api/v1/pings%3btoken=${CANARY}`,
+  `api/v1/pings%253Ftoken=${CANARY}`,
+  `api/v1/pings%25253ftoken=${CANARY}`,
+];
+
+test('the whole query goes before a path is cut into parts, however its first sign is written', () => {
+  const read = (path: string) => toClientEvent({ ...report, page: path, path }, 1000);
+  for (const written of WITH_QUERY) {
+    const line = read(written);
+    assert.deepEqual([line?.page, line?.path], ['api/v1/pings', 'api/v1/pings'], written);
+    assert.equal(read(line!.path!)?.path, line!.path, 'a second pass changes nothing');
+  }
+  assert.equal(read(`https://example.test/pings%3Ftoken=${CANARY}`)?.path, 'https://_/pings');
+});
+
+test('the server cleans a raw batch itself, by the same rules, and refuses no line for a limit', async () => {
+  const raw = (extra: object) => ({ ...event, ...extra });
+  const events = [
+    raw({ page: 'reports/summary.pdf', path: `api/v1/${'part/'.repeat(30)}end` }),
+    raw({ ms: 7_200_000.6, value: 9_000_000 }),
+    raw({ ms: 1.5 }),
+    ...WITH_QUERY.slice(0, 7).map((path) => raw({ page: path, path })),
+  ];
+  const { statuses, text, lines } = await post([{ body: batch(events, { release: 'release/1.2 beta' }) }]);
+  assert.deepEqual(statuses, [204]);
+  assert.ok(!text.includes('CanaryTail'), 'no part of a query');
+  assert.deepEqual([lines[0]?.page, lines[0]?.path], ['reports/_', `api/v1/${'part/'.repeat(14)}_`]);
+  assert.deepEqual([lines[1]?.ms, lines[1]?.value, lines[2]?.ms], [3_600_000, 3_600_000, 2]);
+  assert.ok(lines.every((line) => line.release === 'release-1.2-beta'));
+});
+
+test('the server hides a secret before it cuts or covers anything, whatever a client sends', async () => {
+  const events = [
+    { ...event, page: 'reset/password%3D/CanaryTail', path: 'reset/password%20:%20/CanaryTail' },
+    { ...event, path: `${'long-part/'.repeat(5)}token:CanaryTail${'x'.repeat(40)}` },
+  ];
+  const releases = ['1.0 token=CanaryTail', `${'x'.repeat(30)} password: CanaryTail`];
+  const { statuses, text } = await post(releases.map((release) => ({ body: batch(events, { release }) })));
+  assert.deepEqual(statuses, [204, 204]);
+  assert.ok(!/canary/i.test(text), text);
+});
+
+test('the server covers no wrong shape, unknown field or wrong type', async () => {
+  const long = 'x'.repeat(200);
+  const wrong = [
+    batch([{ ...event, page: 5 }]),
+    batch([{ ...event, page: null }]),
+    batch([{ ...event, path: null }]),
+    batch([{ ...event, ms: '3' }]),
+    batch([{ ...event, ms: -1 }]),
+    batch([{ ...event, value: -1 }]),
+    batch([{ ...event, path: long, extra: 1 }]),
+    batch([event], { release: 5 }),
+    batch([event], { release: 'a/b', extra: 1 }),
+    batch(Array.from({ length: 11 }, () => ({ ...event, path: long }))),
+    batch([null]),
+    batch([[event]]),
+    JSON.stringify([JSON.parse(batch([event])) as unknown]),
+    JSON.stringify({ ...info, sentAt: 3000, events: { 0: event } }),
+  ];
+  const { statuses } = await post(wrong.map((body, i) => ({ body, headers: { 'x-forwarded-for': `10.0.1.${i}` } })));
+  assert.deepEqual(statuses, wrong.map(() => 400));
+});
+
+test('a wall clock that jumps back costs nobody a line, and the log keeps the time of day', async () => {
+  const real = Date.now;
+  let back = 0;
+  Date.now = () => real() - back;
+  try {
+    const one = (address: string, jump: number) => ({ body: batch([event]), headers: { 'x-forwarded-for': address }, before: () => (back = jump) });
+    const hour = 3_600_000;
+    const { statuses, lines } = await post([one('a', 0), one('b', hour), one('c', hour), one('a', 0)], undefined, undefined, true);
+    assert.deepEqual(statuses, [204, 204, 204, 204]);
+    assert.ok(Date.parse(lines[1]!.occurredAt as string) < real() - hour / 2);
+    // What a limit gives back comes with the time that passes: an empty budget fills while the day stands back.
+    const little = { source: { burst: 10, perMinute: 1 }, all: { burst: 1, perMinute: 6000 } };
+    const later = () => new Promise((resolve) => setTimeout(resolve, 100, (back = hour)));
+    const drained = await post([one('a', 0), { body: batch([event]), before: later }], little, undefined, true);
+    assert.deepEqual(drained.statuses, [204, 204]);
+  } finally {
+    Date.now = real;
+  }
+});
+
+test('a clock of the budgets that goes back makes no debt and gives no credit twice', async () => {
+  const limits = { source: { burst: 100, perMinute: 1 }, all: { burst: 2, perMinute: 1 } };
+  const at = (time: number) => ({ body: batch([event]), at: time });
+  const { statuses } = await post([600_000, 0, 0, 600_000, 660_000, 660_000].map(at), limits);
+  assert.deepEqual(statuses, [204, 204, 429, 429, 204, 429]);
+});
+
+test('only so many addresses are remembered: the oldest is forgotten first', { timeout: 60_000 }, async () => {
+  const once = { burst: 1, perMinute: 1 };
+  const many = { burst: 1e9, perMinute: 1 };
+  const from = (address: string) => ({ body: batch([event]), at: 0, headers: { 'x-forwarded-for': address } });
+  const others = Array.from({ length: 1000 }, (_, i) => `10.1.${i >> 8}.${i & 255}`);
+  const { statuses } = await post(['a', 'a', ...others, 'a'].map(from), { source: once, all: many, bytes: many });
+  assert.deepEqual([statuses[0], statuses[1], statuses.at(-1)], [204, 429, 204]);
 });
 
 test('the largest batch that a client may send is accepted, however it writes its numbers', async () => {

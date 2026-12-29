@@ -179,7 +179,7 @@ describe('the commands', () => {
       'docs/02-business/BRS.md', 'docs/15-plan/MASTER-PLAN.md', 'docs/06-architecture/adr/ADR-0001-the-database-refuses-overlapping-items.md',
       'docs/15-plan/R1-first-release/README.md', 'docs/15-plan/R1-first-release/P01-shelf/README.md',
       'docs/15-plan/R1-first-release/P01-shelf/T001-reserve-a-tool-api.md', 'docs/15-plan/features/F001-reserve-a-tool/README.md',
-      'libs/domain/lending/README.md', 'libs/domain/lending/interface/README.md', 'libs/domain/lending/tests/lending.test.ts',
+      'libs/domain/lending/README.md',
       'docs/09-design/pages/WEB-01-01-tool-shelf.md', 'apps/web/pages/tool-shelf.test.ts',
       'docs/13-operations/runbooks/RB-01-restore-the-database.md', 'docs/13-operations/problems/PRB-001-reminders-sent-twice.md',
     ];
@@ -206,6 +206,12 @@ describe('the commands', () => {
     assert.match(taken.stderr, /ADR-0041 is used/);
   });
 
+  it('writes the document alone for a module, and names the skill that has its shape', () => {
+    const root = project();
+    assert.match(ok(root, 'new.mjs', 'module', 'Lending'), /ak-backend/);
+    assert.deepEqual(fs.readdirSync(path.join(root, 'libs/domain/lending')), ['README.md']);
+  });
+
   it('writes nothing with --preview', () => {
     const root = project();
     const before = snapshot(root);
@@ -215,14 +221,18 @@ describe('the commands', () => {
 
   it('must fail on a clash with an existing file: lists all, changes nothing', () => {
     const root = project();
-    write(root, 'libs/domain/lending/domain/readme.md', 'mine');
-    write(root, 'libs/domain/lending/tests/lending.test.ts', 'mine');
+    write(root, 'docs/09-design/pages/web-01-01-tools.md', 'mine');
+    write(root, 'apps/web/pages/tools.test.ts', 'mine');
+    write(root, 'libs/domain/lending/readme.md', 'mine');
     write(root, 'docs/02-business/BRS.md', 'mine');
     const before = snapshot(root);
+    const page = inCopy(root, 'new.mjs', 'page', 'Tools');
+    assert.equal(page.status, 1);
+    assert.match(page.stderr, /01-tools\.md: .*web-01-01-tools\.md already exists/);
+    assert.match(page.stderr, /tools\.test\.ts already exists/);
     const module = inCopy(root, 'new.mjs', 'module', 'Lending');
     assert.equal(module.status, 1);
-    assert.match(module.stderr, /domain\/README\.md: .*readme\.md already exists/);
-    assert.match(module.stderr, /lending\.test\.ts already exists/);
+    assert.match(module.stderr, /README\.md: .*readme\.md already exists/);
     const brs = inCopy(root, 'new.mjs', 'document', 'brs');
     assert.equal(brs.status, 1);
     assert.match(brs.stderr, /BRS\.md already exists/);

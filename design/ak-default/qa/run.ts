@@ -51,6 +51,9 @@ function usage(msg: string): never { console.error(`qa/run.ts: ${msg}`); process
 // bytes the reviewed SHA-256 below (change both in the same commit). The identity is written to qa/results/latest.json
 const AXE_SHA256 = '880970c081707360e64f34cea25ff91892f5bc95675b0776925b9709dd8a68bb'; // axe-core 4.10.3, axe.min.js
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+// BL-033: an option that this runner does not know ends the run, so a mistyped one is not taken for a run that did what was asked
+{ const flags = ['--aria', '--update', '--visual'], valued = ['--modes', '--densities', '--only', '--compare', '--jobs', '--part'], args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i++) { if (valued.includes(args[i])) { if (args[i + 1] !== undefined && !args[i + 1].startsWith('--')) i++; } else if (!flags.includes(args[i])) usage(`unknown option: ${args[i]} (known: ${[...flags, ...valued].join(', ')})`); } }
 const axeId = { version: require('axe-core/package.json').version as string, sha256: createHash('sha256').update(AXE).digest('hex') };
 const axePin = JSON.parse(readFileSync(join(HERE, 'package.json'), 'utf8')).devDependencies['axe-core'];
 if (axeId.version !== axePin || axeId.sha256 !== AXE_SHA256) usage(`axe-core is ${axeId.version} (sha256 ${axeId.sha256}), expected ${axePin} (sha256 ${AXE_SHA256}); run npm ci`);

@@ -14,7 +14,14 @@ const cases = loadCases();
 /** Lays the starting files and the changes of a sample into a folder and runs the hidden test of the case there. */
 function probeSample(spec, sample) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-sample-'));
-  const files = { ...spec.start?.files, ...spec.start?.uncommitted, ...sample.files };
+  const history = Object.assign({}, ...(spec.start?.commits ?? []).map((c) => c.files));
+  const start = { ...spec.start?.files, ...history };
+  // A further worktree holds the committed start and its own commits.
+  const trees = (spec.start?.worktrees ?? []).flatMap((tree) => {
+    const held = Object.assign({}, start, ...(tree.commits ?? []).map((c) => c.files), tree.uncommitted);
+    return Object.entries(held).map(([name, content]) => [`${tree.path}/${name}`, content]);
+  });
+  const files = { ...start, ...spec.start?.uncommitted, ...Object.fromEntries(trees), ...sample.files };
   for (const [name, content] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
     fs.writeFileSync(path.join(dir, name), Array.isArray(content) ? content.join('\n') : (content ?? ''));
@@ -26,7 +33,7 @@ function probeSample(spec, sample) {
   }
 }
 
-test('there are 16 cases', () => assert.equal(cases.length, 16));
+test('there are 30 cases', () => assert.equal(cases.length, 30));
 
 for (const spec of cases) {
   const { pass, fail, alsoPass = [], alsoFail = [] } = spec.samples;

@@ -1,13 +1,16 @@
 # The local web server: it serves the built page and passes /api to the API, so that the browser talks to one
-# address. It has no TLS; a deployed setup needs its own file.
+# address. It has no TLS; a deployed setup needs its own file. Check it: bash infra/caddy/web-test.sh
 {
 	admin off
 	persist_config off
 	auto_https off
 
 	# The one log: requests, and the errors that the server itself writes when the API is away. Both hold the
-	# whole request, so the filter is here and not at the site. Without headers, client address or query:
-	# those can hold tokens and personal data.
+	# whole request, so the filter is here and not at the site. Without headers (the referring page is one of
+	# them) or client address. The address and the host name of a request are cut before a name and password,
+	# and at the first ? # ; or &, also when it is written as %3F or %253F: what follows can hold tokens and
+	# personal data. Not found: a mark in mixed encoding such as %2%353F, a password in an address that stands
+	# inside the path, a token that is a part of the path, and the method, which is written as sent.
 	log default {
 		output stdout
 		format filter {
@@ -19,7 +22,8 @@
 				request>client_ip delete
 				request>remote_port delete
 				user_id delete
-				request>uri regexp \?.* ?…
+				request>uri regexp `(?i)^((?:[^/?#]*//)?)(?:[^/?#]*(?:[;&]|%(?:25)*(?:3f|23|3b|26))[^/?#]*(?:@|%(?:25)*40)[^/?#]*|[^/?#]*(@|%(?:25)*40))|([?#;&]|%(?:25)*(?:3f|23|3b|26)).*` `${1}${3}…${2}`
+				request>host regexp `(?i)^((?:[^/?#]*//)?)(?:[^/?#]*(?:[;&]|%(?:25)*(?:3f|23|3b|26))[^/?#]*(?:@|%(?:25)*40)[^/?#]*|[^/?#]*(@|%(?:25)*40))|([?#;&]|%(?:25)*(?:3f|23|3b|26)).*` `${1}${3}…${2}`
 			}
 		}
 	}
@@ -45,15 +49,78 @@
 		respond "ok"
 	}
 
+	# Kept for a year: only a file that exists and carries the hash of its content in its name.
+	@hashed {
+		path_regexp ^/(main|chunk|styles|polyfills)-[A-Z0-9]{8}\.(js|css)$
+		file {
+			root /srv
+		}
+	}
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+
 	# A font or icon that is not there is an error, never the page.
 	handle /assets/* {
 		root * /srv
+		# Answered here, so that it keeps the safety headers above and is not kept by the browser.
+		@absent not file
+		header @absent Cache-Control no-cache
+		respond @absent 404
+		encode zstd gzip
 		file_server
 	}
 
-	handle {
+	# An address that only the browser draws (RenderMode.Client in main.server.ts) has no file of its own, so a
+	# reload of it answers 404 until it is named here. It gets the empty start page, never the home page. This block
+	# wins over a file, so name no address that the build renders:
+	#
+	#	@client path /account /account/*
+	#	handle @client {
+	#		root * /srv
+	#		header ?Cache-Control no-cache
+	#		encode zstd gzip
+	#		rewrite * /index.csr.html
+	#		file_server
+	#	}
+
+	# Every other address needs its own file. The build writes one for each address that it renders.
+	@page file {
+		root /srv
+		try_files {path} {path}/index.html
+	}
+	handle @page {
 		root * /srv
-		try_files {path} /index.html
+		# The browser asks each time whether a page has changed: an old one names files that a new build no longer
+		# has. A hashed file keeps its year from above.
+		header ?Cache-Control no-cache
+		encode zstd gzip
+		try_files {path} {path}/index.html
 		file_server
+	}
+
+	# An address without a file answers 404, with a page of its own in the language of the address. Do not write
+	# this with handle_errors: with an error route Caddy no longer logs the errors of the server itself, such as
+	# an API that is away.
+	handle {
+		header X-Robots-Tag noindex
+		header Cache-Control no-cache
+		# A browser that reloads this page asks "changed since I got it?". The answer to that has no body and
+		# would be sent with the status 404, so the reader would see an empty page.
+		request_header -If-*
+		request_header -Range
+		root * /srv
+		encode zstd gzip
+		@english path /en /en/*
+		handle @english {
+			rewrite * /404.en.html
+			file_server {
+				status 404
+			}
+		}
+		handle {
+			rewrite * /404.html
+			file_server {
+				status 404
+			}
+		}
 	}
 }

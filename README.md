@@ -20,12 +20,12 @@ Today's state, and what waits for the owner: [STATUS.md](STATUS.md).
 | Works | Where |
 |---|---|
 | The specification, as documents | [docs/spec/](docs/spec/README.md) |
-| The design system AK Default, version 2.0.0 ([releases](https://github.com/D-Abdullah/Ak-Core/releases)) | [design/ak-default/](design/ak-default/README.md) |
-| Agent setup: skills, hooks, guards (scripts that block risky commands), review, long-session tools | `.claude/`, [tooling/](tooling/README.md) |
+| The design system AK Default, version 2.0.1 ([releases](https://github.com/D-Abdullah/Ak-Core/releases)) | [design/ak-default/](design/ak-default/README.md) |
+| Agent setup: 47 skills ([which](docs/spec/AK-CORE-CATALOG.md#17-skills-that-exist)), hooks, guards (scripts that block risky commands), review, long-session tools | `.claude/`, [tooling/](tooling/README.md) |
 | A tool that makes a private project copy, with a check of the result | [copy guide](docs/copy-guide/README.md) |
 | A small sample application in that copy: web page, API, worker, database, queue | [starting application](tooling/copy/skeleton/apps/README.md) |
 
-**Not built yet (`PLANNED`):** the separate `ak` program for the terminal (`/ak`, typed in the chat, does work today), the 30 kernel modules (shared parts that every product needs, such as sign-in), CI, and the stages AK0 to AK9 of the roadmap. The sample application has no sign-in, permissions or production setup yet; [its own list](tooling/copy/skeleton/apps/README.md#not-set-up-yet) says what else is missing. The documents of the specification say what AK-Core is meant to become, not what exists.
+**Not built yet (`PLANNED`):** the separate `ak` program for the terminal (`/ak`, typed in the chat, does work today), the 30 kernel modules (shared parts that every product needs, such as sign-in), the pipeline that releases and deploys a product, and the stages AK0 to AK9 of the roadmap. A workflow that runs the checks of this repository on a pull request stands in `.github/workflows/`; it ran on GitHub for the first time on 2026-12-29 and passed. A copy brings a `ci.yml` of its own, which runs its checks and tests; that one has not run on GitHub. The sample application has no sign-in, permissions or production setup yet; [its own list](tooling/copy/skeleton/apps/README.md#not-set-up-yet) says what else is missing. The documents of the specification say what AK-Core is meant to become, not what exists.
 
 ## Start in five minutes
 
@@ -106,7 +106,9 @@ Every reply of an agent ends with a block that says what the owner must do, or t
 
 ## Skills and commands
 
-In Claude Code a skill loads by itself when the request fits it, or by its name.
+All 47 are in [.claude/skills/](.claude/skills/). Nobody has to name one: the agent finds the right one by the table "Tool routing" in [CLAUDE.md](CLAUDE.md). Three start only when the owner types them: /ak-release-staging, /ak-release-production and /ak-sync (in Codex the name follows a dollar sign instead of the slash).
+
+Some that are useful to know by name (all of them: [catalog](docs/spec/AK-CORE-CATALOG.md#17-skills-that-exist)):
 
 | Skill | Use it for |
 |---|---|
@@ -123,7 +125,7 @@ In Claude Code a skill loads by itself when the request fits it, or by its name.
 | [codex-review](.claude/skills/codex-review/SKILL.md), [codex-task](.claude/skills/codex-task/SKILL.md) | A Codex review or one Codex task that you start yourself |
 | [independent-ds-qa](.claude/skills/independent-ds-qa/SKILL.md) | An audit of the design system |
 
-**When Codex takes part:** it reviews a batch that Claude wrote, and the review step starts it without being asked. The skills codex-review and codex-task load only when you name them. A fresh Claude agent reviews instead when Codex wrote the change, has no usage left, fails or is slow. High-risk work gets two reviewers.
+**When Codex takes part:** it reviews a batch that Claude wrote, and the review step starts it without being asked. The skills codex-review and codex-task are for when you name Codex. A fresh Claude agent reviews instead when Codex wrote the change, has no usage left, fails or is slow. High-risk work gets two reviewers.
 
 The scripts behind the skills are listed in [tooling/](tooling/README.md); the commands planned for the `ak` program are [in the specification](docs/spec/README.md#the-ak-cli-all-planned).
 
@@ -131,22 +133,22 @@ The scripts behind the skills are listed in [tooling/](tooling/README.md); the c
 
 AK Default is brand-neutral. A product replaces one brand layer and leaves the components alone. It is Arabic (right to left) and English, in four modes: light, dark and two high-contrast ones. Values come from tokens only.
 
-To use it without the rest of AK-Core, download `ak-default-2.0.0.tar.gz` and `SHA256SUMS` from the [releases page](https://github.com/D-Abdullah/Ak-Core/releases) into one folder, then unpack and check:
+To use it without the rest of AK-Core, download `ak-default-2.0.1.tar.gz` and `SHA256SUMS` from the [releases page](https://github.com/D-Abdullah/Ak-Core/releases) (they are there once the owner has published 2.0.1) into one folder, then unpack and check:
 
 ```bash
-tar -xzf ak-default-2.0.0.tar.gz
-cd ak-default-2.0.0
-sha256sum --check --quiet SHA256SUMS
+tar -xzf ak-default-2.0.1.tar.gz
+cd ak-default-2.0.1
+sha256sum --check --quiet ../SHA256SUMS
 ```
 
-No output means that the listed files are as released. Then:
+This checks the unpacked files against the list that you downloaded, not against the copy inside the archive. No output means that the listed files are as released. Then:
 
 1. Copy `exports/` into your project and serve the fonts as `exports/fonts/README.md` says.
 2. Load `exports/fonts/font-face.css`, `exports/ak-default.css` and `exports/ak-components.css`, in this order.
 3. Set `dir`, `lang`, `data-theme` and `data-ak-platform` on `<html>`.
 4. Copy the markup of a component from `components/<Name>/preview.html`; the `README.md` beside it explains it.
 
-The values of these switches, the Angular and Expo reference code and the supported browsers are in [design/ak-default/README.md](design/ak-default/README.md). Version 2.0.0 passed its automatic checks and was tried on an iPhone and an Android phone, acceptable on both. No screen reader was used, neither in the checks nor on the phones. What else was not tried is in the [release notes](ai/waves/release-2.0/release-notes.md).
+The values of these switches, the Angular and Expo reference code and the supported browsers are in [design/ak-default/README.md](design/ak-default/README.md). Version 2.0.1 passed its automatic checks. The owner looked at its pages on a phone on 2026-12-29 and had nothing to fix; the phone and the browser were not named, and the last small changes came after that look. The release before it, 2.0.0, was tried on an iPhone and an Android phone, acceptable on both. No screen reader was used. What else was not tried is in the [release notes](ai/waves/release-2.1/notes-ak-default.md).
 
 ## Architecture and stack
 
@@ -205,7 +207,7 @@ A mistake is written down with its real cause. When the owner had to correct it,
 
 ## Copy it into a new project
 
-The copy is a private project that stands alone: nobody has to open AK-Core again, and the team may edit every file. Follow the [copy guide](docs/copy-guide/README.md), which also says how to set the project's own words and brand and how to prove that the copy works.
+The copy is a private project that stands alone: nobody has to open AK-Core again, and the team may edit every file. Follow the [copy guide](docs/copy-guide/README.md), which also says how to set the project's own words and brand and how to prove that the copy works. A project that was made from 2.0.0 is brought to 2.1 with [the update steps](tooling/copy/UPDATE-2.1.md).
 
 In the copy, a new feature has its page in `apps/web/src/app/`, its API part in a module below `libs/domain/`, and its document in `docs/15-plan/features/`. The README of the copy says more.
 
@@ -218,7 +220,7 @@ In the copy, a new feature has its page in `apps/web/src/app/`, its API part in 
 
 ## Questions people ask
 
-**Is AK-Core ready to use?** The copy, the design system and the agent setup work. The kernel, the `ak` program, CI and the stages AK0 to AK9 are only planned.
+**Is AK-Core ready to use?** The copy, the design system and the agent setup work. The kernel, the `ak` program, the release and deploy pipeline of a product and the stages AK0 to AK9 are only planned.
 
 **May I use it?** Yes, also commercially, under the [MIT License](LICENSE). Material of others keeps its own licence: [NOTICE.md](NOTICE.md).
 

@@ -1,10 +1,11 @@
 // AK Default — behaviour tests in Chromium for things that no card shows (1.0.1, RC101-01, 02, 04 and 05; RC101-R2-02 and 04, F-02, F-06, RC101-R3-05 and 06, PRB-DS-265). `npm run qa` runs them after run.ts.
 // Usage: node behaviour.test.ts [--tree <another design/ak-default folder>]   (with an older tree: to show that a test failed before its fix)
 // RC101-02 and RC101-05 are about texts: the browser shows what the platform does, and the texts must say the same.
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chartCases } from './charts-cases.ts';
@@ -1136,6 +1137,9 @@ for (const lang of ['en', 'ar'] as const) for (const [width, height] of [[390, 8
   await p.addStyleTag({ content: 'html { font-size: 200% !important; }' }); await p.evaluate(() => scrollTo(0, 0)); await p.locator('textarea').focus();
   const big = await p.evaluate(() => { const r = document.querySelector('textarea')!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, view: innerHeight, wide: document.documentElement.scrollWidth - innerWidth, form: document.querySelector('.ak-chat__composer')!.getBoundingClientRect().height }; });
   check('BL-007', `${lang}, ${width} × ${height}, 200% text: the focused message box is in sight, the composer leaves half the screen free, and nothing scrolls sideways`, big.top >= 0 && big.bottom <= big.view + 0.5 && big.form <= big.view / 2 && big.wide <= 0, big);
+  // WebKit does not grow the frame around a message box that is stretched in it, and the text ran out of the frame at 200% text
+  const inFrame = await p.evaluate(() => { const a = document.querySelector('textarea')!, r = a.getBoundingClientRect(), f = a.parentElement!.getBoundingClientRect(); return { self: getComputedStyle(a).alignSelf, inside: r.top >= f.top && r.bottom <= f.bottom + 0.5 }; });
+  check('BL-007', `${lang}, ${width} × ${height}, 200% text: the message box is inside its frame and not stretched in it`, inFrame.inside && inFrame.self === 'flex-end', inFrame);
   await p.setViewportSize({ width: 320, height: 256 }); const low = await p.locator('.ak-chat__composer').evaluate((f: Element) => getComputedStyle(f).position);
   check('BL-007', `${lang}: on a screen too low to read beside it, the composer does not stick`, low === 'static', low);
   await p.close(); }
@@ -1841,6 +1845,311 @@ for (const card of ['NotificationCentre', 'StickyActionBar', 'TabBar', 'TopNav']
   const p = await cardPage(card, 1280, 900);
   const got = await p.evaluate(() => [...document.querySelectorAll('[lang="ar"] p.pv-label')].map((e) => ({ direction: getComputedStyle(e).direction, mono: /mono/i.test(getComputedStyle(e).fontFamily) })));
   check('CAPTION', `${card}: the Arabic captions run from the right in the text face`, got.length > 0 && got.every((c: any) => c.direction === 'rtl' && !c.mono), got);
+  await p.close();
+}
+
+// ── BL-002: while the typed quantity is out of range, the field, the total, the message and what a screen reader hears tell one story:
+//    the last number before the field was touched is the one that counts
+for (const lang of ['en', 'ar']) {
+  const p = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateCart', 'preview.html')}`);
+  await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+  const at = p.locator(`.pv-panel[lang="${lang}"]`), line = at.locator('[data-com-line]').nth(2), field = line.locator('[role="spinbutton"]'), error = line.locator('.ak-field__error');
+  const digits = async (l: any) => (await l.innerText()).replace(/[^0-9.]/g, '');
+  const state = async () => ({ value: await field.inputValue(), now: await field.getAttribute('aria-valuenow'), heard: await field.getAttribute('aria-valuetext'), bad: (await field.getAttribute('aria-invalid')) === 'true',
+    error: await error.isVisible(), total: await digits(at.locator('.ak-actionbar [data-com-total]')), amount: await digits(line.locator('[data-com-amount]')), said: (await at.locator('[data-com-said]').textContent())!.replace(/[^0-9.]/g, '') });
+  const type = async (text: string) => { await field.focus(); await field.press('Control+a'); await field.pressSequentially(text); };
+  await type('25'); const typing = await state();
+  check('BL-002', `${lang}: 25 typed key by key leaves the total at the number before, and the spoken value is what the field shows`,
+    typing.value === '25' && typing.now === '1' && typing.total === '949.50' && typing.amount === '150' && typing.heard === '25' && !typing.error && typing.said.includes('949.50'), typing);
+  await field.press('Tab'); const left = await state();
+  check('BL-002', `${lang}: after the field is left the message stands, and the total still counts the number before`, left.value === '25' && left.now === '1' && left.total === '949.50' && left.bad && left.error && left.heard === '25', left);
+  await type('26'); const other = await state();
+  check('BL-002', `${lang}: another number out of range is heard as it stands, and the message waits until the field is left`, other.value === '26' && other.heard === '26' && other.total === '949.50' && !other.error, other);
+  await field.press('Backspace'); const fixed = await state();
+  check('BL-002', `${lang}: a correction takes the message away and counts at once`, fixed.value === '2' && fixed.now === '2' && fixed.total === '1104.75' && fixed.amount === '300' && !fixed.bad && !fixed.error && fixed.heard === null, fixed);
+  await field.pressSequentially('5'); await field.press('Tab'); const again = await state();
+  check('BL-002', `${lang}: the same wrong number typed again is marked again, and the total counts the number before`, again.value === '25' && again.now === '1' && again.total === '949.50' && again.bad && again.error, again);
+  await type('4'); await field.press('Tab'); await type('25'); const kept = await state();
+  await field.press('ArrowUp'); const stepped = await state();
+  check('BL-002', `${lang}: after a number was accepted it is the one that stays, and a step starts from it`, kept.total === '1415.25' && kept.now === '4' && stepped.value === '5' && stepped.total === '1570.50' && !stepped.bad && stepped.heard === null, { kept, stepped });
+  await type('4'); await field.press('Control+a'); await field.press('Delete'); const emptied = await state();
+  await field.press('Tab'); const blank = await state();
+  check('BL-002', `${lang}: an empty field is heard as empty, not as the number that is counted`, [emptied, blank].every((s) => s.value === '' && s.heard === (lang === 'ar' ? 'فارغ' : 'Blank')) && blank.error, { emptied, blank });
+  // markup of 2.0.0 with the new script: the cart has no word for an empty field
+  await at.locator('[data-com-cart]').evaluate((cart: Element) => cart.removeAttribute('data-com-blank'));
+  await type('4'); await field.press('Control+a'); await field.press('Delete'); const bare = await state();
+  check('BL-002', `${lang}: without data-com-blank an empty field is still heard as empty, in the language of the page`, bare.value === '' && bare.heard === (lang === 'ar' ? 'فارغ' : 'Blank'), bare);
+  await type('10'); const ten = await state();
+  check('BL-002', `${lang}: a number whose first digit is valid too counts when it is whole`, ten.value === '10' && ten.now === '10' && !ten.bad && ten.amount === '1,500'.replace(',', ''), ten);
+  await p.close();
+}
+
+// ── BL-106: rows that the product adds after it has ended the loading, in the same step, are news: one announcement
+for (const lang of ['en', 'ar']) {
+  const run = async (how: 'one' | 'two' | 'drawn again' | 'moved' | 'second load' | 'still loading' | 'loaded on top' | 'into a loaded day' | 'load into a new day' | 'older drawn again') => {
+    const p = await browser.newPage();
+    await p.setContent(read('components/NotificationCentre/preview.html').replace(/<li class="ak-notice"[\s\S]*?<\/li>/g, ''));
+    const got = await p.evaluate(async ([lang, how]: string[]) => {
+      const root = document.querySelector(`.pv-panel[lang="${lang}"] [data-ak-variant="bell"]`)!, body = root.querySelector('.ak-notices__body')!, list = body.querySelector('ul')!, live = root.querySelector('[data-ak-notices-live]')!;
+      const row = (id: string, title: string) => `<li class="ak-notice" data-id="${id}" data-unread><div class="ak-notice__text"><p class="ak-notice__title"><a href="#">${title}</a></p></div></li>`;
+      const later = () => new Promise((done) => setTimeout(done, 20));
+      const said: string[] = []; new MutationObserver(() => { if (live.textContent) said.push(live.textContent); }).observe(live, { childList: true });
+      body.setAttribute('aria-busy', 'true'); await later();
+      list.innerHTML = row('a', 'First') + row('b', 'Second');
+      body.removeAttribute('aria-busy');
+      if (how === 'one' || how === 'two') list.insertAdjacentHTML('afterbegin', row('c', 'Third'));
+      if (how === 'two') list.insertAdjacentHTML('afterbegin', row('d', 'Fourth'));
+      if (how === 'drawn again') list.innerHTML = row('a', 'First') + row('b', 'Second');
+      if (how === 'moved') list.prepend(list.lastElementChild!);
+      if (how === 'second load' || how === 'still loading' || how === 'loaded on top') {
+        list.insertAdjacentHTML('afterbegin', row('c', 'Third'));
+        body.setAttribute('aria-busy', 'true');
+        list.insertAdjacentHTML(how === 'loaded on top' ? 'afterbegin' : 'beforeend', row('e', 'Older'));
+        if (how !== 'still loading') body.removeAttribute('aria-busy');
+      }
+      // day groups, the shape the card ships: a heading and a list in .ak-notices__day
+      const day = (id: string, title: string) => `<div class="ak-notices__day" id="day-${id}"><h4>${title}</h4><ul>${row(id, title)}</ul></div>`;
+      if (how === 'into a loaded day') {
+        body.setAttribute('aria-busy', 'true');
+        body.insertAdjacentHTML('afterbegin', day('e', 'Older'));
+        body.removeAttribute('aria-busy');
+        body.querySelector('#day-e ul')!.insertAdjacentHTML('afterbegin', row('c', 'Third'));
+      }
+      if (how === 'load into a new day') {
+        body.insertAdjacentHTML('afterbegin', day('c', 'Third'));
+        body.setAttribute('aria-busy', 'true');
+        body.querySelector('#day-c ul')!.insertAdjacentHTML('beforeend', row('e', 'Older'));
+        body.removeAttribute('aria-busy');
+      }
+      if (how === 'older drawn again') {
+        list.insertAdjacentHTML('beforeend', row('x', 'Oldest'));
+        body.setAttribute('aria-busy', 'true');
+        list.innerHTML = row('a', 'First') + row('b', 'Second') + row('x', 'Oldest');
+        body.removeAttribute('aria-busy');
+      }
+      await later();
+      return { badge: root.querySelector('.ak-bell__count')!.textContent, said };
+    }, [lang, how]);
+    await p.close(); return got; };
+  const one = await run('one');
+  check('BL-106', `${lang}: a row added after the end of loading, in the same step, is announced once, and the number counts it`, one.badge === '3' && one.said.length === 1 && one.said[0].includes('Third') && !one.said[0].includes('First'), one);
+  const two = await run('two');
+  check('BL-106', `${lang}: two such rows are one announcement that says 2`, two.badge === '4' && two.said.length === 1 && two.said[0].includes('2') && !two.said[0].includes('Third'), two);
+  for (const how of ['second load', 'still loading', 'loaded on top'] as const) { const got = await run(how);
+    check('BL-106', `${lang}: a row added between two loads of one step is announced once (${how})`, got.badge === '4' && got.said.length === 1 && got.said[0].includes('Third') && !got.said[0].includes('Older'), got); }
+  for (const how of ['into a loaded day', 'load into a new day'] as const) { const got = await run(how);
+    check('BL-106', `${lang}: with day groups, only the live row is announced (${how})`, got.badge === '4' && got.said.length === 1 && got.said[0].includes('Third') && !got.said[0].includes('Older'), got); }
+  { const got = await run('older drawn again');
+    check('BL-106', `${lang}: an older unread row at the bottom that a load draws again stays silent`, got.badge === '3' && got.said.length === 0, got); }
+  for (const how of ['drawn again', 'moved'] as const) { const got = await run(how);
+    check('BL-106', `${lang}: the loaded rows ${how} after the end of loading stay silent`, got.badge === '2' && got.said.length === 0, got); }
+}
+
+// ── BL-106: the notifications page has its own copy of the script, with the same rule for a load
+for (const lang of ['en', 'ar']) {
+  const p = await browser.newPage();
+  await p.setContent(read('components/TemplateNotifications/preview.html').replace(/<li class="ak-notice"[\s\S]*?<\/li>/g, ''));
+  const got = await p.evaluate(async (lang: string) => {
+    const root = document.querySelector(`.pv-panel[lang="${lang}"] [data-ak-component="NotificationCentre"]`)!, body = root.querySelector('.ak-notices__body')!, live = root.querySelector('[data-ak-notices-live]')!;
+    const row = (id: string, title: string) => `<li class="ak-notice" data-id="${id}" data-unread><div class="ak-notice__text"><p class="ak-notice__title"><a href="#">${title}</a></p></div></li>`;
+    const later = () => new Promise((done) => setTimeout(done, 20));
+    const said: string[] = []; new MutationObserver(() => { if (live.textContent) said.push(live.textContent); }).observe(live, { childList: true });
+    body.setAttribute('aria-busy', 'true'); await later();
+    body.insertAdjacentHTML('afterbegin', `<div class="ak-notices__day"><h4>Day</h4><ul>${row('a', 'First')}</ul></div>`);
+    body.removeAttribute('aria-busy');
+    body.querySelector('ul')!.insertAdjacentHTML('afterbegin', row('c', 'Third'));
+    await later();
+    return said;
+  }, lang);
+  check('BL-106', `${lang}: the notifications page announces the row after a load and not the loaded one`, got.length === 1 && got[0].includes('Third') && !got[0].includes('First'), got);
+  await p.close();
+}
+
+// ── BL-002: a page that names no language anywhere still counts
+{
+  const p = await browser.newPage(); const errors: string[] = []; p.on('pageerror', (e: Error) => errors.push(e.message));
+  await p.goto(`file://${join(DS, 'components', 'TemplateCart', 'preview.html')}`);
+  await p.evaluate(() => document.querySelectorAll('[lang]').forEach((e) => e.removeAttribute('lang')));
+  const cart = p.locator('[data-com-cart]').first(), field = cart.locator('[data-com-line]').nth(2).locator('[role="spinbutton"]');
+  await field.focus(); await field.press('Control+a'); await field.pressSequentially('2');
+  const total = (await cart.locator('[data-com-total]').first().innerText()).replace(/[^0-9.]/g, '');
+  check('BL-002', 'with no lang anywhere the total follows the typed number', total === '1104.75' && errors.length === 0, { total, errors });
+  await p.close();
+}
+
+// ── BL-107: on a phone the assistant page follows a finished answer only while the reader follows the newest one
+for (const lang of ['en', 'ar'] as const) {
+  const run = async (how: 'earlier link' | 'near link' | 'scrolled up' | 'scrolled up, blurred' | 'at the end', viewport = { width: 390, height: 844 }) => {
+    const p = await browser.newPage({ viewport, reducedMotion: 'reduce' }); await p.goto(`file://${join(DS, 'components', 'TemplateAssistant', 'preview.html')}`); await p.addStyleTag({ content: read('tokens.css') + read('components/bundle.css') });
+    await p.evaluate(([lang, long]: [string, boolean]) => { const shell = document.querySelector(`.pv-panel[lang="${lang}"] [data-ak-component]`)!; document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.body.className = ''; document.body.style.margin = '0'; document.body.replaceChildren(shell);
+      const log = shell.querySelector('[data-log]')!; log.querySelector('[aria-busy="true"]')!.remove(); (shell.querySelector('[data-stop]') as HTMLElement).hidden = true; (shell.querySelector('[data-send]') as HTMLElement).hidden = false;
+      const old = [...log.children]; if (long) for (let i = 0; i < 4; i++) log.append(...old.map((m) => m.cloneNode(true))); }, [lang, how !== 'near link'] as [string, boolean]);
+    const question = viewport.height < 480 ? (lang === 'ar' ? 'لخّص سياسة السجلات' : 'Summarize the records policy') : lang === 'ar' ? 'ما الذي يستحق الرد غدًا؟' : 'What is due tomorrow?';
+    await p.locator('textarea').fill(question); await p.locator('textarea').press('Enter');
+    await p.evaluate((how: string) => { const links = document.querySelectorAll<HTMLElement>('[data-log] .ak-msg:not([aria-busy]) a');
+      if (how === 'earlier link') links[0].focus();
+      if (how === 'near link') links[links.length - 1].focus();
+      if (how.startsWith('scrolled up')) { if (how.endsWith('blurred')) (document.activeElement as HTMLElement).blur(); scrollTo(0, 0); } }, how);
+    const look = () => p.evaluate(() => { const a = document.activeElement as HTMLElement, r = a.getBoundingClientRect(), last = document.querySelector('[data-log] > .ak-msg:last-child')!.getBoundingClientRect(), form = document.querySelector('.ak-chat__composer')!.getBoundingClientRect();
+      return { y: Math.round(scrollY), focus: a.tagName, name: a.textContent!.trim().slice(0, 40), top: Math.round(r.top), bottom: Math.round(r.bottom), form: Math.round(form.top), last: Math.round(last.bottom) }; });
+    const before = await look(), pending = await p.locator('[aria-busy="true"]').count();
+    await p.locator('[aria-busy="true"]').waitFor({ state: 'detached', timeout: 5000 });
+    const after = await look(); await p.close(); return { before, after, pending }; };
+  for (const how of ['earlier link', 'near link'] as const) { const { before, after, pending } = await run(how);
+    check('BL-107', `${lang}: focus on a link (${how}) when the answer ends: the link keeps the focus and stays in sight`, pending === 1 && after.focus === 'A' && after.name === before.name && after.top >= 0 && after.bottom <= after.form + 1 && after.y === before.y, { before, after }); }
+  for (const how of ['scrolled up', 'scrolled up, blurred'] as const) { const { before, after, pending } = await run(how);
+    check('BL-107', `${lang}: a reader who ${how} stays where they are when the answer ends`, pending === 1 && before.y === 0 && after.y === 0, { before, after }); }
+  const end = await run('at the end');
+  check('BL-107', `${lang}: a reader at the end is taken along to the finished answer`, end.pending === 1 && end.after.y > end.before.y && end.after.last <= end.after.form + 1 && end.after.focus === 'TEXTAREA', end);
+  // on a screen too low for the box to stick, the box that gets the focus has to stay in sight as the answer grows above it
+  const low = await run('at the end', { width: 640, height: 400 });
+  check('BL-107', `${lang}, 640 × 400: a reader at the message box still sees it when the answer has arrived`, low.pending === 1 && low.after.focus === 'TEXTAREA' && low.after.top >= 0 && low.after.bottom <= 400, low);
+}
+
+// ── BL-103: the label, the hint, the error and the counter of a field, and the legend of a group of fields, follow the root font size, with and without a platform.
+//    At the usual size nothing changes and a smaller root never goes below it, as for what stands in the field
+for (const lang of ['ar', 'en']) for (const [platform, density] of [['', 'default'], ['', 'compact'], ['', 'touch'], ['web', ''], ['admin', ''], ['app', '']]) {
+  const word = lang === 'ar' ? 'رقم الجوال' : 'Mobile number', ar = lang === 'ar' ? 1 : 0;
+  const p = await page('ak-default.css', `<div lang="${lang}"><div class="ak-field"><label class="ak-field__label label" for="a">${word} <span class="ak-field__optional">${word}</span></label><div class="ak-control"><input id="a"></div>
+    <p class="ak-field__hint caption">${word}</p><p class="ak-field__hint body-sm">${word}</p><p class="ak-field__hint body-md">${word}</p><p class="ak-field__error caption"><span>${word}</span></p><div class="ak-field__meta"><span class="ak-field__counter caption">0 / 80</span></div></div>
+    <fieldset class="ak-fieldset"><legend class="label">${word}</legend></fieldset></div>`, `dir="${lang === 'ar' ? 'rtl' : 'ltr'}"${platform ? ` data-ak-platform="${platform}"` : ''}${density ? ` data-ak-density="${density}"` : ''}`, {}, 390);
+  const usual = [[13, 14], [13, 14], [12, 13], [14, 15], [16, 17], [12, 13], [12, 13], [13, 14]].map((x) => x[ar]); // label, optional, hints (caption, body-sm, body-md), error, counter, legend
+  for (const [root, times] of [[100, 1], [50, 1], [200, 2]]) {
+    const got: number[] = await p.evaluate((size: number) => { document.documentElement.style.fontSize = `${size}%`;
+      return [...document.querySelectorAll('.ak-field__label, .ak-field__optional, .ak-field__hint, .ak-field__error, .ak-field__counter, legend')].map((e) => parseFloat(getComputedStyle(e).fontSize)); }, root);
+    check('BL-103', `${lang}, ${platform || 'no platform'}${density ? `, ${density}` : ''}, root font size ${root}%: the texts of a field are ${times === 1 ? 'their usual size' : 'twice as large'}`,
+      got.length === usual.length && got.every((v, i) => Math.abs(v - usual[i] * times) < 0.01), { got, want: usual.map((v) => v * times) });
+  }
+  await p.close();
+}
+
+// ── BL-103: the cards with fields at 320 px with 200% text: every text of a field is twice as large, inside the screen, not cut by a box around it and not covered.
+//    The class of a hint also dims the lead, the kicker or a note of a page (.body-lg, .overline, or no type class outside a field): those are not hints of a field
+{ const cards = readdirSync(join(DS, 'components')).filter((c) => { try { return /ak-field__(label|hint|error)/.test(read(`components/${c}/preview.html`)); } catch { return false; } }).sort();
+  const SEL = '.ak-field__label, .ak-field__error, .ak-field__counter, .ak-field__hint:is(.caption, .body-sm, .body-md), :is(.ak-field, .ak-fieldset) .ak-field__hint:not(.body-lg, .overline), legend:not(.ak-sr-only)';
+  // The field texts that each card shows, [Arabic, English], written here and not read from the page under test. A new card with a field gets its line.
+  // TextField has four fields more in English (its four modes). 0: the card carries a class of a field but shows no field text here
+  const WANT: Record<string, [number, number]> = { BottomSheet: [1, 1], Button: [1, 1], Checkbox: [2, 2], ChoiceCard: [4, 4], ChoiceChips: [4, 4], Combobox: [3, 3], ContactForm: [10, 10], DataGridAdvanced: [1, 1], DatePicker: [3, 3], DateRangePicker: [2, 2], DescriptionList: [0, 0], Dialog: [4, 4], Drawer: [1, 1], Faq: [1, 1], FileUpload: [1, 1], Filters: [4, 4], FormField: [8, 8], MapCard: [0, 0], MoneyField: [7, 7], MultiSelect: [1, 1], NewsletterSignup: [2, 2], NumberStepper: [4, 4], OtpInput: [3, 3], Password: [3, 3], PhoneInput: [4, 4], Popover: [1, 1], PullToRefresh: [1, 1], Radio: [3, 3], Rating: [2, 2], SearchField: [2, 2], Select: [6, 6], Slider: [2, 2], Spinner: [1, 1], Stepper: [1, 1], Tabs: [1, 1], TemplateAbout: [4, 4], TemplateAdminDetail: [0, 0], TemplateArticle: [3, 3], TemplateBlog: [9, 9], TemplateCart: [14, 14], TemplateCheckout: [6, 6], TemplateChooseTime: [5, 5], TemplateConfirmation: [2, 2], TemplateContact: [7, 7], TemplateDetail: [1, 1], TemplateFlow: [2, 2], TemplateFlowStates: [1, 1], TemplateInvoice: [2, 2], TemplateLegal: [1, 1], TemplateNotFound: [2, 2], TemplateOnboarding: [2, 2], TemplatePricing: [4, 4], TemplateProduct: [6, 6], TemplateProfile: [0, 0], TemplateReview: [3, 3], TemplateSearch: [5, 5], TemplateServerError: [1, 1], TemplateSessionExpired: [2, 2], TemplateSettings: [4, 4], TemplateSignIn: [2, 2], TemplateStates: [0, 0], TextField: [10, 14], Textarea: [6, 6], TimePicker: [2, 2] };
+  const unlisted = cards.filter((c) => !WANT[c]), gone = Object.keys(WANT).filter((c) => !cards.includes(c));
+  check('BL-103', `the cards with a field are those of the table: ${cards.length}`, !unlisted.length && !gone.length, { todo: 'update WANT in behaviour.test.ts', unlisted, gone });
+  for (const card of cards) { const p = await cardPage(card, 320, 800);
+    await p.addStyleTag({ content: 'body, .pv-panel { margin: 0 !important; padding: 0 !important; border: 0 !important; } .pv-dirs { grid-template-columns: minmax(0, 1fr) !important; }' });
+    for (const lang of ['ar', 'en']) {
+      const got = await p.evaluate(([sel, lang]: string[]) => {
+        const all = [...document.querySelectorAll<HTMLElement>(sel)].filter((e) => e.closest('[lang]')!.getAttribute('lang') === lang && !e.closest('.ak-sr-only') && e.checkVisibility({ visibilityProperty: true }));
+        document.documentElement.style.fontSize = ''; const before = all.map((e) => parseFloat(getComputedStyle(e).fontSize));
+        document.documentElement.style.fontSize = '200%';
+        const small: string[] = [], lost: string[] = [], boxless: string[] = [];
+        all.forEach((e, i) => {
+          const name = `${e.className || e.tagName} "${e.textContent!.trim().slice(0, 30)}"`;
+          const box = e.getBoundingClientRect();
+          if (!e.checkVisibility({ visibilityProperty: true }) || box.width < 1 || box.height < 1) boxless.push(name);
+          const now = parseFloat(getComputedStyle(e).fontSize);
+          if (parseFloat(getComputedStyle(e).lineHeight) < now) lost.push(`${name}: its line height is below its font size`);
+          if (Math.abs(now - 2 * before[i]) > 0.01) small.push(`${name}: ${before[i]} to ${now}`);
+          e.scrollIntoView({ block: 'center', inline: 'nearest' });
+          // a person cannot scroll a box with hidden overflow, so what scrollIntoView moved there goes back
+          for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const c = getComputedStyle(a); if (c.overflowY === 'hidden') a.scrollTop = 0; if (c.overflowX === 'hidden') a.scrollLeft = 0; }
+          const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+          for (let t = walk.nextNode(); t; t = walk.nextNode()) { if (!t.textContent!.trim() || t.parentElement!.closest('.ak-sr-only')) continue;
+            const range = document.createRange(); range.selectNodeContents(t);
+            if (![...range.getClientRects()].some((r) => r.width >= 1 && r.height >= 1) || !t.parentElement!.checkVisibility({ visibilityProperty: true, opacityProperty: true })) boxless.push(`${name}: its words`);
+            for (const r of range.getClientRects()) { if (r.width < 1) continue;
+              let out = r.left < -0.5 || r.right > innerWidth + 0.5 || r.bottom + scrollY < 0;
+              for (let a: HTMLElement | null = t.parentElement; a && a !== document.body; a = a.parentElement) { const c = getComputedStyle(a), k = a.getBoundingClientRect();
+                if (/hidden|clip/.test(c.overflowX) && (r.left < k.left - 0.5 || r.right > k.right + 0.5)) out = true;
+                if (/hidden|clip/.test(c.overflowY) && (r.top < k.top - 2 || r.bottom > k.bottom + 2)) out = true; }
+              const over = [0.1, 0.5, 0.9].map((f) => document.elementFromPoint(r.left + r.width * f, r.top + r.height / 2)).find((h) => h && !e.contains(h) && !h.contains(e));
+              if (out || over) lost.push(`${name}: ${out ? 'cut' : `under ${over!.tagName}.${over!.className}`}`); } }
+        });
+        document.documentElement.style.fontSize = '';
+        return { count: all.length, small, boxless, lost: [...new Set(lost)] };
+      }, [SEL, lang]);
+      const want = WANT[card]?.[lang === 'ar' ? 0 : 1];
+      check('BL-103', `${card}, ${lang}, 320 px: it shows its ${want} field texts`, got.count === want, { todo: 'update WANT in behaviour.test.ts', shows: got.count, want });
+      check('BL-103', `${card}, ${lang}, 320 px with 200% text: each of them and its words still show`, !got.boxless.length, { wrong: got.boxless.length, first: got.boxless.slice(0, 4) });
+      check('BL-103', `${card}, ${lang}, 320 px: the ${got.count} texts of its fields are twice as large at 200% text`, !got.small.length, { wrong: got.small.length, first: got.small.slice(0, 4) });
+      check('BL-103', `${card}, ${lang}, 320 px with 200% text: no text of a field is cut or covered`, !got.lost.length, { wrong: got.lost.length, first: got.lost.slice(0, 4) });
+    }
+    await p.close(); } }
+
+// ── FIT (2.0.1, BL-129): the text in every input of a card fits its box at 320, 390 and 1280 px, with 100% and 200% text, in both languages.
+//    The pages get the fonts of a product; without them the widths would be those of a font of the machine.
+//    fit-kept.json holds, per card, how many inputs are measured at each width and size, and what stays cut: by language and field, at which "width/size", by how many px.
+//    A person writes a change there after reading it: a run that differs leaves what it found in a file and names it.
+{ type Kept = { measured: Record<string, number>; cut: Record<string, Record<string, Record<string, number>>> };
+  const kept: Kept = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'fit-kept.json'), 'utf8'));
+  const found: Kept = { measured: {}, cut: {} }; let differs = false;
+  const FOUND = join(tmpdir(), 'ak-fit-found.json'), GROWS = 2; // px that a named cut may grow by before it fails
+  const cards = readdirSync(join(DS, 'components')).filter((c) => { try { return read(`components/${c}/preview.html`).includes('<input'); } catch { return false; } }).sort();
+  const gone = Object.keys(kept.measured).filter((c) => !cards.includes(c));
+  check('FIT', `every card of fit-kept.json is there: ${cards.length} cards have inputs`, !gone.length, { gone });
+  for (const card of cards) {
+    const p = await browser.newPage({ viewport: { width: 1280, height: 844 }, reducedMotion: 'reduce' });
+    await p.route('http://ds.test/**', (route: any) => { const path = new URL(route.request().url()).pathname.replace(/^\/assets\/fonts\//, '/exports/fonts/');
+      if (path.endsWith('.woff2')) return route.fulfill({ contentType: 'font/woff2', body: readFileSync(join(DS, path)) });
+      const body = path === '/exports/fonts/font-face.css' ? read(path).replaceAll('font-display: optional', 'font-display: block') : path === '/components/bundle.css' ? read(path).replace(/@font-face\s*\{[^}]*\}\n?/g, '') : read(path);
+      return route.fulfill({ contentType: path.endsWith('.css') ? 'text/css' : 'text/html; charset=utf-8', body }); });
+    await p.goto(`http://ds.test/components/${card}/preview.html`);
+    for (const f of ['exports/fonts/font-face.css', 'tokens.css', 'components/bundle.css']) await p.addStyleTag({ url: `http://ds.test/${f}` });
+    await p.addStyleTag({ content: '.pv-dirs { grid-template-columns: minmax(0, 1fr) !important; }' }); // one panel under the other, each as wide as the screen
+    await p.evaluate(() => document.fonts.ready);
+    const counts: Record<string, number> = {}, narrow: string[] = [], cut: Record<string, Record<string, number>> = {};
+    for (const width of [320, 390, 1280]) { await p.setViewportSize({ width, height: 844 });
+      for (const size of [100, 200]) { const at = `${width}/${size}`;
+        const got: { n: number; narrow: string[]; cut: [string, number][] } = await p.evaluate((size: number) => { document.documentElement.style.fontSize = `${size}%`;
+          const span = document.createElement('span'), narrow: string[] = [], cut: [string, number][] = [], seen: Record<string, number> = {}; let n = 0; document.body.append(span);
+          const inputs = [...document.querySelectorAll('input')].filter((i) => ['text', 'tel', 'email', 'url', 'search', 'password', 'number'].includes(i.type));
+          const langOf = (i: Element) => i.closest('[lang]')!.getAttribute('lang')!, english = inputs.filter((i) => langOf(i) === 'en'), place: Record<string, number> = {};
+          for (const i of inputs) {
+            // the name of the field, in English for both languages: what labels the input at the same place of the English panel. Two of one name are counted in
+            // the order of the page, the hidden ones too
+            const lang = langOf(i), at = (place[lang] = (place[lang] ?? 0) + 1) - 1, twin = english[at] ?? i;
+            const label = (twin.labels?.[0]?.textContent || twin.getAttribute('aria-label') || twin.placeholder || twin.id).trim().replace(/\s+/g, ' ').slice(0, 60);
+            const base = `${lang} | ${label}`; seen[base] = (seen[base] ?? 0) + 1;
+            const field = seen[base] > 1 ? `${base} #${seen[base]}` : base;
+            const text = i.value || i.placeholder;
+            if (!text || !i.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue; // hidden is left out by its visibility, never by its width
+            const s = getComputedStyle(i), room = Math.floor(i.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)); n++;
+            if (room < parseFloat(s.fontSize)) { narrow.push(`${field}: ${room} px`); continue; } // not as wide as one letter is high
+            span.style.cssText = 'position: absolute; visibility: hidden; white-space: pre; top: 0; left: 0';
+            const look = i.value ? s : getComputedStyle(i, '::placeholder');
+            for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'fontVariantNumeric', 'fontFeatureSettings'] as const) span.style[k] = look[k];
+            span.textContent = i.type === 'password' && i.value ? '•'.repeat(i.value.length) : text; span.dir = 'auto'; // an empty password field shows its placeholder
+            const over = Math.ceil(span.getBoundingClientRect().width) - room;
+            if (over > 1) cut.push([field, over]);
+          }
+          span.remove(); return { n, narrow, cut }; }, size);
+        counts[at] = got.n; narrow.push(...got.narrow.map((x) => `${at}: ${x}`));
+        for (const [field, over] of got.cut) (cut[field] ??= {})[at] = over;
+      } }
+    await p.close();
+    const want = kept.measured[card], here = kept.cut[card] ?? {}, numbers = Object.values(counts);
+    found.measured[card] = numbers[0]; if (Object.keys(cut).length) found.cut[card] = cut;
+    const counted = numbers.every((v) => v === want);
+    check('FIT', `${card}: ${want} inputs are measured at each width and size`, counted, { counts, want: want ?? 'a new card: give it its line in fit-kept.json', found: FOUND });
+    check('FIT', `${card}: every visible input with a text has room for it to show`, !narrow.length, narrow.slice(0, 6));
+    const wrong: string[] = [];
+    for (const field of new Set([...Object.keys(cut), ...Object.keys(here)])) for (const at of new Set([...Object.keys(cut[field] ?? {}), ...Object.keys(here[field] ?? {})])) {
+      const now = cut[field]?.[at], was = here[field]?.[at];
+      if (was === undefined) wrong.push(`new: ${field} at ${at}, ${now} px`);
+      else if (now === undefined) wrong.push(`fits now, take it out: ${field} at ${at}`);
+      else if (now > was + GROWS) wrong.push(`grown: ${field} at ${at}, ${was} to ${now} px`);
+    }
+    check('FIT', `${card}: no input cuts its text but where fit-kept.json names it, and by no more than ${GROWS} px above that`, !wrong.length, { wrong: wrong.length, first: wrong.slice(0, 4), found: FOUND });
+    differs ||= !counted || wrong.length > 0;
+  }
+  if (differs) writeFileSync(FOUND, `${JSON.stringify(found, null, 1)}\n`); }
+
+// ── LOW (2.0.1): on a low screen the popups that scroll keep a scroll padding. Without it Firefox leaves a control that gets the focus mostly out of sight
+//    (seen at 320 × 256 px with 200% text); Chromium does not, so the rule is checked here and the sight of the control was checked in Firefox by hand
+for (const [width, height, low] of [[320, 256, true], [1280, 800, false]] as const) {
+  const p = await page('ak-default.css', '<div class="ak-actionsheet">a</div><div class="ak-calpop" popover>b</div><div class="ak-filterpanel" popover>c</div>', 'data-theme="light"', {}, width);
+  await p.setViewportSize({ width, height });
+  const got: string[] = await p.evaluate(() => ['.ak-actionsheet', '.ak-calpop', '.ak-filterpanel'].map((s) => getComputedStyle(document.querySelector(s)!).scrollPaddingTop));
+  if (low) check('LOW', `${width} × ${height}: the action sheet, the calendar and the filter panel have a scroll padding`, got.every((v) => v === '30%'), got);
+  else check('LOW', `${width} × ${height}: the calendar and the filter panel have none`, got[1] === 'auto' && got[2] === 'auto', got);
   await p.close();
 }
 

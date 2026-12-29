@@ -113,7 +113,9 @@ if [[ "$(cat "$S/sentinel")" == sentinel ]]; then
 fi
 res "R-96: result files are never written through a planted symlink; concurrent runs give 2 complete results" "$ok"
 
-# R-104: a fresh non-hardened home with a working bwrap gets the v8 owner-edit guidance, not a reinstall.
+# R-104: a home whose owner switched the sandbox on, not hardened, with a working bwrap gets the v8 owner-edit
+# guidance, not a reinstall.
+jq '.sandbox.enabled = true' "$HV/.claude/settings.json" > "$S/s104" && cat "$S/s104" > "$HV/.claude/settings.json"
 "$V" --home "$HV" --project "$P" "$S/ev104" > "$S/r104.out" 2>&1
 l="$(grep -E '^AC-05' "$S/r104.out")"
 ok=1; [[ "$l" == *MANUAL* && "$l" == *failIfUnavailable=true* && "$l" != *--sandbox-hardened* && "$l" != *"re-run the installer"* ]] && ok=0

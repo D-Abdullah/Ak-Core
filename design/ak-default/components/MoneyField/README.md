@@ -39,4 +39,4 @@ A field for an amount with its currency.
 **Do:** Store minor units and an ISO 4217 code. Accept pasted Arabic digits. Check the amount again on the server.  
 **Don't:** type="number": it drops group marks and changes on scroll.
 
-**Tokens used** (from `exports/ak-components.css`): `--ak-field-text`, `--ak-hit`, `--border-width-focus`, `--color-focus-ring`, `--color-text-primary`, `--font-text`, `--radius-xs`, `--size-target-touch`
+**Tokens used** (from `exports/ak-components.css`): `--ak-field-text`, `--ak-hit`, `--border-width-focus`, `--color-focus-ring`, `--color-text-primary`, `--font-size-body-md`, `--font-text`, `--radius-xs`, `--size-target-touch`

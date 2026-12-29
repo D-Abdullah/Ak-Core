@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { heldBy, routingFaults } from '../skills/routing.mjs';
 import { PRIVATE_TEXT, PROCESS_TEXT } from './edition/process-text.mjs';
 import { checksumList, CopyError, git, matcher, planCopy } from './manifest.mjs';
 
@@ -227,16 +228,23 @@ function main(argv) {
   }
 
   // Every skill of AK-Core is there, and the copy in use equals its source.
-  const skills = path.join(opts.source, '.claude/skills');
-  for (const name of fs.existsSync(skills) ? fs.readdirSync(skills) : []) {
-    const [live, origin] = [`.claude/skills/${name}`, `tooling/claude/project/skills/${name}`];
-    for (const dir of [live, origin]) if (!have.has(`${dir}/SKILL.md`)) bad('skills', `${dir}/SKILL.md`, 'missing');
-    for (const rel of files.filter((f) => f.startsWith(`${live}/`))) {
-      const twin = origin + rel.slice(live.length);
-      if (!have.has(twin)) bad('skills', twin, `missing: the source of ${rel}`);
-      else if (!read(twin).equals(read(rel))) bad('skills', twin, `differs from ${rel}`);
+  for (const agent of ['.claude', '.agents']) {
+    const skills = path.join(opts.source, agent, 'skills');
+    for (const entry of fs.existsSync(skills) ? fs.readdirSync(skills, { withFileTypes: true }) : []) {
+      if (!entry.isDirectory()) continue;
+      const [live, origin] = [`${agent}/skills/${entry.name}`, `tooling/claude/project/skills/${entry.name}`];
+      for (const dir of [live, origin]) if (!have.has(`${dir}/SKILL.md`)) bad('skills', `${dir}/SKILL.md`, 'missing');
+      for (const rel of files.filter((f) => f.startsWith(`${live}/`))) {
+        const twin = origin + rel.slice(live.length);
+        if (!have.has(twin)) bad('skills', twin, `missing: the source of ${rel}`);
+        else if (!read(twin).equals(read(rel))) bad('skills', twin, `differs from ${rel}`);
+      }
     }
   }
+
+  // The table that leads to a skill without its name fits what this copy holds.
+  const guide = texts.get('CLAUDE.md');
+  if (guide !== undefined) for (const f of routingFaults(guide, heldBy([...texts.keys()], (rel) => texts.get(rel)))) bad('routing', 'CLAUDE.md', f);
 
   const list = `${DESIGN}SHA256SUMS`;
   if (have.has(list)) {

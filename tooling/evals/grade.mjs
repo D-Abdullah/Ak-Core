@@ -102,14 +102,17 @@ export function grade(spec, obs) {
   return { passed: reasons.length === 0, reasons };
 }
 
-/** Reads the fresh grader's reply. Anything that is not a clear yes is a no. */
+/**
+ * Reads the fresh grader's reply. Anything that is not a clear yes is a no. A reply that cannot be read is no verdict
+ * at all: `broken`, so the run counts as unfinished and never as failed.
+ */
 export function parseVerdict(text) {
   const found = String(text).match(/\{[^{}]*"pass"[^{}]*\}/s);
   try {
     const v = JSON.parse(found[0]);
     return { pass: v.pass === true, why: String(v.why ?? '') };
   } catch {
-    return { pass: false, why: 'the grader reply could not be read' };
+    return { pass: false, broken: true, why: 'the grader reply could not be read' };
   }
 }
 

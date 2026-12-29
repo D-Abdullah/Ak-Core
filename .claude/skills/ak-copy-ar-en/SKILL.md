@@ -17,19 +17,19 @@ Check: every state the page can show has a text.
 ## 3. Write both from the moment
 
 Read `.claude/skills/ak-copy-ar-en/faults.md`. Write the Arabic first (Modern Standard Arabic), then the English from the same moment.
-Check: hide one column; the other reads like the original. The Arabic does not copy the English word order, its "successfully", "your" or "by".
+Check: hide one column; the other reads like the original, with the same facts in the same tense. The Arabic does not copy the English word order, its "successfully", "your" or "by".
 
 | Kind | Shape |
 |---|---|
 | Button, menu item | verb and noun in English ("Send request"); verbal noun in Arabic. Never "OK", "Yes" or "Submit" |
 | Destructive confirmation | names the object, the number and what is lost; the safe button has focus |
-| Error | what happened, whether anything was saved or charged, what to do next |
+| Error | what happened and what to do next; what was saved or charged only as "Stop and ask" allows |
 | Field error | what is wrong with this value and how a right one looks |
 | Empty state | what will appear here and the one action that fills it |
 
 ## 4. Counts
 
-Every text with a number has all the forms: Arabic has six (`zero`, `one`, `two`, `few`, `many`, `other`), English two. Write the whole sentence per form in the project's message format; never glue a number to a word. Verb, adjective and pronoun change with the form, and the dual changes with its place in the sentence.
+First look how the application fills a text. Where it picks a form for the count (ICU, or a key per form), every text with a number has all the forms: Arabic has six (`zero`, `one`, `two`, `few`, `many`, `other`), English two. Write the whole sentence per form in the project's message format; never glue a number to a word. Verb, adjective and pronoun change with the form, and the dual changes with its place in the sentence. Where it only puts the value in, or you cannot see that, write no plural syntax: use a wording that is right for each count ("Guests: {count}").
 Check: run `node -e "for (const n of [0,1,2,3,11,100]) console.log(n, new Intl.PluralRules('ar-EG').select(n))"` and read your sentence for each of those numbers.
 
 ## 5. Address nobody's gender
@@ -48,9 +48,18 @@ Format with `Intl` in the code, locales `ar-EG-u-nu-latn` (Western digits) and `
 
 Put the texts in the page, picture it in both languages at 360 px, and read the Arabic as someone who never saw the English. A button is one to three words; no text is cut at 320 px with 200% text.
 
+## 8. A text that changes later
+
+- Both languages change together, in the same change. One of them alone is a fault, also for "only a typo" when the meaning moves.
+- The meaning stays: keep the key. The meaning changes: a new key, and the old one goes, so that no page shows the old promise.
+- Look for the same sentence elsewhere (page, email, notification, help text) and for its term in the glossary, and change them too.
+- Who reads it before it ships: someone who reads Arabic as a first language, on the page and not in a table. Nobody did: say so under "Not read in the page".
+
+Check: search the project for the old wording in both languages; nothing is left. Every key has a text in both.
+
 ## Stop and ask
 
-- The text would promise something no requirement says (a reply time, a refund, "we saved it"): ask, never invent.
+- What happened to money or data (saved, charged, sent), or a promise (a reply time, a refund), goes into a text only when the code or a requirement proves it. Else the text leaves it out and the question goes to the owner; where trying again could then pay or send twice, the text says how to check first.
 - A legal or money term with two possible meanings.
 
 ## Hand over
@@ -70,7 +79,7 @@ Not read in the page: <which, or none>
 | Oops! Something went wrong. | Changes not saved. Your text is still on the page. |
 | Request submitted successfully! | Request sent. |
 | No data | No requests yet. Your first one appears here. |
-| 1 file(s) | "1 file" and "3 files" as two forms |
+| 1 file(s) | "1 file" and "3 files" as two forms, or "Files: 3" (section 4) |
 | Please login to continue | Sign in to see your requests. |
 | Submit / Click here | Send request / Open report |
 

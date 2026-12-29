@@ -26,7 +26,7 @@ and `docs/adr/`. Who decided is written there: some rows are an agent's choice. 
 
 ## How the work is done
 
-- Thirteen light working rules: lanes, thin slice first, checks, review, effort, parallel work, reports ([PD-152](DECISIONS.md), [CR-046](../docs/change-requests/CR-046-ak-default-2-and-light-rules.md), [AGENTS.md](../AGENTS.md)).
+- Fourteen light working rules: lanes, thin slice first, checks, review, effort, parallel work, reports ([PD-152](DECISIONS.md), [CR-046](../docs/change-requests/CR-046-ak-default-2-and-light-rules.md), [AGENTS.md](../AGENTS.md)).
 - Disk space is checked at the start and before heavy work; under 40 GB free the owner is told; agents remove their own joined worktrees and test copies ([PD-174](DECISIONS.md)).
 - One review per batch by a reviewer that did not write it, without waiting for Codex; high risk gets two ([PD-159](DECISIONS.md)).
 - Agents are Sonnet (medium, high if hard); Opus orchestrates, takes high-risk and final reviews and a task that failed once ([PD-165](DECISIONS.md)).
@@ -34,7 +34,7 @@ and `docs/adr/`. Who decided is written there: some rows are an agent's choice. 
 - Codex is reached only through `tooling/agents/`, there is no Codex MCP server ([PD-005](DECISIONS.md), [CR-010](../docs/change-requests/CR-010-codex-adapters-no-mcp.md)).
 - One worktree for each writer, under `.claude/worktrees` ([PD-085](DECISIONS.md)).
 - One heavy job at a time; no credits are bought at a usage limit ([PD-086](DECISIONS.md)).
-- Work goes on up to the release of 2.0 and the private copy; a task that fails twice is held ([PD-158](DECISIONS.md)).
+- A task that fails twice is held ([PD-158](DECISIONS.md)).
 - Grok Build stays disabled until stage AK3 and an ADR ([D-12](DECISIONS.md)).
 
 ## Agent setup
@@ -47,10 +47,10 @@ and `docs/adr/`. Who decided is written there: some rows are an agent's choice. 
 ## Order and scope
 
 - AK Default 2.0 is built now on its own branch ([PD-148](DECISIONS.md)); its scope is CR-031 plus the plan's additions ([PD-149](DECISIONS.md), [CR-031](../docs/change-requests/CR-031-ak-default-2.0-scope.md)).
-- Before the private copy: only 2.0, nine skills, the rules, the file order and the copy guide; phase B waits ([PD-151](DECISIONS.md)).
-- One private copy, no upstream sync, AK-Core files may be edited there; AK-Core is parked after it ([PD-150](DECISIONS.md)).
+- AK-Core 2.1.0 is built now; phase B and the stages AK0 to AK9 wait ([PD-151](DECISIONS.md), [PD-198](DECISIONS.md), [plan](waves/ak-core-2.1-plan.md)).
+- A project is a private copy and AK-Core files may be edited there ([PD-150](DECISIONS.md)). AK-Core is no longer parked, and 2.1.0 brings an update package for copies made from 2.0.0 ([PD-198](DECISIONS.md), [plan](waves/ak-core-2.1-plan.md)).
 - All 28 improvements of the owner are finished before the copy is made ([PD-164](DECISIONS.md)).
-- The catalog only grows by `PROPOSED` entries; at most 12 skills are visible ([PD-153](DECISIONS.md)).
+- The catalog only grows by `PROPOSED` entries; at most 12 skills are visible ([PD-153](DECISIONS.md)). "Visible" means shown with its description: since 2.1.0 that is 10 at the start of a session and 2 more after a matching file, beside 32 listed by name only and 3 that only the owner starts.
 
 ## The first client project
 
@@ -72,7 +72,7 @@ and `docs/adr/`. Who decided is written there: some rows are an agent's choice. 
 - Minimum browsers: Chrome and Edge 123, Safari 17.5, Firefox 125; a calendar day may be under 48px on a narrow phone ([PD-039](DECISIONS.md)).
 - A product changes a brand layer, not a hand-made token file ([PD-067](DECISIONS.md)).
 - Page speed is measured compressed ([PD-167](DECISIONS.md), rule 1; rule 2 is replaced by PD-188).
-- The bold home page is in; the owner can still pick the calm one, kept on its own branch ([PD-168](DECISIONS.md)).
+- The home page is Bold and the choice is closed; the calm one stays on its own branch ([PD-182](DECISIONS.md)).
 
 ## Release of 2.0 (2026-12-27)
 

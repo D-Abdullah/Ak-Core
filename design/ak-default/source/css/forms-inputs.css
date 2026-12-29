@@ -22,8 +22,11 @@
 .ak-numstep > button:is([aria-disabled="true"], :disabled:where(:not([aria-busy="true"]))) { color: var(--color-text-disabled); cursor: not-allowed; background: var(--color-action-disabled-bg); }
 
 /* ── Phone input ── */
-.ak-phone { padding-inline-start: 0; }
-.ak-phone__country { all: unset; display: inline-flex; align-items: center; gap: var(--space-4); align-self: stretch; padding-inline: var(--density-control-padding-inline) var(--space-inset-sm);
+/* The number goes under the country when the row is too narrow for a full one (7.5 body sizes hold ten digits). The country button is pulled
+   over the field's start padding, so a number on its own line keeps that padding and does not touch the edge. */
+.ak-phone { flex-wrap: wrap; }
+.ak-phone > input { flex-basis: calc(var(--font-size-body-md) * 7.5); }
+.ak-phone__country { all: unset; margin-inline-start: calc(var(--density-control-padding-inline) * -1); min-block-size: var(--ak-hit, 0px); display: inline-flex; align-items: center; gap: var(--space-4); align-self: stretch; padding-inline: var(--density-control-padding-inline) var(--space-inset-sm);
   border-inline-end: var(--border-width-hairline) solid var(--color-border-default); color: var(--color-text-primary); font-family: var(--font-text); font-size: var(--ak-field-text, var(--density-text-body)); cursor: pointer; white-space: nowrap; }
 .ak-phone__country:is(:hover, [data-ak-state="hover"]) { background: var(--color-bg-hover); }
 .ak-phone__country:focus-visible { box-shadow: inset 0 0 0 var(--border-width-focus) var(--color-focus-ring); }

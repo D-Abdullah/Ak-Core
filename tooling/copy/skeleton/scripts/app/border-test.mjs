@@ -59,6 +59,20 @@ const around = [
   "export const rest = ({ ...all }: DataSource) => all;",
   "export const byName = (db: DataSource, name: 'query') => db[name]('SELECT 1');",
   "export const builder = (db: DataSource) => db.createQueryBuilder();",
+  // A part of a connection, and a type that only has its form, are the connection too.
+  "export const picked = (db: Pick<DataSource, 'query'>) => db.query('SELECT 1');",
+  "export const pickedManager = (m: Pick<EntityManager, 'find'>) => m.find(PingRow);",
+  "export const pickedRows = (r: Pick<ReturnType<DataSource['getRepository']>, 'find'>) => r.find();",
+  "export const omitted = (db: Omit<DataSource, 'destroy'>) => db.query('SELECT 1');",
+  "export const readOnly = (db: Readonly<DataSource>) => db.query('SELECT 1');",
+  "export const partial = (db: Partial<DataSource>) => db.query?.('SELECT 1');",
+  "export const pickedAndTaken = ({ query }: Pick<DataSource, 'query'>) => query;",
+  "interface Asks { query(sql: string): Promise<unknown> } export const asked = (db: Asks) => db.query('SELECT 1');",
+  "interface Finds { find(row: typeof PingRow): Promise<PingRow[]> } export const found = (m: Finds) => m.find(PingRow);",
+  "interface Adds { insert(row: object): Promise<unknown> } export const added = (r: Adds) => r.insert({});",
+  "export const inPlace = (db: { query: (sql: string) => Promise<unknown> }) => db.query('SELECT 1');",
+  "interface Holds { manager: Asks } export const held = (db: Holds) => db.manager.query('SELECT 1');",
+  "export const byNameToo = (db: Asks, name: 'query') => db[name]('SELECT 1');",
 ];
 const allowed = [
   "import { DataSource, EntityManager, In } from 'typeorm';",
@@ -67,11 +81,20 @@ const allowed = [
   "export const good = (db: DataSource) => db.transaction((m) => tenantRows(m, PingRow).find({ id: 'ASC' }, 1));",
   "export const plain = ({ manager }: DataSource) => tenantRows(manager, PingRow);",
   "export const some = In(['a']);",
+  // Words that a connection has too, on things that are none.
+  "export const inList = (list: string[]) => list.find((one) => one === 'a');",
+  "interface Named { name: string; options: object } export const named = (one: Named) => [one.name, one.options];",
+  "interface Closes { close(): Promise<void> } export const closed = (one: Closes) => one.close();",
+  "interface Finder { find(text: string): string } export const looked = (one: Finder) => one.find('a').length;",
+  "export const forgets = (map: Map<string, string>) => map.delete('a');",
+  "export const own = (m: EntityManager) => tenantRows(m, PingRow).update({}, {});",
+  "export const passes = (db: Pick<DataSource, 'transaction'>) => db.transaction((m) => tenantRows(m, PingRow).find({ id: 'ASC' }, 1));",
 ];
 // One log format: no bare console, and no log or report with a code that the catalogue does not know.
 const inWorker = (line) => `import { log } from '@app/platform';\n${line}\n`;
 const loud = [
   ['libs/domain/ping/src/planted.ts', "console.log('x');\n", 'no-console'],
+  ['libs/kernel/backend/platform/src/planted.ts', "// eslint-disable-next-line\nconsole.log('x');\n", 'no-console'],
   ['apps/web/src/planted.ts', "console.error('x');\n", 'no-console'],
   ['apps/worker/src/planted.ts', inWorker("log.error({ code: 'NO_SUCH_CODE' }, 'a.b');"), 'logs/known-code'],
   ['apps/worker/src/planted.ts', inWorker("log.warn({ count: 1 }, 'a.b');"), 'logs/known-code'],

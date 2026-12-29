@@ -18,7 +18,7 @@ The folder `files/` mirrors the project root. `skeleton.patch` changes what alre
 | `apps/web/src/app/language.ts` | Language, direction and title of a routed page |
 | `apps/web/src/app/root.ts`, `routes.ts` | The router: `/` stays the first page, `/requests` is the new one |
 | `scripts/app/requests.test.mjs` | The page in a real browser |
-| `skeleton.patch` | `main.ts`, `main.server.ts`, `app.config.ts` (router), `recorder.ts` (the new address), `package.json` and `pnpm-lock.yaml` (`@angular/router`, the version that the lockfile already holds for `@angular/ssr`), `Caddyfile.local` (serve the page that was rendered for an address) |
+| `skeleton.patch` | `main.ts`, `main.server.ts`, `app.config.ts` (router), `recorder.ts` (the new address), `package.json` and `pnpm-lock.yaml` (`@angular/router`, the version that the lockfile already holds for `@angular/ssr`) |
 
 ## Assemble, build and try
 

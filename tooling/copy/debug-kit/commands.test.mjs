@@ -3,7 +3,7 @@
 // that always fails, so the images and the planted faults themselves are not tried here.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import process from 'node:process';
@@ -176,4 +176,24 @@ test('faults does not empty a folder that it did not make', (t) => {
   }
   assert.equal(readFileSync(join(root, 'mine/good/notes.txt'), 'utf8'), 'keep');
   assert.deepEqual(readdirSync(root).filter((name) => name !== '.scratch').sort(), before);
+});
+
+test('faults refuses a symbolic link as --work or --out, at its end and in the middle', { skip: process.platform === 'win32' }, (t) => {
+  const { root, faults } = project(t);
+  // It looks like a folder of an earlier run, so only the link itself stands between it and being written to.
+  const elsewhere = folder(t);
+  writeFileSync(join(elsewhere, '.made-by-faults'), '');
+  writeFileSync(join(elsewhere, 'keep.txt'), 'keep');
+  // In .scratch, which the copy leaves out.
+  mkdirSync(join(root, '.scratch'));
+  symlinkSync(elsewhere, join(root, '.scratch/link'));
+  symlinkSync(join(elsewhere, 'not-there'), join(root, '.scratch/dangling'));
+  const cases = [['--work', 'link/copy'], ['--work', 'link'], ['--work', 'dangling'], ['--out', 'link'], ['--out', 'link/logs']];
+  const wrong = cases.flatMap(([option, path]) => {
+    const { status, all } = faults('good', option, `.scratch/${path}`);
+    return status !== 0 && /symbolic link/.test(all) && !/stub docker/.test(all) ? [] : [`${option} ${path}`];
+  });
+  assert.deepEqual(wrong, [], 'not refused');
+  assert.ok(lstatSync(join(root, '.scratch/link')).isSymbolicLink() && lstatSync(join(root, '.scratch/dangling')).isSymbolicLink());
+  assert.deepEqual(readdirSync(elsewhere).sort(), ['.made-by-faults', 'keep.txt']);
 });

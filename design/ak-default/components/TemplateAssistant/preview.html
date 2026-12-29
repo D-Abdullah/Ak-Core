@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TemplateAssistant — AK Default 2.0.0</title>
+<title>TemplateAssistant — AK Default 2.0.1</title>
 </head>
 <body class="pv">
 <div class="pv-dirs pv-dirs--stack">
@@ -82,8 +82,12 @@ document.querySelectorAll('[data-ak-component="TemplateAssistant"]').forEach(fun
   }
   function answer(message, question) {
     var found = Array.prototype.find.call(page.querySelectorAll('[data-reply]'), function (t) { return t.dataset.reply === question; });
+    // the reader follows the answer while its end is in sight above the message box and the focus is not on something else in the log
+    var end = message.getBoundingClientRect().bottom, at = document.activeElement;
+    var follows = end > 0 && end <= form.getBoundingClientRect().top + 1 && !(log.contains(at) && !message.contains(at));
     fill(message, found || $('[data-reply-other]'));
-    finish(message); writing = null; busy(false); said.textContent = said.dataset.retried; reveal(message);
+    finish(message); writing = null; busy(false); said.textContent = said.dataset.retried;
+    if (follows) reveal(message);
   }
   stop.addEventListener('click', function () {
     clearTimeout(timer);
@@ -105,7 +109,11 @@ document.querySelectorAll('[data-ak-component="TemplateAssistant"]').forEach(fun
     log.append(question, writing);
     var reply = writing;
     field.value = ''; said.textContent = ''; busy(true); stop.focus(); reveal(reply);
-    timer = setTimeout(function () { var had = document.activeElement === stop; answer(reply, text); if (had) field.focus(); }, 1500);
+    // the focus leaves the hidden Stop button for the message box; the page follows it only while the reader still has Stop on the screen
+    timer = setTimeout(function () {
+      var had = document.activeElement === stop, at = stop.getBoundingClientRect(), here = at.bottom > 0 && at.top < window.innerHeight;
+      answer(reply, text); if (had) field.focus({ preventScroll: !here });
+    }, 1500);
   });
   field.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!send.hidden) form.requestSubmit(); }

@@ -1,0 +1,5 @@
+# 2026-12-29T13:47:43Z step=09-npm-ci-expo dir=ds/platforms/expo
+$ npm ci --no-audit --no-fund
+
+added 475 packages in 4s
+exit=0

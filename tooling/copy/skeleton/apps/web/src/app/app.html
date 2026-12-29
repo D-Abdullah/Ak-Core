@@ -44,6 +44,7 @@
         </p>
       }
     </div>
+    <p class="ak-sr-only" role="status">{{ sayRefusal() && refusedName() ? texts().REQUEST_INVALID : '' }}</p>
     <!-- Busy rather than disabled: a disabled button would drop the keyboard focus. -->
     <button class="ak-btn" data-variant="primary" data-ak-component="Button" type="submit" [attr.aria-busy]="sending() ? 'true' : null">
       @if (sending()) {
