@@ -15,6 +15,7 @@ The cart before the checkout: lines with a number, removal with undo, what chang
 | Attribute | Values | Meaning |
 | --- | --- | --- |
 | landmarks | banner, main, contentinfo | Skip link first, one h1. |
+| data-com-blank | on [data-com-cart], optional | The word that a screen reader reads for an empty quantity; without it the sample script says فارغ in Arabic and Blank otherwise. |
 
 **States**
 

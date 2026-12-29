@@ -1871,6 +1871,10 @@ for (const lang of ['en', 'ar']) {
   await type('4'); await field.press('Control+a'); await field.press('Delete'); const emptied = await state();
   await field.press('Tab'); const blank = await state();
   check('BL-002', `${lang}: an empty field is heard as empty, not as the number that is counted`, [emptied, blank].every((s) => s.value === '' && s.heard === (lang === 'ar' ? 'فارغ' : 'Blank')) && blank.error, { emptied, blank });
+  // markup of 2.0.0 with the new script: the cart has no word for an empty field
+  await at.locator('[data-com-cart]').evaluate((cart: Element) => cart.removeAttribute('data-com-blank'));
+  await type('4'); await field.press('Control+a'); await field.press('Delete'); const bare = await state();
+  check('BL-002', `${lang}: without data-com-blank an empty field is still heard as empty, in the language of the page`, bare.value === '' && bare.heard === (lang === 'ar' ? 'فارغ' : 'Blank'), bare);
   await type('10'); const ten = await state();
   check('BL-002', `${lang}: a number whose first digit is valid too counts when it is whole`, ten.value === '10' && ten.now === '10' && !ten.bad && ten.amount === '1,500'.replace(',', ''), ten);
   await p.close();
@@ -1878,7 +1882,7 @@ for (const lang of ['en', 'ar']) {
 
 // ── BL-106: rows that the product adds after it has ended the loading, in the same step, are news: one announcement
 for (const lang of ['en', 'ar']) {
-  const run = async (how: 'one' | 'two' | 'drawn again' | 'moved') => {
+  const run = async (how: 'one' | 'two' | 'drawn again' | 'moved' | 'second load' | 'still loading' | 'loaded on top' | 'into a loaded day' | 'load into a new day' | 'older drawn again') => {
     const p = await browser.newPage();
     await p.setContent(read('components/NotificationCentre/preview.html').replace(/<li class="ak-notice"[\s\S]*?<\/li>/g, ''));
     const got = await p.evaluate(async ([lang, how]: string[]) => {
@@ -1893,6 +1897,32 @@ for (const lang of ['en', 'ar']) {
       if (how === 'two') list.insertAdjacentHTML('afterbegin', row('d', 'Fourth'));
       if (how === 'drawn again') list.innerHTML = row('a', 'First') + row('b', 'Second');
       if (how === 'moved') list.prepend(list.lastElementChild!);
+      if (how === 'second load' || how === 'still loading' || how === 'loaded on top') {
+        list.insertAdjacentHTML('afterbegin', row('c', 'Third'));
+        body.setAttribute('aria-busy', 'true');
+        list.insertAdjacentHTML(how === 'loaded on top' ? 'afterbegin' : 'beforeend', row('e', 'Older'));
+        if (how !== 'still loading') body.removeAttribute('aria-busy');
+      }
+      // day groups, the shape the card ships: a heading and a list in .ak-notices__day
+      const day = (id: string, title: string) => `<div class="ak-notices__day" id="day-${id}"><h4>${title}</h4><ul>${row(id, title)}</ul></div>`;
+      if (how === 'into a loaded day') {
+        body.setAttribute('aria-busy', 'true');
+        body.insertAdjacentHTML('afterbegin', day('e', 'Older'));
+        body.removeAttribute('aria-busy');
+        body.querySelector('#day-e ul')!.insertAdjacentHTML('afterbegin', row('c', 'Third'));
+      }
+      if (how === 'load into a new day') {
+        body.insertAdjacentHTML('afterbegin', day('c', 'Third'));
+        body.setAttribute('aria-busy', 'true');
+        body.querySelector('#day-c ul')!.insertAdjacentHTML('beforeend', row('e', 'Older'));
+        body.removeAttribute('aria-busy');
+      }
+      if (how === 'older drawn again') {
+        list.insertAdjacentHTML('beforeend', row('x', 'Oldest'));
+        body.setAttribute('aria-busy', 'true');
+        list.innerHTML = row('a', 'First') + row('b', 'Second') + row('x', 'Oldest');
+        body.removeAttribute('aria-busy');
+      }
       await later();
       return { badge: root.querySelector('.ak-bell__count')!.textContent, said };
     }, [lang, how]);
@@ -1901,8 +1931,46 @@ for (const lang of ['en', 'ar']) {
   check('BL-106', `${lang}: a row added after the end of loading, in the same step, is announced once, and the number counts it`, one.badge === '3' && one.said.length === 1 && one.said[0].includes('Third') && !one.said[0].includes('First'), one);
   const two = await run('two');
   check('BL-106', `${lang}: two such rows are one announcement that says 2`, two.badge === '4' && two.said.length === 1 && two.said[0].includes('2') && !two.said[0].includes('Third'), two);
+  for (const how of ['second load', 'still loading', 'loaded on top'] as const) { const got = await run(how);
+    check('BL-106', `${lang}: a row added between two loads of one step is announced once (${how})`, got.badge === '4' && got.said.length === 1 && got.said[0].includes('Third') && !got.said[0].includes('Older'), got); }
+  for (const how of ['into a loaded day', 'load into a new day'] as const) { const got = await run(how);
+    check('BL-106', `${lang}: with day groups, only the live row is announced (${how})`, got.badge === '4' && got.said.length === 1 && got.said[0].includes('Third') && !got.said[0].includes('Older'), got); }
+  { const got = await run('older drawn again');
+    check('BL-106', `${lang}: an older unread row at the bottom that a load draws again stays silent`, got.badge === '3' && got.said.length === 0, got); }
   for (const how of ['drawn again', 'moved'] as const) { const got = await run(how);
     check('BL-106', `${lang}: the loaded rows ${how} after the end of loading stay silent`, got.badge === '2' && got.said.length === 0, got); }
+}
+
+// ── BL-106: the notifications page has its own copy of the script, with the same rule for a load
+for (const lang of ['en', 'ar']) {
+  const p = await browser.newPage();
+  await p.setContent(read('components/TemplateNotifications/preview.html').replace(/<li class="ak-notice"[\s\S]*?<\/li>/g, ''));
+  const got = await p.evaluate(async (lang: string) => {
+    const root = document.querySelector(`.pv-panel[lang="${lang}"] [data-ak-component="NotificationCentre"]`)!, body = root.querySelector('.ak-notices__body')!, live = root.querySelector('[data-ak-notices-live]')!;
+    const row = (id: string, title: string) => `<li class="ak-notice" data-id="${id}" data-unread><div class="ak-notice__text"><p class="ak-notice__title"><a href="#">${title}</a></p></div></li>`;
+    const later = () => new Promise((done) => setTimeout(done, 20));
+    const said: string[] = []; new MutationObserver(() => { if (live.textContent) said.push(live.textContent); }).observe(live, { childList: true });
+    body.setAttribute('aria-busy', 'true'); await later();
+    body.insertAdjacentHTML('afterbegin', `<div class="ak-notices__day"><h4>Day</h4><ul>${row('a', 'First')}</ul></div>`);
+    body.removeAttribute('aria-busy');
+    body.querySelector('ul')!.insertAdjacentHTML('afterbegin', row('c', 'Third'));
+    await later();
+    return said;
+  }, lang);
+  check('BL-106', `${lang}: the notifications page announces the row after a load and not the loaded one`, got.length === 1 && got[0].includes('Third') && !got[0].includes('First'), got);
+  await p.close();
+}
+
+// ── BL-002: a page that names no language anywhere still counts
+{
+  const p = await browser.newPage(); const errors: string[] = []; p.on('pageerror', (e: Error) => errors.push(e.message));
+  await p.goto(`file://${join(DS, 'components', 'TemplateCart', 'preview.html')}`);
+  await p.evaluate(() => document.querySelectorAll('[lang]').forEach((e) => e.removeAttribute('lang')));
+  const cart = p.locator('[data-com-cart]').first(), field = cart.locator('[data-com-line]').nth(2).locator('[role="spinbutton"]');
+  await field.focus(); await field.press('Control+a'); await field.pressSequentially('2');
+  const total = (await cart.locator('[data-com-total]').first().innerText()).replace(/[^0-9.]/g, '');
+  check('BL-002', 'with no lang anywhere the total follows the typed number', total === '1104.75' && errors.length === 0, { total, errors });
+  await p.close();
 }
 
 // ── BL-107: on a phone the assistant page follows a finished answer only while the reader follows the newest one

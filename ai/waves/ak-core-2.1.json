@@ -699,7 +699,7 @@
       "effort": "M",
       "check": "`npm run build` leaves no difference in Git, and `tooling/validators/ds-checksums.sh` passes.",
       "done": "the pages open on a phone in the same network.",
-      "status": "running"
+      "status": "joined"
     },
     {
       "id": "T31",
@@ -938,7 +938,7 @@
       "effort": "M",
       "check": "`node run.ts --only <Card>` passes for each card that changed after the look.",
       "done": "the owner said what they see and each point is fixed or has a row.",
-      "status": "planned"
+      "status": "running"
     },
     {
       "id": "T40",

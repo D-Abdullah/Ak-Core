@@ -7,7 +7,7 @@
 .ak-field__error .ak-icon { --density-icon-size: var(--size-icon-sm); color: var(--color-feedback-danger-icon); margin-block-start: var(--space-2); }
 .ak-field__meta { display: flex; justify-content: space-between; gap: var(--space-inline-sm); }
 .ak-field__counter { color: var(--color-text-muted); font-variant-numeric: tabular-nums; margin-inline-start: auto; white-space: nowrap; }
-/* BL-103: the label, hint, error and counter of a field and the legend of a group follow the root font size, on every platform. The size of the style in px is the floor,
+/* Larger text: the label, hint, error and counter of a field and the legend of a group follow the root font size, on every platform. The size of the style in px is the floor,
    so nothing changes at the usual root size or below it; the rem token of the same style grows with the root. A hint that is a lead or a kicker (.body-lg, .overline) keeps its own rule */
 :is(.ak-field__label, legend).label { font-size: max(var(--type-label-size), var(--font-size-label)); }
 :is(.ak-field__label, legend).label:lang(ar) { font-size: max(var(--type-label-size-ar), var(--font-size-label-ar)); }
