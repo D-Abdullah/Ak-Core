@@ -21,11 +21,11 @@ Today's state, and what waits for the owner: [STATUS.md](STATUS.md).
 |---|---|
 | The specification, as documents | [docs/spec/](docs/spec/README.md) |
 | The design system AK Default, version 2.0.0 ([releases](https://github.com/D-Abdullah/Ak-Core/releases)) | [design/ak-default/](design/ak-default/README.md) |
-| Agent setup: skills, hooks, guards (scripts that block risky commands), review, long-session tools | `.claude/`, [tooling/](tooling/README.md) |
+| Agent setup: 47 skills ([which](docs/spec/AK-CORE-CATALOG.md#17-skills-that-exist)), hooks, guards (scripts that block risky commands), review, long-session tools | `.claude/`, [tooling/](tooling/README.md) |
 | A tool that makes a private project copy, with a check of the result | [copy guide](docs/copy-guide/README.md) |
 | A small sample application in that copy: web page, API, worker, database, queue | [starting application](tooling/copy/skeleton/apps/README.md) |
 
-**Not built yet (`PLANNED`):** the separate `ak` program for the terminal (`/ak`, typed in the chat, does work today), the 30 kernel modules (shared parts that every product needs, such as sign-in), CI, and the stages AK0 to AK9 of the roadmap. The sample application has no sign-in, permissions or production setup yet; [its own list](tooling/copy/skeleton/apps/README.md#not-set-up-yet) says what else is missing. The documents of the specification say what AK-Core is meant to become, not what exists.
+**Not built yet (`PLANNED`):** the separate `ak` program for the terminal (`/ak`, typed in the chat, does work today), the 30 kernel modules (shared parts that every product needs, such as sign-in), the CI of a product, and the stages AK0 to AK9 of the roadmap. A workflow that runs the checks of this repository on a pull request is written in `.github/workflows/`; it has not run on GitHub. The sample application has no sign-in, permissions or production setup yet; [its own list](tooling/copy/skeleton/apps/README.md#not-set-up-yet) says what else is missing. The documents of the specification say what AK-Core is meant to become, not what exists.
 
 ## Start in five minutes
 
@@ -106,7 +106,7 @@ Every reply of an agent ends with a block that says what the owner must do, or t
 
 ## Skills and commands
 
-In Claude Code a skill loads by itself when the request fits it, or by its name.
+In Claude Code a skill loads by itself when the request fits it, or by its name. The table "Tool routing" in `CLAUDE.md` says which one a request needs, so nobody has to know the names. These are the ones used most; all 47 stand in the [catalog](docs/spec/AK-CORE-CATALOG.md#17-skills-that-exist). Three of them (`ak-release-staging`, `ak-release-production`, `ak-sync`) start only when the owner types them.
 
 | Skill | Use it for |
 |---|---|
@@ -123,7 +123,7 @@ In Claude Code a skill loads by itself when the request fits it, or by its name.
 | [codex-review](.claude/skills/codex-review/SKILL.md), [codex-task](.claude/skills/codex-task/SKILL.md) | A Codex review or one Codex task that you start yourself |
 | [independent-ds-qa](.claude/skills/independent-ds-qa/SKILL.md) | An audit of the design system |
 
-**When Codex takes part:** it reviews a batch that Claude wrote, and the review step starts it without being asked. The skills codex-review and codex-task load only when you name them. A fresh Claude agent reviews instead when Codex wrote the change, has no usage left, fails or is slow. High-risk work gets two reviewers.
+**When Codex takes part:** it reviews a batch that Claude wrote, and the review step starts it without being asked. The skill codex-task is for when you or the plan ask for Codex. A fresh Claude agent reviews instead when Codex wrote the change, has no usage left, fails or is slow. High-risk work gets two reviewers.
 
 The scripts behind the skills are listed in [tooling/](tooling/README.md); the commands planned for the `ak` program are [in the specification](docs/spec/README.md#the-ak-cli-all-planned).
 
@@ -218,7 +218,7 @@ In the copy, a new feature has its page in `apps/web/src/app/`, its API part in 
 
 ## Questions people ask
 
-**Is AK-Core ready to use?** The copy, the design system and the agent setup work. The kernel, the `ak` program, CI and the stages AK0 to AK9 are only planned.
+**Is AK-Core ready to use?** The copy, the design system and the agent setup work. The kernel, the `ak` program, the CI of a product and the stages AK0 to AK9 are only planned.
 
 **May I use it?** Yes, also commercially, under the [MIT License](LICENSE). Material of others keeps its own licence: [NOTICE.md](NOTICE.md).
 

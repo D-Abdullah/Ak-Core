@@ -5,9 +5,58 @@ Statuses follow AK-CORE.md Part 0 (PLANNED → IMPLEMENTED → VERIFIED → APPR
 
 ## [Unreleased]
 
-### Added
+AK-Core 2.1.0, with the design system patch AK Default 2.0.1. Not released.
 
+### Skills
+
+- 47 skills in `tooling/claude/project/skills/`, up from ten: from requirements, plans and design through Angular, the server, the database, APIs, mobile and desktop, security, tests, releases and recovery, to motion, 3D and a page that scrolls through a film. Four skills that were on the owner's computer only (change request, evidence, design system, documents) now live in the project, so a copy has them, for Claude and for Codex.
+- The catalog says for each entry whether a skill holds it: 273 specialist entries, the P0 and P1 ones written.
+- Three skills (release to staging, release to production, update from AK-Core) start only when the owner types them.
+
+### Finding the right skill
+
+- Nobody has to name a skill: a table in `CLAUDE.md` says which request needs which. In a test of 100 short requests in English and Arabic, Sonnet opened the right skill for 98 and Opus for 97. Opus missed the pass mark, because once, in an emergency about a live site, it also read the instructions for a production release; it started nothing.
+- Many skills are listed by their name only, so that a session stays short.
+
+### Starter project
+
+- The database keeps the data of each tenant apart: the API and the worker sign in with a user that does not own the tables.
+- The daily matching notices a refund of the wrong amount; the client logs lose no failure and show fewer secrets.
+- Web server with compression, caching and a real "not found"; its container runs without root rights; a backup that was proven bad loses its mark.
+- Deleted people can be deleted again after a restore.
+- `bullmq` 6, `cron-parser` 5.10.1 and `minimatch` 11.0.10 close four security alerts.
+- A copy brings checks for GitHub, grouped dependency updates, a security page and a guide for the first day.
+
+### Design system: AK Default 2.0.1
+
+- Behaviour faults are fixed in the sample cart, the notification list, the assistant page and the chart adapter. Labels, hints and error messages of fields follow a larger text size. No token or class is added, removed or renamed. What a product changes: `design/ak-default/governance/migration.md` (2.0.0 → 2.0.1).
+- `node-forge` 1.5.0 in the Expo reference closes three security alerts.
+
+### Tools
+
+- Context7 is pinned in `.mcp.json`. Gitleaks, Chrome DevTools MCP, Lighthouse CI, the TypeScript language server, syft with grype, oasdiff and a read-only PostgreSQL server were tried and are pinned; others were refused, with a reason (`tooling/tools/README.md`).
+
+### Guards and settings
+
+- The guards stop more: merging a pull request, a changed hooks path and further forms of risky commands.
+- The setup scripts no longer change the permission mode of the owner; a new installation has the sandbox off, recorded as an accepted risk.
 - `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue forms and a pull request template for the public repository.
+
+### Updating a project from 2.0.0
+
+- `node tooling/update-copy/update-copy.mjs --project <folder>` shows what would change and, with `--apply`, writes it. A file that the project changed is never overwritten; protected files come out as one block that the owner runs; uncommitted files stop it before the first write.
+- Two changes need more than new files, the tenant wall and `bullmq` 6: [tooling/copy/UPDATE-2.1.md](tooling/copy/UPDATE-2.1.md). Read it first, and move old repeatable jobs before the upgrade.
+
+### Repaired faults
+
+- A fresh project copy names no path that it does not have.
+- A project can renew its copies of the skills, and a hand edit is never overwritten.
+
+### Known limits
+
+- The open points are in `ai/BACKLOG.md`. In the design system among them: a popup centred by the browser under CSS `zoom` can run off the screen; the Arabic stand-in font is sized on Linux only; in WebKit on Linux two Arabic marks stand wrongly.
+- A skill that opens is not proof that its advice was tried in a real project.
+- Never tried: the workflows on GitHub, a real release with these scripts, macOS and Windows, a phone app on a device, a real payment provider, Safari on an iPhone.
 
 ### Removed
 

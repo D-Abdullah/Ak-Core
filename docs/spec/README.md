@@ -15,7 +15,7 @@
 | 4 | [`AK-CORE-PRD.md`](AK-CORE-PRD.md) | What AK-Core offers | Capabilities CAP, features FEAT, personas, journeys, acceptance |
 | 5 | [`AK-CORE-SRS.md`](AK-CORE-SRS.md) | What exactly must work | FR, NFR, DR, IR, SEC, AIS, ACC with priorities and verification |
 | 6 | [`AK-CORE-TRD.md`](AK-CORE-TRD.md) | How it is built | Architecture decisions (ADR), runtime views, compatibility matrix, technical risks |
-| 7 | [`AK-CORE-CATALOG.md`](AK-CORE-CATALOG.md) | Which skills, tools and agents exist | 36 workflow skills, 266 specialist skills, plugins, MCP servers, CLIs, design tools, agents, hosts, evaluation policy |
+| 7 | [`AK-CORE-CATALOG.md`](AK-CORE-CATALOG.md) | Which skills, tools and agents exist | 36 workflow skills, 273 specialist skills (the 266 of the blueprint and 7 additions), which skills are written, plugins, MCP servers, CLIs, design tools, agents, hosts, evaluation policy |
 | 8 | [`AK-Core-Master-Implementation-Plan.md`](AK-Core-Master-Implementation-Plan.md) | The order of work | Stages AK0 to AK9, tasks `T<week>.<n>`, gates, milestones, risks |
 | 9 | [`AK-Core-Master-Prompt.md`](AK-Core-Master-Prompt.md) | What to paste into Claude Code | `MP-ORCH` (build AK-Core) and the project prompts P00 to P44 |
 
@@ -27,7 +27,7 @@ Precedence when documents disagree: `AK-CORE.md` Part 0.2. Conflicts are recorde
 |---|---|
 | Specification version | `2.0.0` (3 December 2026) |
 | Implementation | `PLANNED`: no kernel code exists. Current state: [STATUS.md](../../STATUS.md) |
-| Target | AK-Core `1.0.0`; R1 at week 9, R2 at week 14 |
+| Target | The specification names AK-Core `1.0.0`; R1 at week 9, R2 at week 14. The repository releases that come before the kernel have numbers of their own (the file `VERSION`), and how the two relate is not decided |
 
 Documentation being complete does not mean implementation is complete. Each capability stays `PLANNED` until stored evidence shows it is `IMPLEMENTED` or `VERIFIED` (`AK-CORE.md` Part 0).
 
