@@ -255,9 +255,11 @@ test('the skip link moves the focus and keeps the address and the state of the p
 test('without invoker commands the phone menu is still modal, and closing it returns the focus', async (t) => {
   const { page, errors } = await visit(t, { width: 390 });
   await ready(page);
-  // The page as an older browser sees it: no commandForElement, and the command attributes do nothing.
+  // The page as an older browser sees it: no commandForElement, the command attributes do nothing, and no
+  // `closedby`, which would let the browser close the menu in place of the page.
   await page.evaluate(() => {
     delete HTMLButtonElement.prototype.commandForElement;
+    document.querySelector('#requests-menu').removeAttribute('closedby');
     for (const button of document.querySelectorAll('[commandfor]')) {
       button.removeAttribute('commandfor');
       button.removeAttribute('command');
